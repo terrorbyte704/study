@@ -1,0 +1,153 @@
+@3.1
+Q: Inmon's definition of a data warehouse?
+A: A <b>subject-oriented, integrated, time-variant, and nonvolatile</b> collection of data in support of management's decision-making process.
+
+Q: What does "subject-oriented" mean for a data warehouse?
+A: Organized around major subjects (customer, product, sales) for decision makers, not daily operations; excludes data not useful for decision support.
+
+Q: What does "integrated" mean? Give the slide example.
+A: Built from multiple heterogeneous sources, with cleaning and integration to make naming, encoding and measures consistent. Example: hotel prices differing in currency, tax, breakfast, parking.
+
+Q: What does "time-variant" mean?
+A: Long time horizon (e.g. 5–10 years of history), and every key structure contains an element of time, explicitly or implicitly.
+
+Q: What does "nonvolatile" mean? Which two operations does it need?
+A: Physically separate and static: no operational updates, so no transaction processing, recovery or concurrency control. Only <b>initial loading</b> and <b>access</b> of data.
+
+@3.2
+Q: OLTP vs. OLAP: users, function, and DB design?
+A: OLTP: clerk/IT professional, day-to-day operations, application-oriented. OLAP: knowledge worker, decision support, subject-oriented.
+
+Q: OLTP vs. OLAP: records accessed, number of users, DB size?
+A: OLTP: tens of records, thousands of users, 100 MB–GB. OLAP: millions of records, hundreds of users, 100 GB–TB.
+
+Q: OLTP vs. OLAP: access pattern and metric?
+A: OLTP: read/write, index/hash on primary key; transaction throughput. OLAP: lots of scans; query throughput and response time.
+
+Q: Why keep a separate data warehouse?
+A: (1) High performance for both systems (DBMS tuned for OLTP, warehouse for OLAP). (2) Different functions and data: missing historical data, data consolidation, data quality.
+
+@3.3
+Q: The three tiers of a data warehouse architecture?
+A: Top: front-end tools (query/report, analysis, data mining). Middle: OLAP server. Bottom: data warehouse server (warehouse, data marts, metadata repository).
+
+Q: What is metadata, and what is operational metadata?
+A: Metadata = data defining warehouse objects. Operational metadata = data lineage, currency of data (active/archived/purged), monitoring info (usage statistics, error reports, audit trails).
+
+Q: The five ETL steps on the slides?
+A: Extraction (get data from sources), cleaning (detect/fix errors), transformation (legacy → warehouse format), load (sort, summarize, compute views, check integrity, build indices), refresh (propagate source updates).
+
+Q: Enterprise warehouse vs. data mart vs. virtual warehouse?
+A: Enterprise: all subjects for the entire organization. Data mart: subset for a specific group (independent or dependent). Virtual: views over operational DBs, only some materialized.
+
+Q: What is a dependent data mart?
+A: A data mart that gets its data directly from the enterprise data warehouse.
+
+@3.4
+Q: Define a data lake.
+A: A centralized repository storing all structured and unstructured data at any scale, stored as is without first structuring it.
+
+Q: Data lake storage layers, bottom to top?
+A: Raw (loading raw data) → standardized (efficient transfer & cleansing) → cleansed (cleansing & transforming) → application (business logic) → sandbox (enrichment by data scientists).
+
+@3.5
+Q: Core task vs. most cited task in data lakes?
+A: Core task in building a lake: <b>metadata management</b>. No. 1 most cited task: <b>data cleaning</b> (over 85% call it major or critical).
+
+Q: What is data set versioning for?
+A: Keeping all versions of datasets, for storage cost-saving, collaboration, auditing and experimental reproducibility.
+
+Q: The seven common tasks in building data lakes?
+A: Ingestion, extraction (type inference), metadata management, cleaning, integration, discovery, versioning.
+
+@3.6
+Q: Define a data lakehouse.
+A: An open architecture combining the flexibility, cost-efficiency and scale of data lakes with the data management and ACID transactions of warehouses, enabling BI and ML on all data.
+
+Q: When to use a warehouse, a lake, or a lakehouse?
+A: Warehouse: BI dashboards, OLAP, trusted reporting. Lake: data science, exploration, logs, images, semi-structured data. Lakehouse: BI + ML on open data with transactions/governance.
+
+Q: Data fabric vs. data virtualization vs. data mesh?
+A: Fabric: unified architecture giving a single point of access to all data. Virtualization: connects to sources without moving data (no ETL), creating a virtual layer; enables a fabric. Mesh: multiple domain-specific systems.
+
+@3.7
+Q: What does a fact table contain?
+A: Measures (e.g. dollars_sold) and keys to each related dimension table.
+
+Q: Apex cuboid vs. base cuboid?
+A: Apex: the top 0-D cuboid, highest summarization (grand total). Base: the n-D cuboid, most detailed.
+
+Q: How many cuboids does a 4-D cube have (no hierarchies)? How many are 2-D?
+A: $2^4 = 16$ cuboids; $\binom{4}{2} = 6$ are 2-D (1 + 4 + 6 + 4 + 1).
+
+Q: "Total annual sales of TVs in U.S.A." belongs to which cuboid of (product, date, country)?
+A: (product, country): date is summed over.
+
+@3.8
+Q: Star vs. snowflake vs. fact constellation?
+A: Star: one fact table + one table per dimension. Snowflake: star with some dimension hierarchies normalized into smaller tables. Constellation (galaxy): multiple fact tables sharing dimension tables.
+
+Q: In the slide's snowflake schema, which dimensions are normalized?
+A: item → supplier (via supplier_key) and location → city (via city_key).
+
+Q: What are the measures in the slide's sales fact table?
+A: units_sold, dollars_sold, avg_sales.
+
+@3.9
+Q: What is a concept hierarchy?
+A: An ordering of attribute values from detailed low-level concepts to general high-level ones, e.g. numeric age → youth/adult/senior.
+
+Q: Two ways to obtain concept hierarchies, and which OLAP operations they enable?
+A: Defined manually by experts/designers, or generated automatically from data. They enable roll-up and drill-down.
+
+Q: Location hierarchy on the slides, detailed → general?
+A: Office → city → country → region → all.
+
+@3.10
+Q: Distributive vs. algebraic vs. holistic: examples?
+A: Distributive: count, sum, min, max. Algebraic: avg (= sum/count), min_N, standard deviation. Holistic: median, mode, rank.
+
+Q: Define a holistic measure.
+A: One with no constant bound on the storage size needed to describe a sub-aggregate.
+
+Q: Is standard_deviation() algebraic?
+A: Yes: computable from 3 distributive values: count, sum, and sum of squares.
+
+Q: Partitions: sums 15, 30, 16; counts 3, 2, 4. Overall average?
+A: $61 / 9 = 6.78$ (not the average of the partition averages).
+
+@3.11
+Q: Roll-up vs. drill-down?
+A: Roll-up summarizes by climbing a hierarchy or by dimension reduction. Drill-down is the reverse: to more detail, or introducing new dimensions.
+
+Q: Slice vs. dice?
+A: Slice fixes one value on one dimension (e.g. time = Q1), giving a 2-D view. Dice picks specific values/ranges on several dimensions, giving a sub-cube.
+
+Q: What does pivot do?
+A: Rotates the cube: changes the order of dimensions in the view; no values change.
+
+Q: Roll-up on location: Chicago 440, New York 1560, Toronto 395, Vancouver 605. Country totals?
+A: USA = 440 + 1560 = 2000; Canada = 395 + 605 = 1000.
+
+Q: Define OLAP.
+A: Techniques that answer multi-dimensional analytical (MDA) queries efficiently.
+
+@3.12
+Q: What is a bitmap index?
+A: Each record is represented by a bit (1/0) saying whether a condition holds; each bit corresponds to a row-id.
+
+Q: Bitmap size for n records? Row-id of bit j in byte p?
+A: $\lceil n/8 \rceil$ bytes or $\lceil n/32 \rceil$ words. Row-id $= p \times 8 + j$.
+
+Q: How does shcount[] speed up counting?
+A: It stores the number of 1-bits for every possible byte value, so the bitmap is counted a byte at a time: count += shcount[B[i]]. E.g. shcount[01100101] = 4.
+
+Q: Advantages and limitation of bitmap indexes?
+A: Space-efficient; easy logic composition (C = C1 AND C2 via bit operations). Only suits categorical, low-cardinality data (50 bits per entry for US states; sales amounts don't fit).
+
+@3.13
+Q: Horizontal vs. vertical storage?
+A: Horizontal stores tuples one by one (good for OLTP whole-tuple fetch). Vertical stores by attribute (good for OLAP queries on few attributes). Vertical storage = projection index.
+
+Q: SUM(a100) GROUP BY {a22, a83} on a 100-attribute table: costs?
+A: Horizontal $O(100n)$; vertical $O(3n)$, i.e. 3% of horizontal.

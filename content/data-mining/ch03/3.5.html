@@ -1,0 +1,65 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Throwing everything into one place is easy. <b>Finding</b>, <b>trusting</b> and <b>combining</b> what you threw in is hard. These slides list what goes wrong in a data lake (too many datasets, cryptic columns, dirty values, endless copies, mixed formats) and the tasks needed to keep it usable.</p></div>
+
+<h3>Data lake challenges <span class="src">p. 20</span></h3>
+<ul>
+<li><b>Many data sets</b>: hundreds of thousands and more.</li>
+<li><b>Complicated queries</b>: keyword queries, finding <b>joinable</b> data sets, finding features, …</li>
+<li>The <b>core task</b> in building a data lake is <b>metadata management</b>.</li>
+</ul>
+<div class="worked"><div class="worked-title">🔎 Slide example: an open-government table</div>
+<p>A homicide-statistics table from the <a href="https://open.canada.ca/data/en/dataset/be073ee2-a302-4d32-af20-a48f5fbe2e63">Canadian open data portal</a> has columns such as <code>UOM</code>, <code>SCALAR_FACTOR</code>, <code>VECTOR</code>, <code>COORDINATE</code>, <code>VALUE</code>, <code>STATUS</code>, <code>SYMBOL</code>. Its attached description only says it is the "number and percentage of homicide victims, by type of firearm used". <b>What are "VECTOR" and "COORDINATE"?</b> The metadata does not say: <b>not helpful!</b></p>
+<div class="verdict">Lesson: without good metadata, a dataset in the lake is hard to understand, find or reuse.</div></div>
+
+<h3>Data cleaning in data lakes <span class="src">p. 21</span></h3>
+<ul>
+<li>Data cleaning is the <b>No. 1 most cited task</b> in data lakes.</li>
+<li><b>Over 85%</b> considered it either <b>major or critical</b> to the business.</li>
+</ul>
+<div class="worked"><div class="worked-title">🚕 Slide example: NYC taxi trips (<a href="https://data.cityofnewyork.us/Transportation/2017-Yellow-Taxi-Trip-Data/biws-g3hs">2017 Yellow Taxi Trip Data</a>)</div>
+<table class="data"><thead><tr><th>trip distance</th><th>fare_amount</th><th></th></tr></thead><tbody>
+<tr><td>3.3</td><td>12.5</td><td>normal</td></tr><tr><td>0.9</td><td>5</td><td>normal</td></tr><tr><td>1.1</td><td>5.5</td><td>normal</td></tr>
+<tr><td>0</td><td>538,579.2</td><td><b>suspicious</b></td></tr><tr><td>0</td><td>538,481.03</td><td><b>suspicious</b></td></tr><tr><td>1,178.6</td><td>404,093.97</td><td><b>suspicious</b></td></tr>
+</tbody></table>
+<div class="verdict">"Are these values correct?" Fares of hundreds of thousands for trips of 0 distance are almost certainly errors, so they must be cleaned before analysis.</div></div>
+
+<h3>Evolving data in data lakes <span class="src">p. 22</span></h3>
+<ul>
+<li><b>Many duplicates</b>, because data sets are often <b>copied for new projects</b>.</li>
+<li>Data sets are <b>constantly updated</b>, have their <b>schema altered</b>, are <b>derived into new ones</b>, and <b>disappear/reappear</b>.</li>
+<li><b>Data set versioning</b> maintains <b>all versions</b> of datasets, for <b>storage cost-saving, collaboration, auditing, and experimental reproducibility</b>.</li>
+</ul>
+
+<h3>Diversity in data lakes <span class="src">p. 23</span></h3>
+<ul>
+<li>Dataset formats in the open world can be <b>highly heterogeneous</b>.</li>
+<li><b>Ingestion and extraction</b> = bringing <b>structured</b> datasets into the lake:
+  <ul><li><b>ingest</b> already-structured data sets;</li><li><b>extract</b> structured data from <b>unstructured and semi-structured</b> sources.</li></ul></li>
+<li><b>Data integration</b> = finding <b>joinable or union-able tables</b>, or <b>populating a schema on demand</b> with all lake data that conforms to it.
+  <ul><li>Example: <b>enrich Electronic Health Records</b> using various non-standard personal health record data sets, to better <b>predict health risks</b>.</li>
+  <li>Means <b>joining or "union-ing"</b> tables from different data sets and sources.</li></ul></li>
+</ul>
+<p class="muted">Clarification: <b>join</b> = combine tables side by side on a shared key (more columns); <b>union</b> = stack tables with the same columns (more rows).</p>
+
+<h3>Common tasks in building data lakes <span class="src">p. 24</span></h3>
+<div class="grid">
+<div class="tile"><h4>Ingestion</h4><p>Bring already-structured datasets in.</p></div>
+<div class="tile"><h4>Extraction (type inference)</h4><p>Pull structure (and data types) out of unstructured/semi-structured data.</p></div>
+<div class="tile"><h4>Metadata management</h4><p>Describe datasets so they can be understood and found (the core task).</p></div>
+<div class="tile"><h4>Cleaning</h4><p>Detect and fix wrong values (the most cited task).</p></div>
+<div class="tile"><h4>Integration</h4><p>Find joinable/union-able tables; combine sources.</p></div>
+<div class="tile"><h4>Discovery</h4><p>Find the relevant datasets among hundreds of thousands.</p></div>
+<div class="tile"><h4>Versioning</h4><p>Keep all versions of evolving datasets.</p></div>
+</div>
+
+<h3>Metadata management in data lakes: ideas <span class="src">p. 25</span></h3>
+<ol>
+<li><b>Enrich</b> data and metadata with <b>semantic information</b>; support <b>template-based queries</b> on metadata.</li>
+<li><b>Extract deeply embedded metadata and contextual metadata</b> to support <b>topic-based discovery</b>.</li>
+<li><b>Integrate metadata</b> about data, users, and queries, and support <b>visual analytics</b>.</li>
+</ol>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "The core task in building a data lake" → <b>metadata management</b>. "The No. 1 most cited task" → <b>data cleaning</b>. Don't mix them up.</li>
+<li><b>MCQ:</b> "Maintaining all versions of datasets for cost-saving, collaboration, auditing and reproducibility" → <b>data set versioning</b>.</li>
+<li><b>List:</b> the seven common tasks: ingestion, extraction (type inference), metadata management, cleaning, integration, discovery, versioning.</li></ul></div>

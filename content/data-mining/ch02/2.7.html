@@ -1,0 +1,101 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Clustering, nearest-neighbour classification and outlier detection all need one thing: a number saying <b>how alike two objects are</b>. A <b>similarity</b> is big when they're alike; a <b>distance</b> (dissimilarity) is small when they're alike. For numeric data the classic choice is to treat each object as a point and measure the gap: walking the streets of a grid city (<b>Manhattan</b>), flying straight like a crow (<b>Euclidean</b>), or only caring about the single biggest difference (<b>supremum</b>). All three are one formula, <b>Minkowski</b>, with a different $p$.</p></div>
+
+<h3>Similarity, dissimilarity and proximity <span class="src">p. 30</span></h3>
+<table class="compare"><thead><tr><th></th><th>Similarity measure (function)</th><th>Dissimilarity (distance) measure</th></tr></thead><tbody>
+<tr><td>What it is</td><td>A <b>real-valued function</b> that <b>quantifies the similarity</b> between two objects</td><td>A <b>numerical measure of how different</b> two objects are; in some sense the <b>inverse</b> of similarity</td></tr>
+<tr><td>Direction</td><td><b>The higher the value, the more alike</b></td><td><b>The lower the value, the more alike</b></td></tr>
+<tr><td>Range</td><td>Often <b>[0, 1]</b>: 0 = no similarity, 1 = completely similar</td><td>Minimum often <b>0</b> (completely similar); range <b>[0, 1] or [0, ∞)</b> depending on the definition</td></tr>
+</tbody></table>
+<p><b>Proximity</b> usually refers to <b>either</b> similarity or dissimilarity.</p>
+
+<h3>Data matrix vs. dissimilarity matrix <span class="src">p. 31</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Data matrix</h4><p><b>n data points with $l$ dimensions</b>: one row per object, one column per attribute ($n \times l$).
+$$D = \begin{pmatrix} x_{11} &amp; x_{12} &amp; \cdots &amp; x_{1l} \\ x_{21} &amp; x_{22} &amp; \cdots &amp; x_{2l} \\ \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\ x_{n1} &amp; x_{n2} &amp; \cdots &amp; x_{nl} \end{pmatrix}$$</p></div>
+<div class="tile"><h4>Dissimilarity (distance) matrix</h4><p><b>n data points</b>, but it registers <b>only the distance $d(i, j)$</b> (typically a metric) between every pair ($n \times n$). It is <b>usually symmetric</b>, so only a <b>triangular</b> matrix is stored, with 0s on the diagonal.
+$$\begin{pmatrix} 0 &amp; &amp; &amp; \\ d(2,1) &amp; 0 &amp; &amp; \\ \vdots &amp; \vdots &amp; \ddots &amp; \\ d(n,1) &amp; d(n,2) &amp; \cdots &amp; 0 \end{pmatrix}$$</p></div>
+</div>
+<p><b>Distance functions are usually different</b> for real, boolean, categorical, ordinal, ratio and vector variables (2.8 and 2.9 cover the non-numeric ones).</p>
+
+<h3>Minkowski distance <span class="src">p. 33</span></h3>
+<div class="formula">$$d(i, j) = \sqrt[p]{|x_{i1} - x_{j1}|^p + |x_{i2} - x_{j2}|^p + \cdots + |x_{il} - x_{jl}|^p}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$i = (x_{i1}, \ldots, x_{il})$</td><td>vector of length $l$</td><td>First data object ($l$-dimensional)</td></tr>
+<tr><td>$j = (x_{j1}, \ldots, x_{jl})$</td><td>vector of length $l$</td><td>Second data object</td></tr>
+<tr><td>$|x_{if} - x_{jf}|$</td><td>scalar ≥ 0</td><td>Absolute difference on attribute $f$</td></tr>
+<tr><td>$p$</td><td>real ≥ 1</td><td>The <b>order</b>; the distance is also called the <b>L-p norm</b></td></tr>
+<tr><td>$d(i, j)$</td><td>scalar ≥ 0</td><td>The distance between $i$ and $j$</td></tr>
+</tbody></table>
+<h4>Properties of a metric</h4>
+<dl class="defs">
+<dt>Positivity</dt><dd>$d(i, j) &gt; 0$ if $i \ne j$, and $d(i, i) = 0$</dd>
+<dt>Symmetry</dt><dd>$d(i, j) = d(j, i)$</dd>
+<dt>Triangle inequality</dt><dd>$d(i, j) \le d(i, k) + d(k, j)$: a detour via $k$ is never shorter</dd>
+</dl>
+<p>A distance that satisfies these properties is a <b>metric</b>. Note: there are <b>nonmetric</b> dissimilarities, e.g. <b>set differences</b>.</p>
+
+<h3>Special cases <span class="src">p. 34</span></h3>
+<table class="compare"><thead><tr><th>$p$</th><th>Name</th><th>Formula</th><th>Notes</th></tr></thead><tbody>
+<tr><td>$p = 1$</td><td><b>Manhattan</b> (city block), $L_1$ norm</td><td>$d(i,j) = |x_{i1} - x_{j1}| + \cdots + |x_{il} - x_{jl}|$</td><td>Sum of the differences. E.g. the <b>Hamming distance</b>: the number of bits that differ between two binary vectors</td></tr>
+<tr><td>$p = 2$</td><td><b>Euclidean</b>, $L_2$ norm</td><td>$d(i,j) = \sqrt{|x_{i1} - x_{j1}|^2 + \cdots + |x_{il} - x_{jl}|^2}$</td><td>Straight-line distance</td></tr>
+<tr><td>$p \to \infty$</td><td><b>Supremum</b>, $L_{max}$ / $L_\infty$ norm</td><td>$d(i,j) = \lim_{p \to \infty} \sqrt[p]{\sum_f |x_{if} - x_{jf}|^p} = \max_{f=1}^{l} |x_{if} - x_{jf}|$</td><td>The <b>maximum difference between any component (attribute)</b> of the vectors</td></tr>
+</tbody></table>
+<p>Hamming example: 1 0 1 1 0 vs. 1 1 1 0 0 differ in positions 2 and 4 → Hamming (= Manhattan) distance 2.</p>
+
+<h4>Boundary cases</h4>
+<ul>
+<li><b>Identical objects:</b> every difference is 0 → $d = 0$ for every $p$.</li>
+<li><b>Only one attribute differs</b> (by $a$): $L_1 = L_2 = L_\infty = a$.</li>
+<li><b>Ordering:</b> for the same pair, $L_1 \ge L_2 \ge L_\infty$. As $p$ grows, the biggest difference dominates.</li>
+<li><b>Different units/scales:</b> an attribute measured in thousands (income) swamps one measured in units (age). Normalize first (2.13).</li>
+</ul>
+
+<h3>Slide example: four 2-D points <span class="src">pp. 32, 35</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Data matrix</h4>
+<table class="data"><thead><tr><th>point</th><th>attribute 1</th><th>attribute 2</th></tr></thead><tbody>
+<tr><td>x1</td><td>1</td><td>2</td></tr><tr><td>x2</td><td>3</td><td>5</td></tr><tr><td>x3</td><td>2</td><td>0</td></tr><tr><td>x4</td><td>4</td><td>5</td></tr></tbody></table></div>
+<div class="tile"><figure class="fig"><svg viewBox="0 0 340 310" width="320" role="img" aria-label="Points x1 (1,2), x2 (3,5), x3 (2,0), x4 (4,5) on a grid with Manhattan path and Euclidean line from x1 to x2">
+<g class="s-muted"><line x1="50" y1="30" x2="50" y2="280"/><line x1="100" y1="30" x2="100" y2="280"/><line x1="150" y1="30" x2="150" y2="280"/><line x1="200" y1="30" x2="200" y2="280"/><line x1="250" y1="30" x2="250" y2="280"/><line x1="300" y1="30" x2="300" y2="280"/>
+<line x1="50" y1="30" x2="300" y2="30"/><line x1="50" y1="80" x2="300" y2="80"/><line x1="50" y1="130" x2="300" y2="130"/><line x1="50" y1="180" x2="300" y2="180"/><line x1="50" y1="230" x2="300" y2="230"/></g>
+<line x1="50" y1="280" x2="305" y2="280" class="s-line" stroke-width="2"/><line x1="50" y1="25" x2="50" y2="280" class="s-line" stroke-width="2"/>
+<path d="M100 180 L200 180 L200 30" class="s-warn" stroke-width="3" stroke-dasharray="7 4"/>
+<line x1="100" y1="180" x2="200" y2="30" class="s-accent" stroke-width="3"/>
+<g class="f-hot"><circle cx="100" cy="180" r="6"/><circle cx="200" cy="30" r="6"/><circle cx="150" cy="280" r="6"/><circle cx="250" cy="30" r="6"/></g>
+<g font-size="13" font-weight="700"><text x="76" y="174">x1</text><text x="176" y="24">x2</text><text x="158" y="270">x3</text><text x="258" y="24">x4</text></g>
+<g font-size="11" class="t-muted" text-anchor="middle"><text x="50" y="296">0</text><text x="150" y="296">2</text><text x="250" y="296">4</text><text x="38" y="184">2</text><text x="38" y="84">4</text></g>
+<text x="210" y="120" font-size="11" class="f-warn">L1 = 2 + 3 = 5</text><text x="70" y="110" font-size="11" class="f-accent">L2 = 3.61</text>
+</svg></figure></div>
+</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: every pair, all three distances</div>
+<table class="data"><thead><tr><th>Pair</th><th>|Δattr1|</th><th>|Δattr2|</th><th>L1 (sum)</th><th>L2 (√ of sum of squares)</th><th>L∞ (max)</th></tr></thead><tbody>
+<tr><td>x1, x2</td><td>|1−3| = 2</td><td>|2−5| = 3</td><td>2 + 3 = <b>5</b></td><td>$\sqrt{4 + 9} = \sqrt{13} = $ <b>3.61</b></td><td>max(2, 3) = <b>3</b></td></tr>
+<tr><td>x1, x3</td><td>|1−2| = 1</td><td>|2−0| = 2</td><td>1 + 2 = <b>3</b></td><td>$\sqrt{1 + 4} = \sqrt{5} = $ <b>2.24</b></td><td><b>2</b></td></tr>
+<tr><td>x2, x3</td><td>|3−2| = 1</td><td>|5−0| = 5</td><td>1 + 5 = <b>6</b></td><td>$\sqrt{1 + 25} = \sqrt{26} = $ <b>5.10</b></td><td><b>5</b></td></tr>
+<tr><td>x1, x4</td><td>|1−4| = 3</td><td>|2−5| = 3</td><td>3 + 3 = <b>6</b></td><td>$\sqrt{9 + 9} = \sqrt{18} = $ <b>4.24</b></td><td><b>3</b></td></tr>
+<tr><td>x2, x4</td><td>|3−4| = 1</td><td>|5−5| = 0</td><td>1 + 0 = <b>1</b></td><td>$\sqrt{1 + 0} = $ <b>1</b></td><td><b>1</b></td></tr>
+<tr><td>x3, x4</td><td>|2−4| = 2</td><td>|0−5| = 5</td><td>2 + 5 = <b>7</b></td><td>$\sqrt{4 + 25} = \sqrt{29} = $ <b>5.39</b></td><td><b>5</b></td></tr>
+</tbody></table>
+<p>Arranged as the slides' lower-triangular dissimilarity matrices:</p>
+<div class="grid">
+<div class="tile"><h4>Manhattan (L1)</h4><table class="data"><thead><tr><th></th><th>x1</th><th>x2</th><th>x3</th><th>x4</th></tr></thead><tbody>
+<tr><td>x1</td><td>0</td><td></td><td></td><td></td></tr><tr><td>x2</td><td>5</td><td>0</td><td></td><td></td></tr><tr><td>x3</td><td>3</td><td>6</td><td>0</td><td></td></tr><tr><td>x4</td><td>6</td><td>1</td><td>7</td><td>0</td></tr></tbody></table></div>
+<div class="tile"><h4>Euclidean (L2)</h4><table class="data"><thead><tr><th></th><th>x1</th><th>x2</th><th>x3</th><th>x4</th></tr></thead><tbody>
+<tr><td>x1</td><td>0</td><td></td><td></td><td></td></tr><tr><td>x2</td><td>3.61</td><td>0</td><td></td><td></td></tr><tr><td>x3</td><td>2.24</td><td>5.1</td><td>0</td><td></td></tr><tr><td>x4</td><td>4.24</td><td>1</td><td>5.39</td><td>0</td></tr></tbody></table></div>
+<div class="tile"><h4>Supremum (L∞)</h4><table class="data"><thead><tr><th></th><th>x1</th><th>x2</th><th>x3</th><th>x4</th></tr></thead><tbody>
+<tr><td>x1</td><td>0</td><td></td><td></td><td></td></tr><tr><td>x2</td><td>3</td><td>0</td><td></td><td></td></tr><tr><td>x3</td><td>2</td><td>5</td><td>0</td><td></td></tr><tr><td>x4</td><td>3</td><td>1</td><td>5</td><td>0</td></tr></tbody></table></div>
+</div>
+<div class="verdict">Every row obeys L1 ≥ L2 ≥ L∞. Under all three measures x2 and x4 are the closest pair (distance 1); x3 and x4 are the farthest.</div></div>
+
+<div class="lab" data-lab="minkowski"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> given a few points, fill in the Manhattan, Euclidean or supremum dissimilarity matrix; or find which point is nearest to a given one.</li>
+<li><b>MCQ:</b> "Minkowski with p = 1 / 2 / ∞ is…" → Manhattan / Euclidean / supremum. "Hamming distance is a case of…" → Manhattan (L1).</li>
+<li><b>MCQ:</b> "Which property says $d(i,j) \le d(i,k) + d(k,j)$?" → triangle inequality. A distance with all three properties is a <b>metric</b>.</li>
+<li><b>T/F:</b> "A dissimilarity matrix is usually symmetric, so it is stored as a triangular matrix." True. "Higher dissimilarity means more alike." False.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Forgetting the absolute value, or forgetting the square root for Euclidean.</li>
+<li>Summing for supremum: L∞ is the <b>largest single</b> difference, not a sum.</li>
+<li>Confusing the data matrix ($n \times l$, objects × attributes) with the dissimilarity matrix ($n \times n$, objects × objects).</li></ul></div>

@@ -1,0 +1,121 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>"What's a typical value?" has three answers. The <b>mean</b> is the balance point: share everything out equally. The <b>median</b> is the person standing in the middle of the line-up. The <b>mode</b> is the most popular value. When one billionaire walks into a café, the mean income jumps, the median barely moves, and the mode doesn't change at all. Comparing the three tells you whether the data is <b>symmetric or skewed</b>.</p></div>
+
+<h3>(1) Mean <span class="src">p. 14</span></h3>
+<p>The mean is an <b>algebraic measure</b>. The slide distinguishes the <b>sample</b> mean and the <b>population</b> mean:</p>
+<div class="formula">$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i \qquad\qquad \mu = \frac{\sum x}{N}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$\bar{x}$</td><td>scalar</td><td>Sample mean ("x-bar")</td></tr>
+<tr><td>$\mu$</td><td>scalar</td><td>Population mean ("mu")</td></tr>
+<tr><td>$x_i$</td><td>scalar</td><td>The $i$-th value</td></tr>
+<tr><td>$n$ / $N$</td><td>integer</td><td><b>Sample size</b> / <b>population size</b></td></tr>
+<tr><td>$\sum$</td><td>operator</td><td>Add up all values</td></tr>
+</tbody></table>
+<h4>Weighted arithmetic mean</h4>
+<div class="formula">$$\bar{x} = \frac{\sum_{i=1}^{n} w_i x_i}{\sum_{i=1}^{n} w_i}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$w_i$</td><td>scalar ≥ 0</td><td>Weight of value $x_i$: how much it counts (credit hours, frequency, importance)</td></tr>
+<tr><td>$\sum w_i x_i$</td><td>scalar</td><td>Each value times its weight, summed</td></tr>
+<tr><td>$\sum w_i$</td><td>scalar</td><td>Total weight (divide by this, <b>not</b> by $n$)</td></tr>
+</tbody></table>
+<h4>Trimmed mean</h4>
+<p>A <b>trimmed mean</b> <b>chops off extreme values</b> at both ends before averaging, e.g. <b>Olympic gymnastics score computation</b> drops the highest and lowest judge scores. It protects the mean from outliers.</p>
+
+<h4>Boundary cases</h4>
+<ul>
+<li><b>All weights equal</b> ($w_i = 1$): the weighted mean becomes the ordinary mean.</li>
+<li><b>One extreme value</b>: the mean moves towards it (the mean is <b>sensitive to outliers</b>); the trimmed mean and the median barely move.</li>
+<li><b>Trimming 0%</b> gives the ordinary mean; trimming almost everything except the middle value(s) gives the <b>median</b>.</li>
+<li>A weight of 0 removes that value entirely.</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: salaries (in thousands), n = 12</div>
+<ol class="steps">
+<li><b>Given (sorted):</b> 30, 36, 47, 50, 52, 52, 56, 60, 63, 70, 70, 110</li>
+<li><b>Formula:</b> $\bar{x} = \frac{1}{n}\sum x_i$</li>
+<li><b>Sum:</b> 30 + 36 + 47 + 50 + 52 + 52 + 56 + 60 + 63 + 70 + 70 + 110 = <b>696</b></li>
+<li><b>Mean:</b> $\bar{x} = 696 / 12 = 58$</li>
+<li><b>Trimmed mean</b> (drop the lowest 30 and the highest 110): $(696 - 30 - 110)/10 = 556/10 = 55.6$</li>
+</ol>
+<div class="verdict">Answer: mean = 58, trimmed mean = 55.6. Removing the extreme 110 pulls the average down by 2.4.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: weighted mean (grade average by credit hours)</div>
+<ol class="steps">
+<li><b>Given:</b> course marks 80, 90, 70 with credit hours (weights) 3, 2, 4</li>
+<li><b>Formula:</b> $\bar{x} = \dfrac{\sum w_i x_i}{\sum w_i}$</li>
+<li><b>Substitute:</b> $\dfrac{3(80) + 2(90) + 4(70)}{3 + 2 + 4} = \dfrac{240 + 180 + 280}{9}$</li>
+<li><b>Compute:</b> $700 / 9 = 77.78$</li>
+</ol>
+<div class="verdict">Answer: 77.78. The plain mean (80) is higher because it ignores that the 70 counts for 4 credit hours.</div></div>
+<div class="worked"><div class="worked-title">🤸 Trimmed mean: gymnastics judges</div>
+<p>Scores 9.1, 9.4, 9.5, 9.6, 9.8 → drop the lowest (9.1) and highest (9.8) → $(9.4 + 9.5 + 9.6)/3 = 28.5/3 = 9.5$. One harsh or generous judge can't swing the result.</p></div>
+
+<h3>(2) Median <span class="src">p. 15</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>The <b>median</b> is the value that <b>divides an ordered dataset into two equal halves</b>. The method depends on how the data is presented.</p></div>
+<div class="grid two">
+<div class="tile"><h4>Ungrouped data</h4><p>Sort the values. <b>Odd</b> number of values → the <b>middle value</b>. <b>Even</b> number → the <b>average of the middle two</b>.</p></div>
+<div class="tile"><h4>Frequency data</h4><p><b>Cumulative frequencies</b> are used to identify the observation containing the median.</p></div>
+</div>
+<div class="worked"><div class="worked-title">🧮 Median of ungrouped data (salary list above, n = 12, even)</div>
+<ol class="steps"><li>The middle two values are the 6th and 7th: <b>52</b> and <b>56</b>.</li>
+<li>Median $= (52 + 56)/2 = 54$.</li></ol>
+<div class="verdict">Answer: 54 (lower than the mean 58, because of the large 110).</div></div>
+<div class="worked"><div class="worked-title">🧮 Median of frequency data: children per family</div>
+<table class="data"><thead><tr><th>Children</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>
+<tr><td>Frequency</td><td>5</td><td>9</td><td>12</td><td>6</td><td>3</td></tr>
+<tr><td>Cumulative</td><td>5</td><td>14</td><td>26</td><td>32</td><td>35</td></tr></tbody></table>
+<ol class="steps"><li><b>Total</b> N = 35 (odd), so the median is observation number $(35 + 1)/2 = 18$.</li>
+<li><b>Find it with the cumulative column:</b> observations 1–5 are 0, 6–14 are 1, <b>15–26 are 2</b>.</li>
+<li>Observation 18 falls in the "2" row.</li></ol>
+<div class="verdict">Answer: median = 2 children. (With an even N, find observations N/2 and N/2 + 1 the same way and average them.)</div></div>
+
+<h3>(3) Mode <span class="src">p. 16</span></h3>
+<ul>
+<li><b>Mode:</b> the value that <b>occurs most frequently</b> in the data. It works for <b>any</b> attribute type, even nominal.</li>
+<li><b>Unimodal:</b> one mode (one peak). <b>Multi-modal:</b> several modes: <b>bimodal</b> (2), <b>trimodal</b> (3).</li>
+<li>In the salary list, 52 and 70 both occur twice and nothing occurs more often → <b>bimodal</b>, modes 52 and 70.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 600 150" width="600" role="img" aria-label="Unimodal, bimodal and trimodal curve shapes">
+<path d="M15 125 C 60 123, 70 30, 100 30 C 130 30, 140 123, 185 125" class="s-accent2" stroke-width="2.5"/>
+<path d="M215 125 C 235 122, 240 35, 260 35 C 280 35, 285 95, 300 95 C 315 95, 320 35, 340 35 C 360 35, 365 122, 385 125" class="s-accent" stroke-width="2.5"/>
+<path d="M415 125 C 425 122, 428 40, 440 40 C 452 40, 455 100, 465 100 C 475 100, 478 40, 490 40 C 502 40, 505 100, 515 100 C 525 100, 528 40, 540 40 C 552 40, 555 122, 585 125" class="s-warn" stroke-width="2.5"/>
+<line x1="10" y1="126" x2="590" y2="126" class="s-line"/>
+<text x="100" y="146" font-size="13" text-anchor="middle">Unimodal</text><text x="300" y="146" font-size="13" text-anchor="middle">Bimodal</text><text x="500" y="146" font-size="13" text-anchor="middle">Trimodal</text>
+</svg><figcaption>Each peak is a mode.</figcaption></figure>
+
+<h3>Symmetric vs. skewed data <span class="src">p. 17</span></h3>
+<figure class="fig"><svg viewBox="0 0 660 200" width="660" role="img" aria-label="Positively skewed: mode median mean left to right; symmetric: all equal; negatively skewed: mean median mode left to right">
+<path d="M20 170 C 40 168, 50 40, 70 40 C 95 40, 130 150, 200 168" class="s-accent2" stroke-width="2.5"/>
+<line x1="70" y1="40" x2="70" y2="170" class="s-hot" stroke-dasharray="4 3"/><line x1="86" y1="62" x2="86" y2="170" class="s-accent" stroke-dasharray="4 3"/><line x1="100" y1="88" x2="100" y2="170" class="s-warn" stroke-dasharray="4 3"/>
+<text x="60" y="186" font-size="11" class="f-hot">mode</text><text x="84" y="198" font-size="11" class="f-accent">median</text><text x="104" y="186" font-size="11" class="f-warn">mean</text>
+<text x="110" y="30" font-size="13" font-weight="700">Positively skewed</text>
+<path d="M240 170 C 280 168, 300 40, 330 40 C 360 40, 380 168, 420 170" class="s-accent2" stroke-width="2.5"/>
+<line x1="330" y1="40" x2="330" y2="170" class="s-muted" stroke-dasharray="4 3"/>
+<text x="330" y="186" font-size="11" text-anchor="middle">mean = median = mode</text>
+<text x="330" y="30" font-size="13" font-weight="700" text-anchor="middle">Symmetric</text>
+<path d="M460 168 C 530 150, 565 40, 590 40 C 610 40, 620 168, 640 170" class="s-accent2" stroke-width="2.5"/>
+<line x1="590" y1="40" x2="590" y2="170" class="s-hot" stroke-dasharray="4 3"/><line x1="574" y1="62" x2="574" y2="170" class="s-accent" stroke-dasharray="4 3"/><line x1="560" y1="88" x2="560" y2="170" class="s-warn" stroke-dasharray="4 3"/>
+<text x="530" y="186" font-size="11" class="f-warn">mean</text><text x="560" y="198" font-size="11" class="f-accent">median</text><text x="594" y="186" font-size="11" class="f-hot">mode</text>
+<text x="470" y="30" font-size="13" font-weight="700">Negatively skewed</text>
+</svg><figcaption>The mean is pulled towards the long tail; the mode sits at the peak; the median is between them.</figcaption></figure>
+<table class="compare"><thead><tr><th>Shape</th><th>Order of the measures</th><th>Long tail</th></tr></thead><tbody>
+<tr><td><b>Symmetric</b></td><td>mean = median = mode</td><td>None</td></tr>
+<tr><td><b>Positively (right) skewed</b></td><td><b>mode &lt; median &lt; mean</b></td><td>To the right (a few very large values)</td></tr>
+<tr><td><b>Negatively (left) skewed</b></td><td><b>mean &lt; median &lt; mode</b></td><td>To the left (a few very small values)</td></tr>
+</tbody></table>
+<p>Salary example: mode 52/70, median 54, mean 58. The mean is above the median because of the single large 110 → the data is <b>positively skewed</b>.</p>
+
+<div class="lab" data-lab="central"></div>
+<div class="lab" data-lab="wmean"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> given a small list, compute mean, median (watch odd vs. even n), mode, and a trimmed mean; or a weighted mean from values + weights.</li>
+<li><b>MCQ:</b> "Mean &gt; median &gt; mode indicates…" → <b>positive</b> skew. "Mean &lt; median &lt; mode" → negative skew.</li>
+<li><b>MCQ:</b> "Which measure is used for frequency data via cumulative frequencies?" → the median. "Which measure is sensitive to outliers?" → the mean (fix: trimmed mean or median).</li>
+<li><b>T/F:</b> "A dataset can have more than one mode." True (bimodal, trimodal).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Finding the median without <b>sorting</b> first.</li>
+<li>For even n, taking one middle value instead of <b>averaging the two</b>.</li>
+<li>Dividing a weighted sum by $n$ instead of by $\sum w_i$.</li>
+<li>Mixing up the skew direction: the skew is named after the side of the <b>long tail</b>, which is where the <b>mean</b> is pulled.</li></ul></div>

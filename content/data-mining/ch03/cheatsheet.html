@@ -1,0 +1,45 @@
+<div class="grid two">
+<div class="tile"><h4>Data warehouse (Inmon)</h4><ul>
+<li><b>Subject-oriented:</b> customer/product/sales; excludes data useless for decisions.</li>
+<li><b>Integrated:</b> heterogeneous sources made consistent (hotel price: currency, tax, breakfast, parking).</li>
+<li><b>Time-variant:</b> 5–10 years; every key has a time element.</li>
+<li><b>Nonvolatile:</b> separate, static; only initial loading + access.</li></ul></div>
+<div class="tile"><h4>Formulas &amp; counts (apply them)</h4>
+<p>Cuboids: $2^n$; $k$-D cuboids: $\binom{n}{k}$ (4-D → 16 = 1+4+6+4+1). With hierarchies (textbook): $\prod (L_i+1)$.</p>
+<p>avg $= \sum \text{sum}_p / \sum \text{count}_p$; $\sigma = \sqrt{\sum x^2/n - (\sum x/n)^2}$.</p>
+<p>Bitmap: $\lceil n/8 \rceil$ bytes, $\lceil n/32 \rceil$ words; row-id $= p\times 8 + j$; count 1s with shcount[byte].</p>
+<p>Column store: vertical/horizontal $= k/A$ (3 of 100 attributes → 3%).</p></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>OLTP</th><th>OLAP</th></tr></thead><tbody>
+<tr><td>users / function</td><td>clerk, IT pro / day-to-day ops</td><td>knowledge worker / decision support</td></tr>
+<tr><td>design / data</td><td>application-oriented / current, detailed, flat, isolated</td><td>subject-oriented / historical, summarized, multidimensional, consolidated</td></tr>
+<tr><td>usage / access / unit</td><td>repetitive / read-write on primary key / short transaction</td><td>ad-hoc / lots of scans / complex query</td></tr>
+<tr><td>records / users / size</td><td>tens / thousands / 100 MB–GB</td><td>millions / hundreds / 100 GB–TB</td></tr>
+<tr><td>metric</td><td>transaction throughput</td><td>query throughput, response time</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Architecture</th><th>Contents</th></tr></thead><tbody>
+<tr><td>Top / middle / bottom tier</td><td>Front-end tools / OLAP server / warehouse server (warehouse, data marts, metadata, monitoring, admin)</td></tr>
+<tr><td>ETL</td><td>Extract → clean → transform → load (sort, summarize, views, integrity, indices, partitions) → refresh</td></tr>
+<tr><td>Models</td><td>Enterprise (whole org) · data mart (group subset; independent/dependent) · virtual (views, some materialized)</td></tr>
+<tr><td>Metadata</td><td>Structure · operational (lineage, currency, monitoring) · summarization algorithms · mapping · performance · business data</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Schema</th><th>Shape</th></tr></thead><tbody>
+<tr><td>Star</td><td>1 fact table (keys + measures) + 1 table per dimension</td></tr>
+<tr><td>Snowflake</td><td>Star with dimension hierarchies normalized (item → supplier, location → city)</td></tr>
+<tr><td>Fact constellation (galaxy)</td><td>Several fact tables sharing dimensions (sales + shipping)</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Measure</th><th>Rule</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Distributive</td><td>Combine partition results = result on all data</td><td>count, sum, min, max</td></tr>
+<tr><td>Algebraic</td><td>Function of M (bounded) distributive results</td><td>avg, min_N, std dev</td></tr>
+<tr><td>Holistic</td><td>No constant bound on sub-aggregate storage</td><td>median, mode, rank</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>OLAP op</th><th>Effect (slide example)</th></tr></thead><tbody>
+<tr><td>Roll-up</td><td>Climb hierarchy or drop a dimension (cities → countries: USA 2000, Canada 1000)</td></tr>
+<tr><td>Drill-down</td><td>Reverse: more detail or add a dimension (Q1 400 → Jan 150, Feb 100, Mar 150)</td></tr>
+<tr><td>Slice / dice</td><td>One value on one dimension (time = Q1) / values on several dimensions → sub-cube</td></tr>
+<tr><td>Pivot</td><td>Rotate the view; no values change</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Warehouse</th><th>Lake</th><th>Lakehouse</th></tr></thead><tbody>
+<tr><td>Strength / use</td><td>Governed structured history / BI, OLAP, reporting</td><td>Raw data at scale, many formats / data science, logs, images</td><td>Lake flexibility + warehouse management / BI + ML with transactions</td></tr>
+</tbody></table>
+<p class="muted">Lake: core task = metadata management; most cited = cleaning; tasks: ingestion, extraction, metadata, cleaning, integration, discovery, versioning. Fabric = single access point; virtualization = virtual layer, no ETL (enables fabric); mesh = domain-specific systems. Bitmap index: categorical low-cardinality only. Vertical storage = projection index (OLAP); horizontal for OLTP.</p>

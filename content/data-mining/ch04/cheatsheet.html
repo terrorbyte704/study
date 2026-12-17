@@ -1,0 +1,36 @@
+<div class="grid two">
+<div class="tile"><h4>Support, confidence, frequent</h4>
+<p>$\text{sup}(X)$ = # transactions containing <b>all</b> of X; $s(X) = \text{sup}(X)/N$</p>
+<p>Frequent ⇔ $s(X) \ge$ minsup (equal counts). Convert % to a count: 50% of 5 → ≥ 3.</p>
+<p>Rule $X \to Y$: $s = s(X\cup Y)$, $c = \dfrac{\text{sup}(X\cup Y)}{\text{sup}(X)} = P(Y|X)$. Strong = s ≥ minsup and c ≥ minconf.</p>
+<p>Beer → Diaper (60%, 100%); Diaper → Beer (60%, 75%).</p></div>
+<div class="tile"><h4>Interestingness formulas</h4>
+<p>$\text{lift}(B,C) = \dfrac{s(B\cup C)}{s(B)\,s(C)} = \dfrac{N\,n_{BC}}{n_B\,n_C}$: 1 indep., &gt; 1 positive, &lt; 1 negative</p>
+<p>$\chi^2 = \sum \dfrac{(O-E)^2}{E}$, $E = \dfrac{\text{row}\times\text{col}}{N}$; 2×2 → 1 df, critical 3.841 (α = .05). Direction: O vs E in the BC cell.</p>
+<p>$Kulc = \tfrac12\left(\tfrac{s(A\cup B)}{s(A)} + \tfrac{s(A\cup B)}{s(B)}\right)$, $IR = \dfrac{|s(A)-s(B)|}{s(A)+s(B)-s(A\cup B)}$</p></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>Closed pattern</th><th>Max-pattern</th></tr></thead><tbody>
+<tr><td>Condition</td><td>Frequent; no superset with the <b>same</b> support</td><td>Frequent; no <b>frequent</b> superset</td></tr>
+<tr><td>Compression</td><td>Lossless (supports kept)</td><td>Lossy (supports lost)</td></tr>
+<tr><td>TDB<sub>1</sub>, minsup 1</td><td>2</td><td>1 (frequent: $2^{100}-1$)</td></tr>
+</tbody></table>
+<p class="muted">max ⊆ closed ⊆ frequent. Example {ACD, BCD, ABCD, BD, ABCD}, minsup 3 → 11 frequent, 5 closed ({D}, BD, CD, ACD, BCD), 2 max (ACD, BCD).</p>
+<table class="compare"><thead><tr><th></th><th>Apriori</th><th>FP-growth</th></tr></thead><tbody>
+<tr><td>Search</td><td>Breadth-first, level-wise</td><td>Depth-first, pattern growth</td></tr>
+<tr><td>Key idea</td><td>Downward closure: subsets of frequent are frequent → prune supersets of infrequent</td><td>Compress DB into FP-tree; mine conditional pattern bases recursively</td></tr>
+<tr><td>Candidates</td><td>Yes: self-join F<sub>k</sub> (same first k−1 items, last p &lt; q) + prune (all k-subsets in F<sub>k</sub>)</td><td>None</td></tr>
+<tr><td>Scans</td><td>One per level</td><td>2 (f-list, then tree)</td></tr>
+<tr><td>Stop</td><td>No frequent / candidate set</td><td>Conditional tree empty or a single path (all combinations)</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Apriori by hand</h4><ol><li>Count C<sub>1</sub>, keep F<sub>1</sub>.</li><li>Join F<sub>k</sub> → prune → C<sub>k+1</sub>.</li><li>Scan, keep ≥ minsup → F<sub>k+1</sub>.</li><li>Repeat; return ∪F<sub>k</sub>.</li></ol>
+<p>Slide: {ACD, BCE, ABCE, BE}, minsup 2 → F<sub>1</sub> A B C E; F<sub>2</sub> AC BC BE CE; F<sub>3</sub> BCE:2. F<sub>3</sub> {abc, abd, acd, ace, bcd} → C<sub>4</sub> {abcd} (acde pruned: ade).</p></div>
+<div class="tile"><h4>FP-growth by hand</h4><ol><li>Scan 1: counts → f-list (descending).</li><li>Scan 2: drop infrequent, sort by f-list, insert (share prefixes, +1).</li><li>Bottom item up: prefix paths with the item's count = conditional pattern base.</li><li>Sum item counts in the base; keep ≥ min_sup → conditional FP-tree; append the item; recurse.</li></ol>
+<p>Slide: f-c-a-b-m-p; p: fcam:2, cb:1 → c:3 → cp; m: fca:2, fcab:1 → fca:3 → 7 patterns; 18 frequent in total.</p></div>
+</div>
+<table class="compare"><thead><tr><th>Measure</th><th>Range</th><th>Null-invariant?</th><th>Note</th></tr></thead><tbody>
+<tr><td>χ², Lift</td><td>[0, ∞]</td><td><b>No</b></td><td>Inflated by many null transactions (D: lift 8.44, χ² 670)</td></tr>
+<tr><td>AllConf, Jaccard, Cosine, Kulc, MaxConf</td><td>[0, 1]</td><td>Yes</td><td>min / max / mean variants of $p = P(B|A)$, $q = P(A|B)$</td></tr>
+<tr><td>Kulc + IR</td><td>[0, 1]</td><td>Yes</td><td>Recommended: overall score + degree of imbalance (D4–D6: Kulc 0.5, IR 0 / 0.89 / 0.99)</td></tr>
+</tbody></table>
+<p class="muted">Support–confidence trap: basketball ⇒ cereal [40%, 66.7%] but baseline cereal = 75% → lift 0.89, χ² 55.56 (negative). Objective measures: support, confidence, correlation. Subjective: query-based, unexpected, fresh, timely.</p>

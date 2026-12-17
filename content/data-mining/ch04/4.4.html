@@ -1,0 +1,168 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>If a long itemset is frequent, <b>every</b> piece of it is frequent too, so one long pattern explodes into astronomically many sub-patterns. Instead of listing them all, keep only the "summary" patterns. <b>Closed</b> patterns keep every pattern whose support would <b>drop</b> if you added any item: you can rebuild every frequent pattern <b>with its exact support</b> (lossless). <b>Max-patterns</b> keep only the <b>biggest</b> frequent patterns: you know which patterns are frequent, but not their supports (lossy).</p></div>
+
+<h3>Challenge: there are too many frequent patterns <span class="src">p. 12</span></h3>
+<ul>
+<li>A <b>long pattern contains a combinatorial number of sub-patterns</b>.</li>
+<li>Example: TDB<sub>1</sub> has two transactions, T<sub>1</sub> = {a<sub>1</sub>, …, a<sub>50</sub>} and T<sub>2</sub> = {a<sub>1</sub>, …, a<sub>100</sub>}, with <b>minsup = 1</b> (absolute count). How many frequent itemsets?</li>
+</ul>
+<table class="compare"><thead><tr><th>Size</th><th>Frequent itemsets (support)</th></tr></thead><tbody>
+<tr><td>1-itemsets</td><td>{a<sub>1</sub>}: 2, {a<sub>2</sub>}: 2, …, {a<sub>50</sub>}: 2, {a<sub>51</sub>}: 1, …, {a<sub>100</sub>}: 1</td></tr>
+<tr><td>2-itemsets</td><td>{a<sub>1</sub>, a<sub>2</sub>}: 2, …, {a<sub>1</sub>, a<sub>50</sub>}: 2, {a<sub>1</sub>, a<sub>51</sub>}: 1, …, {a<sub>99</sub>, a<sub>100</sub>}: 1</td></tr>
+<tr><td>…</td><td>…</td></tr>
+<tr><td>99-itemsets</td><td>{a<sub>1</sub>, …, a<sub>99</sub>}: 1, …, {a<sub>2</sub>, …, a<sub>100</sub>}: 1</td></tr>
+<tr><td>100-itemset</td><td>{a<sub>1</sub>, …, a<sub>100</sub>}: 1</td></tr>
+</tbody></table>
+<p>Every non-empty subset of {a<sub>1</sub>, …, a<sub>100</sub>} appears at least once (in T<sub>2</sub>), so all of them are frequent:</p>
+<div class="formula">$$\binom{100}{1} + \binom{100}{2} + \binom{100}{3} + \cdots + \binom{100}{100} = 2^{100} - 1$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$\binom{100}{k}$</td><td>integer</td><td>Number of ways to choose k items out of 100 = number of k-itemsets</td></tr>
+<tr><td>$2^{100} - 1$</td><td>integer</td><td>All subsets of 100 items ($2^{100}$) minus the empty set</td></tr>
+</tbody></table>
+<ul><li><b>Boundary cases:</b> with n items the count is $2^n - 1$: n = 1 → 1, n = 3 → 7, n = 10 → 1,023, n = 100 → about $1.27 \times 10^{30}$. It doubles with every extra item.</li></ul>
+<p>That is <b>a too huge set for anyone to compute or store!</b> Two solutions follow.</p>
+
+<h3>Solution 1: closed patterns <span class="src">p. 13</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>A pattern (itemset) X is <b>closed</b> if X is <b>frequent</b>, and there exists <b>no super-pattern</b> Y ⊃ X <b>with the same support</b> as X.</p></div>
+<div class="worked"><div class="worked-title">🧮 TDB<sub>1</sub>, minsup = 1: how many closed patterns?</div>
+<ol class="steps">
+<li>Any subset of {a<sub>1</sub>, …, a<sub>50</sub>} has support 2. If it is smaller than {a<sub>1</sub>, …, a<sub>50</sub>}, that superset has the <b>same</b> support 2 → not closed. Only {a<sub>1</sub>, …, a<sub>50</sub>} itself is closed (adding any a<sub>51+</sub> drops support to 1).</li>
+<li>Any itemset containing some of a<sub>51</sub>…a<sub>100</sub> has support 1. Its superset {a<sub>1</sub>, …, a<sub>100</sub>} also has support 1 → not closed, except {a<sub>1</sub>, …, a<sub>100</sub>} itself (no superset exists).</li>
+</ol>
+<div class="verdict">Answer: <b>two</b> closed patterns: P<sub>1</sub>: "{a<sub>1</sub>, …, a<sub>50</sub>}: 2" and P<sub>2</sub>: "{a<sub>1</sub>, …, a<sub>100</sub>}: 1".</div></div>
+<ul>
+<li><b>Closed pattern is a lossless compression</b> of frequent patterns: it <b>reduces the number of patterns</b> but <b>does not lose the support information</b>.</li>
+<li>You will still be able to say "{a<sub>2</sub>, …, a<sub>40</sub>}: 2" and "{a<sub>5</sub>, a<sub>51</sub>}: 1". <span class="muted">(Clarification of how: a pattern's support = the largest support among the closed patterns that contain it. {a<sub>2</sub>, …, a<sub>40</sub>} is inside P<sub>1</sub> (2) and P<sub>2</sub> (1) → 2. {a<sub>5</sub>, a<sub>51</sub>} is only inside P<sub>2</sub> → 1.)</span></li>
+</ul>
+
+<h3>Solution 2: max-patterns <span class="src">p. 14</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>A pattern X is a <b>max-pattern</b> (maximal frequent pattern) if X is <b>frequent</b> and there exists <b>no frequent super-pattern</b> Y ⊃ X.</p></div>
+<ul>
+<li><b>Difference from closed patterns:</b> we do <b>not</b> retain the exact support of the sub-patterns of a max-pattern.</li>
+<li>TDB<sub>1</sub>, minsup = 1: <b>one</b> max-pattern, P: "{a<sub>1</sub>, …, a<sub>100</sub>}: 1" (every other frequent itemset sits inside it).</li>
+<li><b>Max-pattern is a lossy compression!</b> We only know {a<sub>1</sub>, …, a<sub>40</sub>} is frequent (it's inside P), but we <b>no longer know its real support</b> (which is 2).</li>
+<li>Thus in many applications, <b>mining closed patterns is more desirable</b> than mining max-patterns.</li>
+</ul>
+<table class="compare"><thead><tr><th></th><th>Closed pattern</th><th>Max-pattern</th></tr></thead><tbody>
+<tr><td>Condition</td><td>Frequent, and no superset with the <b>same support</b></td><td>Frequent, and no superset that is <b>frequent</b> at all</td></tr>
+<tr><td>TDB<sub>1</sub> (minsup = 1)</td><td>2 patterns</td><td>1 pattern</td></tr>
+<tr><td>Compression</td><td><b>Lossless</b>: all frequent patterns and their supports recoverable</td><td><b>Lossy</b>: which patterns are frequent is known, their supports are lost</td></tr>
+<tr><td>Size</td><td>More patterns</td><td>Fewer patterns</td></tr>
+<tr><td>Preferred?</td><td>Yes, in many applications</td><td>Only when supports aren't needed</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Note (follows from the definitions)</div>
+<p>Every max-pattern is also closed (if no superset is frequent, no superset can have the same support). So <b>max-patterns ⊆ closed patterns ⊆ frequent patterns</b>. The example below shows 2 ⊆ 5 ⊆ 11.</p></div>
+
+<h3>Worked example: find frequent, closed and max patterns <span class="src">pp. 15–18</span></h3>
+<div class="grid two">
+<div class="tile"><h4>TDB (minsup = 3)</h4>
+<table class="data"><thead><tr><th>TID</th><th>List of items</th></tr></thead><tbody>
+<tr><td>1</td><td>A, C, D</td></tr><tr><td>2</td><td>B, C, D</td></tr><tr><td>3</td><td>A, B, C, D</td></tr><tr><td>4</td><td>B, D</td></tr><tr><td>5</td><td>A, B, C, D</td></tr>
+</tbody></table></div>
+<div class="tile"><h4>Method for each itemset</h4><ol>
+<li>Count its support. If &lt; 3 → <b>not frequent</b>, ignore.</li>
+<li>Look at its <b>frequent</b> supersets. Any with the <b>same</b> count → <b>not closed</b>.</li>
+<li>Any frequent superset at all → <b>not maximal</b>.</li></ol></div>
+</div>
+<table class="data"><thead><tr><th>Itemset</th><th>sup</th><th>Frequent?</th><th>Closed?</th><th>Maximal?</th><th>Reason (slide)</th></tr></thead><tbody>
+<tr><td>{A}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {A, C}, {A, D} with the same count 3</td></tr>
+<tr><td>{B}</td><td>4</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {B, D} (4)</td></tr>
+<tr><td>{C}</td><td>4</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {C, D} (4)</td></tr>
+<tr><td>{D}</td><td>5</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset has count 5; but it has frequent supersets</td></tr>
+<tr><td>{A, B}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>support &lt; 3 → ignore</td></tr>
+<tr><td>{A, C}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {A, C, D} (3)</td></tr>
+<tr><td>{A, D}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {A, C, D} (3)</td></tr>
+<tr><td>{B, C}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {B, C, D} (3)</td></tr>
+<tr><td>{B, D}</td><td>4</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset with support 4; {B, C, D} is frequent</td></tr>
+<tr><td>{C, D}</td><td>4</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset with support 4; {A, C, D} is frequent</td></tr>
+<tr><td>{A, B, C}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>not frequent → ignore</td></tr>
+<tr><td>{A, B, D}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>not frequent → ignore</td></tr>
+<tr><td>{A, C, D}</td><td>3</td><td>✓</td><td><b>✓</b></td><td><b>✓</b></td><td>only superset {A, B, C, D} has 2 → not frequent</td></tr>
+<tr><td>{B, C, D}</td><td>3</td><td>✓</td><td><b>✓</b></td><td><b>✓</b></td><td>only superset {A, B, C, D} has 2 → not frequent</td></tr>
+<tr><td>{A, B, C, D}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>not frequent → ignore</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 700 296" width="700" role="img" aria-label="Itemset lattice for the five-transaction example: infrequent sets dashed, frequent sets outlined, closed sets green, maximal sets red">
+<line x1="140" y1="52" x2="100" y2="94" class="s-line" stroke-width="1"/>
+<line x1="280" y1="52" x2="100" y2="94" class="s-line" stroke-width="1"/>
+<line x1="140" y1="52" x2="200" y2="94" class="s-line" stroke-width="1"/>
+<line x1="420" y1="52" x2="200" y2="94" class="s-line" stroke-width="1"/>
+<line x1="140" y1="52" x2="300" y2="94" class="s-line" stroke-width="1"/>
+<line x1="560" y1="52" x2="300" y2="94" class="s-line" stroke-width="1"/>
+<line x1="280" y1="52" x2="400" y2="94" class="s-line" stroke-width="1"/>
+<line x1="420" y1="52" x2="400" y2="94" class="s-line" stroke-width="1"/>
+<line x1="280" y1="52" x2="500" y2="94" class="s-line" stroke-width="1"/>
+<line x1="560" y1="52" x2="500" y2="94" class="s-line" stroke-width="1"/>
+<line x1="420" y1="52" x2="600" y2="94" class="s-line" stroke-width="1"/>
+<line x1="560" y1="52" x2="600" y2="94" class="s-line" stroke-width="1"/>
+<line x1="100" y1="122" x2="140" y2="164" class="s-line" stroke-width="1"/>
+<line x1="200" y1="122" x2="140" y2="164" class="s-line" stroke-width="1"/>
+<line x1="400" y1="122" x2="140" y2="164" class="s-line" stroke-width="1"/>
+<line x1="100" y1="122" x2="280" y2="164" class="s-line" stroke-width="1"/>
+<line x1="300" y1="122" x2="280" y2="164" class="s-line" stroke-width="1"/>
+<line x1="500" y1="122" x2="280" y2="164" class="s-line" stroke-width="1"/>
+<line x1="200" y1="122" x2="420" y2="164" class="s-line" stroke-width="1"/>
+<line x1="300" y1="122" x2="420" y2="164" class="s-line" stroke-width="1"/>
+<line x1="600" y1="122" x2="420" y2="164" class="s-line" stroke-width="1"/>
+<line x1="400" y1="122" x2="560" y2="164" class="s-line" stroke-width="1"/>
+<line x1="500" y1="122" x2="560" y2="164" class="s-line" stroke-width="1"/>
+<line x1="600" y1="122" x2="560" y2="164" class="s-line" stroke-width="1"/>
+<line x1="140" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
+<line x1="280" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
+<line x1="420" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
+<line x1="560" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
+<rect x="105" y="24" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
+<text x="140" y="43" font-size="13" text-anchor="middle">A:3</text>
+<rect x="245" y="24" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
+<text x="280" y="43" font-size="13" text-anchor="middle">B:4</text>
+<rect x="385" y="24" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
+<text x="420" y="43" font-size="13" text-anchor="middle">C:4</text>
+<rect x="525" y="24" width="70" height="28" rx="7" class="s-accent f-card" stroke-width="2.6"/>
+<text x="560" y="43" font-size="13" text-anchor="middle">D:5</text>
+<rect x="65" y="94" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="100" y="113" font-size="13" text-anchor="middle" class="t-muted">AB:2</text>
+<rect x="165" y="94" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
+<text x="200" y="113" font-size="13" text-anchor="middle">AC:3</text>
+<rect x="265" y="94" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
+<text x="300" y="113" font-size="13" text-anchor="middle">AD:3</text>
+<rect x="365" y="94" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
+<text x="400" y="113" font-size="13" text-anchor="middle">BC:3</text>
+<rect x="465" y="94" width="70" height="28" rx="7" class="s-accent f-card" stroke-width="2.6"/>
+<text x="500" y="113" font-size="13" text-anchor="middle">BD:4</text>
+<rect x="565" y="94" width="70" height="28" rx="7" class="s-accent f-card" stroke-width="2.6"/>
+<text x="600" y="113" font-size="13" text-anchor="middle">CD:4</text>
+<rect x="105" y="164" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="140" y="183" font-size="13" text-anchor="middle" class="t-muted">ABC:2</text>
+<rect x="245" y="164" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="280" y="183" font-size="13" text-anchor="middle" class="t-muted">ABD:2</text>
+<rect x="385" y="164" width="70" height="28" rx="7" class="s-hot f-card" stroke-width="3"/>
+<text x="420" y="183" font-size="13" text-anchor="middle">ACD:3</text>
+<rect x="525" y="164" width="70" height="28" rx="7" class="s-hot f-card" stroke-width="3"/>
+<text x="560" y="183" font-size="13" text-anchor="middle">BCD:3</text>
+<rect x="315" y="234" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="350" y="253" font-size="13" text-anchor="middle" class="t-muted">ABCD:2</text>
+<g transform="translate(10,272)"><rect x="0" y="0" width="22" height="14" rx="3" class="s-line f-card" stroke-dasharray="4 3"/><text x="28" y="12" font-size="12" class="t-muted">infrequent (sup &lt; 3)</text>
+<rect x="170" y="0" width="22" height="14" rx="3" class="s-accent2 f-card" stroke-width="1.4"/><text x="198" y="12" font-size="12">frequent only</text>
+<rect x="310" y="0" width="22" height="14" rx="3" class="s-accent f-card" stroke-width="2.6"/><text x="338" y="12" font-size="12">closed (not maximal)</text>
+<rect x="490" y="0" width="22" height="14" rx="3" class="s-hot f-card" stroke-width="3"/><text x="518" y="12" font-size="12">maximal (and closed)</text></g>
+</svg><figcaption>The itemset lattice of the example. Lines join each itemset to its supersets one level down.</figcaption></figure>
+<div class="worked"><div class="worked-title">✅ Final answer (p. 18)</div>
+<ul>
+<li><b>Frequent itemsets (11):</b> {A}, {B}, {C}, {D}, {A, C}, {A, D}, {B, C}, {B, D}, {C, D}, {A, C, D}, {B, C, D}</li>
+<li><b>Closed frequent itemsets (5):</b> {D}, {B, D}, {C, D}, {A, C, D}, {B, C, D}</li>
+<li><b>Maximal frequent itemsets (2):</b> {A, C, D}, {B, C, D}</li>
+</ul>
+<div class="verdict">Check losslessness: sup{A} = max over closed supersets {A, C, D}: 3 → 3 ✓. sup{B} = max({B, D}: 4, {B, C, D}: 3) = 4 ✓.</div></div>
+
+<div class="lab" data-lab="closedmax"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> "Given this TDB and minsup, list the frequent, closed and maximal itemsets" is a classic descriptive question. Build the table above, level by level.</li>
+<li><b>MCQ:</b> "Which compression is lossless?" → <b>closed</b>. "Which is lossy?" → <b>max-patterns</b>.</li>
+<li><b>T/F:</b> "Every closed itemset is maximal." <b>False</b> ({D} is closed, not maximal). "Every maximal itemset is closed." <b>True</b>.</li>
+<li><b>Calculation:</b> number of non-empty itemsets from n items = $2^n - 1$.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Calling an itemset "not closed" because it has a superset at all. It must be a superset with the <b>same</b> support.</li>
+<li>Comparing with <b>infrequent</b> supersets for maximality. Only <b>frequent</b> supersets block maximality ({A, C, D} is maximal even though {A, B, C, D} exists).</li>
+<li>Forgetting that closed and maximal itemsets must be <b>frequent</b> first.</li></ul></div>

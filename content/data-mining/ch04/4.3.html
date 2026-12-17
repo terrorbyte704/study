@@ -1,0 +1,76 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>"{Beer, Diaper} is frequent" tells you they appear together. A <b>rule</b> says more: "<b>if</b> a basket has diapers, <b>then</b> it probably has beer". Two numbers judge a rule. <b>Support</b>: how often the whole combination appears (is it common enough to matter?). <b>Confidence</b>: among baskets with the "if" part, how many also have the "then" part (how reliable is the rule?).</p></div>
+
+<h3>From frequent itemsets to association rules <span class="src">p. 9</span></h3>
+<ul>
+<li>Compared with itemsets, <b>association rules can be more telling</b>. Example: <b>Diaper → Beer</b>: buying diapers may likely lead to buying beer.</li>
+<li><b>Notation:</b> $X \cup Y$ is the <b>union of two itemsets</b>: the itemset that contains <b>both</b> X and Y. {Beer} ∪ {Diaper} = {Beer, Diaper}.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 520 230" width="520" role="img" aria-label="Venn diagram: transactions containing beer and transactions containing diaper overlap; the overlap contains both, which is the itemset Beer union Diaper">
+<ellipse cx="200" cy="115" rx="130" ry="80" class="s-warn" stroke-width="2" fill-opacity="0"/>
+<ellipse cx="320" cy="115" rx="130" ry="80" class="s-accent2" stroke-width="2" fill-opacity="0"/>
+<text x="130" y="120" font-size="15" font-weight="700" class="f-warn">Beer</text>
+<text x="360" y="120" font-size="15" font-weight="700" class="f-accent2">Diaper</text>
+<text x="260" y="108" font-size="12" text-anchor="middle">{Beer} ∪ {Diaper}</text>
+<text x="260" y="126" font-size="12" text-anchor="middle">= {Beer, Diaper}</text>
+<text x="60" y="222" font-size="12" class="t-muted">Transactions containing beer</text>
+<text x="300" y="222" font-size="12" class="t-muted">Transactions containing diaper</text>
+<text x="260" y="22" font-size="12" text-anchor="middle" class="t-muted">Overlap = transactions containing both</text>
+<line x1="260" y1="28" x2="260" y2="92" class="s-muted" stroke-dasharray="3 3"/>
+</svg><figcaption>The <b>itemset</b> X ∪ Y is bigger (more items), but the set of <b>transactions</b> that contain it is the <b>overlap</b> of the two circles.</figcaption></figure>
+
+<h3>Support and confidence of a rule X → Y <span class="src">p. 10</span></h3>
+<p>To measure the strength of a rule $X \to Y$ (X and Y are both itemsets) we compute two metrics:</p>
+<div class="formula">$$s(X \to Y) = s(X \cup Y) = \frac{\text{sup}(X \cup Y)}{N} \qquad c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)} = P(Y \mid X)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$X$</td><td>itemset</td><td>The rule's left side (antecedent, the "if" part)</td></tr>
+<tr><td>$Y$</td><td>itemset</td><td>The rule's right side (consequent, the "then" part)</td></tr>
+<tr><td>$\text{sup}(X \cup Y)$</td><td>count</td><td>Transactions containing <b>both</b> X and Y (the slide writes sup(X, Y))</td></tr>
+<tr><td>$\text{sup}(X)$</td><td>count</td><td>Transactions containing X</td></tr>
+<tr><td>$N$</td><td>count</td><td>Number of transactions</td></tr>
+<tr><td>$s$</td><td>fraction</td><td><b>Support</b> of the rule = relative support of X ∪ Y</td></tr>
+<tr><td>$c$</td><td>fraction</td><td><b>Confidence</b> = <b>conditional probability</b> that a transaction containing X also contains Y</td></tr>
+</tbody></table>
+<ul>
+<li>Slide examples: $s\{\text{Diaper, Beer}\} = 3/5 = 0.6$ (60%), and $c(\text{Diaper} \to \text{Beer}) = \text{sup}\{\text{Diaper, Beer}\}/\text{sup}\{\text{Diaper}\} = 3/4 = 0.75$.</li>
+<li>In pattern analysis we want rules that <b>dominate the database</b>: support ensures the <b>popularity</b> of X and Y together; confidence ensures their <b>correlation</b> (how strongly X implies Y).</li>
+</ul>
+
+<h4>Boundary cases</h4>
+<ul>
+<li>$c = 1$ (100%): <b>every</b> transaction with X also has Y (Beer → Diaper). $c = 0$: X and Y never appear together.</li>
+<li><b>Direction matters for confidence</b>, not for support: $s(X\to Y) = s(Y \to X)$, but $c(\text{Beer}\to\text{Diaper}) = 100\%$ while $c(\text{Diaper}\to\text{Beer}) = 75\%$ (different denominators).</li>
+<li>Confidence is always ≥ support of the rule, because $\text{sup}(X) \le N$.</li>
+<li>If $\text{sup}(X) = 0$ the confidence is undefined (no transaction to condition on).</li>
+</ul>
+
+<h3>Mining frequent itemsets and association rules <span class="src">p. 11</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Association rule mining</div>
+<p>Given two thresholds <b>minsup</b> and <b>minconf</b>, find <b>all</b> rules $X \to Y$ (s, c) such that $s \ge$ minsup <b>and</b> $c \ge$ minconf.</p></div>
+<div class="worked"><div class="worked-title">🧮 Slide example: minsup = 50%, minconf = 50%</div>
+<ol class="steps">
+<li><b>Frequent itemsets (from 4.2):</b> 1-itemsets Beer: 3, Nuts: 3, Diaper: 4, Eggs: 3; 2-itemset {Beer, Diaper}: 3.</li>
+<li><b>Candidate rules</b> come from frequent itemsets with ≥ 2 items, split into a left and right side: {Beer, Diaper} gives Beer → Diaper and Diaper → Beer.</li>
+<li><b>Beer → Diaper:</b> $s = 3/5 = 60\%$, $c = \text{sup}\{\text{Beer, Diaper}\}/\text{sup}\{\text{Beer}\} = 3/3 = 100\%$.</li>
+<li><b>Diaper → Beer:</b> $s = 3/5 = 60\%$, $c = 3/4 = 75\%$.</li>
+<li><b>Check thresholds:</b> both have s = 60% ≥ 50% and c ≥ 50%.</li>
+</ol>
+<div class="verdict">Answer: Beer → Diaper (60%, 100%) and Diaper → Beer (60%, 75%).</div></div>
+<details class="reveal"><summary>Slide question: are these all the rules satisfying the two conditions? (solved)</summary><div>
+<p><b>Yes.</b> A rule's support equals the support of $X \cup Y$, so $X \cup Y$ must itself be a <b>frequent itemset</b> with at least 2 items (X and Y are non-empty and don't overlap). The only such itemset is {Beer, Diaper}, which can be split in only two ways, and both rules pass minconf = 50%. A rule like Beer → Eggs fails at once: s{Beer, Eggs} = 20% &lt; 50%.</p></div></details>
+<div class="grid two">
+<div class="tile"><h4>Observation 1</h4><p>Mining association rules and mining frequent patterns are <b>very close problems</b>: once you have the frequent itemsets, rules are just splits of them checked for confidence.</p></div>
+<div class="tile"><h4>Observation 2</h4><p><b>Scalable methods</b> are needed for mining large datasets (next: Apriori, FP-growth).</p></div>
+</div>
+
+<div class="lab" data-lab="supconf"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> "Compute support and confidence of A → B from this TDB" is the most likely calculation of the chapter. Count sup(A ∪ B) and sup(A), then divide.</li>
+<li><b>MCQ:</b> "Confidence of X → Y is…" → $P(Y \mid X)$ = sup(X ∪ Y) / sup(X).</li>
+<li><b>T/F:</b> "c(X → Y) = c(Y → X)." <b>False</b> (only support is symmetric).</li>
+<li><b>Strong rule</b> = meets <b>both</b> minsup and minconf.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Dividing by sup(Y) instead of sup(X). The denominator is always the <b>left side</b>.</li>
+<li>Reading X ∪ Y as "transactions with X <b>or</b> Y". It is the itemset with <b>both</b>, so you count transactions that contain both.</li>
+<li>Using sup(X) as the rule's support. The rule's support is sup(X ∪ Y).</li></ul></div>

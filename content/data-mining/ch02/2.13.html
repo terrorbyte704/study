@@ -1,0 +1,88 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Income ranges over tens of thousands; age ranges over a few dozen. Feed both into a Euclidean distance and income drowns out age completely. <b>Normalization</b> rescales each attribute to a comparable range. <b>Min-max</b> stretches the range onto a ruler you choose (e.g. 0 to 1). <b>Z-score</b> says "how many standard deviations from the mean". <b>Decimal scaling</b> just moves the decimal point until every value is below 1 in size.</p></div>
+
+<h3>Data transformation <span class="src">p. 57</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>function that maps the entire set of values of a given attribute to a new set of replacement values</b> such that <b>each old value can be identified with one of the new values</b>.</p></div>
+<table class="compare"><thead><tr><th>Method</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Smoothing</b></td><td>Remove noise from data (binning, regression, clustering; 2.11, 2.14)</td></tr>
+<tr><td><b>Attribute/feature construction</b></td><td>New attributes constructed from the given ones (e.g. area = width × height)</td></tr>
+<tr><td><b>Aggregation</b></td><td>Summarization, data cube construction (e.g. daily sales → monthly totals)</td></tr>
+<tr><td><b>Normalization</b></td><td>Scaled to fall within a <b>smaller, specified range</b>: <b>min-max</b>, <b>z-score</b>, <b>decimal scaling</b></td></tr>
+<tr><td><b>Discretization</b></td><td>Concept hierarchy climbing (e.g. age → young / middle-aged / senior; 2.14)</td></tr>
+</tbody></table>
+
+<h3>(1) Min-max normalization <span class="src">p. 58</span></h3>
+<p>Maps attribute $A$ linearly onto a new range $[new\_min_A,\ new\_max_A]$:</p>
+<div class="formula">$$v' = \frac{v - min_A}{max_A - min_A}\,(new\_max_A - new\_min_A) + new\_min_A$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$v$</td><td>scalar</td><td>Original value</td></tr>
+<tr><td>$v'$</td><td>scalar</td><td>Normalized value</td></tr>
+<tr><td>$min_A,\ max_A$</td><td>scalars</td><td>Smallest and largest values of attribute $A$ in the data</td></tr>
+<tr><td>$new\_min_A,\ new\_max_A$</td><td>scalars</td><td>Target range (often 0.0 and 1.0)</td></tr>
+<tr><td>$\frac{v - min_A}{max_A - min_A}$</td><td>scalar in [0, 1]</td><td>How far along the old range $v$ is (a fraction)</td></tr>
+</tbody></table>
+<h4>Boundary cases</h4>
+<ul><li>$v = min_A$ → $v' = new\_min_A$; $v = max_A$ → $v' = new\_max_A$. Relative order and spacing are preserved.</li>
+<li>A future value outside $[min_A, max_A]$ maps <b>outside</b> the new range (e.g. above 1.0).</li>
+<li>$max_A = min_A$ (constant attribute): division by 0, undefined.</li>
+<li>One huge outlier sets $max_A$, so all ordinary values get squeezed near $new\_min_A$.</li></ul>
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 58): income</div>
+<ol class="steps">
+<li><b>Given:</b> income ranges from 12,000 to 98,000; normalize to [0.0, 1.0]; value $v$ = 73,600</li>
+<li><b>Formula:</b> $v' = \frac{v - min_A}{max_A - min_A}(new\_max_A - new\_min_A) + new\_min_A$</li>
+<li><b>Substitute:</b> $v' = \frac{73{,}600 - 12{,}000}{98{,}000 - 12{,}000}(1.0 - 0) + 0$</li>
+<li><b>Compute:</b> $\frac{61{,}600}{86{,}000} \times 1.0 + 0 = 0.716$</li>
+</ol>
+<div class="verdict">Answer: 73,600 → 0.716.</div></div>
+<div class="callout note"><div class="callout-title">📝 Slide inconsistency</div><p>The slide text says "Then <b>73,000</b> is mapped to…" but the calculation uses <b>73,600</b> (which gives 0.716). With 73,000 the answer would be 61,000 / 86,000 = 0.709. The z-score example on the same slide also uses 73,600, so 73,600 is the intended value.</p></div>
+<div class="worked"><div class="worked-title">🧮 Extra: the same value onto [−1, 1]</div>
+<ol class="steps"><li>$v' = 0.7163 \times (1 - (-1)) + (-1) = 0.7163 \times 2 - 1 = 0.433$</li></ol>
+<div class="verdict">Answer: 0.433. Same fraction of the way along, on a different ruler.</div></div>
+
+<h3>(2) Z-score normalization <span class="src">p. 58</span></h3>
+<div class="formula">$$v' = \frac{v - \mu_A}{\sigma_A}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$\mu_A$</td><td>scalar</td><td>Mean of attribute $A$</td></tr>
+<tr><td>$\sigma_A$</td><td>scalar &gt; 0</td><td>Standard deviation of attribute $A$</td></tr>
+<tr><td>$v'$</td><td>scalar (any sign)</td><td>The z-score: how many standard deviations $v$ is above (+) or below (−) the mean</td></tr>
+</tbody></table>
+<div class="callout key"><div class="callout-title">🔑 Highlighted on the slide</div><p><b>Z-score:</b> the <b>distance between the raw score and the population mean in the unit of the standard deviation</b>.</p></div>
+<h4>Boundary cases</h4>
+<ul><li>$v = \mu_A$ → $v' = 0$; $v = \mu_A + \sigma_A$ → $v' = 1$; below the mean → negative.</li>
+<li>$\sigma_A = 0$ → undefined.</li>
+<li>No fixed output range. On normal data about 99.7% of z-scores fall in [−3, 3] (2.3), so $|v'| &gt; 3$ is a natural outlier flag.</li>
+<li><i>Clarification:</i> unlike min-max, it doesn't need the actual min and max, so one extreme value doesn't squash everything else as badly.</li></ul>
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 58)</div>
+<ol class="steps"><li><b>Given:</b> $\mu$ = 54,000, $\sigma$ = 16,000, $v$ = 73,600</li>
+<li><b>Substitute:</b> $v' = \frac{73{,}600 - 54{,}000}{16{,}000}$</li>
+<li><b>Compute:</b> $\frac{19{,}600}{16{,}000} = 1.225$</li></ol>
+<div class="verdict">Answer: 1.225, i.e. 73,600 is 1.225 standard deviations above the mean.</div></div>
+
+<h3>(3) Normalization by decimal scaling <span class="src">p. 58</span></h3>
+<div class="formula">$$v' = \frac{v}{10^{\,j}} \qquad \text{where } j \text{ is the smallest integer such that } \max(|v'|) &lt; 1$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$j$</td><td>integer ≥ 0</td><td>How many places to move the decimal point (same $j$ for every value of the attribute)</td></tr>
+<tr><td>$\max(|v'|)$</td><td>scalar</td><td>The largest absolute normalized value: must end up <b>strictly below 1</b></td></tr>
+</tbody></table>
+<h4>Boundary cases</h4>
+<ul><li>$j$ is set by the value with the <b>largest absolute value</b>, negatives included.</li>
+<li>If that value is exactly a power of 10 (e.g. 1,000), $10^3$ would give exactly 1, which is not &lt; 1, so $j = 4$.</li>
+<li>If every $|v| &lt; 1$ already, $j = 0$ (nothing changes).</li></ul>
+<div class="worked"><div class="worked-title">🧮 Worked example (the slide gives no numbers)</div>
+<ol class="steps"><li><b>Given:</b> values of A range from −986 to 917</li>
+<li><b>Largest absolute value:</b> $|-986| = 986$</li>
+<li><b>Find $j$:</b> $986/10^2 = 9.86$ (not &lt; 1); $986/10^3 = 0.986 &lt; 1$ → $j = 3$</li>
+<li><b>Scale:</b> $-986 \to -0.986$, $917 \to 0.917$</li></ol>
+<div class="verdict">Answer: j = 3; −986 → −0.986 and 917 → 0.917.</div></div>
+
+<div class="lab" data-lab="normalize"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data (CLO 4):</b> normalize a value by min-max (any target range), by z-score (μ, σ given) and by decimal scaling (find $j$ first). These are classic calculator questions.</li>
+<li><b>MCQ:</b> "The z-score is the distance from the mean in units of…" → the standard deviation.</li>
+<li><b>MCQ:</b> "Which method uses the smallest $j$ with $\max|v'| &lt; 1$?" → decimal scaling.</li>
+<li><b>List:</b> transformation methods: smoothing, attribute construction, aggregation, normalization, discretization.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Forgetting the "$+ new\_min_A$" at the end when the target range doesn't start at 0.</li>
+<li>Dividing by $max_A$ instead of by $max_A - min_A$.</li>
+<li>Decimal scaling: picking $j$ from the largest <b>positive</b> value and ignoring a bigger negative one.</li></ul></div>

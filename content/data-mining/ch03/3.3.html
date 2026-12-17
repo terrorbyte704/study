@@ -1,0 +1,77 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Think of a restaurant. Raw ingredients arrive from many suppliers (<b>data sources</b>). The kitchen cleans and prepares them (<b>ETL</b>) and stores them in the pantry (<b>warehouse server, bottom tier</b>). Chefs combine them into dishes on demand (<b>OLAP server, middle tier</b>). Waiters bring the dishes to customers (<b>front-end tools, top tier</b>). The recipe book that says what is where is the <b>metadata</b>.</p></div>
+
+<h3>The multi-tiered architecture <span class="src">p. 12</span></h3>
+<figure class="fig"><svg viewBox="0 0 720 430" width="720" role="img" aria-label="Three-tier data warehouse architecture: data sources, ETL, bottom tier warehouse server, middle tier OLAP servers, top tier front-end tools">
+<g font-size="12">
+<text x="560" y="28" font-size="13" font-weight="700" class="f-accent">Top tier: front-end tools</text>
+<rect x="40" y="12" width="140" height="40" rx="6" class="s-accent f-card" stroke-width="1.5"/><text x="110" y="37" text-anchor="middle">Query / report</text>
+<rect x="200" y="12" width="140" height="40" rx="6" class="s-accent f-card" stroke-width="1.5"/><text x="270" y="37" text-anchor="middle">Analysis</text>
+<rect x="360" y="12" width="140" height="40" rx="6" class="s-accent f-card" stroke-width="1.5"/><text x="430" y="37" text-anchor="middle">Data mining</text>
+<text x="270" y="76" text-anchor="middle" class="t-muted">▲ output</text>
+<line x1="0" y1="88" x2="720" y2="88" class="s-line" stroke-dasharray="5 4"/>
+<text x="560" y="118" font-size="13" font-weight="700" class="f-accent2">Middle tier: OLAP server</text>
+<rect x="90" y="100" width="150" height="44" rx="6" class="s-accent2 f-card" stroke-width="1.5"/><text x="165" y="127" text-anchor="middle">OLAP server</text>
+<rect x="300" y="100" width="150" height="44" rx="6" class="s-accent2 f-card" stroke-width="1.5"/><text x="375" y="127" text-anchor="middle">OLAP server</text>
+<line x1="0" y1="160" x2="720" y2="160" class="s-line" stroke-dasharray="5 4"/>
+<text x="560" y="186" font-size="13" font-weight="700" class="f-warn">Bottom tier:</text><text x="560" y="202" font-size="13" font-weight="700" class="f-warn">data warehouse server</text>
+<rect x="20" y="172" width="100" height="32" rx="6" class="s-muted f-card"/><text x="70" y="193" text-anchor="middle">Monitoring</text>
+<rect x="130" y="172" width="110" height="32" rx="6" class="s-muted f-card"/><text x="185" y="193" text-anchor="middle">Administration</text>
+<rect x="20" y="216" width="220" height="32" rx="6" class="s-muted f-card"/><text x="130" y="237" text-anchor="middle">Metadata repository</text>
+<rect x="260" y="172" width="130" height="76" rx="8" class="s-warn f-card" stroke-width="1.8"/><text x="325" y="215" text-anchor="middle" font-weight="700">Data warehouse</text>
+<rect x="410" y="172" width="110" height="76" rx="8" class="s-warn f-card" stroke-width="1.8"/><text x="465" y="215" text-anchor="middle" font-weight="700">Data marts</text>
+<line x1="390" y1="210" x2="410" y2="210" class="s-warn" stroke-width="1.6"/>
+<line x1="165" y1="144" x2="300" y2="172" class="s-accent2" stroke-width="1.4"/><line x1="375" y1="144" x2="455" y2="172" class="s-accent2" stroke-width="1.4"/>
+<line x1="0" y1="262" x2="720" y2="262" class="s-line" stroke-dasharray="5 4"/>
+<rect x="240" y="272" width="200" height="70" rx="8" class="s-hot f-card" stroke-width="1.6"/>
+<text x="340" y="292" text-anchor="middle" font-weight="700" class="f-hot">ETL</text>
+<text x="340" y="310" text-anchor="middle">Extract · Clean · Transform</text><text x="340" y="328" text-anchor="middle">Load · Refresh</text>
+<line x1="340" y1="272" x2="340" y2="250" class="s-hot" stroke-width="2"/><text x="350" y="266" class="f-hot">▲</text>
+<text x="560" y="312" font-size="13" font-weight="700">Data</text>
+<rect x="80" y="370" width="230" height="40" rx="6" class="s-muted f-card"/><text x="195" y="395" text-anchor="middle">Operational databases</text>
+<rect x="370" y="370" width="230" height="40" rx="6" class="s-muted f-card"/><text x="485" y="395" text-anchor="middle">External sources</text>
+<line x1="195" y1="370" x2="300" y2="342" class="s-muted" stroke-width="1.5"/><line x1="485" y1="370" x2="380" y2="342" class="s-muted" stroke-width="1.5"/>
+</g></svg><figcaption>Redrawn from the slide: data flows bottom-up, from the sources through ETL into the warehouse server, then to OLAP servers, then out to the users' tools.</figcaption></figure>
+<table class="compare"><thead><tr><th>Tier</th><th>What it is</th><th>Parts shown on the slide</th></tr></thead><tbody>
+<tr><td>Top tier</td><td><b>Front-end tools</b> that users work with</td><td>Query/report, analysis, data mining tools</td></tr>
+<tr><td>Middle tier</td><td><b>OLAP server</b>: presents data as multidimensional cubes and answers analytical queries</td><td>One or more OLAP servers</td></tr>
+<tr><td>Bottom tier</td><td><b>Data warehouse server</b>: stores the data</td><td>Data warehouse, data marts, metadata repository, monitoring, administration</td></tr>
+<tr><td>Data (below the tiers)</td><td>Where the data comes from, fed in by ETL</td><td>Operational databases, external sources</td></tr>
+</tbody></table>
+
+<h3>Metadata repository <span class="src">p. 13</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Metadata</b> is the <b>data defining warehouse objects</b> ("data about data").</p></div>
+<p>The repository stores:</p>
+<dl class="defs">
+<dt>1. Description of the structure of the warehouse</dt><dd>Schema, views, dimensions, hierarchies, derived data, data mart locations and contents.</dd>
+<dt>2. Operational metadata</dt><dd><b>Data lineage</b> (history of migrated data and its transformation path), <b>currency of data</b> (active, archived, or purged), <b>monitoring information</b> (warehouse usage statistics, error reports, audit trails).</dd>
+<dt>3. Algorithms used for summarization</dt><dd>How the summaries/aggregates were computed.</dd>
+<dt>4. Mapping from the operational environment to the warehouse</dt><dd>Which source field became which warehouse field, and how.</dd>
+<dt>5. Data related to system performance</dt><dd>Information used to tune and speed up the warehouse.</dd>
+<dt>6. Business data</dt><dd>Business terms and definitions, ownership of data, charging policies.</dd>
+</dl>
+
+<h3>Extraction, Transformation, and Loading (ETL) <span class="src">p. 14</span></h3>
+<table class="compare"><thead><tr><th>Step</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1. Data extraction</td><td>Get data from <b>multiple, heterogeneous, and external</b> sources</td></tr>
+<tr><td>2. Data cleaning</td><td><b>Detect errors</b> in the data and <b>rectify</b> them when possible</td></tr>
+<tr><td>3. Data transformation</td><td>Convert data from <b>legacy or host format to warehouse format</b></td></tr>
+<tr><td>4. Load</td><td><b>Sort, summarize, consolidate, compute views, check integrity, build indices and partitions</b></td></tr>
+<tr><td>5. Refresh</td><td><b>Propagate the updates</b> from the data sources to the warehouse</td></tr>
+</tbody></table>
+
+<h3>Three data warehouse models <span class="src">p. 15</span></h3>
+<table class="compare"><thead><tr><th></th><th>Enterprise warehouse</th><th>Data mart</th><th>Virtual warehouse</th></tr></thead><tbody>
+<tr><td>Scope</td><td><b>All</b> information about subjects spanning the <b>entire organization</b></td><td>A <b>subset</b> of corporate-wide data of value to a <b>specific group</b> of users (e.g. a <b>marketing</b> data mart)</td><td>A <b>set of views over operational databases</b></td></tr>
+<tr><td>Storage</td><td>Physically stored</td><td>Physically stored; <b>independent</b> (own sources) or <b>dependent</b> (fed <b>directly from the warehouse</b>)</td><td>Mostly not stored: <b>only some</b> of the possible summary views may be <b>materialized</b></td></tr>
+</tbody></table>
+<p class="muted">Clarification: "materialized" means the view's result is computed in advance and stored, instead of being recomputed every time it is queried.</p>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "The OLAP server sits in the… tier" → <b>middle</b>. "Front-end tools" → top. "Data warehouse server" → bottom.</li>
+<li><b>MCQ:</b> "Data lineage and audit trails are part of…" → <b>operational metadata</b>.</li>
+<li><b>Order the ETL steps / match a step:</b> "convert legacy format to warehouse format" → transformation; "propagate source updates" → refresh; "build indices and partitions" → load.</li>
+<li><b>Classify:</b> "a data store for the marketing department only" → <b>data mart</b>; "views over operational DBs, few materialized" → <b>virtual warehouse</b>; "a dependent data mart" gets its data <b>from the warehouse</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Putting cleaning under "transformation". On these slides <b>cleaning</b> (fix errors) and <b>transformation</b> (change format) are separate steps.</li>
+<li>Saying a data mart covers the whole organization. That's the <b>enterprise warehouse</b>.</li></ul></div>

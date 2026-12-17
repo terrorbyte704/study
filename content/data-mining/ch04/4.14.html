@@ -1,0 +1,91 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A PhD student writes every paper with their advisor, but the advisor writes many papers without that student. "Student → advisor" is 100%, "advisor → student" is small. One number can't show that lopsidedness. <b>Kulczynski</b> averages the two directions into one fair score; the <b>Imbalance Ratio</b> says <b>how lopsided</b> the two directions are. Together they give the full picture.</p></div>
+
+<h3>Comparison of null-invariant measures <span class="src">p. 49</span></h3>
+<ul>
+<li><b>Not all null-invariant measures are created equal.</b> Which one is better?</li>
+<li>All five are null-invariant: D<sub>1</sub> and D<sub>2</sub> (which differ only in ¬m¬c) get identical values.</li>
+<li><b>D<sub>4</sub>–D<sub>6</sub> differentiate</b> the null-invariant measures: they <b>disagree</b> on those cases (subtle!).</li>
+<li><b>Kulc</b> (Kulczynski 1927) <b>holds firm</b> and is <b>in balance of both directional implications</b>.</li>
+</ul>
+<table class="data"><thead><tr><th>Data set</th><th>mc</th><th>¬mc</th><th>m¬c</th><th>¬m¬c</th><th>AllConf</th><th>Jaccard</th><th>Cosine</th><th>Kulc</th><th>MaxConf</th></tr></thead><tbody>
+<tr><td>D<sub>1</sub></td><td>10,000</td><td>1,000</td><td>1,000</td><td>100,000</td><td>0.91</td><td>0.83</td><td>0.91</td><td>0.91</td><td>0.91</td></tr>
+<tr><td>D<sub>2</sub></td><td>10,000</td><td>1,000</td><td>1,000</td><td>100</td><td>0.91</td><td>0.83</td><td>0.91</td><td>0.91</td><td>0.91</td></tr>
+<tr><td>D<sub>3</sub></td><td>100</td><td>1,000</td><td>1,000</td><td>100,000</td><td>0.09</td><td>0.05</td><td>0.09</td><td>0.09</td><td>0.09</td></tr>
+<tr><td>D<sub>4</sub></td><td>1,000</td><td>1,000</td><td>1,000</td><td>100,000</td><td>0.5</td><td>0.33</td><td>0.5</td><td>0.5</td><td>0.5</td></tr>
+<tr><td>D<sub>5</sub></td><td>1,000</td><td>100</td><td>10,000</td><td>100,000</td><td>0.09</td><td>0.09</td><td>0.29</td><td>0.5</td><td>0.91</td></tr>
+<tr><td>D<sub>6</sub></td><td>1,000</td><td>10</td><td>100,000</td><td>100,000</td><td>0.01</td><td>0.01</td><td>0.10</td><td>0.5</td><td>0.99</td></tr>
+</tbody></table>
+
+<h3>Imbalance Ratio with the Kulczynski measure <span class="src">p. 50</span></h3>
+<p><b>IR (Imbalance Ratio)</b> measures how different (imbalanced) the two directional relationships A → B and B → A are:</p>
+<div class="formula">$$IR(A, B) = \frac{|s(A) - s(B)|}{s(A) + s(B) - s(A \cup B)} \qquad Kulc(A,B) = \frac{1}{2}\left(\frac{s(A\cup B)}{s(A)} + \frac{s(A\cup B)}{s(B)}\right)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$s(A),\ s(B)$</td><td>support (count or fraction)</td><td>Transactions with A, with B (null transactions excluded automatically)</td></tr>
+<tr><td>$s(A\cup B)$</td><td>support</td><td>Transactions with both A and B</td></tr>
+<tr><td>$s(A)+s(B)-s(A\cup B)$</td><td>support</td><td>Transactions with A <b>or</b> B (at least one)</td></tr>
+<tr><td>$IR$</td><td>[0, 1]</td><td>0 = perfectly balanced, close to 1 = very imbalanced</td></tr>
+</tbody></table>
+<ul>
+<li><b>Boundary cases:</b> IR = 0 when s(A) = s(B) (both directions equally strong). IR → 1 when one item is far more common than the other. Kulc = 0.5 can mean "both directions 0.5" <b>or</b> "one direction ≈ 1, the other ≈ 0", which is why IR is needed.</li>
+<li><b>Kulczynski and IR together present a clear picture.</b> D<sub>4</sub>–D<sub>6</sub> all have Kulc = 0.5 but different imbalance: <b>D<sub>4</sub> balanced (IR = 0)</b>; <b>D<sub>5</sub> highly imbalanced (IR = 0.89)</b>; <b>D<sub>6</sub> almost completely imbalanced (IR = 0.99)</b>.</li>
+</ul>
+<div class="worked"><div class="worked-title">🧮 Worked example: D<sub>5</sub> (mc = 1,000, ¬mc = 100, m¬c = 10,000)</div>
+<ol class="steps">
+<li><b>Supports:</b> s(m) = mc + m¬c = 1,000 + 10,000 = 11,000; s(c) = mc + ¬mc = 1,000 + 100 = 1,100; s(m ∪ c) = 1,000.</li>
+<li><b>Two directions:</b> P(c | m) = 1000/11000 = 0.091; P(m | c) = 1000/1100 = 0.909.</li>
+<li><b>Kulc</b> = ½ (0.091 + 0.909) = <b>0.5</b>.</li>
+<li><b>IR</b> = |11,000 − 1,100| / (11,000 + 1,100 − 1,000) = 9,900 / 11,100 = <b>0.89</b>.</li>
+</ol>
+<div class="verdict">Kulc 0.5 hides a lopsided relation: buying coffee almost always means buying milk (0.91), but buying milk rarely means coffee (0.09). IR = 0.89 reveals it.</div></div>
+<p>Same check for D<sub>4</sub>: s(m) = s(c) = 2,000, s(m ∪ c) = 1,000 → Kulc = ½(0.5 + 0.5) = 0.5, IR = 0/3,000 = 0. D<sub>6</sub>: s(m) = 101,000, s(c) = 1,010 → IR = 99,990/101,010 = 0.99.</p>
+<table class="data"><thead><tr><th>Data set</th><th>Jaccard</th><th>Cosine</th><th>Kulc</th><th>IR</th></tr></thead><tbody>
+<tr><td>D<sub>1</sub></td><td>0.83</td><td>0.91</td><td>0.91</td><td>0</td></tr><tr><td>D<sub>2</sub></td><td>0.83</td><td>0.91</td><td>0.91</td><td>0</td></tr>
+<tr><td>D<sub>3</sub></td><td>0.05</td><td>0.09</td><td>0.09</td><td>0</td></tr><tr><td>D<sub>4</sub></td><td>0.33</td><td>0.5</td><td>0.5</td><td>0</td></tr>
+<tr><td>D<sub>5</sub></td><td>0.09</td><td>0.29</td><td>0.5</td><td>0.89</td></tr><tr><td>D<sub>6</sub></td><td>0.01</td><td>0.10</td><td>0.5</td><td>0.99</td></tr>
+</tbody></table>
+
+<h3>Example: analysis of DBLP coauthor relationships <span class="src">p. 51</span></h3>
+<ul>
+<li><b>DBLP</b>: a computer-science research publication bibliographic database, with &gt; 3.8 million entries on authors, paper, venue, year and other information.</li>
+<li>Which pairs of authors are strongly related? Is A the advisor, or the advisee? <b>Use Kulc</b> to find advisor–advisee pairs and close collaborators.</li>
+</ul>
+<table class="data"><thead><tr><th>ID</th><th>Author A</th><th>Author B</th><th>s(A∪B)</th><th>s(A)</th><th>s(B)</th><th>Jaccard (rank)</th><th>Cosine (rank)</th><th>Kulc (rank)</th></tr></thead><tbody>
+<tr><td>1</td><td>Hans-Peter Kriegel</td><td>Martin Ester</td><td>28</td><td>146</td><td>54</td><td>0.163 (2)</td><td>0.315 (7)</td><td>0.355 (9)</td></tr>
+<tr><td>2</td><td>Michael Carey</td><td>Miron Livny</td><td>26</td><td>104</td><td>58</td><td>0.191 (1)</td><td>0.335 (4)</td><td>0.349 (10)</td></tr>
+<tr><td>3</td><td>Hans-Peter Kriegel</td><td>Joerg Sander</td><td>24</td><td>146</td><td>36</td><td>0.152 (3)</td><td>0.331 (5)</td><td>0.416 (8)</td></tr>
+<tr><td>4</td><td>Christos Faloutsos</td><td>Spiros Papadimitriou</td><td>20</td><td>162</td><td>26</td><td>0.119 (7)</td><td>0.308 (10)</td><td>0.446 (7)</td></tr>
+<tr><td>5</td><td>Hans-Peter Kriegel</td><td>Martin Pfeifle</td><td><b>18</b></td><td>146</td><td><b>18</b></td><td>0.123 (6)</td><td>0.351 (2)</td><td><b>0.562 (2)</b></td></tr>
+<tr><td>6</td><td>Hector Garcia-Molina</td><td>Wilburt Labio</td><td>16</td><td>144</td><td>18</td><td>0.110 (9)</td><td>0.314 (8)</td><td>0.500 (4)</td></tr>
+<tr><td>7</td><td>Divyakant Agrawal</td><td>Wang Hsiung</td><td><b>16</b></td><td>120</td><td><b>16</b></td><td>0.133 (5)</td><td>0.365 (1)</td><td><b>0.567 (1)</b></td></tr>
+<tr><td>8</td><td>Elke Rundensteiner</td><td>Murali Mani</td><td>16</td><td>104</td><td>20</td><td>0.148 (4)</td><td>0.351 (3)</td><td>0.477 (6)</td></tr>
+<tr><td>9</td><td>Divyakant Agrawal</td><td>Oliver Po</td><td><b>12</b></td><td>120</td><td><b>12</b></td><td>0.100 (10)</td><td>0.316 (6)</td><td><b>0.550 (3)</b></td></tr>
+<tr><td>10</td><td>Gerhard Weikum</td><td>Martin Theobald</td><td>12</td><td>106</td><td>14</td><td>0.111 (8)</td><td>0.312 (9)</td><td>0.485 (5)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Reading row 5 (Kriegel, Pfeifle): possible advisor–advisee</div>
+<ol class="steps">
+<li><b>Directions:</b> P(B | A) = 18/146 = 0.123; P(A | B) = 18/18 = 1.0. Every one of Pfeifle's 18 papers is with Kriegel.</li>
+<li><b>Kulc</b> = ½(0.123 + 1.0) = <b>0.562</b>, rank 2. Jaccard = 18 / (146 + 18 − 18) = 0.123, only rank 6.</li>
+<li><b>IR</b> (not in the slide table) = |146 − 18| / (146 + 18 − 18) = 128/146 = <b>0.88</b> → very imbalanced.</li>
+</ol>
+<div class="verdict">High Kulc + high IR with s(A∪B) = s(B): B (Pfeifle) is likely the advisee and A (Kriegel) the advisor. Rows 5, 7 and 9, Kulc's top 3, are the slide's circled advisor–advisee pairs.</div></div>
+
+<h3>What measures to choose for effective pattern evaluation? <span class="src">p. 52</span></h3>
+<ul>
+<li><b>Null-value cases are predominant</b> in many large datasets: neither milk nor coffee is in most baskets; neither Mike nor Jim is an author of most papers; …</li>
+<li><b>Null-invariance is an important property.</b></li>
+<li><b>Lift and χ² are not null-invariant</b>: their values can be affected by the number of null transactions.</li>
+<li>When null transactions are predominant, use <b>null-invariant measures such as Cosine or Kulczynski</b> instead.</li>
+<li>Null-invariant measures may still <b>respond differently to directional imbalance</b>.</li>
+<li><b>Kulczynski + IR</b> provides both the <b>overall score</b> and the <b>degree of imbalance</b>.</li>
+</ul>
+
+<div class="lab" data-lab="kulcir"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "Which pair of measures is recommended when null transactions dominate and relations may be one-sided?" → <b>Kulczynski + Imbalance Ratio</b>.</li>
+<li><b>MCQ:</b> "IR = 0 means…" → balanced: s(A) = s(B).</li>
+<li><b>Apply-to-data:</b> given s(A), s(B), s(A∪B), compute Kulc and IR and interpret (balanced or one-sided).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Reading Kulc = 0.5 as "moderate in both directions". Check IR: it may be 1.0 one way and 0 the other.</li>
+<li>Forgetting the absolute value in IR's numerator.</li></ul></div>

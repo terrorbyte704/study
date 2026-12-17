@@ -1,0 +1,117 @@
+# Study Hub — Lecture Authoring Guide
+
+You are writing **one lecture** of a finals study site for a university student. The site engine already exists.
+You only write content files. A finished example lives in `content/data-mining/ch11/`. **Read all of it before you
+start and match its structure, depth and style.**
+
+## Goal
+Teach every slide from **0 to 100**, simply and completely, so the student can answer any exam question
+(MCQ, True/False, short/long descriptive, calculations) on this lecture **from your lessons alone**. Never
+compress a slide into a vague sentence. Never add material that isn't in the slides, apart from short
+clarifications needed to understand them, and label those clarifications as such.
+
+**Do NOT write exam/practice questions** (no MCQ/T-F banks). Flashcards (key facts) are fine and required.
+
+## Workflow
+1. **Inventory first.** Your inventory folder has `pages.md` (text of every page, image count, URLs) and `png/p###.png`
+   (page renders). Read `pages.md` fully. Open the PNG of every page that has images or many vector drawings,
+   plus every page whose text looks incomplete (tables, formulas, worked examples, diagrams). Text extraction mangles
+   tables and formulas, so the PNG is the truth. Look for handwritten notes, stars, highlights and "important" marks:
+   those make a topic **tier A**.
+2. **Plan sub-lessons.** Group consecutive slides into sub-lessons of a teachable size (usually 2–8 slides each;
+   typically 5–12 sub-lessons per lecture). IDs are `<chapter>.<k>`, e.g. `4.1`, `4.2`. Every page goes into
+   `coverage` (`lecture.json`): mapped to a sub-lesson, or `"skip"` with a reason (title, outline/agenda, "thank you",
+   duplicate, references-only).
+3. **Write** the files below.
+4. **Verify**: `cd /home/claude/site && NODE_PATH=/home/claude/tooling/node_modules python3 tools/verify.py --sources /home/claude/src <sid>/<lec>`.
+   Fix **every** ERROR and re-run until it prints OK. Then run `python3 tools/build.py` once to be sure it builds.
+5. Reply with a ≤8-line report: sub-lessons and tiers, pages skipped and why, anything unclear (unreadable, ambiguous,
+   or a slide that seems wrong), and the verify result.
+
+## Files (in `content/<sid>/<lec>/`)
+| file | content |
+|---|---|
+| `lecture.json` | `{"title", "summary", "sublessons":[{"id","title","tier","pages":[..],"file"}], "coverage":[{"page":n,"sub":"4.1"} or {"page":n,"sub":"skip","why":"title"}]}`. Multi-source lectures add `"src":"<file name>"` to each coverage entry. `summary` is 2–4 plain sentences (HTML allowed, no LaTeX). |
+| `<id>.html` | one HTML fragment per sub-lesson (no `<html>`/`<body>`, no `<h1>`; start with the intuition callout). |
+| `cards.txt` | key-fact flashcards (format below). 3–6 per sub-lesson for A, 2–4 for B, 1–2 for C. |
+| `cheatsheet.html` | the lecture's one-page summary: all formulas (with when to use), comparison tables, must-know lists. Dense; no intuition boxes. |
+| `labs.js` | optional interactive practice for formulas (see Labs). |
+| `img/` | only real figures you cropped (WebP, ≤900px wide, quality 80), referenced as `src="img/name.webp"`. |
+
+## Tiers decide depth, never inclusion
+**Other subjects:** your prompt gives that subject's exam format and blueprint. Apply the same tier logic to it.
+Data Mining blueprint (35 marks): CLO1 describe concepts (9), CLO2 classify data/applicability (12),
+CLO3 evaluate use and management of approaches (7), CLO4 apply analysis concepts to datasets (7). **Formulas are
+given in the exam and a calculator is allowed, so applying formulas to data matters more than memorising them.** There are no past
+exams yet, so tier from the blueprint and from slide emphasis (worked examples, repeated points, comparisons, algorithms).
+- **A**: algorithms, formulas and calculations, comparisons and pros/cons, anything with a worked example, core definitions.
+  - Full depth: 💡 intuition, every bullet explained, a 🔥 exam-focus box saying how it is likely asked
+    (MCQ trap? apply-to-data question? "compare X and Y"?), and ⚠️ common mistakes.
+  - Every formula gets all four parts:
+    - (a) the `$$` formula plus a symbol table
+    - (b) boundary/extreme cases: what happens at 0, at the maximum, with equal values, with outliers…
+    - (c) a worked example with every arithmetic step
+    - (d) a lab if numbers can be practised
+- **B**: core content. Explain every bullet, with a worked example for each formula. Add a symbol table only for 3+ symbols, an intuition box only if abstract.
+- **C**: background, history or lists to know briefly. Use a compact table or tiles, one line each on why it matters.
+- Slide worked examples: reconstruct them **exactly** with every intermediate number. **Unsolved slide exercises: solve them fully.**
+  Double-check all arithmetic (run it in Python).
+
+## HTML components (styled by the engine; use these, don't invent styling)
+```html
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div><p>…</p></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>…</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>…</li></ul></div>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>…</p></div>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>…</p></div>
+<div class="grid"><div class="tile"><h4>Title</h4><p>…</p></div> …</div>        <!-- cards; .grid.two for wider -->
+<table class="compare"><thead><tr><th></th><th>X</th><th>Y</th></tr></thead><tbody>…</tbody></table>
+<table class="data">…</table>                                              <!-- numeric datasets, centered -->
+<div class="formula">$$ … $$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>$Q_1$</td><td>scalar</td><td>…</td></tr></tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: …</div>
+  <ol class="steps"><li><b>Given:</b> …</li><li><b>Formula:</b> …</li><li><b>Substitute:</b> …</li><li><b>Compute:</b> …</li></ol>
+  <div class="verdict">Answer: …</div></div>
+<details class="reveal"><summary>Show solution</summary><div>…</div></details>
+<dl class="defs"><dt>Term</dt><dd>…</dd></dl>
+<figure class="fig"><svg viewBox="0 0 400 200" width="400">…</svg><figcaption>…</figcaption></figure>
+<pre><code class="language-sql">SELECT …</code></pre>
+<span class="tag">…</span> <span class="src">p. 12</span> <kbd>…</kbd> <code>…</code>
+<div class="lab" data-lab="name"></div>                                    <!-- mounts labs.name -->
+```
+- **Figures:** draw simple diagrams as inline SVG using the theme classes `s-accent f-accent s-accent2 f-accent2 s-hot f-hot
+  s-warn f-warn s-muted f-muted f-card s-line` and `<text>` (inherits theme colors, works in dark/light). Give the `svg` a `viewBox`
+  and a `width` (≤ 720). Only crop a real image (PyMuPDF `page.get_pixmap(clip=rect, dpi=…)`, then PIL → WebP q80 ≤900px) when the
+  figure is too complex to redraw (photos, screenshots, dense charts). **Never** use an image of a text, bullet, code or table slide.
+- **Math:** KaTeX. Inline `$…$`, display `$$…$$` (inside `.formula`). **Never write a currency dollar sign**: auto-render would treat it as math. Write `USD 7,500` (or `7,500 dollars`), even inside math (`\text{USD}`).
+  Don't put math inside `<code>`.
+- **Escaping:** text `<` must be `&lt;` (e.g. `x &lt; 3`, `&lt;stdio.h&gt;`); `&` in text should be `&amp;`. Only the tags above are allowed
+  (verify flags anything else). No `<script>`, no `onclick=`, no `<h1>`. Use `<h3>`/`<h4>` for headings inside a sub-lesson.
+- **Links:** only URLs that appear in the source (verify checks this). Never invent one.
+- Keep sentences short and concrete. Prefer tables and tiles over walls of text. Use the slide's own examples first,
+  then add one fresh example where it helps understanding.
+
+## cards.txt
+```
+@11.2
+Q: What is the key difference between noise and an outlier?
+A: Noise is small random variation with no meaning; an outlier differs <b>significantly</b> and may signal something worth investigating.
+
+@11.6
+Q: Formula for the IQR fences?
+A: Lower $= Q_1 - 1.5\times IQR$, upper $= Q_3 + 1.5\times IQR$, where $IQR = Q_3 - Q_1$.
+```
+`@id` sets the sub-lesson for the following cards. Answers may span lines until a blank line. HTML and `$math$` are allowed.
+One fact per card. Ask what an exam would ask (definitions, differences, which method when, formula, direction of an effect).
+
+## labs.js (interactive practice, for formula sub-lessons)
+```js
+labs.iqr = function (el, u) {   // el = the <div class="lab">, u = {tex(el), rand(a,b,step), round(x,d), shuffle(arr), esc(s)}
+  el.innerHTML = `<div class="lab-title">🧮 Practice: …</div> … <button class="btn small">New numbers</button> <div class="lab-out"></div>`;
+  // build inputs; on "Check", compare with tolerance, show step-by-step solution (Given → Formula → Substitute → Answer), then u.tex(el)
+};
+```
+Plain browser JS (ES2017+), no libraries, self-contained, no global variables except `labs.<name>`. Use classes `lab-title lab-row lab-out
+ok-msg bad-msg btn small primary`. In JS strings, LaTeX backslashes must be doubled (`"\\frac{a}{b}"`) or use `String.raw`.
+Each lab must work: "New numbers" generates a fresh problem, the student types an answer, "Check" says correct/incorrect,
+and "Show steps" reveals the full working.

@@ -1,0 +1,53 @@
+<div class="grid two">
+<div class="tile"><h4>Attribute types</h4><ul>
+<li><b>Nominal:</b> names, no order (hair colour, ID, zip code). <b>Binary:</b> 2 states; symmetric (gender) vs. asymmetric (medical test, 1 = important).</li>
+<li><b>Ordinal:</b> order, unknown gaps (small/medium/large, grades).</li>
+<li><b>Interval:</b> equal units, no true zero (°C, °F, dates). <b>Ratio:</b> true zero, "twice as" works (K, length, counts, money).</li>
+<li><b>Discrete</b> (finite/countable; binary is a special case) vs. <b>continuous</b> (real, floating-point).</li>
+<li>Object = sample/instance/tuple (row); attribute = dimension/feature/variable (column).</li></ul></div>
+<div class="tile"><h4>Central tendency &amp; dispersion</h4>
+<p>$\bar{x} = \frac{1}{n}\sum x_i$, $\mu = \frac{\sum x}{N}$, weighted $\bar{x} = \frac{\sum w_i x_i}{\sum w_i}$; trimmed mean drops extremes.</p>
+<p>Median: middle (odd n) / mean of middle two (even n); frequency data → cumulative frequencies. Mode: most frequent (uni-/bi-/trimodal).</p>
+<p>$\sigma^2 = E[(X-\mu)^2] = \frac{1}{N}\sum (x_i-\mu)^2 = \frac{1}{N}\sum x_i^2 - \mu^2$; $\sigma = \sqrt{\sigma^2}$ (sample: $s$, ÷(n−1)).</p>
+<p>Normal: 68% in μ±σ, 95% in μ±2σ, 99.7% in μ±3σ.</p>
+<p>Skew: positive → mode &lt; median &lt; mean; negative → mean &lt; median &lt; mode.</p></div>
+</div>
+<div class="grid two">
+<div class="tile"><h4>Correlation, quartiles, plots</h4>
+<p>$\rho_{12} = \frac{\sigma_{12}}{\sigma_1\sigma_2}$, $\sigma_{12} = \frac{1}{n}\sum (x_{1i}-\mu_1)(x_{2i}-\mu_2)$; range [−1, 1]; &gt;0 positive, 0 uncorrelated, &lt;0 negative.</p>
+<p>Five-number summary: min, Q1, median, Q3, max. $IQR = Q_3 - Q_1$; outlier if &lt; $Q_1 - 1.5\,IQR$ or &gt; $Q_3 + 1.5\,IQR$ (quartiles: median of each half).</p>
+<p>Histogram (numeric bins, bars touch, area = freq, fixed order) vs. bar chart (categories, gaps, height = value, reorderable). Same boxplot ≠ same distribution. Scatter plot: bivariate, clusters, outliers, correlation.</p></div>
+<div class="tile"><h4>Proximity measures</h4>
+<p>Minkowski: $d = \left(\sum_f |x_{if}-x_{jf}|^p\right)^{1/p}$. p=1 Manhattan (Hamming), p=2 Euclidean, p→∞ supremum = $\max_f |x_{if}-x_{jf}|$. $L_1 \ge L_2 \ge L_\infty$. Metric: positivity, symmetry, triangle inequality.</p>
+<p>Binary: symmetric $\frac{r+s}{q+r+s+t}$; asymmetric $\frac{r+s}{q+r+s}$.</p>
+<p>Nominal: $\frac{p-m}{p}$ (or one binary attribute per state). Ordinal: $z_{if} = \frac{r_{if}-1}{M_f-1}$.</p>
+<p>Mixed: $d = \frac{\sum w^{(f)} d^{(f)}}{\sum w^{(f)}}$ (numeric: normalized diff; nominal/binary: 0/1; ordinal: z).</p>
+<p>Cosine: $\frac{d_1 \bullet d_2}{\|d_1\|\,\|d_2\|}$ (slide: 25/(6.481×4.12) = 0.94).</p></div>
+</div>
+<table class="compare"><thead><tr><th>Normalization</th><th>Formula</th><th>Slide example</th></tr></thead><tbody>
+<tr><td>Min-max</td><td>$v' = \frac{v-min_A}{max_A-min_A}(new\_max_A-new\_min_A)+new\_min_A$</td><td>73,600 in [12,000, 98,000] → 0.716</td></tr>
+<tr><td>Z-score</td><td>$v' = \frac{v-\mu_A}{\sigma_A}$ (distance from mean in σ units)</td><td>(73,600 − 54,000)/16,000 = 1.225</td></tr>
+<tr><td>Decimal scaling</td><td>$v' = v/10^j$, smallest j with $\max|v'| &lt; 1$</td><td>max |v| = 986 → j = 3</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Binning</th><th>How</th><th>Pros / cons</th></tr></thead><tbody>
+<tr><td>Equal-width</td><td>$W = (B-A)/N$</td><td>Straightforward; outliers dominate; skew handled badly</td></tr>
+<tr><td>Equal-depth</td><td>≈ same count per bin</td><td>Good data scaling; categorical attributes tricky</td></tr>
+<tr><td>Smoothing</td><td colspan="2">By bin means / medians / boundaries (each value → nearer of its bin's min and max). Slide: 4, 8, 9, 15 → means 9,9,9,9; boundaries 4,4,4,15</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Preprocessing must-knows</h4><ul>
+<li>Tasks: cleaning · integration · reduction (dimensionality, numerosity, compression) · transformation &amp; discretization (normalization, concept hierarchy).</li>
+<li>Quality: accuracy, completeness, consistency, timeliness, believability, interpretability.</li>
+<li>Dirty: incomplete, noisy, inconsistent, intentional (disguised missing).</li>
+<li>Missing: ignore tuple · manual · global constant · attribute mean · class mean (smarter) · most probable value (Bayes / decision tree).</li>
+<li>Noise: binning · regression · clustering · semi-supervised (computer + human).</li>
+<li>Cleaning process: discrepancy detection (metadata, field overloading, uniqueness/consecutive/null rules, scrubbing, auditing) + migration/ETL tools.</li></ul></div>
+<div class="tile"><h4>Integration, reduction</h4><ul>
+<li>Schema integration (A.cust-id ≡ B.cust-#) · entity identification (Bill = William Clinton).</li>
+<li>Conflicts: different representations/scales → mean/median/mode/max/min, most recent, truth finding (source quality).</li>
+<li>Redundancy (object identification, derivable data) → detect with correlation/covariance.</li>
+<li>Transformation: smoothing, attribute construction, aggregation, normalization, discretization.</li>
+<li>Compression: strings lossless; audio/video lossy. Sampling: SRSWOR, SRSWR, stratified (for skew); may not cut I/O.</li>
+<li>Reduction methods: regression/log-linear, histograms, clustering, sampling, cube aggregation, compression.</li>
+<li>Curse of dimensionality → feature <b>selection</b> (subset; attribute subset selection) vs. <b>extraction</b> (new dims; PCA, nonlinear DR).</li></ul></div>
+</div>

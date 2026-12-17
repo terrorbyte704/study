@@ -1,0 +1,109 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>You can't subtract "red" from "blue" or "positive" from "negative", so non-numeric attributes need their own distance rules. The common idea: <b>count how often two objects disagree</b>, out of the attributes that matter. For yes/no tests where "yes" is rare and important (asymmetric binary), two "no"s say nothing, so they're left out. For ordered categories (freshman → senior), replace each value by its position on a 0-to-1 scale and then treat it like a number.</p></div>
+<div class="callout note"><div class="callout-title">📝 Self-study slides</div>
+<p>Pages 36, 37, 38 and 40 are marked <b>"Self-study"</b> on the slides: you're expected to learn them on your own, and they may still be examined. Page 39 (ordinal) is a normal lecture slide.</p></div>
+
+<h3>Proximity for binary attributes <span class="src">p. 36</span></h3>
+<p>Compare two objects $i$ and $j$ on all binary attributes and count the four kinds of agreement in a <b>contingency table</b>:</p>
+<table class="data"><thead><tr><th></th><th>Object $j$ = 1</th><th>Object $j$ = 0</th><th>sum</th></tr></thead><tbody>
+<tr><td><b>Object $i$ = 1</b></td><td>$q$</td><td>$r$</td><td>$q + r$</td></tr>
+<tr><td><b>Object $i$ = 0</b></td><td>$s$</td><td>$t$</td><td>$s + t$</td></tr>
+<tr><td><b>sum</b></td><td>$q + s$</td><td>$r + t$</td><td>$p$</td></tr></tbody></table>
+<div class="formula">$$\text{Symmetric binary: } d(i,j) = \frac{r + s}{q + r + s + t} \qquad \text{Asymmetric binary: } d(i,j) = \frac{r + s}{q + r + s}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$q$</td><td>count</td><td>Attributes where <b>both</b> are 1 (positive match)</td></tr>
+<tr><td>$r$</td><td>count</td><td>$i$ = 1 but $j$ = 0 (mismatch)</td></tr>
+<tr><td>$s$</td><td>count</td><td>$i$ = 0 but $j$ = 1 (mismatch)</td></tr>
+<tr><td>$t$</td><td>count</td><td>Attributes where <b>both</b> are 0 (negative match)</td></tr>
+<tr><td>$p$</td><td>count</td><td>Total number of attributes $= q + r + s + t$</td></tr>
+</tbody></table>
+<p>Both formulas put the <b>mismatches ($r + s$)</b> on top. The asymmetric version <b>drops $t$</b>: when both patients test negative, that agreement is uninformative (most people are negative for most tests).</p>
+<h4>Boundary cases</h4>
+<ul><li>All attributes match → $r = s = 0$ → $d = 0$. All mismatch → $q = t = 0$ → $d = 1$. So $d \in [0, 1]$.</li>
+<li>Asymmetric with $q = r = s = 0$ (both all-zero): denominator 0 → undefined; no positive evidence either way.</li>
+<li>Adding more shared 0s (bigger $t$) lowers the symmetric distance but leaves the asymmetric one unchanged.</li></ul>
+
+<h3>Slide example: dissimilarity between asymmetric binary variables <span class="src">p. 37</span></h3>
+<table class="data"><thead><tr><th>Name</th><th>Gender</th><th>Fever</th><th>Cough</th><th>Test-1</th><th>Test-2</th><th>Test-3</th><th>Test-4</th></tr></thead><tbody>
+<tr><td>Jack</td><td>M</td><td>Y</td><td>N</td><td>P</td><td>N</td><td>N</td><td>N</td></tr>
+<tr><td>Mary</td><td>F</td><td>Y</td><td>N</td><td>P</td><td>N</td><td>P</td><td>N</td></tr>
+<tr><td>Jim</td><td>M</td><td>Y</td><td>P</td><td>N</td><td>N</td><td>N</td><td>N</td></tr></tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 37)</div>
+<ol class="steps">
+<li><b>Gender</b> is a <b>symmetric</b> attribute → <b>not counted</b>. The remaining 6 attributes are asymmetric binary.</li>
+<li><b>Code</b> Y and P as 1, N as 0 (order: Fever, Cough, T1, T2, T3, T4): Jack = 1 0 1 0 0 0 · Mary = 1 0 1 0 1 0 · Jim = 1 1 0 0 0 0</li>
+<li><b>Jack vs. Mary:</b> both 1 on Fever, T1 → $q = 2$; Jack 1/Mary 0: none → $r = 0$; Jack 0/Mary 1: T3 → $s = 1$; both 0: Cough, T2, T4 → $t = 3$.<br>$d(\text{jack}, \text{mary}) = \dfrac{0 + 1}{2 + 0 + 1} = \dfrac{1}{3} = 0.33$</li>
+<li><b>Jack vs. Jim:</b> $q = 1$ (Fever), $r = 1$ (T1), $s = 1$ (Cough), $t = 3$.<br>$d(\text{jack}, \text{jim}) = \dfrac{1 + 1}{1 + 1 + 1} = \dfrac{2}{3} = 0.67$</li>
+<li><b>Jim vs. Mary</b> (Jim = row $i$, Mary = column $j$): $q = 1$ (Fever), $r = 1$ (Cough), $s = 2$ (T1, T3), $t = 2$.<br>$d(\text{jim}, \text{mary}) = \dfrac{1 + 2}{1 + 1 + 2} = \dfrac{3}{4} = 0.75$</li>
+</ol>
+<div class="verdict">Answer: Jack and Mary are the most similar (0.33); Jim and Mary are the least similar (0.75). The $t$ counts (3, 3, 2) are ignored because the attributes are asymmetric. (With the symmetric formula, Jack–Mary would be 1/6 = 0.17.)</div></div>
+<div class="lab" data-lab="binary"></div>
+
+<h3>Proximity for categorical (nominal) attributes <span class="src">p. 38</span></h3>
+<p>Categorical data are also called <b>nominal</b> attributes, e.g. colour (red, yellow, blue, green), profession.</p>
+<div class="grid two">
+<div class="tile"><h4>Method 1: simple matching</h4>
+<div class="formula">$$d(i, j) = \frac{p - m}{p}$$</div>
+<p>$m$ = number of <b>matches</b>, $p$ = <b>total number of variables</b>. So $d$ = fraction of attributes that <b>differ</b>.</p></div>
+<div class="tile"><h4>Method 2: many binary attributes</h4>
+<p>Create a <b>new binary attribute for each of the $M$ nominal states</b>. Colour with 4 states becomes 4 binary attributes: red = (1, 0, 0, 0), yellow = (0, 1, 0, 0), … Then use the binary measures above.</p></div>
+</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: simple matching</div>
+<ol class="steps"><li><b>Given</b> (p = 4 nominal attributes: colour, profession, city, marital status): A = (red, teacher, Riyadh, single), B = (red, engineer, Riyadh, married)</li>
+<li><b>Matches:</b> colour ✓, profession ✗, city ✓, marital ✗ → $m = 2$</li>
+<li><b>Substitute:</b> $d(A, B) = \dfrac{4 - 2}{4} = 0.5$</li></ol>
+<div class="verdict">Answer: 0.5 (they differ on half of the attributes). Boundary: all match → 0; none match → 1.</div></div>
+
+<h3>Ordinal variables <span class="src">p. 39</span></h3>
+<ul><li>An ordinal variable can be <b>discrete or continuous</b>. <b>Order is important</b>, e.g. rank (freshman, sophomore, junior, senior).</li>
+<li>It can be <b>treated like interval-scaled</b> in three steps:</li></ul>
+<ol>
+<li><b>Replace</b> each value by its <b>rank</b>: $r_{if} \in \{1, \ldots, M_f\}$</li>
+<li><b>Map</b> the range of each variable onto <b>[0, 1]</b> by replacing the $i$-th object in the $f$-th variable by
+<div class="formula">$$z_{if} = \frac{r_{if} - 1}{M_f - 1}$$</div></li>
+<li><b>Compute</b> the dissimilarity using methods for interval-scaled variables (e.g. $|z_{if} - z_{jf}|$, or Minkowski over several variables).</li>
+</ol>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$r_{if}$</td><td>integer</td><td>Rank of object $i$'s value on variable $f$ (1 = lowest state)</td></tr>
+<tr><td>$M_f$</td><td>integer ≥ 2</td><td>Number of ordered states of variable $f$</td></tr>
+<tr><td>$z_{if}$</td><td>scalar in [0, 1]</td><td>Normalized rank: lowest state → 0, highest → 1</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 39): year of study, M = 4</div>
+<ol class="steps"><li><b>Ranks:</b> freshman 1, sophomore 2, junior 3, senior 4</li>
+<li><b>$z = (r - 1)/(4 - 1)$:</b> freshman $0/3 = 0$; sophomore $1/3$; junior $2/3$; senior $3/3 = 1$</li>
+<li>$d(\text{freshman}, \text{senior}) = |0 - 1| = 1$; $d(\text{junior}, \text{senior}) = |2/3 - 1| = 1/3$</li></ol>
+<div class="verdict">Neighbouring states are always $1/(M_f - 1)$ apart; the extremes are 1 apart. Boundary: $M_f = 1$ would divide by 0 (a one-state variable carries no information).</div></div>
+
+<h3>Attributes of mixed type <span class="src">p. 40</span></h3>
+<p>A dataset may contain <b>all</b> attribute types: nominal, symmetric binary, asymmetric binary, numeric and ordinal. One may use a <b>weighted formula</b> to combine their effects:</p>
+<div class="formula">$$d(i, j) = \frac{\sum_{f=1}^{p} w_{ij}^{(f)}\, d_{ij}^{(f)}}{\sum_{f=1}^{p} w_{ij}^{(f)}}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$d_{ij}^{(f)}$</td><td>scalar in [0, 1]</td><td>Distance between $i$ and $j$ on attribute $f$ alone (rules below)</td></tr>
+<tr><td>$w_{ij}^{(f)}$</td><td>weight</td><td>How much attribute $f$ counts for this pair. <i>Clarification (textbook convention):</i> usually 1; set to 0 if either value is missing, or for an asymmetric binary attribute where both are 0</td></tr>
+<tr><td>$p$</td><td>integer</td><td>Number of attributes</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>If attribute $f$ is…</th><th>$d_{ij}^{(f)}$ is…</th></tr></thead><tbody>
+<tr><td>Numeric</td><td>The <b>normalized distance</b>. <i>Clarification:</i> usually $\dfrac{|x_{if} - x_{jf}|}{\max_f - \min_f}$ so it falls in [0, 1]</td></tr>
+<tr><td>Binary or nominal</td><td>$0$ if $x_{if} = x_{jf}$; $1$ otherwise</td></tr>
+<tr><td>Ordinal</td><td>Compute ranks $z_{if} = \dfrac{r_{if} - 1}{M_f - 1}$, then <b>treat $z_{if}$ as interval-scaled</b> (use $|z_{if} - z_{jf}|$)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: two customers, three attribute types</div>
+<ol class="steps">
+<li><b>Given:</b> A = (payment = card, satisfaction = high, age = 30); B = (payment = cash, satisfaction = medium, age = 50). Satisfaction scale {low, medium, high} ($M = 3$); ages in the dataset range from 20 to 60. All weights = 1.</li>
+<li><b>Nominal (payment):</b> card ≠ cash → $d^{(1)} = 1$</li>
+<li><b>Ordinal (satisfaction):</b> high → $z = (3-1)/2 = 1$; medium → $z = (2-1)/2 = 0.5$ → $d^{(2)} = |1 - 0.5| = 0.5$</li>
+<li><b>Numeric (age):</b> $d^{(3)} = |30 - 50| / (60 - 20) = 20/40 = 0.5$</li>
+<li><b>Combine:</b> $d(A, B) = \dfrac{1(1) + 1(0.5) + 1(0.5)}{1 + 1 + 1} = \dfrac{2}{3} = 0.667$</li>
+</ol>
+<div class="verdict">Answer: d(A, B) ≈ 0.667. Every per-attribute distance is in [0, 1], so no attribute dominates just because of its units.</div></div>
+<div class="lab" data-lab="mixed"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> a table like Jack/Mary/Jim: build $q, r, s, t$ and compute the asymmetric (or symmetric) distance; say which pair is most similar.</li>
+<li><b>MCQ:</b> "Which count is ignored for asymmetric binary attributes?" → $t$ (both 0, negative matches).</li>
+<li><b>Apply:</b> map ordinal values to $z = (r-1)/(M-1)$; simple matching $(p - m)/p$; combine a mixed record with the weighted formula.</li>
+<li><b>T/F:</b> "Gender is counted in the asymmetric distance in the Jack/Mary/Jim example." False (it is symmetric).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Swapping $r$ and $s$ doesn't change the answer (both are on top), but putting $q$ or $t$ in the numerator does. The numerator is <b>mismatches only</b>.</li>
+<li>In simple matching, using matches on top: it's $(p - m)$, the <b>non</b>-matches.</li>
+<li>Ordinal: dividing by $M_f$ instead of $M_f - 1$ (then the top state wouldn't map to 1).</li></ul></div>

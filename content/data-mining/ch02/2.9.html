@@ -1,0 +1,76 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A short news brief and a long article about the same football match use the same words in roughly the same proportions; the long one just uses them more often. Euclidean distance would call them far apart (the counts differ a lot). <b>Cosine similarity</b> ignores length and compares only the <b>direction</b> of the two word-count vectors: the angle between them. Same mix of words → small angle → cosine near 1.</p></div>
+
+<h3>Documents as vectors <span class="src">p. 41</span></h3>
+<ul>
+<li>A <b>document</b> can be represented by a <b>bag of terms</b> or a <b>long vector</b>, with each attribute recording the <b>frequency</b> of a particular term (word, keyword or phrase) in the document.</li>
+<li><b>Other vector objects:</b> gene features in micro-arrays.</li>
+<li><b>Applications:</b> information retrieval, biologic taxonomy, gene feature mapping, etc.</li>
+</ul>
+<table class="data"><thead><tr><th>Document</th><th>team</th><th>coach</th><th>hockey</th><th>baseball</th><th>soccer</th><th>penalty</th><th>score</th><th>win</th><th>loss</th><th>season</th></tr></thead><tbody>
+<tr><td>Document1</td><td>5</td><td>0</td><td>3</td><td>0</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>Document2</td><td>3</td><td>0</td><td>2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>Document3</td><td>0</td><td>7</td><td>0</td><td>2</td><td>1</td><td>0</td><td>0</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>Document4</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>2</td><td>2</td><td>0</td><td>3</td><td>0</td></tr>
+</tbody></table>
+
+<h3>The cosine measure <span class="src">pp. 41–42</span></h3>
+<div class="formula">$$\cos(d_1, d_2) = \frac{d_1 \bullet d_2}{\|d_1\| \times \|d_2\|} \qquad\text{i.e.}\qquad sim(A, B) = \cos(\theta) = \frac{A \cdot B}{\|A\|\,\|B\|}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$d_1, d_2$</td><td>vectors (same length)</td><td>Two term-frequency vectors</td></tr>
+<tr><td>$d_1 \bullet d_2$</td><td>scalar</td><td><b>Vector dot product</b>: multiply matching entries and add, $\sum_k d_{1k} d_{2k}$</td></tr>
+<tr><td>$\|d\|$</td><td>scalar ≥ 0</td><td><b>Length</b> of vector $d$: $\sqrt{\sum_k d_k^2}$</td></tr>
+<tr><td>$\theta$</td><td>angle</td><td>Angle between the two vectors</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 300 170" width="300" role="img" aria-label="Two vectors from a common origin with the angle theta between them">
+<line x1="30" y1="150" x2="270" y2="105" class="s-accent" stroke-width="3"/><circle cx="270" cy="105" r="5" class="f-accent"/>
+<line x1="30" y1="150" x2="180" y2="20" class="s-accent2" stroke-width="3"/><circle cx="180" cy="20" r="5" class="f-accent2"/>
+<path d="M90 139 A 62 62 0 0 0 77 110" class="s-warn" stroke-width="2"/>
+<text x="96" y="125" font-size="15" class="f-warn">θ</text><text x="248" y="96" font-size="13">A</text><text x="188" y="22" font-size="13">B</text>
+</svg><figcaption>Cosine similarity depends only on the angle θ, not on how long the arrows are.</figcaption></figure>
+
+<h4>Boundary cases</h4>
+<ul>
+<li><b>$\cos = 1$</b> ($\theta = 0°$): same direction, e.g. $d_2 = 2 d_1$ (a document repeated twice). Length doesn't matter.</li>
+<li><b>$\cos = 0$</b> ($\theta = 90°$): the vectors share <b>no</b> non-zero term → dot product 0 → no similarity.</li>
+<li>Term frequencies are never negative, so for documents the cosine lies in <b>[0, 1]</b>. (With negative values it could reach −1, opposite directions.)</li>
+<li>An <b>all-zero vector</b> has length 0 → division by zero → undefined.</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 42): similarity of documents 1 and 2</div>
+<ol class="steps">
+<li><b>Given:</b> $d_1 = (5, 0, 3, 0, 2, 0, 0, 2, 0, 0)$, $d_2 = (3, 0, 2, 0, 1, 1, 0, 1, 0, 1)$</li>
+<li><b>Dot product:</b> $5{\times}3 + 0{\times}0 + 3{\times}2 + 0{\times}0 + 2{\times}1 + 0{\times}1 + 0{\times}0 + 2{\times}1 + 0{\times}0 + 0{\times}1 = 15 + 6 + 2 + 2 = 25$</li>
+<li><b>Length of $d_1$:</b> $\sqrt{5^2 + 3^2 + 2^2 + 2^2} = \sqrt{25 + 9 + 4 + 4} = \sqrt{42} = 6.481$</li>
+<li><b>Length of $d_2$:</b> $\sqrt{3^2 + 2^2 + 1^2 + 1^2 + 1^2 + 1^2} = \sqrt{9 + 4 + 1 + 1 + 1 + 1} = \sqrt{17} = 4.12$</li>
+<li><b>Cosine:</b> $\cos(d_1, d_2) = \dfrac{25}{6.481 \times 4.12} = \dfrac{25}{26.70} = 0.94$</li>
+</ol>
+<div class="verdict">Answer: 0.94 → documents 1 and 2 are very similar (both about team, hockey, soccer, win).</div></div>
+<div class="worked"><div class="worked-title">🧮 Extra example: documents 1 and 3 from the same table</div>
+<ol class="steps">
+<li>$d_3 = (0, 7, 0, 2, 1, 0, 0, 3, 0, 0)$</li>
+<li><b>Dot:</b> only soccer and win overlap: $2{\times}1 + 2{\times}3 = 2 + 6 = 8$</li>
+<li>$\|d_3\| = \sqrt{49 + 4 + 1 + 9} = \sqrt{63} = 7.937$; $\|d_1\| = 6.481$</li>
+<li>$\cos(d_1, d_3) = \dfrac{8}{6.481 \times 7.937} = \dfrac{8}{51.44} = 0.16$</li>
+</ol>
+<div class="verdict">Answer: 0.16 → documents 1 and 3 share few terms, so they are not very similar.</div></div>
+
+<div class="lab" data-lab="cosine"></div>
+
+<h3>Capturing hidden semantics in similarity measures <span class="src">p. 43</span></h3>
+<ul>
+<li>The similarity measures above <b>cannot capture hidden semantics</b>. Which pairs are more similar: <b>geometry, algebra, music, politics</b>? Geometry and algebra are both maths, but word counts won't know that.</li>
+<li>The <b>same bag of words may express rather different meanings</b>: "The cat bites a mouse" vs. "The mouse bites a cat". Both have exactly one each of <i>the, cat, bites, a, mouse</i>, so their vectors are identical and the cosine is <b>1</b>, yet the meanings are opposite. This is <b>beyond what a vector space model can handle</b>.</li>
+<li>Objects can also be composed of rather <b>complex structures and connections</b> (e.g. graphs and networks).</li>
+<li>So <b>new similarity measures are needed to handle complex semantics</b>.</li>
+</ul>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> two term-frequency vectors → dot product, both lengths, cosine. Write out the three parts separately as the slide does.</li>
+<li><b>MCQ:</b> "Cosine similarity of 0 between two documents means…" → no terms in common (orthogonal vectors).</li>
+<li><b>MCQ:</b> "Why is cosine preferred for documents?" → it compares direction (term proportions), ignoring document length.</li>
+<li><b>Descriptive:</b> "Give a limitation of vector-space similarity" → can't capture hidden semantics; word order lost ("cat bites mouse" vs. "mouse bites cat").</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Forgetting the square roots in the lengths.</li>
+<li>Calling cosine a <b>distance</b>: higher cosine = <b>more</b> similar.</li>
+<li>Computing the lengths only over the shared terms. Each length uses <b>all</b> of that vector's entries.</li></ul></div>

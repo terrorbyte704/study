@@ -1,0 +1,93 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Think of a pile of receipts. An <b>itemset</b> is any group of products you might look for (e.g. {Beer, Diaper}). Its <b>support</b> is simply <b>how many receipts contain all of those products</b> (or what fraction of receipts do). If that number is high enough, above a threshold you choose, the itemset is <b>frequent</b>.</p></div>
+
+<h3>Transactional database (TDB) <span class="src">p. 6</span></h3>
+<ul>
+<li>Each <b>transaction</b> (e.g. one shopping basket) has an identifier called a <b>TID</b>.</li>
+<li>A TDB may also store <b>counts</b> for each item sold (how many of each); in this chapter we only care whether an item is present.</li>
+</ul>
+<table class="data"><thead><tr><th>Tid</th><th>Items bought</th></tr></thead><tbody>
+<tr><td>1</td><td>Beer, Nuts, Diaper</td></tr>
+<tr><td>2</td><td>Beer, Coffee, Diaper</td></tr>
+<tr><td>3</td><td>Beer, Diaper, Eggs</td></tr>
+<tr><td>4</td><td>Nuts, Eggs, Milk</td></tr>
+<tr><td>5</td><td>Nuts, Coffee, Diaper, Eggs, Milk</td></tr>
+</tbody></table>
+<p class="muted">This 5-transaction table is used throughout 4.2 and 4.3.</p>
+
+<h3>Itemsets and k-itemsets <span class="src">p. 7</span></h3>
+<dl class="defs">
+<dt>Items</dt><dd>All possible items: $I = \{I_1, I_2, \dots, I_m\}$ (here Beer, Coffee, Diaper, Eggs, Milk, Nuts).</dd>
+<dt>Itemset</dt><dd>A set of <b>one or more</b> items.</dd>
+<dt>k-itemset</dt><dd>An itemset containing <b>k</b> items: $X = \{x_1, \dots, x_k\}$. Example: {Beer, Nuts, Diaper} is a <b>3-itemset</b>.</dd>
+</dl>
+
+<h3>Absolute and relative support <span class="src">p. 7</span></h3>
+<div class="formula">$$\text{sup}(X) = \text{number of transactions that contain } X \qquad s(X) = \frac{\text{sup}(X)}{N}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$X$</td><td>itemset</td><td>The pattern we are counting, e.g. {Beer, Diaper}</td></tr>
+<tr><td>$\text{sup}(X)$</td><td>integer ≥ 0</td><td><b>Absolute support</b> (support <b>count</b>): occurrences of $X$, i.e. transactions containing <b>all</b> items of $X$</td></tr>
+<tr><td>$N$</td><td>integer</td><td>Total number of transactions in the TDB (here 5)</td></tr>
+<tr><td>$s(X)$</td><td>fraction in [0, 1]</td><td><b>Relative support</b>: fraction of transactions that contain $X$, i.e. the <b>probability</b> that a transaction contains $X$</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Absolute support (count)</th><th>Relative support</th></tr></thead><tbody>
+<tr><td>Beer</td><td>sup{Beer} = 3</td><td>s{Beer} = 3/5 = 60%</td></tr>
+<tr><td>Diaper</td><td>sup{Diaper} = 4</td><td>s{Diaper} = 4/5 = 80%</td></tr>
+<tr><td>{Beer, Diaper}</td><td>sup{Beer, Diaper} = 3</td><td>s{Beer, Diaper} = 3/5 = 60%</td></tr>
+<tr><td>{Beer, Eggs}</td><td>sup{Beer, Eggs} = 1</td><td>s{Beer, Eggs} = 1/5 = 20%</td></tr>
+</tbody></table>
+
+<h4>Boundary cases</h4>
+<ul>
+<li>$s(X) = 0$: no transaction contains $X$ (e.g. {Beer, Milk}). $s(X) = 1$: <b>every</b> transaction contains $X$.</li>
+<li>Adding items to an itemset can only <b>keep or lower</b> its support, never raise it: sup{Beer, Diaper} = 3 ≤ sup{Diaper} = 4. (This is the key to Apriori, see 4.5.)</li>
+<li>A transaction must contain <b>all</b> items of $X$ to count. T5 has Diaper but no Beer, so it does <b>not</b> count for {Beer, Diaper}.</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: support of {Beer, Diaper}</div>
+<ol class="steps">
+<li><b>Given:</b> the 5-transaction TDB above, $X$ = {Beer, Diaper}.</li>
+<li><b>Check each transaction:</b> T1 (Beer ✓, Diaper ✓) yes · T2 yes · T3 yes · T4 (no Beer, no Diaper) no · T5 (Diaper ✓ but no Beer) no.</li>
+<li><b>Absolute support:</b> sup{Beer, Diaper} = 3.</li>
+<li><b>Relative support:</b> $s = 3/5 = 0.6 = 60\%$.</li>
+</ol>
+<div class="verdict">Answer: sup = 3, s = 60%.</div></div>
+
+<h3>Frequent itemsets (patterns) <span class="src">p. 8</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>An itemset (pattern) $X$ is <b>frequent</b> if its support is <b>no less than</b> a <b>minsup threshold σ</b>, i.e. $s(X) \ge \sigma$.</p></div>
+<div class="worked"><div class="worked-title">🧮 Slide example: σ = 50% on the 5-transaction TDB</div>
+<ol class="steps">
+<li><b>Threshold as a count:</b> 50% of 5 = 2.5, so an itemset needs a count of <b>at least 3</b> (counts are whole numbers).</li>
+<li><b>1-itemsets:</b> Beer 3, Nuts 3, Diaper 4, Eggs 3, Coffee 2, Milk 2 → frequent: <b>Beer 3/5 (60%), Nuts 3/5 (60%), Diaper 4/5 (80%), Eggs 3/5 (60%)</b>. Coffee and Milk (40%) are not.</li>
+<li><b>All 2-itemsets</b> (count from the table):
+<table class="data"><thead><tr><th>Pair</th><th>sup</th><th>Pair</th><th>sup</th><th>Pair</th><th>sup</th></tr></thead><tbody>
+<tr><td>Beer, Coffee</td><td>1</td><td>Coffee, Diaper</td><td>2</td><td>Diaper, Milk</td><td>1</td></tr>
+<tr><td><b>Beer, Diaper</b></td><td><b>3</b></td><td>Coffee, Eggs</td><td>1</td><td>Diaper, Nuts</td><td>2</td></tr>
+<tr><td>Beer, Eggs</td><td>1</td><td>Coffee, Milk</td><td>1</td><td>Eggs, Milk</td><td>2</td></tr>
+<tr><td>Beer, Milk</td><td>0</td><td>Coffee, Nuts</td><td>1</td><td>Eggs, Nuts</td><td>2</td></tr>
+<tr><td>Beer, Nuts</td><td>1</td><td>Diaper, Eggs</td><td>2</td><td>Milk, Nuts</td><td>2</td></tr>
+</tbody></table>
+Only <b>{Beer, Diaper}: 3/5 (60%)</b> reaches 3.</li>
+<li><b>3-itemsets:</b> <b>none</b> (the best one, {Eggs, Milk, Nuts}, has count 2).</li>
+</ol>
+<div class="verdict">Frequent itemsets: {Beer}, {Nuts}, {Diaper}, {Eggs}, {Beer, Diaper}.</div></div>
+
+<details class="reveal"><summary>Slide question: why is this the complete set of frequent k-itemsets for any k? (solved)</summary><div>
+<ul>
+<li>Every 1-itemset and every 2-itemset was counted, so nothing is missed at k = 1, 2.</li>
+<li>Any transaction that contains a 3-itemset also contains <b>each</b> of its three 2-item subsets, so a 3-itemset's support can never exceed the support of any of its 2-subsets.</li>
+<li>For a 3-itemset to reach 3, <b>all three</b> of its 2-subsets would need support ≥ 3. Only <b>one</b> 2-itemset is frequent, so no 3-itemset can be frequent.</li>
+<li>The same argument applies to k = 4, 5: each would need frequent 3-subsets, and there are none.</li>
+</ul>
+<p>This "subsets must be frequent" reasoning is exactly the <b>downward-closure (Apriori) property</b> of 4.5.</p></div></details>
+<p><b>Observation (slide):</b> checking every possible itemset by hand does not scale, so we need an <b>efficient method</b> to mine the <b>complete</b> set of frequent patterns (Apriori, FP-growth).</p>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data (CLO4):</b> given a small TDB, compute sup/s of an itemset and list all frequent 1- and 2-itemsets for a given minsup.</li>
+<li><b>MCQ:</b> "Relative support of X is…" → the fraction (probability) of transactions that contain X.</li>
+<li><b>Definition:</b> frequent means support ≥ minsup ("no less than", so <b>equal counts as frequent</b>).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Counting a transaction that has <b>only some</b> of the items. It must contain all of them.</li>
+<li>Using &gt; instead of ≥: an itemset exactly at minsup <b>is</b> frequent.</li>
+<li>Forgetting to convert a percentage minsup into a count (50% of 5 → need ≥ 3, not ≥ 2).</li></ul></div>

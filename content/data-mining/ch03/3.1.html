@@ -1,0 +1,38 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A supermarket's checkout system records every sale, every second. It is built to <b>run the shop</b>. A manager who asks "how did dairy sell in each region over the last five years?" needs something else: one clean, combined, historical copy of the data, built to <b>answer questions</b>. That copy is the <b>data warehouse</b>. It is kept apart from the live system so heavy analysis never slows down the tills.</p></div>
+
+<h3>A practitioner's definition <span class="src">p. 4</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition (Barry Devlin, IBM consultant)</div>
+<p>A data warehouse is simply a <b>single, complete, and consistent store of data</b> obtained from a <b>variety of sources</b> and made available to end users in a way they can <b>understand and use in a business context</b>.</p></div>
+<div class="grid">
+<div class="tile"><h4>Single</h4><p>One place to look, instead of many separate systems.</p></div>
+<div class="tile"><h4>Complete</h4><p>Holds everything needed for analysis, from all sources.</p></div>
+<div class="tile"><h4>Consistent</h4><p>The sources are reconciled, so the same thing is named and coded the same way.</p></div>
+</div>
+
+<h3>What is a data warehouse? <span class="src">p. 5</span></h3>
+<p>It is defined in many different ways, but not rigorously. Two common descriptions:</p>
+<ul>
+<li>A <b>decision support database</b> that is <b>maintained separately</b> from the organization's <b>operational database</b>.</li>
+<li>It <b>supports information processing</b> by providing a solid platform of <b>consolidated, historical data for analysis</b>.</li>
+</ul>
+<div class="callout key"><div class="callout-title">🔑 Inmon's definition (the one to memorise)</div>
+<p>"A data warehouse is a <b>subject-oriented</b>, <b>integrated</b>, <b>time-variant</b>, and <b>nonvolatile</b> collection of data in support of <b>management's decision-making process</b>." (W. H. Inmon)</p></div>
+<p><b>Data warehousing</b> is the <b>process of constructing and using</b> data warehouses.</p>
+
+<h3>The four properties</h3>
+<table class="compare"><thead><tr><th>Property</th><th>What the slides say</th><th>Quick example</th></tr></thead><tbody>
+<tr><td>Subject-oriented <span class="src">p. 6</span></td><td>Organized around <b>major subjects</b> (customer, product, sales); focuses on <b>modeling and analysis for decision makers</b>, not on daily operations or transaction processing; gives a <b>simple, concise view</b> of a subject by <b>excluding data not useful</b> for decision support</td><td>A "sales" subject area keeps amounts, dates, products; it drops the cashier's login time</td></tr>
+<tr><td>Integrated <span class="src">p. 7</span></td><td>Built by <b>integrating multiple, heterogeneous sources</b> (relational databases, flat files, on-line transaction records); <b>data cleaning and data integration</b> are applied to ensure <b>consistency in naming conventions, encoding structures, attribute measures</b>, etc.; data is <b>converted</b> when moved into the warehouse</td><td>Hotel prices from different sources differ in <b>currency, tax, breakfast covered, and parking</b>; they must be converted to one standard before comparing</td></tr>
+<tr><td>Time-variant <span class="src">p. 8</span></td><td>Time horizon is <b>significantly longer</b> than operational systems: operational DB = <b>current value</b> data; warehouse = <b>historical perspective</b> (e.g. past <b>5–10 years</b>). <b>Every key structure</b> in the warehouse contains an <b>element of time</b>, explicitly or implicitly; the key of operational data <b>may or may not</b> contain a time element</td><td>Warehouse key: (product, store, <b>month</b>). Operational key: just order_id</td></tr>
+<tr><td>Nonvolatile <span class="src">p. 9</span></td><td><b>Independence:</b> a <b>physically separate</b> store of data transformed from the operational environment. <b>Static:</b> operational <b>update of data does not occur</b> in the warehouse, so it does <b>not require transaction processing, recovery, and concurrency control</b>. It needs <b>only two operations</b>: <b>initial loading</b> of data and <b>access</b> of data</td><td>Rows are loaded in batches and then only read; nobody edits last year's sales</td></tr>
+</tbody></table>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Classify a description:</b> "contains 10 years of history and every key includes time" → <b>time-variant</b>; "only loading and access, no updates" → <b>nonvolatile</b>; "converts currencies and naming from many sources" → <b>integrated</b>; "organized around customer/product/sales, excludes useless data" → <b>subject-oriented</b>.</li>
+<li><b>Descriptive:</b> "Define a data warehouse and explain its four characteristics." Give Inmon's definition, then one line plus one example per property.</li>
+<li><b>T/F:</b> "A data warehouse needs concurrency control and recovery like an OLTP database." False: it is static (nonvolatile).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>"Nonvolatile" does not mean the warehouse never grows. New data is <b>loaded</b>; existing data is just not <b>updated</b> by operations.</li>
+<li>Mixing up <b>integrated</b> (many sources made consistent) with <b>subject-oriented</b> (organized around business subjects).</li>
+<li>Data warehouse = the store; data <b>warehousing</b> = the <b>process</b> of constructing and using it.</li></ul></div>

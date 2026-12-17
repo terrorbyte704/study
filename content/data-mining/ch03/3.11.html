@@ -1,0 +1,166 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Picture the sales cube as a Rubik's cube of numbers. <b>Roll-up</b> = zoom out (cities → countries). <b>Drill-down</b> = zoom in (quarters → months). <b>Slice</b> = cut one layer off (only Q1). <b>Dice</b> = cut out a smaller block (2 cities × 2 quarters × 2 items). <b>Pivot</b> = turn the cube to look at it from another side. The numbers don't change; only your view does.</p></div>
+
+<h3>Online analytical processing (OLAP) <span class="src">p. 47</span></h3>
+<ul>
+<li>Conceptually, we may explore <b>all possible subspaces</b> (combinations of dimensions) for interesting patterns.</li>
+<li>Fundamental problems in analytics and data mining: <b>What patterns are interesting?</b> and <b>How can we explore all possible subspaces systematically and efficiently?</b></li>
+<li><b>Aggregates and group-bys</b> are frequently used in data analysis and summarization, e.g.:</li>
+</ul>
+<pre><code class="language-sql">SELECT time, altitude, AVG(temp)
+FROM weather
+GROUP BY time, altitude;</code></pre>
+<p class="muted">(The slide spells it "GOUP BY", a typo for GROUP BY.)</p>
+<ul>
+<li>In <b>TPC</b> (standard database benchmarks), <b>6 standard benchmarks have 83 queries</b>; <b>aggregates are used 59 times</b> and <b>group-bys 20 times</b>.</li>
+</ul>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Online analytical processing (OLAP)</b>: the techniques that answer <b>multi-dimensional analytical (MDA) queries</b> efficiently.</p></div>
+
+<h3>The running example cube <span class="src">p. 50</span></h3>
+<figure class="fig"><svg viewBox="0 30 520 270" width="520" role="img" aria-label="3-D sales cube: location cities by time quarters by item types"><polygon points="196,75 262,75 284,60 218,60" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="262,75 328,75 350,60 284,60" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="328,75 394,75 416,60 350,60" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="394,75 460,75 482,60 416,60" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="174,90 240,90 262,75 196,75" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="240,90 306,90 328,75 262,75" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="306,90 372,90 394,75 328,75" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="372,90 438,90 460,75 394,75" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="152,105 218,105 240,90 174,90" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="218,105 284,105 306,90 240,90" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="284,105 350,105 372,90 306,90" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="350,105 416,105 438,90 372,90" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="130,120 196,120 218,105 152,105" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="196,120 262,120 284,105 218,105" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="262,120 328,120 350,105 284,105" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="328,120 394,120 416,105 350,105" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="460,75 482,60 482,90 460,105" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="460,105 482,90 482,120 460,135" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="460,135 482,120 482,150 460,165" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="460,165 482,150 482,180 460,195" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="438,90 460,75 460,105 438,120" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="438,120 460,105 460,135 438,150" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="438,150 460,135 460,165 438,180" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="438,180 460,165 460,195 438,210" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="416,105 438,90 438,120 416,135" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="416,135 438,120 438,150 416,165" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="416,165 438,150 438,180 416,195" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="416,195 438,180 438,210 416,225" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="394,120 416,105 416,135 394,150" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="394,150 416,135 416,165 394,180" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="394,180 416,165 416,195 394,210" class="s-line f-card" stroke-width="1.2"/>
+<polygon points="394,210 416,195 416,225 394,240" class="s-line f-card" stroke-width="1.2"/>
+<rect x="130" y="120" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<text x="163.0" y="140" font-size="13" text-anchor="middle" font-weight="700">605</text>
+<rect x="196" y="120" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<text x="229.0" y="140" font-size="13" text-anchor="middle" font-weight="700">825</text>
+<rect x="262" y="120" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<text x="295.0" y="140" font-size="13" text-anchor="middle" font-weight="700">14</text>
+<rect x="328" y="120" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<text x="361.0" y="140" font-size="13" text-anchor="middle" font-weight="700">400</text>
+<rect x="130" y="150" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="196" y="150" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="262" y="150" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="328" y="150" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="130" y="180" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="196" y="180" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="262" y="180" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="328" y="180" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="130" y="210" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="196" y="210" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="262" y="210" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<rect x="328" y="210" width="66" height="30" class="s-accent2 f-card" stroke-width="1.3"/>
+<text x="196" y="102" font-size="11" text-anchor="middle" class="f-warn">395</text>
+<text x="218" y="86" font-size="11" text-anchor="middle" class="f-warn">1560</text>
+<text x="240" y="72" font-size="11" text-anchor="middle" class="f-warn">440</text>
+<text x="124" y="118" font-size="12" text-anchor="end" class="f-accent2">Vancouver</text>
+<text x="146" y="103" font-size="12" text-anchor="end" class="f-accent2">Toronto</text>
+<text x="168" y="88" font-size="12" text-anchor="end" class="f-accent2">New York</text>
+<text x="190" y="73" font-size="12" text-anchor="end" class="f-accent2">Chicago</text>
+<text x="122" y="140" font-size="12" text-anchor="end">Q1</text>
+<text x="122" y="170" font-size="12" text-anchor="end">Q2</text>
+<text x="122" y="200" font-size="12" text-anchor="end">Q3</text>
+<text x="122" y="230" font-size="12" text-anchor="end">Q4</text>
+<text x="163.0" y="258" font-size="12" text-anchor="middle">home ent.</text>
+<text x="229.0" y="258" font-size="12" text-anchor="middle">computer</text>
+<text x="295.0" y="258" font-size="12" text-anchor="middle">phone</text>
+<text x="361.0" y="258" font-size="12" text-anchor="middle">security</text>
+<text x="262" y="278" font-size="12" text-anchor="middle" class="t-muted">item (types)</text>
+<text x="20" y="184" font-size="12" class="t-muted">time</text><text x="12" y="198" font-size="12" class="t-muted">(quarters)</text>
+<text x="190" y="55" font-size="12" text-anchor="end" class="t-muted">location (cities)</text></svg><figcaption>Sales cube: location (cities) × time (quarters) × item (types). Front face = Vancouver. Known Q1 values: Vancouver 605, 825, 14, 400; home entertainment in Toronto 395, New York 1560, Chicago 440.</figcaption></figure>
+<p>Q1 values from the slide (empty cells are not given on the slide):</p>
+<table class="data"><thead><tr><th>Q1</th><th>home ent.</th><th>computer</th><th>phone</th><th>security</th></tr></thead><tbody>
+<tr><td>Chicago</td><td>440</td><td>…</td><td>…</td><td>…</td></tr>
+<tr><td>New York</td><td>1560</td><td>…</td><td>…</td><td>…</td></tr>
+<tr><td>Toronto</td><td>395</td><td>…</td><td>…</td><td>…</td></tr>
+<tr><td>Vancouver</td><td>605</td><td>825</td><td>14</td><td>400</td></tr>
+</tbody></table>
+
+<h3>Roll-up and drill-down <span class="src">p. 48</span></h3>
+<table class="compare"><thead><tr><th></th><th>Roll-up (drill-up)</th><th>Drill-down (roll-down)</th></tr></thead><tbody>
+<tr><td>Does</td><td><b>Summarizes</b> data</td><td><b>Reverse of roll-up</b>: from higher-level summary to lower-level summary or detailed data</td></tr>
+<tr><td>How</td><td>(1) <b>Climbing up a concept hierarchy</b>, or (2) <b>dimension reduction</b></td><td>(1) <b>Stepping down a hierarchy</b>, or (2) <b>introducing new dimensions</b></td></tr>
+<tr><td>Result</td><td>Fewer, bigger numbers</td><td>More, smaller numbers</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🎓 Slide notation: (Day, Store, Product type, SUM(sales)) → (Month, City, *, SUM(sales))</div>
+<ul><li><b>Day → Month</b>: climb the time hierarchy.</li>
+<li><b>Store → City</b>: climb the location hierarchy.</li>
+<li><b>Product type → *</b>: the dimension is <b>removed</b> ("*" = all), i.e. <b>dimension reduction</b>.</li>
+<li>Sales are re-summed for each (month, city) pair.</li></ul></div>
+<div class="worked"><div class="worked-title">🧮 Roll-up on location (cities → countries), home entertainment, Q1</div>
+<ol class="steps">
+<li><b>Given:</b> Chicago 440, New York 1560 (USA); Toronto 395, Vancouver 605 (Canada)</li>
+<li><b>Rule:</b> each country's value = SUM of its cities' values</li>
+<li><b>USA:</b> $440 + 1560 = 2000$</li>
+<li><b>Canada:</b> $395 + 605 = 1000$</li>
+</ol>
+<div class="verdict">Answer: USA = 2000, Canada = 1000, exactly the values on the slide's rolled-up cube (location axis now has only 2 values).</div></div>
+<div class="worked"><div class="worked-title">🧮 Drill-down on time (quarters → months), Vancouver, security</div>
+<ol class="steps">
+<li><b>Given:</b> Q1 value = 400</li>
+<li><b>After drill-down:</b> January 150, February 100, March 150</li>
+<li><b>Check:</b> $150 + 100 + 150 = 400$ ✓ (rolling the months back up gives Q1)</li>
+</ol>
+<div class="verdict">Answer: the time axis now has 12 months instead of 4 quarters; the totals are unchanged.</div></div>
+<p>Figure source on the slide: <a href="http://www.tutorialspoint.com/dwh/images/rollup.jpg">tutorialspoint roll-up figure</a> (same numbers, with items named Mobile, Modem, Phone, Security).</p>
+
+<h3>Slice, dice and pivot <span class="src">pp. 49–50</span></h3>
+<table class="compare"><thead><tr><th>Operation</th><th>Definition</th><th>Slide example</th><th>Result</th></tr></thead><tbody>
+<tr><td>Slice</td><td>Select <b>one value on one dimension</b> (clarification: this is how the p. 50 figure uses it)</td><td>time = "Q1"</td><td>A 2-D table: location × item for Q1 only</td></tr>
+<tr><td>Dice</td><td><b>Pick specific values or ranges on some dimensions</b></td><td>(location = "Toronto" or "Vancouver") and (time = "Q1" or "Q2") and (item = "home entertainment" or "computer")</td><td>A smaller 2 × 2 × 2 sub-cube</td></tr>
+<tr><td>Pivot</td><td><b>"Rotate"</b> the cube: <b>change the order of dimensions</b> in visual analysis</td><td>Swap the axes of the Q1 slice</td><td>Same numbers, rows and columns exchanged</td></tr>
+</tbody></table>
+<h4>Slice for time = Q1</h4>
+<table class="data"><thead><tr><th></th><th>home ent.</th><th>computer</th><th>phone</th><th>security</th></tr></thead><tbody>
+<tr><td>Chicago</td><td>440</td><td>…</td><td>…</td><td>…</td></tr><tr><td>New York</td><td>1560</td><td>…</td><td>…</td><td>…</td></tr>
+<tr><td>Toronto</td><td>395</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Vancouver</td><td>605</td><td>825</td><td>14</td><td>400</td></tr></tbody></table>
+<h4>Pivot of that slice (rows ↔ columns)</h4>
+<table class="data"><thead><tr><th></th><th>Chicago</th><th>New York</th><th>Toronto</th><th>Vancouver</th></tr></thead><tbody>
+<tr><td>home ent.</td><td>440</td><td>1560</td><td>395</td><td>605</td></tr><tr><td>computer</td><td>…</td><td>…</td><td>…</td><td>825</td></tr>
+<tr><td>phone</td><td>…</td><td>…</td><td>…</td><td>14</td></tr><tr><td>security</td><td>…</td><td>…</td><td>…</td><td>400</td></tr></tbody></table>
+<div class="worked"><div class="worked-title">🧊 Dice result (2 cities × 2 quarters × 2 items)</div>
+<table class="data"><thead><tr><th>Q1</th><th>home ent.</th><th>computer</th></tr></thead><tbody>
+<tr><td>Toronto</td><td>395</td><td>…</td></tr><tr><td>Vancouver</td><td>605</td><td>825</td></tr></tbody></table>
+<div class="verdict">Plus the matching Q2 layer (values not given on the slide). Chicago, New York, Q3, Q4, phone and security are all cut away.</div></div>
+<p>Pivot example on p. 49 (from the <a href="http://en.wikipedia.org/wiki/File:OLAP_pivoting.png">Wikipedia OLAP pivoting figure</a>): a cube of product categories (camping equipment, accessories, outdoor protection, golf and mountaineering equipment) × regions (Northern, Central, Southern Europe) × years (2004–2006) is rotated so that the <b>years</b> instead of the product categories face the viewer. Dice figure source: <a href="http://www.tutorialspoint.com/dwh/images/dice.jpg">tutorialspoint dice figure</a>.</p>
+
+<figure class="fig"><svg viewBox="0 0 640 220" width="640" role="img" aria-label="Map of OLAP operations around the central cube">
+<g font-size="12" text-anchor="middle">
+<rect x="250" y="85" width="140" height="50" rx="8" class="s-accent2 f-card" stroke-width="2"/><text x="320" y="106" font-weight="700">Cube</text><text x="320" y="123">city × quarter × item</text>
+<rect x="20" y="10" width="170" height="44" rx="8" class="s-warn f-card"/><text x="105" y="29">Dice</text><text x="105" y="45" class="t-muted">2 × 2 × 2 sub-cube</text>
+<rect x="450" y="10" width="170" height="44" rx="8" class="s-accent f-card"/><text x="535" y="29">Roll-up on location</text><text x="535" y="45" class="t-muted">USA 2000, Canada 1000</text>
+<rect x="20" y="166" width="170" height="44" rx="8" class="s-warn f-card"/><text x="105" y="185">Slice time = Q1</text><text x="105" y="201" class="t-muted">2-D table (→ pivot)</text>
+<rect x="450" y="166" width="170" height="44" rx="8" class="s-accent f-card"/><text x="535" y="185">Drill-down on time</text><text x="535" y="201" class="t-muted">Jan 150, Feb 100, Mar 150</text>
+<line x1="250" y1="95" x2="190" y2="50" class="s-muted" stroke-width="1.5"/><line x1="390" y1="95" x2="450" y2="50" class="s-muted" stroke-width="1.5"/>
+<line x1="250" y1="125" x2="190" y2="170" class="s-muted" stroke-width="1.5"/><line x1="390" y1="125" x2="450" y2="170" class="s-muted" stroke-width="1.5"/>
+</g></svg><figcaption>The p. 50 summary figure ("Typical OLAP Operations"), redrawn as a map.</figcaption></figure>
+
+<div class="lab" data-lab="olap"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Name the operation</b> (very common MCQ): quarters → months = <b>drill-down</b>; cities → countries = <b>roll-up</b>; "only Q1" = <b>slice</b>; "Toronto or Vancouver, Q1 or Q2, two items" = <b>dice</b>; swap rows/columns = <b>pivot</b>.</li>
+<li><b>Apply to data:</b> given a small table, compute the rolled-up totals or the result of a slice/dice.</li>
+<li><b>T/F:</b> "Removing a dimension is a form of roll-up." True (dimension reduction). "Adding a dimension is a form of drill-down." True.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Slice vs. dice: slice fixes <b>one value of one dimension</b>; dice selects values on <b>several</b> dimensions and keeps a sub-cube.</li>
+<li>Pivot does <b>not</b> change or aggregate any number; it only reorients the view.</li>
+<li>Roll-up = "drill-<b>up</b>", drill-down = "roll-<b>down</b>". Don't pair them the other way.</li></ul></div>

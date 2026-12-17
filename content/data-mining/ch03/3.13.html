@@ -1,0 +1,72 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A filing cabinet can store each <b>customer's whole folder</b> together (horizontal, row by row), or one drawer <b>per field</b>: all names in one drawer, all incomes in another (vertical, column by column). To grab one customer's full record, folders win. To total everyone's income, you only open the income drawer, and the column layout wins by a mile.</p></div>
+
+<h3>Horizontal vs. vertical storage <span class="src">p. 56</span></h3>
+<ul>
+<li>A fact table for data warehousing is often <b>fat</b>: <b>tens or even hundreds</b> of dimensions/attributes.</li>
+<li>A query is often about <b>only a few attributes</b>.</li>
+</ul>
+<table class="compare"><thead><tr><th></th><th>Horizontal storage</th><th>Vertical storage</th></tr></thead><tbody>
+<tr><td>Layout</td><td><b>Tuples are stored one by one</b>: $x_1, x_2, \dots, x_{100}$, then the next tuple … $z_1, \dots, z_{100}$</td><td><b>Tuples are stored by attributes</b>: all $A_1$ values together, all $A_2$ values together, …, all $A_{100}$ values together</td></tr>
+<tr><td>Also called</td><td>Row-based</td><td>Column-based; a <b>projection index</b></td></tr>
+<tr><td>Good for</td><td>OLTP (fetch a whole tuple)</td><td>OLAP (aggregate a few attributes)</td></tr>
+</tbody></table>
+
+<h3>Column-based storage <span class="src">p. 57</span></h3>
+<figure class="fig"><svg viewBox="0 0 640 150" width="640" role="img" aria-label="Column-based storage: each attribute such as customer_id, last_name, first_name, gender, birthdate, address_province, family_income stored as its own list">
+<g font-size="11" text-anchor="middle">
+<rect x="10" y="10" width="78" height="22" class="s-accent2 f-card"/><text x="49" y="25">customer_id</text>
+<rect x="96" y="10" width="70" height="22" class="s-accent2 f-card"/><text x="131" y="25">last_name</text>
+<rect x="174" y="10" width="70" height="22" class="s-accent2 f-card"/><text x="209" y="25">first_name</text>
+<rect x="252" y="10" width="56" height="22" class="s-accent2 f-card"/><text x="280" y="25">gender</text>
+<rect x="316" y="10" width="64" height="22" class="s-accent2 f-card"/><text x="348" y="25">birthdate</text>
+<text x="400" y="70" font-size="16">…</text>
+<rect x="420" y="10" width="104" height="22" class="s-accent2 f-card"/><text x="472" y="25">address_province</text>
+<text x="540" y="70" font-size="16">…</text>
+<rect x="556" y="10" width="80" height="22" class="s-accent2 f-card"/><text x="596" y="25">family_income</text>
+</g>
+<g class="s-line" stroke-width="1">
+<rect x="10" y="32" width="78" height="100"/><rect x="96" y="32" width="70" height="100"/><rect x="174" y="32" width="70" height="100"/><rect x="252" y="32" width="56" height="100"/><rect x="316" y="32" width="64" height="100"/><rect x="420" y="32" width="104" height="100"/><rect x="556" y="32" width="80" height="100"/>
+<line x1="10" y1="57" x2="380" y2="57"/><line x1="10" y1="82" x2="380" y2="82"/><line x1="10" y1="107" x2="380" y2="107"/>
+<line x1="420" y1="57" x2="524" y2="57"/><line x1="420" y1="82" x2="524" y2="82"/><line x1="420" y1="107" x2="524" y2="107"/>
+<line x1="556" y1="57" x2="636" y2="57"/><line x1="556" y1="82" x2="636" y2="82"/><line x1="556" y1="107" x2="636" y2="107"/>
+</g></svg><figcaption>Redrawn from the slide: each attribute of a customer table is stored as its own separate list (column).</figcaption></figure>
+
+<h3>Query answering using vertical storage <span class="src">p. 58</span></h3>
+<p>Assume a table with <b>100 attributes</b> ($a_1 \dots a_{100}$) and $n$ tuples.</p>
+<table class="compare"><thead><tr><th>Query</th><th>Typical in</th><th>Horizontal storage</th><th>Vertical storage</th></tr></thead><tbody>
+<tr><td>Find the information of tuple $t$</td><td><b>OLTP</b></td><td>Get the whole tuple in <b>one search</b> ✅</td><td>Search <b>100 lists</b> ❌</td></tr>
+<tr><td>$\text{SUM}(a_{100})$ GROUP BY $\{a_{22}, a_{83}\}$</td><td><b>OLAP</b></td><td>(no index) search <b>all tuples</b>: $O(100n)$ ❌</td><td>Search <b>3 lists</b>: $O(3n)$, <b>3%</b> of horizontal ✅</td></tr>
+</tbody></table>
+<p><b>Projection index</b> = vertical storage.</p>
+<div class="formula">$$\frac{\text{vertical cost}}{\text{horizontal cost}} = \frac{k \cdot n}{A \cdot n} = \frac{k}{A}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$A$</td><td>integer</td><td>Total number of attributes in the (fat) table: 100 on the slide</td></tr>
+<tr><td>$k$</td><td>integer ≤ $A$</td><td>Number of attributes the query touches: 3 on the slide ($a_{100}, a_{22}, a_{83}$)</td></tr>
+<tr><td>$n$</td><td>integer</td><td>Number of tuples; it cancels in the ratio</td></tr>
+</tbody></table>
+<p class="muted">Clarification: the slide gives the costs $O(100n)$ and $O(3n)$; the ratio is just their quotient.</p>
+<h4>Boundary cases</h4>
+<ul>
+<li>$k = A$ (query needs every attribute): ratio = 1, no gain; fetching whole tuples favours horizontal storage.</li>
+<li>$k = 1$: vertical reads only $1/A$ of the data, the biggest gain.</li>
+<li>The wider (fatter) the table, the bigger the gain for OLAP queries.</li>
+</ul>
+<div class="worked"><div class="worked-title">🧮 Worked example (the slide's query)</div>
+<ol class="steps">
+<li><b>Given:</b> $A = 100$ attributes, query touches $a_{100}, a_{22}, a_{83}$ so $k = 3$; take $n = 1{,}000{,}000$ tuples</li>
+<li><b>Horizontal:</b> $100 \times 1{,}000{,}000 = 100{,}000{,}000$ values scanned</li>
+<li><b>Vertical:</b> $3 \times 1{,}000{,}000 = 3{,}000{,}000$ values scanned</li>
+<li><b>Ratio:</b> $\frac{3}{100} = 0.03 = 3\%$</li>
+</ol>
+<div class="verdict">Answer: vertical storage does 3% of the work, matching the slide.</div></div>
+
+<div class="lab" data-lab="colstore"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Classify:</b> "retrieve one customer's full record" → OLTP → <b>horizontal</b>; "sum one attribute grouped by two others" → OLAP → <b>vertical</b>.</li>
+<li><b>Apply:</b> compute $O(A\,n)$ vs. $O(k\,n)$ and the percentage $k/A$.</li>
+<li><b>MCQ:</b> "Projection index is another name for…" → <b>vertical storage</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Counting only the aggregated attribute. GROUP BY attributes must be read too: SUM($a_{100}$) GROUP BY {$a_{22}, a_{83}$} touches <b>3</b> lists.</li>
+<li>Saying vertical storage is always better. For whole-tuple lookups (OLTP) it must search <b>all</b> lists.</li></ul></div>

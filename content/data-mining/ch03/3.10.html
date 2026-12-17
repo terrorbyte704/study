@@ -1,0 +1,59 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Three branch managers each send you a small summary of their sales, and you must produce the company figure <b>without seeing the raw sales</b>. A <b>total</b>? Just add their totals. An <b>average</b>? Possible, if each sends total <b>and</b> count. A <b>median</b>? Impossible from small summaries: you need every value. That difference is exactly the three categories of measures. It matters because a data cube computes big cuboids by combining smaller pieces.</p></div>
+
+<h3>Data cube measures: three categories <span class="src">p. 42</span></h3>
+<table class="compare"><thead><tr><th></th><th>Distributive</th><th>Algebraic</th><th>Holistic</th></tr></thead><tbody>
+<tr><td>Rule</td><td>Applying the function to <b>n aggregate values</b> (one per partition) gives the <b>same result</b> as applying it to <b>all the data without partitioning</b></td><td>Computed by an <b>algebraic function with M arguments</b> (M a <b>bounded</b> integer), each obtained by a <b>distributive</b> aggregate function</td><td><b>No constant bound</b> on the storage size needed to describe a sub-aggregate</td></tr>
+<tr><td>Examples</td><td><code>count()</code>, <code>sum()</code>, <code>min()</code>, <code>max()</code></td><td><code>avg(x) = sum(x) / count(x)</code>; also <code>min_N()</code>, <code>standard_deviation()</code> (see below)</td><td><code>median()</code>, <code>mode()</code>, <code>rank()</code></td></tr>
+<tr><td>What each partition must send</td><td>1 number</td><td>A fixed number M of distributive results</td><td>Potentially <b>all</b> its values</td></tr>
+<tr><td>Cost in a cube</td><td>Cheapest</td><td>Cheap</td><td>Hard to compute efficiently</td></tr>
+</tbody></table>
+<p class="muted">Clarification: <code>count()</code> combines by <b>adding</b> the partition counts, <code>sum()</code> by adding sums, <code>min()</code> by taking the min of mins, <code>max()</code> by the max of maxes.</p>
+
+<h3>The algebraic formula: average</h3>
+<div class="formula">$$\text{avg}(x) = \frac{\text{sum}(x)}{\text{count}(x)} = \frac{\sum_{p} \text{sum}_p}{\sum_{p} \text{count}_p}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$\text{sum}_p$</td><td>scalar</td><td>Sum of the values in partition $p$ (distributive)</td></tr>
+<tr><td>$\text{count}_p$</td><td>integer ≥ 1</td><td>Number of values in partition $p$ (distributive)</td></tr>
+<tr><td>$M$</td><td>bounded integer</td><td>Number of distributive arguments needed: $M = 2$ for avg (sum and count)</td></tr>
+</tbody></table>
+<h4>Boundary cases</h4>
+<ul>
+<li>All partitions have the <b>same count</b>: the average of the partition averages happens to equal the true average. With <b>different counts</b> it does <b>not</b>, so never average averages.</li>
+<li>A partition with count 0 adds nothing to either sum; if <b>all</b> counts are 0 the average is undefined (division by 0).</li>
+<li>One huge outlier in one partition shifts the sum, so it shifts the global average too (median would resist it, but median is holistic).</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: combining three branches</div>
+<table class="data"><thead><tr><th>Branch</th><th>Values</th><th>sum</th><th>count</th><th>min</th><th>max</th><th>avg</th><th>median</th></tr></thead><tbody>
+<tr><td>A</td><td>2, 4, 9</td><td>15</td><td>3</td><td>2</td><td>9</td><td>5</td><td>4</td></tr>
+<tr><td>B</td><td>10, 20</td><td>30</td><td>2</td><td>10</td><td>20</td><td>15</td><td>15</td></tr>
+<tr><td>C</td><td>1, 3, 5, 7</td><td>16</td><td>4</td><td>1</td><td>7</td><td>4</td><td>4</td></tr>
+</tbody></table>
+<ol class="steps">
+<li><b>Distributive:</b> sum $= 15+30+16 = 61$; count $= 3+2+4 = 9$; min $= \min(2,10,1) = 1$; max $= \max(9,20,7) = 20$. All match the raw data.</li>
+<li><b>Algebraic:</b> avg $= \dfrac{61}{9} = 6.78$ (2 d.p.). ✓ correct.</li>
+<li><b>Trap:</b> average of the averages $= \dfrac{5+15+4}{3} = 8$ ✗ (counts differ, so this is wrong).</li>
+<li><b>Holistic:</b> all 9 values sorted: 1, 2, 3, 4, <b>5</b>, 7, 9, 10, 20 → true median $= 5$. Median of the medians $= \text{median}(4, 15, 4) = 4$ ✗.</li>
+</ol>
+<div class="verdict">Answer: sum, count, min, max and avg can be built from small per-branch summaries; the median needed every raw value.</div></div>
+
+<div class="lab" data-lab="measures"></div>
+
+<h3>Slide exercise: is <code>min_N()</code> algebraic? And <code>standard_deviation()</code>? <span class="src">p. 42</span></h3>
+<details class="reveal"><summary>Show solution</summary><div>
+<p><b>min_N()</b> (the N smallest values): <b>yes, algebraic</b>. Each partition sends its own N smallest values (a bounded number M = N). The N smallest of the combined lists are the global N smallest. Example with N = 2: A sends {2, 4}, B sends {10, 20}, C sends {1, 3}; the 2 smallest of {2, 4, 10, 20, 1, 3} are <b>1, 2</b>, the same as from the raw data. The same holds for <code>max_N()</code>.</p>
+<p><b>standard_deviation()</b>: <b>yes, algebraic</b>, with M = 3 distributive arguments: count $n$, sum $\sum x$, and sum of squares $\sum x^2$:</p>
+<div class="formula">$$\sigma = \sqrt{\frac{\sum x^2}{n} - \left(\frac{\sum x}{n}\right)^2}$$</div>
+<p>Same branches: sums of squares A $= 4+16+81 = 101$, B $= 100+400 = 500$, C $= 1+9+25+49 = 84$, total $= 685$. Then $\frac{685}{9} - \left(\frac{61}{9}\right)^2 = 76.111 - 45.938 = 30.173$, so $\sigma = \sqrt{30.173} = 5.49$, exactly what the raw values give.</p>
+<p class="muted">Clarification: this is the population standard deviation; the slide gives no formula, only the question.</p>
+</div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Classify a function</b> (very likely MCQ): count/sum/min/max → <b>distributive</b>; avg, min_N, max_N, standard deviation → <b>algebraic</b>; median, mode, rank → <b>holistic</b>.</li>
+<li><b>Apply:</b> given per-partition sums and counts, compute the overall average (sum of sums ÷ sum of counts).</li>
+<li><b>Explain:</b> "Why is avg algebraic but not distributive?" → the average of partition averages is wrong in general; you need two distributive values (sum, count).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Calling <code>count()</code> algebraic. It is <b>distributive</b> (add the counts).</li>
+<li>Calling avg distributive because "it's simple". It is <b>algebraic</b>.</li>
+<li>Thinking min_N is holistic. It needs only N values per partition, a bounded amount, so it is <b>algebraic</b>.</li></ul></div>

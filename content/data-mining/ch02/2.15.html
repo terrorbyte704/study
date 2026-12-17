@@ -1,0 +1,67 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A data warehouse may hold terabytes; you don't need all of it to see the pattern. <b>Data reduction</b> keeps a much smaller version that gives <i>almost</i> the same answers. Two everyday tools: <b>compression</b> (zip it: lossless if you can get every byte back, lossy like a JPEG if you accept an approximation) and <b>sampling</b> (taste a spoonful instead of the whole pot, but stir first so the spoonful is representative).</p></div>
+
+<h3>Data compression <span class="src">p. 62</span></h3>
+<figure class="fig"><svg viewBox="0 0 520 200" width="500" role="img" aria-label="Original data compressed; lossless returns the original exactly, lossy returns an approximation">
+<rect x="20" y="20" width="140" height="56" rx="10" class="f-card s-accent2" stroke-width="2"/><text x="90" y="53" font-size="14" text-anchor="middle">Original Data</text>
+<rect x="340" y="20" width="140" height="56" rx="10" class="f-card s-warn" stroke-width="2"/><text x="410" y="53" font-size="14" text-anchor="middle">Compressed Data</text>
+<line x1="160" y1="40" x2="334" y2="40" class="s-line" stroke-width="2"/><polygon points="334,35 344,40 334,45" class="f-muted"/>
+<line x1="340" y1="60" x2="166" y2="60" class="s-accent" stroke-width="2"/><polygon points="166,55 156,60 166,65" class="f-accent"/>
+<text x="250" y="78" font-size="13" text-anchor="middle" class="f-accent">lossless: exact copy back</text>
+<rect x="20" y="130" width="140" height="56" rx="10" class="f-card s-hot" stroke-width="2"/><text x="90" y="155" font-size="14" text-anchor="middle">Original Data</text><text x="90" y="173" font-size="14" text-anchor="middle">Approximated</text>
+<line x1="380" y1="76" x2="166" y2="150" class="s-hot" stroke-width="2"/><polygon points="170,144 158,153 172,155" class="f-hot"/>
+<text x="300" y="135" font-size="13" class="f-hot">lossy</text>
+</svg><figcaption>Lossy vs. lossless compression (highlighted on the slide).</figcaption></figure>
+<table class="compare"><thead><tr><th>Kind</th><th>Typical compression</th><th>Notes from the slide</th></tr></thead><tbody>
+<tr><td><b>String compression</b></td><td>Typically <b>lossless</b></td><td>Only <b>limited manipulation is possible without expansion</b> (you must decompress to work with it)</td></tr>
+<tr><td><b>Audio/video compression</b></td><td>Typically <b>lossy</b>, with <b>progressive refinement</b></td><td>Sometimes <b>small fragments of the signal can be reconstructed without reconstructing the whole</b></td></tr>
+<tr><td><b>Time sequence</b> (is not audio)</td><td></td><td>Typically <b>short</b> and <b>vary slowly with time</b></td></tr>
+</tbody></table>
+<p>Data reduction and dimensionality reduction <b>may also be considered forms of data compression</b>.</p>
+<table class="compare"><thead><tr><th></th><th>Lossless</th><th>Lossy</th></tr></thead><tbody>
+<tr><td>Reconstruction</td><td>The <b>original data</b> exactly</td><td>Only an <b>approximation</b> of the original</td></tr>
+<tr><td>Typical use</td><td>Strings / text</td><td>Audio / video</td></tr>
+</tbody></table>
+
+<h3>Sampling <span class="src">p. 63</span></h3>
+<ul>
+<li><b>Sampling:</b> obtaining a <b>small sample $s$</b> to represent the <b>whole data set $N$</b>.</li>
+<li>It allows a mining algorithm to run in complexity that is potentially <b>sub-linear to the size of the data</b> (work depends on $s$, not $N$).</li>
+<li><b>Key principle:</b> choose a <b>representative</b> subset of the data.
+  <ul><li><b>Simple random sampling may have very poor performance in the presence of skew</b> (a rare group may be missed entirely).</li>
+  <li>So develop <b>adaptive</b> sampling methods, e.g. <b>stratified sampling</b>.</li></ul></li>
+<li><b>Note:</b> sampling <b>may not reduce database I/Os</b>, because the database reads a <b>page at a time</b> (sampled rows are scattered across many pages).</li>
+</ul>
+
+<h3>Types of sampling <span class="src">p. 64</span></h3>
+<table class="compare"><thead><tr><th>Type</th><th>How it works</th></tr></thead><tbody>
+<tr><td><b>Simple random sampling</b></td><td><b>Equal probability</b> of selecting any particular item</td></tr>
+<tr><td><b>Sampling without replacement</b> (SRSWOR)</td><td>Once an object is selected, it is <b>removed from the population</b>, so it can't be picked twice</td></tr>
+<tr><td><b>Sampling with replacement</b> (SRSWR)</td><td>A selected object is <b>not removed</b> from the population, so it <b>can be picked again</b></td></tr>
+<tr><td><b>Stratified sampling</b></td><td><b>Partition (or cluster) the data set</b> into strata, and draw samples from <b>each partition proportionally</b> (approximately the same percentage of the data)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: stratified vs. simple random sample</div>
+<ol class="steps"><li><b>Given:</b> 1,000 customers: 700 young, 250 middle-aged, 50 senior; we want a 10% sample (100 customers).</li>
+<li><b>Stratified (proportional):</b> young $700 \times 10\% = 70$; middle $250 \times 10\% = 25$; senior $50 \times 10\% = 5$ → total 100</li>
+<li><b>Simple random:</b> seniors are only 5% of the data, so a random 100 might contain 2 or even 0 seniors.</li></ol>
+<div class="verdict">Stratified sampling guarantees every group appears in its true proportion, which matters most for skewed data.</div></div>
+
+<h3>Data reduction <span class="src">p. 65</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Data reduction:</b> obtain a <b>reduced representation</b> of the data set that is <b>much smaller in volume</b> but yet produces <b>almost the same analytical results</b>.</p></div>
+<ul><li><b>Why?</b> A database/data warehouse may store <b>terabytes</b> of data; <b>complex analysis may take a very long time</b> to run on the complete data set.</li></ul>
+<p><b>Methods for data reduction</b> (also called <b>data size reduction</b> or <b>numerosity reduction</b>):</p>
+<div class="grid">
+<div class="tile"><h4>Regression and log-linear models</h4><p>Store a fitted model instead of the raw data.</p></div>
+<div class="tile"><h4>Histograms, clustering, sampling</h4><p>Store bin counts, cluster summaries or a sample.</p></div>
+<div class="tile"><h4>Data cube aggregation</h4><p>Store summaries (e.g. yearly totals instead of daily rows).</p></div>
+<div class="tile"><h4>Data compression</h4><p>Encode the data in fewer bits (lossless or lossy).</p></div>
+</div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Compare:</b> lossless vs. lossy (exact vs. approximate; strings vs. audio/video). SRSWOR vs. SRSWR (removed vs. not removed after selection).</li>
+<li><b>MCQ:</b> "Which sampling handles skewed data best?" → <b>stratified</b> sampling. "Why can simple random sampling fail?" → poor performance in the presence of skew.</li>
+<li><b>T/F:</b> "Sampling always reduces database I/O." False (pages are read a whole page at a time).</li>
+<li><b>Apply:</b> compute proportional stratum sample sizes.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Saying string compression is "typically lossy". It's audio/video that's typically lossy.</li>
+<li>Thinking "with replacement" means objects are put into a new population. It means a picked object <b>stays available</b> and may be picked again.</li></ul></div>

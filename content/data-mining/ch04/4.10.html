@@ -1,0 +1,77 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Two practical tricks make FP-growth fast. <b>(1)</b> If the top of a tree is one straight path, you don't need to explore it branch by branch: its patterns are just all combinations of its items. <b>(2)</b> If the tree is too big for memory, cut the database into smaller "projected" databases, one per item, and build a small tree for each.</p></div>
+
+<h3>A special case: single prefix path in an FP-tree <span class="src">p. 38</span></h3>
+<ul>
+<li>Suppose a (conditional) FP-tree T has a <b>shared single prefix path</b> P (a chain at the top before the tree branches).</li>
+<li>Mining can be decomposed into <b>two parts</b>:
+  <ol><li><b>Reduction</b> of the single prefix path into one node (r<sub>1</sub>);</li>
+  <li><b>Concatenation</b> of the mining results of the two parts.</li></ol></li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 240" width="640" role="img" aria-label="A tree with single prefix path a1 a2 a3 then branches b1 and c1 with children c2 c3 equals the prefix path part plus the branching part rooted at r1">
+<g font-size="13" font-style="italic" text-anchor="middle">
+<text x="60" y="20">{}</text><text x="60" y="52">a1:n1</text><text x="60" y="84">a2:n2</text><text x="60" y="116">a3:n3</text>
+<text x="25" y="166">b1:m1</text><text x="100" y="166">c1:k1</text><text x="70" y="216">c2:k2</text><text x="130" y="216">c3:k3</text>
+<line x1="60" y1="25" x2="60" y2="38" class="s-muted"/><line x1="60" y1="57" x2="60" y2="70" class="s-muted"/><line x1="60" y1="89" x2="60" y2="102" class="s-muted"/>
+<line x1="55" y1="121" x2="30" y2="152" class="s-muted"/><line x1="65" y1="121" x2="95" y2="152" class="s-muted"/>
+<line x1="95" y1="171" x2="75" y2="202" class="s-muted"/><line x1="105" y1="171" x2="125" y2="202" class="s-muted"/>
+<text x="190" y="120" font-style="normal" font-size="22">→</text>
+<text x="250" y="120" font-style="normal" font-size="16">r1 =</text>
+<text x="320" y="52">{}</text><text x="320" y="84">a1:n1</text><text x="320" y="116">a2:n2</text><text x="320" y="148">a3:n3</text>
+<line x1="320" y1="57" x2="320" y2="70" class="s-muted"/><line x1="320" y1="89" x2="320" y2="102" class="s-muted"/><line x1="320" y1="121" x2="320" y2="134" class="s-muted"/>
+<text x="400" y="120" font-style="normal" font-size="22">+</text>
+<text x="520" y="70" class="f-accent">r1</text><text x="470" y="130">b1:m1</text><text x="570" y="130">c1:k1</text><text x="540" y="190">c2:k2</text><text x="610" y="190">c3:k3</text>
+<line x1="515" y1="75" x2="475" y2="116" class="s-muted"/><line x1="525" y1="75" x2="565" y2="116" class="s-muted"/>
+<line x1="565" y1="135" x2="545" y2="176" class="s-muted"/><line x1="575" y1="135" x2="605" y2="176" class="s-muted"/></g>
+</svg><figcaption>Left: the tree. Right: the single prefix path (mined as one path) + the branching part hanging from r<sub>1</sub> (mined normally); the results are concatenated.</figcaption></figure>
+
+<h3>FPGrowth: mining frequent patterns by pattern growth <span class="src">p. 39</span></h3>
+<p><b>Essence</b> of the frequent-pattern-growth methodology:</p>
+<ol>
+<li><b>Find</b> frequent single items and <b>partition</b> the database based on each such single-item pattern.</li>
+<li><b>Recursively</b> grow frequent patterns by doing the above for each <b>partitioned database</b> (also called the pattern's <b>conditional database</b>).</li>
+<li>To facilitate efficient processing, an efficient data structure, the <b>FP-tree</b>, can be constructed.</li>
+</ol>
+<p><b>Mining becomes:</b> recursively construct and mine (conditional) FP-trees, <b>until</b> the resulting FP-tree is <b>empty</b>, or until it contains <b>only one path</b>. A single path generates <b>all the combinations of its sub-paths</b>, each of which is a frequent pattern.</p>
+<div class="formula">$$\text{patterns from a single path of } n \text{ items} = 2^n - 1$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$n$</td><td>integer</td><td>Number of nodes (items) on the single path</td></tr>
+<tr><td>$2^n - 1$</td><td>integer</td><td>Non-empty combinations of those items <span class="muted">(clarification: same count as in 4.4)</span></td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: m's conditional FP-tree (from 4.9)</div>
+<ol class="steps">
+<li><b>Given:</b> single path f:3 → c:3 → a:3, so n = 3.</li>
+<li><b>Combinations:</b> $2^3 - 1 = 7$: f, c, a, fc, fa, ca, fca.</li>
+<li><b>Append m:</b> fm, cm, am, fcm, fam, cam, fcam.</li>
+<li><b>Support:</b> the smallest count on the chosen nodes = 3 for all.</li>
+</ol>
+<div class="verdict">Answer: 7 patterns containing m (plus m itself), all with support 3, matching p. 36.</div></div>
+<p><b>Boundary cases:</b> empty tree → stop, nothing more to grow. One-node path → 1 pattern. If counts differ along the path (e.g. f:4 → c:3), a combination's support is the count of its <b>lowest</b> chosen node.</p>
+
+<h3>Scaling FP-growth by item-based data projection <span class="src">p. 40</span></h3>
+<ul>
+<li><b>What if the FP-tree cannot fit in memory?</b> Do not construct the whole FP-tree.
+  <ul><li>"<b>Project</b>" the database based on frequent single items;</li>
+  <li><b>construct &amp; mine</b> an FP-tree for each projected DB.</li></ul></li>
+</ul>
+<table class="compare"><thead><tr><th></th><th>Parallel projection</th><th>Partition projection</th></tr></thead><tbody>
+<tr><td>What it does</td><td>Project the DB on <b>each</b> frequent item at once</td><td>Partition the DB <b>in order</b>, passing the unprocessed parts to subsequent partitions</td></tr>
+<tr><td>Cost / benefit</td><td><b>Space costly</b>, but all partitions can be processed <b>in parallel</b></td><td>Each transaction is stored once at first, so less space <span class="muted">(clarification)</span>; partitions are processed one after another</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Slide example: only f's are frequent, order f<sub>1</sub>-f<sub>2</sub>-f<sub>3</sub>-f<sub>4</sub></div>
+<ol class="steps">
+<li><b>Trans. DB</b> (infrequent g, h, i, j, k dropped): f<sub>2</sub> f<sub>3</sub> f<sub>4</sub> · f<sub>3</sub> f<sub>4</sub> · f<sub>2</sub> f<sub>4</sub> · f<sub>1</sub> f<sub>3</sub> · …</li>
+<li><b>Parallel projection:</b> for every frequent item in a transaction, copy the items before it into that item's projected DB.
+<table class="data"><thead><tr><th>f<sub>4</sub>-proj. DB</th><th>f<sub>3</sub>-proj. DB</th></tr></thead><tbody>
+<tr><td>f<sub>2</sub> f<sub>3</sub></td><td>f<sub>2</sub> (from f<sub>2</sub> f<sub>3</sub> f<sub>4</sub>)</td></tr>
+<tr><td>f<sub>3</sub></td><td>f<sub>1</sub> (from f<sub>1</sub> f<sub>3</sub>)</td></tr>
+<tr><td>f<sub>2</sub></td><td>…</td></tr></tbody></table></li>
+<li><b>Partition projection:</b> each transaction goes only to the projected DB of its <b>last</b> item: f<sub>4</sub>-proj. DB = f<sub>2</sub> f<sub>3</sub>, f<sub>3</sub>, f<sub>2</sub>; f<sub>3</sub>-proj. DB = f<sub>1</sub> only.</li>
+<li>When the f<sub>4</sub>-proj. DB is processed, "f<sub>2</sub> f<sub>3</sub>" passes f<sub>2</sub> on to the f<sub>3</sub>-proj. DB.</li>
+</ol>
+<div class="verdict">f<sub>2</sub> is projected to the f<sub>3</sub>-proj. DB only when processing the f<sub>4</sub>-proj. DB.</div></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "FP-growth recursion stops when…" → the conditional FP-tree is <b>empty</b> or a <b>single path</b>.</li>
+<li><b>MCQ:</b> "Parallel projection vs partition projection": parallel = space costly but parallel processing; partition = in order, passes unprocessed parts on.</li>
+<li><b>Short answer:</b> "What if the FP-tree doesn't fit in memory?" → project the DB on frequent items and mine an FP-tree per projected DB.</li></ul></div>

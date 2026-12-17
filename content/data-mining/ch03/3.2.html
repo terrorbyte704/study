@@ -1,0 +1,44 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A bank teller does thousands of tiny, fast jobs: withdraw, deposit, check a balance. That is <b>OLTP</b>. An analyst asks a few huge questions: "average balance by region and age group over ten years". That is <b>OLAP</b>. Running both on the same system would make each one slow, so they get separate systems.</p></div>
+
+<h3>OLTP vs. OLAP <span class="src">p. 10</span></h3>
+<div class="grid two">
+<div class="tile"><h4>OLTP: Online Transactional Processing</h4><ul><li>The job of a traditional <b>DBMS</b>.</li><li><b>Query and transactional processing</b> (day-to-day inserts, updates, lookups).</li></ul></div>
+<div class="tile"><h4>OLAP: Online Analytical Processing</h4><ul><li>The job of a <b>data warehouse</b>.</li><li><b>Drilling, slicing, dicing</b>, etc. (see 3.11).</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>OLTP</th><th>OLAP</th></tr></thead><tbody>
+<tr><td>users</td><td>clerk, IT professional</td><td>knowledge worker</td></tr>
+<tr><td>function</td><td>day-to-day operations</td><td>decision support</td></tr>
+<tr><td>DB design</td><td>application-oriented</td><td>subject-oriented</td></tr>
+<tr><td>data</td><td>current, up-to-date, detailed, flat relational, isolated</td><td>historical, summarized, multidimensional, integrated, consolidated</td></tr>
+<tr><td>usage</td><td>repetitive</td><td>ad-hoc</td></tr>
+<tr><td>access</td><td>read/write, index/hash on primary key</td><td>lots of scans</td></tr>
+<tr><td>unit of work</td><td>short, simple transaction</td><td>complex query</td></tr>
+<tr><td># records accessed</td><td>tens</td><td>millions</td></tr>
+<tr><td># users</td><td>thousands</td><td>hundreds</td></tr>
+<tr><td>DB size</td><td>100 MB – GB</td><td>100 GB – TB</td></tr>
+<tr><td>metric</td><td>transaction throughput</td><td>query throughput, response time</td></tr>
+</tbody></table>
+<p class="muted">Memory trick: OLTP has <b>more users</b> (thousands) but touches <b>few records</b> (tens) each time; OLAP has <b>fewer users</b> (hundreds) but each query scans <b>millions</b> of records in a <b>much bigger</b> database.</p>
+
+<h3>Why a separate data warehouse? <span class="src">p. 11</span></h3>
+<h4>1 · High performance for both systems</h4>
+<table class="compare"><thead><tr><th></th><th>Tuned for</th><th>Tuning features</th></tr></thead><tbody>
+<tr><td>DBMS</td><td>OLTP</td><td>access methods, indexing, concurrency control, recovery</td></tr>
+<tr><td>Warehouse</td><td>OLAP</td><td>complex OLAP queries, multidimensional view, consolidation</td></tr>
+</tbody></table>
+<h4>2 · Different functions and different data</h4>
+<div class="grid">
+<div class="tile"><h4>Missing data</h4><p>Decision support needs <b>historical data</b>, which operational DBs do <b>not typically maintain</b>.</p></div>
+<div class="tile"><h4>Data consolidation</h4><p>Decision support (DS) needs <b>consolidation</b> (aggregation, summarization) of data from <b>heterogeneous sources</b>.</p></div>
+<div class="tile"><h4>Data quality</h4><p>Sources use <b>inconsistent representations, codes and formats</b> that must be <b>reconciled</b>.</p></div>
+</div>
+<div class="callout note"><div class="callout-title">📝 Note from the slide</div><p>There are more and more systems that perform <b>OLAP analysis directly on relational databases</b>, so the separation is a design choice, not an absolute rule.</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Classify a scenario:</b> "a cashier records a sale" → OLTP; "a manager compares yearly sales by region" → OLAP.</li>
+<li><b>MCQ on table rows:</b> OLAP access = <b>lots of scans</b>; OLTP metric = <b>transaction throughput</b>; OLAP DB design = <b>subject-oriented</b>; OLAP usage = <b>ad-hoc</b>.</li>
+<li><b>Descriptive:</b> "Why keep the warehouse separate from operational databases?" → performance for both systems + different functions/data (missing historical data, consolidation, data quality).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Thinking OLAP has more users. OLTP has <b>thousands</b>, OLAP <b>hundreds</b>.</li>
+<li>OLAP data is <b>summarized and historical</b>; OLTP data is <b>detailed and current</b>.</li></ul></div>

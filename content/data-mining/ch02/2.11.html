@@ -1,0 +1,73 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Two everyday cleaning jobs: <b>holes</b> (missing values) and <b>jitter</b> (noise). For a hole you can throw the row away, guess sensibly, or predict the value from the rest of the row; each has a cost. For jitter you smooth the values so random wiggles cancel out. Finally, cleaning isn't one button: it's a <b>process</b> of detecting problems with rules and tools, then fixing them.</p></div>
+
+<h3>Incomplete (missing) data <span class="src">p. 48</span></h3>
+<ul><li>Data is <b>not always available</b>: e.g. many tuples have no recorded value for several attributes, such as <b>customer income</b> in sales data.</li></ul>
+<div class="grid">
+<div class="tile"><h4>Equipment malfunction</h4><p>The sensor or device failed to record.</p></div>
+<div class="tile"><h4>Inconsistent → deleted</h4><p>The value was inconsistent with other recorded data and thus deleted.</p></div>
+<div class="tile"><h4>Misunderstanding</h4><p>Data were not entered due to misunderstanding.</p></div>
+<div class="tile"><h4>Not important at entry time</h4><p>Certain data may not have been considered important when entered.</p></div>
+<div class="tile"><h4>No history</h4><p>History or changes of the data were not registered.</p></div>
+</div>
+<p>Missing data <b>may need to be inferred</b>.</p>
+
+<h3>How to handle missing data <span class="src">p. 49</span></h3>
+<table class="compare"><thead><tr><th>Method</th><th>When / how</th><th>Weakness or strength</th></tr></thead><tbody>
+<tr><td><b>Ignore the tuple</b></td><td>Usually done when the <b>class label is missing</b> (when doing classification)</td><td><b>Not effective when the % of missing values per attribute varies considerably</b>; you lose the row's other good values</td></tr>
+<tr><td><b>Fill in manually</b></td><td>A person looks up each value</td><td><b>Tedious + infeasible?</b> for large data</td></tr>
+<tr><td>Fill automatically with a <b>global constant</b></td><td>e.g. "unknown"</td><td>The miner may treat "unknown" as <b>a new class?!</b></td></tr>
+<tr><td>… the <b>attribute mean</b></td><td>Mean of all known values of that attribute</td><td>Simple, but ignores what kind of object it is</td></tr>
+<tr><td>… the <b>attribute mean for all samples of the same class</b></td><td>Mean of the attribute within the tuple's class</td><td><b>Smarter</b>: uses the class information</td></tr>
+<tr><td>… the <b>most probable value</b></td><td><b>Inference-based</b>, such as a <b>Bayesian formula</b> or <b>decision tree</b></td><td>Emphasised (bold) on the slide: uses the other attributes to predict the value</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: fill a missing income</div>
+<table class="data"><thead><tr><th>Customer</th><th>Buys computer (class)</th><th>Income (k)</th></tr></thead><tbody>
+<tr><td>C1</td><td>yes</td><td>40</td></tr><tr><td>C2</td><td>yes</td><td>50</td></tr><tr><td>C3</td><td>yes</td><td><b>?</b></td></tr><tr><td>C4</td><td>yes</td><td>60</td></tr><tr><td>C5</td><td>no</td><td>20</td></tr><tr><td>C6</td><td>no</td><td>30</td></tr></tbody></table>
+<ol class="steps">
+<li><b>Global constant:</b> income = "unknown"</li>
+<li><b>Attribute mean</b> (all known incomes): $(40 + 50 + 60 + 20 + 30)/5 = 200/5 = 40$</li>
+<li><b>Class mean</b> (only "yes" customers): $(40 + 50 + 60)/3 = 150/3 = 50$</li>
+</ol>
+<div class="verdict">The class mean (50) fits C3 better than the overall mean (40), because buyers here earn more: that's why the slide calls it "smarter".</div></div>
+
+<h3>Noisy data <span class="src">p. 50</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Noise:</b> <b>random error or variance</b> in a measured variable.</p></div>
+<div class="grid two">
+<div class="tile"><h4>Incorrect attribute values may be due to</h4><ul><li>Faulty data collection instruments</li><li>Data entry problems</li><li>Data transmission problems</li><li>Technology limitation</li><li>Inconsistency in naming convention</li></ul></div>
+<div class="tile"><h4>Other data problems</h4><ul><li>Duplicate records</li><li>Incomplete data</li><li>Inconsistent data</li></ul></div>
+</div>
+
+<h3>How to handle noisy data <span class="src">p. 51</span></h3>
+<table class="compare"><thead><tr><th>Method</th><th>How it works</th></tr></thead><tbody>
+<tr><td><b>Binning</b></td><td>First <b>sort</b> the data and partition it into <b>(equal-frequency) bins</b>; then <b>smooth by bin means, by bin median, or by bin boundaries</b>, etc. Fully worked in 2.14.</td></tr>
+<tr><td><b>Regression</b></td><td>Smooth by <b>fitting the data into regression functions</b> (replace values by the fitted line/curve).</td></tr>
+<tr><td><b>Clustering</b></td><td><b>Detect and remove outliers</b> (values that fall outside every cluster).</td></tr>
+<tr><td><b>Semi-supervised</b></td><td><b>Combined computer and human inspection</b>: the computer detects suspicious values and a human checks them (e.g. deals with possible outliers).</td></tr>
+</tbody></table>
+
+<h3>Data cleaning as a process <span class="src">p. 52</span></h3>
+<h4>1 · Data discrepancy detection</h4>
+<ul>
+<li><b>Use metadata</b>: domain, range, dependency, distribution (e.g. "age must be 0–120").</li>
+<li><b>Check field overloading</b>. <i>Clarification:</i> developers squeezing new information into unused parts of an existing field (e.g. extra codes in spare characters).</li>
+<li><b>Check the uniqueness rule, consecutive rule and null rule</b>. <i>Clarification:</i> uniqueness = each value of the attribute must differ from all others (e.g. IDs); consecutive = no missing values between the lowest and highest and all unique (e.g. cheque numbers); null = how blanks, "?" or special values that mean "missing" are written and handled.</li>
+<li><b>Use commercial tools:</b>
+  <ul><li><b>Data scrubbing</b>: use <b>simple domain knowledge</b> (e.g. postal code, spell-check) to detect errors and make corrections.</li>
+  <li><b>Data auditing</b>: <b>analyse the data to discover rules and relationships</b> and detect violators (e.g. <b>correlation and clustering to find outliers</b>).</li></ul></li>
+</ul>
+<h4>2 · Data migration and integration</h4>
+<ul>
+<li><b>Data migration tools</b>: allow transformations to be specified.</li>
+<li><b>ETL (Extraction / Transformation / Loading) tools</b>: allow users to specify transformations through a <b>graphical user interface</b>.</li>
+</ul>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Evaluate (CLO 3):</b> "Which missing-value strategy is best here?": ignoring tuples is fine when the class label is missing, bad when missingness varies by attribute; the class-wise mean beats the global mean; the most probable value (Bayes / decision tree) uses the most information.</li>
+<li><b>Apply:</b> fill a missing value with the attribute mean or the class mean from a small table.</li>
+<li><b>MCQ:</b> "Data scrubbing vs. data auditing": scrubbing uses domain knowledge (postal codes, spell-check); auditing discovers rules/relationships (correlation, clustering).</li>
+<li><b>MCQ:</b> four ways to handle noise: binning, regression, clustering, semi-supervised (computer + human).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Including the missing value itself (or 0) when computing the fill-in mean.</li>
+<li>Thinking a global constant like "unknown" is harmless: a mining algorithm may treat it as a real, meaningful category.</li>
+<li>Mixing up ETL (a migration/integration tool) with data auditing (a detection technique).</li></ul></div>

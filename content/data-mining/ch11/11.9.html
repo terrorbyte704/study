@@ -1,0 +1,56 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Sort all transactions into price ranges (bins) and count how many fall in each. A transaction in a <b>crowded</b> bin is ordinary. One in an <b>almost empty</b> bin is rare. Turn that into a number by taking <b>1 ÷ (how common its bin is)</b>: common bins give small scores, rare bins give huge scores.</p></div>
+
+<h3>Histogram-based outlier detection <span class="src">p. 23</span></h3>
+<ul>
+<li>A <b>histogram</b> divides numerical data into <b>intervals (bins)</b> and shows <b>how frequently</b> values occur in each interval.</li>
+<li>Histogram-based detection uses these <b>frequencies</b> to identify unusual observations: points in <b>low-frequency bins</b> are <b>more likely to be outliers</b>.</li>
+<li>It is a <b>nonparametric</b> method (see 11.7): no distribution is assumed, and the histogram <i>is</i> the estimated distribution.</li>
+</ul>
+<div class="formula">$$\text{Outlier Score} = \frac{1}{\text{Probability of the bin}}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Probability of the bin</td><td>scalar in (0, 1]</td><td>Fraction of all data points that fall in the <b>same bin</b> as the observation (bin count ÷ total)</td></tr>
+<tr><td>Outlier Score</td><td>scalar ≥ 1</td><td>The inverse of that probability. A <b>higher score = more unusual</b></td></tr>
+</tbody></table>
+
+<h4>Boundary cases</h4>
+<ul>
+<li>Bin probability <b>= 1</b> (every point in one bin): score $= 1/1 = 1$, the <b>minimum possible</b> score. Nothing is unusual.</li>
+<li>Bin probability <b>= 0.5</b>: score = 2.</li>
+<li>Bin probability <b>→ 0</b> (a nearly empty bin): the score <b>grows without limit</b> (0.2% → 500, 0.01% → 10,000).</li>
+<li>Percentages must be converted to decimals first: 60% = 0.60.</li>
+</ul>
+
+<figure class="fig"><svg viewBox="0 0 520 250" width="520" role="img" aria-label="Histogram of amount per transaction in thousands of dollars with bars 60 20 10 6.7 3.1 percent">
+<line x1="50" y1="210" x2="500" y2="210" class="s-line" stroke-width="1.5"/><line x1="50" y1="20" x2="50" y2="210" class="s-line" stroke-width="1.5"/>
+<rect x="60" y="40" width="70" height="170" class="f-accent" opacity=".8"/><text x="80" y="34" font-size="13">60%</text>
+<rect x="140" y="153" width="70" height="57" class="f-accent" opacity=".8"/><text x="160" y="147" font-size="13">20%</text>
+<rect x="220" y="182" width="70" height="28" class="f-accent" opacity=".8"/><text x="240" y="176" font-size="13">10%</text>
+<rect x="300" y="191" width="70" height="19" class="f-accent" opacity=".8"/><text x="314" y="185" font-size="13">6.7%</text>
+<rect x="380" y="201" width="70" height="9" class="f-accent" opacity=".8"/><text x="396" y="195" font-size="13">3.1%</text>
+<text x="80" y="228" font-size="12" class="t-muted">0–1</text><text x="160" y="228" font-size="12" class="t-muted">1–2</text><text x="240" y="228" font-size="12" class="t-muted">2–3</text>
+<text x="320" y="228" font-size="12" class="t-muted">3–4</text><text x="400" y="228" font-size="12" class="t-muted">4–5</text>
+<text x="160" y="246" font-size="12" class="t-muted">Amount per transaction (× 1000 USD)</text>
+</svg><figcaption>Slide histogram: most transactions are under 1,000 USD (60%). The bin holding 7,500 USD contains only 0.2% of transactions (not drawn, it is too small to see).</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (from the slide)</div>
+<ol class="steps">
+<li><b>Given:</b> the bin containing <b>7,500 USD</b> holds <b>0.2%</b> of all transactions; the bin containing <b>385 USD</b> (the 0–1 thousand bin) holds <b>60%</b>.</li>
+<li><b>Formula:</b> $\text{Outlier Score} = \dfrac{1}{\text{Probability of the bin}}$</li>
+<li><b>Convert:</b> 0.2% = 0.002 and 60% = 0.60</li>
+<li><b>7,500 USD:</b> $\dfrac{1}{0.002} = 500$</li>
+<li><b>385 USD:</b> $\dfrac{1}{0.60} = 1.67$ (to 2 d.p.)</li>
+</ol>
+<table class="data"><thead><tr><th>Amount</th><th>Bin probability</th><th>Outlier score</th></tr></thead><tbody>
+<tr><td>7,500 USD</td><td>0.2%</td><td><b>500</b></td></tr><tr><td>385 USD</td><td>60%</td><td><b>1.67</b></td></tr></tbody></table>
+<div class="verdict">Answer: 7,500 USD scores 500, far higher than 1.67, so it is much more unusual and likely an outlier.</div></div>
+
+<div class="lab" data-lab="histscore"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> given bin percentages (or counts and a total), compute the score for a value. With counts, the probability is bin count ÷ total count.</li>
+<li><b>MCQ:</b> "A higher histogram outlier score means…" → the observation is <b>more unusual</b>.</li>
+<li><b>MCQ:</b> histogram-based detection is <b>nonparametric</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Dividing by the percentage as a whole number (1/60 instead of 1/0.60). Always convert to a decimal.</li>
+<li>Using the probability itself as the score. The score is the <b>inverse</b>, so the rare value gets the <b>big</b> number.</li></ul></div>

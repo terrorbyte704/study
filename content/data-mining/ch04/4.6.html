@@ -1,0 +1,104 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Apriori climbs the lattice <b>one floor at a time</b>. Count single items and keep the frequent ones. Glue frequent singles into pairs (<b>candidates</b>), scan the database to count them, keep the frequent pairs. Glue those into triples, count, keep… Stop when nothing new survives. Each floor costs <b>one full scan</b> of the database.</p></div>
+
+<h3>Outline of Apriori: candidate generation &amp; test <span class="src">p. 23</span></h3>
+<p>Apriori is <b>level-wise</b>: it generates candidates and tests them, one size at a time.</p>
+<ol>
+<li><b>Scan</b> the DB once to get the frequent 1-itemsets.</li>
+<li><b>Repeat:</b>
+  <ul><li><b>Generate</b> length-(k+1) <b>candidate</b> itemsets from the length-k <b>frequent</b> itemsets;</li>
+  <li><b>Test</b> the candidates against the DB to find the frequent (k+1)-itemsets;</li>
+  <li>set k := k + 1.</li></ul></li>
+<li><b>Until</b> no frequent or candidate set can be generated.</li>
+<li><b>Return</b> all the frequent itemsets derived.</li>
+</ol>
+
+<h3>Pseudo-code <span class="src">p. 24</span></h3>
+<dl class="defs"><dt>$C_k$</dt><dd><b>Candidate</b> itemsets of size k (might be frequent, not yet counted)</dd>
+<dt>$F_k$</dt><dd><b>Frequent</b> itemsets of size k (counted, support ≥ minsup). Many textbooks call this $L_k$.</dd></dl>
+<pre><code class="language-plaintext">k := 1;
+F_k := {frequent items};            // frequent 1-itemsets
+while (F_k != ∅) do {               // while F_k is non-empty
+    C_k+1 := candidates generated from F_k;     // candidate generation
+    derive F_k+1 by counting candidates in C_k+1 against TDB at minsup;
+    k := k + 1;
+}
+return ∪_k F_k;                     // all F_k generated at each level</code></pre>
+
+<h3>Worked example (minsup = 2) <span class="src">p. 25</span></h3>
+<figure class="fig"><svg viewBox="0 0 700 92" width="700" role="img" aria-label="Apriori flow: TDB, scan 1, C1, F1, generate C2, scan 2, F2, generate C3, scan 3, F3, C4 empty so stop">
+<g font-size="12" text-anchor="middle">
+<rect x="4" y="30" width="52" height="30" rx="6" class="s-line f-card"/><text x="30" y="50">TDB</text>
+<rect x="80" y="30" width="40" height="30" rx="6" class="s-accent2 f-card"/><text x="100" y="50">C1</text>
+<rect x="150" y="30" width="40" height="30" rx="6" class="s-accent f-card" stroke-width="2"/><text x="170" y="50">F1</text>
+<rect x="220" y="30" width="40" height="30" rx="6" class="s-accent2 f-card"/><text x="240" y="50">C2</text>
+<rect x="290" y="30" width="40" height="30" rx="6" class="s-accent f-card" stroke-width="2"/><text x="310" y="50">F2</text>
+<rect x="360" y="30" width="40" height="30" rx="6" class="s-accent2 f-card"/><text x="380" y="50">C3</text>
+<rect x="430" y="30" width="40" height="30" rx="6" class="s-accent f-card" stroke-width="2"/><text x="450" y="50">F3</text>
+<rect x="500" y="30" width="60" height="30" rx="6" class="s-hot f-card"/><text x="530" y="50">C4 = ∅</text>
+<rect x="590" y="30" width="100" height="30" rx="6" class="s-line f-card"/><text x="640" y="50">return ∪ F_k</text>
+<line x1="56" y1="45" x2="78" y2="45" class="s-muted" stroke-width="1.5"/><line x1="120" y1="45" x2="148" y2="45" class="s-muted" stroke-width="1.5"/>
+<line x1="190" y1="45" x2="218" y2="45" class="s-muted" stroke-width="1.5"/><line x1="260" y1="45" x2="288" y2="45" class="s-muted" stroke-width="1.5"/>
+<line x1="330" y1="45" x2="358" y2="45" class="s-muted" stroke-width="1.5"/><line x1="400" y1="45" x2="428" y2="45" class="s-muted" stroke-width="1.5"/>
+<line x1="470" y1="45" x2="498" y2="45" class="s-muted" stroke-width="1.5"/><line x1="560" y1="45" x2="588" y2="45" class="s-muted" stroke-width="1.5"/>
+<text x="68" y="22" class="t-muted" font-size="11">scan 1</text><text x="134" y="80" class="t-muted" font-size="11">keep ≥ 2</text>
+<text x="204" y="22" class="t-muted" font-size="11">join+prune</text><text x="274" y="80" class="t-muted" font-size="11">scan 2</text>
+<text x="344" y="22" class="t-muted" font-size="11">join+prune</text><text x="414" y="80" class="t-muted" font-size="11">scan 3</text>
+<text x="484" y="22" class="t-muted" font-size="11">join</text></g>
+</svg><figcaption>Candidates (C) are generated without the DB; each scan turns candidates into frequent itemsets (F).</figcaption></figure>
+
+<div class="grid">
+<div class="tile"><h4>Database TDB</h4><table class="data"><thead><tr><th>Tid</th><th>Items</th></tr></thead><tbody>
+<tr><td>10</td><td>A, C, D</td></tr><tr><td>20</td><td>B, C, E</td></tr><tr><td>30</td><td>A, B, C, E</td></tr><tr><td>40</td><td>B, E</td></tr></tbody></table></div>
+<div class="tile"><h4>1st scan → C<sub>1</sub></h4><table class="data"><thead><tr><th>Itemset</th><th>sup</th></tr></thead><tbody>
+<tr><td>{A}</td><td>2</td></tr><tr><td>{B}</td><td>3</td></tr><tr><td>{C}</td><td>3</td></tr><tr><td>{D}</td><td><b>1 ✗</b></td></tr><tr><td>{E}</td><td>3</td></tr></tbody></table></div>
+<div class="tile"><h4>F<sub>1</sub> (sup ≥ 2)</h4><table class="data"><thead><tr><th>Itemset</th><th>sup</th></tr></thead><tbody>
+<tr><td>{A}</td><td>2</td></tr><tr><td>{B}</td><td>3</td></tr><tr><td>{C}</td><td>3</td></tr><tr><td>{E}</td><td>3</td></tr></tbody></table></div>
+</div>
+<div class="grid">
+<div class="tile"><h4>C<sub>2</sub> (all pairs of F<sub>1</sub>)</h4><p>{A, B}, {A, C}, {A, E}, {B, C}, {B, E}, {C, E}. D is gone, so no pair with D is generated.</p></div>
+<div class="tile"><h4>2nd scan → C<sub>2</sub> counts</h4><table class="data"><thead><tr><th>Itemset</th><th>sup</th></tr></thead><tbody>
+<tr><td>{A, B}</td><td><b>1 ✗</b></td></tr><tr><td>{A, C}</td><td>2</td></tr><tr><td>{A, E}</td><td><b>1 ✗</b></td></tr><tr><td>{B, C}</td><td>2</td></tr><tr><td>{B, E}</td><td>3</td></tr><tr><td>{C, E}</td><td>2</td></tr></tbody></table></div>
+<div class="tile"><h4>F<sub>2</sub></h4><table class="data"><thead><tr><th>Itemset</th><th>sup</th></tr></thead><tbody>
+<tr><td>{A, C}</td><td>2</td></tr><tr><td>{B, C}</td><td>2</td></tr><tr><td>{B, E}</td><td>3</td></tr><tr><td>{C, E}</td><td>2</td></tr></tbody></table></div>
+</div>
+<div class="grid">
+<div class="tile"><h4>C<sub>3</sub></h4><p>{B, C, E} (from {B, C} + {B, E}).</p></div>
+<div class="tile"><h4>3rd scan → F<sub>3</sub></h4><table class="data"><thead><tr><th>Itemset</th><th>sup</th></tr></thead><tbody><tr><td>{B, C, E}</td><td>2</td></tr></tbody></table></div>
+<div class="tile"><h4>Stop</h4><p>Only one frequent 3-itemset, so nothing can be joined: C<sub>4</sub> = ∅.</p></div>
+</div>
+
+<div class="worked"><div class="worked-title">🧮 Every step, with the counting shown</div>
+<ol class="steps">
+<li><b>Scan 1:</b> count each item. A in 10, 30 → 2; B in 20, 30, 40 → 3; C in 10, 20, 30 → 3; D in 10 → 1; E in 20, 30, 40 → 3. D &lt; 2 → <b>F<sub>1</sub> = {A, B, C, E}</b>.</li>
+<li><b>Generate C<sub>2</sub>:</b> every pair of F<sub>1</sub> items: $\binom{4}{2} = 6$ candidates.</li>
+<li><b>Scan 2:</b> list the candidate pairs inside each transaction, then tally:
+<table class="data"><thead><tr><th>Tid</th><th>Candidate pairs it contains</th></tr></thead><tbody>
+<tr><td>10 (A, C, D)</td><td>AC</td></tr><tr><td>20 (B, C, E)</td><td>BC, BE, CE</td></tr>
+<tr><td>30 (A, B, C, E)</td><td>AB, AC, AE, BC, BE, CE</td></tr><tr><td>40 (B, E)</td><td>BE</td></tr></tbody></table>
+Tally: AB 1, AC 2, AE 1, BC 2, BE 3, CE 2 → <b>F<sub>2</sub> = {AC, BC, BE, CE}</b>.</li>
+<li><b>Generate C<sub>3</sub></b> (join pairs that share their first item, see 4.7): AC has no partner starting with A; BC + BE → <b>BCE</b>; CE has no partner starting with C. <b>Prune check</b> for BCE: subsets BC ✓, BE ✓, CE ✓ all in F<sub>2</sub> → keep. (Candidates like ABC never appear: AB is not in F<sub>2</sub>.)</li>
+<li><b>Scan 3:</b> BCE is in transactions 20 and 30 → sup 2 ≥ 2 → <b>F<sub>3</sub> = {BCE}</b>.</li>
+<li><b>Generate C<sub>4</sub>:</b> one itemset can't join with anything → C<sub>4</sub> = ∅ → stop.</li>
+</ol>
+<div class="verdict">Answer: 9 frequent itemsets: {A}:2, {B}:3, {C}:3, {E}:3, {A, C}:2, {B, C}:2, {B, E}:3, {C, E}:2, {B, C, E}:2, found with 3 database scans.</div></div>
+
+<details class="reveal"><summary>Going one step further (not on the slide): rules from {B, C, E}</summary><div>
+<p>Like 4.3, split the frequent itemset {B, C, E} (sup 2) into rules and compute confidence = 2 ÷ sup(left side):</p>
+<table class="data"><thead><tr><th>Rule</th><th>Confidence</th><th>Rule</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>B, C → E</td><td>2/2 = 100%</td><td>B → C, E</td><td>2/3 = 66.7%</td></tr>
+<tr><td>C, E → B</td><td>2/2 = 100%</td><td>C → B, E</td><td>2/3 = 66.7%</td></tr>
+<tr><td>B, E → C</td><td>2/3 = 66.7%</td><td>E → B, C</td><td>2/3 = 66.7%</td></tr>
+</tbody></table>
+<p>All six have support 2/4 = 50%. With minconf = 70%, only B, C → E and C, E → B are strong.</p></div></details>
+
+<div class="lab" data-lab="apriori"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data (very likely):</b> "Apply Apriori with minsup = k to this TDB": write C<sub>1</sub> → F<sub>1</sub> → C<sub>2</sub> → F<sub>2</sub> → … with counts, exactly like the tables above.</li>
+<li><b>MCQ:</b> "How many DB scans did Apriori need here?" → one per level that had candidates (3).</li>
+<li><b>MCQ:</b> "C<sub>k</sub> vs F<sub>k</sub>?" → candidates (not yet counted) vs frequent (counted and ≥ minsup).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Building C<sub>2</sub> from <b>all</b> items. Only frequent items (F<sub>1</sub>) are used: no pair with D.</li>
+<li>Stopping too early: keep going until no candidates can be generated.</li>
+<li>Forgetting the infrequent sets are dropped <b>before</b> the next join.</li></ul></div>
