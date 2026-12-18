@@ -7,6 +7,6 @@ Static study site (GitHub Pages). Open `index.html` and pick a subject.
 - `content/<subject>/<lecture>/`: lesson sources (HTML fragments, cards.txt, cheatsheet.html, labs.js, lecture.json)
 - `subjects/`: **built** files (`python3 tools/build.py` regenerates them from `content/`)
 - `tools/`: build, verify, page extraction, and AUTHORING.md (the content spec)
-- `sources/`: your slides (git-ignored, so they're never published)
+- `sources/`: course lecture slides, blueprints, and past exams (downloadable from GitHub)
 
 Progress is stored in your browser (localStorage). Use Export/Import on the home page to move it between devices.

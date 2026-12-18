@@ -11,6 +11,11 @@
 
   document.title = S.name + " · Study Hub";
   $("#subjTitle").innerHTML = `${esc(S.code || "")} <small>${esc(S.name)}</small>`;
+  const srcLink = $("#srcDownloadLink");
+  if (srcLink) {
+    srcLink.href = `https://github.com/terrorbyte704/study/tree/main/sources/${encodeURIComponent(SID)}`;
+    srcLink.textContent = `📥 Download ${S.name} slides & source materials`;
+  }
   const LECS = S.lectures, BUILT = LECS.filter((l) => l.built);
   $("#lecBtnLabel").textContent = ` Lectures (${BUILT.length ? BUILT[0].n + "–" + BUILT[BUILT.length - 1].n : "0"})`;
   const K = (k) => SID + ":" + k;

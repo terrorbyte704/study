@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
-    "built":  "2026-12-18T21:33",
+    "built":  "2026-12-19T00:01",
     "subjects":  [
                      {
                          "id":  "data-mining",
@@ -142,7 +142,7 @@ window.SH_MANIFEST={
                                               "title":  "Data Warehousing and OLAP",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "5b9fa391",
+                                              "v":  "bd6dca29",
                                               "subs":  [
                                                            {
                                                                "id":  "3.1",
@@ -1090,5 +1090,5 @@ window.SH_MANIFEST={
                                       ]
                      }
                  ],
-    "v":  "f3b0ae58"
+    "v":  "b02cdcc7"
 };
