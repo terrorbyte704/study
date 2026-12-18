@@ -1,0 +1,59 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Divisive clustering is the reverse film: start with everyone in one group and keep <b>cutting the messiest group in two</b>. Because it looks at the whole dataset first, it is a <b>global</b> approach. Both hierarchical directions share one flaw: once a merge or split is made, it is <b>never undone</b>, and checking all the options is slow for big data.</p></div>
+
+<h3>DIANA: divisive analysis <span class="src">p. 30</span></h3>
+<ul>
+<li><b>DIANA</b> (DIvisive ANAlysis), Kaufmann and Rousseeuw, 1990.</li>
+<li>Implemented in some statistical analysis packages, e.g. <b>Splus</b>.</li>
+<li><b>Inverse order of AGNES:</b> eventually <b>each node forms a cluster on its own</b>.</li>
+<li>Slide figure: the same 10 × 10 grid points as AGNES (p. 27), read in reverse: first two big groups, then each splits into smaller groups, then smaller still.</li>
+</ul>
+
+<h3>Divisive clustering is a top-down approach <span class="src">p. 31</span></h3>
+<ul>
+<li>The process <b>starts at the root</b> with <b>all the points as one cluster</b>.</li>
+<li>It <b>recursively splits</b> the higher-level clusters to build the dendrogram.</li>
+<li>Can be considered a <b>global approach</b> (the first decision sees the whole dataset).</li>
+<li><b>More efficient</b> when compared with agglomerative clustering.</li>
+</ul>
+
+<h3>Algorithm design for divisive clustering <span class="src">p. 32</span></h3>
+<table class="compare"><thead><tr><th>Design question</th><th>Slide's answer</th></tr></thead><tbody>
+<tr><td><b>Which cluster to split?</b></td><td>Check the <b>sums of squared errors (SSE)</b> of the clusters and choose the one with the <b>largest value</b></td></tr>
+<tr><td><b>How to split?</b> (splitting criterion)</td><td><b>Ward's criterion</b>: pick the split giving the <b>greatest reduction in SSE</b>. For <b>categorical</b> data, the <b>Gini index</b> can be used</td></tr>
+<tr><td><b>Handling the noise</b></td><td>Use a <b>threshold</b> as the <b>termination criterion</b>: do <b>not</b> generate clusters that are <b>too small</b>, because they contain mainly noise</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: which cluster to split, and how (Ward's idea)</div>
+<ol class="steps">
+<li><b>Given (1-D):</b> $C_1 = \{2, 3, 4\}$, $C_2 = \{10, 12, 20\}$.</li>
+<li><b>SSE of $C_1$:</b> mean $= 3$ → $(2-3)^2 + 0^2 + (4-3)^2 = 1 + 0 + 1 = 2$.</li>
+<li><b>SSE of $C_2$:</b> mean $= \frac{10+12+20}{3} = 14$ → $(10-14)^2 + (12-14)^2 + (20-14)^2 = 16 + 4 + 36 = 56$.</li>
+<li><b>Choose the cluster:</b> largest SSE → split $C_2$ (56 &gt; 2).</li>
+<li><b>Try the splits of $C_2$</b> (in 1-D, keep sorted neighbours together): {10} | {12, 20}: $0 + (4^2 + 4^2) = 32$ → reduction $56 - 32 = 24$. {10, 12} | {20}: $(1^2 + 1^2) + 0 = 2$ → reduction $56 - 2 = 54$.</li>
+</ol>
+<div class="verdict">Answer: split $C_2$ into {10, 12} and {20}; it gives the greatest SSE reduction (54). If {20} were below the size threshold, it would be treated as noise and not kept as a cluster.</div></div>
+
+<h3>Weaknesses of agglomerative &amp; divisive methods <span class="src">p. 33</span></h3>
+<div class="grid">
+<div class="tile"><h4>↩️ No revisit</h4><p>They <b>cannot undo</b> any merge/split decision made before. An early mistake is permanent.</p></div>
+<div class="tile"><h4>🐢 Scalability bottleneck</h4><p>Each merge/split needs to <b>examine many possible options</b>.</p></div>
+<div class="tile"><h4>⏱️ Time complexity</h4><p><b>At least $O(n^2)$</b>, where $n$ is the total number of objects.</p></div>
+</div>
+<ul><li><b>What $O(n^2)$ means:</b> 10 times more objects → about 100 times more work. With $n = 1{,}000$ that is ≈ 1,000,000 pair distances; with $n = 10{,}000$ ≈ 100,000,000. Even the distance matrix alone has about $n^2/2$ entries.</li></ul>
+
+<table class="compare"><thead><tr><th></th><th>Agglomerative (AGNES)</th><th>Divisive (DIANA)</th></tr></thead><tbody>
+<tr><td>Direction</td><td>Bottom-up (merge)</td><td>Top-down (split)</td></tr>
+<tr><td>First decision based on</td><td>Local information (closest pair)</td><td><b>Global</b> view (whole dataset)</td></tr>
+<tr><td>Efficiency (slides)</td><td>Less efficient</td><td><b>More efficient</b></td></tr>
+<tr><td>Ends with</td><td>One cluster</td><td>Each object alone (or stop at a size threshold)</td></tr>
+<tr><td>Shared weaknesses</td><td colspan="2">No revisit of decisions; scalability bottleneck; at least $O(n^2)$</td></tr>
+</tbody></table>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Evaluate (CLO 3):</b> "State the weaknesses of hierarchical clustering": no revisit (can't undo), scalability bottleneck, at least $O(n^2)$.</li>
+<li><b>MCQ:</b> "In divisive clustering, which cluster is split next?" → the one with the <b>largest SSE</b>. "Splitting criterion for categorical data?" → <b>Gini index</b>. "Ward's criterion aims for…" → the greatest <b>reduction in SSE</b>.</li>
+<li><b>T/F:</b> "Divisive clustering is a local approach." False: it is considered a <b>global</b> approach. "Divisive is more efficient than agglomerative." True (per the slides).</li>
+<li><b>MCQ:</b> "How does divisive clustering handle noise?" → a <b>threshold</b> on cluster size as termination criterion.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Choosing the <b>biggest</b> cluster (most points) to split. The rule uses the <b>largest SSE</b>.</li>
+<li>Writing $O(n)$ or $O(n \log n)$ for hierarchical methods. It is <b>at least $O(n^2)$</b>.</li></ul></div>

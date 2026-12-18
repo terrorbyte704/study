@@ -1,0 +1,168 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Imagine a robot vacuum in a flat with just <b>two rooms</b>, Left (A) and Right (B). Each room is dirty or clean, and the robot is in one of them. That's the entire world, so you can list <b>every</b> possible situation (only 8!) and draw every move between them. It's the smallest problem where you can see the whole state space at once.</p></div>
+
+<h3>The 8 world states <span class="src">p. 27</span></h3>
+<p>The agent is in <b>one of two locations</b>, each of which <b>might or might not contain dirt</b>. Therefore there are</p>
+<div class="formula">$$\underbrace{2}_{\text{robot positions}} \times \underbrace{2^2}_{\text{dirt patterns}} = 8 \text{ possible world states}$$</div>
+<table class="data"><thead><tr><th>State</th><th>Robot in</th><th>Square A (left)</th><th>Square B (right)</th></tr></thead><tbody>
+<tr><td>1</td><td>A</td><td>dirty</td><td>dirty</td></tr><tr><td>2</td><td>B</td><td>dirty</td><td>dirty</td></tr>
+<tr><td>3</td><td>A</td><td>dirty</td><td>clean</td></tr><tr><td>4</td><td>B</td><td>dirty</td><td>clean</td></tr>
+<tr><td>5</td><td>A</td><td>clean</td><td>dirty</td></tr><tr><td>6</td><td>B</td><td>clean</td><td>dirty</td></tr>
+<tr><td>7</td><td>A</td><td>clean</td><td>clean</td></tr><tr><td>8</td><td>B</td><td>clean</td><td>clean</td></tr>
+</tbody></table>
+<div class="grid">
+<div class="tile"><h4>Number of states</h4><p>8</p></div>
+<div class="tile"><h4>Initial state</h4><p><b>Any</b> state</p></div>
+<div class="tile"><h4>Number of actions</h4><p>4 on slide 27: <i>left, right, suck, noOp</i></p></div>
+<div class="tile"><h4>Goal</h4><p>Clean up all dirt. <b>Goal states: {state 7, state 8}</b></p></div>
+<div class="tile"><h4>Path cost</h4><p>Each step costs 1</p></div>
+</div>
+
+<h3>The formulation <span class="src">pp. 28, 30</span></h3>
+<table class="compare"><thead><tr><th>Component</th><th>Vacuum world</th></tr></thead><tbody>
+<tr><td><b>States</b></td><td>Agent in one of two locations, each dirty or clean: $2 \times 2^2 = 8$ states</td></tr>
+<tr><td><b>Initial state</b></td><td><b>Any</b> state can be designated as the initial state</td></tr>
+<tr><td><b>Actions</b></td><td>Each state has just <b>three actions: Left, Right, Suck</b></td></tr>
+<tr><td><b>Transition model / successor function</b></td><td>The actions have their <b>expected effects</b>, <b>except</b> that moving <b>Left in the leftmost</b> square, moving <b>Right in the rightmost</b> square, and <b>Sucking in a clean</b> square have <b>no effect</b>. The transition is given by the successor function <b>RESULT(s, a)</b>, which generates the legal states that result from trying the three actions.</td></tr>
+<tr><td><b>Goal test</b></td><td>Checks whether <b>all the squares are clean</b></td></tr>
+<tr><td><b>Path cost</b></td><td><b>Each step costs 1</b>, so the path cost is the <b>number of steps</b> in the path</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 3 actions or 4?</div>
+<p>Slide 27 says <b>4 actions (left, right, suck, noOp)</b>; slides 28 and 30 say <b>three actions (Left, Right, Suck)</b>. <i>NoOp</i> = "do nothing". The formulation slides and the state-space graph use the three actions, so use <b>Left, Right, Suck</b> in a formulation answer, and mention NoOp only if asked for slide 27's count.</p></div>
+
+<h3>Toy vs. real world, and bigger worlds <span class="src">p. 28</span></h3>
+<p>Compared with the real world, this toy problem has <b>discrete locations</b>, <b>discrete dirt</b>, <b>reliable cleaning</b>, and it <b>never gets messed up once cleaned</b>.</p>
+<p>A larger environment with $n$ locations has</p>
+<div class="formula">$$\text{number of states} = n \cdot 2^{n}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$n$</td><td>integer ≥ 1</td><td>Number of locations (squares); also the number of places the robot can be</td></tr>
+<tr><td>$2^{n}$</td><td>integer</td><td>Dirt patterns: each of the $n$ squares is dirty or clean (2 choices each)</td></tr>
+</tbody></table>
+<ul>
+<li>$n = 1$: $1 \cdot 2 = 2$ states. $n = 2$: $2 \cdot 4 = 8$ (the slide). $n = 3$: $3 \cdot 8 = 24$. $n = 10$: $10 \cdot 1024 = 10{,}240$.</li>
+<li>The $2^{n}$ factor makes the state space grow <b>exponentially</b>: each extra square more than doubles it.</li>
+</ul>
+<div class="worked"><div class="worked-title">🧮 Worked example: states for a 4-location vacuum world</div>
+<ol class="steps"><li><b>Given:</b> $n = 4$.</li><li><b>Formula:</b> $n \cdot 2^{n}$.</li><li><b>Substitute:</b> $4 \cdot 2^{4} = 4 \cdot 16$.</li><li><b>Compute:</b> $64$.</li></ol>
+<div class="verdict">Answer: 64 states (4 robot positions × 16 dirt patterns).</div></div>
+
+<h3>The state space graph <span class="src">pp. 29–30</span></h3>
+<figure class="fig"><svg viewBox="0 0 750 380" width="720" role="img" aria-label="Vacuum world state space graph with 8 states">
+<defs><marker id="vArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-muted"/></marker></defs>
+<rect x="160" y="40" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="215" y="40" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="166" y="46" width="18" height="14" rx="4" class="f-accent2"/>
+<circle cx="190" cy="73" r="3.5" class="f-warn"/>
+<circle cx="198" cy="73" r="3.5" class="f-warn"/>
+<circle cx="206" cy="73" r="3.5" class="f-warn"/>
+<circle cx="245" cy="73" r="3.5" class="f-warn"/>
+<circle cx="253" cy="73" r="3.5" class="f-warn"/>
+<circle cx="261" cy="73" r="3.5" class="f-warn"/>
+<text x="162" y="35" font-size="13" font-weight="700" class="f-hot">1</text>
+<text x="215" y="99" font-size="11" text-anchor="middle" class="t-muted">L: no change</text>
+<rect x="420" y="40" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="475" y="40" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="481" y="46" width="18" height="14" rx="4" class="f-accent2"/>
+<circle cx="450" cy="73" r="3.5" class="f-warn"/>
+<circle cx="458" cy="73" r="3.5" class="f-warn"/>
+<circle cx="466" cy="73" r="3.5" class="f-warn"/>
+<circle cx="505" cy="73" r="3.5" class="f-warn"/>
+<circle cx="513" cy="73" r="3.5" class="f-warn"/>
+<circle cx="521" cy="73" r="3.5" class="f-warn"/>
+<text x="422" y="35" font-size="13" font-weight="700" class="f-hot">2</text>
+<text x="475" y="99" font-size="11" text-anchor="middle" class="t-muted">R: no change</text>
+<rect x="440" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="495" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="446" y="176" width="18" height="14" rx="4" class="f-accent2"/>
+<circle cx="470" cy="203" r="3.5" class="f-warn"/>
+<circle cx="478" cy="203" r="3.5" class="f-warn"/>
+<circle cx="486" cy="203" r="3.5" class="f-warn"/>
+<text x="442" y="165" font-size="13" font-weight="700" class="f-hot">3</text>
+<text x="495" y="229" font-size="11" text-anchor="middle" class="t-muted">L: no change</text>
+<rect x="620" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="675" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="681" y="176" width="18" height="14" rx="4" class="f-accent2"/>
+<circle cx="650" cy="203" r="3.5" class="f-warn"/>
+<circle cx="658" cy="203" r="3.5" class="f-warn"/>
+<circle cx="666" cy="203" r="3.5" class="f-warn"/>
+<text x="622" y="165" font-size="13" font-weight="700" class="f-hot">4</text>
+<text x="675" y="229" font-size="11" text-anchor="middle" class="t-muted">R, S: no change</text>
+<rect x="20" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="75" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="26" y="176" width="18" height="14" rx="4" class="f-accent2"/>
+<circle cx="105" cy="203" r="3.5" class="f-warn"/>
+<circle cx="113" cy="203" r="3.5" class="f-warn"/>
+<circle cx="121" cy="203" r="3.5" class="f-warn"/>
+<text x="22" y="165" font-size="13" font-weight="700" class="f-hot">5</text>
+<text x="75" y="229" font-size="11" text-anchor="middle" class="t-muted">L, S: no change</text>
+<rect x="200" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="255" y="170" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="261" y="176" width="18" height="14" rx="4" class="f-accent2"/>
+<circle cx="285" cy="203" r="3.5" class="f-warn"/>
+<circle cx="293" cy="203" r="3.5" class="f-warn"/>
+<circle cx="301" cy="203" r="3.5" class="f-warn"/>
+<text x="202" y="165" font-size="13" font-weight="700" class="f-hot">6</text>
+<text x="255" y="229" font-size="11" text-anchor="middle" class="t-muted">R: no change</text>
+<rect x="200" y="310" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="255" y="310" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="206" y="316" width="18" height="14" rx="4" class="f-accent2"/>
+<text x="202" y="305" font-size="13" font-weight="700" class="f-hot">7</text>
+<text x="255" y="369" font-size="11" text-anchor="middle" class="t-muted">L, S: no change</text>
+<rect x="440" y="310" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="495" y="310" width="55" height="44" class="f-card s-line" stroke-width="2"/>
+<rect x="501" y="316" width="18" height="14" rx="4" class="f-accent2"/>
+<text x="442" y="305" font-size="13" font-weight="700" class="f-hot">8</text>
+<text x="495" y="369" font-size="11" text-anchor="middle" class="t-muted">R, S: no change</text>
+<line x1="270" y1="54" x2="418" y2="54" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="341" y="50" font-size="12" font-weight="700">R</text>
+<line x1="420" y1="70" x2="272" y2="70" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="341" y="84" font-size="12" font-weight="700">L</text>
+<line x1="130" y1="184" x2="198" y2="184" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="161" y="180" font-size="12" font-weight="700">R</text>
+<line x1="200" y1="200" x2="132" y2="200" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="161" y="214" font-size="12" font-weight="700">L</text>
+<line x1="550" y1="184" x2="618" y2="184" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="581" y="180" font-size="12" font-weight="700">R</text>
+<line x1="620" y1="200" x2="552" y2="200" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="581" y="214" font-size="12" font-weight="700">L</text>
+<line x1="310" y1="324" x2="438" y2="324" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="371" y="320" font-size="12" font-weight="700">R</text>
+<line x1="440" y1="340" x2="312" y2="340" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="371" y="354" font-size="12" font-weight="700">L</text>
+<line x1="180" y1="102" x2="75" y2="168" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="129" y="124" font-size="12" font-weight="700">S</text>
+<line x1="510" y1="102" x2="675" y2="168" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="573" y="124" font-size="12" font-weight="700">S</text>
+<line x1="290" y1="232" x2="515" y2="308" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="373" y="258" font-size="12" font-weight="700">S</text>
+<line x1="460" y1="232" x2="280" y2="308" class="s-line" stroke-width="1.5" marker-end="url(#vArr)"/>
+<text x="384" y="258" font-size="12" font-weight="700">S</text>
+</svg><figcaption>The 8 states (numbered as on slide 27; robot = teal block, dots = dirt) and the Left (L), Right (R) and Suck (S) transitions. States 7 and 8 are the goal states.</figcaption></figure>
+<table class="data"><thead><tr><th>State</th><th>Left</th><th>Right</th><th>Suck</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>2</td><td>5</td></tr><tr><td>2</td><td>1</td><td>2</td><td>4</td></tr>
+<tr><td>3</td><td>3</td><td>4</td><td>7</td></tr><tr><td>4</td><td>3</td><td>4</td><td>4</td></tr>
+<tr><td>5</td><td>5</td><td>6</td><td>5</td></tr><tr><td>6</td><td>5</td><td>6</td><td>8</td></tr>
+<tr><td>7</td><td>7</td><td>8</td><td>7</td></tr><tr><td>8</td><td>7</td><td>8</td><td>8</td></tr>
+</tbody></table>
+<p class="muted">The transition table RESULT(s, a) read off the graph. A cell equal to its own row = an action with no effect (drawn as a self-loop on the slide).</p>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: cheapest solution from state 1</div>
+<ol class="steps">
+<li><b>Given:</b> start in state 1 (robot in A, both dirty); goal = state 7 or 8; each step costs 1.</li>
+<li>Suck: RESULT(1, Suck) = 5 (A cleaned).</li>
+<li>Right: RESULT(5, Right) = 6.</li>
+<li>Suck: RESULT(6, Suck) = 8. Goal test: all clean, <b>true</b>.</li>
+</ol>
+<div class="verdict">Answer: [Suck, Right, Suck], path cost 3. (Starting with Right instead gives [Right, Suck, Left, Suck], cost 4.)</div></div>
+
+<div class="lab" data-lab="vacuum"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Formulate (likely):</b> states, initial state, actions, transition model, goal test, path cost for the vacuum world. Learn the three "no effect" exceptions word for word.</li>
+<li><b>Calculation:</b> number of states $= n \cdot 2^{n}$ (2 squares → 8; 3 → 24).</li>
+<li><b>MCQ:</b> "Goal states?" → 7 and 8 (all clean, robot anywhere). "Path cost?" → number of steps.</li>
+<li><b>Trace:</b> RESULT(s, a) for a given state and action, using the graph.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Saying there is one goal state. The robot's position doesn't matter, so <b>two</b> states are goals.</li>
+<li>Computing $2^{n}$ or $2n$ instead of $n \cdot 2^{n}$. Don't forget the robot's position factor.</li>
+<li>Forgetting that Suck in a clean square, Left in A and Right in B leave the state <b>unchanged</b>.</li></ul></div>

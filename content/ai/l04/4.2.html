@@ -1,0 +1,53 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A search keeps two things: a <b>record for every node</b> it has created (where am I, who led me here, how, and at what cost) and a <b>to-do list</b> of nodes still waiting to be explored, the <b>frontier</b>. The <b>type of to-do list</b> decides the whole algorithm: a fair line (first come, first served) gives BFS, a pile of plates (newest on top) gives DFS, and a "cheapest first" list gives UCS.</p></div>
+
+<h3>The four components of a node <span class="src">p. 5</span></h3>
+<p>Search algorithms need a data structure to keep track of the <b>search tree</b>. Each node <b>n</b> stores four components:</p>
+<table class="compare"><thead><tr><th>Component</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>n.STATE</code></td><td>The state in the state space that this node corresponds to</td></tr>
+<tr><td><code>n.PARENT</code></td><td>The node in the search tree that <b>generated</b> this node</td></tr>
+<tr><td><code>n.ACTION</code></td><td>The action applied to the parent to generate this node</td></tr>
+<tr><td><code>n.PATH-COST</code></td><td>The cost of the path from the initial state to the node (following the parent pointers), traditionally written $g(n)$</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Why parent pointers matter (clarification)</div><p>When the goal is found, following <code>PARENT</code> links back to the root gives the solution path, and <code>ACTION</code> on each link gives the sequence of actions. $g(n)$ is exactly the value UCS sorts by (4.5).</p></div>
+
+<h3>The frontier <span class="src">p. 6</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>The <b>frontier</b> (also called the <b>fringe</b>) is the set of all nodes <b>available for expansion</b> at any given point.</p></div>
+<ul>
+<li>When you <b>discover</b> a new node, you <b>add</b> it to the frontier. When you <b>explore</b> a node, you <b>remove</b> it from the frontier.</li>
+<li>The appropriate data structure is a <b>queue</b>, which keeps track of the nodes to be explored next.</li>
+</ul>
+<table class="compare"><thead><tr><th>Operation</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>EMPTY(queue)</code></td><td>Returns true <b>only if there are no more elements</b> in the queue (empty frontier → search failed)</td></tr>
+<tr><td><code>INSERT(element, queue)</code></td><td>Inserts an element <b>at the end</b> and returns the resulting queue</td></tr>
+<tr><td><code>POP(queue)</code></td><td><b>Removes</b> an element of the queue and returns it (which one depends on the queue type)</td></tr>
+</tbody></table>
+
+<h3>Three variants of a queue <span class="src">pp. 7–8</span></h3>
+<div class="grid">
+<div class="tile"><h4>1 · FIFO queue</h4><p><b>First-In, First-Out</b>: pops the <b>oldest</b> element. Used by <b>BFS</b>.</p></div>
+<div class="tile"><h4>2 · LIFO queue (stack)</h4><p><b>Last-In, First-Out</b>: pops the <b>newest</b> element. Used by <b>DFS</b> (and DLS, IDS).</p></div>
+<div class="tile"><h4>3 · Priority queue</h4><p>Pops the element with the <b>highest priority</b> according to some ordering function. Used by <b>UCS</b> (lowest $g(n)$ first).</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 560 220" width="540" role="img" aria-label="Stack: items enter and leave from the top. Queue: items enter at the top and leave from the bottom">
+<text x="40" y="24" font-size="15" font-weight="700">Stack (LIFO)</text>
+<g class="f-accent2"><rect x="80" y="110" width="110" height="12"/><rect x="80" y="128" width="110" height="12"/><rect x="80" y="146" width="110" height="12"/><rect x="80" y="164" width="110" height="12"/><rect x="80" y="182" width="110" height="12"/></g>
+<path d="M30 55 Q 120 50 130 100" class="s-accent" stroke-width="2.5"/><polygon points="124,98 136,98 131,108" class="f-accent"/>
+<path d="M140 100 Q 150 55 230 50" class="s-hot" stroke-width="2.5"/><polygon points="226,44 238,50 226,56" class="f-hot"/>
+<text x="95" y="44" font-size="12" class="t-muted">last in, first out</text>
+<text x="300" y="20" font-size="15" font-weight="700">Queue (FIFO)</text>
+<g class="f-accent"><rect x="350" y="80" width="110" height="12"/><rect x="350" y="98" width="110" height="12"/><rect x="350" y="116" width="110" height="12"/><rect x="350" y="134" width="110" height="12"/><rect x="350" y="152" width="110" height="12"/></g>
+<path d="M330 40 Q 400 38 405 72" class="s-accent" stroke-width="2.5"/><polygon points="399,70 411,70 405,80" class="f-accent"/>
+<text x="425" y="58" font-size="12" class="t-muted">in at one end</text>
+<path d="M405 168 Q 420 200 500 205" class="s-hot" stroke-width="2.5"/><polygon points="496,199 508,205 496,211" class="f-hot"/>
+<text x="330" y="212" font-size="12" class="t-muted">first in, first out</text>
+</svg><figcaption>Stack: the newest item (top) leaves first. Queue: items join at one end and the oldest leaves from the other.</figcaption></figure>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Matching MCQ (very likely):</b> BFS ↔ <b>FIFO queue</b>; DFS ↔ <b>LIFO queue / stack</b>; UCS ↔ <b>priority queue</b> ordered by $g(n)$.</li>
+<li><b>MCQ:</b> "Which node component stores the cost $g(n)$?" → <code>n.PATH-COST</code>. "Which links a node to the node that generated it?" → <code>n.PARENT</code>.</li>
+<li><b>Definition:</b> "The set of all nodes available for expansion" → the <b>frontier (fringe)</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Saying a LIFO queue pops the oldest element. LIFO = stack = <b>newest</b> first.</li>
+<li>Confusing <code>STATE</code> and node: two different nodes can hold the same state (reached by different paths).</li></ul></div>

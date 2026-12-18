@@ -1,0 +1,187 @@
+@8.1
+Q: Define a cluster.
+A: A collection of data objects that are <b>similar</b> to one another within the same group and <b>dissimilar</b> to objects in other groups.
+
+Q: Is cluster analysis supervised or unsupervised?
+A: <b>Unsupervised</b> learning: there are no predefined classes. Classification is supervised.
+
+Q: Three reasons cluster analysis is useful?
+A: Organise data (easier to understand), discover hidden patterns, and support other tasks (classification, pattern discovery, outlier detection).
+
+@8.2
+Q: The four considerations for cluster analysis?
+A: Clustering structure (single-level vs. hierarchical), cluster membership (exclusive vs. non-exclusive), similarity measure (distance vs. connectivity), clustering space (full space vs. subspaces).
+
+Q: Exclusive vs. non-exclusive (fuzzy) membership?
+A: Exclusive: each point belongs to only one cluster. Non-exclusive: a point can belong to several clusters with membership values (e.g. 0.6 / 0.3 / 0.1).
+
+Q: Distance-based vs. connectivity-based similarity?
+A: Distance-based groups points by how close they are (e.g. Euclidean). Connectivity-based groups points by how they are connected, e.g. through dense regions.
+
+Q: The four groups of requirements/challenges in clustering?
+A: Quality (data types, shapes/sizes, noise/outliers), scalability (large, high-dimensional, arriving data), constraint-based clustering, interpretability and usability.
+
+@8.3
+Q: The main clustering methodologies and an example of each?
+A: Distance-based: partitioning (k-means, k-medoids) and hierarchical (agglomerative/divisive); density-based (DBSCAN); grid-based (STING, CLIQUE).
+
+Q: Which family finds clusters of arbitrary shape and labels noise?
+A: Density-based methods (e.g. DBSCAN).
+
+Q: How do grid-based methods find clusters?
+A: Divide the data space into cells and group the dense cells.
+
+@8.4
+Q: Formula for SSE?
+A: $SSE = \sum_{k=1}^{K}\sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$: the sum of <b>squared</b> distances of every point to its own cluster centre.
+
+Q: What does a partitioning method do?
+A: Divides $n$ points into $K$ clusters by minimising an objective function (clustering error, e.g. SSE), improving the clusters iteratively.
+
+Q: Euclidean and Manhattan distance between (2,3) and (5,7)?
+A: Euclidean $\sqrt{9+16} = 5$; Manhattan $3 + 4 = 7$.
+
+Q: What happens to SSE as K increases?
+A: It keeps decreasing, down to 0 when every point is its own cluster ($K = n$), so the lowest SSE can't be used alone to choose K.
+
+@8.5
+Q: The four steps of k-means?
+A: Initialise K centroids; assign each point to the nearest centroid; update each centroid as the mean of its points; repeat until the clusters stop changing.
+
+Q: How is a k-means centroid updated?
+A: As the <b>mean</b> of the points in the cluster: average the x-values and average the y-values separately.
+
+Q: What does k-means minimise?
+A: The SSE: the sum of squared distances between points and their assigned centroids.
+
+Q: Can k-means cluster categorical data directly?
+A: No. It needs numerical data to compute means (use k-modes for categorical data).
+
+@8.6
+Q: Why can k-means give different results on the same data?
+A: Random initial centroids: different starts converge to different clusterings, and a poor start can give a higher SSE.
+
+Q: How does k-means++ choose initial centroids?
+A: First one at random; each next one at random with probability higher for points <b>farther</b> from the already chosen centroids (standard: $\propto D(x)^2$); repeat until K; then run standard k-means.
+
+Q: Points A=0, B=2, C=4, D=6, first centroid A. k-means++ probability of D?
+A: $D^2$: 4, 16, 36 → $36/56 = 0.643$, the most likely.
+
+Q: Three groups of k-means variations?
+A: Better initial centroids (k-means++), different centre representation (k-medoids, k-medians, k-modes), feature transformation (weighted, kernel k-means).
+
+@8.7
+Q: Why is k-medoids less sensitive to outliers than k-means?
+A: It represents each cluster by an <b>actual data point</b> (the medoid) with the smallest total distance, so extreme values can't drag the centre the way they drag the mean.
+
+Q: Define a medoid.
+A: The point in a cluster with the smallest total distance to the other points of that cluster.
+
+Q: The PAM algorithm steps?
+A: Select K medoids; assign each point to its nearest medoid; evaluate all medoid–non-medoid swaps; perform the swap that reduces total cost the most; repeat until no improvement.
+
+Q: Medoid of {1, 2, 3, 4, 100}? Mean?
+A: Medoid 3 (total distance 101); mean 22.
+
+Q: How does k-modes measure dissimilarity and update clusters?
+A: Counts the number of attributes that <b>do not match</b>; updates each mode with the <b>most frequent value</b> of each attribute.
+
+@8.8
+Q: Agglomerative vs. divisive hierarchical clustering?
+A: Agglomerative (AGNES): start with singletons, merge two clusters at a time, bottom-up. Divisive (DIANA): start with one macro-cluster, split into two repeatedly, top-down.
+
+Q: Four properties of hierarchical clustering (vs. k-means)?
+A: Produces a dendrogram; K need not be specified; more deterministic; no iterative refinement.
+
+Q: How do you get a clustering from a dendrogram?
+A: Cut it at the desired level; each connected component below the cut forms a cluster.
+
+@8.9
+Q: Single link vs. complete link?
+A: Single: distance of the <b>closest</b> pair (local, non-elliptical shapes, sensitive to noise and outliers). Complete: distance of the <b>most dissimilar</b> pair (smallest diameter, compact clusters, sensitive to outliers).
+
+Q: Average link vs. centroid link?
+A: Average: mean distance over all pairs between the two clusters (expensive). Centroid: distance between the two centroids.
+
+Q: GAAC new centroid formula?
+A: $c_{a \cup b} = \dfrac{N_a c_a + N_b c_b}{N_a + N_b}$ (size-weighted average of the centroids).
+
+Q: After merging a and b, how is d(ab, c) computed in single and complete link?
+A: Single: $\min(d(a,c), d(b,c))$. Complete: $\max(d(a,c), d(b,c))$. The next merge is always the smallest entry of the updated matrix.
+
+Q: Which method and matrix does AGNES use?
+A: The single-link method and the dissimilarity matrix; it merges the nodes with the least dissimilarity until all are in one cluster.
+
+@8.10
+Q: In divisive clustering, which cluster is split and how?
+A: The cluster with the largest SSE; split using Ward's criterion (greatest SSE reduction), or the Gini index for categorical data.
+
+Q: How does divisive clustering handle noise?
+A: A threshold as termination criterion: don't create clusters that are too small (they contain mainly noise).
+
+Q: Weaknesses of hierarchical clustering?
+A: No revisit (can't undo merges/splits), scalability bottleneck (many options per step), time complexity at least $O(n^2)$.
+
+Q: Divisive vs. agglomerative: which is global and more efficient?
+A: Divisive (top-down) is considered a global approach and more efficient than agglomerative.
+
+@8.11
+Q: DBSCAN's two parameters?
+A: Eps (ε): maximum neighbourhood radius. MinPts: minimum number of points in the Eps-neighbourhood.
+
+Q: Core, border and noise points?
+A: Core: $|N_{Eps}| \ge MinPts$ (dense). Border: not core but within Eps of a core point. Noise: neither, not in any cluster.
+
+Q: Define directly density-reachable.
+A: $p$ is directly density-reachable from $q$ if $p \in N_{Eps}(q)$ and $q$ is a core point ($|N_{Eps}(q)| \ge MinPts$).
+
+Q: Define density-connected.
+A: $p$ and $q$ are density-connected if some point $o$ exists from which both are density-reachable.
+
+Q: What is a cluster in DBSCAN?
+A: A maximal set of density-connected points.
+
+Q: Major features of density-based clustering?
+A: Arbitrary-shaped clusters, handles noise, one scan (local region only), needs density parameters as termination condition.
+
+@8.12
+Q: DBSCAN complexity?
+A: $O(n \log n)$ with a spatial index; $O(n^2)$ without.
+
+Q: What happens in DBSCAN when the selected point is a border point?
+A: No points are directly density-reachable from it, so DBSCAN visits the next point.
+
+Q: Main weakness of DBSCAN?
+A: Sensitive to Eps and MinPts: too large Eps merges clusters, too small Eps fragments them into many small clusters/noise.
+
+@8.13
+Q: STING's complexity and why it is fast?
+A: $O(K)$, $K$ = number of lowest-level grid cells, with $K \ll N$; statistics are precomputed per cell.
+
+Q: Statistics stored in each STING cell?
+A: count, mean, standard deviation, min, max, and type of distribution (normal, uniform…).
+
+Q: Advantages and disadvantage of STING?
+A: Advantages: query-independent, easy to parallelise, incremental update, $O(K)$. Disadvantage: probabilistic nature may lose accuracy.
+
+Q: Challenges of grid-based methods?
+A: Uniformity (irregular distributions), locality (cell sizes, borders, density threshold), curse of dimensionality.
+
+@8.14
+Q: Three major issues in clustering evaluation?
+A: Clustering tendency, determining the number of clusters, clustering quality.
+
+Q: Empirical rule for the number of clusters?
+A: $k \approx \sqrt{n/2}$, each cluster about $\sqrt{2n}$ points (n = 200 → k = 10, ≈ 20 points each).
+
+Q: What is the elbow method?
+A: Plot within-cluster variance (SSE) against k and pick the turning point: after it, splitting cohesive clusters gives only small reductions.
+
+Q: Extrinsic vs. intrinsic quality measures?
+A: Extrinsic: supervised, compare with ground truth (expert clustering). Intrinsic: unsupervised, judge separation and compactness from the data (e.g. silhouette coefficient).
+
+Q: Name three clusterability (tendency) assessment methods.
+A: Spatial histogram, distance distribution, Hopkins statistic.
+
+Q: The two undesirable extremes for the number of clusters?
+A: One cluster for everything (no value) and one cluster per point (no summarisation).

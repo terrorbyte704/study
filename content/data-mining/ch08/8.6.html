@@ -1,0 +1,80 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>K-means only ever makes <b>small local moves</b>, so where you put the starting flags matters. Start them in a bad spot and the algorithm can settle into a poor answer it can't escape. <b>K-means++</b> fixes this by spreading the starting flags out: after the first one, points <b>far away</b> from the existing flags are more likely to get the next flag.</p></div>
+
+<h3>K-means variations and related partitioning methods <span class="src">p. 16</span></h3>
+<table class="compare"><thead><tr><th>What is changed</th><th>Methods</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Choosing <b>better initial centroid</b> estimates</td><td><b>K-means++</b>, Intelligent K-Means, Genetic K-Means</td><td>K-means++ below</td></tr>
+<tr><td>Using <b>different ways to represent cluster centres</b></td><td><b>K-Medoids, K-Medians, K-Modes</b></td><td>K-medoids &amp; k-modes in 8.7</td></tr>
+<tr><td>Applying <b>feature transformation</b> techniques</td><td>Weighted K-Means, Kernel K-Means</td><td>Named only</td></tr>
+</tbody></table>
+<p class="muted">On the slide, Intelligent K-Means, Genetic K-Means and the feature-transformation row are greyed out: only their names are needed. K-means++, K-Medoids, K-Medians and K-Modes are highlighted.</p>
+
+<h3>The problem with random initialisation <span class="src">p. 17</span></h3>
+<ul>
+<li>K-means starts by selecting $K$ initial centroids, <b>often randomly</b>.</li>
+<li><b>Different initial centroids can produce different clustering results.</b></li>
+<li><b>Poor initialisation may lead to higher clustering error (SSE).</b></li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 600 200" width="600" role="img" aria-label="Four points at rectangle corners. Left: bad start gives top and bottom pairs. Right: good result gives left and right pairs">
+<text x="10" y="18" font-size="13" font-weight="700">Bad start: SSE = 36 (stuck)</text>
+<ellipse cx="140" cy="60" rx="125" ry="22" class="s-hot" stroke-dasharray="5 4"/><ellipse cx="140" cy="140" rx="125" ry="22" class="s-accent2" stroke-dasharray="5 4"/>
+<circle cx="35" cy="60" r="7" class="f-hot"/><circle cx="245" cy="60" r="7" class="f-hot"/><circle cx="35" cy="140" r="7" class="f-accent2"/><circle cx="245" cy="140" r="7" class="f-accent2"/>
+<path d="M133 53 l14 14 M147 53 l-14 14" class="s-hot" stroke-width="3"/><path d="M133 133 l14 14 M147 133 l-14 14" class="s-accent2" stroke-width="3"/>
+<text x="10" y="185" font-size="11" class="t-muted">points (0,2) (6,2) / (0,0) (6,0); × = centroids</text>
+<text x="330" y="18" font-size="13" font-weight="700">Better result: SSE = 4</text>
+<ellipse cx="355" cy="100" rx="24" ry="62" class="s-hot" stroke-dasharray="5 4"/><ellipse cx="565" cy="100" rx="24" ry="62" class="s-accent2" stroke-dasharray="5 4"/>
+<circle cx="355" cy="60" r="7" class="f-hot"/><circle cx="355" cy="140" r="7" class="f-hot"/><circle cx="565" cy="60" r="7" class="f-accent2"/><circle cx="565" cy="140" r="7" class="f-accent2"/>
+<path d="M348 93 l14 14 M362 93 l-14 14" class="s-hot" stroke-width="3"/><path d="M558 93 l14 14 M572 93 l-14 14" class="s-accent2" stroke-width="3"/>
+</svg><figcaption>Redraw of the slide's sketch: four points at the corners of a wide rectangle. Centroids that start at the top and bottom middle never move, so k-means stops at a poor clustering.</figcaption></figure>
+<div class="worked"><div class="worked-title">🧮 Worked example: same data, two starts</div>
+<ol class="steps">
+<li><b>Given:</b> points (0,0), (0,2), (6,0), (6,2); K = 2.</li>
+<li><b>Bad start</b> $c_1 = (3,2)$, $c_2 = (3,0)$: point (0,2) is $3$ from $c_1$ and $\sqrt{3^2 + 2^2} = \sqrt{13} = 3.61$ from $c_2$ → cluster 1. By symmetry: top pair → $c_1$, bottom pair → $c_2$. New centroids $(3,2)$ and $(3,0)$: <b>unchanged → converged</b>.</li>
+<li><b>SSE (bad):</b> each point is 3 away, so $4 \times 3^2 = 36$.</li>
+<li><b>Good clustering</b> {(0,0),(0,2)} and {(6,0),(6,2)}: centroids $(0,1)$ and $(6,1)$; each point is 1 away, so $SSE = 4 \times 1^2 = 4$.</li>
+</ol>
+<div class="verdict">Answer: the bad start converges with SSE 36, nine times the SSE (4) of the natural clustering. K-means does not guarantee the best (global) result.</div></div>
+
+<h3>Example: poor initialisation may lead to poor clustering <span class="src">p. 18</span></h3>
+<ul>
+<li>The slide <b>reruns k-means on the same data points as p. 15</b> using <b>another random selection of K seeds</b> (one centre near (0, 1), the other near (0, −1)).</li>
+<li>Assign → recompute → … → by iteration 4 the result is stable, but it is a <b>poor-quality clustering</b>: the upper part of the left-hand group is lumped together with the right-hand group, instead of the clean left-vs-right split found on p. 15.</li>
+<li>Lesson: the <b>same algorithm on the same data</b> gives a different (worse) answer purely because of the starting centroids.</li>
+</ul>
+
+<h3>K-means++: a better way to choose initial centroids <span class="src">p. 17</span></h3>
+<ol class="steps">
+<li>Select the <b>first centroid randomly</b>.</li>
+<li>For each remaining data point, calculate its <b>distance to the nearest already-selected centroid</b>.</li>
+<li>Select the next centroid <b>randomly</b>, giving points <b>farther</b> from existing centroids a <b>higher probability</b> of being selected.</li>
+<li>Repeat until $K$ initial centroids have been selected.</li>
+<li>Run the <b>standard k-means</b> algorithm.</li>
+</ol>
+<div class="formula">$$P(x) = \frac{D(x)^2}{\sum_{x'} D(x')^2}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$D(x)$</td><td>scalar ≥ 0</td><td>Distance from point $x$ to its <b>nearest already-chosen</b> centroid</td></tr>
+<tr><td>$P(x)$</td><td>probability</td><td>Chance that $x$ is picked as the next centroid</td></tr>
+</tbody></table>
+<p class="muted">Clarification: the slide only says "farther points get a higher probability". The standard k-means++ makes the probability proportional to the <b>squared</b> distance, as written above.</p>
+<ul>
+<li><b>Boundary cases:</b> an already-chosen centroid has $D = 0$, so $P = 0$ (it can't be picked twice). Points far from every centroid dominate. An isolated outlier also has a large $D$, so it has a good chance of being picked, which is a known side effect.</li>
+</ul>
+<div class="worked"><div class="worked-title">🧮 Worked example: the slide's points A, B, C, D</div>
+<ol class="steps">
+<li><b>Given (slide figure):</b> A = 0, B = 2, C = 4, D = 6 on a line; <b>A is the first centroid</b> (chosen randomly).</li>
+<li><b>Distances to nearest centroid (A):</b> $D(B) = 2$, $D(C) = 4$, $D(D) = 6$.</li>
+<li><b>Squared:</b> $4, 16, 36$; total $= 56$.</li>
+<li><b>Probabilities:</b> $P(B) = 4/56 = 0.071$, $P(C) = 16/56 = 0.286$, $P(D) = 36/56 = 0.643$.</li>
+<li><b>Suppose D is picked.</b> For a 3rd centroid recompute nearest distances to {A, D}: $D(B) = \min(2, 4) = 2$, $D(C) = \min(4, 2) = 2$ → squared 4 and 4 → $P(B) = P(C) = 0.5$.</li>
+</ol>
+<div class="verdict">Answer: D, the farthest point, is the most likely second centroid (64.3%), which spreads the starting centroids out.</div></div>
+<div class="lab" data-lab="kmpp"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Explain (CLO 3):</b> "Why can two runs of k-means on the same data give different results?" → random initial centroids; poor initialisation can converge to a clustering with higher SSE.</li>
+<li><b>MCQ:</b> "K-means++ improves…" → the <b>selection of initial centroids</b> (not the assign/update steps, which stay standard).</li>
+<li><b>MCQ:</b> "In k-means++, which point is most likely chosen next?" → the one <b>farthest</b> from the already-chosen centroids.</li>
+<li><b>Classify variations:</b> better initialisation (k-means++), different centre representation (k-medoids, k-medians, k-modes), feature transformation (weighted, kernel).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Thinking k-means++ picks the farthest point <b>deterministically</b>. It is still <b>random</b>, only weighted towards far points.</li>
+<li>Thinking k-means always finds the minimum SSE. It stops at whatever stable state it reaches from its starting point.</li></ul></div>

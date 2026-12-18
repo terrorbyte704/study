@@ -1,0 +1,75 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A decision tree is a game of "20 questions". Ask the single most useful question first ("What's the outlook?"), split the records by the answer, and keep asking new questions inside each group until every group is (almost) all one answer. To classify a new day you simply walk from the top question down to a leaf.</p></div>
+
+<h3>The Play Golf training data <span class="src">p. 10</span></h3>
+<table class="data"><thead><tr><th>#</th><th>Outlook</th><th>Temp</th><th>Humidity</th><th>Windy</th><th>Play Golf</th></tr></thead><tbody>
+<tr><td>1</td><td>Rainy</td><td>Hot</td><td>High</td><td>False</td><td>No</td></tr>
+<tr><td>2</td><td>Rainy</td><td>Hot</td><td>High</td><td>True</td><td>No</td></tr>
+<tr><td>3</td><td>Overcast</td><td>Hot</td><td>High</td><td>False</td><td>Yes</td></tr>
+<tr><td>4</td><td>Sunny</td><td>Mild</td><td>High</td><td>False</td><td>Yes</td></tr>
+<tr><td>5</td><td>Sunny</td><td>Cool</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+<tr><td>6</td><td>Sunny</td><td>Cool</td><td>Normal</td><td>True</td><td>No</td></tr>
+<tr><td>7</td><td>Overcast</td><td>Cool</td><td>Normal</td><td>True</td><td>Yes</td></tr>
+<tr><td>8</td><td>Rainy</td><td>Mild</td><td>High</td><td>False</td><td>No</td></tr>
+<tr><td>9</td><td>Rainy</td><td>Cool</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+<tr><td>10</td><td>Sunny</td><td>Mild</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+<tr><td>11</td><td>Rainy</td><td>Mild</td><td>Normal</td><td>True</td><td>Yes</td></tr>
+<tr><td>12</td><td>Overcast</td><td>Mild</td><td>High</td><td>True</td><td>Yes</td></tr>
+<tr><td>13</td><td>Overcast</td><td>Hot</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+<tr><td>14</td><td>Sunny</td><td>Mild</td><td>High</td><td>True</td><td>No</td></tr>
+</tbody></table>
+<p class="muted">14 records: 9 Yes, 5 No. Row numbers are added here for reference. Source of the dataset on the slide: <a href="https://www.saedsayad.com/decision_tree.htm" target="_blank" rel="noopener">https://www.saedsayad.com/decision_tree.htm</a></p>
+
+<h3>The resulting tree <span class="src">p. 10</span></h3>
+<p>Decision tree construction is a <b>top-down, recursive, divide-and-conquer</b> process. On the golf data it produces:</p>
+<figure class="fig"><svg viewBox="0 0 560 250" width="560" role="img" aria-label="Decision tree: outlook at root; sunny leads to windy (false yes, true no); overcast leads to yes; rainy leads to humidity (normal yes, high no)">
+<g class="s-line" stroke-width="1.6"><line x1="280" y1="40" x2="120" y2="110"/><line x1="280" y1="40" x2="280" y2="110"/><line x1="280" y1="40" x2="440" y2="110"/>
+<line x1="120" y1="130" x2="60" y2="205"/><line x1="120" y1="130" x2="180" y2="205"/><line x1="440" y1="130" x2="380" y2="205"/><line x1="440" y1="130" x2="500" y2="205"/></g>
+<rect x="230" y="14" width="100" height="30" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="280" y="34" font-size="14" text-anchor="middle" font-weight="700">outlook?</text>
+<rect x="75" y="108" width="90" height="28" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="120" y="127" font-size="14" text-anchor="middle" font-weight="700">windy?</text>
+<rect x="385" y="108" width="110" height="28" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="440" y="127" font-size="14" text-anchor="middle" font-weight="700">humidity?</text>
+<rect x="255" y="108" width="50" height="28" rx="5" class="f-accent" opacity=".85"/><text x="280" y="127" font-size="14" text-anchor="middle">Yes</text>
+<rect x="35" y="205" width="50" height="28" rx="5" class="f-accent" opacity=".85"/><text x="60" y="224" font-size="14" text-anchor="middle">Yes</text>
+<rect x="155" y="205" width="50" height="28" rx="5" class="f-hot" opacity=".85"/><text x="180" y="224" font-size="14" text-anchor="middle">No</text>
+<rect x="355" y="205" width="50" height="28" rx="5" class="f-accent" opacity=".85"/><text x="380" y="224" font-size="14" text-anchor="middle">Yes</text>
+<rect x="475" y="205" width="50" height="28" rx="5" class="f-hot" opacity=".85"/><text x="500" y="224" font-size="14" text-anchor="middle">No</text>
+<g font-size="12" class="t-muted"><text x="165" y="70">Sunny</text><text x="286" y="80">Overcast</text><text x="365" y="70">Rainy</text>
+<text x="55" y="172">False</text><text x="160" y="172">True</text><text x="360" y="172">Normal</text><text x="480" y="172">High</text></g>
+</svg><figcaption>Internal nodes test an attribute, branches are attribute values, leaves hold the predicted class. (6.5–6.6 show how this exact tree is built with information gain.)</figcaption></figure>
+<div class="worked"><div class="worked-title">🌳 Using the tree to classify a new day</div>
+<ol class="steps"><li><b>Given:</b> Outlook = Sunny, Temp = Hot, Humidity = High, Windy = False.</li>
+<li><b>Root:</b> outlook? → Sunny branch → reach node <b>windy?</b></li>
+<li><b>windy?</b> → False branch → leaf <b>Yes</b>.</li></ol>
+<div class="verdict">Prediction: Play Golf = Yes. Temp and Humidity were never asked: a path only uses the attributes on it.</div></div>
+
+<h3>The basic algorithm <span class="src">p. 11</span></h3>
+<ol>
+<li>The tree is constructed in a <b>top-down, recursive, divide-and-conquer</b> manner.</li>
+<li><b>At start, all the training examples are at the root.</b></li>
+<li>Examples are <b>partitioned recursively</b> based on <b>selected attributes</b> (one branch per value of the chosen attribute).</li>
+<li>At each node, the attribute is selected using the <b>training examples at that node</b> and a <b>heuristic or statistical measure</b>, e.g. <b>information gain</b> (6.4) or the <b>Gini index</b>.</li>
+</ol>
+<div class="grid">
+<div class="tile"><h4>Top-down</h4><p>Start at the root with all data; work towards the leaves.</p></div>
+<div class="tile"><h4>Recursive</h4><p>The same procedure is repeated on each child's subset.</p></div>
+<div class="tile"><h4>Divide-and-conquer</h4><p>Split the problem into smaller sub-problems (subsets) and solve each one.</p></div>
+</div>
+<p class="muted">The Gini index is only named on the slide as an alternative measure; its formula is not part of these slides.</p>
+
+<h3>When to stop, and how a leaf predicts <span class="src">p. 12</span></h3>
+<table class="compare"><thead><tr><th>Stopping condition</th><th>What it means</th><th>Golf example</th></tr></thead><tbody>
+<tr><td>All samples at the node belong to the <b>same class</b></td><td>The node is <b>pure</b>; nothing left to separate</td><td>Overcast: 4 Yes, 0 No → leaf Yes</td></tr>
+<tr><td><b>No remaining attributes</b> for further partitioning</td><td>Every attribute has already been used on this path</td><td>A mixed node at the bottom with no attributes left → majority vote</td></tr>
+<tr><td><b>No samples left</b></td><td>A branch value never occurs in this node's records</td><td>Under Sunny, Temp = Hot has 0 records (see 6.6)</td></tr>
+</tbody></table>
+<ul><li><b>Prediction: majority voting</b> is employed for classifying the leaf: the leaf predicts the most common class among its training samples.</li></ul>
+<div class="callout note"><div class="callout-title">📝 Note (clarification)</div><p>For an empty branch (no samples left) there is nothing to vote on inside it, so the usual practice is to use the majority class of its <b>parent</b> node.</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "Decision tree induction is a ___ process" → <b>top-down, recursive, divide-and-conquer</b> (not bottom-up).</li>
+<li><b>List question:</b> "Give the three conditions for stopping partitioning" → same class / no remaining attributes / no samples left.</li>
+<li><b>MCQ:</b> "How is a leaf labelled?" → <b>majority voting</b>.</li>
+<li><b>Apply-to-data:</b> given a tree and a new record, trace the path and give the class.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Thinking the tree must use every attribute on every path. A path stops as soon as its node is pure.</li>
+<li>Choosing the attribute using <b>all</b> the data at every level. Below the root, only the records <b>at that node</b> are used.</li></ul></div>

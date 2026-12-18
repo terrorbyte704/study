@@ -1,0 +1,166 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Run the same trip, Arad to Bucharest, but now every city carries a price tag $f = g + h$: road already driven plus straight-line distance still to go. Watch what happens at Fagaras: Bucharest gets <b>discovered</b> with a total of 450, but A* does not stop. Pitesti (417) is still cheaper, and expanding it reveals Bucharest again at only 418.</p></div>
+
+<h3>Set-up <span class="src">p. 29</span></h3>
+<p>Same map and $h_{SLD}$ table as before (5.2). Start = Arad, goal = Bucharest, $f(n) = g(n) + h_{SLD}(n)$. Tree search: going back to a parent is generated as a child too (e.g. "Arad (back)").</p>
+
+<h3>Step-by-step trace <span class="src">pp. 30–34</span></h3>
+<div class="worked"><div class="worked-title">🧮 (a)–(b) Initial state, then expand Arad <span class="src">p. 30</span></div>
+<table class="data"><thead><tr><th>City</th><th>$g(n)$</th><th>$h(n)$</th><th>$f(n)$</th></tr></thead><tbody>
+<tr><td>Arad (start)</td><td>0</td><td>366</td><td>366</td></tr>
+<tr><td>Sibiu</td><td>0 + 140 = 140</td><td>253</td><td><b>393</b></td></tr>
+<tr><td>Timisoara</td><td>0 + 118 = 118</td><td>329</td><td>447</td></tr>
+<tr><td>Zerind</td><td>0 + 75 = 75</td><td>374</td><td>449</td></tr>
+</tbody></table>
+<div class="verdict">Frontier: Sibiu 393, Timisoara 447, Zerind 449 → expand <b>Sibiu</b>.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 (c) Expand Sibiu, $g(\text{Sibiu}) = 140$ <span class="src">p. 31</span></div>
+<table class="data"><thead><tr><th>City</th><th>$g(n) = 140 + \text{cost}$</th><th>$h(n)$</th><th>$f(n)$</th></tr></thead><tbody>
+<tr><td>Fagaras</td><td>140 + 99 = 239</td><td>176</td><td>415</td></tr>
+<tr><td>Rimnicu Vilcea</td><td>140 + 80 = 220</td><td>193</td><td><b>413</b></td></tr>
+<tr><td>Arad (back)</td><td>140 + 140 = 280</td><td>366</td><td>646</td></tr>
+<tr><td>Oradea</td><td>140 + 151 = 291</td><td>380</td><td>671</td></tr>
+</tbody></table>
+<div class="verdict">Frontier: Rimnicu Vilcea 413, Fagaras 415, Timisoara 447, Zerind 449, Arad 646, Oradea 671 → expand <b>Rimnicu Vilcea</b>.</div>
+<p class="muted">The slide's table lists only three neighbours; Oradea (671 = 291 + 380) appears in the slide's tree, so it is included here.</p></div>
+
+<div class="worked"><div class="worked-title">🧮 (d) Expand Rimnicu Vilcea, $g(\text{Rimnicu Vilcea}) = 220$ <span class="src">p. 32</span></div>
+<table class="data"><thead><tr><th>City</th><th>$g(n) = 220 + \text{cost}$</th><th>$h(n)$</th><th>$f(n)$</th></tr></thead><tbody>
+<tr><td>Pitesti</td><td>220 + 97 = 317</td><td>100</td><td>417</td></tr>
+<tr><td>Craiova</td><td>220 + 146 = 366</td><td>160</td><td>526</td></tr>
+<tr><td>Sibiu (back)</td><td>220 + 80 = 300</td><td>253</td><td>553</td></tr>
+</tbody></table>
+<div class="verdict">Frontier: <b>Fagaras 415</b>, Pitesti 417, Timisoara 447, Zerind 449, Craiova 526, Sibiu 553, Arad 646, Oradea 671 → expand <b>Fagaras</b> (415 &lt; 417).</div></div>
+
+<div class="worked"><div class="worked-title">🧮 (e) Expand Fagaras, $g(\text{Fagaras}) = 239$ <span class="src">p. 33</span></div>
+<table class="data"><thead><tr><th>City</th><th>$g(n)$</th><th>$h(n)$</th><th>$f(n)$</th></tr></thead><tbody>
+<tr><td>Bucharest</td><td>239 + 211 = 450</td><td>0</td><td>450</td></tr>
+<tr><td>Sibiu (back)</td><td>239 + 99 = 338</td><td>253</td><td>591</td></tr>
+</tbody></table>
+<div class="verdict">Frontier: <b>Pitesti 417</b>, Timisoara 447, Zerind 449, Bucharest 450, Craiova 526, Sibiu 553, Sibiu 591, Arad 646, Oradea 671 → expand <b>Pitesti</b>. Bucharest is in the frontier but is <b>not</b> expanded yet: 450 &gt; 417.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 (f) Expand Pitesti, $g(\text{Pitesti}) = 317$ <span class="src">p. 34</span></div>
+<table class="data"><thead><tr><th>City</th><th>$g(n) = 317 + \text{cost}$</th><th>$h(n)$</th><th>$f(n)$</th></tr></thead><tbody>
+<tr><td>Bucharest</td><td>317 + 101 = 418</td><td>0</td><td><b>418</b></td></tr>
+<tr><td>Craiova</td><td>317 + 138 = 455</td><td>160</td><td>615</td></tr>
+<tr><td>Rimnicu Vilcea (back)</td><td>317 + 97 = 414</td><td>193</td><td>607</td></tr>
+</tbody></table>
+<div class="verdict">Frontier: <b>Bucharest 418</b>, Timisoara 447, Zerind 449, Bucharest 450, … → expand Bucharest (418): it is the goal → <b>stop</b>.</div></div>
+
+<div class="worked"><div class="worked-title">✅ Result</div>
+<ol class="steps">
+<li><b>Expansion order:</b> Arad, Sibiu, Rimnicu Vilcea, Fagaras, Pitesti, Bucharest</li>
+<li><b>Path:</b> Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest</li>
+<li><b>Cost:</b> $140 + 80 + 97 + 101 = 418$, the cheapest possible (greedy found 450)</li>
+</ol>
+<div class="verdict">Answer: A* returns the optimal path with cost 418.</div></div>
+<figure class="fig"><svg viewBox="0 0 1000 492" width="720" role="img" aria-label="A* search tree for Arad to Bucharest">
+<line x1="701" y1="30" x2="284" y2="130" class="s-line" stroke-width="1.6"/>
+<line x1="701" y1="30" x2="864" y2="130" class="s-line" stroke-width="1.6"/>
+<line x1="701" y1="30" x2="955" y2="130" class="s-line" stroke-width="1.6"/>
+<line x1="284" y1="130" x2="45" y2="230" class="s-line" stroke-width="1.6"/>
+<line x1="284" y1="130" x2="182" y2="230" class="s-line" stroke-width="1.6"/>
+<line x1="284" y1="130" x2="318" y2="230" class="s-line" stroke-width="1.6"/>
+<line x1="284" y1="130" x2="591" y2="230" class="s-line" stroke-width="1.6"/>
+<line x1="182" y1="230" x2="136" y2="330" class="s-line" stroke-width="1.6"/>
+<line x1="182" y1="230" x2="227" y2="330" class="s-line" stroke-width="1.6"/>
+<line x1="591" y1="230" x2="409" y2="330" class="s-line" stroke-width="1.6"/>
+<line x1="591" y1="230" x2="591" y2="330" class="s-line" stroke-width="1.6"/>
+<line x1="591" y1="230" x2="773" y2="330" class="s-line" stroke-width="1.6"/>
+<line x1="591" y1="330" x2="500" y2="430" class="s-line" stroke-width="1.6"/>
+<line x1="591" y1="330" x2="591" y2="430" class="s-line" stroke-width="1.6"/>
+<line x1="591" y1="330" x2="682" y2="430" class="s-line" stroke-width="1.6"/>
+<ellipse cx="45" cy="230" rx="26" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="45" y="236" font-size="15" font-weight="700" text-anchor="middle">Arad</text>
+<text x="45" y="266" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=646</text>
+<text x="45" y="283" font-size="14" text-anchor="middle" class="t-muted">280+366</text>
+<ellipse cx="136" cy="330" rx="30" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="136" y="336" font-size="15" font-weight="700" text-anchor="middle">Sibiu</text>
+<text x="136" y="366" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=591</text>
+<text x="136" y="383" font-size="14" text-anchor="middle" class="t-muted">338+253</text>
+<ellipse cx="227" cy="330" rx="49" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="227" y="336" font-size="15" font-weight="700" text-anchor="middle">Bucharest</text>
+<text x="227" y="366" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=450</text>
+<text x="227" y="383" font-size="14" text-anchor="middle" class="t-muted">450+0</text>
+<ellipse cx="182" cy="230" rx="40" ry="16" class="s-accent f-card" stroke-width="3"/>
+<text x="182" y="236" font-size="15" font-weight="700" text-anchor="middle">Fagaras</text>
+<text x="182" y="266" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=415</text>
+<text x="182" y="283" font-size="14" text-anchor="middle" class="t-muted">239+176</text>
+<circle cx="140" cy="216" r="9" class="f-accent"/>
+<text x="140" y="220" font-size="11" font-weight="700" text-anchor="middle" fill="#081018">4</text>
+<ellipse cx="318" cy="230" rx="35" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="318" y="236" font-size="15" font-weight="700" text-anchor="middle">Oradea</text>
+<text x="318" y="266" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=671</text>
+<text x="318" y="283" font-size="14" text-anchor="middle" class="t-muted">291+380</text>
+<ellipse cx="409" cy="330" rx="40" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="409" y="336" font-size="15" font-weight="700" text-anchor="middle">Craiova</text>
+<text x="409" y="366" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=526</text>
+<text x="409" y="383" font-size="14" text-anchor="middle" class="t-muted">366+160</text>
+<ellipse cx="500" cy="430" rx="49" ry="16" class="s-hot f-card" stroke-width="3"/>
+<text x="500" y="436" font-size="15" font-weight="700" text-anchor="middle">Bucharest</text>
+<text x="500" y="466" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=418</text>
+<text x="500" y="483" font-size="14" text-anchor="middle" class="t-muted">418+0</text>
+<circle cx="449" cy="416" r="9" class="f-accent"/>
+<text x="449" y="420" font-size="11" font-weight="700" text-anchor="middle" fill="#081018">6</text>
+<ellipse cx="591" cy="430" rx="40" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="591" y="436" font-size="15" font-weight="700" text-anchor="middle">Craiova</text>
+<text x="591" y="466" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=615</text>
+<text x="591" y="483" font-size="14" text-anchor="middle" class="t-muted">455+160</text>
+<ellipse cx="682" cy="430" rx="54" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="682" y="436" font-size="15" font-weight="700" text-anchor="middle">Rimnicu V.</text>
+<text x="682" y="466" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=607</text>
+<text x="682" y="483" font-size="14" text-anchor="middle" class="t-muted">414+193</text>
+<ellipse cx="591" cy="330" rx="40" ry="16" class="s-accent f-card" stroke-width="3"/>
+<text x="591" y="336" font-size="15" font-weight="700" text-anchor="middle">Pitesti</text>
+<text x="591" y="366" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=417</text>
+<text x="591" y="383" font-size="14" text-anchor="middle" class="t-muted">317+100</text>
+<circle cx="549" cy="316" r="9" class="f-accent"/>
+<text x="549" y="320" font-size="11" font-weight="700" text-anchor="middle" fill="#081018">5</text>
+<ellipse cx="773" cy="330" rx="30" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="773" y="336" font-size="15" font-weight="700" text-anchor="middle">Sibiu</text>
+<text x="773" y="366" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=553</text>
+<text x="773" y="383" font-size="14" text-anchor="middle" class="t-muted">300+253</text>
+<ellipse cx="591" cy="230" rx="54" ry="16" class="s-accent f-card" stroke-width="3"/>
+<text x="591" y="236" font-size="15" font-weight="700" text-anchor="middle">Rimnicu V.</text>
+<text x="591" y="266" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=413</text>
+<text x="591" y="283" font-size="14" text-anchor="middle" class="t-muted">220+193</text>
+<circle cx="535" cy="216" r="9" class="f-accent"/>
+<text x="535" y="220" font-size="11" font-weight="700" text-anchor="middle" fill="#081018">3</text>
+<ellipse cx="284" cy="130" rx="30" ry="16" class="s-accent f-card" stroke-width="3"/>
+<text x="284" y="136" font-size="15" font-weight="700" text-anchor="middle">Sibiu</text>
+<text x="284" y="166" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=393</text>
+<text x="284" y="183" font-size="14" text-anchor="middle" class="t-muted">140+253</text>
+<circle cx="252" cy="116" r="9" class="f-accent"/>
+<text x="252" y="120" font-size="11" font-weight="700" text-anchor="middle" fill="#081018">2</text>
+<ellipse cx="864" cy="130" rx="49" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="864" y="136" font-size="15" font-weight="700" text-anchor="middle">Timisoara</text>
+<text x="864" y="166" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=447</text>
+<text x="864" y="183" font-size="14" text-anchor="middle" class="t-muted">118+329</text>
+<ellipse cx="955" cy="130" rx="35" ry="16" class="s-muted f-card" stroke-width="1.6"/>
+<text x="955" y="136" font-size="15" font-weight="700" text-anchor="middle">Zerind</text>
+<text x="955" y="166" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=449</text>
+<text x="955" y="183" font-size="14" text-anchor="middle" class="t-muted">75+374</text>
+<ellipse cx="701" cy="30" rx="26" ry="16" class="s-accent f-card" stroke-width="3"/>
+<text x="701" y="36" font-size="15" font-weight="700" text-anchor="middle">Arad</text>
+<text x="701" y="66" font-size="15" font-weight="700" text-anchor="middle" class="f-warn">f=366</text>
+<text x="701" y="83" font-size="14" text-anchor="middle" class="t-muted">0+366</text>
+<circle cx="673" cy="16" r="9" class="f-accent"/>
+<text x="673" y="20" font-size="11" font-weight="700" text-anchor="middle" fill="#081018">1</text>
+</svg><figcaption>Final A* search tree (slide stage f) with every node labelled $f$ (orange) and $g + h$ (grey). Badges give the expansion order.</figcaption></figure>
+
+<div class="callout key"><div class="callout-title">🔑 Why A* did not stop at Bucharest = 450</div>
+<p>The goal test happens when a node is <b>expanded</b> (taken out of the priority queue), not when it is generated. At stage (e), Pitesti had $f = 417 &lt; 450$, meaning "there might be a cheaper solution through Pitesti". Because $h$ never overestimates, 417 is a <b>lower bound</b>, so A* must check it first. It turned out to lead to 418.</p></div>
+
+<h3>Extra resources <span class="src">p. 35</span></h3>
+<ul><li>Video: <a href="https://www.youtube.com/watch?v=RSQf2f4P7FE">https://www.youtube.com/watch?v=RSQf2f4P7FE</a></li></ul>
+
+<div class="lab" data-lab="search" data-mode="astar"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Most likely calculation question of the lecture:</b> "Apply A* from Arad to Bucharest" or on a small graph: give $g$, $h$, $f$ for each generated node, the expansion order, the path and its cost. Use the table format above (City | g | h | f).</li>
+<li><b>MCQ:</b> "After expanding Fagaras, which node does A* expand next?" → Pitesti (417), <b>not</b> Bucharest (450).</li>
+<li><b>MCQ:</b> "What path and cost does A* return on Romania?" → via Rimnicu Vilcea and Pitesti, <b>418</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Stopping at Bucharest 450 because the goal appeared in the frontier.</li>
+<li>Calculating $g$ from the parent's $f$ (e.g. $393 + 80$). Always use the parent's <b>$g$</b>: $140 + 80 = 220$.</li>
+<li>Forgetting nodes from earlier levels (Timisoara 447, Zerind 449) when picking the minimum.</li></ul></div>

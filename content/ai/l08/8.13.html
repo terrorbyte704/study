@@ -1,0 +1,65 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Experts rarely say "definitely". They say "<b>probably</b> flu". An ES copies this by attaching a <b>confidence value</b> to each rule. When two independent rules both point to the same conclusion, your confidence should <b>go up</b>, but never above 100%. MYCIN's formula does exactly that: the second rule only adds confidence to the part that is <b>still uncertain</b>.</p></div>
+
+<h3>Confidence modes <span class="src">p. 42</span></h3>
+<p>Rules can say a conclusion is <b>probably, not definitely, true</b>. Each rule carries a confidence value, for example:</p>
+<pre><code class="language-plaintext">IF fever AND cough THEN pneumonia [CF = 0.8]</code></pre>
+<div class="grid two">
+<div class="tile"><h4>1 · 0 to 10 scale</h4><p>A confidence of <b>7 means 70% sure</b>.</p></div>
+<div class="tile"><h4>2 · −100 to +100</h4><p><b>+100 certain</b>, <b>−100 definitely false</b>, <b>+60 moderately sure</b>. (0 would mean no evidence either way.)</p></div>
+<div class="tile"><h4>3 · Increments</h4><p>Confidence simply <b>adds up</b>: two rules each adding <b>+20 give +40</b>.</p></div>
+<div class="tile"><h4>4 · Custom formula</h4><p>MYCIN: $CF_1 + CF_2 \times (1 - CF_1)$.</p></div>
+</div>
+
+<h3>Combining certainty factors (MYCIN formula) <span class="src">p. 43</span></h3>
+<div class="formula">$$CF_{combined} = CF_1 + CF_2 \times (1 - CF_1)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$CF_1$</td><td>scalar in [0, 1]</td><td>Certainty factor of the first rule supporting the conclusion</td></tr>
+<tr><td>$CF_2$</td><td>scalar in [0, 1]</td><td>Certainty factor of a second rule supporting the <b>same</b> conclusion</td></tr>
+<tr><td>$1 - CF_1$</td><td>scalar</td><td>The <b>remaining doubt</b> after rule 1</td></tr>
+<tr><td>$CF_{combined}$</td><td>scalar in [0, 1]</td><td>Overall confidence when both rules' conditions are true</td></tr>
+</tbody></table>
+<p class="muted">Clarification: this is the form for two <b>positive</b> CFs (the only case on the slides). It can also be written $CF_1 + CF_2 - CF_1 \times CF_2$, which shows the order of the two rules doesn't matter.</p>
+
+<h4>Boundary cases</h4>
+<ul>
+<li>$CF_2 = 0$ (second rule gives no support): $CF_{combined} = CF_1$. Nothing changes.</li>
+<li>$CF_1 = 1$ (already certain): $1 + CF_2 \times 0 = 1$. You can't be more than certain.</li>
+<li>Both $= 0.5$: $0.5 + 0.5 \times 0.5 = 0.75$. Two "maybe"s make a "probably".</li>
+<li>The result is always <b>≥ the larger CF</b> and <b>never above 1</b>; more supporting rules always raise confidence.</li>
+<li>Compare with the <b>increments</b> mode: +20 and +20 give +40 by adding, while MYCIN on 0.2 and 0.2 gives $0.2 + 0.2 \times 0.8 = 0.36$ (less than plain addition, because it only adds to the remaining doubt).</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (from the slide): flu</div>
+<ol class="steps">
+<li><b>Given:</b> Rule 1: IF fever THEN flu [CF = 0.7]. Rule 2: IF sore throat THEN flu [CF = 0.5]. Both conditions are true.</li>
+<li><b>Formula:</b> $CF_{combined} = CF_1 + CF_2 \times (1 - CF_1)$</li>
+<li><b>Substitute:</b> $= 0.7 + 0.5 \times (1 - 0.7)$</li>
+<li><b>Compute:</b> $1 - 0.7 = 0.3$; $0.5 \times 0.3 = 0.15$; $0.7 + 0.15 = 0.85$</li>
+</ol>
+<div class="verdict">Answer: 0.85. With both conditions true, the system is <b>85% confident</b> the disease is flu.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Review question 6 (p. 70, solved): combine CF 0.6 and 0.4</div>
+<ol class="steps">
+<li><b>Formula:</b> $CF_{combined} = CF_1 + CF_2 \times (1 - CF_1)$</li>
+<li><b>Substitute:</b> $= 0.6 + 0.4 \times (1 - 0.6) = 0.6 + 0.4 \times 0.4$</li>
+<li><b>Compute:</b> $0.4 \times 0.4 = 0.16$; $0.6 + 0.16 = 0.76$</li>
+<li><b>Check the other order:</b> $0.4 + 0.6 \times (1 - 0.4) = 0.4 + 0.36 = 0.76$ ✓ (same result)</li>
+</ol>
+<div class="verdict">Answer: 0.76 (76% confident).</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Extension: a third rule</div>
+<ol class="steps"><li>Suppose a third rule supports flu with CF = 0.4. Combine it with the running total 0.85.</li>
+<li>$0.85 + 0.4 \times (1 - 0.85) = 0.85 + 0.4 \times 0.15 = 0.85 + 0.06 = 0.91$</li></ol>
+<div class="verdict">Apply the formula repeatedly, one rule at a time: 0.91.</div></div>
+
+<div class="lab" data-lab="cf"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Calculation (very likely):</b> "Combine CF X and Y" (it is literally review question 6). Show formula → substitution → answer.</li>
+<li><b>MCQ:</b> "On the 0–10 scale, 7 means…" → 70% sure. "On −100 to +100, −100 means…" → definitely false.</li>
+<li><b>MCQ:</b> "Which confidence mode adds values (+20 + +20 = +40)?" → <b>increments</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Adding the CFs: 0.7 + 0.5 = 1.2 is impossible (above 1).</li>
+<li>Multiplying them: 0.7 × 0.5 = 0.35 would <b>lower</b> confidence, but more evidence should raise it.</li>
+<li>Forgetting the brackets: compute $(1 - CF_1)$ first, then multiply by $CF_2$, then add $CF_1$.</li></ul></div>

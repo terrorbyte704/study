@@ -1,0 +1,99 @@
+@5.1
+Q: What is an informed (heuristic) search strategy?
+A: One that uses problem-specific knowledge <b>beyond the definition of the problem itself</b>, so it can find solutions more efficiently than an uninformed strategy.
+
+Q: What does a heuristic function determine?
+A: A number that says how good or bad a node is: $h(n)$ = estimated cost from $n$ to the goal.
+
+Q: Which searches are uninformed and which are informed?
+A: Uninformed: BFS, DFS, IDS. Informed: greedy best-first search, A*.
+
+@5.2
+Q: How does best-first search choose the node to expand?
+A: By an evaluation function $f(n)$ (a cost estimate): the node with the <b>lowest</b> $f(n)$ is expanded first.
+
+Q: Which data structure implements best-first search?
+A: A priority queue ordered by $f(n)$.
+
+Q: The two special cases of best-first search and their $f(n)$?
+A: Greedy best-first: $f(n) = h(n)$. A*: $f(n) = g(n) + h(n)$.
+
+Q: What is $h_{SLD}(n)$ in the Romania example?
+A: The straight-line distance from city $n$ to Bucharest (e.g. Arad 366, Bucharest 0).
+
+@5.3
+Q: What does greedy best-first search try to expand, and why is it called greedy?
+A: The node that is closest to the goal (smallest $h$), hoping to reach a solution quickly; at each step it tries to get as close to the goal as it can.
+
+Q: Greedy search from Arad to Bucharest with $h_{SLD}$: expansion order, path and cost?
+A: Arad, Sibiu, Fagaras, Bucharest. Path Arad–Sibiu–Fagaras–Bucharest, cost $140 + 99 + 211 = 450$.
+
+Q: Does greedy search use the path cost so far, $g(n)$?
+A: No. It uses only $h(n)$.
+
+@5.4
+Q: Properties of greedy best-first search?
+A: Complete: <b>No</b> (loops, e.g. Iasi → Neamt → Iasi…). Time $O(b^m)$, space $O(b^m)$ (keeps all nodes). Optimal: <b>No</b>.
+
+Q: Why is greedy not optimal on the Romania map?
+A: It finds Arad–Sibiu–Fagaras–Bucharest (450), but Arad–Sibiu–Rimnicu Vilcea–Pitesti–Bucharest is 418, i.e. 32 shorter.
+
+Q: Define $b$, $d$ and $m$.
+A: $b$ = maximum branching factor; $d$ = depth of the least-cost solution; $m$ = maximum depth of the state space (may be ∞).
+
+@5.5
+Q: Greedy exercise (tree S…M, goal L, h: A2 B6 C5 D10 E8 F13 G14 H7 I5 J6 K1 L0 M2): expansion order?
+A: S, A, C, B, H, I, L.
+
+Q: In best-first search, do you only compare the children of the last expanded node?
+A: No. You compare <b>every</b> node in the frontier (priority queue), so the search can jump back to an older node (e.g. from A back to C).
+
+@5.6
+Q: Greedy exercise (tree A…P, goal N): expansion order from the slide?
+A: A, B, D, I, E, J, C, H, O, F, N.
+
+Q: Which tie rule matches the slide's answer?
+A: Among equal $h$ values, expand the node that entered the frontier first (siblings left to right): D before E, C before K and M.
+
+@5.7
+Q: A* evaluation function and the meaning of each term?
+A: $f(n) = g(n) + h(n)$. $g(n)$ = path cost from start to $n$; $h(n)$ = estimated cost of the cheapest path from $n$ to the goal; $f(n)$ = estimated cost of the cheapest solution through $n$.
+
+Q: What advantage does A* have over greedy search?
+A: By adding $g(n)$ it avoids expanding paths that are already expensive; it is complete and optimal (with an admissible $h$).
+
+Q: A* with $h(n) = 0$ for every node behaves like…?
+A: Uniform-cost search ($f = g$).
+
+@5.8
+Q: Define an admissible heuristic.
+A: $h$ never overestimates the true minimum cost to the goal: $h(n) \le h^*(n)$ for every node $n$ (also $h(n) \ge 0$, so $h(G) = 0$).
+
+Q: Why is $h_{SLD}$ admissible?
+A: The straight line is the shortest possible path between two points in Euclidean space, so it can never exceed the road distance.
+
+Q: $h(n) = 0$ for all $n$: admissible?
+A: Yes (it never overestimates), but it gives no guidance.
+
+@5.9
+Q: A* from Arad to Bucharest: expansion order, path and cost?
+A: Arad, Sibiu, Rimnicu Vilcea, Fagaras, Pitesti, Bucharest. Path Arad–Sibiu–Rimnicu Vilcea–Pitesti–Bucharest, cost 418.
+
+Q: After expanding Fagaras, Bucharest is in the frontier with $f = 450$. Why doesn't A* stop?
+A: The goal test is done on expansion; Pitesti has $f = 417 &lt; 450$, so Pitesti is expanded first, giving Bucharest with $f = 418$.
+
+Q: $f$ values of Sibiu's children in A* (from Arad)?
+A: Rimnicu Vilcea $413 = 220 + 193$, Fagaras $415 = 239 + 176$, Arad $646 = 280 + 366$, Oradea $671 = 291 + 380$.
+
+@5.10
+Q: Properties of A*?
+A: Complete: yes (unless infinitely many nodes with $f &lt; f(G)$). Time $O(b^d)$, space $O(b^d)$ (keeps all nodes). Optimal: yes, if the heuristic is admissible.
+
+Q: Complete / optimal for BFS, DFS, IDS, greedy, A*?
+A: BFS yes/yes, DFS no/no, IDS yes/yes, greedy no/no, A* yes/yes.
+
+Q: Space complexity of BFS, DFS, IDS, greedy, A*?
+A: $O(b^d)$, $O(bm)$, $O(bd)$, $O(b^m)$, $O(b^d)$.
+
+Q: Time complexity of BFS, DFS, IDS, greedy, A*?
+A: $O(b^d)$, $O(b^m)$, $O(b^d)$, $O(b^m)$, $O(b^d)$.

@@ -1,0 +1,70 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Think of a family tree for data. <b>Bottom-up</b> (agglomerative): every point starts alone, and the two closest groups keep marrying until one big family remains. <b>Top-down</b> (divisive): everyone starts in one family that keeps splitting into two until each point stands alone. The tree you draw is a <b>dendrogram</b>; slice it at any height to get as many clusters as you want.</p></div>
+
+<h3>Hierarchical clustering: basic concepts <span class="src">p. 23</span></h3>
+<ul>
+<li>Generates a <b>clustering hierarchy</b>, drawn as a <b>dendrogram</b>.</li>
+<li><b>Not required to specify $K$</b>, the number of clusters (unlike k-means).</li>
+<li><b>More deterministic</b>: the same data and the same linkage give the same tree (no random initial centroids).</li>
+<li><b>No iterative refinement</b>: each merge/split is done once and never revisited (see weakness in 8.10).</li>
+</ul>
+<table class="compare"><thead><tr><th></th><th>Agglomerative (AGNES)</th><th>Divisive (DIANA)</th></tr></thead><tbody>
+<tr><td>Start</td><td><b>Singleton clusters</b> (every point alone)</td><td><b>One huge macro-cluster</b> (all points)</td></tr>
+<tr><td>Each step</td><td><b>Merge two</b> clusters at a time</td><td><b>Split</b> a cluster <b>into two</b> groups</td></tr>
+<tr><td>Direction</td><td><b>Bottom-up</b> hierarchy</td><td><b>Top-down</b> hierarchy</td></tr>
+<tr><td>Ends when</td><td>All points are in one cluster</td><td>Each point forms its own cluster</td></tr>
+</tbody></table>
+
+<h3>Agglomerative vs. divisive on five objects <span class="src">p. 24</span></h3>
+<figure class="fig"><svg viewBox="0 0 620 300" width="620" role="img" aria-label="Five objects a to e. Agglomerative steps 0 to 4 left to right: ab, de, cde, abcde. Divisive goes right to left">
+<text x="80" y="20" font-size="12">Step 0</text><text x="190" y="20" font-size="12">Step 1</text><text x="300" y="20" font-size="12">Step 2</text><text x="410" y="20" font-size="12">Step 3</text><text x="520" y="20" font-size="12">Step 4</text>
+<line x1="60" y1="32" x2="600" y2="32" class="s-accent" stroke-width="2"/><path d="M600 32 l-10 -5 v10 z" class="f-accent"/>
+<text x="450" y="50" font-size="12" font-weight="700" class="f-accent">agglomerative (AGNES) →</text>
+<g class="s-accent2" stroke-width="1.5">
+<line x1="113" y1="80" x2="205" y2="95"/><line x1="113" y1="120" x2="205" y2="100"/>
+<line x1="113" y1="200" x2="315" y2="222"/><line x1="113" y1="240" x2="315" y2="228"/>
+<line x1="113" y1="160" x2="425" y2="170"/><line x1="330" y1="222" x2="425" y2="178"/>
+<line x1="235" y1="98" x2="535" y2="130"/><line x1="445" y1="172" x2="535" y2="138"/></g>
+<g class="f-card s-line">
+<ellipse cx="95" cy="80" rx="18" ry="14"/><ellipse cx="95" cy="120" rx="18" ry="14"/><ellipse cx="95" cy="160" rx="18" ry="14"/><ellipse cx="95" cy="200" rx="18" ry="14"/><ellipse cx="95" cy="240" rx="18" ry="14"/>
+<ellipse cx="220" cy="98" rx="30" ry="15"/><ellipse cx="330" cy="225" rx="32" ry="15"/><ellipse cx="440" cy="172" rx="38" ry="16"/><ellipse cx="555" cy="134" rx="48" ry="17"/></g>
+<text x="90" y="85" font-size="13">a</text><text x="90" y="125" font-size="13">b</text><text x="90" y="165" font-size="13">c</text><text x="90" y="205" font-size="13">d</text><text x="90" y="245" font-size="13">e</text>
+<text x="208" y="103" font-size="13">a b</text><text x="318" y="230" font-size="13">d e</text><text x="422" y="177" font-size="13">c d e</text><text x="526" y="139" font-size="13">a b c d e</text>
+<line x1="60" y1="268" x2="600" y2="268" class="s-hot" stroke-width="2"/><path d="M60 268 l10 -5 v10 z" class="f-hot"/>
+<text x="70" y="262" font-size="12" font-weight="700" class="f-hot">← divisive (DIANA)</text>
+<text x="80" y="290" font-size="12">Step 4</text><text x="190" y="290" font-size="12">Step 3</text><text x="300" y="290" font-size="12">Step 2</text><text x="410" y="290" font-size="12">Step 1</text><text x="520" y="290" font-size="12">Step 0</text>
+</svg><figcaption>Redraw of the slide. AGNES reads left to right: {a}{b}{c}{d}{e} → {a,b} → {d,e} → {c,d,e} → {a,b,c,d,e}. DIANA reads the same picture right to left, splitting instead of merging.</figcaption></figure>
+<table class="data"><thead><tr><th>AGNES step</th><th>Action</th><th>Clusters after the step</th><th>DIANA step</th></tr></thead><tbody>
+<tr><td>0</td><td>start</td><td>{a} {b} {c} {d} {e}</td><td>4 (end)</td></tr>
+<tr><td>1</td><td>merge a, b</td><td>{a,b} {c} {d} {e}</td><td>3</td></tr>
+<tr><td>2</td><td>merge d, e</td><td>{a,b} {c} {d,e}</td><td>2</td></tr>
+<tr><td>3</td><td>merge c with {d,e}</td><td>{a,b} {c,d,e}</td><td>1</td></tr>
+<tr><td>4</td><td>merge all</td><td>{a,b,c,d,e}</td><td>0 (start)</td></tr>
+</tbody></table>
+
+<h3>Dendrogram: how clusters are merged <span class="src">p. 25</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>A <b>dendrogram</b> decomposes a set of data objects into a <b>tree of clusters</b> by <b>multi-level nested partitioning</b>. A clustering is obtained by <b>cutting the dendrogram at the desired level</b>; then <b>each connected component forms a cluster</b>.</p></div>
+<ul>
+<li>Leaves (bottom) = individual objects; the height of each horizontal bar = the distance at which those two clusters were merged.</li>
+<li>Cut <b>high</b> → few big clusters; cut <b>low</b> → many small clusters. That's why $K$ need not be chosen beforehand.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 360 262" width="360" role="img" aria-label="Dendrogram: a and b merge at 2, d and e at 3, c joins de at 4, all merge at 5; cut line at 3.5 gives three clusters"><text x="10" y="18" font-size="13" font-weight="700">Dendrogram (single link)</text><line x1="40" y1="230" x2="40" y2="50.0" class="s-line"/><line x1="36" y1="230.0" x2="40" y2="230.0" class="s-line"/><text x="22" y="234.0" font-size="10" class="t-muted">0</text><line x1="36" y1="194.0" x2="40" y2="194.0" class="s-line"/><text x="22" y="198.0" font-size="10" class="t-muted">1</text><line x1="36" y1="158.0" x2="40" y2="158.0" class="s-line"/><text x="22" y="162.0" font-size="10" class="t-muted">2</text><line x1="36" y1="122.0" x2="40" y2="122.0" class="s-line"/><text x="22" y="126.0" font-size="10" class="t-muted">3</text><line x1="36" y1="86.0" x2="40" y2="86.0" class="s-line"/><text x="22" y="90.0" font-size="10" class="t-muted">4</text><line x1="36" y1="50.0" x2="40" y2="50.0" class="s-line"/><text x="22" y="54.0" font-size="10" class="t-muted">5</text><text x="4" y="42.0" font-size="10" class="t-muted">distance</text><line x1="70.0" y1="230.0" x2="70.0" y2="158.0" class="s-accent2" stroke-width="2"/><line x1="125.0" y1="230.0" x2="125.0" y2="158.0" class="s-accent2" stroke-width="2"/><line x1="70.0" y1="158.0" x2="125.0" y2="158.0" class="s-accent2" stroke-width="2"/><text x="101.5" y="153.0" font-size="11" class="f-warn">2</text><line x1="235.0" y1="230.0" x2="235.0" y2="122.0" class="s-accent2" stroke-width="2"/><line x1="290.0" y1="230.0" x2="290.0" y2="122.0" class="s-accent2" stroke-width="2"/><line x1="235.0" y1="122.0" x2="290.0" y2="122.0" class="s-accent2" stroke-width="2"/><text x="266.5" y="117.0" font-size="11" class="f-warn">3</text><line x1="180.0" y1="230.0" x2="180.0" y2="86.0" class="s-accent2" stroke-width="2"/><line x1="262.5" y1="122.0" x2="262.5" y2="86.0" class="s-accent2" stroke-width="2"/><line x1="180.0" y1="86.0" x2="262.5" y2="86.0" class="s-accent2" stroke-width="2"/><text x="225.2" y="81.0" font-size="11" class="f-warn">4</text><line x1="97.5" y1="158.0" x2="97.5" y2="50.0" class="s-accent2" stroke-width="2"/><line x1="221.2" y1="86.0" x2="221.2" y2="50.0" class="s-accent2" stroke-width="2"/><line x1="97.5" y1="50.0" x2="221.2" y2="50.0" class="s-accent2" stroke-width="2"/><text x="163.4" y="45.0" font-size="11" class="f-warn">5</text><circle cx="70" cy="230" r="5" class="f-hot"/><text x="66" y="250" font-size="13">a</text><circle cx="125" cy="230" r="5" class="f-hot"/><text x="121" y="250" font-size="13">b</text><circle cx="180" cy="230" r="5" class="f-hot"/><text x="176" y="250" font-size="13">c</text><circle cx="235" cy="230" r="5" class="f-hot"/><text x="231" y="250" font-size="13">d</text><circle cx="290" cy="230" r="5" class="f-hot"/><text x="286" y="250" font-size="13">e</text><line x1="45" y1="104.0" x2="318" y2="104.0" class="s-hot" stroke-dasharray="6 4" stroke-width="1.5"/><text x="321" y="108.0" font-size="11" class="f-hot">cut</text></svg><figcaption>Cutting at height 3.5 crosses three vertical lines → 3 clusters: {a, b}, {c}, {d, e}. Cutting at 4.5 → 2 clusters: {a, b}, {c, d, e}.</figcaption></figure>
+<div class="worked"><div class="worked-title">🧮 Worked example: reading clusters off a dendrogram</div>
+<ol class="steps">
+<li><b>Given:</b> the dendrogram above (merges at heights 2, 3, 4, 5; it comes from the distance matrix in 8.9).</li>
+<li><b>Rule:</b> number of clusters = number of vertical lines the horizontal cut crosses.</li>
+<li><b>Cut at 1.5</b> (below every merge) → 5 clusters (each point alone).</li>
+<li><b>Cut at 3.5</b> → crosses the lines above {a,b}, {c}, {d,e} → 3 clusters.</li>
+<li><b>Cut at 4.5</b> → {a,b} and {c,d,e} → 2 clusters. <b>Above 5</b> → 1 cluster.</li>
+</ol>
+<div class="verdict">Answer: one dendrogram gives every number of clusters from 5 down to 1, depending on the cut height.</div></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Compare (very likely):</b> agglomerative vs. divisive: start (singletons vs. one cluster), operation (merge vs. split), direction (bottom-up vs. top-down), names (AGNES vs. DIANA).</li>
+<li><b>MCQ:</b> "Which method does not require K in advance?" → <b>hierarchical</b> (you cut the dendrogram later).</li>
+<li><b>Apply:</b> given a dendrogram and a cut height, list the clusters.</li>
+<li><b>T/F:</b> "Hierarchical clustering iteratively refines its clusters like k-means." False: <b>no iterative refinement</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Swapping the acronyms: <b>AG</b>NES = <b>AG</b>glomerative (merging), <b>DI</b>ANA = <b>DI</b>visive (splitting).</li>
+<li>Counting dendrogram leaves instead of the vertical lines crossed by the cut.</li></ul></div>

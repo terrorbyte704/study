@@ -1,0 +1,59 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A partitioning method decides on <b>K</b> groups and gives every group a centre. To judge a grouping, measure how far every point is from its own centre, <b>square</b> those distances and <b>add them all up</b>. That total is the <b>SSE</b>. Small SSE = tight, compact groups. The algorithm keeps rearranging points to push this number down.</p></div>
+
+<h3>Partitioning algorithms: basic concepts <span class="src">p. 13</span></h3>
+<ul>
+<li>A <b>partitioning method</b> divides a dataset of $n$ data points into $K$ clusters.</li>
+<li>It aims to create clusters by <b>minimising an objective function</b> (a measure of clustering error).</li>
+<li>It <b>iteratively improves</b> the clusters to reduce this error.</li>
+<li>A common objective function is the <b>Sum of Squared Errors (SSE)</b>.</li>
+</ul>
+<div class="formula">$$SSE(C) = \sum_{k=1}^{K} \sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$K$</td><td>integer ≥ 1</td><td>Number of clusters</td></tr>
+<tr><td>$C_k$</td><td>set of points</td><td>The $k$-th cluster</td></tr>
+<tr><td>$x_i$</td><td>vector (one value per attribute)</td><td>A data point belonging to cluster $C_k$</td></tr>
+<tr><td>$c_k$</td><td>vector, same shape as $x_i$</td><td>The centre of cluster $C_k$ (e.g. its <b>centroid</b> = mean point)</td></tr>
+<tr><td>$\lVert x_i - c_k \rVert^2$</td><td>scalar ≥ 0</td><td><b>Squared</b> Euclidean distance from the point to its own cluster centre</td></tr>
+<tr><td>$\sum_{x_i \in C_k}$, $\sum_{k=1}^{K}$</td><td>sums</td><td>Inner sum: over the points of one cluster. Outer sum: over all $K$ clusters</td></tr>
+</tbody></table>
+
+<h4>Measuring distance (clarification)</h4>
+<p class="muted">The slides use "distance" and "Euclidean distance" without writing the formulas (they come from Chapter 2). You need them to run k-means by hand:</p>
+<div class="formula">$$d_{\text{Euclid}}(p,q) = \sqrt{(p_1-q_1)^2 + (p_2-q_2)^2 + \dots} \qquad d_{\text{Manhattan}}(p,q) = |p_1-q_1| + |p_2-q_2| + \dots$$</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: distance between $p = (2, 3)$ and $q = (5, 7)$</div>
+<ol class="steps">
+<li><b>Differences:</b> $5-2 = 3$ and $7-3 = 4$</li>
+<li><b>Euclidean:</b> $\sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5$</li>
+<li><b>Squared Euclidean</b> (what SSE adds): $3^2 + 4^2 = 25$</li>
+<li><b>Manhattan:</b> $|3| + |4| = 7$</li>
+</ol>
+<div class="verdict">Answer: Euclidean 5, squared Euclidean 25, Manhattan 7. Manhattan is never smaller than Euclidean.</div></div>
+<div class="lab" data-lab="dist"></div>
+
+<h4>Boundary cases: what SSE does</h4>
+<ul>
+<li><b>Every point equals its centre</b> (e.g. $K = n$, each point its own cluster): SSE $= 0$, the minimum possible, but useless (no summarisation; see 8.14).</li>
+<li><b>$K = 1$</b> (one big cluster): SSE is at its <b>largest</b> for that dataset. Increasing $K$ can only lower the best achievable SSE; that's why SSE alone can't choose $K$ (elbow method, 8.14).</li>
+<li><b>Outliers:</b> distances are <b>squared</b>, so a point 10 units away adds 100 while a point 1 unit away adds 1. One outlier can dominate SSE and drag the centroid towards it (why k-medoids exists, 8.7).</li>
+<li>SSE is <b>never negative</b> (sum of squares).</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: SSE of a 2-cluster partition</div>
+<ol class="steps">
+<li><b>Given:</b> $C_1 = \{(2,3), (4,3), (3,6)\}$, $C_2 = \{(8,7), (10,9), (9,11)\}$</li>
+<li><b>Centroids</b> (mean of each coordinate): $c_1 = \left(\frac{2+4+3}{3}, \frac{3+3+6}{3}\right) = (3, 4)$; $c_2 = \left(\frac{8+10+9}{3}, \frac{7+9+11}{3}\right) = (9, 9)$</li>
+<li><b>Cluster 1 squared distances:</b> $(2,3)$: $(2-3)^2 + (3-4)^2 = 1 + 1 = 2$; $(4,3)$: $1 + 1 = 2$; $(3,6)$: $0 + 4 = 4$ → sum $= 8$</li>
+<li><b>Cluster 2 squared distances:</b> $(8,7)$: $(8-9)^2 + (7-9)^2 = 1 + 4 = 5$; $(10,9)$: $1 + 0 = 1$; $(9,11)$: $0 + 4 = 4$ → sum $= 10$</li>
+<li><b>Total:</b> $SSE = 8 + 10 = 18$</li>
+</ol>
+<div class="verdict">Answer: SSE = 18. Note we add <b>squared</b> distances, so no square roots are needed.</div></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data (CLO 4):</b> given clusters (or centroids plus assignments), compute SSE. The formula is given; the marks are for squaring correctly and summing over <b>both</b> clusters.</li>
+<li><b>MCQ:</b> "The objective that k-means minimises" → <b>SSE</b> (sum of squared distances to the assigned centroids).</li>
+<li><b>T/F:</b> "Lower SSE always means a better K." False: SSE keeps falling as K grows, down to 0 at $K = n$.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Adding plain distances (5) instead of <b>squared</b> distances (25).</li>
+<li>Measuring each point to the <b>nearest</b> centroid of another cluster instead of to <b>its own</b> cluster's centre.</li>
+<li>Taking a square root at the end. SSE is the sum of squares, with no root.</li></ul></div>

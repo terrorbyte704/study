@@ -1,0 +1,60 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Ask <b>one</b> neighbour for advice and you might get the town eccentric. Ask the <b>whole town</b> and you get an average that ignores your street. k controls how many neighbours you ask. And it's fair to trust the neighbour next door more than one at the far end of the street: that's distance-weighted k-NN.</p></div>
+
+<h3>Small k vs. large k <span class="src">p. 52</span></h3>
+<p>The value of $k$ controls <b>how many neighbours participate</b> in the prediction.</p>
+<table class="compare"><thead><tr><th></th><th>Small k</th><th>Large k</th></tr></thead><tbody>
+<tr><td>Who votes</td><td>Focuses on records <b>very close</b> to the new record</td><td>Uses a <b>wider group</b> of records</td></tr>
+<tr><td>Noise</td><td>Can be <b>strongly affected by noise</b> or unusual records</td><td>May <b>ignore useful local patterns</b></td></tr>
+<tr><td>Fit</td><td>May <b>overfit</b> the training data</td><td>May <b>underfit</b> the data</td></tr>
+<tr><td>Decision boundary</td><td><b>Complex</b></td><td><b>Smoother</b></td></tr>
+</tbody></table>
+
+<h3>How do we choose k? <span class="src">p. 53</span></h3>
+<ul><li><b>Test several values of k using validation data.</b></li>
+<li><b>Select the value that gives the best validation performance.</b></li>
+<li>For <b>binary</b> classification, an <b>odd k can reduce ties</b> (with k = 4 the vote can be 2–2; with k = 3 or 5 it can't).</li></ul>
+<figure class="fig"><img src="img/knn-k-boundaries.webp" alt="Three panels of the same two-class scatter with k-NN decision boundaries for k=3 (very wiggly with islands), k=5 (still wiggly) and k=117 (almost a straight line)" width="720"><figcaption>A small k creates a very detailed boundary, a very large k oversimplifies the pattern, and a moderate value often provides a better balance. Source: <a href="http://scott.fortmann-roe.com/docs/BiasVariance.html" target="_blank" rel="noopener">http://scott.fortmann-roe.com/docs/BiasVariance.html</a></figcaption></figure>
+
+<h3>Distance-weighted k-NN <span class="src">p. 54</span></h3>
+<ul><li><b>Standard k-NN</b> gives every selected neighbour the <b>same influence</b>.</li>
+<li><b>Distance-weighted k-NN</b> gives <b>more influence to closer neighbours</b>:</li></ul>
+<div class="formula">$$\text{Weight} = \frac{1}{(\text{Distance})^2}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Distance</td><td>scalar &gt; 0</td><td>Distance from the new record to this neighbour (e.g. Euclidean)</td></tr>
+<tr><td>Weight</td><td>scalar &gt; 0</td><td>This neighbour's voting power; each class's votes are summed and the largest total wins</td></tr>
+</tbody></table>
+<p>A very close neighbour contributes more than a neighbour near the edge of the neighbourhood.</p>
+<h4>Boundary cases</h4>
+<ul><li>Halving the distance multiplies the weight by <b>4</b> (because of the square).</li>
+<li>Distance → 0: the weight grows without limit; an exact match effectively decides the vote alone (division by zero must be handled by just taking its class).</li>
+<li>Very far neighbours get weights near 0, so a large k hurts less than in standard k-NN.</li></ul>
+<div class="worked"><div class="worked-title">🧮 Worked example (our own): weighting can flip the vote</div>
+<ol class="steps"><li><b>Given (k = 3):</b> neighbour A at distance 1 (Yes), B at distance 2 (No), C at distance 2 (No).</li>
+<li><b>Standard vote:</b> Yes 1, No 2 → <b>No</b>.</li>
+<li><b>Weights:</b> A: $1/1^2 = 1$; B: $1/2^2 = 0.25$; C: $1/2^2 = 0.25$</li>
+<li><b>Sum per class:</b> Yes = 1; No = 0.25 + 0.25 = 0.5</li></ol>
+<div class="verdict">Weighted prediction: <b>Yes</b> (1 &gt; 0.5). The single very close neighbour outweighs two distant ones.</div></div>
+
+<h3>k-NN strengths vs. weaknesses <span class="src">p. 55</span></h3>
+<div class="grid two">
+<div class="tile"><h4>✅ Strengths</h4><ul>
+<li>Simple to understand and implement</li>
+<li>Can be used for <b>classification and numeric prediction</b></li>
+<li>Makes <b>no strong assumptions</b> about the shape of the data</li>
+<li>Using several neighbours can <b>reduce the effect of individual noisy records</b></li></ul></div>
+<div class="tile"><h4>❌ Weaknesses</h4><ul>
+<li>Prediction can be <b>slow with a large training set</b> (distance to every record)</li>
+<li>Results depend on the <b>distance measure and feature scaling</b></li>
+<li><b>Irrelevant features</b> can produce misleading distances</li>
+<li>In <b>high-dimensional</b> data, records may no longer have clearly "near" neighbours</li></ul></div>
+</div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "Small k tends to…" → overfit, complex boundary, sensitive to noise. "Large k…" → underfit, smoother boundary.</li>
+<li><b>MCQ:</b> "How should k be chosen?" → try several values on <b>validation</b> data; use an <b>odd</b> k for binary problems.</li>
+<li><b>Apply-to-data:</b> compute $1/d^2$ weights and the weighted vote.</li>
+<li><b>List:</b> two strengths and two weaknesses of k-NN.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Using $1/d$ instead of $1/d^2$ (the slide's formula squares the distance).</li>
+<li>Thinking larger k is always better. Too large ignores local patterns (underfitting).</li></ul></div>

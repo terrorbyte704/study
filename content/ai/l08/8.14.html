@@ -1,0 +1,40 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>The inference engine is a loop: <b>look</b> at the facts you have, <b>find</b> a rule whose IF part matches, <b>do</b> its THEN part (usually adding a new fact), and <b>repeat</b>. You can run that reasoning in two directions: start from the <b>data</b> and see where it leads (forward), or start from a <b>guess</b> and look for evidence that proves it (backward).</p></div>
+
+<h3>The inference cycle <span class="src">p. 45</span></h3>
+<ul><li>The <b>inference engine is the brain</b> of the ES.</li>
+<li>It <b>compares every rule in the knowledge base with the facts in working memory</b> (the <b>short-term store of current facts</b>).</li>
+<li>When a rule's <b>IF part matches</b>, the rule <b>fires</b> and its <b>THEN part runs</b>.</li></ul>
+<figure class="fig"><svg viewBox="0 0 640 140" width="640" role="img" aria-label="Cycle: match, select or fire, execute, repeat, looping back to match">
+<defs><marker id="ar814" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="f-warn"/></marker></defs>
+<rect x="10" y="20" width="130" height="46" rx="8" class="s-accent2 f-card" stroke-width="2"/><text x="75" y="48" font-size="15" text-anchor="middle" font-weight="700">Match</text>
+<rect x="175" y="20" width="130" height="46" rx="8" class="s-accent2 f-card" stroke-width="2"/><text x="240" y="48" font-size="15" text-anchor="middle" font-weight="700">Select / fire</text>
+<rect x="340" y="20" width="130" height="46" rx="8" class="s-accent2 f-card" stroke-width="2"/><text x="405" y="48" font-size="15" text-anchor="middle" font-weight="700">Execute</text>
+<rect x="505" y="20" width="125" height="46" rx="8" class="s-accent2 f-card" stroke-width="2"/><text x="567" y="48" font-size="15" text-anchor="middle" font-weight="700">Repeat</text>
+<line x1="142" y1="43" x2="171" y2="43" class="s-warn" stroke-width="2.5" marker-end="url(#ar814)"/>
+<line x1="307" y1="43" x2="336" y2="43" class="s-warn" stroke-width="2.5" marker-end="url(#ar814)"/>
+<line x1="472" y1="43" x2="501" y2="43" class="s-warn" stroke-width="2.5" marker-end="url(#ar814)"/>
+<path d="M567 68 L567 108 L75 108 L75 72" class="s-warn" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar814)"/>
+<text x="320" y="128" font-size="12" text-anchor="middle" class="t-muted">until no rule matches</text>
+</svg></figure>
+<table class="compare"><thead><tr><th>Step</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Match</td><td>Compare each rule's IF part with the facts in working memory.</td></tr>
+<tr><td>Select / fire</td><td>Pick a matching rule (if several match, use <b>conflict resolution</b>, 8.17) and fire it.</td></tr>
+<tr><td>Execute</td><td>Run the THEN part. <b>Execution usually adds new facts to working memory.</b></td></tr>
+<tr><td>Repeat</td><td>Go back to Match with the updated memory. <b>The cycle repeats until no rule matches.</b></td></tr>
+</tbody></table>
+
+<h3>Forward vs backward chaining <span class="src">p. 46</span></h3>
+<table class="compare"><thead><tr><th></th><th>Forward chaining (data-driven)</th><th>Backward chaining (goal-driven)</th></tr></thead><tbody>
+<tr><td>Logic</td><td>From "<b>A</b>" and "<b>A implies B</b>", <b>conclude B</b></td><td>From "<b>B</b>" (the goal) and "<b>A implies B</b>", <b>look for A</b></td></tr>
+<tr><td>Rain example</td><td><b>Data:</b> it is raining. <b>Rule:</b> rain makes the street wet. <b>Conclusion:</b> the street is wet.</td><td><b>Goal:</b> the street is wet. <b>Rule:</b> rain makes it wet. <b>Question:</b> is it raining?</td></tr>
+<tr><td>Expert's way of working</td><td><b>Gather data, then infer</b></td><td><b>Start from a hypothesis, then seek proof</b></td></tr>
+</tbody></table>
+<div class="callout key"><div class="callout-title">🔑 How to choose (slide)</div><p><b>Follow how the expert works</b>: gather data then infer → <b>forward</b>; start from a hypothesis then seek proof → <b>backward</b>.</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "Data-driven reasoning is…" → <b>forward</b>; "goal-driven" → <b>backward</b>.</li>
+<li><b>T/F:</b> "The inference cycle stops when no rule matches the facts in working memory." True.</li>
+<li><b>Order the cycle:</b> Match → Select/fire → Execute → Repeat.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>In backward chaining, knowing B and "A implies B" does <b>not</b> prove A. The engine <b>looks for</b> A (A becomes a subgoal to check).</li></ul></div>

@@ -1,0 +1,53 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Drop a stone in a pond: the ripples spread out <b>one ring at a time</b>. BFS does the same on a tree. It visits the root, then <b>everything 1 step away</b>, then <b>everything 2 steps away</b>, and so on. It never goes deeper until the current level is finished. That's why the first goal it meets is the one with the <b>fewest steps</b>.</p></div>
+
+<h3>How BFS works <span class="src">p. 11</span></h3>
+<ul>
+<li>The <b>root node is expanded first</b>, then <b>all the successors of the root</b>, then <b>their successors</b>, and so on.</li>
+<li>In general, <b>all nodes at a given depth are expanded before any node at the next level</b>.</li>
+<li>Rule in one line: <b>expand the shallowest unexpanded node</b>.</li>
+<li><b>Implementation:</b> the frontier (fringe) is a <b>FIFO queue</b>, so new successors go <b>at the end</b>.</li>
+</ul>
+
+<h3>Slide example: BFS with goal H <span class="src">pp. 12–21</span></h3>
+<figure class="fig"><svg viewBox="0 0 560 270" width="500" role="img" aria-label="Tree: A has children B and C; B has D, E, F; C has G; F has H; G has I. Goal H">
+<g class="s-line" stroke-width="2"><line x1="280" y1="30" x2="180" y2="95"/><line x1="280" y1="30" x2="380" y2="95"/>
+<line x1="180" y1="95" x2="90" y2="165"/><line x1="180" y1="95" x2="180" y2="165"/><line x1="180" y1="95" x2="270" y2="165"/>
+<line x1="380" y1="95" x2="400" y2="165"/><line x1="270" y1="165" x2="310" y2="235"/><line x1="400" y1="165" x2="440" y2="235"/></g>
+<g class="f-card s-accent2" stroke-width="2"><circle cx="280" cy="30" r="19"/><circle cx="180" cy="95" r="19"/><circle cx="380" cy="95" r="19"/><circle cx="90" cy="165" r="19"/><circle cx="180" cy="165" r="19"/><circle cx="270" cy="165" r="19"/><circle cx="400" cy="165" r="19"/><circle cx="440" cy="235" r="19"/></g>
+<circle cx="310" cy="235" r="19" class="f-card s-hot" stroke-width="3"/>
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="280" y="35">A</text><text x="180" y="100">B</text><text x="380" y="100">C</text><text x="90" y="170">D</text><text x="180" y="170">E</text><text x="270" y="170">F</text><text x="400" y="170">G</text><text x="310" y="240">H</text><text x="440" y="240">I</text></g>
+<g font-size="12" class="t-muted"><text x="480" y="35">depth 0</text><text x="480" y="100">depth 1</text><text x="480" y="170">depth 2</text><text x="480" y="240">depth 3</text></g>
+<text x="20" y="35" font-size="14" class="f-hot" font-weight="700">Goal is H</text>
+</svg><figcaption>The slide's tree. Children are generated left to right.</figcaption></figure>
+<p>The slides draw the frontier as a box with <b>In</b> on the left and <b>Out</b> on the right: new nodes enter on the left, and the node next to <b>Out</b> (the <b>rightmost</b>) is the next one popped. The table copies that notation. A node goes into the <b>visited set</b> when it is popped, and the goal test happens when a node is popped.</p>
+<table class="data"><thead><tr><th>Slide</th><th>Pop (explore)</th><th>Children added (at the In end)</th><th>Frontier after (In … Out)</th><th>Visited set</th></tr></thead><tbody>
+<tr><td>p. 12</td><td>—</td><td>start: A placed in frontier</td><td>A</td><td>()</td></tr>
+<tr><td>p. 13–14</td><td><b>A</b></td><td>B, C</td><td>C, <b>B</b></td><td>(A)</td></tr>
+<tr><td>p. 15</td><td><b>B</b></td><td>D, E, F</td><td>F, E, D, <b>C</b></td><td>(A, B)</td></tr>
+<tr><td>p. 16</td><td><b>C</b></td><td>G</td><td>G, F, E, <b>D</b></td><td>(A, B, C)</td></tr>
+<tr><td>p. 17</td><td><b>D</b></td><td>— (leaf)</td><td>G, F, <b>E</b></td><td>(A, B, C, D)</td></tr>
+<tr><td>p. 18</td><td><b>E</b></td><td>— (leaf)</td><td>G, <b>F</b></td><td>(A, B, C, D, E)</td></tr>
+<tr><td>p. 19</td><td><b>F</b></td><td>H</td><td>H, <b>G</b></td><td>(A, B, C, D, E, F)</td></tr>
+<tr><td>p. 20</td><td><b>G</b></td><td>I</td><td>I, <b>H</b></td><td>(A, B, C, D, E, F, G)</td></tr>
+<tr><td>p. 21</td><td><b>H</b> = goal → <b>DONE</b></td><td>—</td><td>I</td><td>(A, B, C, D, E, F, G, H)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Reading the trace</div>
+<ol class="steps">
+<li><b>Given:</b> root A, goal H, FIFO frontier, children added left to right.</li>
+<li><b>Rule:</b> always pop the <b>oldest</b> node in the frontier (the one at the Out end).</li>
+<li><b>Level 0:</b> A. <b>Level 1:</b> B, C. <b>Level 2:</b> D, E, F, G. <b>Level 3:</b> H is popped before I because F (H's parent) was expanded before G (I's parent).</li>
+<li><b>Stop:</b> H is popped, the goal test succeeds, the search ends. I is still waiting in the frontier and is never visited.</li>
+</ol>
+<div class="verdict">BFS visiting order: A, B, C, D, E, F, G, H. Solution path (via parent pointers): A → B → F → H.</div></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (the slide says "Should be in the correct order")</div>
+<ul><li>The slides highlight in yellow that the visited set <b>should be in the correct order</b>. Expect "Write the order in which BFS visits the nodes" on a given tree: the order is graded, so write it <b>level by level, left to right</b>.</li>
+<li>You may also be asked for the <b>frontier contents</b> at a step. Use the slide's In/Out picture, or say clearly which end is next out.</li>
+<li><b>MCQ:</b> "BFS expands the ___ unexpanded node" → <b>shallowest</b>. "BFS frontier is a…" → <b>FIFO queue</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Going down a branch (A, B, D…) as if it were DFS. BFS finishes <b>all of depth 1</b> before touching depth 2.</li>
+<li>Continuing after the goal is popped: the search <b>stops at H</b>, so I is not in the visited set.</li>
+<li>Reading the slide's frontier left to right as "next out". The <b>rightmost</b> item (at Out) leaves first.</li></ul></div>
+
+<div class="lab" data-lab="bfs"></div>

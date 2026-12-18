@@ -1,0 +1,64 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>"Outlook" has three neat values, but "age" could be 17, 23.5, 41… You can't make one branch per age. Either <b>bucket</b> ages into ranges first, or ask a <b>yes/no threshold question</b> such as "age ≤ 19.5?" and pick the threshold that separates the classes best.</p></div>
+
+<h3>Handling continuous-valued attributes <span class="src">p. 13</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Method 1 · Discretize</h4><p>Turn continuous values into ranges and treat them as <b>categorical</b> values. E.g. age: &lt; 20, 20..30, 30..40, 40..50, &gt; 50.</p></div>
+<div class="tile"><h4>Method 2 · Best split point</h4><p>Find the single <b>split point P</b> for attribute A that gives the <b>maximum information gain</b>, then split into <b>A ≤ P</b> vs. <b>A &gt; P</b>.</p></div>
+</div>
+<p><b>Method 2, step by step:</b></p>
+<ol>
+<li><b>Sort</b> the values of A, e.g. 15, 18, 21, 22, 24, 25, 29, 31, …</li>
+<li>Each <b>midpoint</b> between two adjacent values is a <b>possible split point</b>:</li>
+</ol>
+<div class="formula">$$\text{split point}_i = \frac{a_i + a_{i+1}}{2}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$a_i$</td><td>scalar</td><td>The $i$-th value of A after sorting</td></tr>
+<tr><td>$a_{i+1}$</td><td>scalar</td><td>The next (larger) value</td></tr>
+<tr><td>split point</td><td>scalar</td><td>Candidate threshold P halfway between them</td></tr>
+</tbody></table>
+<ol start="3">
+<li>Compute the <b>information gain</b> of the binary split "A ≤ P vs. A &gt; P" for every candidate (formula in 6.4).</li>
+<li>The point with the <b>maximum information gain</b> becomes the <b>split point</b> for A.</li>
+<li><b>Split:</b> tuples in D satisfying <b>A ≤ P</b> go left; those with <b>A &gt; P</b> go right.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Worked example: candidate split points (slide values)</div>
+<ol class="steps"><li><b>Given (sorted):</b> 15, 18, 21, 22, 24, 25, 29, 31</li>
+<li><b>Formula:</b> $(a_i + a_{i+1})/2$ for each adjacent pair</li>
+<li><b>Compute:</b> $(15+18)/2 = 16.5$; $(18+21)/2 = 19.5$; $(21+22)/2 = 21.5$; $(22+24)/2 = 23$; $(24+25)/2 = 24.5$; $(25+29)/2 = 27$; $(29+31)/2 = 30$</li></ol>
+<div class="verdict">Answer: 8 sorted values give 7 candidates: 16.5, 19.5, 21.5, 23, 24.5, 27, 30. (6.4 finishes a similar example by computing the gain of each candidate and choosing the best.)</div></div>
+<h4>Boundary cases</h4>
+<ul><li>With $n$ distinct sorted values there are $n - 1$ candidate split points.</li>
+<li>Two <b>equal</b> adjacent values give a "midpoint" equal to the value itself, which separates nothing, so it isn't a useful candidate.</li>
+<li>A midpoint always lies strictly between the two values, so no training value sits exactly on P; the "≤" side is well defined.</li></ul>
+
+<h3>Pros of decision trees <span class="src">p. 14</span></h3>
+<div class="grid">
+<div class="tile"><h4>White box</h4><p>You can see exactly how a decision is made (every path is a readable rule).</p></div>
+<div class="tile"><h4>Easy to explain</h4><p>Even to a non-expert.</p></div>
+<div class="tile"><h4>Easy to implement</h4><p>Many software packages already provide them.</p></div>
+<div class="tile"><h4>Efficient</h4><p>Fast to build and fast to classify (a few questions per record).</p></div>
+<div class="tile"><h4>Tolerates missing data</h4><p>Can still work when some values are missing.</p></div>
+<div class="tile"><h4>No normalisation needed</h4><p>Splits compare a value with a threshold, so the scale of the attribute doesn't matter.</p></div>
+<div class="tile"><h4>Various attribute types</h4><p>Works with categorical and continuous attributes.</p></div>
+<div class="tile"><h4>Non-parametric</h4><p><b>No assumption on the data distribution</b> and <b>no assumption of attribute independence</b>.</p></div>
+</div>
+
+<h3>Cons of decision trees <span class="src">p. 15</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Unstable, sensitive to noise</h4><p>A small change in the data can produce a very different tree (figure below).</p></div>
+<div class="tile"><h4>Accuracy may not be good enough</h4><p>Depends on your data.</p></div>
+<div class="tile"><h4>Optimal splitting is NP (hard)</h4><p>Finding the best possible tree is computationally intractable, so <b>greedy algorithms</b> are used: pick the best split at each node and never go back.</p></div>
+<div class="tile"><h4>Overfitting</h4><p>A deep tree can memorise noise in the training data and do worse on new data (see 6.19).</p></div>
+</div>
+<figure class="fig"><img src="img/dt-instability.webp" alt="Two partitions of the same 2-D points into regions R1 and R2; moving one red point slightly produces a completely different set of splits" width="700"><figcaption>Instability: the two panels show the regions a tree creates from almost the same data. Moving a single point (marked * on the left, † on the right) changes the splits completely.</figcaption></figure>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> sort a list of numbers and write all candidate split points $(a_i+a_{i+1})/2$.</li>
+<li><b>MCQ:</b> "How is the split point of a continuous attribute chosen?" → the candidate with the <b>maximum information gain</b>.</li>
+<li><b>Pros/cons question:</b> name 3 advantages (white box, no normalisation, non-parametric…) and 3 disadvantages (unstable, NP → greedy, overfitting).</li>
+<li><b>T/F:</b> "Decision trees assume attributes are independent." False, that's naive Bayes. Trees make <b>no</b> independence assumption.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Forgetting to <b>sort</b> before taking midpoints.</li>
+<li>Saying trees "need normalised data". They don't: that's a k-NN requirement (6.11).</li>
+<li>Thinking greedy splitting finds the optimal tree. It finds a good tree quickly; the optimum is NP-hard.</li></ul></div>

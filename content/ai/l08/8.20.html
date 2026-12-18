@@ -1,0 +1,41 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Prolog was built for logic: you write facts and rules, ask a question, and Prolog <b>searches</b> for a proof by itself, <b>backtracking</b> when a path fails. That is already an inference engine, so a tiny expert system in Prolog is just a few rules plus a way to ask the user questions.</p></div>
+
+<h3>Why Prolog? <span class="src">p. 64</span></h3>
+<div class="grid">
+<div class="tile"><h4>1 · A built-in inference engine</h4><p>Prolog is itself a <b>simple theorem prover</b> that <b>derives conclusions from rules</b>.</p></div>
+<div class="tile"><h4>2 · Search and backtracking</h4><p><b>Very simple expert systems can rely on them directly</b>.</p></div>
+<div class="tile"><h4>3 · Flexible data structures</h4><p><b>Easy to extend</b> rule systems, e.g. with <b>probabilistic reasoning</b>.</p></div>
+</div>
+<p class="muted">Clarification: Prolog answers a query <b>goal-first</b> (it tries to prove the query from rules whose head matches), so its built-in strategy is <b>backward chaining</b> with depth-first search.</p>
+
+<h3>Example: animal identification <span class="src">p. 65</span></h3>
+<p><b>Rules:</b> fur and says woof → <b>dog</b>; fur and says meow → <b>cat</b>; feathers and says quack → <b>duck</b>. The slide says to implement it with your lab knowledge. One possible implementation (ours, not on the slide):</p>
+<pre><code class="language-prolog">animal(dog)  :- ask('has fur'),      ask('says woof').
+animal(cat)  :- ask('has fur'),      ask('says meow').
+animal(duck) :- ask('has feathers'), ask('says quack').
+
+ask(Question) :-
+    write(Question), write('?'), nl,
+    read(Reply),
+    Reply == yes.</code></pre>
+<div class="worked"><div class="worked-title">🧮 The slide's session, explained</div>
+<pre><code class="language-plaintext">?- animal(A).
+has fur?
+|: yes.
+says woof?
+|: no.
+has fur?
+|: yes.
+says meow?
+|: yes.
+A = cat .</code></pre>
+<ol class="steps"><li>Query <code>animal(A)</code>: Prolog tries the <b>first rule (dog)</b>. It asks "has fur?" → yes ✓, then "says woof?" → <b>no</b> ✗. The dog rule fails.</li>
+<li><b>Backtracking:</b> Prolog moves to the <b>next rule (cat)</b> and asks "has fur?" <b>again</b>. This simple version does not remember earlier answers.</li>
+<li>"has fur?" → yes ✓, "says meow?" → yes ✓. The cat rule succeeds.</li>
+<li>Prolog prints <b>A = cat</b>; the user types "." to accept and stop.</li></ol>
+<div class="verdict">The answer is cat, found by backward chaining plus backtracking. The repeated question shows why real systems store answers in working memory.</div></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "Why is Prolog suitable for expert systems?" → built-in inference engine (theorem prover), search &amp; backtracking, flexible data structures.</li>
+<li><b>Trace question:</b> explain why "has fur?" is asked twice → the dog rule failed and Prolog <b>backtracked</b> to the cat rule.</li></ul></div>

@@ -1,0 +1,63 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A student who memorises last year's paper word for word scores 100% on it and fails this year's exam: that's <b>overfitting</b>. A student who only reads chapter titles fails both: <b>underfitting</b>. To find out how a model will do on <b>new</b> data, you must test it on data it never saw. Holdout keeps one chunk aside; cross-validation rotates which chunk is kept aside so every record gets tested once.</p></div>
+
+<h3>Underfitting and overfitting: finding the right complexity <span class="src">p. 78</span></h3>
+<ul><li>A model should learn patterns that help it predict <b>new records</b>. Performing well on the <b>training data alone is not enough</b>.</li>
+<li>Choose a model that performs well on <b>unseen data</b>, not simply the model with the <b>lowest training error</b>.</li></ul>
+<table class="compare"><thead><tr><th></th><th>Underfitting: too simple</th><th>Good fit: suitable complexity</th><th>Overfitting: too complex</th></tr></thead><tbody>
+<tr><td>What it learns</td><td><b>Misses important patterns</b> in the data</td><td>Captures patterns that <b>also apply to new records</b></td><td>Fits <b>details and noise specific to the training data</b></td></tr>
+<tr><td>Errors</td><td>Training and validation errors are <b>both high</b></td><td>Validation error is <b>near its lowest point</b></td><td>Training error <b>remains low</b>, but validation error <b>rises</b></td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 480 250" width="460" role="img" aria-label="Prediction error versus model complexity: training error falls steadily; validation error falls then rises; good fit at the validation minimum, underfitting on the left, overfitting on the right">
+<rect x="50" y="15" width="110" height="195" class="f-warn" opacity=".12"/><rect x="330" y="15" width="130" height="195" class="f-accent2" opacity=".10"/>
+<line x1="50" y1="210" x2="460" y2="210" class="s-line" stroke-width="1.5"/><line x1="50" y1="15" x2="50" y2="210" class="s-line" stroke-width="1.5"/>
+<path d="M65 60 C 140 120, 200 155, 245 160 C 300 165, 380 120, 450 75" class="s-hot" stroke-width="2.5"/>
+<path d="M65 70 C 140 140, 220 180, 300 190 C 360 196, 410 198, 450 199" class="s-accent2" stroke-width="2.5"/>
+<line x1="245" y1="160" x2="245" y2="210" class="s-muted" stroke-dasharray="4 4"/>
+<g font-size="12"><text x="300" y="60" class="f-hot">Validation error</text><text x="330" y="182" class="f-accent2">Training error</text><text x="215" y="150">Good fit</text></g>
+<g font-size="12" class="t-muted"><text x="105" y="30" text-anchor="middle">underfitting</text><text x="395" y="30" text-anchor="middle">overfitting</text>
+<text x="255" y="228" text-anchor="middle">model complexity: low → high</text><text x="42" y="110" text-anchor="end">error</text></g>
+</svg><figcaption>Training error keeps falling as complexity grows; validation error falls, bottoms out (good fit), then rises (overfitting).</figcaption></figure>
+
+<h3>Holdout method <span class="src">p. 79</span></h3>
+<ul><li>The given data is <b>randomly partitioned</b> into <b>two independent sets</b>:
+<ul><li><b>Training set</b> (e.g. <b>2/3</b>) for model construction;</li><li><b>Test set</b> (e.g. <b>1/3</b>) for accuracy estimation.</li></ul></li>
+<li><b>Repeated random sub-sampling validation</b>, a variation of holdout: <b>repeat holdout k times</b>; accuracy = <b>average</b> of the accuracies obtained.</li></ul>
+<div class="worked"><div class="worked-title">🧮 Worked example: holdout and repeated sub-sampling</div>
+<ol class="steps"><li><b>Given:</b> 900 labelled tuples.</li>
+<li><b>Holdout:</b> training $= \tfrac23 \times 900 = 600$ tuples; test $= \tfrac13 \times 900 = 300$ tuples. If 255 of the 300 test tuples are classified correctly, accuracy $= 255/300 = 85\%$.</li>
+<li><b>Repeated 3 times</b> (new random split each time) with accuracies 85%, 82%, 80%: average $= (85 + 82 + 80)/3 = 82.33\%$.</li></ol>
+<div class="verdict">Repeating reduces the luck of a single random split; the reported accuracy is the average.</div></div>
+
+<h3>Cross-validation <span class="src">p. 80</span></h3>
+<ul><li><b>k-fold cross-validation</b> (<b>k = 10 is most popular</b>):
+<ul><li>Randomly partition the data into <b>k mutually exclusive subsets</b> (folds) $D_1 \dots D_k$, each of approximately <b>equal size</b>.</li>
+<li>At the <b>i-th iteration</b>, use $D_i$ as the <b>test set</b> and the <b>others as the training set</b>.</li></ul></li>
+<li><b>Leave-one-out:</b> k folds where <b>k = number of tuples</b>; used for <b>small</b> data sets.</li>
+<li><b>Stratified cross-validation:</b> folds are stratified so that the <b>class distribution in each fold is approximately the same as in the initial data</b>.</li></ul>
+<figure class="fig"><svg viewBox="0 0 520 230" width="500" role="img" aria-label="Five rows, each a bar split into five folds; in row i, fold i is the test set and the rest are training">
+<rect x="20" y="8" width="480" height="24" class="f-accent2" opacity=".25"/><text x="260" y="25" font-size="13" text-anchor="middle">Dataset (k = 5 folds)</text>
+<g font-size="12" text-anchor="middle">
+<rect x="20" y="45" width="384" height="28" class="f-warn" opacity=".35"/><rect x="404" y="45" width="96" height="28" class="f-accent" opacity=".6"/><text x="212" y="64">Training</text><text x="452" y="64">Test</text>
+<rect x="20" y="80" width="480" height="28" class="f-warn" opacity=".35"/><rect x="308" y="80" width="96" height="28" class="f-accent" opacity=".6"/><text x="356" y="99">Test</text>
+<rect x="20" y="115" width="480" height="28" class="f-warn" opacity=".35"/><rect x="212" y="115" width="96" height="28" class="f-accent" opacity=".6"/><text x="260" y="134">Test</text>
+<rect x="20" y="150" width="480" height="28" class="f-warn" opacity=".35"/><rect x="116" y="150" width="96" height="28" class="f-accent" opacity=".6"/><text x="164" y="169">Test</text>
+<rect x="20" y="185" width="480" height="28" class="f-warn" opacity=".35"/><rect x="20" y="185" width="96" height="28" class="f-accent" opacity=".6"/><text x="68" y="204">Test</text></g>
+</svg><figcaption>k-fold cross-validation: each fold is the test set exactly once. Figure idea from <a href="https://www.geeksforgeeks.org/machine-learning/cross-validation-machine-learning/" target="_blank" rel="noopener">https://www.geeksforgeeks.org/machine-learning/cross-validation-machine-learning/</a></figcaption></figure>
+<div class="worked"><div class="worked-title">🧮 Worked example: sizes and the final estimate</div>
+<ol class="steps"><li><b>10-fold CV on 1,000 tuples:</b> each fold has $1000/10 = 100$ tuples; each iteration trains on 900 and tests on 100; 10 models are built.</li>
+<li><b>Final estimate:</b> e.g. fold accuracies 0.90, 0.88, 0.91, 0.87, 0.89, 0.92, 0.90, 0.86, 0.91, 0.88 → sum 8.92 → average 0.892 = 89.2%.</li>
+<li><b>Leave-one-out on 50 tuples:</b> k = 50 iterations; each trains on 49 tuples and tests on 1.</li>
+<li><b>Stratified:</b> if the data are 70% Yes / 30% No, every fold is also about 70/30.</li></ol>
+<div class="verdict">Every tuple is used for testing exactly once and for training k − 1 times.</div></div>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>The bootstrap is listed as an accuracy-estimation method on p. 71 but is marked "not covered".</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>MCQ:</b> "Training error low, validation error high" → <b>overfitting</b>. "Both high" → <b>underfitting</b>.</li>
+<li><b>MCQ:</b> "Most popular k in k-fold CV?" → <b>10</b>. "Leave-one-out uses k = ?" → the number of tuples.</li>
+<li><b>MCQ:</b> "Stratified CV ensures…" → each fold keeps roughly the original <b>class distribution</b>.</li>
+<li><b>Compute:</b> holdout split sizes (2/3, 1/3), fold sizes, and averaged accuracy.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Picking the model with the lowest <b>training</b> error. Pick the lowest <b>validation/test</b> error.</li>
+<li>Thinking folds overlap: they are <b>mutually exclusive</b>.</li>
+<li>Confusing repeated holdout (random splits, test sets may overlap between repeats) with k-fold CV (each tuple tested exactly once).</li></ul></div>

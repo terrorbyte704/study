@@ -1,0 +1,73 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Propositional logic is the simplest logic: whole statements ("it is raining") become single letters ($P$), and you glue them with five connectives: not, and, or, implies, iff. Give every letter a true/false value (a model), and a few small rules tell you the truth of any sentence, working from the inside brackets outwards, like arithmetic.</p></div>
+
+<h3>Propositions <span class="src">p. 40</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>A <b>proposition</b> is a statement that is <b>either true or false, and cannot be both</b>.</p></div>
+<table class="compare"><thead><tr><th>Propositions ✓</th><th>Not propositions ✗</th></tr></thead><tbody>
+<tr><td>"The reactor is on."</td><td>"Are you going out somewhere?" (a <b>question</b>: no truth value)</td></tr>
+<tr><td>"The wing-flaps are up."</td><td>"2+3" (an <b>expression</b>, not a statement)</td></tr>
+<tr><td>"John Major is prime minister."</td><td>"It will rain tomorrow" (a <b>prediction</b>: its truth value can't be determined now)</td></tr>
+</tbody></table>
+<p><b>Atomic propositions</b> are the <b>smallest</b> propositions: the truth or falsity of an atomic proposition <b>does not depend on any other proposition</b>. Example: "Sky is blue".</p>
+
+<h3>Syntax <span class="src">p. 41</span></h3>
+<ul>
+<li><b>Symbols</b> (letters, words) represent facts about the world: $P$ = "It is raining", $Q$ = "The ground is wet". These are <b>atomic propositions</b>.</li>
+<li><b>Sentences</b> are built from propositional symbols ($P, Q, R, \dots$), $True$, $False$ and the logical connectives:</li>
+</ul>
+<table class="symbols"><thead><tr><th>Connective</th><th>Name</th><th>Read as</th><th>Example</th></tr></thead><tbody>
+<tr><td>$\neg$</td><td>negation</td><td>not</td><td>$\neg P$: it is not raining</td></tr>
+<tr><td>$\land$</td><td>conjunction</td><td>and</td><td>$P \land Q$</td></tr>
+<tr><td>$\lor$</td><td>disjunction</td><td>or</td><td>$P \lor Q$</td></tr>
+<tr><td>$\Rightarrow$</td><td>implication</td><td>implies / if … then</td><td>$P \Rightarrow Q$: if it rains, the ground is wet</td></tr>
+<tr><td>$\Leftrightarrow$</td><td>biconditional</td><td>if and only if</td><td>$P \Leftrightarrow Q$</td></tr>
+</tbody></table>
+
+<h3>Semantics: the truth rules <span class="src">p. 42</span></h3>
+<p>Each <b>model</b> specifies true/false for each proposition symbol, e.g. $P_{1,2} = false$, $P_{2,2} = true$, $P_{3,1} = false$ (Wumpus-style: "there is a pit in [x,y]"). Rules for evaluating truth with respect to a model $m$:</p>
+<table class="compare"><thead><tr><th>Sentence</th><th>is true iff</th></tr></thead><tbody>
+<tr><td>$\neg S$</td><td>$S$ is false</td></tr>
+<tr><td>$S_1 \land S_2$</td><td>$S_1$ is true <b>and</b> $S_2$ is true</td></tr>
+<tr><td>$S_1 \lor S_2$</td><td>$S_1$ is true <b>or</b> $S_2$ is true</td></tr>
+<tr><td>$S_1 \Rightarrow S_2$</td><td>$S_1$ is false <b>or</b> $S_2$ is true; i.e. it is <b>false iff $S_1$ is true and $S_2$ is false</b></td></tr>
+<tr><td>$S_1 \Leftrightarrow S_2$</td><td>$S_1 \Rightarrow S_2$ is true <b>and</b> $S_2 \Rightarrow S_1$ is true</td></tr>
+</tbody></table>
+<h4>Boundary cases of implication (the part students get wrong)</h4>
+<ul>
+<li><b>False premise:</b> if $S_1$ is false, $S_1 \Rightarrow S_2$ is <b>true whatever $S_2$ is</b> ("if pigs fly, I'm a king" is true).</li>
+<li><b>True conclusion:</b> if $S_2$ is true, the implication is true whatever $S_1$ is.</li>
+<li>The <b>only</b> false case: true ⇒ false.</li>
+<li>$\Leftrightarrow$ is true exactly when both sides have the <b>same</b> value (both T or both F).</li>
+</ul>
+
+<h3>Evaluating a sentence recursively <span class="src">p. 43</span></h3>
+<p>A <b>simple recursive process</b> evaluates an arbitrary sentence: evaluate the innermost parts, then combine with the rules above.</p>
+<div class="worked"><div class="worked-title">🧮 Slide example: $\neg P_{1,2} \land (P_{2,2} \lor P_{3,1})$</div>
+<ol class="steps">
+<li><b>Given model:</b> $P_{1,2} = false$, $P_{2,2} = true$, $P_{3,1} = false$.</li>
+<li><b>Substitute:</b> $\neg false \land (true \lor false)$</li>
+<li><b>Innermost:</b> $\neg false = true$; $(true \lor false) = true$ → $true \land true$</li>
+<li><b>Combine:</b> $true \land true = true$</li></ol>
+<div class="verdict">The sentence is <b>true</b> in this model.</div></div>
+
+<h3>Truth tables for the connectives <span class="src">p. 44</span></h3>
+<table class="data"><thead><tr><th>$P$</th><th>$Q$</th><th>$\neg P$</th><th>$P \land Q$</th><th>$P \lor Q$</th><th>$P \Rightarrow Q$</th><th>$P \Leftrightarrow Q$</th></tr></thead><tbody>
+<tr><td>false</td><td>false</td><td>true</td><td>false</td><td>false</td><td>true</td><td>true</td></tr>
+<tr><td>false</td><td>true</td><td>true</td><td>false</td><td>true</td><td>true</td><td>false</td></tr>
+<tr><td>true</td><td>false</td><td>false</td><td>false</td><td>true</td><td><b>false</b></td><td>false</td></tr>
+<tr><td>true</td><td>true</td><td>false</td><td>true</td><td>true</td><td>true</td><td>true</td></tr>
+</tbody></table>
+<p>Memory hooks: <b>∧</b> is T only in the last row; <b>∨</b> is F only in the first row; <b>⇒</b> is F only in row "T, F"; <b>⇔</b> is T when P and Q match.</p>
+
+<div class="lab" data-lab="propeval"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>"Apply propositional logic"</b> is a learning outcome: evaluate a sentence under a given model (like p. 43), or fill a truth-table column.</li>
+<li><b>Is it a proposition?</b> Questions, commands, expressions ("2+3") and predictions are not.</li>
+<li><b>T/F trap:</b> "$P \Rightarrow Q$ is false when P is false." False: a false premise makes the implication <b>true</b>.</li>
+<li><b>MCQ:</b> "$S_1 \Leftrightarrow S_2$ is true iff…" → $S_1 \Rightarrow S_2$ and $S_2 \Rightarrow S_1$ are both true.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Reading $P \Rightarrow Q$ as "P causes Q". In logic it only rules out "P true and Q false".</li>
+<li>Evaluating left to right instead of brackets first: in $\neg P_{1,2} \land (\dots)$, the $\neg$ applies only to $P_{1,2}$.</li>
+<li>Treating "or" as exclusive. $\lor$ is <b>inclusive</b>: T ∨ T = T.</li></ul></div>

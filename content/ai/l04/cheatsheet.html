@@ -1,0 +1,40 @@
+<div class="grid two">
+<div class="tile"><h4>Core definitions</h4><ul>
+<li><b>Uninformed (blind):</b> only the problem definition; can only generate successors and test for the goal. <b>Informed (heuristic):</b> knows which non-goal state is more promising (best-first, A*).</li>
+<li>Strategies differ only in <b>the order nodes are expanded</b>.</li>
+<li><b>Node:</b> STATE, PARENT, ACTION, PATH-COST $g(n)$. <b>Frontier (fringe):</b> nodes available for expansion.</li>
+<li>Queue ops: EMPTY, INSERT (at end), POP. <b>FIFO</b> → BFS · <b>LIFO/stack</b> → DFS, DLS, IDS · <b>priority</b> → UCS.</li>
+<li><b>Search cost</b> = time + memory; <b>total cost</b> = search cost + path cost.</li></ul></div>
+<div class="tile"><h4>Formulas</h4>
+<p>BFS nodes: $1 + b + b^2 + \dots + b^d = O(b^d)$ (e.g. $b=2,d=2$: 7)</p>
+<p>UCS: $O(b^{1+\lfloor C^*/\epsilon\rfloor})$; $C^*$ optimal cost, $\epsilon&gt;0$ min action cost (e.g. $2^{1+6} = 128$)</p>
+<p>DFS: time $O(b^m)$, space $O(bm)$ · DLS: $O(b^L)$, $O(bL)$ · IDS: $O(b^d)$, $O(bd)$</p>
+<p>$b$ branching factor · $d$ depth of best solution · $m$ max depth (may be ∞)</p></div>
+</div>
+<table class="compare"><thead><tr><th>Strategy</th><th>Expands</th><th>Frontier</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr></thead><tbody>
+<tr><td>BFS</td><td>Shallowest</td><td>FIFO</td><td>Yes (b finite)</td><td>Yes (cost 1/step)</td><td>$O(b^d)$</td><td>$O(b^d)$</td></tr>
+<tr><td>UCS</td><td>Lowest $g(n)$</td><td>Priority</td><td>Yes</td><td>Yes (costs ≥ 0)</td><td colspan="2">$O(b^{1+\lfloor C^*/\epsilon\rfloor})$</td></tr>
+<tr><td>DFS</td><td>Deepest</td><td>LIFO</td><td>No</td><td>No</td><td>$O(b^m)$</td><td>$O(bm)$</td></tr>
+<tr><td>DLS</td><td>Deepest, ≤ L</td><td>LIFO</td><td>If goal within L</td><td>No</td><td>$O(b^L)$</td><td>$O(bL)$</td></tr>
+<tr><td>IDS</td><td>DLS with L = 0,1,2…</td><td>LIFO</td><td>Yes</td><td>Yes</td><td>$O(b^d)$</td><td>$O(bd)$</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Slide traces (write the order exactly)</th><th>Answer</th></tr></thead><tbody>
+<tr><td>BFS, A→B,C; B→D,E,F; C→G; F→H; G→I; goal H</td><td>A, B, C, D, E, F, G, H</td></tr>
+<tr><td>DFS, A→B,G; B→C,D,E; E→F; G→H; H→I; goal H</td><td>A, B, C, D, E, F, G, H</td></tr>
+<tr><td>UCS weighted tree, goal G</td><td>A(0), B(2), E(3), C(5), G(6); path A→C→G, cost 6</td></tr>
+<tr><td>Binary tree A…O, goal M: BFS</td><td>A, B, C, D, E, F, G, H, I, J, K, L, M</td></tr>
+<tr><td>… DFS</td><td>A, B, D, H, I, E, J, K, C, F, L, M</td></tr>
+<tr><td>… IDS</td><td>A | A, B, C | A, B, D, E, C, F, G | A, B, D, H, I, E, J, K, C, F, L, M</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Pros / cons</h4><ul>
+<li><b>BFS +</b> shortest path (equal costs), simple, good for puzzles/maps. <b>−</b> exponential time &amp; memory; stores unwanted nodes.</li>
+<li><b>DFS +</b> little memory (current path only); may find a solution by chance quickly. <b>−</b> blind alley (gets lost deeper and deeper).</li>
+<li><b>DLS +</b> termination guaranteed; good when solution depth known. <b>−</b> incomplete if goal below bound.</li>
+<li><b>IDS +</b> guaranteed shortest path; preferred for large spaces with unknown depth. <b>−</b> wasted repeated computation.</li></ul></div>
+<div class="tile"><h4>Traps</h4><ul>
+<li>UCS uses cumulative $g$, picks from the <b>whole</b> frontier, stops when the goal is <b>popped</b>.</li>
+<li>DFS time uses $m$, not $d$; space $bm$ is linear.</li>
+<li>Inside each IDS iteration the order is depth-first, restarting at the root.</li>
+<li>UCS is still <b>uninformed</b>.</li></ul></div>
+</div>

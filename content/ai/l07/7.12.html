@@ -1,0 +1,49 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Production rules are a list of "<b>IF this, THEN do that</b>" cards. The agent repeatedly scans the cards, collects every card whose IF-part is currently true, picks one, and carries out its THEN-part, which may add a new fact that makes another card fire. Chains of such firings are how expert systems reach conclusions.</p></div>
+
+<h3>Production rules <span class="src">p. 65</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>A <b>production rule</b> derives conclusions or actions from conditions. A production system is a set of <b>&lt;condition, action&gt;</b> pairs: "<b>if condition then action</b>".</p></div>
+<h4>The match-resolve-act cycle</h4>
+<figure class="fig"><svg viewBox="0 0 600 150" width="600" role="img" aria-label="Match, Resolve, Act cycle">
+<defs><marker id="l7pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-muted"/></marker></defs>
+<rect x="10" y="20" width="160" height="62" rx="10" class="s-accent f-card" stroke-width="2"/><text x="90" y="46" font-size="15" font-weight="700" text-anchor="middle">1 · Match</text><text x="90" y="68" font-size="11" text-anchor="middle" class="t-muted">which conditions hold?</text>
+<rect x="220" y="20" width="160" height="62" rx="10" class="s-accent2 f-card" stroke-width="2"/><text x="300" y="46" font-size="15" font-weight="700" text-anchor="middle">2 · Resolve</text><text x="300" y="68" font-size="11" text-anchor="middle" class="t-muted">pick one from conflict set</text>
+<rect x="430" y="20" width="160" height="62" rx="10" class="s-warn f-card" stroke-width="2"/><text x="510" y="46" font-size="15" font-weight="700" text-anchor="middle">3 · Act</text><text x="510" y="68" font-size="11" text-anchor="middle" class="t-muted">fire the chosen rule</text>
+<line x1="170" y1="51" x2="218" y2="51" class="s-muted" stroke-width="2" marker-end="url(#l7pr)"/><line x1="380" y1="51" x2="428" y2="51" class="s-muted" stroke-width="2" marker-end="url(#l7pr)"/>
+<path d="M510 82 L510 120 L90 120 L90 84" class="s-muted" stroke-width="2" marker-end="url(#l7pr)"/>
+<text x="300" y="140" font-size="11" text-anchor="middle" class="t-muted">repeat until no rule fires</text>
+</svg><figcaption>The match-resolve-act cycle of a production system.</figcaption></figure>
+<table class="compare"><thead><tr><th>Phase</th><th>What happens</th></tr></thead><tbody>
+<tr><td><b>Match</b></td><td>The agent checks whether <b>each rule's condition holds</b></td></tr>
+<tr><td><b>Resolve</b></td><td>Several rules may be able to fire at once: this set is the <b>conflict set</b>. The agent must <b>choose one</b>: <b>conflict resolution</b></td></tr>
+<tr><td><b>Act</b></td><td>The <b>chosen rule fires</b> and its action is carried out</td></tr>
+</tbody></table>
+<p class="muted">Clarification (not on the slide): repeating the cycle until nothing new fires, starting from the known facts, is called <b>forward chaining</b> (data-driven reasoning).</p>
+
+<h3>Example: medical rules <span class="src">p. 66</span></h3>
+<dl class="defs">
+<dt>Rule 1</dt><dd>IF X has a risk of heart attack AND X has had a previous heart attack THEN give X the drug Digitalis.</dd>
+<dt>Rule 2</dt><dd>IF X has left quadratic pain AND X has high blood pressure THEN X has a risk of a heart attack.</dd>
+<dt>Rule 3</dt><dd>IF X has raised intraocular pressure THEN X has high blood pressure.</dd>
+</dl>
+<div class="worked"><div class="worked-title">🧮 Running the cycle (illustration with patient facts we choose)</div>
+<ol class="steps">
+<li><b>Given facts about patient X:</b> raised intraocular pressure; left quadratic pain; previous heart attack.</li>
+<li><b>Cycle 1 · Match:</b> Rule 1 needs "risk of heart attack" (unknown) ✗; Rule 2 needs "high blood pressure" (unknown) ✗; Rule 3 needs "raised intraocular pressure" ✓. Conflict set = {Rule 3}. <b>Act:</b> add "X has high blood pressure".</li>
+<li><b>Cycle 2 · Match:</b> Rule 2 now ✓ (left quadratic pain + high BP). Conflict set = {Rule 2} (Rule 3 already fired). <b>Act:</b> add "X has a risk of heart attack".</li>
+<li><b>Cycle 3 · Match:</b> Rule 1 now ✓ (risk + previous heart attack). <b>Act:</b> give X the drug Digitalis.</li></ol>
+<div class="verdict">Chain: Rule 3 → Rule 2 → Rule 1 ⇒ X is given Digitalis. Without "raised intraocular pressure" (or another source of high BP), nothing after cycle 1 would fire.</div></div>
+<p>Note the rules are written in the <b>reverse</b> order of how they fire: the system doesn't care about order in the list; the <b>match</b> step finds whichever rule is ready.</p>
+
+<h3>Resources <span class="src">p. 67</span></h3>
+<p>Video from the slides: <a href="https://www.youtube.com/watch?v=dU9WsMglBSM&amp;list=PLafPhSv1OSDew4qhV9YeNFwf-1eU0NHng&amp;index=10">YouTube lecture (playlist item 10)</a></p>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>"Represent knowledge with production rules"</b> is a stated outcome: write facts as IF-THEN rules, or trace which rule fires in which order (like the Digitalis chain).</li>
+<li><b>MCQ:</b> "The set of rules whose conditions are satisfied at the same time is the…" → <b>conflict set</b>; choosing among them → <b>conflict resolution</b>.</li>
+<li><b>Order the cycle:</b> Match → Resolve → Act.</li>
+<li><b>Classify:</b> production rules = the <b>procedural</b> KR scheme (7.6).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Firing every matched rule at once. Only <b>one</b> rule from the conflict set fires per cycle.</li>
+<li>Saying Rule 1 fires first because it's listed first. Firing order depends on which conditions hold, not the list order.</li></ul></div>

@@ -1,0 +1,58 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>These are the slide's exam-style exercises. The question is always the same: "<b>Can X be inferred?</b>" Forward: keep firing rules from the facts and see if X appears. Backward: start at X, break it into subgoals, and see if every branch ends in a known fact. Both directions must give the <b>same yes/no answer</b>; they differ only in the work done.</p></div>
+
+<h3>Exercise 1: can C be inferred? <span class="src">p. 57</span></h3>
+<table class="data"><thead><tr><th>Facts</th><th colspan="4">Rules</th></tr></thead><tbody>
+<tr><td rowspan="2">{H, K}</td><td>R1: A → E</td><td>R2: B → D</td><td>R3: H → A</td><td>R4: E, G → C</td></tr>
+<tr><td>R5: E, K → B</td><td>R6: D, E, K → C</td><td>R7: G, K, F → A</td><td></td></tr>
+</tbody></table>
+<p class="muted">A comma between premises means AND.</p>
+<div class="worked"><div class="worked-title">🧮 Forward solution (slide's result, every cycle shown)</div>
+<table class="data"><thead><tr><th>Cycle</th><th>Rules that can fire</th><th>Fires</th><th>New fact</th><th>Working memory after</th></tr></thead><tbody>
+<tr><td>1</td><td>R3 (H ✓)</td><td>R3</td><td>A</td><td>{H, K, A}</td></tr>
+<tr><td>2</td><td>R1 (A ✓)</td><td>R1</td><td>E</td><td>{H, K, A, E}</td></tr>
+<tr><td>3</td><td>R5 (E ✓, K ✓); R4 needs G ✗; R6 needs D ✗</td><td>R5</td><td>B</td><td>{H, K, A, E, B}</td></tr>
+<tr><td>4</td><td>R2 (B ✓)</td><td>R2</td><td>D</td><td>{H, K, A, E, B, D}</td></tr>
+<tr><td>5</td><td>R6 (D ✓, E ✓, K ✓)</td><td>R6</td><td><b>C</b></td><td>{H, K, A, E, B, D, C}</td></tr>
+<tr><td>6</td><td>none (R4 and R7 need G, which never appears)</td><td>—</td><td>—</td><td>Stop</td></tr>
+</tbody></table>
+<div class="verdict">Order: R3: A · R1: E · R5: B · R2: D · R6: C. Final facts {A, B, C, D, E, H, K}. <b>C is inferred.</b></div></div>
+
+<h3>Exercise 1: backward solution <span class="src">p. 58</span></h3>
+<div class="worked"><div class="worked-title">🧮 Backward solution (slide table, explained)</div>
+<table class="data"><thead><tr><th>Goal</th><th>Rule</th><th>Result</th></tr></thead><tbody>
+<tr><td>C</td><td>R4: E and G</td><td><b>G has no rule and is not a fact</b>, so R4 fails → try the other rule for C</td></tr>
+<tr><td>C</td><td>R6: D, E, K</td><td>K is a fact; prove D and E</td></tr>
+<tr><td>D</td><td>R2: B</td><td>prove B</td></tr>
+<tr><td>B</td><td>R5: E and K</td><td>K is a fact; prove E</td></tr>
+<tr><td>E</td><td>R1: A</td><td>prove A</td></tr>
+<tr><td>A</td><td>R3: H</td><td><b>H is a fact</b>, so every subgoal is satisfied → <b>C is proved</b></td></tr>
+</tbody></table>
+<div class="verdict">C is proved via R6 (firing order when unstacking: R3 → R1 → R5 → R2 → R6, the same chain as forward). Same answer as forward chaining.</div></div>
+<div class="callout note"><div class="callout-title">📝 Two details worth knowing</div>
+<ul><li>An engine working strictly left to right would first prove E for R4 (via R1, R3) and only then fail on G. The slide jumps straight to G because it is the dead end. The answer is the same.</li>
+<li>R7 also concludes A, but it needs G and F (both unknown). Since R3 already proves A from H, R7 is never needed.</li></ul></div>
+
+<h3>Exercise 2: can E be inferred? <span class="src">p. 59</span></h3>
+<p><b>Facts:</b> {C}. <b>Rules:</b> R1: B and C → D · R2: A → B · R3: D → E.</p>
+<div class="grid two">
+<div class="tile"><h4>Forward</h4><ol>
+<li>R1 needs B (and C ✓): B unknown ✗</li>
+<li>R2 needs A: unknown ✗</li>
+<li>R3 needs D: unknown ✗</li></ol>
+<p><b>None known, so chaining stops</b> in cycle 1 with WM = {C}.</p></div>
+<div class="tile"><h4>Backward</h4><ol>
+<li>E needs D (R3)</li>
+<li>D needs B and C (R1); C ✓</li>
+<li>B needs A (R2)</li>
+<li>A: <b>no rule and not a fact</b> → fails</li></ol>
+<p>The failure travels back up: B, D and E all fail.</p></div>
+</div>
+<div class="verdict"><b>E cannot be inferred</b> (both methods agree).</div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li>Expect exactly this format: facts + 5–7 rules, "Can X be inferred? Use forward and/or backward chaining." Show a cycle table (forward) or a goal table (backward) and finish with a clear yes/no.</li>
+<li>Watch for <b>dead-end rules</b> (R4, R7 here) that need a fact which never appears.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Giving up on C after R4 fails. There is a second rule for C (R6).</li>
+<li>In Exercise 2, assuming D because C is known: R1 needs <b>both</b> B and C.</li></ul></div>

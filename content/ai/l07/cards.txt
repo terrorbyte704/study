@@ -1,0 +1,167 @@
+@7.1
+Q: What can a knowledge-based agent do that a problem-solving (search) agent cannot?
+A: Infer <b>unobserved</b> information by reasoning over its knowledge. Search agents are search-based with limited reasoning (good for puzzles).
+
+Q: Define a knowledge-based agent and its two parts.
+A: An agent with an <b>explicit</b> representation of knowledge that can be reasoned with. Parts: a <b>knowledge base</b> (set of sentences) and an <b>inference system</b>.
+
+Q: Why is reasoning essential in partially observable environments?
+A: The agent can't see everything, so it must infer new facts from existing knowledge to decide actions.
+
+@7.2
+Q: The three levels of describing a knowledge-based agent?
+A: <b>Knowledge level</b> (what it knows), <b>logical level</b> (knowledge encoded as sentences, e.g. <code>Links(King Fahd Causeway, Saudi Arabia, Bahrain)</code>), <b>implementation level</b> (physical representation).
+
+Q: What does KB-AGENT do each time it is called?
+A: (1) TELL(KB, MAKE-PERCEPT-SENTENCE(percept, t)); (2) action ← ASK(KB, MAKE-ACTION-QUERY(t)); (3) TELL(KB, MAKE-ACTION-SENTENCE(action, t)); then t ← t + 1 and return the action.
+
+Q: TELL vs ASK?
+A: TELL <b>adds</b> new sentences to the KB; ASK <b>queries</b> what is known (answered by the inference engine).
+
+Q: KB vs inference engine: which is domain-specific?
+A: The <b>KB</b> stores domain-specific facts and rules; the <b>inference engine</b> uses domain-independent algorithms.
+
+Q: Three advantages of knowledge-based agents?
+A: Accept new tasks as explicitly described goals; gain competence quickly by being told or learning; adapt to changes by updating knowledge.
+
+@7.3
+Q: Logical agent vs knowledge-based agent?
+A: Logical agent: strict rule-based reasoning using only logic rules (smart-home alarm). Knowledge-based agent: expert-like, broader KB with logic, probability, heuristics, even ML (MYCIN-style diagnosis).
+
+Q: Declarative vs procedural knowledge?
+A: Declarative = "knowing that": facts/rules TELLed into a KB. Procedural = "knowing how": behaviour hard-coded as program code (<code>if wall_detected(): turn_left()</code>).
+
+Q: Advantages and disadvantage of declarative knowledge?
+A: Pros: suits independent facts, higher abstraction, good modifiability, readability, cognitive matching (experts can add rules). Con: <b>low computational efficiency</b>.
+
+Q: Advantages and disadvantages of procedural knowledge?
+A: Pro: <b>high efficiency, fast computation</b>. Cons: low modifiability, low cognitive adequacy, harder to explain.
+
+@7.4
+Q: Wumpus world performance measure?
+A: +1000 gold &amp; safe return; −1000 death; −1 per move; −10 for using the arrow.
+
+Q: Wumpus world actuators and sensors?
+A: Actuators: move forward, turn right, turn left, shoot, grab, release. Sensors: breeze, stench, glitter, scream (Wumpus killed), bump (hit a wall).
+
+Q: Key environment facts of the Wumpus world?
+A: 4×4 = 16 rooms; rooms adjacent (not diagonal) to the Wumpus stink, to a pit are breezy; gold glitters; agent starts at [1,1] facing right; Wumpus, gold and 3 pits anywhere except [1,1].
+
+Q: Characterize the Wumpus world environment.
+A: Partially observable, deterministic, sequential, static, discrete, single-agent (the Wumpus is a feature of the environment).
+
+Q: Principal difficulty of the Wumpus world?
+A: The agent is initially ignorant of the configuration and must reason to find the gold without getting killed.
+
+@7.5
+Q: Agent in [1,1] perceives nothing. What can it infer?
+A: Its neighbours [1,2] and [2,1] are safe (OK): no breeze ⇒ no pit next door, no stench ⇒ no Wumpus next door.
+
+Q: Breeze in [1,2], none in [2,1]. Where is the pit (unknowns: [1,3], [2,2])?
+A: No breeze in [2,1] ⇒ no pit in [2,2], so the pit is in <b>[1,3]</b>. It depends on a missing percept plus percepts gathered over time.
+
+Q: Fundamental property of logical reasoning (Wumpus slides)?
+A: A conclusion drawn from the available information is guaranteed correct if the available information is correct.
+
+@7.6
+Q: Representation = ?
+A: Syntax (symbols and rules for writing) + Semantics (meaning: truth conditions, models) + Reasoning (algorithms that derive new information).
+
+Q: What makes a formal system a logic?
+A: A well-defined <b>syntax</b> (well-formed formulae), <b>semantics</b> (meaning of each formula) and <b>proof theory</b> (rules for manipulating formulae).
+
+Q: Programming vs natural languages as KR languages?
+A: Programming: context-independent, effective, but not expressive enough for incomplete information. Natural: expressive but ambiguous ("small dogs and cats").
+
+Q: The four KR schemes and an example of each?
+A: Logical (propositional/predicate logic), network (semantic networks), structured (frames), procedural (production rules).
+
+@7.7
+Q: Define entailment KB ⊨ α.
+A: KB entails α iff α is true in <b>all</b> models (worlds) where KB is true.
+
+Q: How many models for n symbols?
+A: $2^n$ (e.g. 3 symbols → 8).
+
+Q: Valid vs satisfiable vs unsatisfiable?
+A: Valid: true in all models (e.g. True). Satisfiable: true in at least one ($A \land B$). Unsatisfiable: true in none ($\neg A \land A$).
+
+Q: KB $= (A \lor B) \land (\neg C \lor A)$. Does KB ⊨ $A \land C$?
+A: No: in model A = F, B = T, C = F, KB is true but $A \land C$ is false.
+
+Q: Why does entailment require the KB to be true?
+A: Entailment only guarantees α is true <b>whenever</b> the KB is true; if the KB isn't the real world state (cloudy sky), α may be false.
+
+@7.8
+Q: What is a proposition? Give a non-example.
+A: A statement that is either true or false, not both. Non-examples: "Are you going out somewhere?", "2+3", "It will rain tomorrow".
+
+Q: When is $S_1 \Rightarrow S_2$ false?
+A: Only when $S_1$ is true and $S_2$ is false.
+
+Q: Evaluate $\neg P_{1,2} \land (P_{2,2} \lor P_{3,1})$ with $P_{1,2}=F, P_{2,2}=T, P_{3,1}=F$.
+A: $true \land (true \lor false) = true \land true = $ <b>true</b>.
+
+Q: When is $S_1 \Leftrightarrow S_2$ true?
+A: When $S_1 \Rightarrow S_2$ and $S_2 \Rightarrow S_1$ are both true, i.e. both sides have the same value.
+
+@7.9
+Q: KB $= P \Rightarrow Q$, α $= \neg P$. Does KB ⊨ α?
+A: No. In the row P = T, Q = T, KB is true but α is false.
+
+Q: Translate: "Swimming is not allowed and either swimming is allowed or sharks have not been spotted."
+A: $\neg S \land (S \lor \neg K)$ with S = swimming allowed, K = sharks spotted (simplifies to $\neg S \land \neg K$).
+
+Q: Implication elimination and contraposition?
+A: $\alpha \Rightarrow \beta \equiv \neg\alpha \lor \beta$; $\alpha \Rightarrow \beta \equiv \neg\beta \Rightarrow \neg\alpha$.
+
+Q: De Morgan's laws?
+A: $\neg(\alpha \land \beta) \equiv \neg\alpha \lor \neg\beta$ and $\neg(\alpha \lor \beta) \equiv \neg\alpha \land \neg\beta$.
+
+Q: Distributivity laws?
+A: $\alpha \land (\beta \lor \gamma) \equiv (\alpha \land \beta) \lor (\alpha \land \gamma)$; $\alpha \lor (\beta \land \gamma) \equiv (\alpha \lor \beta) \land (\alpha \lor \gamma)$.
+
+Q: How do you prove an equivalence with a truth table?
+A: Compute both sides in every row; they are equivalent iff the two columns are identical.
+
+@7.10
+Q: What is a semantic network?
+A: A collection of named nodes and labelled links, where links represent relationships between concepts; inheritance lets it infer new information.
+
+Q: What kind of inference do semantic networks and frames support?
+A: Restricted inference based on <b>inheritance</b> (Fido is a dog, dogs have 4 legs ⇒ Fido has 4 legs).
+
+Q: In the Mary/John network, what does John's Legs = 1 show?
+A: A specific value <b>overrides</b> the default (typical) value of 2 inherited from Persons.
+
+Q: Which canary question takes longest to answer, and why?
+A: "A canary has skin" (~1.45 s): the property is stored at the Animal level, two levels of inheritance up.
+
+Q: Where are semantic networks used?
+A: Domains with large amounts of highly structured, interrelated knowledge, e.g. natural language processing and expert systems.
+
+@7.11
+Q: Frame components?
+A: Frame (concept), slots (attributes), fillers (values), facets (data type, default, constraints about a slot), procedures (attached actions), inheritance.
+
+Q: Typical vs definitional values in frames?
+A: Typical values (marked *) can be overridden by a subclass or instance; definitional values cannot.
+
+Q: Animal HasLegs = *4, Bird IsA Animal HasLegs = *2, Penguin IsA Bird. HasLegs(Penguin)?
+A: <b>2</b>: inherited from the nearest ancestor, Bird.
+
+Q: Why must CanFly be a typical value in Bird?
+A: So Penguin can override it with CanFly = no.
+
+Q: Frames vs semantic networks?
+A: Both graph-based, but a frame holds all information about an object inside the node (like a class without methods) and can include procedures.
+
+@7.12
+Q: What is a production rule?
+A: A &lt;condition, action&gt; pair: "if condition then action".
+
+Q: The match-resolve-act cycle?
+A: Match: check which rules' conditions hold. Resolve: pick one from the conflict set (conflict resolution). Act: fire it.
+
+Q: Patient has raised intraocular pressure, left quadratic pain, previous heart attack. Which rules fire?
+A: Rule 3 (high BP) → Rule 2 (risk of heart attack) → Rule 1 (give Digitalis).

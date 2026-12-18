@@ -1,0 +1,68 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>You don't know how long a rope you need (DLS's problem). So: try a rope of length 0, then 1, then 2, then 3… and <b>start again from the top each time</b>. Each round is a cheap depth-first search, and the first round that reaches the goal uses the <b>shortest</b> rope that works. You get BFS's "shallowest goal first" with DFS's tiny memory, at the cost of redoing the upper levels.</p></div>
+
+<h3>What IDS is <span class="src">p. 53</span></h3>
+<ul>
+<li><b>Iterative deepening search</b> (or <b>iterative deepening depth-first search</b>) is a <b>general strategy</b>, often used <b>in combination with depth-first tree search</b>, that <b>finds the best depth limit</b>.</li>
+<li>It gradually increases the limit: <b>first 0, then 1, then 2, and so on</b>, until a goal is found.</li>
+<li>This happens when the limit reaches $d$, the <b>depth of the shallowest goal node</b>.</li>
+<li>In general, IDS is <b>the preferred uninformed search method when the search space is large and the depth of the solution is not known</b>.</li>
+</ul>
+<div class="callout note"><div class="callout-title">📝 In one line (clarification)</div><p>IDS = run DLS with $L = 0$, then $L = 1$, then $L = 2$, … and stop at the first $L$ that finds the goal.</p></div>
+
+<h3>The slide exercise: "Problem? Goal is M. BFS? DFS? IDS?" <span class="src">p. 54</span></h3>
+<figure class="fig"><svg viewBox="0 0 600 240" width="560" role="img" aria-label="Complete binary tree: A; B C; D E F G; H I J K L M N O. Goal M">
+<g class="s-line" stroke-width="2"><line x1="300" y1="25" x2="160" y2="85"/><line x1="300" y1="25" x2="440" y2="85"/>
+<line x1="160" y1="85" x2="90" y2="150"/><line x1="160" y1="85" x2="230" y2="150"/><line x1="440" y1="85" x2="370" y2="150"/><line x1="440" y1="85" x2="510" y2="150"/>
+<line x1="90" y1="150" x2="55" y2="215"/><line x1="90" y1="150" x2="125" y2="215"/><line x1="230" y1="150" x2="195" y2="215"/><line x1="230" y1="150" x2="265" y2="215"/>
+<line x1="370" y1="150" x2="335" y2="215"/><line x1="370" y1="150" x2="405" y2="215"/><line x1="510" y1="150" x2="475" y2="215"/><line x1="510" y1="150" x2="545" y2="215"/></g>
+<g class="f-card s-accent2" stroke-width="2"><circle cx="300" cy="25" r="17"/><circle cx="160" cy="85" r="17"/><circle cx="440" cy="85" r="17"/><circle cx="90" cy="150" r="17"/><circle cx="230" cy="150" r="17"/><circle cx="370" cy="150" r="17"/><circle cx="510" cy="150" r="17"/>
+<circle cx="55" cy="215" r="17"/><circle cx="125" cy="215" r="17"/><circle cx="195" cy="215" r="17"/><circle cx="265" cy="215" r="17"/><circle cx="335" cy="215" r="17"/><circle cx="475" cy="215" r="17"/><circle cx="545" cy="215" r="17"/></g>
+<circle cx="405" cy="215" r="17" class="f-warn"/>
+<g font-size="14" font-weight="700" text-anchor="middle"><text x="300" y="30">A</text><text x="160" y="90">B</text><text x="440" y="90">C</text><text x="90" y="155">D</text><text x="230" y="155">E</text><text x="370" y="155">F</text><text x="510" y="155">G</text>
+<text x="55" y="220">H</text><text x="125" y="220">I</text><text x="195" y="220">J</text><text x="265" y="220">K</text><text x="335" y="220">L</text><text x="405" y="220">M</text><text x="475" y="220">N</text><text x="545" y="220">O</text></g>
+<text x="10" y="30" font-size="14" font-weight="700" class="f-hot">Goal is M</text>
+</svg><figcaption>Slide 54's tree: complete binary tree ($b = 2$), M highlighted at depth 3.</figcaption></figure>
+<p>The slide leaves this unsolved. Full solution (children left to right, goal test when a node is popped, as in the slide traces):</p>
+<div class="worked"><div class="worked-title">🧮 Solution 1: BFS (FIFO)</div>
+<table class="data"><thead><tr><th>Pop</th><th>Frontier after (front → back, next out first)</th></tr></thead><tbody>
+<tr><td>A</td><td>B, C</td></tr><tr><td>B</td><td>C, D, E</td></tr><tr><td>C</td><td>D, E, F, G</td></tr>
+<tr><td>D</td><td>E, F, G, H, I</td></tr><tr><td>E</td><td>F, G, H, I, J, K</td></tr><tr><td>F</td><td>G, H, I, J, K, L, M</td></tr>
+<tr><td>G</td><td>H, I, J, K, L, M, N, O</td></tr><tr><td>H, I, J, K, L</td><td>(leaves: nothing added) … M, N, O</td></tr>
+<tr><td><b>M</b></td><td>goal → DONE (N, O never visited)</td></tr></tbody></table>
+<div class="verdict">BFS order: A, B, C, D, E, F, G, H, I, J, K, L, M (13 nodes visited).</div></div>
+<div class="worked"><div class="worked-title">🧮 Solution 2: DFS (LIFO, leftmost first)</div>
+<table class="data"><thead><tr><th>Pop</th><th>Stack after (top → bottom)</th></tr></thead><tbody>
+<tr><td>A</td><td>B, C</td></tr><tr><td>B</td><td>D, E, C</td></tr><tr><td>D</td><td>H, I, E, C</td></tr>
+<tr><td>H</td><td>I, E, C</td></tr><tr><td>I</td><td>E, C</td></tr><tr><td>E</td><td>J, K, C</td></tr>
+<tr><td>J</td><td>K, C</td></tr><tr><td>K</td><td>C</td></tr><tr><td>C</td><td>F, G</td></tr>
+<tr><td>F</td><td>L, M, G</td></tr><tr><td>L</td><td>M, G</td></tr><tr><td><b>M</b></td><td>goal → DONE</td></tr></tbody></table>
+<div class="verdict">DFS order: A, B, D, H, I, E, J, K, C, F, L, M (12 nodes), the same order as Figure 3.11 on p. 45.</div></div>
+<div class="worked"><div class="worked-title">🧮 Solution 3: IDS (DLS with L = 0, 1, 2, 3) <span class="src">pp. 55–58</span></div>
+<table class="data"><thead><tr><th>Iteration</th><th>Nodes visited (in order)</th><th>Count</th><th>Result</th></tr></thead><tbody>
+<tr><td>$L = 0$ (p. 55)</td><td>A</td><td>1</td><td>no goal → increase limit</td></tr>
+<tr><td>$L = 1$ (p. 56)</td><td>A, B, C</td><td>3</td><td>no goal</td></tr>
+<tr><td>$L = 2$ (p. 57)</td><td>A, B, D, E, C, F, G</td><td>7</td><td>no goal</td></tr>
+<tr><td>$L = 3$ (p. 58)</td><td>A, B, D, H, I, E, J, K, C, F, L, M</td><td>12</td><td><b>M found</b> → stop</td></tr>
+<tr><td colspan="2"><b>Total node visits</b></td><td><b>23</b></td><td>found at $L = d = 3$</td></tr></tbody></table>
+<div class="verdict">IDS: "A | A, B, C | A, B, D, E, C, F, G | A, B, D, H, I, E, J, K, C, F, L, M". It finds M at the shallowest possible limit (3) but visits 23 nodes vs. BFS's 13: the extra 10 are the repeated upper levels ("wasted computations", 4.11).</div></div>
+
+<h3>Reading the IDS slides <span class="src">pp. 55–58</span></h3>
+<ul>
+<li>Each panel is one step of a depth-limited DFS. The <b>red triangle</b> marks the node expanded next; green dashed nodes are not yet generated; <b>black</b> nodes are fully explored and dropped from memory; the red line is the depth limit.</li>
+<li><b>$L = 0$:</b> only A is tested (not the goal), then the iteration ends.</li>
+<li><b>$L = 1$:</b> "Iteration = 1 then A, B, C".</li>
+<li><b>$L = 2$:</b> "A, B, D, E, C, F, G": note it is <b>depth-first within the limit</b> (B's subtree before C), not level by level.</li>
+<li><b>$L = 3$:</b> twelve panels ending with the triangle on M.</li>
+</ul>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>This exact exercise is a prime exam question</b> (CLO2, 18 marks): "Given this tree and goal, list the nodes visited by BFS, DFS and IDS." Write IDS <b>iteration by iteration</b>, restarting from A each time.</li>
+<li><b>MCQ:</b> "IDS is preferred when…" → the search space is <b>large</b> and the <b>depth of the solution is not known</b>.</li>
+<li><b>MCQ:</b> "IDS finds the goal when the limit reaches…" → $d$, the depth of the shallowest goal.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Writing IDS's L = 2 iteration level by level (A, B, C, D, E, F, G). Inside each iteration it is <b>depth-first</b>: A, B, D, E, C, F, G.</li>
+<li>Continuing from where the last iteration stopped. Each iteration <b>restarts at the root</b>.</li>
+<li>Forgetting the $L = 0$ iteration (just A).</li></ul></div>
+
+<div class="lab" data-lab="ids"></div>

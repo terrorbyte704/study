@@ -1,0 +1,51 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Backward chaining is a doctor with a hunch: "I think it's flu. What would I need to see for flu? Fever and sore throat. Do I have fever? …" You start from the <b>goal</b>, ask what it <b>needs</b>, and each need becomes a smaller goal, until you reach things you already know. You only ever look at rules that matter to your question.</p></div>
+
+<h3>Backward chaining <span class="src">p. 50</span></h3>
+<ul><li><b>Start from a possible goal</b> and <b>try to prove its premises</b>.</li>
+<li><b>Premises become subgoals</b>; the rule is <b>put aside (stacked)</b> while a subgoal is proved.</li>
+<li><b>Search the knowledge base for rules with the subgoal in their THEN part.</b></li>
+<li><b>Repeat until subgoals match known facts</b> or <b>no rule is left</b> (then that subgoal fails).</li>
+<li><b>Focused</b>: <b>only relevant rules are examined</b>.</li></ul>
+
+<h3>Worked example <span class="src">p. 51</span></h3>
+<div class="worked"><div class="worked-title">🧮 Backward chaining: prove Z</div>
+<p><b>Facts:</b> {A, B, C, E}. <b>Goal:</b> Z. <b>Rules</b> (numbered differently from p. 48!): R1: F and B → Z · R2: C and D → F · R3: A → D.</p>
+<table class="data"><thead><tr><th>Step</th><th>Goal</th><th>Rule with goal in THEN</th><th>Needs</th><th>Status</th></tr></thead><tbody>
+<tr><td>1</td><td>Z</td><td>R1</td><td>F and B</td><td>B is a fact ✓; F unknown → stack R1, subgoal F</td></tr>
+<tr><td>2</td><td>F</td><td>R2</td><td>C and D</td><td>C is a fact ✓; D unknown → stack R2, subgoal D</td></tr>
+<tr><td>3</td><td>D</td><td>R3</td><td>A</td><td>A is a fact ✓</td></tr>
+<tr><td>4</td><td>A, B, C</td><td>—</td><td>all known facts</td><td>All subgoals reached facts</td></tr>
+</tbody></table>
+<ol class="steps"><li><b>Fire in reverse order</b> (unstack): R3: A → D (D added).</li>
+<li>R2: C and D → F (F added).</li>
+<li>R1: F and B → Z (Z added).</li></ol>
+<div class="verdict">Z is proved. Notice fact <b>E was never used</b>: backward chaining only looked at rules relevant to Z.</div></div>
+
+<h3>Animal example <span class="src">p. 52</span></h3>
+<figure class="fig"><svg viewBox="0 0 640 200" width="620" role="img" aria-label="Goal tree: Ostrich via R3 needs bird, long neck true, long legs true; bird via R2 feathers true, R1 flies false">
+<g class="s-line" stroke-width="2"><line x1="320" y1="45" x2="150" y2="85"/><line x1="320" y1="45" x2="340" y2="85"/><line x1="320" y1="45" x2="530" y2="85"/>
+<line x1="150" y1="115" x2="90" y2="155"/><line x1="150" y1="115" x2="260" y2="155"/></g>
+<rect x="255" y="12" width="130" height="34" rx="8" class="s-hot f-card" stroke-width="2.5"/><text x="320" y="34" font-size="14" text-anchor="middle" font-weight="700">Ostrich? (R3)</text>
+<rect x="105" y="85" width="90" height="30" rx="8" class="s-hot f-card" stroke-width="2"/><text x="150" y="105" font-size="13" text-anchor="middle" font-weight="700">Bird?</text>
+<rect x="270" y="85" width="140" height="30" rx="8" class="s-accent f-card" stroke-width="2"/><text x="340" y="105" font-size="13" text-anchor="middle">Long neck: true ✓</text>
+<rect x="460" y="85" width="140" height="30" rx="8" class="s-accent f-card" stroke-width="2"/><text x="530" y="105" font-size="13" text-anchor="middle">Long legs: true ✓</text>
+<rect x="15" y="155" width="150" height="30" rx="8" class="s-accent f-card" stroke-width="2"/><text x="90" y="175" font-size="13" text-anchor="middle">Feathers: true (R2) ✓</text>
+<rect x="190" y="155" width="140" height="30" rx="8" class="s-muted f-card" stroke-width="2" stroke-dasharray="5 4"/><text x="260" y="175" font-size="13" text-anchor="middle">Flies: false (R1) ✗</text>
+</svg><figcaption>Redrawn from the slide. Bird has two rules: R1 fails, R2 succeeds, which is enough.</figcaption></figure>
+<div class="worked"><div class="worked-title">🧮 Backward chaining: is it an ostrich?</div>
+<ol class="steps"><li><b>Goal:</b> ostrich. Rule with ostrich in THEN: <b>R3</b> (bird AND long neck AND long legs) → <b>three subgoals</b>.</li>
+<li><b>Subgoal bird:</b> two rules conclude bird. <b>R1</b> needs flies AND lays eggs: the animal does <b>not fly</b> → R1 fails. <b>R2</b> needs feathers: <b>true</b> (a fact) → bird proved.</li>
+<li><b>Subgoal long neck:</b> a fact → true. <b>Subgoal long legs:</b> a fact → true.</li></ol>
+<div class="verdict">All three subgoals are true, so the goal holds: the animal is an <b>ostrich</b>.</div></div>
+
+<div class="lab" data-lab="chain" data-mode="backward"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Trace question:</b> write a Goal | Rule | Needs table, going down until every subgoal is a fact (or fails), then state the firing order (reverse of the goal stack).</li>
+<li><b>MCQ:</b> "Which strategy examines only relevant rules?" → <b>backward</b>. "Premises become…" → <b>subgoals</b>.</li>
+<li><b>T/F:</b> "If one rule for a subgoal fails, the subgoal fails." False: try the <b>other rules</b> with that subgoal in their THEN part (bird: R1 fails, R2 works).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Searching rules by their IF part. In backward chaining you look for the subgoal in the <b>THEN</b> part.</li>
+<li>Declaring failure while another rule for the same subgoal is untried.</li>
+<li>A subgoal fails only when it is <b>not a fact and no rule</b> can prove it.</li></ul></div>

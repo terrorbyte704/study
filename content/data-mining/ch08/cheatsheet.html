@@ -1,0 +1,36 @@
+<div class="grid two">
+<div class="tile"><h4>Definitions</h4><ul>
+<li><b>Cluster:</b> similar within the group, dissimilar to other groups. <b>Clustering</b> = <b>unsupervised</b> (no predefined classes); classification is supervised.</li>
+<li><b>Considerations:</b> single-level vs. hierarchical · exclusive vs. fuzzy · distance vs. connectivity · full space vs. subspace.</li>
+<li><b>Requirements:</b> quality (data types, shapes, noise) · scalability (large, high-dim, streaming) · constraints · interpretability.</li>
+<li><b>Families:</b> partitioning (k-means/medoids/modes) · hierarchical (AGNES/DIANA) · density (DBSCAN) · grid (STING, CLIQUE).</li></ul></div>
+<div class="tile"><h4>Formulas (given in the exam: know how to apply them)</h4>
+<p>$SSE = \sum_k \sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$ (squared, to own centre)</p>
+<p>Euclid $\sqrt{\sum (p_j - q_j)^2}$ · Manhattan $\sum |p_j - q_j|$</p>
+<p>Centroid $c_k$ = mean of members · k-means++ $P(x) \propto D(x)^2$</p>
+<p>GAAC $c_{a\cup b} = \frac{N_a c_a + N_b c_b}{N_a + N_b}$</p>
+<p>$N_{Eps}(q) = \{p : dist(p,q) \le Eps\}$ (includes $q$); core if $|N_{Eps}| \ge MinPts$</p>
+<p>$k \approx \sqrt{n/2}$, cluster size $\approx \sqrt{2n}$ (200 → 10 of 20)</p></div>
+</div>
+<table class="compare"><thead><tr><th>Algorithm</th><th>Steps (apply-to-data)</th></tr></thead><tbody>
+<tr><td>K-means</td><td>Pick K centroids → assign to nearest → centroid = mean → repeat until no change. Minimises SSE.</td></tr>
+<tr><td>PAM (k-medoids)</td><td>Pick K medoids → assign → cost = Σ distances → evaluate all medoid/non-medoid swaps → do the best improving swap → stop when none improves.</td></tr>
+<tr><td>K-modes</td><td>Dissimilarity = # mismatching attributes → assign to fewest mismatches → mode = most frequent value per attribute → repeat.</td></tr>
+<tr><td>AGNES</td><td>Merge the smallest matrix entry → update the new cluster's row with <b>min</b> (single) / <b>max</b> (complete) / average / centroid distance → repeat; draw the dendrogram with merge heights.</td></tr>
+<tr><td>DIANA</td><td>Split the cluster with the largest SSE; Ward's criterion (max SSE reduction) or Gini for categorical; size threshold against noise.</td></tr>
+<tr><td>DBSCAN</td><td>Neighbourhood table → core / border (within Eps of a core) / noise → expand clusters only through core points.</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Method</th><th>Strengths</th><th>Weaknesses</th></tr></thead><tbody>
+<tr><td>K-means</td><td>Simple, iterative SSE minimisation</td><td>Needs K; numeric only; sensitive to initialisation and outliers</td></tr>
+<tr><td>K-medoids</td><td>Less sensitive to outliers (real data point as centre)</td><td>Evaluating all swaps is costly</td></tr>
+<tr><td>Hierarchical</td><td>No K needed; dendrogram; deterministic</td><td>No revisit; scalability bottleneck; ≥ $O(n^2)$</td></tr>
+<tr><td>Single / complete link</td><td>Single: non-elliptical shapes · Complete: compact clusters</td><td>Single: noise &amp; outliers · Complete: outliers · Average: expensive</td></tr>
+<tr><td>DBSCAN</td><td>Arbitrary shapes; handles noise; finds #clusters; $O(n \log n)$ with index</td><td>Sensitive to Eps/MinPts; $O(n^2)$ without index</td></tr>
+<tr><td>STING (grid)</td><td>$O(K)$ cells; query-independent; parallel; incremental</td><td>Probabilistic → accuracy loss; uniform grid, locality, high dimensions</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Evaluation</th><th>Key facts</th></tr></thead><tbody>
+<tr><td>Clustering tendency</td><td>Is there non-random structure? Spatial histogram, distance distribution, Hopkins statistic.</td></tr>
+<tr><td>Number of clusters</td><td>Extremes: 1 cluster (no value) / n clusters (no summarisation). $\sqrt{n/2}$ rule; <b>elbow</b> = turning point of SSE vs. k.</td></tr>
+<tr><td>Quality</td><td><b>Extrinsic</b> = supervised, uses ground truth · <b>Intrinsic</b> = unsupervised, separation + compactness (silhouette).</td></tr>
+</tbody></table>
+<p class="muted">AGNES = AGglomerative NESting (bottom-up merge) · DIANA = DIvisive ANAlysis (top-down split, global, more efficient) · DBSCAN cluster = maximal set of density-connected points.</p>

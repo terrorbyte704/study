@@ -1,0 +1,33 @@
+<div class="grid two">
+<div class="tile"><h4>Problem-solving agent</h4><ul>
+<li>Goal-based agent: identifies a goal, formulates a problem, <b>searches</b> for an action sequence. Plans (vs. reactive = immediate stimuli).</li>
+<li>Phases: <b>goal formulation → problem formulation → search → execution</b>.</li>
+<li>Goal: <i>what</i>, not how; clear, measurable, achievable.</li>
+<li>State space provides the environment; the search algorithm provides the intelligence.</li></ul></div>
+<div class="tile"><h4>Formulas &amp; numbers</h4>
+<p>Problem $= \{s, A, \text{Action}(s), \text{Result}(s,a), \text{Goal}(s)\}$; $\text{Action}(s) \subseteq A$</p>
+<p>Vacuum states $= n \cdot 2^{n}$ (2 squares → 8)</p>
+<p>8-puzzle state space: $9!/2 = 181{,}440$</p>
+<p>Path cost = sum of step costs (Romania: km; vacuum/8-puzzle: 1 per step)</p></div>
+</div>
+<table class="compare"><thead><tr><th>Component</th><th>Romania</th><th>Vacuum world</th><th>8-puzzle</th></tr></thead><tbody>
+<tr><td>Initial state</td><td>In(Oradea) / In(Arad)</td><td>Any state</td><td>{(1,2,3),(_,4,6),(7,5,8)}</td></tr>
+<tr><td>Actions</td><td>Go(neighbour)</td><td>Left, Right, Suck (slide 27: +NoOp)</td><td>Blank Left/Right/Up/Down (2–4 apply)</td></tr>
+<tr><td>Transition</td><td>RESULT(In(Oradea), Go(Zerind)) = In(Zerind)</td><td>Expected effects; no effect: Left in left, Right in right, Suck on clean</td><td>Board after moving the blank</td></tr>
+<tr><td>Goal test</td><td>In(goal city)</td><td>All squares clean (states 7, 8)</td><td>Goal board {(1,2,3),(4,5,6),(7,8,_)}</td></tr>
+<tr><td>Path cost</td><td>Sum of km</td><td>1 per step</td><td>1 per step</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Tree search</th><th>Graph search</th></tr></thead><tbody>
+<tr><td>Repeated states</td><td>Not checked → duplicates, loops</td><td>Closed list / visited set</td></tr>
+<tr><td>Pros</td><td>Simpler; fine for small problems</td><td>Efficient, handles cycles, suits complex real-world problems</td></tr>
+<tr><td>Cons</td><td>Can explode in size</td><td>Extra memory for visited states</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Romania BFS trace (start Arad)</h4><p>Expansions: Arad → Sibiu → <b>Timisoara</b> → Zerind → Arad (again, tree search) → Fagaras (generates Bucharest: 450 km; optimal is 418 km via Rimnicu Vilcea, Pitesti). FIFO queue, shallowest first, children alphabetical.</p></div>
+<div class="tile"><h4>Four properties</h4><ul><li><b>Complete:</b> finds a solution if one exists.</li><li><b>Optimal:</b> finds the lowest path cost solution.</li><li><b>Time:</b> time to complete.</li><li><b>Space:</b> max memory at any point.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>Uninformed (blind)</th><th>Informed (heuristic)</th></tr></thead><tbody>
+<tr><td>Extra info / speed / efficiency</td><td>No / slow / many paths</td><td>Yes / faster / fewer, better paths</td></tr>
+<tr><td>Algorithms</td><td>BFS, UCS, DFS, DLS, IDDFS, bidirectional</td><td>Best-first, A*</td></tr>
+</tbody></table>
+<p class="muted">Route-finding environment: fully observable · single agent · deterministic · sequential · static · discrete. Toy: vacuum, 8-puzzle, 8-queens. Real-world: route finding, touring, TSP, robot navigation.</p>

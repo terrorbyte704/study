@@ -1,0 +1,63 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>You already know rain is fairly rare (10% of days). Then you look outside and see clouds. Clouds are more common on rainy days, so your belief in rain should go <b>up a bit</b>, but not to 100%, because plenty of cloudy mornings stay dry. <b>Bayes' theorem</b> is the exact rule for that update: <b>previous knowledge → new evidence → updated probability</b>.</p></div>
+
+<h3>The picnic question <span class="src">p. 32</span></h3>
+<ul><li>You are planning a picnic. When you wake up, the sky is <b>cloudy</b>. <b>What is the probability that it will rain?</b></li>
+<li>Before looking at the sky you already know how often it rains. After seeing clouds you <b>update</b> that probability: how often it rains → it is cloudy → how likely is rain now?</li>
+<li>Bayes' theorem helps us <b>update the probability of a class when we observe new information</b>. It combines what we previously knew with new evidence.</li></ul>
+
+<h3>Prior and posterior <span class="src">p. 33</span></h3>
+<dl class="defs">
+<dt>Prior probability</dt><dd>The probability <b>before</b> observing today's evidence. From 100 past days, 10 were rainy: P(Rain) = 10/100 = 10%.</dd>
+<dt>Evidence</dt><dd>What we observe today: the morning is <b>cloudy</b>.</dd>
+<dt>Posterior probability</dt><dd>The <b>updated</b> probability <b>after</b> observing the evidence: P(Rain | Cloud).</dd>
+</dl>
+
+<h3>Bayes' theorem <span class="src">p. 34</span></h3>
+<div class="formula">$$P(\text{Rain} \mid \text{Cloud}) = \frac{P(\text{Cloud} \mid \text{Rain})\,P(\text{Rain})}{P(\text{Cloud})} \qquad \text{Posterior} = \frac{\text{Likelihood} \times \text{Prior}}{\text{Evidence}}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$P(\text{Rain})$</td><td>prior</td><td>Probability of rain before looking at the sky</td></tr>
+<tr><td>$P(\text{Cloud}\mid\text{Rain})$</td><td>likelihood</td><td>Probability of seeing clouds <b>when it rains</b></td></tr>
+<tr><td>$P(\text{Cloud})$</td><td>evidence</td><td>Probability of seeing clouds on any morning</td></tr>
+<tr><td>$P(\text{Rain}\mid\text{Cloud})$</td><td>posterior</td><td>Updated probability of rain <b>after</b> seeing clouds</td></tr>
+</tbody></table>
+
+<h3>Worked example: will it rain? <span class="src">p. 35</span></h3>
+<div class="worked"><div class="worked-title">🧮 Slide example</div>
+<ol class="steps"><li><b>Given (100 past days):</b> 10 rainy → P(Rain) = 0.10. 40 started cloudy → P(Cloud) = 0.40. Half of the 10 rainy days started cloudy (5 days) → P(Cloud | Rain) = 5/10 = 0.50.</li>
+<li><b>Formula:</b> $P(\text{Rain}\mid\text{Cloud}) = \dfrac{P(\text{Cloud}\mid\text{Rain})P(\text{Rain})}{P(\text{Cloud})}$</li>
+<li><b>Substitute:</b> $\dfrac{0.5 \times 0.1}{0.4} = \dfrac{0.05}{0.4}$</li>
+<li><b>Compute:</b> $0.125$</li></ol>
+<div class="verdict">Answer: 12.5%. Before looking at the sky the probability of rain was 10%; after seeing clouds it rose to 12.5%.</div></div>
+<table class="data"><thead><tr><th></th><th>Cloudy morning</th><th>Not cloudy</th><th>Total</th></tr></thead><tbody>
+<tr><td>Rain</td><td><b>5</b></td><td>5</td><td>10</td></tr>
+<tr><td>No rain</td><td>35</td><td>55</td><td>90</td></tr>
+<tr><td>Total</td><td><b>40</b></td><td>60</td><td>100</td></tr></tbody></table>
+<p><b>Intuitive check (from the slide):</b> P(Rain | Cloud) = cloudy mornings that became rainy ÷ all cloudy mornings = <b>5/40 = 12.5%</b>. Same answer: Bayes' rule is just counting inside the "cloudy" column. (The "No rain" row is filled in from the slide's totals.)</p>
+<h4>Boundary cases</h4>
+<ul><li>If clouds are equally common on rainy and dry days, $P(\text{Cloud}\mid\text{Rain}) = P(\text{Cloud})$ and the posterior equals the prior: the evidence tells you nothing.</li>
+<li>If it <b>never</b> rains after a cloudy morning, $P(\text{Cloud}\mid\text{Rain}) = 0$ → posterior 0. A single zero likelihood wipes out the product (this matters for naive Bayes, 6.10).</li>
+<li>If <b>every</b> rainy day starts cloudy ($P(\text{Cloud}\mid\text{Rain}) = 1$): posterior $= 0.1/0.4 = 25\%$.</li></ul>
+
+<div class="lab" data-lab="bayesrule"></div>
+
+<h3>Bayes' theorem for classification <span class="src">p. 36</span></h3>
+<div class="formula">$$P(C\mid\mathbf{X}) = \frac{P(\mathbf{X}\mid C)\,P(C)}{P(\mathbf{X})} \qquad\Longrightarrow\qquad P(C\mid\mathbf{X}) \propto P(\mathbf{X}\mid C)\,P(C)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$\mathbf{X}$</td><td>sample / evidence</td><td>The observed data (the record we want to classify)</td></tr>
+<tr><td>$C$</td><td>class</td><td>A possible class (e.g. Play = Yes)</td></tr>
+<tr><td>$P(C)$</td><td>prior</td><td>Prior probability of the class</td></tr>
+<tr><td>$P(\mathbf{X}\mid C)$</td><td>likelihood</td><td>Likelihood of observing $\mathbf{X}$ if the class is $C$</td></tr>
+<tr><td>$P(C\mid\mathbf{X})$</td><td>posterior</td><td>Probability that $\mathbf{X}$ belongs to class $C$</td></tr>
+<tr><td>$\propto$</td><td>"proportional to"</td><td>Equal up to a constant factor (here $1/P(\mathbf{X})$)</td></tr>
+</tbody></table>
+<ul><li>For classification, $P(\mathbf{X})$ is <b>the same for every class</b>, so we only compare <b>likelihood × prior</b>.</li>
+<li>The sample is assigned to the class with the <b>highest posterior probability</b>.</li></ul>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> given counts (or a prior, a likelihood and an evidence probability), compute the posterior. Watch the units: convert % to decimals.</li>
+<li><b>Matching MCQ:</b> prior ↔ before evidence; likelihood ↔ P(evidence | class); posterior ↔ after evidence.</li>
+<li><b>T/F:</b> "When comparing classes, P(X) can be ignored." True: it's the same for all classes.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Confusing $P(\text{Cloud}\mid\text{Rain})$ (50%) with $P(\text{Rain}\mid\text{Cloud})$ (12.5%). They are different numbers.</li>
+<li>Forgetting to divide by the evidence when the question asks for the actual posterior probability.</li></ul></div>

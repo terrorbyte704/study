@@ -1,0 +1,249 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Each step, the agent writes its percept into the KB and asks: "Which rooms are <b>certainly</b> safe?" It only ever walks into rooms it has <b>proved</b> safe. Two rules do all the work: <b>no breeze ⇒ no pit next door</b>, and <b>no stench ⇒ no Wumpus next door</b>. Combining clues gathered at different times pins down exactly where the pit and the Wumpus are.</p></div>
+
+<p>Legend used in the grids (from the slides): <b>A</b> = Agent, <b>B</b> = Breeze, <b>G</b> = Glitter/Gold, <b>OK</b> = safe square, <b>P</b> = Pit, <b>S</b> = Stench, <b>V</b> = Visited, <b>W</b> = Wumpus; "P?" = possible pit. Shaded rooms = visited. Room[x, y]: x = column, y = row. <span class="src">p. 23</span></p>
+<p class="muted">Note: the exploration on pp. 23–28 uses its own layout (pit at [1,3], Wumpus at [3,1], gold at [3,2]), not the world drawn on pp. 16–22.</p>
+
+<div class="grid">
+<div class="tile"><h4>Step 1 · start in [1,1] <span class="src">p. 23</span></h4>
+<figure class="fig"><svg viewBox="0 0 234 234" width="250" role="img" aria-label="4 by 4 Wumpus grid">
+<defs><marker id="s1m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker></defs>
+<rect x="24" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<line x1="24" y1="10" x2="224" y2="10" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="10" x2="24" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="60" x2="224" y2="60" class="s-line" stroke-width="1.5"/>
+<line x1="74" y1="10" x2="74" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="110" x2="224" y2="110" class="s-line" stroke-width="1.5"/>
+<line x1="124" y1="10" x2="124" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="160" x2="224" y2="160" class="s-line" stroke-width="1.5"/>
+<line x1="174" y1="10" x2="174" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="210" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="224" y1="10" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<text x="49.0" y="226" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="14" y="189.0" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="99.0" y="226" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="14" y="139.0" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="149.0" y="226" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="14" y="89.0" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="199.0" y="226" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="14" y="39.0" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="29" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="124" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="79" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<rect x="40.0" y="186" width="18" height="18" rx="3" class="f-accent"/><text x="49.0" y="200" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">A</text>
+</svg></figure>
+<p>Percept: <b>[None, None, None, None, None]</b>. No breeze ⇒ no pit in [1,2] or [2,1]; no stench ⇒ no Wumpus there. So the <b>neighbouring squares are safe (OK)</b>.</p></div>
+<div class="tile"><h4>Step 2 · move up to [1,2] <span class="src">pp. 24–25</span></h4>
+<figure class="fig"><svg viewBox="0 0 234 234" width="250" role="img" aria-label="4 by 4 Wumpus grid">
+<defs><marker id="s2m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker></defs>
+<rect x="24" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="24" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<line x1="24" y1="10" x2="224" y2="10" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="10" x2="24" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="60" x2="224" y2="60" class="s-line" stroke-width="1.5"/>
+<line x1="74" y1="10" x2="74" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="110" x2="224" y2="110" class="s-line" stroke-width="1.5"/>
+<line x1="124" y1="10" x2="124" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="160" x2="224" y2="160" class="s-line" stroke-width="1.5"/>
+<line x1="174" y1="10" x2="174" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="210" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="224" y1="10" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<text x="49.0" y="226" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="14" y="189.0" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="99.0" y="226" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="14" y="139.0" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="149.0" y="226" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="14" y="89.0" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="199.0" y="226" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="14" y="39.0" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="29" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">B</text>
+<text x="29" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="79" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="74" font-size="11" font-weight="700" text-anchor="start" class="f-hot">P?</text>
+<text x="79" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-hot">P?</text>
+<line x1="49.0" y1="196" x2="49.0" y2="146" class="s-accent" stroke-width="2" marker-end="url(#s2m)"/>
+<rect x="40.0" y="136" width="18" height="18" rx="3" class="f-accent"/><text x="49.0" y="150" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">A</text>
+</svg></figure>
+<p>The agent moves up and <b>feels a breeze</b>. Meaning: there is a <b>pit in either of the two neighbouring unknown squares</b>, [1,3] or [2,2] (marked P?). Better not move there: it knows there is a <b>safer move if it backs up</b>.</p></div>
+<div class="tile"><h4>Step 3 · back to [1,1], then right to [2,1] <span class="src">p. 26</span></h4>
+<figure class="fig"><svg viewBox="0 0 234 234" width="250" role="img" aria-label="4 by 4 Wumpus grid">
+<defs><marker id="s3m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker></defs>
+<rect x="24" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="24" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="74" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<line x1="24" y1="10" x2="224" y2="10" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="10" x2="24" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="60" x2="224" y2="60" class="s-line" stroke-width="1.5"/>
+<line x1="74" y1="10" x2="74" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="110" x2="224" y2="110" class="s-line" stroke-width="1.5"/>
+<line x1="124" y1="10" x2="124" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="160" x2="224" y2="160" class="s-line" stroke-width="1.5"/>
+<line x1="174" y1="10" x2="174" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="210" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="224" y1="10" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<text x="49.0" y="226" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="14" y="189.0" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="99.0" y="226" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="14" y="139.0" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="149.0" y="226" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="14" y="89.0" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="199.0" y="226" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="14" y="39.0" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="29" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">B</text>
+<text x="29" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="79" y="174" font-size="11" font-weight="700" text-anchor="start" class="f-warn">S</text>
+<text x="79" y="187" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="74" font-size="11" font-weight="700" text-anchor="start" class="f-hot">P?</text>
+<text x="79" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-hot">P?</text>
+<line x1="49.0" y1="196" x2="99.0" y2="196" class="s-accent" stroke-width="2" marker-end="url(#s3m)"/>
+<rect x="90.0" y="186" width="18" height="18" rx="3" class="f-accent"/><text x="99.0" y="200" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">A</text>
+</svg></figure>
+<p>In [2,1] the percept is <b>Stench</b> but <b>no breeze</b>. "What can it infer from there?"</p></div>
+<div class="tile"><h4>Step 4 · inference: where are the pit and the Wumpus? <span class="src">p. 27</span></h4>
+<figure class="fig"><svg viewBox="0 0 234 234" width="250" role="img" aria-label="4 by 4 Wumpus grid">
+<defs><marker id="s4m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker></defs>
+<rect x="24" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="24" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="74" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<line x1="24" y1="10" x2="224" y2="10" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="10" x2="24" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="60" x2="224" y2="60" class="s-line" stroke-width="1.5"/>
+<line x1="74" y1="10" x2="74" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="110" x2="224" y2="110" class="s-line" stroke-width="1.5"/>
+<line x1="124" y1="10" x2="124" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="160" x2="224" y2="160" class="s-line" stroke-width="1.5"/>
+<line x1="174" y1="10" x2="174" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="210" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="224" y1="10" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<text x="49.0" y="226" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="14" y="189.0" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="99.0" y="226" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="14" y="139.0" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="149.0" y="226" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="14" y="89.0" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="199.0" y="226" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="14" y="39.0" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="29" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">B</text>
+<text x="29" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="79" y="174" font-size="11" font-weight="700" text-anchor="start" class="f-warn">S</text>
+<text x="79" y="187" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="49.0" y="93.0" font-size="22" font-weight="700" text-anchor="middle" class="f-hot">P</text>
+<text x="79" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-hot">P?</text>
+<text x="79" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="149.0" y="193.0" font-size="22" font-weight="700" text-anchor="middle" class="f-hot">W</text>
+<line x1="94" y1="116" x2="118" y2="132" class="s-hot" stroke-width="2"/>
+<line x1="49.0" y1="196" x2="99.0" y2="196" class="s-accent" stroke-width="2" marker-end="url(#s4m)"/>
+<rect x="90.0" y="186" width="18" height="18" rx="3" class="f-accent"/><text x="99.0" y="200" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">A</text>
+</svg></figure>
+<p><b>No B in [2,1]</b> ⇒ no pit in [2,2] (cross out P?). The breeze in [1,2] needs a pit in [1,3] or [2,2] ⇒ the <b>pit is in [1,3]</b>. Stench in [2,1] ⇒ Wumpus in [3,1] or [2,2]; no stench in [1,2] rules out [2,2] ⇒ <b>Wumpus in [3,1]</b>. So [2,2] is <b>OK</b>.</p></div>
+<div class="tile"><h4>Step 5 · move up to [2,2] <span class="src">pp. 27–28</span></h4>
+<figure class="fig"><svg viewBox="0 0 234 234" width="250" role="img" aria-label="4 by 4 Wumpus grid">
+<defs><marker id="s5m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker></defs>
+<rect x="24" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="24" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="74" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="74" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<line x1="24" y1="10" x2="224" y2="10" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="10" x2="24" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="60" x2="224" y2="60" class="s-line" stroke-width="1.5"/>
+<line x1="74" y1="10" x2="74" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="110" x2="224" y2="110" class="s-line" stroke-width="1.5"/>
+<line x1="124" y1="10" x2="124" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="160" x2="224" y2="160" class="s-line" stroke-width="1.5"/>
+<line x1="174" y1="10" x2="174" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="210" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="224" y1="10" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<text x="49.0" y="226" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="14" y="189.0" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="99.0" y="226" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="14" y="139.0" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="149.0" y="226" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="14" y="89.0" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="199.0" y="226" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="14" y="39.0" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="29" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">B</text>
+<text x="29" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="79" y="174" font-size="11" font-weight="700" text-anchor="start" class="f-warn">S</text>
+<text x="79" y="187" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="49.0" y="93.0" font-size="22" font-weight="700" text-anchor="middle" class="f-hot">P</text>
+<text x="79" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-hot">P?</text>
+<text x="79" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="149.0" y="193.0" font-size="22" font-weight="700" text-anchor="middle" class="f-hot">W</text>
+<text x="79" y="74" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="129" y="124" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<line x1="94" y1="116" x2="118" y2="132" class="s-hot" stroke-width="2"/>
+<line x1="99.0" y1="196" x2="99.0" y2="146" class="s-accent" stroke-width="2" marker-end="url(#s5m)"/>
+<rect x="90.0" y="136" width="18" height="18" rx="3" class="f-accent"/><text x="99.0" y="150" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">A</text>
+</svg></figure>
+<p>No percepts in [2,2] ⇒ its unknown neighbours <b>[2,3] and [3,2] are OK</b>.</p></div>
+<div class="tile"><h4>Step 6 · move right to [3,2]: the agent wins <span class="src">p. 28</span></h4>
+<figure class="fig"><svg viewBox="0 0 234 234" width="250" role="img" aria-label="4 by 4 Wumpus grid">
+<defs><marker id="s6m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker></defs>
+<rect x="24" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="24" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="74" y="160" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="74" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<rect x="124" y="110" width="50" height="50" class="f-accent" opacity=".15"/>
+<line x1="24" y1="10" x2="224" y2="10" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="10" x2="24" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="60" x2="224" y2="60" class="s-line" stroke-width="1.5"/>
+<line x1="74" y1="10" x2="74" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="110" x2="224" y2="110" class="s-line" stroke-width="1.5"/>
+<line x1="124" y1="10" x2="124" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="160" x2="224" y2="160" class="s-line" stroke-width="1.5"/>
+<line x1="174" y1="10" x2="174" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="210" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<line x1="224" y1="10" x2="224" y2="210" class="s-line" stroke-width="1.5"/>
+<text x="49.0" y="226" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="14" y="189.0" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="99.0" y="226" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="14" y="139.0" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="149.0" y="226" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="14" y="89.0" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="199.0" y="226" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="14" y="39.0" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="29" y="174" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="29" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">B</text>
+<text x="29" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="79" y="174" font-size="11" font-weight="700" text-anchor="start" class="f-warn">S</text>
+<text x="79" y="187" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="49.0" y="93.0" font-size="22" font-weight="700" text-anchor="middle" class="f-hot">P</text>
+<text x="79" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-hot">P?</text>
+<text x="79" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="149.0" y="193.0" font-size="22" font-weight="700" text-anchor="middle" class="f-hot">W</text>
+<text x="79" y="74" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<text x="129" y="124" font-size="11" font-weight="700" text-anchor="start" class="f-warn">BGS</text>
+<text x="129" y="137" font-size="11" font-weight="700" text-anchor="start" class="t-muted">OK</text>
+<line x1="94" y1="116" x2="118" y2="132" class="s-hot" stroke-width="2"/>
+<line x1="99.0" y1="146" x2="149.0" y2="146" class="s-accent" stroke-width="2" marker-end="url(#s6m)"/>
+<rect x="140.0" y="136" width="18" height="18" rx="3" class="f-accent"/><text x="149.0" y="150" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">A</text>
+</svg></figure>
+<p>Percept <b>B, G, S</b>: Breeze, <b>Glitter</b>, Stench. Glitter means the <b>gold is here</b>: grab it. <b>The agent wins!</b></p></div>
+</div>
+
+<div class="worked"><div class="worked-title">🧮 The key inference (step 4) written as a chain</div>
+<ol class="steps">
+<li><b>Given (percepts gathered over time):</b> [1,1]: nothing · [1,2]: Breeze, no Stench · [2,1]: Stench, no Breeze.</li>
+<li><b>Rule (pits):</b> a room is breezy <b>iff</b> a neighbour has a pit. [2,1] not breezy ⇒ $\neg P_{2,2}$ (and $\neg P_{3,1}$).</li>
+<li><b>Combine:</b> [1,2] breezy ⇒ $P_{1,3} \lor P_{2,2}$. With $\neg P_{2,2}$ ⇒ $P_{1,3}$.</li>
+<li><b>Rule (Wumpus):</b> [2,1] smelly ⇒ $W_{1,1} \lor W_{2,2} \lor W_{3,1}$. [1,1] is safe and [1,2] has no stench ⇒ $\neg W_{2,2}$. Therefore $W_{3,1}$.</li>
+<li><b>Conclusion:</b> [2,2] has no pit and no Wumpus ⇒ [2,2] is safe.</li></ol>
+<div class="verdict">The pit location depends on the <b>lack of a percept</b> (no B in [2,1]) <b>and</b> percepts gathered <b>over time</b> (the B in [1,2]). Neither clue alone is enough.</div></div>
+<p class="muted">Clarification: the slide states the pit inference; the Wumpus inference (using "no stench in [1,2]") is the reasoning that justifies the W the slide draws in [3,1].</p>
+
+<div class="callout key"><div class="callout-title">🔑 The fundamental property of logical reasoning <span class="src">p. 28</span></div>
+<p>In each case where the agent draws a <b>conclusion</b> from the available information, that conclusion is <b>guaranteed to be correct if the available information is correct</b>. (This is what "sound" reasoning means; 7.7 makes it precise with entailment.)</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Trace question:</b> given a grid and the percepts in a few rooms, mark which squares are OK, P?, P, W. Use only adjacency (up/down/left/right) and the two rules.</li>
+<li><b>Explain:</b> "Why does the agent go back instead of entering [2,2] or [1,3]?" → each might contain a pit, and a <b>provably safe</b> move exists.</li>
+<li><b>T/F:</b> "The pit's location was inferred from a percept that was absent." True (no breeze in [2,1]).</li>
+<li><b>T/F:</b> "A logically drawn conclusion is guaranteed correct if the information is correct." True.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Treating one breeze as "pit in every neighbour". A breeze only says <b>at least one</b> neighbour has a pit.</li>
+<li>Ignoring absent percepts. "No stench" and "no breeze" are just as informative as positive ones.</li>
+<li>Counting diagonal rooms as neighbours.</li></ul></div>

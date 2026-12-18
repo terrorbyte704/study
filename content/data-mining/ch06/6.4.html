@@ -1,0 +1,118 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Imagine guessing whether a student passed. If the group is half pass, half fail, you have no idea: maximum uncertainty. If everyone passed, there's nothing to guess. <b>Entropy</b> puts a number on that uncertainty (0 = certain, 1 = coin-flip for two classes). A good question (split) leaves you with groups that are <b>more certain</b>. <b>Information gain</b> = how much uncertainty the question removed.</p></div>
+
+<h3>Entropy: how mixed is a node? <span class="src">p. 16</span></h3>
+<ul><li>Entropy (from information theory) measures the <b>impurity or uncertainty of the class labels in a node</b>.</li>
+<li>For a discrete variable $Y$ taking $m$ distinct values (classes) $\{x_1, \dots, x_m\}$:</li></ul>
+<div class="formula">$$H(Y) = -\sum_{i=1}^{m} p_i \log_2(p_i)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$H(Y)$</td><td>scalar ≥ 0 (bits)</td><td>Entropy (uncertainty) of the class label in the node</td></tr>
+<tr><td>$m$</td><td>integer</td><td>Number of classes (2 for Pass/Fail, Yes/No)</td></tr>
+<tr><td>$p_i$</td><td>probability in [0, 1]</td><td>Fraction of records in the node that belong to class $i$ (count ÷ node size)</td></tr>
+<tr><td>$\log_2$</td><td>function</td><td>Log base 2, so the answer is in <b>bits</b></td></tr>
+</tbody></table>
+<p><b>Interpretation:</b> higher entropy → higher uncertainty; lower entropy → lower uncertainty.</p>
+<figure class="fig"><svg viewBox="0 0 340 220" width="340" role="img" aria-label="Entropy curve for two classes: zero at p=0, peak 1 at p=0.5, zero at p=1">
+<line x1="40" y1="180" x2="320" y2="180" class="s-line" stroke-width="1.5"/><line x1="40" y1="20" x2="40" y2="180" class="s-line" stroke-width="1.5"/>
+<path d="M40 180 C 55 80, 110 30, 180 30 C 250 30, 305 80, 320 180" class="s-accent2" stroke-width="2.5"/>
+<line x1="180" y1="30" x2="180" y2="180" class="s-muted" stroke-dasharray="4 4"/>
+<text x="30" y="34" font-size="12" text-anchor="end">1</text><text x="30" y="184" font-size="12" text-anchor="end">0</text>
+<text x="40" y="198" font-size="12" text-anchor="middle">0</text><text x="180" y="198" font-size="12" text-anchor="middle">0.5</text><text x="320" y="198" font-size="12" text-anchor="middle">1</text>
+<text x="180" y="215" font-size="12" class="t-muted" text-anchor="middle">p = share of class 1 (m = 2)</text>
+<text x="12" y="110" font-size="12" class="t-muted">H</text>
+</svg><figcaption>For two classes, entropy is 0 for a pure node (p = 0 or 1) and peaks at 1 bit when the classes are 50/50.</figcaption></figure>
+<h4>Boundary cases</h4>
+<ul><li><b>Pure node</b> (all one class, $p = 1$): $H = -1 \cdot \log_2 1 = 0$.</li>
+<li><b>A class with 0 records</b>: its term is taken as $0 \cdot \log_2 0 = 0$ (convention), so it simply drops out.</li>
+<li><b>Evenly mixed, 2 classes</b> (4 Pass, 4 Fail): $H = 1$, the maximum for $m = 2$. For $m$ equally frequent classes the maximum is $\log_2 m$ (e.g. 1.585 for 3 classes).</li>
+<li>Entropy depends only on the <b>proportions</b>: 2 Pass/2 Fail and 50 Pass/50 Fail both give 1.</li></ul>
+<div class="worked"><div class="worked-title">🧮 Slide example: Student Result, 4 Pass and 4 Fail</div>
+<ol class="steps"><li><b>Given:</b> $p_{pass} = 4/8 = 0.5$, $p_{fail} = 4/8 = 0.5$</li>
+<li><b>Formula:</b> $H(Y) = -p_{pass}\log_2 p_{pass} - p_{fail}\log_2 p_{fail}$</li>
+<li><b>Substitute:</b> $-\tfrac{4}{8}\log_2\tfrac{4}{8} - \tfrac{4}{8}\log_2\tfrac{4}{8} = -0.5(-1) - 0.5(-1)$</li>
+<li><b>Compute:</b> $0.5 + 0.5 = 1$</li></ol>
+<div class="verdict">Answer: H(Result) = 1 bit (maximum uncertainty for two classes).</div></div>
+<div class="callout note"><div class="callout-title">📝 Calculator tip: log base 2</div>
+<p>Most calculators have only <kbd>ln</kbd> and <kbd>log</kbd>. Use $\log_2 x = \dfrac{\ln x}{\ln 2} = \dfrac{\log_{10} x}{\log_{10} 2}$. Example: $\log_2(2/6) = \ln(0.3333)/\ln 2 = -1.0986/0.6931 = -1.585$. The slides write "log", but all their answers (H = 1, 0.918, 0.940…) use base 2.</p></div>
+
+<h3>Conditional entropy: how good is a split? <span class="src">p. 17</span></h3>
+<p>Conditional entropy is the <b>weighted average entropy of the child nodes</b>: the <b>remaining uncertainty after the split</b>.</p>
+<div class="formula">$$H(Y|X) = \sum_{x} p(x)\, H(Y|X=x) = \sum_{x} \frac{|D_x|}{|D|}\, H(Y|X=x)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$X$</td><td>attribute</td><td>The attribute we split on (e.g. Attendance)</td></tr>
+<tr><td>$x$</td><td>value</td><td>One value of $X$, i.e. one child node (High / Low)</td></tr>
+<tr><td>$|D|$, $|D_x|$</td><td>counts</td><td>Records in the parent; records in the child with $X = x$</td></tr>
+<tr><td>$p(x) = |D_x|/|D|$</td><td>weight in [0, 1]</td><td>Share of the records that go to that child</td></tr>
+<tr><td>$H(Y|X=x)$</td><td>scalar</td><td>Entropy of the class inside that child</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 420 180" width="420" role="img" aria-label="Students 4 pass 4 fail H=1 split into high attendance 2 pass 0 fail H=0 and low attendance 2 pass 4 fail H=0.918">
+<line x1="210" y1="70" x2="100" y2="115" class="s-line" stroke-width="1.6"/><line x1="210" y1="70" x2="320" y2="115" class="s-line" stroke-width="1.6"/>
+<rect x="150" y="6" width="120" height="64" rx="8" class="f-card s-accent2" stroke-width="2"/>
+<text x="210" y="28" font-size="13" text-anchor="middle">Students</text><text x="210" y="44" font-size="13" text-anchor="middle">4 Pass, 4 Fail</text><text x="210" y="58" font-size="12" text-anchor="middle" class="t-muted">H = 1</text>
+<rect x="40" y="115" width="120" height="50" rx="8" class="f-card s-accent" stroke-width="2"/>
+<text x="100" y="136" font-size="13" text-anchor="middle">2 Pass, 0 Fail</text><text x="100" y="155" font-size="12" text-anchor="middle" class="t-muted">H = 0</text>
+<rect x="260" y="115" width="120" height="50" rx="8" class="f-card s-warn" stroke-width="2"/>
+<text x="320" y="136" font-size="13" text-anchor="middle">2 Pass, 4 Fail</text><text x="320" y="155" font-size="12" text-anchor="middle" class="t-muted">H = 0.918</text>
+<text x="140" y="92" font-size="12" class="t-muted" text-anchor="end">High attendance</text><text x="280" y="92" font-size="12" class="t-muted">Low attendance</text>
+</svg><figcaption>Splitting the 8 students by Attendance.</figcaption></figure>
+<div class="worked"><div class="worked-title">🧮 Slide example: H(Result | Attendance)</div>
+<ol class="steps"><li><b>Given:</b> High attendance: 2 Pass, 0 Fail (2 of 8 students). Low attendance: 2 Pass, 4 Fail (6 of 8).</li>
+<li><b>Child entropies:</b> $H(High) = 0$ (pure). $H(Low) = -\tfrac{2}{6}\log_2\tfrac{2}{6} - \tfrac{4}{6}\log_2\tfrac{4}{6} = 0.5283 + 0.3900 = 0.918$</li>
+<li><b>Formula:</b> $H(Result|Attendance) = \tfrac{2}{8}H(High) + \tfrac{6}{8}H(Low)$</li>
+<li><b>Substitute:</b> $\tfrac{2}{8}(0) + \tfrac{6}{8}(0.918) = 0 + 0.689$</li></ol>
+<div class="verdict">Answer: H(Result | Attendance) = 0.689: the uncertainty left after asking about attendance.</div></div>
+
+<h3>Information gain: how much uncertainty is removed? <span class="src">p. 18</span></h3>
+<div class="formula">$$\text{Gain}(Y, X) = H(Y) - H(Y|X)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$H(Y)$</td><td>scalar</td><td>Entropy <b>before</b> the split</td></tr>
+<tr><td>$H(Y|X)$</td><td>scalar</td><td>Conditional entropy <b>after</b> splitting by $X$</td></tr>
+<tr><td>Gain</td><td>scalar ≥ 0 (bits)</td><td>Reduction in uncertainty produced by the split</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Slide example: Gain(Result, Attendance)</div>
+<ol class="steps"><li><b>Before:</b> $H(Result) = 1$</li><li><b>After:</b> $H(Result|Attendance) = 0.689$</li>
+<li><b>Gain:</b> $1 - 0.689 = 0.311$</li></ol>
+<div class="verdict">Answer: knowing a student's attendance reduces the uncertainty about their result by 0.311 bits.</div></div>
+<h4>Boundary cases</h4>
+<ul><li><b>Gain = 0:</b> every child has the same class mix as the parent; the question told you nothing.</li>
+<li><b>Gain = H(Y)</b> (the maximum): every child is <b>pure</b>, so $H(Y|X) = 0$ and all uncertainty is removed.</li>
+<li>Gain is never negative: on average, splitting can't make you <i>more</i> uncertain.</li></ul>
+
+<h3>Information gain as an attribute selection measure <span class="src">p. 19</span></h3>
+<p>Select the attribute with the <b>highest information gain</b> (used in typical decision tree induction algorithms: <b>ID3/C4.5</b>). In decision-tree notation:</p>
+<div class="formula">$$p_i = \frac{|C_{i,D}|}{|D|} \qquad H(D) = -\sum_{i=1}^{m} p_i \log_2(p_i)$$
+$$H(D|A) = \sum_{j=1}^{v} \frac{|D_j|}{|D|}\, H(D|A=j) \qquad \text{Gain}(A) = H(D) - H(D|A)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$D$</td><td>set of tuples</td><td>The training tuples at the node</td></tr>
+<tr><td>$C_{i,D}$</td><td>set</td><td>Tuples of class $C_i$ in $D$; $p_i$ is the probability that an arbitrary tuple belongs to $C_i$</td></tr>
+<tr><td>$H(D)$</td><td>scalar</td><td><b>Expected information</b> (entropy) needed to classify a tuple in $D$: entropy <b>before</b> splitting</td></tr>
+<tr><td>$A$, $v$</td><td>attribute, integer</td><td>The candidate attribute and its number of values (partitions $D_1 \dots D_v$)</td></tr>
+<tr><td>$H(D|A)$</td><td>scalar</td><td>Information still needed <b>after</b> using A to split D: weighted entropy after the split</td></tr>
+<tr><td>Gain(A)</td><td>scalar</td><td>Information gained by branching on A: how much uncertainty the split removes</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Further reading on the slides (p. 83)</div>
+<p>The chapter's "Useful Links" slide points to Victor Zhou's article on information gain: <code>https://victorzhou.com/blog/information-gain/#:~:text=Information%20Gain%20is%20calculated%20for,chosen%20by%20maximizing%20Information%20Gain.</code></p></div>
+
+<h3>Applying gain to a continuous attribute (completing 6.3)</h3>
+<div class="worked"><div class="worked-title">🧮 Worked example: best split point for Age</div>
+<ol class="steps"><li><b>Given (sorted):</b> 15 (No), 18 (No), 21 (Yes), 22 (Yes), 24 (Yes), 25 (No). Parent: 3 Yes, 3 No → $H(D) = 1$.</li>
+<li><b>Candidates:</b> 16.5, 19.5, 21.5, 23, 24.5</li>
+<li><b>P = 16.5:</b> left {N} H = 0; right {N,Y,Y,Y,N} = 3Y/2N, H = 0.971. $H(D|A) = \tfrac{1}{6}(0) + \tfrac{5}{6}(0.971) = 0.809$ → Gain = 0.191</li>
+<li><b>P = 19.5:</b> left {N,N} H = 0; right {Y,Y,Y,N} = 3Y/1N, H = $-\tfrac34\log_2\tfrac34 - \tfrac14\log_2\tfrac14 = 0.311 + 0.5 = 0.811$. $H(D|A) = \tfrac{4}{6}(0.811) = 0.541$ → Gain = <b>0.459</b></li>
+<li><b>P = 21.5:</b> left {N,N,Y} H = 0.918; right {Y,Y,N} H = 0.918. $H(D|A) = 0.918$ → Gain = 0.082</li>
+<li><b>P = 23:</b> left {N,N,Y,Y} H = 1; right {Y,N} H = 1 → Gain = 0</li>
+<li><b>P = 24.5:</b> left 3Y/2N H = 0.971 (weight 5/6); right {N} H = 0 → Gain = 0.191</li></ol>
+<div class="verdict">Answer: split at Age ≤ 19.5 vs. Age &gt; 19.5 (highest gain, 0.459).</div></div>
+
+<div class="lab" data-lab="infogain"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data (CLO4, very likely):</b> given class counts in each branch, compute $H(D)$, each child's entropy, $H(D|A)$ and Gain, then pick the attribute with the largest gain. Formulas are given; practise the arithmetic.</li>
+<li><b>MCQ:</b> "Entropy of a node with 5 Yes and 5 No?" → 1. "…with 10 Yes and 0 No?" → 0.</li>
+<li><b>MCQ:</b> "Which attribute is chosen?" → the one with the <b>highest gain</b> (equivalently the <b>lowest</b> conditional entropy).</li>
+<li><b>T/F:</b> "Conditional entropy is the simple average of the child entropies." False: it's <b>weighted</b> by child size.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Using $\ln$ or $\log_{10}$ without dividing by $\ln 2$ / $\log_{10} 2$. Your entropies won't match (e.g. 0.693 instead of 1).</li>
+<li>Forgetting the minus sign: logs of probabilities are negative, so each $-p\log_2 p$ term is positive.</li>
+<li>Weighting children equally (½, ½) instead of by $|D_j|/|D|$.</li>
+<li>Choosing the attribute with the lowest <b>gain</b>. Pick the highest gain = lowest remaining entropy.</li></ul></div>

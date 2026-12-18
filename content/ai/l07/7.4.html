@@ -1,0 +1,106 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>The Wumpus world is a tiny dark cave game used to show why reasoning matters. You can't see the monster or the pits; you only <b>smell</b> the monster one room away and <b>feel a breeze</b> one room away from a pit. Using those clues plus rules ("breeze ⇒ pit next door"), the agent must work out which rooms are safe and find the gold.</p></div>
+
+<h3>The game <span class="src">p. 16</span></h3>
+<ul>
+<li>The <b>Wumpus World</b> is a computer game used to show what a KB agent can do: it represents <b>knowledge representation, reasoning and planning</b>.</li>
+<li>A <b>cave of 16 rooms (4×4)</b> connected by <b>passageways</b>.</li>
+<li>Lurking somewhere is the <b>Wumpus</b>, a beast who <b>eats anyone who enters its room</b>.</li>
+<li>The knowledge-based agent <b>starts from Room[1, 1]</b>.</li>
+<li>The wumpus <b>stinks</b>: you can smell it <b>a room away</b> (stench).</li>
+<li>Some rooms contain <b>bottomless pits</b> that trap anyone who wanders in; there is a <b>breeze</b> in rooms <b>next to</b> a pit.</li>
+<li>The <b>goal</b> is to reach the <b>gold</b>: you know it is in the room because it <b>glitters</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 346 346" width="346" role="img" aria-label="4 by 4 Wumpus grid">
+<defs><marker id="wwm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-accent"/></marker></defs>
+<line x1="24" y1="10" x2="336" y2="10" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="10" x2="24" y2="322" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="88" x2="336" y2="88" class="s-line" stroke-width="1.5"/>
+<line x1="102" y1="10" x2="102" y2="322" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="166" x2="336" y2="166" class="s-line" stroke-width="1.5"/>
+<line x1="180" y1="10" x2="180" y2="322" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="244" x2="336" y2="244" class="s-line" stroke-width="1.5"/>
+<line x1="258" y1="10" x2="258" y2="322" class="s-line" stroke-width="1.5"/>
+<line x1="24" y1="322" x2="336" y2="322" class="s-line" stroke-width="1.5"/>
+<line x1="336" y1="10" x2="336" y2="322" class="s-line" stroke-width="1.5"/>
+<text x="63.0" y="338" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="14" y="287.0" font-size="11" text-anchor="middle" class="t-muted">1</text>
+<text x="141.0" y="338" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="14" y="209.0" font-size="11" text-anchor="middle" class="t-muted">2</text>
+<text x="219.0" y="338" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="14" y="131.0" font-size="11" text-anchor="middle" class="t-muted">3</text>
+<text x="297.0" y="338" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="14" y="53.0" font-size="11" text-anchor="middle" class="t-muted">4</text>
+<text x="29" y="24" font-size="11" font-weight="700" text-anchor="start" class="f-warn">Stench</text>
+<text x="185" y="24" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">Breeze</text>
+<text x="263" y="24" font-size="11" font-weight="700" text-anchor="start" class="f-hot">PIT</text>
+<text x="29" y="102" font-size="11" font-weight="700" text-anchor="start" class="f-hot">WUMPUS</text>
+<text x="107" y="102" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">Breeze</text>
+<text x="107" y="115" font-size="11" font-weight="700" text-anchor="start" class="f-warn">Stench</text>
+<text x="107" y="128" font-size="11" font-weight="700" text-anchor="start" class="f-warn">GOLD</text>
+<text x="185" y="102" font-size="11" font-weight="700" text-anchor="start" class="f-hot">PIT</text>
+<text x="263" y="102" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">Breeze</text>
+<text x="29" y="180" font-size="11" font-weight="700" text-anchor="start" class="f-warn">Stench</text>
+<text x="185" y="180" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">Breeze</text>
+<text x="107" y="258" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">Breeze</text>
+<text x="185" y="258" font-size="11" font-weight="700" text-anchor="start" class="f-hot">PIT</text>
+<text x="263" y="258" font-size="11" font-weight="700" text-anchor="start" class="f-accent2">Breeze</text>
+<text x="29" y="258" font-size="11" font-weight="700" text-anchor="start" class="t-muted">START</text>
+<rect x="54.0" y="298" width="18" height="18" rx="3" class="f-accent"/><text x="63.0" y="312" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">A</text>
+</svg><figcaption>The typical Wumpus world used on pp. 16–22 (Room[x, y]: x = column, y = row). Pits at [3,1], [3,3], [4,4]; Wumpus at [1,3]; gold at [2,3]. Every room next to a pit is breezy; every room next to the Wumpus smells.</figcaption></figure>
+
+<h3>PEAS description <span class="src">pp. 17–20</span></h3>
+<p><b>PEAS</b> = <b>P</b>erformance measures, <b>E</b>nvironment, <b>A</b>ctuators, <b>S</b>ensors. The PEAS description helps in grouping (classifying) agents.</p>
+<div class="grid two">
+<div class="tile"><h4>P · Performance measures</h4><ol>
+<li>Agent gets the gold and returns back safe: <b>+1000</b> points</li>
+<li>Agent dies: <b>−1000</b> points</li>
+<li>Each move of the agent: <b>−1</b> point</li>
+<li>Agent uses the arrow: <b>−10</b> points</li></ol></div>
+<div class="tile"><h4>E · Environment</h4><ol>
+<li>A cave with <b>16 (4×4)</b> rooms</li>
+<li>Rooms <b>adjacent (not diagonally)</b> to the Wumpus are <b>stinking</b></li>
+<li>Rooms <b>adjacent (not diagonally)</b> to a pit are <b>breezy</b></li>
+<li>The room with the gold <b>glitters</b></li>
+<li>Agent's initial position: <b>Room[1, 1]</b>, <b>facing right</b></li>
+<li>Location of the Wumpus, the gold and <b>3 pits</b> can be anywhere, <b>except Room[1, 1]</b></li></ol></div>
+<div class="tile"><h4>A · Actuators</h4><p>Devices that let the agent act:</p><ol>
+<li>Move forward</li><li>Turn right</li><li>Turn left</li><li>Shoot (the arrow)</li><li>Grab (the gold)</li><li>Release</li></ol></div>
+<div class="tile"><h4>S · Sensors</h4><p>Devices that let the agent sense:</p><ol>
+<li><b>Breeze</b> (pit adjacent)</li><li><b>Stench</b> (Wumpus adjacent)</li><li><b>Glitter</b> (gold in this room)</li>
+<li><b>Scream</b> (when the Wumpus is killed)</li><li><b>Bump</b> (when the agent hits a wall)</li></ol></div>
+</div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: scoring a run (applying the performance measure)</div>
+<ol class="steps">
+<li><b>Given:</b> the agent makes 14 moves, shoots the arrow once, grabs the gold and returns safely.</li>
+<li><b>Rule:</b> +1000 for gold &amp; safe return, −1 per move, −10 per arrow.</li>
+<li><b>Substitute:</b> $1000 - 14 \times 1 - 1 \times 10$</li>
+<li><b>Compute:</b> $1000 - 14 - 10 = 976$</li></ol>
+<div class="verdict">Score = 976. (If it had fallen into a pit after 5 moves: $-1000 - 5 = -1005$.)</div></div>
+<p class="muted">Clarification: the slides don't say whether "Turn" counts as a move; here every action that the example calls a "move" costs 1.</p>
+
+<h3>Wumpus world characterization (environment type) <span class="src">p. 21</span></h3>
+<table class="compare"><thead><tr><th>Property</th><th>Why</th></tr></thead><tbody>
+<tr><td><b>Partially observable</b></td><td>The agent knows <b>only its local perceptions</b> (what's in its current room)</td></tr>
+<tr><td><b>Deterministic</b></td><td>The <b>outcome</b> of each action is <b>precisely specified</b></td></tr>
+<tr><td><b>Sequential</b></td><td>Actions follow one another; earlier actions affect later ones</td></tr>
+<tr><td><b>Static</b></td><td>The Wumpus and pits are <b>immobile</b></td></tr>
+<tr><td><b>Discrete</b></td><td>A <b>finite number of states</b>, and the agent has a <b>finite number of actions</b></td></tr>
+<tr><td><b>Single-agent</b></td><td>The knowledge-based agent is the <b>only agent</b>; the Wumpus is considered a <b>feature of the environment</b></td></tr>
+</tbody></table>
+
+<h3>The agent's five sensors and the principal difficulty <span class="src">p. 22</span></h3>
+<p>The agent has 5 sensors: <b>Stench, Breeze, Glitter, Bump</b> (ran into a wall), <b>Scream</b> (the Wumpus has been hit by the arrow). A percept is usually written as a list of five, e.g. <code>[Stench, Breeze, None, None, None]</code>.</p>
+<div class="callout key"><div class="callout-title">🔑 Principal difficulty</div>
+<p>The agent is <b>initially ignorant of the configuration</b> of the environment. It has to <b>reason</b> to figure out where the gold is <b>without getting killed</b>.</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>"Describe the Wumpus world"</b> is a stated learning outcome: expect a short essay or a "give the PEAS description" question. Learn the four lists exactly (4 scores, 6 environment facts, 6 actuators, 5 sensors).</li>
+<li><b>MCQ:</b> "Which sensor fires when the Wumpus is killed?" → <b>Scream</b>. "…when the agent hits a wall?" → <b>Bump</b>.</li>
+<li><b>MCQ/T-F on environment type:</b> partially observable (not fully), deterministic, sequential, static, discrete, single-agent (the Wumpus is <i>not</i> a second agent).</li>
+<li><b>Numbers:</b> +1000, −1000, −1, −10; 3 pits; start [1,1] facing right.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Diagonal rooms are <b>not</b> adjacent: a pit at [3,3] makes [2,3], [4,3], [3,2], [3,4] breezy, but not [2,2].</li>
+<li>Calling the world "dynamic" or "multi-agent" because there is a monster. The Wumpus never moves (static) and is part of the environment (single-agent).</li>
+<li>Mixing the arrow (−10) and a move (−1).</li></ul></div>

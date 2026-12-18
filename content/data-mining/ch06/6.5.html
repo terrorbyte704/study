@@ -1,0 +1,75 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>We have four possible first questions: Outlook, Temp, Humidity, Windy. For each one we pretend to split the 14 days, measure how "mixed" the resulting groups still are, and keep the question that leaves the <b>least</b> confusion (the biggest information gain). That question becomes the root.</p></div>
+
+<h3>The task <span class="src">p. 20</span></h3>
+<ul><li>Dataset D (the 14-day Play Golf table in 6.2) describes different weather conditions.</li>
+<li>Target variable <b>Play Golf</b> has two classes: <b>Yes: 9 records</b>, <b>No: 5 records</b>.</li>
+<li>Goal: determine which attribute (Outlook, Temperature, Humidity or Windy) gives the <b>best split</b> for predicting whether to play golf.</li></ul>
+
+<h3>Step 1 · Entropy before splitting <span class="src">p. 21</span></h3>
+<div class="worked"><div class="worked-title">🧮 H(Play)</div>
+<ol class="steps"><li><b>Given:</b> 9 Yes, 5 No out of 14 → $p_{yes} = 9/14 = 0.6429$, $p_{no} = 5/14 = 0.3571$</li>
+<li><b>Formula:</b> $H(D) = -\sum p_i \log_2 p_i$</li>
+<li><b>Substitute:</b> $H(Play) = -\tfrac{9}{14}\log_2\tfrac{9}{14} - \tfrac{5}{14}\log_2\tfrac{5}{14} = -0.6429(-0.6374) - 0.3571(-1.4854)$</li>
+<li><b>Compute:</b> $0.4098 + 0.5305 = 0.9403$</li></ol>
+<div class="verdict">Answer: H(Play) = 0.940. The initial uncertainty about whether to play golf is 0.940 bits.</div></div>
+
+<h3>Step 2 · Conditional entropy after splitting on Outlook <span class="src">p. 22</span></h3>
+<table class="data"><thead><tr><th>Outlook</th><th>Yes</th><th>No</th><th>Size</th><th>H</th></tr></thead><tbody>
+<tr><td>Rainy</td><td>2</td><td>3</td><td>5</td><td>0.971</td></tr>
+<tr><td>Overcast</td><td>4</td><td>0</td><td>4</td><td>0</td></tr>
+<tr><td>Sunny</td><td>3</td><td>2</td><td>5</td><td>0.971</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 H(Play | Outlook)</div>
+<ol class="steps"><li><b>Rainy (2 Yes, 3 No):</b> $H = -\tfrac{2}{5}\log_2\tfrac{2}{5} - \tfrac{3}{5}\log_2\tfrac{3}{5} = 0.5288 + 0.4422 = 0.971$</li>
+<li><b>Overcast (4 Yes, 0 No):</b> pure → $H = 0$</li>
+<li><b>Sunny (3 Yes, 2 No):</b> same proportions as Rainy (swapped) → $H = 0.971$</li>
+<li><b>Formula:</b> $H(Play|Outlook) = \tfrac{5}{14}H(rainy) + \tfrac{4}{14}H(overcast) + \tfrac{5}{14}H(sunny)$</li>
+<li><b>Substitute:</b> $\tfrac{5}{14}(0.971) + \tfrac{4}{14}(0) + \tfrac{5}{14}(0.971) = 0.3468 + 0 + 0.3468$</li>
+<li><b>Compute:</b> $0.694$</li></ol>
+<div class="verdict">Answer: after splitting by Outlook, the remaining uncertainty is 0.694.</div></div>
+
+<h3>Step 3 · Information gain of Outlook <span class="src">p. 23</span></h3>
+<div class="formula">$$\text{Gain}(Outlook) = H(Play) - H(Play|Outlook) = 0.940 - 0.694 = 0.246$$</div>
+<p>Splitting by Outlook reduces the uncertainty about whether to play golf by <b>0.246 bits</b>.</p>
+
+<h3>Step 4 · Select the best attribute (the slide's "?" tables solved) <span class="src">p. 24</span></h3>
+<p>The slide gives the final gains (Temp 0.029, Humidity 0.151, Windy 0.048) but leaves the entropy tables as "?". Here they are, filled in from the 14-row data:</p>
+<div class="grid">
+<div class="tile"><h4>Temp</h4>
+<table class="data"><thead><tr><th>Temp</th><th>Yes</th><th>No</th><th>H</th></tr></thead><tbody>
+<tr><td>Hot</td><td>2</td><td>2</td><td>1</td></tr><tr><td>Mild</td><td>4</td><td>2</td><td>0.918</td></tr><tr><td>Cool</td><td>3</td><td>1</td><td>0.811</td></tr></tbody></table></div>
+<div class="tile"><h4>Humidity</h4>
+<table class="data"><thead><tr><th>Humidity</th><th>Yes</th><th>No</th><th>H</th></tr></thead><tbody>
+<tr><td>Normal</td><td>6</td><td>1</td><td>0.592</td></tr><tr><td>High</td><td>3</td><td>4</td><td>0.985</td></tr></tbody></table></div>
+<div class="tile"><h4>Windy</h4>
+<table class="data"><thead><tr><th>Windy</th><th>Yes</th><th>No</th><th>H</th></tr></thead><tbody>
+<tr><td>True</td><td>3</td><td>3</td><td>1</td></tr><tr><td>False</td><td>6</td><td>2</td><td>0.811</td></tr></tbody></table></div>
+</div>
+<div class="worked"><div class="worked-title">🧮 Gain(Temp)</div>
+<ol class="steps"><li><b>Child entropies:</b> Hot 2/2 → 1. Mild 4/2 → $-\tfrac46\log_2\tfrac46 - \tfrac26\log_2\tfrac26 = 0.3900 + 0.5283 = 0.918$. Cool 3/1 → $0.3113 + 0.5 = 0.811$</li>
+<li><b>Weighted:</b> $\tfrac{4}{14}(1) + \tfrac{6}{14}(0.918) + \tfrac{4}{14}(0.811) = 0.2857 + 0.3936 + 0.2318 = 0.911$</li>
+<li><b>Gain:</b> $0.940 - 0.911 = 0.029$</li></ol></div>
+<div class="worked"><div class="worked-title">🧮 Gain(Humidity)</div>
+<ol class="steps"><li><b>Child entropies:</b> Normal 6/1 → $-\tfrac67\log_2\tfrac67 - \tfrac17\log_2\tfrac17 = 0.1906 + 0.4011 = 0.592$. High 3/4 → $0.5239 + 0.4613 = 0.985$</li>
+<li><b>Weighted:</b> $\tfrac{7}{14}(0.592) + \tfrac{7}{14}(0.985) = 0.2958 + 0.4926 = 0.788$</li>
+<li><b>Gain:</b> $0.940 - 0.788 = 0.152$ (the slide shows 0.151; the difference is only rounding)</li></ol></div>
+<div class="worked"><div class="worked-title">🧮 Gain(Windy)</div>
+<ol class="steps"><li><b>Child entropies:</b> True 3/3 → 1. False 6/2 → $-\tfrac68\log_2\tfrac68 - \tfrac28\log_2\tfrac28 = 0.3113 + 0.5 = 0.811$</li>
+<li><b>Weighted:</b> $\tfrac{6}{14}(1) + \tfrac{8}{14}(0.811) = 0.4286 + 0.4636 = 0.892$</li>
+<li><b>Gain:</b> $0.940 - 0.892 = 0.048$</li></ol></div>
+<table class="data"><thead><tr><th>Attribute</th><th>H(Play | A)</th><th>Gain(A)</th></tr></thead><tbody>
+<tr><td><b>Outlook</b></td><td>0.694</td><td><b>0.246</b> ← highest</td></tr>
+<tr><td>Humidity</td><td>0.788</td><td>0.151 (0.152)</td></tr>
+<tr><td>Windy</td><td>0.892</td><td>0.048</td></tr>
+<tr><td>Temp</td><td>0.911</td><td>0.029</td></tr>
+</tbody></table>
+<div class="verdict">Because <b>Outlook</b> has the highest information gain, it is selected as the <b>root</b> attribute of the decision tree.</div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> "Compute the information gain of Humidity / Windy for this table" is a classic descriptive question. Build the Yes/No count table first, then entropy per value, then the weighted sum, then subtract.</li>
+<li><b>MCQ:</b> "Which attribute is the root?" → Outlook (gain 0.246).</li>
+<li><b>Shortcut:</b> a value with a pure split (like Overcast) contributes 0, and branches with mirrored counts (2/3 and 3/2) have the same entropy.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Counting rows wrongly. Make the count table carefully (tick each of the 14 rows) and check the counts add up to 9 Yes / 5 No.</li>
+<li>Rounding too early. Keep 3–4 decimals until the final subtraction.</li></ul></div>

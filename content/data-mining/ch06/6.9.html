@@ -1,0 +1,65 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>A real day has several clues: outlook, temperature, humidity, wind. Estimating the probability of that <b>exact combination</b> would need huge amounts of data. Naive Bayes takes a shortcut: it treats each clue as if it were <b>unrelated</b> to the others given the class, so it can just <b>multiply</b> the probability of each clue. It is "naive" because clues usually are related, yet it works surprisingly well and is mostly <b>counting</b>.</p></div>
+
+<h3>Naive Bayes with multiple features <span class="src">p. 37</span></h3>
+<ul><li>A sample usually has several features: $X = (x_1, x_2, \dots, x_n)$. Example: $x_1$ = cloudy, $x_2$ = high humidity, $x_3$ = strong wind; class C = Rain or No Rain.</li>
+<li>We need the likelihood of observing <b>all</b> these features for a class: $P(X\mid C)$.</li>
+<li>Naive Bayes calculates it by <b>multiplying the likelihood of each feature</b>: $P(X\mid C) = P(x_1\mid C)\,P(x_2\mid C)\cdots P(x_n\mid C)$.</li>
+<li>Substituting into the classification formula (6.8):</li></ul>
+<div class="formula">$$P(C\mid X) \propto P(C)\,P(x_1\mid C)\,P(x_2\mid C)\cdots P(x_n\mid C) = P(C)\prod_{i=1}^{n} P(x_i\mid C)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$P(C)$</td><td>probability</td><td>Prior: (records of class C) ÷ (all records)</td></tr>
+<tr><td>$x_i$</td><td>feature value</td><td>The $i$-th clue of the new record (e.g. Outlook = Rainy)</td></tr>
+<tr><td>$P(x_i\mid C)$</td><td>probability</td><td>Likelihood: (records of class C with value $x_i$) ÷ (records of class C)</td></tr>
+<tr><td>$\prod$</td><td>product</td><td>Multiply the $n$ terms together</td></tr>
+</tbody></table>
+<p><b>Posterior score = prior × probability of each feature given the class.</b> Calculate this score for <b>each</b> class and <b>select the class with the highest score</b>.</p>
+
+<h3>Training data and the recipe <span class="src">pp. 38–39</span></h3>
+<p>The training set is the same 14-day Play Golf table (6.2) with classes <b>Play = Yes</b> and <b>Play = No</b>. Recipe for classifying a new day:</p>
+<ol>
+<li><b>Identify the possible classes:</b> Play = Yes or Play = No.</li>
+<li><b>Write the features (clues) of the new day:</b> Outlook = Rainy, Temperature = Cool, Humidity = High, Windy = True.</li>
+<li><b>Calculate the prior of each class:</b> $P(Yes) = 9/14$, $P(No) = 5/14$.</li>
+<li><b>Find the likelihood of each clue for each class:</b> e.g. $P(\text{Rainy}\mid Yes) = 2/9$.</li>
+<li><b>Multiply</b> the prior and likelihoods to get a score for each class.</li>
+<li><b>Select the class with the higher score.</b></li>
+</ol>
+
+<h3>From frequency tables to likelihood tables <span class="src">p. 42</span></h3>
+<p>Count each attribute value per class (frequency table), then divide by the class total (9 Yes, 5 No) to get likelihoods.</p>
+<div class="grid two">
+<div class="tile"><h4>Outlook</h4><table class="data"><thead><tr><th></th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>Sunny</td><td>3</td><td>2</td><td>3/9</td><td>2/5</td></tr><tr><td>Overcast</td><td>4</td><td>0</td><td>4/9</td><td>0/5</td></tr><tr><td>Rainy</td><td>2</td><td>3</td><td>2/9</td><td>3/5</td></tr></tbody></table></div>
+<div class="tile"><h4>Humidity</h4><table class="data"><thead><tr><th></th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>High</td><td>3</td><td>4</td><td>3/9</td><td>4/5</td></tr><tr><td>Normal</td><td>6</td><td>1</td><td>6/9</td><td>1/5</td></tr></tbody></table></div>
+<div class="tile"><h4>Temp</h4><table class="data"><thead><tr><th></th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>Hot</td><td>2</td><td>2</td><td>2/9</td><td>2/5</td></tr><tr><td>Mild</td><td>4</td><td>2</td><td>4/9</td><td>2/5</td></tr><tr><td>Cool</td><td>3</td><td>1</td><td>3/9</td><td>1/5</td></tr></tbody></table></div>
+<div class="tile"><h4>Windy</h4><table class="data"><thead><tr><th></th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>False</td><td>6</td><td>2</td><td>6/9</td><td>2/5</td></tr><tr><td>True</td><td>3</td><td>3</td><td>3/9</td><td>3/5</td></tr></tbody></table></div>
+</div>
+<p class="muted">Check: each likelihood column adds up to 1 (e.g. 3/9 + 4/9 + 2/9 = 1). Note the <b>0/5</b> for Overcast given No; 6.10 explains why that zero is a problem.</p>
+
+<h3>One feature at a time: P(Yes | Sunny) and P(No | Sunny) <span class="src">pp. 40–41</span></h3>
+<div class="worked"><div class="worked-title">🧮 Slide example: P(Yes | Sunny)</div>
+<ol class="steps"><li><b>Likelihood:</b> $P(\text{Sunny}\mid Yes) = 3/9 = 0.33$</li>
+<li><b>Prior:</b> $P(Yes) = 9/14 = 0.64$</li>
+<li><b>Evidence:</b> $P(\text{Sunny}) = 5/14 = 0.36$</li>
+<li><b>Bayes:</b> $P(Yes\mid\text{Sunny}) = \dfrac{0.33 \times 0.64}{0.36} = 0.60$</li></ol>
+<div class="verdict">Answer: 0.60. With exact fractions: $\frac{(3/9)(9/14)}{5/14} = \frac{3/14}{5/14} = \frac35 = 0.60$.</div></div>
+<div class="worked"><div class="worked-title">🧮 Slide example: P(No | Sunny)</div>
+<ol class="steps"><li><b>Likelihood:</b> $P(\text{Sunny}\mid No) = 2/5 = 0.40$</li>
+<li><b>Prior:</b> $P(No) = 5/14 = 0.36$</li>
+<li><b>Evidence:</b> $P(\text{Sunny}) = 5/14 = 0.36$</li>
+<li><b>Bayes:</b> $P(No\mid\text{Sunny}) = \dfrac{0.40 \times 0.36}{0.36} = 0.40$</li></ol>
+<div class="verdict">Answer: 0.40. Check: 0.60 + 0.40 = 1, and indeed 3 of the 5 sunny days are Yes. "You can divide by P(X) to get the posterior probability."</div></div>
+<div class="callout note"><div class="callout-title">📝 Rounding trap</div>
+<p>Multiplying the <b>rounded</b> decimals 0.33 × 0.64 ÷ 0.36 gives 0.587, not 0.60. Work with fractions (or keep 4 decimals) and round only at the end.</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Apply-to-data:</b> build the frequency and likelihood tables from a small dataset. Divide by the <b>class</b> total (9 or 5), not by 14.</li>
+<li><b>MCQ:</b> "Why is naive Bayes 'naive'?" → it assumes features are <b>independent</b> (unrelated) given the class, and multiplies their likelihoods.</li>
+<li><b>MCQ:</b> "P(Sunny | Yes) in the golf data?" → 3/9.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Computing $P(\text{Sunny}\mid Yes)$ as 3/5 (Sunny-Yes ÷ all Sunny). That's $P(Yes\mid\text{Sunny})$. The likelihood divides by the <b>class</b> count: 3/9.</li>
+<li>Forgetting to multiply by the <b>prior</b> $P(C)$.</li></ul></div>

@@ -1,0 +1,148 @@
+<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
+<p>Researchers test search algorithms on two kinds of problems. <b>Toy problems</b> are like practice drills: small, exact and easy to compare. <b>Real-world problems</b> are the ones people actually pay to have solved, like route planning. The Romania map is the textbook's favourite bridge between the two: a real-looking route problem simplified enough to search by hand.</p></div>
+
+<h3>Toy problems vs. real-world problems <span class="src">p. 13</span></h3>
+<p>The problem-solving approach has been applied to a <b>vast array of task environments</b>. Problems are distinguished as <b>toy</b> or <b>real-world</b>:</p>
+<table class="compare"><thead><tr><th></th><th>Toy problem</th><th>Real-world problem</th></tr></thead><tbody>
+<tr><td>Definition</td><td>Intended to <b>illustrate various problem-solving methods</b></td><td>One whose <b>solutions people actually care about</b></td></tr>
+<tr><td>Use</td><td>Can be easily used by <b>different researchers to compare the performance of algorithms</b></td><td>Solving a real need</td></tr>
+<tr><td>Slide examples</td><td>1. Vacuum world (3.9)<br>2. The 8-puzzle (3.10)<br>3. 8-queens problem</td><td>1. Route finding (below)<br>2. Touring problems<br>3. Travelling salesman problem<br>4. Robot navigation</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 One-line clarifications (names only on the slide)</div>
+<ul><li><b>8-queens:</b> place 8 queens on a chessboard so that no queen attacks another.</li>
+<li><b>Touring problems:</b> visit a set of places (not just reach one destination).</li>
+<li><b>Travelling salesman problem (TSP):</b> visit every city exactly once and return, with the shortest total tour.</li>
+<li><b>Robot navigation:</b> route finding for a robot moving in continuous space.</li></ul></div>
+
+<h3>The route-finding problem: the Romania map <span class="src">p. 14</span></h3>
+<p>The figure is the <b>graphical representation of the state space</b> of the travelling problem: each city is a state, each road is an action. We assume the agent <b>always has access to information about the world</b>, such as this map. With that information the agent can follow the <b>four-phase problem-solving process</b> from 3.1 (goal formulation → problem formulation → search solution → execution).</p>
+<figure class="fig"><svg viewBox="0 0 740 450" width="720" role="img" aria-label="Road map of Romania with distances in km">
+<g class="s-line" stroke-width="2">
+<line x1="74" y1="141" x2="96" y2="90"/>
+<line x1="74" y1="141" x2="225" y2="186"/>
+<line x1="74" y1="141" x2="78" y2="248"/>
+<line x1="476" y1="355" x2="549" y2="326"/>
+<line x1="476" y1="355" x2="372" y2="302"/>
+<line x1="476" y1="355" x2="444" y2="430"/>
+<line x1="476" y1="355" x2="352" y2="197"/>
+<line x1="285" y1="406" x2="170" y2="392"/>
+<line x1="285" y1="406" x2="259" y2="248"/>
+<line x1="285" y1="406" x2="372" y2="302"/>
+<line x1="170" y1="392" x2="174" y2="340"/>
+<line x1="687" y1="400" x2="650" y2="326"/>
+<line x1="352" y1="197" x2="225" y2="186"/>
+<line x1="650" y1="326" x2="549" y2="326"/>
+<line x1="571" y1="123" x2="618" y2="203"/>
+<line x1="571" y1="123" x2="484" y2="82"/>
+<line x1="170" y1="288" x2="78" y2="248"/>
+<line x1="170" y1="288" x2="174" y2="340"/>
+<line x1="126" y1="38" x2="96" y2="90"/>
+<line x1="126" y1="38" x2="225" y2="186"/>
+<line x1="372" y1="302" x2="259" y2="248"/>
+<line x1="259" y1="248" x2="225" y2="186"/>
+<line x1="549" y1="326" x2="618" y2="203"/>
+</g>
+<text x="88" y="112" font-size="11" class="f-warn">75</text>
+<text x="152" y="160" font-size="11" class="f-warn">140</text>
+<text x="79" y="191" font-size="11" class="f-warn">118</text>
+<text x="515" y="337" font-size="11" class="f-warn">85</text>
+<text x="427" y="325" font-size="11" class="f-warn">101</text>
+<text x="463" y="389" font-size="11" class="f-warn">90</text>
+<text x="417" y="273" font-size="11" class="f-warn">211</text>
+<text x="230" y="396" font-size="11" class="f-warn">120</text>
+<text x="275" y="324" font-size="11" class="f-warn">146</text>
+<text x="331" y="351" font-size="11" class="f-warn">138</text>
+<text x="175" y="363" font-size="11" class="f-warn">75</text>
+<text x="671" y="360" font-size="11" class="f-warn">86</text>
+<text x="291" y="188" font-size="11" class="f-warn">99</text>
+<text x="602" y="323" font-size="11" class="f-warn">98</text>
+<text x="597" y="160" font-size="11" class="f-warn">92</text>
+<text x="530" y="99" font-size="11" class="f-warn">87</text>
+<text x="127" y="265" font-size="11" class="f-warn">111</text>
+<text x="175" y="311" font-size="11" class="f-warn">70</text>
+<text x="114" y="61" font-size="11" class="f-warn">71</text>
+<text x="178" y="109" font-size="11" class="f-warn">151</text>
+<text x="318" y="272" font-size="11" class="f-warn">97</text>
+<text x="245" y="214" font-size="11" class="f-warn">80</text>
+<text x="586" y="261" font-size="11" class="f-warn">142</text>
+<rect x="69" y="136" width="10" height="10" class="f-accent"/>
+<text x="66" y="133" font-size="12" text-anchor="end">Arad</text>
+<rect x="471" y="350" width="10" height="10" class="f-accent"/>
+<text x="476" y="375" font-size="12" text-anchor="middle">Bucharest</text>
+<rect x="280" y="401" width="10" height="10" class="f-accent"/>
+<text x="285" y="424" font-size="12" text-anchor="middle">Craiova</text>
+<rect x="165" y="387" width="10" height="10" class="f-accent"/>
+<text x="161" y="396" font-size="12" text-anchor="end">Drobeta</text>
+<text x="161" y="412" font-size="12" font-weight="700" text-anchor="end" class="f-hot">City B</text>
+<rect x="682" y="395" width="10" height="10" class="f-accent"/>
+<text x="696" y="404" font-size="12" text-anchor="start">Eforie</text>
+<rect x="347" y="192" width="10" height="10" class="f-accent"/>
+<text x="358" y="187" font-size="12" text-anchor="start">Fagaras</text>
+<rect x="439" y="425" width="10" height="10" class="f-accent"/>
+<text x="453" y="434" font-size="12" text-anchor="start">Giurgiu</text>
+<rect x="645" y="321" width="10" height="10" class="f-accent"/>
+<text x="658" y="318" font-size="12" text-anchor="start">Hirsova</text>
+<rect x="566" y="118" width="10" height="10" class="f-accent"/>
+<text x="580" y="127" font-size="12" text-anchor="start">Iasi</text>
+<rect x="165" y="283" width="10" height="10" class="f-accent"/>
+<text x="179" y="292" font-size="12" text-anchor="start">Lugoj</text>
+<rect x="169" y="335" width="10" height="10" class="f-accent"/>
+<text x="183" y="344" font-size="12" text-anchor="start">Mehadia</text>
+<rect x="479" y="77" width="10" height="10" class="f-accent"/>
+<text x="475" y="86" font-size="12" text-anchor="end">Neamt</text>
+<rect x="121" y="33" width="10" height="10" class="f-accent"/>
+<text x="134" y="32" font-size="12" text-anchor="start">Oradea</text>
+<text x="134" y="18" font-size="12" font-weight="700" text-anchor="start" class="f-hot">City A</text>
+<rect x="367" y="297" width="10" height="10" class="f-accent"/>
+<text x="380" y="294" font-size="12" text-anchor="start">Pitesti</text>
+<rect x="254" y="243" width="10" height="10" class="f-accent"/>
+<text x="269" y="248" font-size="12" text-anchor="start">Rimnicu Vilcea</text>
+<text x="269" y="234" font-size="12" font-weight="700" text-anchor="start" class="f-hot">City D</text>
+<rect x="220" y="181" width="10" height="10" class="f-accent"/>
+<text x="219" y="176" font-size="12" text-anchor="start">Sibiu</text>
+<rect x="73" y="243" width="10" height="10" class="f-accent"/>
+<text x="69" y="252" font-size="12" text-anchor="end">Timisoara</text>
+<text x="69" y="238" font-size="12" font-weight="700" text-anchor="end" class="f-hot">City C</text>
+<rect x="544" y="321" width="10" height="10" class="f-accent"/>
+<text x="553" y="346" font-size="12" text-anchor="start">Urziceni</text>
+<rect x="613" y="198" width="10" height="10" class="f-accent"/>
+<text x="627" y="207" font-size="12" text-anchor="start">Vaslui</text>
+<rect x="91" y="85" width="10" height="10" class="f-accent"/>
+<text x="104" y="86" font-size="12" text-anchor="start">Zerind</text>
+</svg><figcaption>The Romania road map from the slides (distances in km). The slide also labels Oradea "City A", Drobeta "City B", Timisoara "City C" and Rimnicu Vilcea "City D".</figcaption></figure>
+<h3>Formulating the route-finding problem <span class="src">p. 15</span></h3>
+<p><b>Formulating a problem</b> means defining it in a <b>structured way</b> that a problem-solving agent can process:</p>
+<table class="compare"><thead><tr><th>Component</th><th>Meaning</th><th>Slide example</th></tr></thead><tbody>
+<tr><td><b>Initial state</b></td><td>The starting point of the agent</td><td>The agent is in "City A" and must travel to "City B", so the initial state is <b>In(Oradea)</b>.</td></tr>
+<tr><td><b>Actions</b></td><td>The set of actions the agent can take <b>from each state</b></td><td>From Oradea the applicable actions are <b>{Go(Sibiu), Go(Zerind)}</b>.</td></tr>
+<tr><td><b>Transition model</b></td><td>How actions change the state, given by a function <b>RESULT(s, a)</b> that returns the state that results from doing action $a$ in state $s$</td><td><b>RESULT(In(Oradea), Go(Zerind)) = In(Zerind)</b></td></tr>
+<tr><td><b>Goal test</b></td><td>A condition that checks whether the goal is achieved</td><td>The agent is "In City B": <b>In(Drobeta)</b></td></tr>
+<tr><td><b>Path cost</b></td><td>A measure of how costly a path is, helping <b>choose the best one</b></td><td>The <b>shortest or fastest route</b> to the goal (here: total km)</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 A mismatch on slide 15</div>
+<p>The slide's generic sentences say "from City A the agent can drive to City C or City D", but on the map City C is Timisoara and City D is Rimnicu Vilcea, and <b>neither is next to Oradea</b>. The concrete answer on the same slide, <b>{Go(Sibiu), Go(Zerind)}</b>, is the correct one: those are Oradea's only two roads. Use the map, not the "City C/D" wording.</p></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: path cost of two Oradea → Drobeta routes</div>
+<ol class="steps">
+<li><b>Given:</b> start In(Oradea), goal In(Drobeta), path cost = sum of road lengths.</li>
+<li><b>Route 1 (via Zerind, Arad, Timisoara, Lugoj, Mehadia):</b> $71 + 75 + 118 + 111 + 70 + 75 = 520$ km.</li>
+<li><b>Route 2 (via Sibiu, Rimnicu Vilcea, Craiova):</b> $151 + 80 + 146 + 120 = 497$ km.</li>
+<li><b>Compare:</b> $497 &lt; 520$.</li>
+</ol>
+<div class="verdict">Answer: Route 2 (497 km) is cheaper, even though both reach the goal. The path cost is what lets the agent prefer one solution over another.</div></div>
+
+<h3>The problem-solving process on the map <span class="src">p. 16</span></h3>
+<ol>
+<li><b>Formulate:</b> define the problem with the initial state, goal, actions, etc.</li>
+<li><b>Search:</b> use search algorithms to find a <b>sequence of actions</b>, e.g. <b>breadth-first search</b> or <b>depth-first search</b>.</li>
+<li><b>Execute:</b> carry out the planned actions step by step.</li>
+</ol>
+<p><b>Example:</b> an agent finds the <b>shortest path from City A to City B</b> using a map and then <b>follows it exactly</b>.</p>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Classify:</b> "Is X a toy or real-world problem?" Vacuum world, 8-puzzle, 8-queens = toy; route finding, touring, TSP, robot navigation = real-world.</li>
+<li><b>Apply:</b> given the map and a start city, write Action(s) and a RESULT(s, a) in the slide's notation, e.g. Action(In(Arad)) = {Go(Sibiu), Go(Timisoara), Go(Zerind)}.</li>
+<li><b>Path cost:</b> add the road lengths of a given route, or compare two routes.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Listing non-neighbours as applicable actions. Only cities with a <b>direct road</b> count.</li>
+<li>Writing RESULT with the arguments swapped. It is RESULT(<b>state</b>, <b>action</b>).</li></ul></div>
