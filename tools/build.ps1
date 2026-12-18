@@ -81,7 +81,7 @@ function Parse-Questions([string]$path) {
 
   $flush = {
     if ($null -ne $cur) {
-      foreach ($k in @("q", "model", "steps", "e", "fix")) {
+      foreach ($k in @("q", "formula", "model", "steps", "e", "fix")) {
         if ($cur.Contains($k) -and $cur[$k] -is [string]) { $cur[$k] = $cur[$k].Trim() }
       }
       $cur["id"] = Get-Sha1Hex ($cur["type"] + ($cur["q"])) 10
@@ -109,11 +109,12 @@ function Parse-Questions([string]$path) {
       $field = $null
       continue
     }
-    if ($null -eq $cur -or ($line.Trim() -eq "" -and $field -notin @("q", "model", "steps", "e"))) { continue }
-    if ($line -match '^(Q|ANS|FIX|R|M|S|E):\s?(.*)$') {
+    if ($null -eq $cur -or ($line.Trim() -eq "" -and $field -notin @("q", "formula", "model", "steps", "e"))) { continue }
+    if ($line -match '^(Q|F|ANS|FIX|R|M|S|E):\s?(.*)$') {
       $k = $Matches[1]; $v = $Matches[2]
       switch ($k) {
         "Q" { $cur["q"] = $v; $field = "q" }
+        "F" { $cur["formula"] = $v; $field = "formula" }
         "E" { $cur["e"] = $v; $field = "e" }
         "FIX" { $cur["fix"] = $v; $field = "fix" }
         "M" { $cur["model"] = $v; $field = "model" }
@@ -289,7 +290,8 @@ foreach ($s in $cfg.subjects) {
             if ($q["rubric"].Count -lt 2) { $E.Add("$tag : needs >=2 R: points") }
             if (!$q.Contains("model")) { $E.Add("$tag : missing M:") }
           }
-          $body = $q["q"] + "`n" + (($q["options"] | ForEach-Object { $_["t"] + " " + $_["why"] }) -join "`n") + "`n" + ($q["rubric"] -join "`n") + "`n" + $q["model"] + "`n" + $q["steps"] + "`n" + $q["e"] + "`n" + $q["fix"]
+          $partLabels = ($q["parts"] | ForEach-Object { $_["label"] }) -join "`n"
+          $body = $q["q"] + "`n" + $q["formula"] + "`n" + $partLabels + "`n" + (($q["options"] | ForEach-Object { $_["t"] + " " + $_["why"] }) -join "`n") + "`n" + ($q["rubric"] -join "`n") + "`n" + $q["model"] + "`n" + $q["steps"] + "`n" + $q["e"] + "`n" + $q["fix"]
           Verify-HtmlFragment $tag $body $lecDir $E $W
         }
         foreach ($sidCheck in $subIds) {
@@ -302,7 +304,7 @@ foreach ($s in $cfg.subjects) {
       }
 
       foreach ($q in $questions) {
-        foreach ($k in @("q", "model", "steps", "e", "fix")) {
+        foreach ($k in @("q", "formula", "model", "steps", "e", "fix")) {
           if ($q.Contains($k) -and $q[$k]) { $q[$k] = $q[$k] -replace 'src="img/', "src=`"$imgBase" }
         }
       }

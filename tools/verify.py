@@ -197,8 +197,8 @@ def verify_lecture(sid, lec, src_dir, katex_jobs):
         elif q["type"] == "calc":
             if not q["parts"]: E.append(f"{tag}: needs ANS: Label = number")
             if not q.get("steps"): E.append(f"{tag}: needs S: step-by-step solution")
-        body = q["q"] + "\n" + "\n".join(o["t"] + " " + o["why"] for o in q["options"]) + "\n" + "\n".join(q["rubric"])
-        for k in ("model", "steps", "e", "fix"):
+        body = q["q"] + "\n" + "\n".join(p["label"] for p in q["parts"]) + "\n" + "\n".join(o["t"] + " " + o["why"] for o in q["options"]) + "\n" + "\n".join(q["rubric"])
+        for k in ("formula", "model", "steps", "e", "fix"):
             if q.get(k): body += "\n" + q[k]
         frags.append((tag, body))
     if n_mcq >= 8:

@@ -22,10 +22,11 @@ E: Support filtering ALWAYS comes first because finding frequent itemsets is the
 
 === calc | sub=4.1 | src=past:2020-a p.5 | marks=2
 Q: <p>Given the 5-transaction database below, compute the support (%) and confidence (%) of the listed rules (round to 2 decimals where needed):</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>T1</td><td>Bread, Jelly, Peanut-Butter</td></tr><tr><td>T2</td><td>Bread, Peanut-Butter</td></tr><tr><td>T3</td><td>Bread, Milk, Peanut-Butter</td></tr><tr><td>T4</td><td>Beer, Bread</td></tr><tr><td>T5</td><td>Beer, Milk</td></tr></tbody></table>
-ANS: Support of Bread => Peanut-Butter (%) = 60
-ANS: Confidence of Bread => Peanut-Butter (%) = 75
-ANS: Confidence of Peanut-Butter => Bread (%) = 100
-ANS: Confidence of Peanut-Butter => Jelly (%) = 33.33 ; tol=0.1
+F: $$s(X \to Y) = \frac{\text{sup}(X \cup Y)}{N} \qquad\qquad c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)}$$
+ANS: Support of Bread $\Rightarrow$ Peanut-Butter (%) = 60
+ANS: Confidence of Bread $\Rightarrow$ Peanut-Butter (%) = 75
+ANS: Confidence of Peanut-Butter $\Rightarrow$ Bread (%) = 100
+ANS: Confidence of Peanut-Butter $\Rightarrow$ Jelly (%) = 33.33 ; tol=0.1
 S: <ol class="steps"><li><b>Given ($N = 5$):</b> Single counts: Bread = 4 (T1,T2,T3,T4), PB = 3 (T1,T2,T3), Jelly = 1 (T1), Beer = 2 (T4,T5), Milk = 2 (T3,T5).</li><li><b>Co-occurrence counts:</b> $\text{sup}\{\text{Bread, PB}\} = 3$ (T1,T2,T3); $\text{sup}\{\text{PB, Jelly}\} = 1$ (T1).</li><li><b>Support of Bread ⇒ PB:</b> $s = 3/5 = 0.60 = \mathbf{60\%}$.</li><li><b>Confidence of Bread ⇒ PB:</b> $c = \text{sup}\{\text{Bread, PB}\}/\text{sup}\{\text{Bread}\} = 3/4 = \mathbf{75\%}$.</li><li><b>Confidence of PB ⇒ Bread:</b> $c = \text{sup}\{\text{Bread, PB}\}/\text{sup}\{\text{PB}\} = 3/3 = \mathbf{100\%}$.</li><li><b>Confidence of PB ⇒ Jelly:</b> $c = \text{sup}\{\text{PB, Jelly}\}/\text{sup}\{\text{PB}\} = 1/3 \approx \mathbf{33.33\%}$.</li></ol>
 E: Rule support divides by $N$; rule confidence ALWAYS divides by the support of the left-hand side (antecedent), making confidence asymmetric.
 
@@ -55,10 +56,11 @@ E: Closed patterns keep every pattern whose support drops as soon as any extra i
 
 === calc | sub=4.1 | src=twin:2020-a p.5 | marks=2
 Q: <p>A café logs $N = 5$ customer orders with $\text{minsup} = 60\%$:</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>1</td><td>Coffee, Muffin, Tea</td></tr><tr><td>2</td><td>Coffee, Muffin</td></tr><tr><td>3</td><td>Coffee, Muffin, Juice</td></tr><tr><td>4</td><td>Coffee, Juice</td></tr><tr><td>5</td><td>Tea, Juice</td></tr></tbody></table><p>Compute the minimum support count required for 60%, the support (%) of $\{\text{Coffee, Muffin}\}$, and the confidences (%) of both rule directions.</p>
+F: $$s(X \to Y) = \frac{\text{sup}(X \cup Y)}{N} \qquad\qquad c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)}$$
 ANS: Minimum support count = 3
-ANS: Support of {Coffee, Muffin} (%) = 60
-ANS: Confidence of Coffee => Muffin (%) = 75
-ANS: Confidence of Muffin => Coffee (%) = 100
+ANS: Support of $\{\text{Coffee, Muffin}\}$ (%) = 60
+ANS: Confidence of Coffee $\Rightarrow$ Muffin (%) = 75
+ANS: Confidence of Muffin $\Rightarrow$ Coffee (%) = 100
 S: <ol class="steps"><li><b>Convert minsup % to count:</b> $0.60 \times 5 = \mathbf{3}$ transactions.</li><li><b>Counts:</b> $\text{sup}\{\text{Coffee}\} = 4$ (TIDs 1–4), $\text{sup}\{\text{Muffin}\} = 3$ (TIDs 1–3), $\text{sup}\{\text{Coffee, Muffin}\} = 3$ (TIDs 1–3).</li><li><b>Support:</b> $s\{\text{Coffee, Muffin}\} = 3/5 = \mathbf{60\%}$.</li><li><b>Confidence (Coffee ⇒ Muffin):</b> $3/4 = \mathbf{75\%}$.</li><li><b>Confidence (Muffin ⇒ Coffee):</b> $3/3 = \mathbf{100\%}$.</li></ol>
 E: Always check the integer count $\lceil \sigma \cdot N \rceil$ and divide confidence by the antecedent's support count.
 
@@ -74,11 +76,12 @@ E: Check $\text{Maximal} (2) \subseteq \text{Closed} (3) \subseteq \text{Frequen
 
 === calc | sub=4.2 | src=past:2024-220ai Q6 | marks=3
 Q: <p>Apply the <b>Apriori</b> algorithm with $\text{minsup} = 2$ and $\text{minconf} = 80\%$ to the database below:</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>T100</td><td>1, 3, 4</td></tr><tr><td>T200</td><td>2, 3, 5</td></tr><tr><td>T300</td><td>1, 2, 3, 5</td></tr><tr><td>T400</td><td>2, 5</td></tr></tbody></table><p>Find the support count of the 3-itemset in $L_3$, the confidences (%) of the three 2-to-1 rules from $L_3$, and the total count of strong rules from $L_3$ meeting $\text{minconf} = 80\%$.</p>
-ANS: Support count of {2, 3, 5} = 2
-ANS: Confidence of {2, 3} => {5} (%) = 100
-ANS: Confidence of {3, 5} => {2} (%) = 100
-ANS: Confidence of {2, 5} => {3} (%) = 66.7 ; tol=0.1
-ANS: Number of strong rules from L3 at 80% = 2
+F: $$c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)}$$
+ANS: Support count of $\{2, 3, 5\}$ = 2
+ANS: Confidence of $\{2, 3\} \Rightarrow \{5\}$ (%) = 100
+ANS: Confidence of $\{3, 5\} \Rightarrow \{2\}$ (%) = 100
+ANS: Confidence of $\{2, 5\} \Rightarrow \{3\}$ (%) = 66.7 ; tol=0.1
+ANS: Number of strong rules from $L_3$ at 80% = 2
 S: <ol class="steps"><li><b>Scan 1 ($L_1$):</b> $\{1\}:2, \{2\}:3, \{3\}:3, \{4\}:1\text{ (drop)}, \{5\}:3 \implies L_1 = \{1, 2, 3, 5\}$.</li><li><b>Scan 2 ($L_2$):</b> Pairs from $L_1$: $\{1,2\}:1$ (drop), $\{1,3\}:2$, $\{1,5\}:1$ (drop), $\{2,3\}:2$, $\{2,5\}:3$, $\{3,5\}:2 \implies L_2 = \{\{1,3\}:2, \{2,3\}:2, \{2,5\}:3, \{3,5\}:2\}$.</li><li><b>Join + Prune ($C_3$) &amp; Scan 3 ($L_3$):</b> Joining $\{2,3\}$ and $\{2,5\}$ gives $\{2,3,5\}$ (all 2-subsets in $L_2$). Appears in T200 and T300 → $\text{sup}\{2,3,5\} = \mathbf{2} \implies L_3 = \{\{2,3,5\}:2\}$.</li><li><b>Rule confidences from $\{2,3,5\}$:</b>
   <ul><li>$\{2,3\} \Rightarrow \{5\}$: $2/2 = \mathbf{100\%}$ ✓</li><li>$\{3,5\} \Rightarrow \{2\}$: $2/2 = \mathbf{100\%}$ ✓</li><li>$\{2,5\} \Rightarrow \{3\}$: $2/3 = \mathbf{66.7\%}$ ✗</li><li>1-to-2 rules ($\{2\}\Rightarrow\{3,5\}$, $\{3\}\Rightarrow\{2,5\}$, $\{5\}\Rightarrow\{2,3\}$): all $2/3 = 66.7\%$ ✗</li></ul></li><li><b>Total strong rules from $L_3$:</b> <b>2</b> rules ($\{2,3\} \Rightarrow \{5\}$ and $\{3,5\} \Rightarrow \{2\}$).</li></ol>
 E: Apriori drops item 4 after Scan 1, drops {1,2} and {1,5} after Scan 2, leaving only {2,3,5} in $L_3$; always check all 6 non-empty splits of a 3-itemset.
@@ -134,9 +137,9 @@ E: The downward closure (Apriori) property is the theoretical engine behind Apri
 
 === calc | sub=4.2 | src=twin:2024-220ai Q6 | marks=2
 Q: <p>Run Apriori with $\text{minsup} = 3$ on this 5-transaction database:</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>1</td><td>A, B, C, E</td></tr><tr><td>2</td><td>A, B, D</td></tr><tr><td>3</td><td>A, B, C</td></tr><tr><td>4</td><td>A, C, E</td></tr><tr><td>5</td><td>B, C, D</td></tr></tbody></table><p>Enter the size of $F_1$, the number of candidates in $C_2$, the size of $F_2$, and the total number of full DB scans Apriori executes before terminating.</p>
-ANS: Size of F1 = 3
-ANS: Number of candidates in C2 = 3
-ANS: Size of F2 = 3
+ANS: Size of $F_1$ = 3
+ANS: Number of candidates in $C_2$ = 3
+ANS: Size of $F_2$ = 3
 ANS: Total DB scans = 3
 S: <ol class="steps"><li><b>Scan 1 ($C_1 \to F_1$):</b> A:4, B:4, C:4, D:2 (drop), E:2 (drop) $\implies F_1 = \{A, B, C\}$, size = <b>3</b>.</li><li><b>Generate $C_2$:</b> $\binom{3}{2} = \mathbf{3}$ pairs: $\{A,B\}, \{A,C\}, \{B,C\}$.</li><li><b>Scan 2 ($C_2 \to F_2$):</b> AB:3 (T1,T2,T3), AC:3 (T1,T3,T4), BC:3 (T1,T3,T5) $\implies F_2 = \{AB, AC, BC\}$, size = <b>3</b>.</li><li><b>Generate $C_3$ &amp; Scan 3:</b> $C_3 = \{ABC\}$ (all 2-subsets in $F_2$). Counting gives ABC:2 (T1, T3) $&lt; 3 \implies F_3 = \emptyset$, stop!</li><li><b>Total DB scans:</b> <b>3</b> (one each for $C_1, C_2, C_3$).</li></ol>
 E: Even when $F_3$ turns out empty, Apriori still spends Scan 3 verifying the non-empty candidate set $C_3 = \{ABC\}$.
@@ -208,20 +211,20 @@ E: The f-list (built during Scan 1) determines both the Header Table order and h
 
 === calc | sub=4.3 | src=gen | marks=2
 Q: <p>In an FP-Tree built with $\text{min\_sup} = 3$ and f-list <code>a – b – c – d</code>, item <code>d</code> appears at three nodes along the following root-to-node paths:</p><ul><li><code>a:5 → b:4 → c:3 → d:2</code></li><li><code>a:5 → b:4 → d:1</code></li><li><code>b:1 → d:1</code></li></ul><p>Extract <code>d</code>'s conditional pattern base, sum each prefix item's count, and determine how many items survive in <code>d</code>'s conditional FP-tree at $\text{min\_sup} = 3$.</p>
-ANS: Support of a in d's conditional pattern base = 3
-ANS: Support of b in d's conditional pattern base = 4
-ANS: Support of c in d's conditional pattern base = 2
-ANS: Number of items kept in d's conditional FP-tree = 2
+ANS: Support of <code>a</code> in <code>d</code>'s conditional pattern base = 3
+ANS: Support of <code>b</code> in <code>d</code>'s conditional pattern base = 4
+ANS: Support of <code>c</code> in <code>d</code>'s conditional pattern base = 2
+ANS: Number of items kept in <code>d</code>'s conditional FP-tree = 2
 S: <ol class="steps"><li><b>Extract conditional pattern base for <code>d</code> (stamp each prefix with <code>d</code>'s own count):</b>
   <ul><li>From <code>d:2</code> under <code>a-b-c</code> → <code>abc:2</code></li><li>From <code>d:1</code> under <code>a-b</code> → <code>ab:1</code></li><li>From <code>d:1</code> under <code>b</code> → <code>b:1</code></li></ul></li><li><b>Sum each item's count across the pattern base:</b> <code>a</code> $= 2 + 1 = \mathbf{3}$; <code>b</code> $= 2 + 1 + 1 = \mathbf{4}$; <code>c</code> $= \mathbf{2}$.</li><li><b>Filter by $\text{min\_sup} = 3$:</b> Keep <code>a:3</code> and <code>b:4</code>; prune <code>c:2</code> ($&lt; 3$). Thus <b>2</b> items survive in <code>d</code>'s conditional FP-tree.</li></ol>
 E: Always stamp each prefix path with the conditioning item's OWN count (2, 1, 1), never the ancestor node counts (5, 4, 3).
 
 === calc | sub=4.3 | src=twin:2020-a p.5 | marks=2
 Q: <p>Consider two single-path conditional FP-Trees at $\text{min\_sup} = 3$:</p><ol><li>Item <code>m</code>'s conditional FP-Tree is <code>f:3 → c:3 → a:3</code> (3 nodes).</li><li>Item <code>q</code>'s conditional FP-Tree is <code>x:4 → y:4 → z:3 → w:3</code> (4 nodes).</li></ol><p>Compute: (a) how many multi-item patterns are generated from <code>m</code>'s conditional tree, (b) total frequent patterns containing <code>m</code> (including <code>m:3</code> itself), (c) how many multi-item patterns are generated from <code>q</code>'s conditional tree, and (d) the support count of pattern <code>{x, z, w, q}</code>.</p>
-ANS: Multi-item patterns from m's tree = 7
-ANS: Total frequent patterns containing m = 8
-ANS: Multi-item patterns from q's tree = 15
-ANS: Support of {x, z, w, q} = 3
+ANS: Multi-item patterns from <code>m</code>'s tree = 7
+ANS: Total frequent patterns containing <code>m</code> = 8
+ANS: Multi-item patterns from <code>q</code>'s tree = 15
+ANS: Support of $\{x, z, w, q\}$ = 3
 S: <ol class="steps"><li><b>Single-path formula:</b> A single path of $n$ nodes generates $2^n - 1$ non-empty combinations, each appended with the conditioning item.</li><li><b>For <code>m</code> ($n=3$):</b> $2^3 - 1 = \mathbf{7}$ grown patterns (fm, cm, am, fcm, fam, cam, fcam). Adding <code>m:3</code> itself gives $7 + 1 = \mathbf{8}$ patterns containing <code>m</code>.</li><li><b>For <code>q</code> ($n=4$):</b> $2^4 - 1 = 16 - 1 = \mathbf{15}$ grown patterns.</li><li><b>Support of <code>{x, z, w, q}</code>:</b> On a single path with decreasing counts, a combination's support equals the minimum count among its chosen nodes: $\min(4, 3, 3) = \mathbf{3}$.</li></ol>
 E: Single-branch trees skip recursion completely via $2^n - 1$, and any subset's support equals its lowest chosen node's count.
 
@@ -287,15 +290,17 @@ E: $IR(A,B) = \frac{|s(A)-s(B)|}{s(A)+s(B)-s(A\cup B)}$ equals 0 if and only if 
 
 === calc | sub=4.4 | src=twin:2024-221 Q5 | marks=3
 Q: <p>Given the $2 \times 2$ contingency table below ($N = 500$), compute $\text{lift}(B, C)$, the expected count $E(B, C)$, and the $\chi^2$ statistic (round to 2 decimals):</p><table class="data"><thead><tr><th></th><th>$B$</th><th>$\neg B$</th><th>$\Sigma_{\text{row}}$</th></tr></thead><tbody><tr><td>$C$</td><td>150</td><td>150</td><td>300</td></tr><tr><td>$\neg C$</td><td>50</td><td>150</td><td>200</td></tr><tr><td>$\Sigma_{\text{col}}$</td><td>200</td><td>300</td><td>500</td></tr></tbody></table>
-ANS: lift(B, C) = 1.25 ; tol=0.01
-ANS: Expected count E(B, C) = 120
-ANS: Chi-square = 31.25 ; tol=0.02
+F: $$\text{lift}(B, C) = \frac{s(B \cup C)}{s(B) \times s(C)} = \frac{N \cdot n_{BC}}{n_B \cdot n_C} \qquad\qquad \chi^2 = \sum \frac{(O - E)^2}{E}, \quad E = \frac{(\text{row total})(\text{col total})}{N}$$
+ANS: $\text{lift}(B, C)$ = 1.25 ; tol=0.01
+ANS: Expected count $E(B, C)$ = 120
+ANS: $\chi^2$ = 31.25 ; tol=0.02
 S: <ol class="steps"><li><b>Given:</b> $N = 500$, $n_{BC}=150$, $n_B=200$, $n_C=300$.</li><li><b>Lift:</b> $\text{lift}(B, C) = \dfrac{N \cdot n_{BC}}{n_B \cdot n_C} = \dfrac{500 \times 150}{200 \times 300} = \dfrac{75{,}000}{60{,}000} = \mathbf{1.25}$ ($&gt; 1 \implies$ positive correlation).</li><li><b>Expected counts ($E = \text{row} \times \text{col} / 500$):</b> $E(B,C) = 300 \times 200 / 500 = \mathbf{120}$; $E(\neg B, C) = 300 \times 300 / 500 = 180$; $E(B, \neg C) = 200 \times 200 / 500 = 80$; $E(\neg B, \neg C) = 200 \times 300 / 500 = 120$.</li><li><b>$\chi^2$:</b> $\dfrac{(150-120)^2}{120} + \dfrac{(150-180)^2}{180} + \dfrac{(50-80)^2}{80} + \dfrac{(150-120)^2}{120} = \dfrac{900}{120} + \dfrac{900}{180} + \dfrac{900}{80} + \dfrac{900}{120} = 7.5 + 5.0 + 11.25 + 7.5 = \mathbf{31.25}$.</li><li><b>Conclusion:</b> $31.25 &gt; 3.841$ and $O(B,C)=150 &gt; E(B,C)=120 \implies$ significant positive correlation.</li></ol>
 E: Always check all four inner cells for $\chi^2$ (never the row/col total cells) and verify direction with $O$ vs. $E$ in cell $(B,C)$.
 
 === calc | sub=4.4 | src=gen | marks=2
 Q: <p>In a bibliographic database, Professor $A$ has $s(A) = 800$ papers, Student $B$ has $s(B) = 200$ papers, and they coauthored $s(A \cup B) = 200$ papers together. Given the Kulczynski formula $\text{Kulc}(A, B) = \frac{1}{2}\!\left(\frac{s(A\cup B)}{s(A)} + \frac{s(A\cup B)}{s(B)}\right)$, compute $\text{Kulc}(A, B)$ and the Imbalance Ratio $IR(A, B)$ (to 3 or 2 decimals).</p>
-ANS: Kulc(A, B) = 0.625 ; tol=0.01
-ANS: IR(A, B) = 0.75 ; tol=0.01
+F: $$\text{Kulc}(A, B) = \frac{1}{2}\left(\frac{s(A \cup B)}{s(A)} + \frac{s(A \cup B)}{s(B)}\right) \qquad\qquad IR(A, B) = \frac{|s(A) - s(B)|}{s(A) + s(B) - s(A \cup B)}$$
+ANS: $\text{Kulc}(A, B)$ = 0.625 ; tol=0.01
+ANS: $IR(A, B)$ = 0.75 ; tol=0.01
 S: <ol class="steps"><li><b>Directional probabilities:</b> $P(B \mid A) = \frac{200}{800} = 0.25$; $P(A \mid B) = \frac{200}{200} = 1.00$.</li><li><b>Kulczynski (given formula):</b> $\text{Kulc}(A, B) = \frac{1}{2}(0.25 + 1.00) = \mathbf{0.625}$.</li><li><b>Imbalance Ratio:</b> $IR(A, B) = \dfrac{|s(A) - s(B)|}{s(A) + s(B) - s(A \cup B)} = \dfrac{|800 - 200|}{800 + 200 - 200} = \dfrac{600}{800} = \mathbf{0.75}$.</li></ol>
 E: High Kulc ($0.625$) paired with high IR ($0.75$) and $s(A \cup B) = s(B)$ flags a classic one-sided advisor ($A$) – advisee ($B$) relationship.

@@ -91,6 +91,7 @@
         ${srcBadge(q)}<span class="spacer"></span>${status(q, a)}<button class="qflag ${f ? "on" : ""}" data-act="flag" title="Flag for review">🚩</button></header>
       ${opts.showWhere ? `<div class="qwhere">${opts.showWhere}</div>` : ""}
       <div class="qstem">${q.q}</div>
+      ${q.formula ? `<div class="qformula"><div class="qflabel">📐 Given formula (from slides)</div><div class="qfbody">${q.formula}</div></div>` : ""}
       ${body(q, a)}
       ${a && q.e && !st.exam ? `<footer class="qtake"><b>💡 Core takeaway (end of question ${n})</b><div>${q.e}</div></footer>` : ""}
       ${a && !st.exam && q.type !== "essay" && q.steps && q.type !== "calc" ? `<details class="reveal"><summary>Worked solution</summary><div>${q.steps}</div></details>` : ""}

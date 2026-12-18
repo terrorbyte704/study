@@ -97,19 +97,21 @@ E: Unlike a k-Means centroid (a computed average that may not exist in the datas
 
 === calc | sub=8.2 | src=past:2024-220ai Q8 | marks=3
 Q: <p>Apply <b>k-Means</b> ($K = 2$, Euclidean distance) to the 6-point Height–Weight dataset below, starting with initial centroids $C_1 = P_1(185, 72)$ and $C_2 = P_2(170, 56)$. Run until convergence and give the final converged coordinates of both centroids (and identify the final cluster assignments in your steps).</p><table class="data"><thead><tr><th>Point</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td><b>Height ($x$)</b></td><td>185</td><td>170</td><td>168</td><td>179</td><td>182</td><td>188</td></tr><tr><td><b>Weight ($y$)</b></td><td>72</td><td>56</td><td>60</td><td>68</td><td>72</td><td>77</td></tr></tbody></table>
-ANS: C1 x = 183.5 ; tol=0.05
-ANS: C1 y = 72.25 ; tol=0.05
-ANS: C2 x = 169 ; tol=0.05
-ANS: C2 y = 58 ; tol=0.05
+F: $$d_E(p, q) = \sqrt{\sum_{j=1}^{d} (p_j - q_j)^2}$$
+ANS: Final $C_1$ ($x$) = 183.5 ; tol=0.05
+ANS: Final $C_1$ ($y$) = 72.25 ; tol=0.05
+ANS: Final $C_2$ ($x$) = 169 ; tol=0.05
+ANS: Final $C_2$ ($y$) = 58 ; tol=0.05
 S: <ol class="steps"><li><b>Given:</b> $C_1^{(0)} = (185, 72)$, $C_2^{(0)} = (170, 56)$.</li><li><b>Iteration 1 — Euclidean distances $d(P, C_1)$ vs. $d(P, C_2)$:</b>
 <ul><li>$P_1(185,72)$: $0.00$ vs. $21.93 \to C_1$</li><li>$P_2(170,56)$: $21.93$ vs. $0.00 \to C_2$</li><li>$P_3(168,60)$: $\sqrt{17^2+12^2}=20.81$ vs. $\sqrt{2^2+4^2}=4.47 \to C_2$</li><li>$P_4(179,68)$: $\sqrt{6^2+4^2}=7.21$ vs. $\sqrt{9^2+12^2}=15.00 \to C_1$</li><li>$P_5(182,72)$: $\sqrt{3^2+0^2}=3.00$ vs. $\sqrt{12^2+16^2}=20.00 \to C_1$</li><li>$P_6(188,77)$: $\sqrt{3^2+5^2}=5.83$ vs. $\sqrt{18^2+21^2}=27.66 \to C_1$</li></ul></li><li><b>Update centroids:</b> $C_1 = \{P_1, P_4, P_5, P_6\} \Rightarrow \left(\frac{185+179+182+188}{4}, \frac{72+68+72+77}{4}\right) = (183.5,\; 72.25)$; $C_2 = \{P_2, P_3\} \Rightarrow \left(\frac{170+168}{2}, \frac{56+60}{2}\right) = (169,\; 58)$.</li><li><b>Iteration 2 (convergence check):</b> Re-evaluating distances to $(183.5, 72.25)$ and $(169, 58)$ keeps $C_1 = \{P_1, P_4, P_5, P_6\}$ and $C_2 = \{P_2, P_3\}$ unchanged → converged!</li></ol>
 E: Asked in both 2023-220cs Essay Q9 and 2024-220ai Q8! Always show distances, updated means, final cluster assignments, and the convergence check pass.
 
 === calc | sub=8.2 | src=past:2020-a p.6 | marks=2
 Q: <p>Apply <b>1D k-Means</b> ($K = 2$) to the dataset $\{2, 4, 10, 12, 3, 20, 30, 11, 25\}$ with initial centroids $M_1 = 4$ and $M_2 = 11$. Repeat until convergence and give the final centroids $M_1$, $M_2$, and final SSE.</p>
-ANS: Final M1 = 7 ; tol=0.05
-ANS: Final M2 = 25 ; tol=0.05
-ANS: Final SSE = 150 ; tol=0.5
+F: $$SSE(C) = \sum_{k=1}^{K} \sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$$
+ANS: Final $M_1$ = 7 ; tol=0.05
+ANS: Final $M_2$ = 25 ; tol=0.05
+ANS: Final $SSE$ = 150 ; tol=0.5
 S: <ol class="steps"><li><b>Iter 1 ($M_1=4, M_2=11$, midpoint $7.5$):</b> $C_1=\{2,3,4\} \Rightarrow M_1=3$; $C_2=\{10,11,12,20,25,30\} \Rightarrow M_2=108/6=18$.</li><li><b>Iter 2 ($M_1=3, M_2=18$, midpoint $10.5$):</b> $10$ shifts to $C_1$. $C_1=\{2,3,4,10\} \Rightarrow M_1=4.75$; $C_2=\{11,12,20,25,30\} \Rightarrow M_2=19.6$.</li><li><b>Iter 3 ($M_1=4.75, M_2=19.6$, midpoint $12.175$):</b> $11$ and $12$ shift to $C_1$. $C_1=\{2,3,4,10,11,12\} \Rightarrow M_1=42/6=\mathbf{7}$; $C_2=\{20,25,30\} \Rightarrow M_2=75/3=\mathbf{25}$.</li><li><b>Iter 4 (midpoint $16$):</b> No point switches clusters → converged!</li><li><b>SSE:</b> $[(2-7)^2+(3-7)^2+(4-7)^2+(10-7)^2+(11-7)^2+(12-7)^2] + [(20-25)^2+(25-25)^2+(30-25)^2] = (25+16+9+9+16+25)+(25+0+25) = 100 + 50 = \mathbf{150}$.</li></ol>
 E: Classic 1D past-exam problem (2020-a p.6). Never stop after Iteration 1—points near the boundary drift across iterations!
 
@@ -153,6 +155,7 @@ E: Slide p. 33 explicitly lists both weaknesses: no revisit (irreversible decisi
 
 === calc | sub=8.3 | src=past:2020-a p.6-7 | marks=3
 Q: <p>Apply <b>Agglomerative Single Linkage</b> clustering to the 5×5 distance matrix below and give the merge distance (dendrogram height) of each of the four merge steps in order.</p><table class="data"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>1</b></td><td>0</td><td>9</td><td>3</td><td>6</td><td>11</td></tr><tr><td><b>2</b></td><td>9</td><td>0</td><td>7</td><td>5</td><td>10</td></tr><tr><td><b>3</b></td><td>3</td><td>7</td><td>0</td><td>9</td><td>2</td></tr><tr><td><b>4</b></td><td>6</td><td>5</td><td>9</td><td>0</td><td>8</td></tr><tr><td><b>5</b></td><td>11</td><td>10</td><td>2</td><td>8</td><td>0</td></tr></tbody></table>
+F: $$d_{\min}(C_a, C_b) = \min_{p \in C_a,\, q \in C_b} d(p, q)$$
 ANS: Step 1 merge height = 2 ; tol=0.01
 ANS: Step 2 merge height = 3 ; tol=0.01
 ANS: Step 3 merge height = 5 ; tol=0.01
@@ -162,6 +165,7 @@ E: Past exam 2020-a p.6–7. Always pick the smallest entry to merge, then updat
 
 === calc | sub=8.3 | src=past:2019-tb Q2 | marks=3
 Q: <p>Apply <b>Agglomerative Complete Linkage</b> clustering to the 5×5 distance matrix below for objects $\{A, B, C, E, F\}$ and give the merge height of each of the four merge steps in order.</p><table class="data"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>E</th><th>F</th></tr></thead><tbody><tr><td><b>A</b></td><td>0</td><td>4.0</td><td>3.5</td><td>3.7</td><td>0.7</td></tr><tr><td><b>B</b></td><td>4.0</td><td>0</td><td>0.5</td><td>1.0</td><td>4.5</td></tr><tr><td><b>C</b></td><td>3.5</td><td>0.5</td><td>0</td><td>0.6</td><td>4.3</td></tr><tr><td><b>E</b></td><td>3.7</td><td>1.0</td><td>0.6</td><td>0</td><td>4.7</td></tr><tr><td><b>F</b></td><td>0.7</td><td>4.5</td><td>4.3</td><td>4.7</td><td>0</td></tr></tbody></table>
+F: $$d_{\max}(C_a, C_b) = \max_{p \in C_a,\, q \in C_b} d(p, q)$$
 ANS: Step 1 merge height = 0.5 ; tol=0.01
 ANS: Step 2 merge height = 0.7 ; tol=0.01
 ANS: Step 3 merge height = 1.0 ; tol=0.01
@@ -171,8 +175,9 @@ E: Past exam 2019-tb Q2. Remember: even in Complete Linkage, you ALWAYS merge th
 
 === calc | sub=8.3 | src=gen | marks=2
 Q: <p>In <b>Group Averaged Agglomerative Clustering (GAAC)</b>, cluster $C_a$ has cardinality $N_a = 6$ with centroid $c_a = (2, 4)$, and cluster $C_b$ has cardinality $N_b = 2$ with centroid $c_b = (10, 8)$. Compute the coordinates $(x, y)$ of the merged centroid $c_{a \cup b}$.</p>
-ANS: Merged x = 4 ; tol=0.01
-ANS: Merged y = 5 ; tol=0.01
+F: $$c_{a \cup b} = \frac{N_a c_a + N_b c_b}{N_a + N_b}$$
+ANS: Merged $c_{a \cup b}$ ($x$) = 4 ; tol=0.01
+ANS: Merged $c_{a \cup b}$ ($y$) = 5 ; tol=0.01
 S: <ol class="steps"><li><b>GAAC formula (Slide 29):</b> $c_{a \cup b} = \dfrac{N_a c_a + N_b c_b}{N_a + N_b}$.</li><li><b>$x$-coordinate:</b> $\dfrac{6(2) + 2(10)}{6 + 2} = \dfrac{12 + 20}{8} = \dfrac{32}{8} = \mathbf{4}$.</li><li><b>$y$-coordinate:</b> $\dfrac{6(4) + 2(8)}{6 + 2} = \dfrac{24 + 16}{8} = \dfrac{40}{8} = \mathbf{5}$.</li></ol>
 E: Slide p. 29: GAAC weights each centroid by its cluster cardinality ($N_a, N_b$), pulling the merged centroid $(4, 5)$ closer to the larger cluster $C_a$ rather than the unweighted midpoint $(6, 6)$.
 
@@ -224,6 +229,7 @@ FIX: A non-core point is a border point only if at least one of its $Eps$-neighb
 
 === calc | sub=8.4 | src=gen | marks=2
 Q: <p>Apply <b>DBSCAN</b> with $Eps = 2$ and $MinPts = 3$ (1D distance $|x - y|$, counting each point itself) to the 8 points $\{1, 2, 3, 5, 11, 12, 13, 20\}$. How many points are <b>Core</b>, <b>Border</b>, and <b>Noise</b>?</p>
+F: $$N_{Eps}(q) = \{\, p \in D \mid \text{dist}(p, q) \le Eps \,\}$$
 ANS: Core points = 6 ; tol=0.01
 ANS: Border points = 1 ; tol=0.01
 ANS: Noise points = 1 ; tol=0.01
@@ -283,7 +289,8 @@ E: Slide p. 49: past the elbow, splitting already-cohesive clusters gives only t
 
 === calc | sub=8.5 | src=gen | marks=2
 Q: <p>Using the empirical rule $k \approx \sqrt{n/2}$, estimate the number of clusters $k$ and the expected cluster size $\sqrt{2n}$ for a dataset of $n = 800$ points.</p>
-ANS: Empirical k = 20 ; tol=0.01
+F: $$k \approx \sqrt{\frac{n}{2}} \qquad\qquad \text{expected cluster size} \approx \sqrt{2n}$$
+ANS: Empirical $k$ = 20 ; tol=0.01
 ANS: Expected cluster size = 40 ; tol=0.01
 S: <ol class="steps"><li><b>Empirical $k$ (Slide 48):</b> $k \approx \sqrt{\dfrac{800}{2}} = \sqrt{400} = \mathbf{20}$ clusters.</li><li><b>Expected cluster size:</b> $\sqrt{2 \times 800} = \sqrt{1600} = \mathbf{40}$ points per cluster (check: $20 \times 40 = 800$).</li></ol>
 E: Slide p. 48: the empirical rule $k \approx \sqrt{n/2}$ (with expected cluster size $\sqrt{2n}$) gives a quick starting estimate for $k$.

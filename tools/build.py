@@ -68,7 +68,7 @@ def parse_questions(path):
     qs, cur, field = [], None, None
     def flush():
         if cur is not None:
-            for k in ("q", "model", "steps", "e", "fix"):
+            for k in ("q", "formula", "model", "steps", "e", "fix"):
                 if isinstance(cur.get(k), str): cur[k] = cur[k].strip()
             cur["id"] = hashlib.sha1((cur["type"] + cur.get("q", "")).encode()).hexdigest()[:10]
             qs.append(cur)
@@ -83,12 +83,13 @@ def parse_questions(path):
                     k, v = kv.split("=", 1); cur[k.strip()] = v.strip()
             field = None
             continue
-        if cur is None or (not line.strip() and field not in ("q", "model", "steps", "e")):
+        if cur is None or (not line.strip() and field not in ("q", "formula", "model", "steps", "e")):
             continue
-        m = re.match(r"^(Q|ANS|FIX|R|M|S|E):\s?(.*)$", line)
+        m = re.match(r"^(Q|F|ANS|FIX|R|M|S|E):\s?(.*)$", line)
         if m:
             k, v = m.group(1), m.group(2)
             if k == "Q": cur["q"] = v; field = "q"
+            elif k == "F": cur["formula"] = v; field = "formula"
             elif k == "E": cur["e"] = v; field = "e"
             elif k == "FIX": cur["fix"] = v; field = "fix"
             elif k == "M": cur["model"] = v; field = "model"
@@ -135,7 +136,7 @@ def build_lecture(sid, lec):
     qp = os.path.join(d, "questions.txt")
     questions = parse_questions(qp) if os.path.exists(qp) else []
     for q in questions:
-        for k in ("q", "model", "steps", "e", "fix"):
+        for k in ("q", "formula", "model", "steps", "e", "fix"):
             if q.get(k): q[k] = re.sub(r'src="img/', f'src="{img_base}', q[k])
     data = {"id": lec["id"], "n": lec["n"], "title": L.get("title", lec["title"]), "sources": lec["sources"],
             "inExam": lec.get("inExam", True), "summary": L.get("summary", ""), "sublessons": subs, "cards": cards, "cheatsheet": cheat, "questions": questions}

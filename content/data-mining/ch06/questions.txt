@@ -35,10 +35,11 @@ E: Slide p. 8: a test set used to select or refine models is called a validation
 
 === calc | sub=6.1 | src=gen | marks=1.5
 Q: <p>To find the best binary split for a continuous attribute <b>Age</b> at a decision-tree node, the observed values are <b>28, 16, 22, 18, 26</b>. Sort the values in ascending order and compute the four candidate split midpoints $P_1 &lt; P_2 &lt; P_3 &lt; P_4$ using $\dfrac{a_i + a_{i+1}}{2}$.</p>
-ANS: P1 = 17 ; tol=0.01
-ANS: P2 = 20 ; tol=0.01
-ANS: P3 = 24 ; tol=0.01
-ANS: P4 = 27 ; tol=0.01
+F: $$\text{split point}_i = \frac{a_i + a_{i+1}}{2}$$
+ANS: $P_1$ = 17 ; tol=0.01
+ANS: $P_2$ = 20 ; tol=0.01
+ANS: $P_3$ = 24 ; tol=0.01
+ANS: $P_4$ = 27 ; tol=0.01
 S: <ol class="steps">
 <li><b>Sort ascending:</b> $16,\ 18,\ 22,\ 26,\ 28$ ($n = 5$ distinct values yield $n - 1 = 4$ candidate split points).</li>
 <li><b>Compute adjacent midpoints $(a_i + a_{i+1})/2$:</b><br>
@@ -97,10 +98,12 @@ E: Slide p. 30: $\text{GainRatio}(A) = \text{Gain}(A) / \text{SplitInfo}(D|A)$.
 
 === calc | sub=6.2 | src=twin:2020-a p.5 | marks=3
 Q: <p>A training node has <b>10 students</b>: <b>6 Pass</b> and <b>4 Fail</b>. Splitting on attribute <b>Homework</b> yields two branches: <b>Done</b> (5 Pass, 1 Fail) and <b>Missed</b> (1 Pass, 3 Fail). Compute $H(D)$, conditional entropy $H(D|\text{Homework})$, $\text{Gain}(\text{Homework})$, and $\text{GainRatio}(\text{Homework})$ to 3 decimal places.</p>
-ANS: H(D) = 0.971 ; tol=0.005
-ANS: H(D|Homework) = 0.715 ; tol=0.005
-ANS: Gain(Homework) = 0.256 ; tol=0.005
-ANS: GainRatio(Homework) = 0.264 ; tol=0.005
+F: $$H(D) = -\sum_{i=1}^{m} p_i \log_2(p_i) \qquad\qquad H(D|A) = \sum_{j=1}^{v} \frac{|D_j|}{|D|}\, H(D_j) \qquad\qquad \text{Gain}(A) = H(D) - H(D|A)$$
+$$\text{SplitInfo}(D|A) = -\sum_{j=1}^{v} \frac{|D_j|}{|D|} \log_2\!\left(\frac{|D_j|}{|D|}\right) \qquad\qquad \text{GainRatio}(A) = \frac{\text{Gain}(A)}{\text{SplitInfo}(D|A)}$$
+ANS: $H(D)$ = 0.971 ; tol=0.005
+ANS: $H(D|\text{Homework})$ = 0.715 ; tol=0.005
+ANS: $\text{Gain}(\text{Homework})$ = 0.256 ; tol=0.005
+ANS: $\text{GainRatio}(\text{Homework})$ = 0.264 ; tol=0.005
 S: <ol class="steps">
 <li><b>Parent entropy $H(D)$:</b> $-\tfrac{6}{10}\log_2\tfrac{6}{10} - \tfrac{4}{10}\log_2\tfrac{4}{10} = 0.4422 + 0.5288 = \mathbf{0.971}$.</li>
 <li><b>Branch entropies:</b><br>
@@ -163,9 +166,10 @@ Q: <p>Using the 14-row Play Golf training set from this chapter (<b>9 Yes, 5 No<
 <tr><td>Temp = Mild</td><td>4</td><td>2</td></tr>
 <tr><td>Humidity = Normal</td><td>6</td><td>1</td></tr>
 <tr><td>Windy = True</td><td>3</td><td>3</td></tr></tbody></table>
-ANS: Score(Yes) = 0.01411 ; tol=0.0002
-ANS: Score(No) = 0.01029 ; tol=0.0002
-ANS: P(Yes|X) (%) = 57.84 ; tol=0.2
+F: $$P(C \mid \mathbf{X}) = \frac{P(\mathbf{X} \mid C)\, P(C)}{P(\mathbf{X})} \qquad\qquad P(C \mid \mathbf{X}) \propto P(C)\prod_{i=1}^{n} P(x_i \mid C) = P(C)\,P(x_1\mid C)\,P(x_2\mid C)\cdots P(x_n\mid C)$$
+ANS: $\text{Score}(\text{Yes})$ = 0.01411 ; tol=0.0002
+ANS: $\text{Score}(\text{No})$ = 0.01029 ; tol=0.0002
+ANS: $P(\text{Yes} \mid X)$ (%) = 57.84 ; tol=0.2
 S: <ol class="steps">
 <li><b>Priors:</b> $P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$.</li>
 <li><b>Formula:</b> $\text{Score}(C) = P(C) \times P(\text{Rainy}\mid C) \times P(\text{Mild}\mid C) \times P(\text{Normal}\mid C) \times P(\text{True}\mid C)$.</li>
@@ -223,8 +227,9 @@ E: Slide p. 56: Retrieve a similar case → Reuse its solution → Revise (adapt
 
 === calc | sub=6.4 | src=gen | marks=2
 Q: <p>A <b>distance-weighted k-NN</b> classifier ($k = 3$, weight $w = 1/d^2$) classifies query $q = (5, 5)$ using its 3 nearest training points: $P_1 = (5, 6)$ (Class <b>Yes</b>), $P_2 = (5, 2)$ (Class <b>No</b>), and $P_3 = (2, 5)$ (Class <b>No</b>). Compute the Euclidean distances $d_1, d_2$ and the total weighted votes for <b>Yes</b> and <b>No</b> (to 3 decimal places).</p>
-ANS: d1 = 1 ; tol=0.01
-ANS: d2 = 3 ; tol=0.01
+F: $$d(x, q) = \sqrt{(x_1 - q_1)^2 + (x_2 - q_2)^2 + \cdots + (x_n - q_n)^2} \qquad\qquad \text{Weight} = \frac{1}{(\text{Distance})^2}$$
+ANS: $d_1$ = 1 ; tol=0.01
+ANS: $d_2$ = 3 ; tol=0.01
 ANS: Total weight (Yes) = 1 ; tol=0.01
 ANS: Total weight (No) = 0.222 ; tol=0.005
 S: <ol class="steps">
@@ -246,6 +251,7 @@ Q: <p>A <b>k-NN numeric prediction</b> model ($k = 3$, Euclidean distance) predi
 <tr><td>$S_3$</td><td>9</td><td>9</td><td>96</td></tr>
 <tr><td>$S_4$</td><td>6</td><td>6</td><td>80</td></tr>
 <tr><td>$S_5$</td><td>8</td><td>6</td><td>89</td></tr></tbody></table>
+F: $$d(x, q) = \sqrt{(x_1 - q_1)^2 + (x_2 - q_2)^2 + \cdots + (x_n - q_n)^2}$$
 ANS: 3rd nearest distance = 3 ; tol=0.01
 ANS: Predicted mark = 80 ; tol=0.05
 S: <ol class="steps">
@@ -302,8 +308,9 @@ E: Slide p. 63: the S-shaped sigmoid function converts any real linear score $z 
 
 === calc | sub=6.5 | src=gen | marks=2
 Q: <p>A linear regression model predicting exam marks from study hours $x$ is given by $\hat{y} = 30 + 6x$. Using the four training points $(2, 40),\ (4, 57),\ (6, 65),\ (8, 80)$, compute the predicted mark at <b>$x = 7$ hours</b> and the <b>least-squares loss</b> $L(w, b) = \sum_{i=1}^{n}(y_i - wx_i - b)^2$.</p>
-ANS: Predicted mark at x=7 = 72 ; tol=0.01
-ANS: L(w,b) = 18 ; tol=0.01
+F: $$\hat{y} = b + w x \qquad\qquad L(w, b) = \sum_{i=1}^{n}\left(y_i - w x_i - b\right)^2$$
+ANS: Predicted mark at $x = 7$ = 72 ; tol=0.01
+ANS: $L(w, b)$ = 18 ; tol=0.01
 S: <ol class="steps">
 <li><b>Prediction at $x = 7$:</b> $\hat{y} = 30 + 6(7) = 30 + 42 = \mathbf{72}$.</li>
 <li><b>Residuals and squared residuals on each training point ($w = 6, b = 30$):</b><br>
@@ -372,10 +379,12 @@ Q: <p>Given the cancer screening confusion matrix below (10,000 patients), calcu
 <tr><td>cancer = yes</td><td>90</td><td>210</td><td>300</td></tr>
 <tr><td>cancer = no</td><td>140</td><td>9560</td><td>9700</td></tr>
 <tr><td>Total</td><td>230</td><td>9770</td><td>10000</td></tr></tbody></table>
+F: $$\text{Sensitivity (Recall)} = \frac{TP}{P} = \frac{TP}{TP + FN} \qquad\qquad \text{Specificity} = \frac{TN}{N} = \frac{TN}{FP + TN}$$
+$$\text{Precision} = \frac{TP}{P'} = \frac{TP}{TP + FP} \qquad\qquad F_1 = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$$
 ANS: Recall (%) = 30 ; tol=0.05
 ANS: Specificity (%) = 98.56 ; tol=0.05
 ANS: Precision (%) = 39.13 ; tol=0.05
-ANS: F1 (%) = 33.96 ; tol=0.05
+ANS: $F_1$ (%) = 33.96 ; tol=0.05
 S: <ol class="steps">
 <li><b>Identify cells:</b> $TP = 90$, $FN = 210$, $FP = 140$, $TN = 9560$; $P = 300$, $N = 9700$, $P' = 230$, $\text{All} = 10000$.</li>
 <li><b>Recall (Sensitivity):</b> $\dfrac{TP}{P} = \dfrac{90}{300} = 0.30 = \mathbf{30.00\%}$.</li>
@@ -390,12 +399,15 @@ Q: <p>An email spam filter is evaluated on a test set with the confusion matrix 
 <table class="data"><thead><tr><th>Actual \ Predicted</th><th>Spam (Yes)</th><th>Not Spam (No)</th></tr></thead><tbody>
 <tr><td>Spam (Yes)</td><td>320</td><td>43</td></tr>
 <tr><td>Not Spam (No)</td><td>20</td><td>538</td></tr></tbody></table>
+F: $$\text{Accuracy} = \frac{TP + TN}{\text{All}} \qquad\qquad \text{Error Rate} = \frac{FP + FN}{\text{All}} = 1 - \text{Accuracy}$$
+$$\text{Sensitivity (Recall)} = \frac{TP}{P} = \frac{TP}{TP + FN} \qquad\qquad \text{Specificity} = \frac{TN}{N} = \frac{TN}{FP + TN}$$
+$$\text{Precision} = \frac{TP}{P'} = \frac{TP}{TP + FP} \qquad\qquad F_1 = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$$
 ANS: Precision (%) = 94.12 ; tol=0.05
 ANS: Recall (%) = 88.15 ; tol=0.05
 ANS: Specificity (%) = 96.42 ; tol=0.05
 ANS: Accuracy (%) = 93.16 ; tol=0.05
 ANS: Error Rate (%) = 6.84 ; tol=0.05
-ANS: F1 (%) = 91.04 ; tol=0.05
+ANS: $F_1$ (%) = 91.04 ; tol=0.05
 S: <ol class="steps">
 <li><b>Totals:</b> $TP = 320$, $FN = 43$, $FP = 20$, $TN = 538$; $P = 363$, $N = 558$, $P' = 340$, $\text{All} = 921$.</li>
 <li><b>Precision:</b> $320 / (320 + 20) = 320 / 340 = \mathbf{94.12\%}$.</li>

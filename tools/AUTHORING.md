@@ -173,6 +173,8 @@ E: …
   Across the file, spread correct letters evenly over A–D (~25% each) and make the correct option the longest ≤25% of the time.
 - True/False: about half false; every false one has FIX:. Blanks: the key term only; list accepted spellings.
 - Calculations: verify every number in Python; the S: solution shows Given → Formula → Substitute → Compute → Answer.
+- **Exam-provided formulas (`F:`):** Whenever a course's final exam gives students the formulas (e.g. CIS 517 Data Mining), add an `F:` line right after `Q:` on every `calc` (and formula-based) question containing the **EXACT formula as written in the slides** (`$$ ... $$`) — **NEVER invent, rewrite, or change the slide formula**.
+- **`ANS:` math formatting:** Always write mathematical notation in `ANS:` labels using proper KaTeX (`Manhattan ($L_1$)`, `Supremum ($L_\infty$)`, `$Q_1$`, `$\|d_1\|$`, `$F_1$ (%)`) — NEVER raw ASCII like `L_inf`, `L1`, `||d1||`, or `C1 x`.
 - Descriptive: 3–6 R: marking points, as an examiner would tick them; M: is a complete, exam-length model answer.
 - Tables/data go in the stem as HTML tables (`<table class="data">`). Figures: inline SVG, or an image in img/.
 - Same HTML/KaTeX/escaping rules as lessons (`&lt;`, no currency `$`).
