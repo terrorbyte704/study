@@ -18,11 +18,44 @@
 <li><b>One extreme outlier:</b> strongly pulls the mean; median, trimmed mean, and mode stay stable.</li></ul></div>
 </div>
 
-<div class="worked"><div class="worked-title">🧮 Worked example 1: weighted mean &amp; frequency median</div>
+<details class="explain"><summary>Explain simply: mean vs. weighted mean vs. trimmed mean vs. median vs. mode</summary><div>
+<p><b>Central tendency</b> is just a formal way of asking: <i>"What is a typical or middle number in this dataset?"</i> Each measure handles unusual values differently:</p>
+<ul><li><b>Mean (ordinary average):</b> Add every number and divide by how many numbers there are. <b>Catch:</b> One giant outlier (like a billionaire walking into a coffee shop) drags the average way up and makes everyone look rich.</li>
+<li><b>Weighted mean:</b> Just like a normal average, except some values count more than others — for example, a 4-credit university class counts twice as heavily toward your GPA as a 2-credit class.</li>
+<li><b>Trimmed mean:</b> Chop off the highest and lowest extremes first, then average what remains. That way one unfair score or typo cannot skew the result.</li>
+<li><b>Median:</b> Sort every value from smallest to largest and pick the one standing right in the middle. Even if the richest person becomes 100 times richer, the middle person does not move!</li>
+<li><b>Mode:</b> Simply the value that appears most often. It is the <b>only</b> measure that works on plain text categories like hair color (you cannot add "brown + blond").</li></ul></div></details>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1: weighted mean, trimmed mean &amp; frequency median</div>
 <ol class="steps">
-<li><b>Weighted mean (course GPA):</b> marks 80, 90, 70 with credit hours 3, 2, 4 → $\bar{x}_w = \dfrac{3(80)+2(90)+4(70)}{3+2+4} = \dfrac{240+180+280}{9} = \dfrac{700}{9} = \mathbf{77.78}$ (plain mean would be 80).</li>
-<li><b>Trimmed mean (gymnastics):</b> scores 9.1, 9.4, 9.5, 9.6, 9.8 → drop 9.1 and 9.8 → $(9.4+9.5+9.6)/3 = \mathbf{9.5}$.</li>
-<li><b>Frequency median (children per family):</b> values 0, 1, 2, 3, 4 with frequencies 5, 9, 12, 6, 3 → cumulative frequencies 5, 14, <b>26</b>, 32, 35 ($N=35$, odd). Target position $= (35+1)/2 = 18$, which falls in cumulative bin 15–26 → <b>median = 2</b>.</li>
+<li><b>Weighted mean (course GPA):</b> marks $80, 90, 70$ with credit hours (weights) $3, 2, 4$:
+<div class="math-line">$$\bar{x}_w = \frac{3(80) + 2(90) + 4(70)}{3 + 2 + 4} = \frac{240 + 180 + 280}{9} = \frac{700}{9} = \mathbf{77.78}$$</div>
+<details class="explain"><summary>Explain simply: why divide by total weights (9) instead of number of courses (3)?</summary><div>
+<p>Think of each credit hour as one "copy" of that grade: three 80s, two 90s, and four 70s. Counting all of those weighted copies gives your true denominator:</p>
+<div class="math-line">$$3 + 2 + 4 = 9 \text{ total credit hours}$$</div>
+<p>If you mistakenly divided the weighted sum by the number of courses ($n = 3$), you would get an impossible score:</p>
+<div class="math-line">$$\frac{700}{3} = 233.3 \quad (\text{not even a valid grade!})$$</div>
+<p>And taking a plain unweighted average would wrongly treat a 2-credit class the same as a 4-credit class:</p>
+<div class="math-line">$$\frac{80 + 90 + 70}{3} = 80 \neq 77.78$$</div></div></details></li>
+<li><b>Trimmed mean (gymnastics scores):</b> sorted scores $9.1, 9.4, 9.5, 9.6, 9.8$ → drop the lowest ($9.1$) and highest ($9.8$):
+<div class="math-line">$$\bar{x}_{\text{trim}} = \frac{9.4 + 9.5 + 9.6}{3} = \mathbf{9.5}$$</div></li>
+<li><b>Frequency median (children per family, $N = 35$):</b> data is given as a <i>frequency table</i> instead of writing all 35 numbers out:
+<table class="data"><thead><tr><th>Value (children)</th><th>Frequency (count)</th><th>Cumulative frequency</th><th>Sorted positions covered</th></tr></thead><tbody>
+<tr><td>0</td><td>5</td><td>5</td><td>positions 1 – 5</td></tr>
+<tr><td>1</td><td>9</td><td>$5 + 9 = 14$</td><td>positions 6 – 14</td></tr>
+<tr><td><b>2</b></td><td>12</td><td>$14 + 12 = \mathbf{26}$</td><td><b>positions 15 – 26</b> ← #18 is here!</td></tr>
+<tr><td>3</td><td>6</td><td>$26 + 6 = 32$</td><td>positions 27 – 32</td></tr>
+<tr><td>4</td><td>3</td><td>$32 + 3 = 35$ ($= N$)</td><td>positions 33 – 35</td></tr>
+</tbody></table>
+<div class="math-line">$$\text{Target position (odd } N=35\text{)} = \frac{N + 1}{2} = \frac{35 + 1}{2} = \mathbf{18}\text{th value} \implies \text{falls in positions } 15\text{–}26 \implies \mathbf{\text{median} = 2}$$</div>
+<details class="explain"><summary>Explain simply: what are frequency and cumulative frequency, and why is the 18th value equal to 2?</summary><div>
+<p><b>Frequency</b> just tells you how many times each value repeats, saving you from writing out a giant list. If you <i>did</i> write all $35$ families in sorted order, it would look like:</p>
+<p><code>0, 0, 0, 0, 0</code> (5 zeros: #1 to #5) · <code>1, 1, 1, 1, 1, 1, 1, 1, 1</code> (9 ones: #6 to #14) · <code>2, 2, 2, <b>2</b>, ...</code> (12 twos: #15 to #26) · six <code>3</code>s (#27 to #32) · three <code>4</code>s (#33 to #35).</p>
+<p><b>Cumulative frequency</b> is simply the running total of counts as you walk down the table:</p>
+<div class="math-line">$$5 \;\longrightarrow\; 14 \;\longrightarrow\; 26 \;\longrightarrow\; 32 \;\longrightarrow\; 35$$</div>
+<p>Each running total tells you the <i>last seat number</i> occupied by that value. Because seat $18$ comes after $14$ (the last <code>1</code>) and at or before $26$ (the last <code>2</code>), the 18th number in the sorted list MUST be <b>2</b>.</p>
+<p>If $N$ were even (say $N = 36$), you would look up the two middle seats in the same table and average their values:</p>
+<div class="math-line">$$\frac{N}{2} = 18 \qquad \text{and} \qquad \frac{N}{2} + 1 = 19$$</div></div></details></li>
 </ol></div>
 
 <h3>Symmetric vs. skewed distributions &amp; boxplot shape <span class="src">pp. 17, 23</span></h3>
@@ -77,6 +110,15 @@
 <tr><td><b>Negatively (left) skewed</b></td><td>$\text{mean} &lt; \text{median} &lt; \text{mode}$</td><td>$Q_2$ is closer to $Q_3$; longer lower box half and/or <b>long left whisker/tail</b></td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: what is skewness, why does the tail pull the mean, and how do I spot it on a boxplot?</summary><div>
+<p><b>Skewness just means lopsidedness.</b> If a distribution hill mirrors itself evenly on both sides, it is <b>symmetric</b>. If one side stretches out into a long skinny <b>tail</b> of extreme values, it is <b>skewed</b>.</p>
+<p><b>Memory trick — always name skew after the LONG TAIL (not the tall hump!):</b></p>
+<ul><li><b>Positively (right) skewed:</b> Long tail stretches to the <b>right</b> toward high numbers (like salaries: most people earn normal pay, while a few executives stretch the right tail).</li>
+<li><b>Negatively (left) skewed:</b> Long tail stretches to the <b>left</b> toward low numbers (like an easy quiz where almost everyone gets 90+ and a few students score 20).</li></ul>
+<p><b>Why does the order change?</b> The <b>mode</b> stays at the tallest peak and the <b>median</b> stays near the middle person, while the <b>mean</b> gets pulled like a magnet toward the long tail:</p>
+<div class="math-line">$$\text{Right-skewed: } \text{mode} &lt; \text{median} &lt; \text{mean} \qquad \text{Left-skewed: } \text{mean} &lt; \text{median} &lt; \text{mode}$$</div>
+<p><b>Spotting it on a boxplot:</b> Look at the line inside the box ($Q_2$) and the two whiskers. Whichever side has the <b>longer whisker</b> and the <b>wider half of the box</b> is the side with the long tail!</p></div></details>
+
 <h3>Dispersion: quartiles, five-number summary &amp; boxplots <span class="src">pp. 22–23</span></h3>
 <div class="formula">$$IQR = Q_3 - Q_1 \qquad\qquad \text{Outlier if } x &lt; Q_1 - 1.5 \times IQR \;\text{ or }\; x &gt; Q_3 + 1.5 \times IQR$$</div>
 <dl class="defs">
@@ -84,6 +126,16 @@
 <dt>Five-number summary</dt><dd><b>Minimum, $Q_1$, Median ($Q_2$), $Q_3$, Maximum</b> (never includes the mean!).</dd>
 <dt>Boxplot anatomy</dt><dd>Box ends sit at $Q_1$ and $Q_3$ (box length/height = $IQR$); inner line marks the median ($Q_2$); <b>whiskers</b> extend to the most extreme <i>non-outlier</i> min and max; points beyond the $1.5 \times IQR$ fences are plotted individually as <b>outliers</b>. (Values exactly on a fence are NOT outliers.)</dd>
 </dl>
+
+<details class="explain"><summary>Explain simply: what are quartiles, IQR, and why multiply IQR by 1.5 to catch outliers?</summary><div>
+<p><b>Dispersion</b> simply asks: <i>"How spread out are the numbers?"</i> Are test scores tightly clustered around 75, or scattered wildly from 20 to 100?</p>
+<p><b>Quartiles</b> slice a sorted list into <b>four equal quarters</b> (25% of the values in each slice), like cutting a loaf of bread into 4 pieces using 3 cuts: $Q_1$ (25% mark), $Q_2$ (the 50% middle = median), and $Q_3$ (75% mark).</p>
+<p><b>IQR (Interquartile Range)</b> is simply the width of the <b>middle 50%</b> of your data — the length of the box itself:</p>
+<div class="math-line">$$\text{IQR} = Q_3 - Q_1$$</div>
+<p>Because the IQR ignores the extreme top 25% and bottom 25%, one crazy outlier cannot distort it.</p>
+<p><b>Why the 1.5 rule?</b> Statisticians use $1.5$ box-widths below $Q_1$ and above $Q_3$ as two invisible cutoff fences:</p>
+<div class="math-line">$$\text{Lower fence} = Q_1 - 1.5 \times \text{IQR}, \qquad \text{Upper fence} = Q_3 + 1.5 \times \text{IQR}$$</div>
+<p>Any data point sitting strictly beyond either fence is flagged as an <b>outlier</b> (an unusually extreme value).</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example 2: full summary &amp; boxplot of salaries (in thousands, n = 12)</div>
 <ol class="steps">
@@ -95,6 +147,8 @@
 <li><b>Outlier check:</b> $30 \dots 70 \in [21.5, 93.5]$, while $\mathbf{110 &gt; 93.5}$ → <b>110 is an outlier</b>. Right whisker stops at 70.</li>
 </ol></div>
 
+<div class="fig-row">
+<figure class="fig"><img src="img/boxplot-anatomy.png" alt="Slide diagram of boxplot anatomy showing Min, Q1, Median, Q3, Max, Box, and Whiskers"><figcaption>Boxplot anatomy directly from Slide p. 23.</figcaption></figure>
 <figure class="fig"><svg viewBox="0 0 620 148" width="620" role="img" aria-label="Horizontal boxplot of salary data: whisker 30 to 48.5, box 48.5 to 66.5 with median 54, right whisker to 70, upper fence 93.5, outlier dot at 110">
 <line x1="95" y1="58" x2="197" y2="58" class="s-accent2" stroke-width="2"/><line x1="95" y1="43" x2="95" y2="73" class="s-accent2" stroke-width="2"/>
 <rect x="197" y="33" width="99" height="50" class="f-card s-accent2" stroke-width="2"/>
@@ -108,6 +162,12 @@
 <g font-size="10" text-anchor="middle" class="t-muted"><text x="95" y="98">30</text><text x="197" y="98">48.5</text><text x="232" y="98">54</text><text x="296" y="98">66.5</text><text x="322" y="98">70</text><text x="535" y="82" class="f-hot">110 (outlier)</text></g>
 <text x="310" y="143" font-size="11" text-anchor="middle" class="t-muted">Salary (thousands USD): whisker stops at 70, NOT at outlier 110</text>
 </svg><figcaption>Annotated boxplot of the worked salary dataset ($IQR = 18$, fences $21.5$ and $93.5$).</figcaption></figure>
+</div>
+<details class="explain"><summary>Explain simply: how to find Q1 and Q3 on odd vs. even lists, and why the whisker stops at 70</summary><div>
+<p><b>Splitting into halves:</b> Always sort the list from smallest to largest first.</p>
+<ul><li><b>Even count</b> (like $n = 12$ here): split cleanly into the bottom $6$ numbers and top $6$ numbers. $Q_1$ is the median of the bottom $6$, and $Q_3$ is the median of the top $6$.</li>
+<li><b>Odd count</b> (say $n = 11$): the single middle 6th number is the median ($Q_2$). Leave that middle number out, then take $Q_1$ as the median of the bottom $5$ numbers and $Q_3$ as the median of the top $5$ numbers.</li></ul>
+<p><b>Whiskers vs. fences:</b> The two fences ($21.5$ and $93.5$) are <i>invisible boundary lines</i>, NOT where you draw the whiskers! Anything past a fence (like $110$) gets drawn as a separate outlier dot, and the whisker stops at the largest <b>real data value</b> still inside the safe zone — which is $70$.</p></div></details>
 
 <h3>Variance, standard deviation &amp; the normal curve <span class="src">pp. 18–19</span></h3>
 <div class="formula">$$\sigma^2 = \operatorname{var}(X) = E\left[(X - \mu)^2\right] = \frac{1}{N}\sum_{i=1}^{N}(x_i - \mu)^2 = \frac{1}{N}\sum_{i=1}^{N} x_i^2 - \mu^2 \qquad \sigma = \sqrt{\sigma^2}$$</div>
@@ -132,14 +192,40 @@
 
 <p><b>Boundary cases for variance:</b> all values equal → $\sigma^2 = \sigma = 0$ (never negative); outliers inflate $\sigma^2$ heavily because deviations from $\mu$ are squared.</p>
 
+<details class="explain"><summary>Explain simply: what do variance, standard deviation, and the 68-95-99.7 bell curve mean?</summary><div>
+<p><b>Variance and standard deviation</b> both answer one simple question: <i>"On average, how far away are the data points from the mean?"</i></p>
+<p>If every student in a class scored $80$, nobody is far from the average, so spread is $0$. If half scored $40$ and half scored $100$, the spread is large.</p>
+<p><b>Why do we have TWO measures?</b> To stop positive and negative gaps from canceling each other out, we square every gap first — giving <b>variance</b> (which is in awkward squared units, like squared USD). Taking the square root brings the number back to normal units (plain USD) — that is <b>standard deviation</b>!</p>
+<p><b>Reading the 68-95-99.7 bell curve:</b> On a symmetric bell-shaped curve, standard deviation ($\sigma$) acts like a step-size ruler starting from the center ($\mu$):</p>
+<ul><li>About <b>68%</b> of all values land within $1$ step of the average ($\mu \pm 1\sigma$).</li>
+<li>About <b>95%</b> land within $2$ steps ($\mu \pm 2\sigma$).</li>
+<li>Almost everything (<b>99.7%</b>) lands within $3$ steps ($\mu \pm 3\sigma$).</li></ul></div></details>
+
 <div class="worked"><div class="worked-title">🧮 Worked example 3: variance &amp; standard deviation (N = 8)</div>
 <ol class="steps">
-<li><b>Given:</b> 2, 4, 4, 4, 5, 5, 7, 9 → $\mu = 40/8 = 5$.</li>
-<li><b>Deviations $x_i - \mu$:</b> −3, −1, −1, −1, 0, 0, 2, 4 → <b>Squared:</b> 9, 1, 1, 1, 0, 0, 4, 16 (sum $= 32$).</li>
-<li><b>Population:</b> $\sigma^2 = 32/8 = \mathbf{4}$, $\sigma = \sqrt{4} = \mathbf{2}$. (Shortcut: $\sum x_i^2 = 232 \Rightarrow 232/8 - 5^2 = 29 - 25 = 4$.)</li>
-<li><b>Sample (if requested):</b> $s^2 = 32/7 = 4.571$, $s = \sqrt{4.571} = 2.138$.</li>
+<li><b>Find the mean ($\mu$):</b> given $2, 4, 4, 4, 5, 5, 7, 9$ ($N = 8$):
+<div class="math-line">$$\mu = \frac{2 + 4 + 4 + 4 + 5 + 5 + 7 + 9}{8} = \frac{40}{8} = \mathbf{5}$$</div></li>
+<li><b>Find each distance from the mean ($x_i - \mu$), then square it:</b>
+<table class="data"><thead><tr><th>Value $x_i$</th><th>2</th><th>4</th><th>4</th><th>4</th><th>5</th><th>5</th><th>7</th><th>9</th><th>Sum</th></tr></thead><tbody>
+<tr><td>$x_i - 5$</td><td>−3</td><td>−1</td><td>−1</td><td>−1</td><td>0</td><td>0</td><td>+2</td><td>+4</td><td>0</td></tr>
+<tr><td>$(x_i - 5)^2$</td><td>9</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>4</td><td>16</td><td><b>32</b></td></tr>
+</tbody></table></li>
+<li><b>Population variance ($\sigma^2$) &amp; standard deviation ($\sigma$):</b> average the squared distances ($\div N = 8$), then take the square root:
+<div class="math-line">$$\sigma^2 = \frac{32}{8} = \mathbf{4} \qquad\Longrightarrow\qquad \sigma = \sqrt{4} = \mathbf{2}$$</div></li>
+<li><b>Sample version ($s^2, s$, only if the problem says "sample"):</b> divide by $n - 1 = 7$ instead of $8$:
+<div class="math-line">$$s^2 = \frac{32}{7} = \mathbf{4.571} \qquad\Longrightarrow\qquad s = \sqrt{4.571} = \mathbf{2.138}$$</div></li>
 </ol>
-<div class="verdict">Answer: σ² = 4, σ = 2 (sample: s² = 4.57, s = 2.14).</div></div>
+<details class="explain"><summary>Explain simply: why square the distances, when to divide by N vs. (n minus 1), and how the shortcut formula works</summary><div>
+<p><b>1. Why square every distance from the mean?</b> If you just add the raw gaps from the mean, the negatives and positives ALWAYS cancel out to zero:</p>
+<div class="math-line">$$-3 - 1 - 1 - 1 + 0 + 0 + 2 + 4 = 0$$</div>
+<p>Squaring every gap makes all numbers positive (and makes big outliers stand out). Then <b>standard deviation</b> takes the square root to return to normal units (like USD or cm, instead of squared USD):</p>
+<div class="math-line">$$\sigma = \sqrt{\sigma^2}$$</div>
+<p><b>2. Population vs. Sample:</b> Divide by $N$ (default in Data Mining slides) when your numbers are the <i>entire</i> group. Divide by $n - 1$ only when the problem says your numbers are a small <i>sample</i> taken from a larger group — dividing by one less compensates for small samples slightly underestimating the true spread.</p>
+<p><b>3. How the one-pass shortcut formula works:</b> Instead of subtracting $\mu$ from every single number, you can square every original number, take the average of those squares, and subtract $\mu^2$:</p>
+<div class="math-line">$$\sum_{i=1}^{N} x_i^2 = 2^2 + 4^2 + 4^2 + 4^2 + 5^2 + 5^2 + 7^2 + 9^2 = 4 + 16 + 16 + 16 + 25 + 25 + 49 + 81 = \mathbf{232}$$</div>
+<div class="math-line">$$\sigma^2 = \frac{1}{N}\sum_{i=1}^{N} x_i^2 - \mu^2 = \frac{232}{8} - 5^2 = 29 - 25 = \mathbf{4}$$</div>
+<p>Exact same answer in a single pass through the data!</p></div></details>
+<div class="verdict">Answer: Population σ² = 4, σ = 2 (Sample: s² = 4.57, s = 2.14).</div></div>
 
 <div class="lab" data-lab="central"></div>
 <div class="lab" data-lab="wmean"></div>

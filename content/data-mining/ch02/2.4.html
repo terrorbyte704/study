@@ -7,6 +7,13 @@
 <tr><td><b>Dissimilarity matrix</b> ($n \times n$)</td><td>Table storing pairwise distances $d(i, j)$ between $n$ objects</td><td>Usually symmetric ($d(i,j)=d(j,i)$) with $0$s on the diagonal → stored as a <b>lower-triangular matrix</b></td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: similarity vs. dissimilarity, and data matrix vs. dissimilarity matrix</summary><div>
+<p><b>Proximity</b> is just the umbrella word for "how close or far apart two objects are." It comes in two opposite flavors:</p>
+<ul><li><b>Similarity:</b> Scores how <i>alike</i> two items are (usually from $0$ to $1$). <b>Higher = more alike</b> ($1$ means identical).</li>
+<li><b>Dissimilarity (distance):</b> Scores how <i>different</i> two items are (like kilometers between two cities). <b>Lower = more alike</b> ($0$ means zero difference).</li></ul>
+<p><b>Data matrix vs. Dissimilarity matrix:</b> A <b>data matrix</b> is your ordinary table of raw info (rows = people, columns = attributes like Age and Salary). A <b>dissimilarity matrix</b> is like a road-map mileage chart: both rows AND columns are the objects, and each cell holds the distance between Object $i$ and Object $j$.</p>
+<p><b>Why store only a lower triangle?</b> Every object has distance $0$ from itself (the diagonal), and the distance from A to B equals the distance from B to A (symmetric). Writing the top-right half would just repeat the exact same numbers!</p></div></details>
+
 <h3>Nominal attributes (categorical) <span class="tag">Self-study slide</span> <span class="src">p. 38</span></h3>
 <div class="grid two">
 <div class="tile"><h4>Method 1: simple matching (mismatch ratio)</h4>
@@ -15,6 +22,14 @@
 <div class="tile"><h4>Method 2: binary attributes (one-hot encoding)</h4>
 <p>Create a <b>new asymmetric binary attribute for each of the $M$ nominal states</b> (e.g. colour with 4 states → red = (1,0,0,0), blue = (0,1,0,0)), then apply binary proximity measures.</p></div>
 </div>
+
+<details class="explain"><summary>Explain simply: how do we measure distance between text labels like colors or cities?</summary><div>
+<p>You cannot subtract "Riyadh minus Jeddah" or "red minus blue." So we compare text categories (nominal attributes) in two simple ways:</p>
+<p><b>Method 1 (Simple matching):</b> Line two people up column by column, count how many columns <b>disagree</b> ($p - m$), and divide by the total number of columns ($p$):</p>
+<div class="math-line">$$\text{Dissimilarity} = \frac{\text{mismatches}}{\text{total attributes}} = \frac{p - m}{p}$$</div>
+<p>If $2$ out of $4$ attributes disagree, the distance is $0.5$ (50% different).</p>
+<p><b>Method 2 (One-hot encoding):</b> Turn every possible category choice into its own Yes/No ($1$ or $0$) switch. If "Color" has $4$ options (red, blue, green, yellow), then "red" becomes <code>(1, 0, 0, 0)</code> and "blue" becomes <code>(0, 1, 0, 0)</code>. Once converted into $1$s and $0$s, you can use binary distance formulas on them!</p></div></details>
+
 <div class="worked"><div class="worked-title">🧮 Worked example: nominal simple matching</div>
 <p>Given $p = 4$ nominal attributes (colour, job, city, status): $A = (\text{red, teacher, Riyadh, single})$, $B = (\text{red, engineer, Riyadh, married})$. Matches: colour &amp; city ($m = 2$). Dissimilarity $d(A, B) = \dfrac{4 - 2}{4} = \mathbf{0.5}$ (similarity $= 0.5$).</p></div>
 
@@ -38,8 +53,15 @@
 </svg></figure></div>
 </div>
 
-<div class="formula">$$d_{\text{sym}}(i, j) = \frac{r + s}{q + r + s + t} \qquad d_{\text{asym}}(i, j) = \frac{r + s}{q + r + s} = \frac{b + c}{a + b + c}$$</div>
+<div class="formula">$$d_{\text{sym}}(i, j) = \frac{r + s}{q + r + s + t} \qquad\qquad d_{\text{asym}}(i, j) = \frac{r + s}{q + r + s} = \frac{b + c}{a + b + c}$$</div>
 <p><b>Boundary cases:</b> $r = s = 0 \Rightarrow d = 0$; $q = t = 0 \Rightarrow d = 1$. If both vectors are all-zero ($q = r = s = 0$), asymmetric distance is undefined ($0/0$). Adding shared zeros increases $t$, lowering $d_{\text{sym}}$ while leaving $d_{\text{asym}}$ unchanged.</p>
+<details class="explain"><summary>Explain simply: what is the 2x2 table, why drop both-zero pairs, and why leave out Gender?</summary><div>
+<p><b>Reading the table:</b> Imagine comparing two hospital patients across a checklist of Yes ($1$) / No ($0$) medical tests. Every test lands in one of 4 counts:</p>
+<ul><li><b>$q$ (both $1$):</b> Both patients tested positive — strong evidence they share the same condition.</li>
+<li><b>$r$ and $s$ (disagreements):</b> One tested positive and the other negative — clear differences.</li>
+<li><b>$t$ (both $0$):</b> Neither patient has the disease.</li></ul>
+<p><b>Why drop $t$ (both-zero) for asymmetric binary?</b> Imagine 50 rare disease tests where both patients test <b>negative ($0$)</b> on 48 of them. Two people both <i>not</i> having Ebola does NOT make them medically similar! In <b>asymmetric binary</b> attributes, $1$ (present/positive) is rare and informative while $0$ (absent/negative) is the boring default — so we drop $t$ completely.</p>
+<p><b>Why leave out Gender?</b> Gender is <b>symmetric</b> — Male and Female are equally common and equally important, so neither state is an unimportant default you can ignore. Mixing Gender into an asymmetric formula breaks that rule.</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example 1 (slide p. 37 &amp; past exam 2020-a): Jack, Mary &amp; Jim (X, Y, Z)</div>
 <table class="data"><thead><tr><th>Patient (Exam alias)</th><th>Gender</th><th>Fever</th><th>Cough</th><th>Test-1</th><th>Test-2</th><th>Test-3</th><th>Test-4</th></tr></thead><tbody>
@@ -68,6 +90,18 @@ $d(Y, Z) = \dfrac{r + s}{q + r + s} = \dfrac{2 + 1}{1 + 2 + 1} = \dfrac{3}{4} = 
 </tbody></table>
 
 <p><b>Metric properties (p. 33):</b> A distance is a <b>metric</b> if it obeys: (1) <b>Positivity:</b> $d(i, j) &gt; 0$ for $i \ne j$ and $d(i, i) = 0$; (2) <b>Symmetry:</b> $d(i, j) = d(j, i)$; (3) <b>Triangle inequality:</b> $d(i, j) \le d(i, k) + d(k, j)$. (Nonmetric dissimilarities exist, e.g. set differences.) For any pair of points, <b>$L_1 \ge L_2 \ge L_\infty$</b> (all equal if only one coordinate differs).</p>
+
+<details class="explain"><summary>Explain simply: Manhattan vs. Euclidean vs. Supremum distance, and what is the triangle inequality?</summary><div>
+<p>Imagine walking from your house at $(1, 2)$ to a cafe at $(3, 5)$ — that is $2$ blocks East and $3$ blocks North. Minkowski is just one master formula with a dial $p$ that produces three everyday ways to measure that same trip:</p>
+<p><b>1. Manhattan distance ($p = 1$, walking city blocks):</b> You cannot walk through buildings, so you follow the grid streets — $2$ blocks East plus $3$ blocks North:</p>
+<div class="math-line">$$L_1 = |3 - 1| + |5 - 2| = 2 + 3 = 5$$</div>
+<p><b>2. Euclidean distance ($p = 2$, straight line "as the crow flies"):</b> A bird flies straight diagonally from your house to the cafe, using the school Pythagorean theorem:</p>
+<div class="math-line">$$L_2 = \sqrt{(3 - 1)^2 + (5 - 2)^2} = \sqrt{2^2 + 3^2} = \sqrt{13} \approx 3.61$$</div>
+<p><b>3. Supremum distance ($p \to \infty$, single biggest gap):</b> Ignore all smaller differences and keep ONLY the <b>single largest gap</b> across all columns (like counting moves for a chess king that can step diagonally):</p>
+<div class="math-line">$$L_\infty = \max(|3 - 1|,\; |5 - 2|) = \max(2,\; 3) = 3$$</div>
+<p>Notice that walking city blocks ($5$) is always longest, flying straight ($3.61$) is shorter, and taking only the single biggest gap ($3$) is shortest!</p>
+<p><b>What is the Triangle Inequality?</b> It is just common sense about shortcuts: going straight from Home ($i$) to the Cafe ($j$) can NEVER be longer than making a detour stop at a Park ($k$) along the way:</p>
+<div class="math-line">$$d(\text{Home}, \text{Cafe}) \le d(\text{Home}, \text{Park}) + d(\text{Park}, \text{Cafe})$$</div></div></details>
 
 <figure class="fig"><svg viewBox="0 0 650 245" width="650" role="img" aria-label="Left: 2D grid showing slide points x1(1,2), x2(3,5), x3(2,0), x4(4,5) with Manhattan L1 path=5, Euclidean L2 line=3.61, and Supremum L-infinity projection=3 between x1 and x2. Right: unit distance balls for L1 diamond, L2 circle, and L-infinity square">
 <!-- Left: 4 slide points -->
@@ -117,13 +151,56 @@ $d(Y, Z) = \dfrac{r + s}{q + r + s} = \dfrac{2 + 1}{1 + 2 + 1} = \dfrac{3}{4} = 
 <div class="lab" data-lab="minkowski"></div>
 
 <h3>Why scale matters: data transformation &amp; normalization <span class="src">pp. 57–58</span></h3>
-<p><b>Data transformation</b> maps an attribute's values onto replacement values (methods: <b>smoothing, attribute/feature construction, aggregation, normalization, discretization</b>). <b>Normalization</b> scales numeric attributes to comparable ranges so large-unit columns do not dominate Minkowski distances:</p>
+<p><b>Data transformation</b> maps an attribute's values onto replacement values (methods: <b>smoothing, attribute/feature construction, aggregation, normalization, discretization</b>). <b>Normalization</b> scales numeric attributes to comparable ranges so large-unit columns (e.g. income in thousands) do not overpower small-unit columns (e.g. age) in distance formulas:</p>
 
-<table class="compare"><thead><tr><th>Method</th><th>Formula</th><th>Boundary notes &amp; slide example (p. 58)</th></tr></thead><tbody>
-<tr><td><b>Min-max</b></td><td>$v' = \dfrac{v - \min_A}{\max_A - \min_A}(\text{new\_max}_A - \text{new\_min}_A) + \text{new\_min}_A$</td><td>Maps $[\min_A, \max_A]$ linearly to $[\text{new\_min}_A, \text{new\_max}_A]$; outliers compress normal values.<br><b>Slide:</b> income $[12{,}000, 98{,}000] \to [0, 1]$: $v = 73{,}600 \Rightarrow \dfrac{73{,}600 - 12{,}000}{86{,}000} = \mathbf{0.716}$. <i>(Slide prose wrote 73,000, formula used 73,600.)</i></td></tr>
-<tr><td><b>Z-score</b></td><td>$v' = \dfrac{v - \mu_A}{\sigma_A}$</td><td>Distance from mean in $\sigma$ units; no fixed bounds; handles outliers better than min-max.<br><b>Slide:</b> $\mu = 54{,}000, \sigma = 16{,}000$: $v = 73{,}600 \Rightarrow \dfrac{19{,}600}{16{,}000} = \mathbf{1.225}$.</td></tr>
-<tr><td><b>Decimal scaling</b></td><td>$v' = \dfrac{v}{10^j}$, smallest integer $j$ with $\max(|v'|) &lt; 1$</td><td>Set $j$ by the largest <b>absolute</b> value (negatives included!). If $\max|v| = 1000$, $j = 4$ (since $1.0$ is not $&lt; 1$).<br><b>Example:</b> range $[-986, 917] \Rightarrow j = 3 \Rightarrow -0.986, 0.917$.</td></tr>
-</tbody></table>
+<details class="explain"><summary>Explain simply: why do big-number columns like salary overpower small columns like age?</summary><div>
+<p>Suppose you compare two customers using <b>Age</b> (years) and <b>Salary</b> (USD). Customer A is $25$ years old earning $30{,}000$ USD; Customer B is $65$ years old earning $30{,}100$ USD. They are $40$ years apart in age, yet their salaries are almost identical!</p>
+<p>If you plug those raw numbers into Euclidean distance, the tiny $100$ USD salary difference completely drowns out the massive $40$-year age gap:</p>
+<div class="math-line">$$\text{Age gap}^2 = 40^2 = 1{,}600 \qquad \text{vs.} \qquad \text{Salary gap}^2 = 100^2 = 10{,}000$$</div>
+<p>Salary dominates the formula simply because it is written in bigger numbers, not because it is more important! <b>Normalization</b> rescales every column onto the same fair playing field (like $0$ to $1$) so Age and Salary get an equal voice.</p></div></details>
+
+<div class="tile" style="margin:.9rem 0">
+<h4>1. Min-Max Normalization (maps to a fixed range $[\text{new\_min}_A, \text{new\_max}_A]$)</h4>
+<div class="formula">$$v' = \frac{v - \min_A}{\max_A - \min_A}\left(\text{new\_max}_A - \text{new\_min}_A\right) + \text{new\_min}_A$$</div>
+<p><b>When to use:</b> When you need values bounded inside a fixed range like $[0, 1]$ or $[-1, 1]$. Sensitive to outliers (one huge max squashes all normal points near $0$).</p>
+<div class="math-line">$$\text{Slide p. 58: income } [12{,}000,\; 98{,}000] \to [0,\; 1], \quad v = 73{,}600$$</div>
+<div class="math-line">$$v' = \frac{73{,}600 - 12{,}000}{98{,}000 - 12{,}000}(1 - 0) + 0 = \frac{61{,}600}{86{,}000} = \mathbf{0.716}$$</div>
+<details class="explain"><summary>Explain simply: how Min-Max works step by step (and when the new range is not 0 to 1)</summary><div>
+<p>Think of Min-Max as <b>3 easy steps</b>:</p>
+<ol><li><b>Shift the bottom to $0$:</b> Subtract the old minimum ($\min_A$) from your value ($v$).</li>
+<li><b>Turn it into a percentage ($0$ to $1$):</b> Divide by the old span ($\max_A - \min_A$). Here, $73{,}600$ sits $71.6\%$ of the way from $12{,}000$ up to $98{,}000$:
+<div class="math-line">$$\frac{61{,}600}{86{,}000} = 0.716 \quad (71.6\%)$$</div></li>
+<li><b>Stretch and shift into your new range:</b> Multiply by the new width and add the new starting point ($\text{new\_min}_A$). For example, if your target range were $[-1, 1]$ instead of $[0, 1]$:
+<div class="math-line">$$v' = 0.716 \times (1 - (-1)) + (-1) = 0.716 \times 2 - 1 = 0.432$$</div></li></ol>
+<p><i>(Note: Slide p. 58 text wrote 73,000 by typo, while the slide equation plugged in 73,600.)</i></p></div></details>
+</div>
+
+<div class="tile" style="margin:.9rem 0">
+<h4>2. Z-Score Normalization (zero-mean standardization)</h4>
+<div class="formula">$$v' = \frac{v - \mu_A}{\sigma_A}$$</div>
+<p><b>When to use:</b> When actual $\min$/$\max$ are unknown or outliers dominate Min-Max. No fixed bounds; $v' = 0$ means right at the mean.</p>
+<div class="math-line">$$\text{Slide p. 58: } \mu_A = 54{,}000, \quad \sigma_A = 16{,}000, \quad v = 73{,}600$$</div>
+<div class="math-line">$$v' = \frac{73{,}600 - 54{,}000}{16{,}000} = \frac{19{,}600}{16{,}000} = \mathbf{1.225}$$</div>
+<details class="explain"><summary>Explain simply: what does a Z-score of 1.225 actually mean?</summary><div>
+<p>A Z-score simply tells you <b>how many standard-deviation steps above or below the average</b> your number sits:</p>
+<div class="math-line">$$73{,}600 - 54{,}000 = +19{,}600 \text{ above average}$$</div>
+<div class="math-line">$$\frac{+19{,}600}{16{,}000} = +1.225 \text{ standard deviations above average}$$</div>
+<p>A score of $0$ means right on the average; a <b>positive</b> Z-score means above average; a <b>negative</b> Z-score means below average.</p></div></details>
+</div>
+
+<div class="tile" style="margin:.9rem 0">
+<h4>3. Decimal Scaling Normalization</h4>
+<div class="formula">$$v' = \frac{v}{10^j} \qquad \text{where } j \text{ is the smallest integer with } \max(|v'|) &lt; 1$$</div>
+<p><b>When to use:</b> Quick shift of the decimal point by $j$ places based on the largest <b>absolute</b> value (check negatives too!).</p>
+<div class="math-line">$$\text{Slide p. 58: range } [-986,\; 917] \implies \max|v| = 986 \text{ (3 digits)} \implies j = 3$$</div>
+<div class="math-line">$$-986 \to \frac{-986}{10^3} = \mathbf{-0.986}, \qquad 917 \to \frac{917}{10^3} = \mathbf{0.917}$$</div>
+<details class="explain"><summary>Explain simply: why does a max value of 1000 need 4 decimal shifts instead of 3?</summary><div>
+<p>Decimal scaling simply slides the decimal point left until EVERY number in the column has an absolute value <b>strictly less than $1$</b> (NOT equal to $1$!).</p>
+<p>If the largest value is $1000$ and you try $j = 3$ shifts, you land right on $1.0$, which breaks the "strictly less than $1$" rule:</p>
+<div class="math-line">$$j = 3 \implies \frac{1000}{10^3} = 1.0 \quad (\text{fails } &lt; 1!)$$</div>
+<p>So you move up to $j = 4$ shifts:</p>
+<div class="math-line">$$j = 4 \implies \frac{1000}{10^4} = 0.1 &lt; 1 \quad (\text{valid!})$$</div></div></details>
+</div>
 
 <div class="lab" data-lab="normalize"></div>
 

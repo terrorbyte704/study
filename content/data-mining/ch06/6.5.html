@@ -1,12 +1,24 @@
 <h3>1 · Linear Regression &amp; Least-Squares Loss <span class="src">pp. 59–61</span></h3>
 <p>Linear regression predicts a <b>continuous numeric target</b> from one feature ($\hat{y} = b + wx$) or multiple features ($\hat{y} = b + w_1x_1 + \cdots + w_nx_n$, a flat plane in 3-D).</p>
-<div class="formula">$$\hat{y} = b + w x \qquad\qquad L(w, b) = \sum_{i=1}^{n}\left(y_i - w x_i - b\right)^2$$</div>
+<div class="grid two">
+<div class="tile"><h4>Linear Regression Line</h4>
+<div class="formula">$$\hat{y} = b + w x$$</div></div>
+<div class="tile"><h4>Least-Squares Loss (Sum of Squared Residuals)</h4>
+<div class="formula">$$L(w, b) = \sum_{i=1}^{n}\left(y_i - w x_i - b\right)^2$$</div></div>
+</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>$w$</td><td>slope (weight)</td><td>Change in prediction $\hat{y}$ when $x$ increases by 1 unit ($w=0$ flat; $w&lt;0$ falling)</td></tr>
 <tr><td>$b$</td><td>intercept (bias)</td><td>Predicted value when $x = 0$</td></tr>
 <tr><td>$y_i - \hat{y}_i$</td><td>residual</td><td>Vertical gap between actual value $y_i$ and line prediction $\hat{y}_i = wx_i + b$</td></tr>
 <tr><td>$L(w, b)$</td><td>scalar ≥ 0</td><td><b>Least-squares loss:</b> sum of squared residuals; smaller is better ($0$ = exact fit)</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how linear regression draws the best straight line</summary><div>
+<p>Imagine plotting data dots on graph paper (like study hours versus exam marks) and placing a straight ruler through them to predict new values. For each real dot, the <b>residual</b> is simply the vertical gap between the real dot and the ruler:</p>
+<div class="math-line">$$\text{Vertical miss} = y_i - \hat{y}_i$$</div>
+<ul>
+<li><b>Why not just add the misses directly?</b> If two dots sit 2 points above the line and two sit 2 points below, adding them gives $0$ — making a sloppy line look perfect!</li>
+<li><b>Why square every miss?</b> Squaring turns every miss positive so positive and negative gaps never cancel out. It also punishes huge misses much harder than tiny ones: being off by 4 costs 16, which is four times worse than being off by 2 (which costs 4). The best straight line is simply the one with the <b>smallest total squared miss</b>.</li>
+</ul></div></details>
 
 <figure class="fig"><svg viewBox="0 0 640 225" width="640" role="img" aria-label="Left: linear regression line with vertical residual gaps to four data points. Right: S-shaped sigmoid curve mapping linear score z from minus 6 to plus 6 into probability between 0 and 1 crossing 0.5 at z equals 0">
 <text x="155" y="18" font-size="12" font-weight="700" text-anchor="middle">Linear Regression &amp; Residuals</text>
@@ -31,10 +43,11 @@
 
 <div class="worked"><div class="worked-title">🧮 Worked example: prediction &amp; least-squares loss (pp. 60–61)</div>
 <ol class="steps">
-<li><b>Slide prediction:</b> Trained line $\hat{y} = 40 + 5x$. For $x = 6$ study hours: $\hat{y} = 40 + 5(6) = \mathbf{70}$ marks.</li>
-<li><b>Comparing two lines on $(2,48),(4,62),(6,68),(8,82)$:</b><br>
-• Line A ($\hat{y} = 40 + 5x$): predictions $50, 60, 70, 80$ → residuals $-2, +2, -2, +2$ → $L_A = 4+4+4+4 = \mathbf{16}$.<br>
-• Line B ($\hat{y} = 42 + 5x$): predictions $52, 62, 72, 82$ → residuals $-4, 0, -4, 0$ → $L_B = 16+0+16+0 = \mathbf{32}$.</li>
+<li><b>Slide prediction:</b> Trained line $\hat{y} = 40 + 5x$. For $x = 6$ study hours:
+<div class="math-line">$$\hat{y} = 40 + 5(6) = \mathbf{70}\text{ marks}$$</div></li>
+<li><b>Compare two lines on $(2, 48),\; (4, 62),\; (6, 68),\; (8, 82)$:</b>
+<div class="math-line">$$\text{Line A }(\hat{y} = 40 + 5x):\; \hat{y} = 50, 60, 70, 80 \implies \text{residuals } -2, +2, -2, +2 \implies L_A = 4 + 4 + 4 + 4 = \mathbf{16}$$</div>
+<div class="math-line">$$\text{Line B }(\hat{y} = 42 + 5x):\; \hat{y} = 52, 62, 72, 82 \implies \text{residuals } -4, 0, -4, 0 \implies L_B = 16 + 0 + 16 + 0 = \mathbf{32}$$</div></li>
 </ol>
 <div class="verdict">Line A fits better ($16 &lt; 32$). Squaring prevents positive and negative residuals from cancelling—and heavily penalises outliers.</div></div>
 
@@ -42,12 +55,24 @@
 
 <h3>2 · Logistic Regression: Binary Classification via Probabilities <span class="src">pp. 62–65</span></h3>
 <p><b>Despite its name, logistic regression is a classification method.</b> For binary classification (e.g., Class 1 = Pass, Class 0 = Fail), it works in two stages plus a decision threshold:</p>
-<div class="formula">$$\text{Stage 1: } z = b + w_1x_1 + \cdots + w_nx_n \qquad\qquad \text{Stage 2: } z \xrightarrow{\text{S-shaped sigmoid}} P \in [0, 1]$$</div>
+<div class="grid two">
+<div class="tile"><h4>Stage 1 · Linear Score</h4>
+<div class="formula">$$z = b + w_1 x_1 + \cdots + w_n x_n$$</div></div>
+<div class="tile"><h4>Stage 2 · S-Shaped Sigmoid</h4>
+<div class="formula">$$z \xrightarrow{\text{sigmoid}} P \in [0, 1]$$</div></div>
+</div>
 <ul>
 <li><b>S-shaped sigmoid curve (p. 63):</b> Converts any real linear score $z$ into a probability between <b>0 and 1</b> (large positive $z \to 1$, $z = 0 \to 0.5$, large negative $z \to 0$; only the conceptual S-shaped mapping is taught in the slides).</li>
 <li><b>Threshold rule (p. 64):</b> Predicted probability <b>≥ 0.5 → Class 1 (Pass)</b>; <b>&lt; 0.5 → Class 0 (Fail)</b>.</li>
 <li><b>Training (p. 65):</b> Adjust weights via a <b>loss function</b> (measuring how poorly predicted probabilities match actual 0/1 outcomes) optimised by <b>gradient descent</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how logistic regression turns any score into a probability and a class</summary><div>
+<p>Why not just fit a straight line to predict <b>Fail</b> ($0$) versus <b>Pass</b> ($1$)?</p>
+<ul>
+<li><b>A straight line escapes valid probabilities:</b> A straight line keeps climbing and falling forever — for someone who studied 20 hours it might predict 185%, and for 0 hours it might predict minus 40%. Neither makes sense as a chance of passing!</li>
+<li><b>The S-curve squashes any score into 0% to 100%:</b> Logistic regression first calculates a regular score $z$, then feeds it through a smooth <b>S-shaped curve (sigmoid)</b> that flattens gently near $0$ on the left and near $1$ on the right, passing right through 50% when $z$ is $0$.</li>
+<li><b>Cut at 50% to decide:</b> Once the score becomes a clean probability between 0% and 100%, the rule is simple — 50% or higher predicts <b>Pass</b>, and anything below 50% predicts <b>Fail</b>.</li>
+</ul></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: applying the 0.5 decision threshold (p. 64)</div>
 <ol class="steps">
@@ -64,20 +89,14 @@
 <p><b>Foggy-mountain analogy:</b> You cannot see the whole loss landscape, so you feel which direction slopes downward, take a small step downhill, and repeat until the ground flattens:</p>
 <ol><li><b>Start</b> with initial parameter values.</li><li><b>Measure</b> the model's loss.</li><li><b>Find a direction</b> that reduces loss.</li><li><b>Take a small step</b> (scaled by the <b>learning rate</b>) and repeat.</li><li><b>Stop</b> when updates yield little improvement.</li></ol>
 
-<figure class="fig"><svg viewBox="0 0 650 195" width="650" role="img" aria-label="Three U-shaped cost curves illustrating learning rate too low with many tiny steps, just right converging swiftly to the minimum, and too high overshooting and diverging">
-<g class="s-muted" stroke-width="2" fill="none">
-<path d="M20 34 C 50 155, 120 155, 190 34"/><path d="M235 34 C 265 155, 335 155, 405 34"/><path d="M450 34 C 480 155, 550 155, 620 34"/></g>
-<g class="f-hot"><circle cx="170" cy="78" r="3"/><circle cx="163" cy="92" r="3"/><circle cx="156" cy="103" r="3"/><circle cx="149" cy="112" r="3"/><circle cx="142" cy="120" r="3"/><circle cx="135" cy="126" r="3"/><circle cx="128" cy="130" r="3"/></g>
-<g class="s-accent" stroke-width="2.5"><line x1="385" y1="78" x2="355" y2="118"/><line x1="355" y1="118" x2="334" y2="132"/><line x1="334" y1="132" x2="320" y2="134"/></g>
-<circle cx="320" cy="134" r="5" class="f-accent"/>
-<g class="s-hot" stroke-width="2.2"><line x1="600" y1="78" x2="468" y2="68"/><line x1="468" y1="68" x2="612" y2="50"/><line x1="612" y1="50" x2="458" y2="40"/></g>
-<g class="f-warn"><circle cx="170" cy="78" r="5"/><circle cx="385" cy="78" r="5"/><circle cx="600" cy="78" r="5"/></g>
-<g font-size="13" font-weight="700" text-anchor="middle"><text x="105" y="18">Too Low</text><text x="320" y="18">Just Right</text><text x="535" y="18">Too High</text></g>
-<g font-size="11" class="t-muted" text-anchor="middle">
-<text x="105" y="166">Many tiny updates;</text><text x="105" y="181">very slow convergence</text>
-<text x="320" y="166">Swiftly reaches</text><text x="320" y="181">the minimum loss</text>
-<text x="535" y="166">Overshoots minimum;</text><text x="535" y="181">drastic updates → divergence</text></g>
-</svg><figcaption>The learning rate controls step size in gradient descent (p. 68): too low crawls; just right converges smoothly; too high bounces upward and diverges.</figcaption></figure>
+<figure class="fig"><img src="img/gd-learning-rate.jpg" alt="Slide p. 68 cost curves J(theta) showing learning rate too low with many tiny steps, just right converging swiftly to the minimum, and too high overshooting and diverging"><figcaption>Slide p. 68: the learning rate controls step size in gradient descent — too low crawls, just right converges swiftly, and too high overshoots and diverges.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how gradient descent walks downhill blindfolded and why step size matters</summary><div>
+<p>Imagine standing blindfolded on a foggy hillside trying to reach the lowest spot in the valley (the lowest possible error). You cannot see the whole mountain, so you feel which way the ground tilts under your feet (the <b>slope</b>) and take a step downhill, repeating until the ground feels flat.</p>
+<ul>
+<li><b>Step size too tiny (learning rate $\alpha$ too small):</b> You shuffle forward in tiny baby steps — safe, but it takes forever to reach the bottom.</li>
+<li><b>Step size just right:</b> You take confident steps down the steep parts, naturally slow down as the valley flattens out, and settle neatly at the bottom.</li>
+<li><b>Step size too huge (learning rate $\alpha$ too large):</b> You leap right across the valley floor onto the steeper opposite wall, bouncing back and forth higher and higher instead of landing at the bottom!</li>
+</ul></div></details>
 
 <h3>4 · Linear vs. Logistic Regression <span class="src">p. 69</span></h3>
 <table class="compare"><thead><tr><th>Dimension</th><th>Linear Regression</th><th>Logistic Regression</th></tr></thead><tbody>

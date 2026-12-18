@@ -33,6 +33,16 @@
 <p><b>Classification rule:</b> When comparing candidate classes $C_1, \dots, C_m$ for the same record $\mathbf{X}$, the denominator $P(\mathbf{X})$ is <b>identical for every class</b>, so we drop it and pick the class maximising:</p>
 <div class="formula">$$P(C \mid \mathbf{X}) \propto P(\mathbf{X} \mid C)\, P(C)$$</div>
 <ul><li><b>Boundary cases:</b> If $P(\text{Cloud}|\text{Rain}) = P(\text{Cloud})$, posterior equals prior (evidence is uninformative). If $P(\text{Cloud}|\text{Rain}) = 0$, posterior drops to 0.</li></ul>
+<details class="explain"><summary>Explain simply: how Bayes theorem compares two very different questions</summary><div>
+<p>People mix up these two questions all the time, even though they give completely different answers! Read the vertical bar as <b>"given we already know..."</b> — whatever you already know sets the group you count out of:</p>
+<ul>
+<li><b>What you want to predict (Posterior):</b> <i>"It is cloudy this morning — how often does a cloudy morning turn into rain?"</i> Out of all 40 cloudy days, 5 rained:
+<div class="math-line">$$P(\text{Rain} \mid \text{Cloud}) = \frac{5}{40} = 12.5\%$$</div></li>
+<li><b>What you look up from past records (Likelihood):</b> <i>"Looking back at all days that rained, how often did they start cloudy?"</i> Out of all 10 rainy days, 5 started cloudy:
+<div class="math-line">$$P(\text{Cloud} \mid \text{Rain}) = \frac{5}{10} = 50\%$$</div></li>
+<li><b>What Bayes' Theorem does:</b> It converts the easy historical lookup (50%) into the prediction you actually need (12.5%) by factoring in how common rain is overall (the <b>prior</b>, 10%) versus how common clouds are overall (the <b>evidence</b>, 40%).</li>
+<li><b>Why skip the bottom number when comparing classes?</b> Both the Rain score and the Dry score get divided by the exact same positive number (how often mornings are cloudy). Dividing two positive numbers by the same amount never changes which one is larger!</li>
+</ul></div></details>
 
 <div class="lab" data-lab="bayesrule"></div>
 
@@ -51,6 +61,8 @@
 <rect x="420" y="100" width="120" height="38" rx="8" class="f-card s-accent"/><text x="480" y="123" font-size="12" text-anchor="middle">x₄: Windy</text>
 <text x="280" y="152" font-size="11" class="t-muted" text-anchor="middle">No links between features → likelihoods multiply: P(X|C) = P(x₁|C)·P(x₂|C)·P(x₃|C)·P(x₄|C)</text>
 </svg><figcaption>Why it is called "naïve": features are assumed conditionally independent given class $C$.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why we call it naive Bayes and how it scores a new day</summary><div>
+<p>A real weather forecast has several clues at once — Outlook, Temperature, Humidity, and Wind. Waiting to collect enough past days that match every exact combination of all four clues would take huge amounts of data. So <b>Naïve Bayes</b> makes one bold shortcut: it <b>pretends each weather clue has no effect on any other clue</b> (for example, pretending hot weather and high humidity are completely unrelated). That simple-minded assumption is why it is called <b>"naïve"</b>! Because of that shortcut, it simply looks up each clue's probability one by one inside the Yes records (and inside the No records), multiplies them all together with the overall Yes or No rate, and picks whichever side gets the bigger score. Even when real-world clues are linked, this fast shortcut still works surprisingly well!</p></div></details>
 
 <h4>Play Golf Frequency &amp; Likelihood Tables (9 Yes, 5 No out of 14) <span class="src">pp. 38–42</span></h4>
 <p>Count each feature value per class, then divide by the <b>class total</b> (9 for Yes, 5 for No). Notice each likelihood column sums to 1.</p>
@@ -73,21 +85,29 @@
 
 <div class="worked"><div class="worked-title">🧮 Single-feature check (pp. 40–41): P(Yes | Sunny) &amp; P(No | Sunny)</div>
 <ol class="steps">
-<li>$P(\text{Yes}\mid\text{Sunny}) = \dfrac{P(\text{Sunny}\mid\text{Yes})P(\text{Yes})}{P(\text{Sunny})} = \dfrac{(3/9)(9/14)}{5/14} = \dfrac{3}{5} = \mathbf{0.60}$.</li>
-<li>$P(\text{No}\mid\text{Sunny}) = \dfrac{(2/5)(5/14)}{5/14} = \dfrac{2}{5} = \mathbf{0.40}$ (check: $0.60 + 0.40 = 1$).</li>
+<li><b>Play = Yes given Sunny:</b>
+<div class="math-line">$$P(\text{Yes}\mid\text{Sunny}) = \frac{P(\text{Sunny}\mid\text{Yes})\,P(\text{Yes})}{P(\text{Sunny})} = \frac{(3/9)(9/14)}{5/14} = \frac{3}{5} = \mathbf{0.60}$$</div></li>
+<li><b>Play = No given Sunny:</b>
+<div class="math-line">$$P(\text{No}\mid\text{Sunny}) = \frac{P(\text{Sunny}\mid\text{No})\,P(\text{No})}{P(\text{Sunny})} = \frac{(2/5)(5/14)}{5/14} = \frac{2}{5} = \mathbf{0.40} \quad (\text{check: } 0.60 + 0.40 = 1)$$</div></li>
 </ol>
 <div class="verdict">Keep exact fractions until the end—multiplying pre-rounded decimals ($0.33 \times 0.64 / 0.36 = 0.587$) introduces rounding error.</div></div>
 
 <h3>3 · Full Worked Example: Classifying a New Day &amp; Normalising <span class="src">pp. 43–44</span></h3>
 <div class="worked"><div class="worked-title">🧮 Slide example: X = (Outlook=Rainy, Temp=Cool, Humidity=High, Windy=True)</div>
 <ol class="steps">
-<li><b>Priors:</b> $P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$.</li>
-<li><b>Score(Yes):</b> $\tfrac{9}{14} \times \tfrac{2}{9} \times \tfrac{3}{9} \times \tfrac{3}{9} \times \tfrac{3}{9} = \tfrac{2}{14} \times \tfrac{1}{27} = \mathbf{0.00529}$.</li>
-<li><b>Score(No):</b> $\tfrac{5}{14} \times \tfrac{3}{5} \times \tfrac{1}{5} \times \tfrac{4}{5} \times \tfrac{3}{5} = \tfrac{3}{14} \times \tfrac{12}{125} = \mathbf{0.02057}$.</li>
-<li><b>Optional normalisation (convert to probabilities):</b> Total $= 0.00529 + 0.02057 = 0.02586$.<br>
-$P(\text{Yes}\mid X) = \frac{0.00529}{0.02586} \approx \mathbf{20\%}$, $P(\text{No}\mid X) = \frac{0.02057}{0.02586} \approx \mathbf{80\%}$.</li>
+<li><b>Priors:</b> $P(\text{Yes}) = \dfrac{9}{14}$, $P(\text{No}) = \dfrac{5}{14}$.</li>
+<li><b>Score(Yes)</b> $= P(\text{Yes}) \cdot P(\text{Rainy}|\text{Yes}) \cdot P(\text{Cool}|\text{Yes}) \cdot P(\text{High}|\text{Yes}) \cdot P(\text{True}|\text{Yes})$:
+<div class="math-line">$$\text{Score}(\text{Yes}) = \frac{9}{14} \times \frac{2}{9} \times \frac{3}{9} \times \frac{3}{9} \times \frac{3}{9} = \frac{2}{14} \times \frac{1}{27} = \mathbf{0.00529}$$</div></li>
+<li><b>Score(No)</b> $= P(\text{No}) \cdot P(\text{Rainy}|\text{No}) \cdot P(\text{Cool}|\text{No}) \cdot P(\text{High}|\text{No}) \cdot P(\text{True}|\text{No})$:
+<div class="math-line">$$\text{Score}(\text{No}) = \frac{5}{14} \times \frac{3}{5} \times \frac{1}{5} \times \frac{4}{5} \times \frac{3}{5} = \frac{3}{14} \times \frac{12}{125} = \mathbf{0.02057}$$</div></li>
+<li><b>Optional normalisation (convert raw scores to probabilities summing to 100%):</b>
+<div class="math-line">$$\text{Total} = 0.00529 + 0.02057 = 0.02586$$</div>
+<div class="math-line">$$P(\text{Yes}\mid X) = \frac{0.00529}{0.02586} \approx \mathbf{20\%}, \qquad P(\text{No}\mid X) = \frac{0.02057}{0.02586} \approx \mathbf{80\%}$$</div></li>
 </ol>
 <div class="verdict">Score(No) &gt; Score(Yes) → predict <b>Play = No</b>. Normalising never changes the winning class.</div></div>
+<details class="explain"><summary>Explain simply: why raw naive Bayes scores look tiny and when to turn them into percentages</summary><div>
+<p>Do not panic when your Naïve Bayes scores come out as tiny decimals like $0.00529$ and $0.02057$ that do not add up to $1$! That is completely expected because we skipped the shared evidence denominator and multiplied five fractions in a row. Those raw numbers are simply <b>relative scoreboards</b>, not percentages yet. To choose the predicted class, just pick the bigger score (here <b>No</b> beats <b>Yes</b>). Only if a question specifically asks for final <i>probabilities</i> do you divide each score by their combined sum:</p>
+<div class="math-line">$$P(\text{Yes} \mid X) = \frac{0.00529}{0.02586} \approx 20\%, \qquad P(\text{No} \mid X) = \frac{0.02057}{0.02586} \approx 80\%$$</div></div></details>
 
 <div class="lab" data-lab="naivebayes"></div>
 
@@ -96,11 +116,17 @@ $P(\text{Yes}\mid X) = \frac{0.00529}{0.02586} \approx \mathbf{20\%}$, $P(\text{
 <div class="formula">$$P(x \mid C) = \frac{\text{count}(x, C) + 1}{\text{count}(C) + q}$$</div>
 <div class="worked"><div class="worked-title">🧮 Slide example: income in 1,000 tuples (q = 3 values: low, medium, high)</div>
 <ol class="steps">
-<li><b>Uncorrected counts:</b> low = 0 ($0/1000 = 0$), medium = 990 ($0.990$), high = 10 ($0.010$).</li>
-<li><b>Add 1 to each of the $q = 3$ counts → denominator becomes $1000 + 3 = 1003$:</b></li>
-<li><b>Corrected:</b> low $= 1/1003 = \mathbf{0.000997}$, medium $= 991/1003 = \mathbf{0.988}$, high $= 11/1003 = \mathbf{0.011}$ (sum = 1).</li>
+<li><b>Uncorrected counts:</b> low $= 0/1000 = 0$, medium $= 990/1000 = 0.990$, high $= 10/1000 = 0.010$.</li>
+<li><b>Add $+1$ to each of the $q = 3$ counts → denominator becomes $1000 + 3 = 1003$:</b>
+<div class="math-line">$$P(\text{low}) = \frac{0 + 1}{1000 + 3} = \frac{1}{1003} = \mathbf{0.000997}$$</div>
+<div class="math-line">$$P(\text{medium}) = \frac{990 + 1}{1003} = \mathbf{0.988}, \qquad P(\text{high}) = \frac{10 + 1}{1003} = \mathbf{0.011} \quad (\text{sum} = 1)$$</div></li>
 </ol>
 <div class="verdict">Zero becomes a small positive probability while non-zero estimates barely shift. (In Play Golf: $P(\text{Overcast}\mid\text{No}) = (0+1)/(5+3) = 1/8 = 0.125$.)</div></div>
+<details class="explain"><summary>Explain simply: why Laplacian correction adds one so a single zero does not erase everything</summary><div>
+<p>Because Naïve Bayes <b>multiplies</b> every clue together, a single $0$ count wipes out the entire calculation. In the Play Golf table, nobody skipped golf on an Overcast day (0 out of 5). So even if every other weather clue points strongly to "No", multiplying by zero turns the whole answer into $0$:</p>
+<div class="math-line">$$\text{Score}(\text{No}) = \frac{5}{14} \times \mathbf{\frac{0}{5}} \times \frac{1}{5} \times \frac{4}{5} \times \frac{3}{5} = 0$$</div>
+<p><b>How Laplacian correction saves the day:</b> We pretend we already saw <b>1 extra starter example</b> of every possible value of that feature, so no count can ever be $0$. Because Outlook has $q$ equal to 3 possible values (Sunny, Overcast, Rainy), adding 1 to each of the 3 top counts adds 3 virtual records in total — so we also add 3 to the bottom count (turning 5 into 8) so the probabilities still sum neatly to $1$:</p>
+<div class="math-line">$$\frac{2 + 1}{8} + \frac{0 + 1}{8} + \frac{3 + 1}{8} = \frac{3 + 1 + 4}{8} = 1$$</div></div></details>
 
 <h3>5 · Strengths &amp; Weaknesses of Naïve Bayes <span class="src">p. 46</span></h3>
 <table class="compare"><thead><tr><th>Aspect</th><th>Details</th></tr></thead><tbody>

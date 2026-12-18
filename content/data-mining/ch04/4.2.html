@@ -1,16 +1,21 @@
-<div class="callout key"><div class="callout-title">🔑 Three Scalable Frequent-Itemset Mining Paradigms <span class="src">p. 22</span></div>
+<h3>1. Scalable Mining Paradigms &amp; the Downward Closure (Apriori) Property <span class="src">pp. 21–22</span></h3>
 <p>Scalable frequent-itemset mining rests on three major paradigms (only <b>Apriori</b> and <b>FP-Growth</b> are hand-traced in this course):</p>
 <table class="compare"><thead><tr><th>Paradigm</th><th>Representative Algorithm</th><th>Core Strategy</th></tr></thead><tbody>
 <tr><td><b>1. Level-wise, join-based</b></td><td><b>Apriori</b> (this lesson, 4.2)</td><td>Breadth-first candidate generation (self-join + subset pruning) and level-by-level DB scans</td></tr>
 <tr><td><b>2. Vertical data format</b></td><td><b>Eclat</b> (Slide 22 overview)</td><td>Represents the database vertically (item → transaction IDs) instead of horizontally</td></tr>
 <tr><td><b>3. Frequent pattern projection &amp; growth</b></td><td><b>FP-Growth</b> (next lesson, 4.3)</td><td>Depth-first pattern growth from a compressed prefix tree with <b>no candidate generation</b></td></tr>
-</tbody></table></div>
+</tbody></table>
 
-<h3>1. The Downward Closure (Apriori) Property <span class="src">p. 21</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Apriori Property &amp; Pruning Principle</div>
+<div class="callout key"><div class="callout-title">🔑 Downward Closure (Apriori) Property &amp; Pruning Principle <span class="src">p. 21</span></div>
 <p><b>Downward Closure (Apriori) Property:</b> <em>Any subset of a frequent itemset must be frequent.</em> (Every transaction containing $\{\text{Beer, Diaper, Nuts}\}$ automatically contains $\{\text{Beer, Diaper}\}$, so $\text{sup}(S) \ge \text{sup}(T)$ whenever $S \subseteq T$.)</p>
 <p><b>Apriori Pruning Principle (contrapositive):</b> <em>If any itemset is infrequent, its supersets should not even be generated!</em></p></div>
 <p><b>Watch the converse trap!</b> "All subsets of $S$ are frequent" does <b>NOT</b> guarantee that $S$ is frequent. In the Beer/Diaper TDB ($\text{minsup}=3$), $\{\text{Diaper}\}:4$ and $\{\text{Eggs}\}:3$ are both frequent, yet $\{\text{Diaper, Eggs}\}$ has support only 2 (infrequent). That is why every surviving candidate still must be counted against the database.</p>
+<details class="explain"><summary>Explain simply: what the Apriori property means using bread, milk, and butter</summary><div>
+<p><b>The common-sense grocery rule:</b> If <b>bread + milk</b> isn't popular, then <b>bread + milk + butter</b> can't possibly be popular either!</p>
+<p>Why? Because adding another item to a combo is like adding an extra requirement. Every shopper who bought bread, milk, <i>and</i> butter automatically bought bread and milk too. That means a bigger combo can <b>only appear on the same number of receipts or fewer</b> — it can never beat any of its smaller pieces:</p>
+<div class="math-line">$$\text{sup}(\{\text{Bread, Milk, Butter}\}) \le \text{sup}(\{\text{Bread, Milk}\})$$</div>
+<p>So the instant we see that <code>{Diaper, Eggs}</code> showed up on only 2 receipts (below the threshold of 3), we know <code>{Beer, Diaper, Eggs}</code> can <b>never</b> reach 3 — we cross it out immediately without wasting a database scan!</p>
+<p><b>Watch out — the reverse does NOT work:</b> Even if 4 shoppers bought <code>Diaper</code> and 3 shoppers bought <code>Eggs</code>, they don't have to be the <i>same</i> shoppers! In fact, only 2 receipts had both together. Popular single items only make a pair <i>worth checking</i> — you still have to scan the receipts to count the real overlap.</p></div></details>
 
 <h3>2. Apriori Algorithm: Level-Wise (BFS) Outline &amp; Pseudo-Code <span class="src">pp. 23–24</span></h3>
 <p>Apriori is a <b>breadth-first (level-wise), candidate-generation-and-test</b> algorithm. Notation: $C_k$ = <b>candidate</b> $k$-itemsets (generated, not yet counted); $F_k$ (also written $L_k$ in textbooks/exams) = <b>frequent</b> $k$-itemsets (counted and $\ge \text{minsup}$).</p>
@@ -52,6 +57,13 @@ return ∪_k F_k;                                 // All frequent itemsets acros
 <text x="580" y="84" class="f-hot" font-size="11">stop</text>
 </g>
 </svg><figcaption>Apriori alternates between in-memory candidate generation ($F_k \to C_{k+1}$) and a full DB scan ($C_{k+1} \to F_{k+1}$).</figcaption></figure>
+<details class="explain"><summary>Explain simply: how Apriori scans the store level by level</summary><div>
+<p>Think of Apriori as climbing a ladder one rung at a time — 1-item combos, then 2-item combos, then 3-item combos, and so on:</p>
+<ul>
+<li><b>Candidates ($C$) = "guesses to test":</b> Combos that <i>might</i> be popular, built purely in memory from the previous round's winners.</li>
+<li><b>Frequent ($F$ or $L$) = "verified winners":</b> The guesses that actually passed the minimum receipt count after scanning the database.</li>
+</ul>
+<p>In round 1, Apriori counts every single item and keeps the winners. In round 2, it combines only those winning single items into 2-item guesses, scans the whole receipt stack to count them, and keeps the winning pairs. It repeats this loop for triples, 4-packs, and beyond until no more guesses can be built. Notice the trade-off: every new level costs another full read through the entire database!</p></div></details>
 
 <h3>3. Candidate Generation: Self-Join &amp; Subset Pruning <span class="src">pp. 26–28</span></h3>
 <p>Items inside every itemset are stored in a fixed <b>lexicographic (sorted) order</b> (e.g., alphabetical) so that $\{a,b,c\}$, $\{c,a,b\}$, and $\{b,c,a\}$ have one unique representation. To generate $C_k$ from $F_{k-1}$:</p>
@@ -94,6 +106,21 @@ for each p in F_(k-1)
 <text x="111" y="192" font-size="12" text-anchor="middle" class="f-accent">KEPT: abc, abd, acd, bcd ∈ F₃</text>
 <text x="332" y="192" font-size="12" text-anchor="middle" class="f-hot">PRUNED: ade ∉ F₃ (and cde ∉ F₃)</text>
 </svg><figcaption>Slide example (p. 26): $F_3 = \{abc, abd, acd, ace, bcd\} \implies C_4 = \{abcd\}$.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how Self-Join and Subset Pruning work step by step without jargon</summary><div>
+<p>Suppose our winning 3-item combos (sorted alphabetically so the same basket is never written two ways) are <code>abc</code>, <code>abd</code>, <code>acd</code>, <code>ace</code>, and <code>bcd</code>. Before touching the database, we want to build our 4-item guesses purely in memory:</p>
+<ol>
+<li><b>Step 1 — Self-Join (pair up winners that match everywhere except the very last item):</b>
+  <p>For 3-item winners, look at their <b>first 2 letters</b>. Only pair two combos when those first 2 letters are identical and the last letters are in alphabetical order (picking the earlier letter first stops us from building the exact same guess twice!):</p>
+  <div class="math-line">$$\text{ab}\mathbf{c} + \text{ab}\mathbf{d} \implies \mathbf{abcd}, \qquad \text{ac}\mathbf{d} + \text{ac}\mathbf{e} \implies \mathbf{acde}$$</div>
+  <p>Meanwhile <code>bcd</code> starts with <code>bc</code> and has no partner starting with <code>bc</code>, so it sits out. Matching all earlier letters guarantees the combined basket always grows by <b>exactly 1 item</b>.</p></li>
+<li><b>Step 2 — Subset Pruning (delete doomed guesses before scanning the database):</b>
+  <p>Now test each new 4-item guess by covering up one letter at a time to see all four of its 3-item pieces. Remember the Apriori rule: if even <b>one</b> piece is missing from our winning 3-item list, the 4-item guess is guaranteed to fail!</p>
+  <ul>
+  <li>Test <b><code>abcd</code></b>: drop one letter at a time to get <code>abc</code>, <code>abd</code>, <code>acd</code>, and <code>bcd</code>. Every single one is a winner — <b>KEEP <code>abcd</code>!</b></li>
+  <li>Test <b><code>acde</code></b>: drop <code>e</code> to get <code>acd</code> (winner), drop <code>d</code> to get <code>ace</code> (winner), drop <code>c</code> to get <b><code>ade</code> (NOT a winner!)</b>. Stop right there — <code>acde</code> can never be popular, so <b>DELETE <code>acde</code> for free!</b></li>
+  </ul></li>
+</ol>
+<p>Only <code>abcd</code> survives to the database scan — we caught and eliminated <code>acde</code> in memory without reading a single receipt.</p></div></details>
 
 <div class="lab" data-lab="candgen"></div>
 
@@ -125,15 +152,29 @@ for each p in F_(k-1)
 <ol class="steps">
 <li><b>Scan 1 ($F_1$):</b> Count all 5 items. $\{D\}:1 &lt; 2$ is pruned. $F_1 = \{\{A\}:2,\; \{B\}:3,\; \{C\}:3,\; \{E\}:3\}$.</li>
 <li><b>Generate $C_2$ &amp; Scan 2 ($F_2$):</b> Pairwise join of $F_1$ gives $\binom{4}{2}=6$ pairs (no pair with D is ever generated!). Counting yields $F_2 = \{\{A,C\}:2,\; \{B,C\}:2,\; \{B,E\}:3,\; \{C,E\}:2\}$.</li>
-<li><b>Generate $C_3$ (Join + Prune):</b> Join pairs in $F_2$ sharing their first item: only $\{B,C\}$ and $\{B,E\}$ share prefix $B \implies \{B,C,E\}$. Prune check: 2-subsets $\{B,C\}$, $\{B,E\}$, $\{C,E\}$ are ALL in $F_2$ → <b>keep</b>. So $C_3 = \{\{B,C,E\}\}$.</li>
+<li><b>Generate $C_3$ (Join + Prune):</b> Join pairs in $F_2$ sharing their first item ($k - 2 = 1$):
+<div class="math-line">$$\{B, C\} \bowtie \{B, E\} \implies \{B, C, E\} \qquad \text{(2-subsets: } \{B,C\},\, \{B,E\},\, \{C,E\} \text{ all } \in F_2 \implies \textbf{keep!}\text{)}$$</div>
+So $C_3 = \{\{B,C,E\}\}$ (note $\{A,C\}$ has no other $A$-partner, and $\{C,E\}$ has no other $C$-partner).</li>
 <li><b>Scan 3 ($F_3$):</b> $\{B,C,E\}$ appears in TIDs 20 and 30 → $\text{sup} = 2 \ge 2 \implies F_3 = \{\{B,C,E\}:2\}$.</li>
 <li><b>Generate $C_4$:</b> Only 1 itemset in $F_3$, so no join is possible → $C_4 = \emptyset$ → <b>STOP!</b> (Total: 3 DB scans, 9 frequent itemsets).</li>
-<li><b>Strong Rules from $F_3 = \{B,C,E\}$ at $\text{minconf} = 80\%$:</b> Every non-empty split has support $2/4 = 50\%$. Compute confidence $= 2 / \text{sup}(\text{LHS})$:
+<li><b>Strong Rules from $F_3 = \{B,C,E\}$ at $\text{minconf} = 80\%$:</b> Every non-empty split has the same support ($2/4 = 50\%$) and numerator ($\text{sup}(B,C,E) = 2$):
+<div class="math-line">$$c(X \to Y) = \frac{\text{sup}(B,C,E)}{\text{sup}(X)} = \frac{2}{\text{sup}(X)} \qquad (\text{look up } \text{sup}(X) \text{ from } F_1 \text{ or } F_2 \text{ — zero extra DB scans!})$$</div>
 <table class="data"><thead><tr><th>Rule</th><th>Confidence</th><th>Strong ($\ge 80\%$)?</th><th>Rule</th><th>Confidence</th><th>Strong ($\ge 80\%$)?</th></tr></thead><tbody>
 <tr><td>$\{B,C\} \to \{E\}$</td><td>$2/2 = \mathbf{100\%}$</td><td><b>✓ YES</b></td><td>$\{B\} \to \{C,E\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td></tr>
 <tr><td>$\{C,E\} \to \{B\}$</td><td>$2/2 = \mathbf{100\%}$</td><td><b>✓ YES</b></td><td>$\{C\} \to \{B,E\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td></tr>
 <tr><td>$\{B,E\} \to \{C\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td><td>$\{E\} \to \{B,C\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td></tr>
-</tbody></table></li>
+</tbody></table>
+<details class="explain"><summary>Explain simply: how to list every possible rule from a 3-item combo without missing any</summary><div>
+<p>Any combo of $k$ items can be split into non-empty "if-then" rules in this many ways (we drop the empty side and the all-items side):</p>
+<div class="math-line">$$\text{Number of candidate rules} = 2^k - 2 \implies \text{for } k = 3:\quad 2^3 - 2 = \mathbf{6}\text{ rules}$$</div>
+<p>To make sure you never miss one on an exam, always write them in two neat groups of 3:</p>
+<ul>
+<li><b>Three "2 leads to 1" rules</b> (put each item once on the right side): divide the triple's count (2) by the left-hand pair's count from the pairs table:
+<div class="math-line">$$\{B,C\} \to \{E\}:\;\frac{2}{2} = 100\%, \qquad \{C,E\} \to \{B\}:\;\frac{2}{2} = 100\%, \qquad \{B,E\} \to \{C\}:\;\frac{2}{3} = 66.7\%$$</div></li>
+<li><b>Three "1 leads to 2" rules</b> (put each item once on the left side): divide the triple's count (2) by the single item's count from the singles table (each is 3):
+<div class="math-line">$$\{B\} \to \{C,E\},\quad \{C\} \to \{B,E\},\quad \{E\} \to \{B,C\} \;\;:\;\; \frac{2}{3} = 66.7\%\text{ each}$$</div></li>
+</ul>
+<p><b>Handy sanity check:</b> A smaller left-hand side always matches <i>more</i> (or the same) receipts, which makes the bottom number bigger — so a "1 leads to 2" rule can never score higher confidence than a "2 leads to 1" rule built from it!</p></div></details></li>
 </ol>
 <div class="verdict">Final $F_3 = \{\{B,C,E\}:2\}$; strong rules from $F_3$ at 80% confidence are <b>$\{B,C\} \to \{E\}$ (100%)</b> and <b>$\{C,E\} \to \{B\}$ (100%)</b>. (Note: replacing A,B,C,D,E with 1,2,3,4,5 gives the exact 2024-220ai Q6 exam problem!)</div></div>
 

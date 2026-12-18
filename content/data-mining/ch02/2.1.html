@@ -23,6 +23,12 @@ An <b>attribute</b> (also called a <b>dimension, feature</b> or <b>variable</b>)
 <p>Each document is a sparse vector of term counts (used for cosine similarity in 2.5).</p></div>
 </div>
 
+<details class="explain"><summary>Explain simply: what are "tuples", "records", "attributes", and a "term-frequency matrix"?</summary><div>
+<p><b>Data object / record / tuple / instance:</b> All of these are just fancy words for <b>one single row</b> in a spreadsheet! If your table lists university students, each row is one student. "Tuple" is simply the database term for a row.</p>
+<p><b>Attribute / feature / dimension / variable:</b> All of these mean <b>one single column</b> in that spreadsheet (like Name, Age, or GPA).</p>
+<p><b>Transaction data:</b> Think of supermarket receipts. Receipt 1 has 3 items, Receipt 2 has 2 items — every row holds a basket that can have a different number of items.</p>
+<p><b>Document term-frequency matrix ("sparse vector"):</b> Imagine counting how many times each word appears in an article. Each row is one article and each column is one word. Because a short article skips most words in the dictionary, almost every cell is $0$ — and a list packed mostly with zeros is called <b>sparse</b>.</p></div></details>
+
 <h3>Attribute types &amp; decision tree <span class="src">pp. 9–12</span></h3>
 <figure class="fig"><svg viewBox="0 0 680 300" width="680" role="img" aria-label="Decision tree classifying attributes into nominal, symmetric binary, asymmetric binary, ordinal, interval-scaled, and ratio-scaled, with discrete vs continuous split">
 <rect x="240" y="8" width="200" height="32" rx="8" class="f-card s-accent2" stroke-width="2"/><text x="340" y="29" font-size="13" text-anchor="middle" font-weight="700">Attribute: quantitative?</text>
@@ -67,9 +73,16 @@ An <b>attribute</b> (also called a <b>dimension, feature</b> or <b>variable</b>)
 <tr><td><b>Ratio-scaled</b> (numeric)</td><td>Equal units + <b>inherent true zero-point</b>; values can be compared as multiples/orders of magnitude</td><td>All (Mode, Median, Mean, ratios ×/÷)</td><td>Temperature in <b>Kelvin</b> (100 K is twice 50 K), length, counts, monetary quantities</td></tr>
 </tbody></table>
 
-<div class="callout note"><div class="callout-title">📝 Why °C is interval while Kelvin is ratio, and Discrete vs. Continuous</div>
-<p><b>Zero point:</b> 0 °C is water's freezing point, not "zero thermal energy" (20 °C vs 10 °C is 293.15 K vs 283.15 K, ratio 1.04, not 2). 0 K is absolute zero, so Kelvin is ratio-scaled.<br>
-<b>Discrete vs. Continuous (p. 12):</b> A <b>discrete</b> attribute has a finite or countably infinite set of values (zip codes, profession, words in documents, integer counts — <b>binary is a special case of discrete</b>). A <b>continuous</b> attribute takes real numbers (temperature, height, weight), stored as floating-point variables with a finite number of digits.</p></div>
+<details class="explain"><summary>Explain simply: nominal vs. ordinal vs. interval vs. ratio (and why Celsius has no true zero)</summary><div>
+<p><b>Nominal (names only):</b> Pure labels with no ranking, like hair color or city names. Even though <code>Patient_ID = 10452</code> or <code>Zip_Code = 11564</code> uses digits, those digits are just name tags — adding or averaging two zip codes makes no sense, so they are <b>nominal</b>.</p>
+<p><b>Symmetric vs. Asymmetric Binary:</b> Both have only two choices ($0$ or $1$). <b>Symmetric</b> means both sides matter equally (like Male vs. Female). <b>Asymmetric</b> means one outcome is rare and important (testing positive for a disease = $1$), while $0$ just means "nothing unusual."</p>
+<p><b>Ordinal (ranked, unknown gaps):</b> Categories with a clear order (like T-shirt sizes S, M, L or grades A, B, C), but the gap between steps is unknown — we cannot say the jump from A to B equals the jump from B to C. That is why you can find the middle rank (<b>median</b>), but you cannot average them (no <b>mean</b>).</p>
+<p><b>Interval vs. Ratio (the "is 2 times literally twice as much?" test):</b> Both use equal-sized number steps, so subtraction works. The difference is whether $0$ truly means <b>"completely none"</b>:</p>
+<p>In <b>Celsius</b> (interval), $0$ degrees is just where water freezes — there is still plenty of heat energy left! Converting to <b>Kelvin</b> (where $0$ truly means zero heat) shows why $20$ degrees Celsius is NOT twice as hot as $10$ degrees Celsius:</p>
+<div class="math-line">$$10\,^\circ\text{C} = 283.15\text{ K}, \qquad 20\,^\circ\text{C} = 293.15\text{ K}$$</div>
+<div class="math-line">$$\frac{293.15}{283.15} \approx 1.04 \quad (\text{only } 4\% \text{ hotter, NOT } 2\times!)$$</div>
+<p>In a <b>ratio</b> attribute (like Kelvin, weight in kg, money in USD, or visit counts), $0$ literally means empty — so $80$ kg really is twice as heavy as $40$ kg.</p>
+<p><b>Discrete vs. Continuous (p. 12):</b> <b>Discrete</b> means separate countable values (like number of visits: $0, 1, 2, 3$, or yes/no binary). <b>Continuous</b> means smooth measurements that can take decimals (like height $172.4$ cm or weight $71.5$ kg). A count like <code>Visits</code> is BOTH numeric (ratio) AND discrete!</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: classifying attributes of a hospital patient table</div>
 <table class="data"><thead><tr><th>Attribute</th><th>Sample value</th><th>Attribute type</th><th>Discrete / Continuous</th><th>Key reason</th></tr></thead><tbody>
@@ -118,6 +131,16 @@ An <b>attribute</b> (also called a <b>dimension, feature</b> or <b>variable</b>)
 <tr><td><b>Cleaning process</b></td><td><b>Discrepancy detection:</b> metadata (domain, range, dependency, distribution), field overloading, uniqueness/consecutive/null rules; <b>data scrubbing</b> (simple domain rules like postal codes/spell-check) vs. <b>data auditing</b> (discover rules/outliers via correlation &amp; clustering). <b>Migration/ETL tools:</b> GUI-driven Extraction/Transformation/Loading.</td></tr>
 <tr><td><b>Data integration</b><br>(combining multiple sources into a coherent store)</td><td><b>Schema integration</b> (<code>A.cust-id ≡ B.cust-#</code>, merge metadata) · <b>Entity identification</b> (<code>Bill Clinton = William Clinton</code>) · <b>Value conflicts</b> (different representations/scales like metric vs. British → resolve via mean/median/mode/max/min, most recent, or <b>truth finding</b> by source quality) · <b>Redundancy</b> (duplicate object names or derivable attributes like annual revenue; causes unstable models like $Y = 2X = X_1+X_2 = -1291X_1+1293X_2$; detected via <b>correlation &amp; covariance analysis</b>).</td></tr>
 </tbody></table>
+
+<details class="explain"><summary>Explain simply: disguised missing data, scrubbing vs. auditing, schema integration vs. entity ID, and why redundancy breaks models</summary><div>
+<p><b>Disguised (intentional) missing data:</b> When a form forces you to type something, people often enter a fake default — like choosing "January 1" as their birthday or typing <code>000-00-0000</code>. The cell is not blank, so a computer thinks it is real data even though the true value is missing.</p>
+<p><b>Data scrubbing vs. data auditing:</b> <b>Scrubbing</b> applies simple rules you already know (like checking postal code formats or running spell-check). <b>Auditing</b> lets algorithms (like clustering or correlation) hunt through the table to discover weird outliers and hidden rule breaks automatically.</p>
+<p><b>Schema integration vs. entity identification:</b> When merging two different databases into one:</p>
+<ul><li><b>Schema integration</b> matches <b>column names</b> (Database A calls the column <code>cust-id</code> while Database B calls it <code>cust-#</code> — same column, different header).</li>
+<li><b>Entity identification</b> matches the <b>real-world people or items inside the rows</b> (Database A writes "Bill Clinton" and Database B writes "William Clinton" — same person, different spelling).</li></ul>
+<p><b>Why redundancy makes models unstable:</b> Suppose you accidentally keep two copies of the exact same column — say $X_1$ and $X_2$ are identical (both equal to $X$). If the true pattern you want to learn is $Y = 2X$, a math model has infinite ways to split the weights across the two duplicate columns:</p>
+<div class="math-line">$$Y = 2X = 1X_1 + 1X_2 = -1291X_1 + 1293X_2$$</div>
+<p>Because tiny noise in the data can swing those weights wildly (from $+1$ to $-1291$), the model becomes shaky and unreliable. Detecting duplicate or derivable columns with correlation and removing the extra copy prevents this.</p></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul><li><b>Past exam (2024-221 Q1.4):</b> <code>Hair_Color {Brunette, Blonde, Redhead, Bald}</code> → <b>Nominal</b>.</li>

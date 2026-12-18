@@ -38,6 +38,13 @@
 <circle cx="634" cy="82" r="4.5" class="f-hot"/>
 <text x="474" y="166" font-size="10.5" class="t-muted">Assumes most points are normal</text>
 </svg><figcaption>Label availability determines how the normal boundary is learned: supervised separates two labelled classes, semi-supervised wraps known normal points, and unsupervised relies on majority structure.</figcaption></figure>
+<details class="explain"><summary>Explain simply: supervised, semi-supervised, and unsupervised detection and each weak spot</summary><div>
+<p>To tell these three apart in one second, just ask: <b>"What labeled examples did you hand the computer before training?"</b></p>
+<ul>
+<li><b>Supervised (labels for BOTH normal cases AND outliers):</b> Works like a classic classifier separating two labeled folders ("normal" vs. "fraud"). <b>Weak spot:</b> Real outliers are super rare, creating lopsided <b>imbalanced datasets</b> where the model sees very few bad examples to learn from — and wrong guesses trigger costly <b>false alarms (false positives)</b>.</li>
+<li><b>Semi-supervised (limited labels — usually ONLY normal cases):</b> Imagine training a guard by showing only photos of people who belong in the building. It learns the boundaries of "normal" and flags anyone who looks very different. <b>Weak spot:</b> Your labeled normal examples must cover <i>all</i> legitimate normal behaviour — otherwise a real normal pattern you forgot to include gets falsely flagged.</li>
+<li><b>Unsupervised (ZERO labels at all):</b> Runs straight on raw, unlabeled data and flags points that break the majority pattern. <b>Weak spot:</b> It <b>assumes most observations are normal</b> — if a huge chunk of your dataset is actually abnormal, the bad points become the crowd and stop looking weird.</li>
+</ul></div></details>
 
 <h3>Axis 2: Detection approaches <span class="src">p. 18</span></h3>
 <table class="compare"><thead><tr><th>Approach</th><th>How it identifies outliers</th><th>Core intuition &amp; examples</th></tr></thead><tbody>
@@ -89,6 +96,14 @@
 <text x="580" y="60" font-size="11" font-weight="700" class="f-hot">Local outlier (few</text>
 <text x="580" y="72" font-size="11" font-weight="700" class="f-hot">neighbours vs. cluster)</text>
 </svg><figcaption>Proximity-based detection flags points far from all others (left) or with far fewer nearby neighbours than an adjacent dense cluster (right, connecting to local outliers in 11.2).</figcaption></figure>
+<details class="explain"><summary>Explain simply: how statistical, proximity-based, and reconstruction-based methods spot outliers</summary><div>
+<p>Each detection approach uses a completely different everyday clue to decide if a point is weird:</p>
+<ul>
+<li><b>Statistical ("how unlikely is this number?"):</b> Checks the data's distribution — either an assumed shape like a bell curve, or a direct data summary like a boxplot or histogram. Values with a <b>low probability</b> of occurring get flagged.</li>
+<li><b>Proximity-based ("how lonely is this point?"):</b> Checks distances and nearby neighbours. A point gets flagged if it sits <b>far away from all other points</b>, or has <b>very few nearby neighbours</b> compared with a dense cluster right next to it.</li>
+<li><b>Reconstruction-based ("how badly does the model mess up rebuilding this point?"):</b> Think of a sketch artist trained only to compress and redraw normal patterns. Normal points rebuild cleanly with tiny error; an outlier breaks the learned pattern, so the model <b>recreates it poorly</b> (large error → flagged!).</li>
+</ul>
+<p><b>How Axis 1 and Axis 2 work together:</b> Axis 1 asks <i>what labels you have</i>, while Axis 2 asks <i>how the algorithm measures unusualness</i>. They are completely independent — for example, both the boxplot rule and the histogram score in 11.3 use zero labels and distribution rarity, making them <b>Unsupervised + Statistical</b>.</p></div></details>
 
 <h3>Key challenges in practice</h3>
 <div class="grid two">
@@ -97,6 +112,14 @@
 <div class="tile"><h4>📏 Application-specific measures</h4><p>No single distance or deviation formula works everywhere; the right measure depends on the data type and domain.</p></div>
 <div class="tile"><h4>🔗 Group relationships</h4><p>Collective outliers hide when points are inspected individually; detecting them requires modelling relationships across points.</p></div>
 </div>
+<details class="explain"><summary>Explain simply: why catching outliers in real life is harder than in a textbook</summary><div>
+<p>Putting all of Chapter 11 together, real-world outlier detection constantly juggles four practical headaches:</p>
+<ul>
+<li><b>Rare examples and noisy alarms:</b> Real fraud or machine failures happen rarely, so models struggle to learn from so few examples without setting off exhausting false alarms.</li>
+<li><b>"Normal" keeps shifting:</b> What looks normal depends on the setting (like summer vs. winter), and legitimate new trends (<b>novelties</b>) eventually have to become the new normal instead of ringing alarms forever.</li>
+<li><b>No single universal ruler:</b> A rule that works for bank transfers will not automatically work for hospital vital signs or network traffic — you always have to tailor the measure to the domain.</li>
+<li><b>Group disguise:</b> Collective outliers look totally innocent one record at a time, so your detector has to look at relationships across groups of records.</li>
+</ul></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul><li><b>Two axes are independent:</b> Axis 1 is <b>labelled data</b> (supervised / semi-supervised / unsupervised); Axis 2 is <b>detection approach</b> (statistical / proximity-based / reconstruction-based). A statistical method like IQR or histogram can be unsupervised.</li>

@@ -30,51 +30,77 @@
 <li><b>Boundary cases:</b> Pure node ($p_1 = 1$) → $H = 0$ (using $0\log_2 0 = 0$). Equal split across $m$ classes → $H = \log_2 m$ (1 bit for $m=2$, 1.585 bits for $m=3$). Only proportions matter, not raw totals.</li>
 <li><b>Calculator tip:</b> Most calculators lack $\log_2$; use $\log_2 x = \dfrac{\ln x}{\ln 2} = \dfrac{\log_{10} x}{\log_{10} 2}$.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what entropy really measures</summary><div>
+<p>Think of <b>Entropy</b> as a simple <b>"messiness meter"</b> that tells you how mixed up a group of records is:</p>
+<ul>
+<li><b>All the same = zero mess:</b> Suppose every single day in the Overcast group is <b>Yes</b> (4 Yes, 0 No). There is zero guesswork — you already know the answer 100% of the time, so entropy equals $0$:
+<div class="math-line">$$H = -1\log_2(1) - 0 = 0$$</div></li>
+<li><b>Half and half = maximum mess:</b> Suppose a group has 4 Pass and 4 Fail — an even 50/50 split, just like flipping a fair coin! Guessing is pure luck, so two-class entropy hits its highest value of $1$:
+<div class="math-line">$$H = -0.5\log_2(0.5) - 0.5\log_2(0.5) = 0.5 + 0.5 = 1$$</div></li>
+<li><b>Why is there a minus sign out front?</b> Because every class share is a fraction smaller than $1$, its logarithm always comes out negative. Putting a minus sign in front simply flips that negative total back into a friendly positive messiness score!</li>
+</ul></div></details>
 
 <h3>2 · Conditional Entropy &amp; Information Gain (ID3 / C4.5) <span class="src">pp. 17–19, 83</span></h3>
 <p>Splitting $D$ on attribute $A$ (with $v$ branches $D_1, \dots, D_v$) leaves a <b>weighted average</b> child entropy $H(D|A)$. <b>Information Gain</b> is the uncertainty removed; ID3/C4.5 picks the attribute with the <b>highest Gain</b>:</p>
-<div class="formula">$$H(D|A) = \sum_{j=1}^{v} \frac{|D_j|}{|D|}\, H(D_j) \qquad\qquad \text{Gain}(A) = H(D) - H(D|A)$$</div>
+<div class="grid two">
+<div class="tile"><h4>Conditional Entropy (after split)</h4>
+<div class="formula">$$H(D|A) = \sum_{j=1}^{v} \frac{|D_j|}{|D|}\, H(D_j)$$</div></div>
+<div class="tile"><h4>Information Gain (uncertainty removed)</h4>
+<div class="formula">$$\text{Gain}(A) = H(D) - H(D|A)$$</div></div>
+</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>$|D_j|/|D|$</td><td>weight in [0, 1]</td><td>Fraction of parent records routed to branch $j$</td></tr>
 <tr><td>$H(D|A)$</td><td>scalar ≥ 0</td><td>Conditional entropy: remaining uncertainty <b>after</b> splitting on $A$</td></tr>
 <tr><td>$\text{Gain}(A)$</td><td>scalar in $[0, H(D)]$</td><td>Reduction in uncertainty (0 = useless split; $H(D)$ = all children pure)</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: what information gain means in everyday terms</summary><div>
+<p><b>Information Gain</b> simply asks: <b>"How much cleaner did our piles become after we split them?"</b></p>
+<ol>
+<li><b>Measure the mess before splitting:</b> Find how mixed up the whole starting group is (for example, $1$ for 4 Pass and 4 Fail).</li>
+<li><b>Measure the size-weighted mess after splitting:</b> Check how mixed up each smaller child pile is, then average them by each pile's size. Weighting by size stops a tiny 1-row clean pile from tricking you when 99 other rows are still sitting in one messy pile!</li>
+<li><b>Subtract before minus after:</b>
+<div class="math-line">$$\text{Gain}(A) = H(D) - H(D \mid A)$$</div>
+Because every candidate attribute starts from the exact same parent pile, the attribute with the <b>biggest drop in messiness</b> (highest Gain) is always the one that leaves the <b>cleanest children</b>.</li>
+</ol></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: best split point for continuous Age (completing 6.1)</div>
 <ol class="steps">
-<li><b>Sorted values:</b> 15 (N), 18 (N), 21 (Y), 22 (Y), 24 (Y), 25 (N) → 3 Y, 3 N → $H(D) = 1$.</li>
-<li><b>Candidates:</b> $16.5, 19.5, 21.5, 23, 24.5$.</li>
-<li><b>At $P = 19.5$:</b> left $\{N,N\}$ ($H=0$, weight $2/6$); right $\{Y,Y,Y,N\}$ ($H = -\tfrac34\log_2\tfrac34 - \tfrac14\log_2\tfrac14 = 0.811$, weight $4/6$). $H(D|A) = \tfrac46(0.811) = 0.541 \implies \text{Gain} = 1 - 0.541 = \mathbf{0.459}$.</li>
-<li><b>Other gains:</b> $P=16.5 \to 0.191$, $P=21.5 \to 0.082$, $P=23 \to 0$, $P=24.5 \to 0.191$.</li>
+<li><b>Given (sorted):</b> 15 (N), 18 (N), 21 (Y), 22 (Y), 24 (Y), 25 (N) → 3 Y, 3 N → $H(D) = \mathbf{1.000}$.</li>
+<li><b>Candidate midpoints:</b> $16.5,\; 19.5,\; 21.5,\; 23,\; 24.5$.</li>
+<li><b>Test $P = 19.5$:</b> left $\{N,N\}$ ($H = 0$, weight $2/6$); right $\{Y,Y,Y,N\}$ (weight $4/6$):
+<div class="math-line">$$H(\text{right}) = -\frac{3}{4}\log_2\frac{3}{4} - \frac{1}{4}\log_2\frac{1}{4} = 0.311 + 0.500 = 0.811$$</div>
+<div class="math-line">$$H(D \mid \text{Age} \le 19.5) = \frac{2}{6}(0) + \frac{4}{6}(0.811) = 0.541 \implies \text{Gain} = 1 - 0.541 = \mathbf{0.459}$$</div></li>
+<li><b>Compare all other candidates:</b> $P=16.5 \to 0.191$, $P=21.5 \to 0.082$, $P=23 \to 0$, $P=24.5 \to 0.191$.</li>
 </ol>
 <div class="verdict">Best binary split: <b>Age ≤ 19.5</b> vs. <b>Age &gt; 19.5</b> (highest gain, 0.459).</div></div>
 
 <h3>3 · Full Worked Example: Building the Play Golf Tree <span class="src">pp. 20–29</span></h3>
 <div class="worked"><div class="worked-title">🧮 Root split: choosing among Outlook, Humidity, Windy, Temp (14 rows: 9 Yes, 5 No)</div>
 <ol class="steps">
-<li><b>Parent entropy:</b> $H(\text{Play}) = -\tfrac{9}{14}\log_2\tfrac{9}{14} - \tfrac{5}{14}\log_2\tfrac{5}{14} = 0.4098 + 0.5305 = \mathbf{0.9403}$.</li>
-<li><b>Outlook:</b> Rainy (2Y/3N, $H=0.971$), Overcast (4Y/0N, $H=0$), Sunny (3Y/2N, $H=0.971$).<br>
-$H(\text{Play}|\text{Outlook}) = \tfrac{5}{14}(0.971) + \tfrac{4}{14}(0) + \tfrac{5}{14}(0.971) = 0.694 \implies \text{Gain}(\text{Outlook}) = 0.940 - 0.694 = \mathbf{0.246}$.</li>
-<li><b>Humidity:</b> Normal (6Y/1N, $H=0.592$), High (3Y/4N, $H=0.985$).<br>
-$H(\text{Play}|\text{Humidity}) = \tfrac{7}{14}(0.592) + \tfrac{7}{14}(0.985) = 0.788 \implies \text{Gain}(\text{Humidity}) = 0.940 - 0.788 = \mathbf{0.152}$ (slide rounds to $0.151$).</li>
-<li><b>Windy:</b> True (3Y/3N, $H=1$), False (6Y/2N, $H=0.811$).<br>
-$H(\text{Play}|\text{Windy}) = \tfrac{6}{14}(1) + \tfrac{8}{14}(0.811) = 0.892 \implies \text{Gain}(\text{Windy}) = 0.940 - 0.892 = \mathbf{0.048}$.</li>
-<li><b>Temp:</b> Hot (2Y/2N, $H=1$), Mild (4Y/2N, $H=0.918$), Cool (3Y/1N, $H=0.811$).<br>
-$H(\text{Play}|\text{Temp}) = \tfrac{4}{14}(1) + \tfrac{6}{14}(0.918) + \tfrac{4}{14}(0.811) = 0.911 \implies \text{Gain}(\text{Temp}) = 0.940 - 0.911 = \mathbf{0.029}$.</li>
+<li><b>Parent entropy:</b>
+<div class="math-line">$$H(\text{Play}) = -\frac{9}{14}\log_2\frac{9}{14} - \frac{5}{14}\log_2\frac{5}{14} = 0.4098 + 0.5305 = \mathbf{0.9403}$$</div></li>
+<li><b>Outlook</b> — Rainy (2Y/3N, $H=0.971$), Overcast (4Y/0N, $H=0$), Sunny (3Y/2N, $H=0.971$):
+<div class="math-line">$$H(\text{Play}\mid\text{Outlook}) = \frac{5}{14}(0.971) + \frac{4}{14}(0) + \frac{5}{14}(0.971) = 0.694 \implies \text{Gain} = 0.940 - 0.694 = \mathbf{0.246}$$</div></li>
+<li><b>Humidity</b> — Normal (6Y/1N, $H=0.592$), High (3Y/4N, $H=0.985$):
+<div class="math-line">$$H(\text{Play}\mid\text{Humidity}) = \frac{7}{14}(0.592) + \frac{7}{14}(0.985) = 0.788 \implies \text{Gain} = 0.940 - 0.788 = \mathbf{0.152}\;\text{(slide rounds to } 0.151\text{)}$$</div></li>
+<li><b>Windy</b> — True (3Y/3N, $H=1$), False (6Y/2N, $H=0.811$):
+<div class="math-line">$$H(\text{Play}\mid\text{Windy}) = \frac{6}{14}(1) + \frac{8}{14}(0.811) = 0.892 \implies \text{Gain} = 0.940 - 0.892 = \mathbf{0.048}$$</div></li>
+<li><b>Temp</b> — Hot (2Y/2N, $H=1$), Mild (4Y/2N, $H=0.918$), Cool (3Y/1N, $H=0.811$):
+<div class="math-line">$$H(\text{Play}\mid\text{Temp}) = \frac{4}{14}(1) + \frac{6}{14}(0.918) + \frac{4}{14}(0.811) = 0.911 \implies \text{Gain} = 0.940 - 0.911 = \mathbf{0.029}$$</div></li>
 </ol>
 <div class="verdict"><b>Outlook</b> has the highest gain (<b>0.246</b>) → selected as the root node.</div></div>
 
 <div class="worked"><div class="worked-title">🧮 Recursive induction: Overcast, Sunny &amp; Rainy branches</div>
 <ol class="steps">
 <li><b>Overcast (4Y, 0N):</b> pure ($H = 0$) → immediately becomes leaf <b>Yes</b>.</li>
-<li><b>Sunny subset (5 rows: 3Y, 2N):</b> subset entropy $H(\text{Play}|\text{Sunny}) = 0.971$.<br>
-• <b>Windy:</b> False (3Y/0N, $H=0$), True (0Y/2N, $H=0$) → $H=0 \implies \text{Gain} = \mathbf{0.971}$ (winner!).<br>
-• <b>Temp:</b> Hot (0/0, empty weight 0), Mild (2Y/1N, $0.918$), Cool (1Y/1N, $1$) → $H = \tfrac35(0.918)+\tfrac25(1)=0.951 \implies \text{Gain} = 0.020$.<br>
-• <b>Humidity:</b> Normal (2Y/1N), High (1Y/1N) → same weights → $\text{Gain} = 0.020$.</li>
-<li><b>Rainy subset (5 rows: 2Y, 3N):</b> subset entropy $H(\text{Play}|\text{Rainy}) = 0.971$.<br>
-• <b>Humidity:</b> Normal (2Y/0N, $H=0$), High (0Y/3N, $H=0$) → $H=0 \implies \text{Gain} = \mathbf{0.971}$ (winner!).<br>
-• <b>Temp:</b> Hot (0Y/2N, $0$), Mild (1Y/1N, $1$), Cool (1Y/0N, $0$) → $H = \tfrac25(1) = 0.400 \implies \text{Gain} = 0.571$.<br>
-• <b>Windy:</b> True (1Y/1N, $1$), False (1Y/2N, $0.918$) → $H = \tfrac25(1)+\tfrac35(0.918) = 0.951 \implies \text{Gain} = 0.020$.</li>
+<li><b>Sunny subset (5 rows: 3Y, 2N):</b> subset entropy $H(\text{Play}\mid\text{Sunny}) = 0.971$:
+<div class="math-line">$$\text{Windy: False (3Y/0N, }H=0\text{), True (0Y/2N, }H=0\text{)} \implies \text{Gain} = 0.971 - 0 = \mathbf{0.971}\text{ (winner!)}$$</div>
+<div class="math-line">$$\text{Temp: Hot (0), Mild (2Y/1N, }0.918\text{), Cool (1Y/1N, }1\text{)} \implies H = \frac{3}{5}(0.918)+\frac{2}{5}(1) = 0.951 \implies \text{Gain} = 0.020$$</div>
+<div class="math-line">$$\text{Humidity: Normal (2Y/1N), High (1Y/1N)} \implies \text{same weights} \implies \text{Gain} = 0.020$$</div></li>
+<li><b>Rainy subset (5 rows: 2Y, 3N):</b> subset entropy $H(\text{Play}\mid\text{Rainy}) = 0.971$:
+<div class="math-line">$$\text{Humidity: Normal (2Y/0N, }H=0\text{), High (0Y/3N, }H=0\text{)} \implies \text{Gain} = 0.971 - 0 = \mathbf{0.971}\text{ (winner!)}$$</div>
+<div class="math-line">$$\text{Temp: Hot (0Y/2N, }0\text{), Mild (1Y/1N, }1\text{), Cool (1Y/0N, }0\text{)} \implies H = \frac{2}{5}(1) = 0.400 \implies \text{Gain} = 0.571$$</div>
+<div class="math-line">$$\text{Windy: True (1Y/1N, }1\text{), False (1Y/2N, }0.918\text{)} \implies H = \frac{2}{5}(1)+\frac{3}{5}(0.918) = 0.951 \implies \text{Gain} = 0.020$$</div></li>
 </ol>
 <div class="verdict">All leaves are now pure (Sunny → Windy; Overcast → Yes; Rainy → Humidity). Temperature is never used.</div></div>
 
@@ -83,18 +109,39 @@ $H(\text{Play}|\text{Temp}) = \tfrac{4}{14}(1) + \tfrac{6}{14}(0.918) + \tfrac{4
 <h3>4 · Gain Ratio: Fixing the Multi-Valued Attribute Bias <span class="src">p. 30</span></h3>
 <p><b>Problem:</b> Raw Information Gain is biased toward attributes with <b>many distinct values</b>. Splitting on <b>Student ID</b> creates one pure 1-record leaf per student (maximum gain!), yet fails completely on unseen students.</p>
 <p><b>Solution (C4.5):</b> Normalise Gain by <b>SplitInfo</b>—the entropy of the <b>branch sizes</b> (ignoring class labels)—and select the attribute with the <b>maximum Gain Ratio</b>:</p>
-<div class="formula">$$\text{SplitInfo}(D|A) = -\sum_{j=1}^{v} \frac{|D_j|}{|D|} \log_2\!\left(\frac{|D_j|}{|D|}\right) \qquad\qquad \text{GainRatio}(A) = \frac{\text{Gain}(A)}{\text{SplitInfo}(D|A)}$$</div>
+<div class="grid two">
+<div class="tile"><h4>SplitInfo (branch-fragmentation penalty)</h4>
+<div class="formula">$$\text{SplitInfo}(D|A) = -\sum_{j=1}^{v} \frac{|D_j|}{|D|} \log_2\!\left(\frac{|D_j|}{|D|}\right)$$</div></div>
+<div class="tile"><h4>Gain Ratio (normalised gain)</h4>
+<div class="formula">$$\text{GainRatio}(A) = \frac{\text{Gain}(A)}{\text{SplitInfo}(D|A)}$$</div></div>
+</div>
 <ul>
 <li><b>Boundary cases:</b> $v$ equal branches give $\text{SplitInfo} = \log_2 v$ (2 branches → 1; 3 → 1.585; 14 IDs → $\log_2 14 = 3.807$ huge penalty). One single branch gives $\text{SplitInfo} = 0$ (undefined; splits nothing).</li>
 </ul>
+<details class="explain"><summary>Explain simply: how gain ratio stops unique ID columns from cheating</summary><div>
+<p>Imagine adding a <b>Student ID</b> column to a 1,000-student table where every single student has a unique number:</p>
+<ul>
+<li><b>How raw Information Gain gets fooled:</b> Splitting on Student ID creates 1,000 tiny boxes of 1 student each. Every 1-student box is automatically 100% pure (zero mess!), so raw Information Gain hands Student ID the maximum possible score! Yet that tree only memorized ID numbers and cannot classify a single brand-new student.</li>
+<li><b>SplitInfo works like a fragmentation tax:</b> SplitInfo completely ignores Yes or No labels and only measures <i>"into how many pieces did you chop the data?"</i> A clean 2-way split pays a tiny tax of at most $1$, while shattering 1,000 students into 1,000 unique IDs pays a huge tax:
+<div class="math-line">$$\text{SplitInfo}(1{,}000\text{ unique IDs}) = \log_2(1{,}000) \approx 9.97$$</div></li>
+<li><b>Dividing fixes the cheat:</b> Dividing Gain by SplitInfo shrinks Student ID's score nearly tenfold on 1,000 rows (and nearly fourfold even on a small 14-row table), letting genuinely useful questions with just a few branches win instead.</li>
+</ul></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: Gain Ratio on Play Golf root attributes</div>
 <table class="data"><thead><tr><th>Attribute</th><th>Branch sizes</th><th>Gain(A)</th><th>SplitInfo(D|A)</th><th>GainRatio(A)</th></tr></thead><tbody>
-<tr><td><b>Outlook</b></td><td>5, 4, 5</td><td>0.246</td><td>$-\tfrac{5}{14}\log_2\tfrac{5}{14}-\tfrac{4}{14}\log_2\tfrac{4}{14}-\tfrac{5}{14}\log_2\tfrac{5}{14} = 1.577$</td><td><b>0.156</b></td></tr>
-<tr><td>Humidity</td><td>7, 7</td><td>0.151</td><td>$-\tfrac{7}{14}\log_2\tfrac{7}{14}-\tfrac{7}{14}\log_2\tfrac{7}{14} = 1.000$</td><td>0.151</td></tr>
-<tr><td>Windy</td><td>6, 8</td><td>0.048</td><td>$0.985$</td><td>0.049</td></tr>
-<tr><td>Temp</td><td>4, 6, 4</td><td>0.029</td><td>$1.557$</td><td>0.019</td></tr>
+<tr><td><b>Outlook</b></td><td>5, 4, 5</td><td>0.246</td><td>1.577</td><td><b>0.156</b></td></tr>
+<tr><td>Humidity</td><td>7, 7</td><td>0.151</td><td>1.000</td><td>0.151</td></tr>
+<tr><td>Windy</td><td>6, 8</td><td>0.048</td><td>0.985</td><td>0.049</td></tr>
+<tr><td>Temp</td><td>4, 6, 4</td><td>0.029</td><td>1.557</td><td>0.019</td></tr>
 </tbody></table>
+<ol class="steps">
+<li><b>Outlook (3 branches: 5, 4, 5 out of 14):</b>
+<div class="math-line">$$\text{SplitInfo}(D\mid\text{Outlook}) = -\frac{5}{14}\log_2\frac{5}{14} - \frac{4}{14}\log_2\frac{4}{14} - \frac{5}{14}\log_2\frac{5}{14} = 0.5305 + 0.5164 + 0.5305 = \mathbf{1.577}$$</div>
+<div class="math-line">$$\text{GainRatio}(\text{Outlook}) = \frac{0.246}{1.577} = \mathbf{0.156}$$</div></li>
+<li><b>Humidity (2 equal branches: 7, 7 out of 14):</b>
+<div class="math-line">$$\text{SplitInfo}(D\mid\text{Humidity}) = -\frac{7}{14}\log_2\frac{7}{14} - \frac{7}{14}\log_2\frac{7}{14} = \mathbf{1.000} \implies \text{GainRatio} = \frac{0.151}{1.000} = \mathbf{0.151}$$</div></li>
+<li><b>Windy &amp; Temp:</b> Windy $\text{SplitInfo} = 0.985 \implies 0.048/0.985 = \mathbf{0.049}$; Temp $\text{SplitInfo} = 1.557 \implies 0.029/1.557 = \mathbf{0.019}$.</li>
+</ol>
 <div class="verdict">Outlook still wins (0.156), but its lead over Humidity narrows sharply because Outlook's 3-way split gets penalised more than Humidity's 2-way split.</div></div>
 
 <div class="lab" data-lab="gainratio"></div>

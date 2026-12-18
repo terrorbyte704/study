@@ -6,6 +6,13 @@
 <tr><td>Predicts / goal</td><td><b>Categorical</b> (discrete / nominal) class labels</td><td>Models <b>continuous-valued</b> functions to predict a number</td><td><b>Discover</b> possible classes or clusters</td></tr>
 <tr><td>Example</td><td>Play Golf = Yes / No; Spam / Not Spam</td><td>Predict an exam mark (e.g., 70) from study hours</td><td>Group image regions by visual features</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: classification versus regression versus clustering</summary><div>
+<p>Think of these three tasks by what kind of answer you want the computer to produce:</p>
+<ul>
+<li><b>Classification (pick a category):</b> You give the computer labeled examples and ask it to sort new items into named buckets — like marking an email <b>Spam</b> or <b>Not Spam</b>, or deciding <b>Yes</b> or <b>No</b> for playing golf.</li>
+<li><b>Regression / Numeric Prediction (predict a number):</b> You still give labeled examples, but the answer is a continuous number instead of a bucket — like predicting a house price (e.g., 250,000 USD) or a student's exam mark (e.g., 70).</li>
+<li><b>Clustering (discover groups with no labels):</b> Nobody tells the computer the answers ahead of time. You hand it unlabeled items and ask it to bundle similar ones together on its own — like grouping photos that look alike without knowing their names.</li>
+</ul></div></details>
 
 <figure class="fig"><svg viewBox="0 0 660 220" width="660" role="img" aria-label="Two-step classification pipeline: Step 1 trains a model from labelled training instances; Step 2 validates and tests on independent test instances before deploying on new data">
 <text x="15" y="18" font-size="12" font-weight="700" class="f-accent">STEP 1 · MODEL CONSTRUCTION (TRAINING)</text>
@@ -27,8 +34,17 @@
 <h3>2 · The Two-Step Classification Process <span class="src">pp. 7–8</span></h3>
 <dl class="defs">
 <dt>Step 1 · Model Construction (Training)</dt><dd>Each sample is assumed to belong to a <b>predefined class</b> (its class label). The <b>training set</b> is used to build a model represented as <b>decision trees, classification rules, mathematical formulas</b>, or other forms.</dd>
-<dt>Step 2 · Model Testing &amp; Validation</dt><dd>Estimate accuracy on a <b>test set independent of the training set</b> (comparing known labels against model predictions): $\text{Accuracy} = \frac{\text{correctly classified test samples}}{\text{total test samples}}$. If a test set is used to <b>select or refine models</b>, it is called a <b>validation (development) set</b>. If accuracy is acceptable, <b>deploy</b> the model on new unlabelled data.</dd>
+<dt>Step 2 · Model Testing &amp; Validation</dt><dd>Estimate accuracy on a <b>test set independent of the training set</b> (comparing known labels against model predictions):
+<div class="math-line">$$\text{Accuracy} = \frac{\text{correctly classified test samples}}{\text{total test samples}}$$</div>
+If a held-out set is used to <b>select or refine models</b>, it is called a <b>validation (development) set</b>. If test accuracy is acceptable, <b>deploy</b> the model on new unlabelled data.</dd>
 </dl>
+<details class="explain"><summary>Explain simply: why training, validation, and test sets must stay separate</summary><div>
+<p>Testing a model on the exact same examples it learned from is like grading yourself on practice questions whose answers you already memorized — even a weak model that just memorized the table can score nearly 100%! Think of the three splits like preparing for a real course exam:</p>
+<ul>
+<li><b>Training set:</b> Your textbook and homework examples used to learn the patterns.</li>
+<li><b>Validation set:</b> A practice quiz used to tune your choices (like picking tree depth or the number of neighbors $k$).</li>
+<li><b>Independent test set:</b> The sealed final exam you open only once at the very end to get an honest score on brand-new data.</li>
+</ul></div></details>
 
 <h3>3 · Decision Tree Structure &amp; the Play Golf Dataset <span class="src">p. 10</span></h3>
 <p>This 14-record dataset (<b>9 Yes, 5 No</b>) is used throughout the chapter for both Decision Trees (6.1–6.2) and Naïve Bayes (6.3).</p>
@@ -58,6 +74,8 @@
 <text x="56" y="176">False</text><text x="172" y="176">True</text><text x="382" y="176">Normal</text><text x="512" y="176">High</text></g>
 <text x="10" y="34" font-size="11" class="t-muted">Root node</text><text x="10" y="130" font-size="11" class="t-muted">Internal nodes</text><text x="10" y="224" font-size="11" class="t-muted">Leaf nodes</text>
 </svg><figcaption>Anatomy of a decision tree: root and internal nodes test an attribute, branches represent attribute values, and leaves output the predicted class. (6.2 derives this exact tree using Information Gain.)</figcaption></figure>
+<details class="explain"><summary>Explain simply: how a decision tree plays twenty questions</summary><div>
+<p>A decision tree works just like the guessing game <b>"20 Questions."</b> You start at the very top (the <b>root node</b>) and ask the single most helpful question first — here, <i>"What is the Outlook?"</i> Follow the matching branch down to the next question (an <b>internal node</b>), such as <i>"Is it Windy?"</i> As soon as you land on a final answer box (a <b>leaf node</b>, like <b>Yes</b> or <b>No</b>), you stop! You do not even need to check Temperature or Humidity once a branch already gives a clear answer, and every path from top to bottom reads like a plain everyday <b>IF–THEN</b> rule.</p></div></details>
 
 <div class="worked"><div class="worked-title">🌳 Worked trace: classifying a new day &amp; reading rules</div>
 <ol class="steps">
@@ -79,6 +97,13 @@
 <tr><td><b>No remaining attributes</b> for further partitioning</td><td>Every attribute has been used on this path</td><td><b>Majority voting</b> among node samples</td></tr>
 <tr><td><b>No samples left</b> in a branch</td><td>A branch value never occurred in this subset</td><td>Majority class of the <b>parent</b> node</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how a decision tree builds itself and what greedy splitting means</summary><div>
+<p>Picture sorting a messy deck of cards into clean, matching piles:</p>
+<ol>
+<li><b>Start at the top:</b> Put all 14 Play Golf days in one pile (9 Yes, 5 No). Pick the single question that separates Yes from No most cleanly — <b>Outlook</b> — and deal the 14 rows into three smaller piles: <i>Sunny</i> (5 days), <i>Overcast</i> (4 days), and <i>Rainy</i> (5 days).</li>
+<li><b>Repeat on each smaller pile (recursion):</b> Every day in the <i>Overcast</i> pile is Yes (4 Yes, 0 No), so everyone agrees and it stops immediately as a <b>Yes</b> leaf. The <i>Sunny</i> pile (3 Yes, 2 No) is still mixed, so you repeat the exact same process using only those 5 Sunny days and the leftover questions. <i>Rainy</i> does the same on its 5 days.</li>
+<li><b>What does "greedy" mean?</b> At each step the tree picks whichever question looks best <i>right now</i> without peeking ahead or undoing earlier choices. Testing every possible tree combination to guarantee the absolute smallest tree would take far too long, so grabbing the best local split at each step is the practical shortcut.</li>
+</ol></div></details>
 
 <h3>5 · Handling Continuous-Valued Attributes <span class="src">p. 13</span></h3>
 <div class="grid two">
@@ -88,10 +113,21 @@
 <div class="formula">$$\text{split point}_i = \frac{a_i + a_{i+1}}{2}$$</div>
 <div class="worked"><div class="worked-title">🧮 Worked example: candidate split points (slide values)</div>
 <ol class="steps">
-<li><b>Given (sorted):</b> $15, 18, 21, 22, 24, 25, 29, 31$ ($n = 8$ distinct values → $n - 1 = 7$ candidates).</li>
-<li><b>Midpoints:</b> $(15+18)/2 = 16.5$, $(18+21)/2 = 19.5$, $21.5$, $23$, $24.5$, $27$, $30$.</li>
+<li><b>Given (sorted):</b> $15, 18, 21, 22, 24, 25, 29, 31$ ($n = 8$ distinct values → $n - 1 = 7$ candidate midpoints).</li>
+<li><b>Compute every adjacent midpoint $(a_i + a_{i+1})/2$:</b>
+<div class="math-line">$$\frac{15+18}{2} = \mathbf{16.5}, \quad \frac{18+21}{2} = \mathbf{19.5}, \quad \frac{21+22}{2} = \mathbf{21.5}, \quad \frac{22+24}{2} = \mathbf{23}$$</div>
+<div class="math-line">$$\frac{24+25}{2} = \mathbf{24.5}, \quad \frac{25+29}{2} = \mathbf{27}, \quad \frac{29+31}{2} = \mathbf{30}$$</div></li>
 </ol>
 <div class="verdict">Compute Information Gain for each binary split $A \le P$ vs. $A &gt; P$ (worked in 6.2) and choose the highest gain. Equal adjacent values add no useful split.</div></div>
+<details class="explain"><summary>Explain simply: how decision trees split continuous numbers using midpoints</summary><div>
+<p>A continuous number like Age or Income has too many distinct values to give every exact number its own branch. Instead, the tree asks one clean yes-or-no cutoff question: <b>"Is this number at or below the cutoff, or above it?"</b></p>
+<ul>
+<li><b>Why sort the numbers first?</b> Lining values up from smallest to largest puts neighbors next to each other so one fence cleanly separates the "lower" group from the "higher" group. Cutting an unsorted list would scramble small and large numbers together.</li>
+<li><b>Why cut halfway between two neighbors?</b> Between two neighboring values like 15 and 18, the tree places the cutoff right in the middle:
+<div class="math-line">$$\frac{15 + 18}{2} = 16.5$$</div>
+Putting the boundary halfway leaves the widest cushion on both sides for brand-new values that arrive later (such as 16 or 17).</li>
+<li><b>Why skip duplicate numbers?</b> If two records both have age 22, cutting at 22 cannot split them apart anyway — both land on the exact same side.</li>
+</ul></div></details>
 
 <h3>6 · Strengths &amp; Weaknesses of Decision Trees <span class="src">pp. 14–15</span></h3>
 <div class="grid two">

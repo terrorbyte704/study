@@ -59,6 +59,13 @@
 <tr><td><b>Contextual (conditional)</b></td><td>Points sharing the <b>same context</b> (time, location…)</td><td>Relevant contextual + behavioural attributes</td><td>30 °C in Toronto in <b>winter</b> (normal in summer)</td></tr>
 <tr><td><b>Collective</b></td><td>Normal behaviour as a <b>group of related points</b></td><td>Relationships among points (distance / similarity)</td><td>Mass student absences; DoS attack; market manipulation</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: the three-question test to tell global, contextual, and collective outliers apart</summary><div>
+<p>Test any real-world or exam scenario with these three plain questions in order — one will fit right away:</p>
+<ol class="steps">
+<li><b>Is this single value weird anywhere in the whole dataset?</b> If it stands out no matter the time, place, or person → <b>Global outlier</b> (for example, one bank transfer 50 times bigger than every other transfer in the entire dataset).</li>
+<li><b>Is this single value normal in general, and weird only because of the setting?</b> If you need to know the time, place, or person to see why it is strange → <b>Contextual (conditional) outlier</b> (for example, 30 °C is totally fine in summer, yet bizarre in winter; an A+ is normal in a class, yet surprising for a student who always gets C+ or B).</li>
+<li><b>Does every single piece look totally normal alone, and only the group together looks weird?</b> If each individual record looks innocent by itself → <b>Collective outlier</b> (for example, 1 login request is fine, while 500 login requests in 1 second is a cyberattack; 1 absent student is normal, while 40 absent on the same day hints at an outbreak).</li>
+</ol></div></details>
 
 <h3>1. Global outliers <span class="src">pp. 10–11</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div>
@@ -68,6 +75,8 @@
 <div class="tile"><h4>🌐 Network intrusion detection</h4><p>Unusually <b>high network traffic</b> or an unexpected <b>number of login attempts</b>.</p></div>
 <div class="tile"><h4>💰 Financial transaction monitoring</h4><p>Transactions with <b>unusually large amounts</b> or <b>unexpected trading activity</b>.</p></div>
 </div>
+<details class="explain"><summary>Explain simply: why global outliers do not have one universal measuring stick</summary><div>
+<p>Saying a point is "far from the rest of the dataset" sounds simple, but what counts as "far" depends completely on what you are monitoring. In banking, you look for a purchase amount way larger than normal. In cybersecurity, you look for a sudden flood of login attempts or network traffic. Because every field has different kinds of data, there is no single universal formula — you pick a deviation measure that fits your specific application.</p></div></details>
 
 <h3>2. Contextual (conditional) outliers <span class="src">pp. 12–15</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div>
@@ -79,6 +88,13 @@
 <tr><td><b>Examples</b></td><td>Date, season, location (e.g. <i>Season</i>)</td><td>Temperature, humidity, air pressure (e.g. <i>Temperature</i>)</td></tr>
 </tbody></table>
 <p>A contextual outlier is found by examining <b>behavioural attributes within a specific context</b>. Contextual analysis gives users <b>flexibility</b> across contexts, and its <b>quality depends on two factors</b> <span class="src">p. 15</span>: (1) <b>choosing relevant contextual attributes</b>, and (2) <b>measuring how much behavioural attributes differ from expected values within that context</b>.</p>
+<details class="explain"><summary>Explain simply: why contextual detection splits every record into the setting and the measurement</summary><div>
+<p>Imagine dumping every temperature reading from the whole year into one big bucket. A reading of <b>30 °C</b> looks totally ordinary because summer has plenty of 30 °C days — so a simple global detector would miss a freak 30 °C winter day completely! Splitting every record into two roles fixes this:</p>
+<ul>
+<li><b>Contextual attributes ("the setting" — when, where, or who):</b> Columns like <i>Date, Season, Month, City,</i> or <i>Student ID</i>. These are <i>not</i> judged as weird themselves; they simply tell you <b>which peer group</b> to compare against (for example, "Toronto in winter").</li>
+<li><b>Behavioural attributes ("the measurement" — what value):</b> Columns like <i>Temperature, Humidity, Air pressure, Electricity usage,</i> or <i>Grade</i>. These are the actual numbers you check inside that peer group to decide whether something is unusual.</li>
+</ul>
+<p>That is also why good contextual detection needs two things: picking a <b>meaningful setting</b> (season matters for temperature; street name does not) and having a clear way to measure how far the measurement strays from what is normal in that setting.</p></div></details>
 
 <h4>How global, local, and contextual outliers relate <span class="src">p. 14</span></h4>
 <dl class="defs">
@@ -105,6 +121,13 @@
 <text x="440" y="118" font-size="11" class="t-muted">the entire dataset.</text>
 <line x1="394" y1="83" x2="424" y2="83" class="s-muted" stroke-width="1.8" stroke-dasharray="3 3"/>
 </svg><figcaption>Local outliers are contextual outliers where the context is the neighbourhood; global detection removes context completely.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how local and global outliers fit into the idea of context</summary><div>
+<p>Think of "context" simply as <b>who you are comparing a point against</b>:</p>
+<ul>
+<li><b>Contextual outlier:</b> You compare the point against others sharing an explicit condition (same season, same city, or same customer).</li>
+<li><b>Local outlier:</b> You compare the point against <b>its closest nearby points</b> (its local neighbourhood). Because "the nearby crowd" acts as the setting, a local outlier is just a specific kind of contextual outlier.</li>
+<li><b>Global outlier:</b> You turn off all context filters and compare the point against <b>everyone in the entire dataset</b> — making global detection the "no-context" special case.</li>
+</ul></div></details>
 
 <h3>3. Collective outliers <span class="src">pp. 16–17</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div>
@@ -114,6 +137,8 @@
 <div class="tile"><h4>🛡️ DoS attacks <span class="src">p. 17</span></h4><p>A single network request looks normal; an unusually large flood of requests in a short period signals a <b>Denial-of-Service</b> attack.</p></div>
 <div class="tile"><h4>📈 Market manipulation <span class="src">p. 17</span></h4><p>One stock trade looks normal; repeated trades between the <b>same parties</b> in a short window signal suspicious manipulation.</p></div>
 </div>
+<details class="explain"><summary>Explain simply: how ordinary individual points turn into a collective outlier</summary><div>
+<p>If you inspect one record at a time, a collective outlier stays completely invisible because <b>every single piece looks harmless on its own</b>. One student being sick is normal; one login request is normal; one stock trade is normal. The red flag only appears when you step back and check <b>how the points act together</b> — like 500 login requests hitting a server in 1 second, 40 students calling in sick on the same morning, or two accounts trading the same stock back and forth non-stop. That is why catching collective outliers requires checking relationships (distance or similarity) across a group of points.</p></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul><li><b>3-step classifier for scenarios:</b> (1) Weird compared with the <i>whole</i> dataset? → <b>Global</b>. (2) Normal overall, weird only for <i>this time/place/person</i>? → <b>Contextual</b>. (3) Each point looks fine, only the <i>group</i> is weird? → <b>Collective</b>.</li>

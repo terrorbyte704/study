@@ -21,6 +21,13 @@
 <tr><td><b>Noise / outlier</b></td><td>Neither core nor within $Eps$ of any core point</td><td>Not part of any cluster</td></tr>
 </tbody></table>
 <p><b>Boundary cases:</b> a point at distance <i>exactly equal</i> to $Eps$ is <b>inside</b> $N_{Eps}$ (rule uses $\le$). If $MinPts = 1$, every point is core (counting itself) and there is zero noise. If $Eps$ is too small, clusters fragment into noise; if $Eps$ is too large, distinct clusters merge into one.</p>
+<details class="explain"><summary>Explain simply: how DBSCAN tells Core, Border, and Noise points apart</summary><div>
+<p>Picture drawing a circle of radius <b>Eps</b> around every single point on a map and counting how many points sit inside (always <b>counting the point itself</b>, and counting points right on the circle edge):</p>
+<ul>
+<li><b>Core point (a crowded hub):</b> At least <b>MinPts</b> friends sit inside its circle. Core points are the bustling neighborhood hubs that can start and grow a cluster.</li>
+<li><b>Border point (living on the edge of a hub):</b> Its own circle does <i>not</i> hold enough friends to be a hub, <b>but</b> it sits inside a Core hub's circle. It belongs to that hub's cluster, though it cannot recruit new points on its own.</li>
+<li><b>Noise point (alone in the middle of nowhere):</b> Not a hub, and not inside any hub's circle. DBSCAN leaves it out as an outlier!</li>
+</ul></div></details>
 
 <h3>Reachability &amp; connectivity (crucial exam distinction!) <span class="src">p. 37</span></h3>
 <dl class="defs">
@@ -94,7 +101,16 @@
   <text x="530" y="54" text-anchor="middle" font-size="10" font-weight="700" class="f-accent2">p ↔ q: density-connected</text>
   <text x="530" y="196" text-anchor="middle" font-size="10" class="t-muted">Both p &amp; q reachable from core o</text>
   <text x="530" y="209" text-anchor="middle" font-size="9.5" class="f-accent2">Symmetric!</text>
-</svg><figcaption>The three DBSCAN relations (slide p. 37). In Panel 3 (asked verbatim in 2024 final): $o \to q$ is <b>density-reachable</b>, while $p \leftrightarrow q$ is <b>density-connected</b>.</figcaption></figure>
+</svg><figcaption>The three DBSCAN relations annotated (slide p. 37): $o \to q$ is <b>density-reachable</b>, while $p \leftrightarrow q$ is <b>density-connected</b>.</figcaption></figure>
+<figure class="fig"><img src="img/dbscan-reachability.jpg" alt="Original Slide p. 37 diagram showing directly density-reachable (q to p with MinPts=5, Eps=1 cm), density-reachable chain (q to p2 to p), and density-connected (p and q both reachable from core o)" style="max-width:340px;width:100%"><figcaption>Exact Slide p. 37 diagram (tested verbatim on past exam <b>2024-221 Q1.6 &amp; Q1.7</b>): top = directly density-reachable ($q \to p$), middle = density-reachable ($q \to p_2 \to p$), bottom = density-connected ($p \leftrightarrow q$ via core $o$).</figcaption></figure>
+<details class="explain"><summary>Explain simply: why density-reachable is one-way while density-connected is two-way</summary><div>
+<p>Think of a <b>friend-chain with megaphones</b>: only <b>Core hubs</b> (points with at least MinPts neighbors in their circle) hold a megaphone loud enough to pass a message to everyone in their circle. Quiet <b>Border points</b> have no megaphone — they can <i>listen</i>, but they cannot shout back!</p>
+<ul>
+<li><b>Why Density-Reachable is one-way (asymmetric):</b> In the top diagram, $q$ is a loud Core hub, so $q$ can pass a message to quiet Border point $p$. Try reversing the direction: $p$ has fewer than 5 points in its circle, so $p$ has no megaphone and cannot pass a message back to $q$. In any friend-chain, every caller along the chain must be a Core hub; only the final listener at the end can be a Border point.</li>
+<li><b>Why Density-Connected is two-way (symmetric):</b> Look at the bottom diagram. Quiet Border points $p$ and $q$ sit on opposite sides of the same cluster, so neither can shout directly to the other. Instead, a shared Core hub $o$ in the middle sends one chain of megaphones left to $p$ AND another chain right to $q$:</li>
+</ul>
+<div class="math-line">$$p \longleftarrow \dots \longleftarrow o \longrightarrow \dots \longrightarrow q$$</div>
+<p>Because "$o$ can reach both $p$ and $q$" says the exact same thing if you swap $p$ and $q$, <b>density-connected is always two-way (symmetric)</b> — tying opposite borders together into one cluster.</p></div></details>
 
 <h3>DBSCAN algorithm, complexity &amp; parameter sensitivity <span class="src">pp. 38–39</span></h3>
 <ol class="steps">
@@ -122,14 +138,20 @@
 </tbody></table></li>
 <li><b>Trace reachability:</b> $P_6$ is density-reachable from $P_1$ via $P_1 \to P_4 \to P_5 \to P_6$, but $P_1$ is <i>not</i> density-reachable from $P_6$. Border points $P_7$ and $P_{10}$ are <b>density-connected</b> via core $P_8$.</li>
 </ol>
-<div class="verdict">Answer: Cluster 1 $= \{P_1, P_2, P_3, P_4, P_5, P_6\}$; Cluster 2 $= \{P_7, P_8, P_9, P_{10}\}$; Noise $= \{P_{11}, P_{12}\}$.</div></div>
+<div class="verdict">Answer: Cluster 1 $= \{P_1, P_2, P_3, P_4, P_5, P_6\}$; Cluster 2 $= \{P_7, P_8, P_9, P_{10}\}$; Noise $= \{P_{11}, P_{12}\}$.</div>
+<details class="explain"><summary>Explain simply: why point 12 is noise even though it sits close to point 6</summary><div>
+<p>A point only becomes a <b>Border point</b> if it sits inside the circle of a <b>Core hub</b> (which here requires at least 4 points in its circle). Point 12 <i>is</i> within distance 1.5 of point 6, <b>but</b> point 6 does not have enough neighbors to be a Core hub:</p>
+<div class="math-line">$$|N_{Eps}(P_6)| = 3 < 4 \implies P_6 \text{ is only a Border point, not a Core hub}$$</div>
+<p>Because a Border point cannot expand a cluster to new neighbors, point 12 can never be reached from any Core hub and stays <b>Noise</b>.</p></div></details></div>
 <div class="lab" data-lab="dbscan"></div>
 
 <figure class="fig"><img src="img/dbscan-params.webp" alt="DBSCAN results on datasets DS1 and DS2 showing strong sensitivity to small changes in Eps at MinPts = 4" style="max-width:100%"><figcaption>Parameter sensitivity (slide p. 39, Karypis et al., 1999): lowering $Eps$ slightly from $0.5$ to $0.4$ (top) or $5.0 \to 3.5 \to 3.0$ (bottom) shatters one cluster into fragments and noise—DBSCAN's main weakness is tuning $Eps$ and $MinPts$, especially across varying densities.</figcaption></figure>
 
 <h3>Grid-based clustering &amp; STING <span class="src">pp. 40–43</span></h3>
 <p><b>Grid-based clustering</b> partitions the data space into a finite number of cells (multi-resolution grid) and forms clusters from dense cells. Because the number of cells $K \ll N$ (data points), processing is fast and independent of dataset size. Classic methods: <b>STING</b> and <b>CLIQUE</b>.</p>
-<p><b>STING (Statistical Information Grid — Wang, Yang &amp; Muntz, VLDB '97):</b> divides spatial area into rectangular cells at multiple resolution levels forming a <b>tree</b> (each higher-level cell covers several smaller child cells). For every cell, STING precomputes and stores six statistical parameters: <b>count, mean, $s$ (standard deviation), min, max, and distribution type</b> (normal, uniform, etc.). Higher-level statistics are computed directly from lower-level cells without rescanning raw points (e.g., parent count $= \sum n_i$, parent mean $= \frac{\sum n_i \bar{x}_i}{\sum n_i}$). Region queries are answered <b>top-down</b> from the root layer by using each cell's stored statistics to compute relevance, pruning irrelevant cells early, and descending only into relevant children.</p>
+<p><b>STING (Statistical Information Grid — Wang, Yang &amp; Muntz, VLDB '97):</b> divides spatial area into rectangular cells at multiple resolution levels forming a <b>tree</b> (each higher-level cell covers several smaller child cells). For every cell, STING precomputes and stores six statistical parameters: <b>count, mean, $s$ (standard deviation), min, max, and distribution type</b> (normal, uniform, etc.). Higher-level statistics are aggregated directly from child cells without rescanning raw points:</p>
+<div class="math-line">$$\text{parent count} = \sum n_i \qquad\qquad \text{parent mean} = \frac{\sum n_i \bar{x}_i}{\sum n_i}$$</div>
+<p>Region queries are answered <b>top-down</b> from the root layer by using each cell's stored statistics to compute relevance, pruning irrelevant cells early, and descending only into relevant children.</p>
 
 <figure class="fig"><svg viewBox="0 0 560 220" width="560" role="img" aria-label="STING multi-resolution pyramid showing 1st layer root grid, (i-1)st layer, and i-th bottom layer with parent-child cell containment">
   <g class="s-accent2" stroke-width="1.2" fill="none">
@@ -156,6 +178,16 @@
   <text x="14" y="98" font-size="10.5" class="t-muted">stores: count, mean,</text>
   <text x="14" y="112" font-size="10.5" class="t-muted">s, min, max, dist.</text>
 </svg><figcaption>STING multi-resolution hierarchy: region queries descend top-down from the root, exploring only children of likely relevant cells.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how STING skips empty map squares to stay fast</summary><div>
+<p>Imagine searching a map of 10 million houses to find dense neighborhoods. Checking all 10 million houses one by one would take forever. Instead, <b>STING</b> divides the map into a zoomable pyramid of grid squares (like zooming in on an online map) and writes a tiny precomputed summary card on every square (how many points live inside, plus their mean, spread, min, max, and distribution):</p>
+<ol>
+<li><b>Start zoomed out at the top layer:</b> read the summary card of each big coarse square to judge whether it might match your query.</li>
+<li><b>Skip empty or irrelevant squares immediately:</b> if a big square's summary card already rules it out (for example, it is empty or its stored <code>max</code> is too low), STING throws that whole square away and <b>never zooms into any of its smaller child squares</b>!</li>
+<li><b>Zoom in only on relevant squares:</b> keep stepping down to the bottom layer and group adjacent matching squares into clusters.</li>
+</ol>
+<p>Even in the worst case, STING checks at most the $K$ squares on the bottom layer — never touching the millions of raw points $N$:</p>
+<div class="math-line">$$\text{Query time} = O(K), \qquad\text{where } K \ll N$$</div>
+<p>The trade-off is a slight chance of probabilistic accuracy loss because STING decides from summary cards instead of exact point coordinates.</p></div></details>
 
 <table class="compare"><thead><tr><th>STING Advantages</th><th>STING Disadvantage &amp; Grid Challenges</th></tr></thead><tbody>
 <tr><td><ul>

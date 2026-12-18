@@ -8,7 +8,13 @@ start and match its structure, depth and style.**
 Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow review!), so the student can learn the material deeply and answer any exam question (MCQ, True/False, fill-in-the-blank, descriptive/essay, calculations) **from these lessons alone**.
 - **Complete depth, zero copy-paste bloat:** Never drop a concept, formula, worked example, or edge case — **and** never parrot slide bullets verbatim three times across bullets + tiles + summary boxes. Teach each concept **once** in the clearest, highest-signal format (comparison table, visual diagram, decision rule, worked calculation, or crisp explanation). Keep prose tight (≤ 2–3 lines per paragraph) and cut filler intro sentences.
 - **Per-subsection questions are required:** Every lecture MUST include `questions.txt` with questions mapped to every sub-lesson (`sub=<id>`) so each sub-lesson has a Concept Check and the lecture has a full Mastery Exam + Final Exam Simulator pool.
-- **Visual-first teaching:** Include **at least 1 purposeful visual per sub-lesson** (inline dark-mode `<svg>` diagrams, algorithm traces, decision trees, plots, schemas, or cropped figures from slides) — and 2+ for algorithm/architecture sub-lessons.
+- **No "Plain-English intuition" intro box — use `➕ Explain simply` accordions RIGHT UNDER every complicated concept, formula, or worked step:** Start directly with the first `<h3>`. Whenever a paragraph, formula, or worked step uses technical terms (e.g., *sparse vector*, *Euclidean distance*, *entropy*, *orthogonal*, *holistic*, *SSE*), place a collapsed `<details class="explain"><summary>Explain simply: ...</summary><div>...</div></details>` **immediately beneath it**:
+  - Write the `<summary>` in **100% plain English** (NO raw underscores like `M_f` or cryptic symbols like `Σwᵢ`, `ρ₁₂`, `¬m¬c`).
+  - Inside `<div>`, explain like a helpful friend to someone hearing the topic for the very first time: **never explain jargon using more jargon**, unpack every technical term in everyday words, and include a tiny concrete real-life example (e.g. a 1-paragraph vs. 5-page football article).
+  - **Clean math inside `details.explain`:** NEVER put `\frac`, `\dfrac`, `\sum`, `\sqrt`, or multi-step equations inline inside `<p>` prose! Put every formula or calculation inside `<div class="math-line">$$ ... $$</div>` on its own line; keep inline `$...$` strictly to tiny single variables/numbers (`$N = 8$`, `$0$`, `$1$`).
+- **Readable math formatting (NEVER cram multi-term formulas into table cells!):** Put every formula in its own full-width `<div class="formula">$$ ... $$</div>` (or stacked `.tile` cards with `.formula` + `.math-line` steps), never squeezed into a narrow table column where expressions wrap mid-parenthesis. Put worked substitutions on separate stacked lines (`Given` → `Formula` → `Substitute` → `Result`).
+- **Visual-first teaching (real slide figures + SVGs):** Include **at least 1–2 purposeful visuals per sub-lesson**, and **never describe a graph/plot/diagram in text alone** — show a real cropped slide image (`tools/slides.ps1` → `img/*.jpg` or `img/*.png`) or a clean dark-mode `<svg>` right beside it.
+- **100% strict on-syllabus scope:** Only include topics, formulas, and questions present in THIS term's slides. Explicitly badge `Self-study` / `Read-only` slide items.
 
 ## Workflow
 1. **Inventory first.** Your inventory folder has `pages.md` (text of every page, image count, URLs) and `png/p###.png`
@@ -27,7 +33,7 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
 | file | content |
 |---|---|
 | `lecture.json` | `{"title", "summary", "sublessons":[{"id","title","tier","pages":[..],"file"}], "coverage":[{"page":n,"sub":"4.1"} or {"page":n,"sub":"skip","why":"title"}]}`. Multi-source lectures add `"src":"<file name>"` to each coverage entry. `summary` is 2–4 plain sentences (HTML allowed, no LaTeX). |
-| `<id>.html` | one HTML fragment per sub-lesson (no `<html>`/`<body>`, no `<h1>`; start with the intuition callout). |
+| `<id>.html` | one HTML fragment per sub-lesson (no `<html>`/`<body>`, no `<h1>`, no `.callout.intuition`; start directly with `<h3>`). |
 | `cards.txt` | key-fact flashcards (format below). 3–6 per sub-lesson for A, 2–4 for B, 1–2 for C. |
 | `cheatsheet.html` | the lecture's one-page summary: all formulas (with when to use), comparison tables, must-know lists. Dense; no intuition boxes. |
 | `labs.js` | optional interactive practice for formulas (see Labs). |
@@ -40,8 +46,7 @@ CLO3 evaluate use and management of approaches (7), CLO4 apply analysis concepts
 given in the exam and a calculator is allowed, so applying formulas to data matters more than memorising them.** There are no past
 exams yet, so tier from the blueprint and from slide emphasis (worked examples, repeated points, comparisons, algorithms).
 - **A**: algorithms, formulas and calculations, comparisons and pros/cons, anything with a worked example, core definitions.
-  - Full depth: 💡 intuition, every bullet explained, a 🔥 exam-focus box saying how it is likely asked
-    (MCQ trap? apply-to-data question? "compare X and Y"?), and ⚠️ common mistakes.
+  - Full depth: clear tables/visuals, collapsed `<details class="explain">` step-by-step unpackers on every non-obvious formula or worked step, a 🔥 exam-focus box saying how it is likely asked, and ⚠️ common mistakes.
   - Every formula gets all four parts:
     - (a) the `$$` formula plus a symbol table
     - (b) boundary/extreme cases: what happens at 0, at the maximum, with equal values, with outliers…
@@ -54,11 +59,12 @@ exams yet, so tier from the blueprint and from slide emphasis (worked examples, 
 
 ## HTML components (styled by the engine; use these, don't invent styling)
 ```html
-<div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div><p>…</p></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>…</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>…</li></ul></div>
 <div class="callout key"><div class="callout-title">🔑 Definition</div><p>…</p></div>
 <div class="callout note"><div class="callout-title">📝 Note</div><p>…</p></div>
+<details class="explain"><summary>Explain: why this step works</summary><div><p>…</p></div></details>  <!-- collapsed deeper help -->
+<div class="math-line">$$ \text{step} = \dots $$</div>                                              <!-- readable stacked math line -->
 <div class="grid"><div class="tile"><h4>Title</h4><p>…</p></div> …</div>        <!-- cards; .grid.two for wider -->
 <table class="compare"><thead><tr><th></th><th>X</th><th>Y</th></tr></thead><tbody>…</tbody></table>
 <table class="data">…</table>                                              <!-- numeric datasets, centered -->

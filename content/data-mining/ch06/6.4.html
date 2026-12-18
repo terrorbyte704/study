@@ -6,6 +6,12 @@
 <tr><td>Examples</td><td>Decision trees, Naïve Bayes, Logistic regression</td><td><b>k-Nearest Neighbours (k-NN)</b>, <b>Case-Based Reasoning (CBR)</b></td></tr>
 </tbody></table>
 <p><b>Instance-based idea:</b> similar records have similar outputs—compare a new record to stored records, find the closest matches, and use their known outputs.</p>
+<details class="explain"><summary>Explain simply: eager learners versus lazy learners</summary><div>
+<p>Picture two students getting ready for an open-book exam:</p>
+<ul>
+<li><b>Eager learner (study before the exam):</b> Reads all the training data ahead of time and builds a compact summary model (like a Decision Tree or a formula). Studying takes time up front, but when a new question arrives during the exam, it answers almost instantly.</li>
+<li><b>Lazy learner (look up past examples during the exam):</b> Does almost no work up front — it simply stores all the past examples in a binder. Setup is instant, but for every new question it has to search through the stored examples to find the closest matches, which makes answering slower.</li>
+</ul></div></details>
 
 <h3>2 · The k-NN Algorithm &amp; Euclidean Distance <span class="src">pp. 50–51</span></h3>
 <p>Every record is plotted as a point in feature space. Given a new query point $q$:</p>
@@ -34,12 +40,23 @@
 <g class="s-warn" stroke-width="2.5"><line x1="345" y1="45" x2="420" y2="112"/><line x1="420" y1="112" x2="560" y2="78"/><line x1="420" y1="112" x2="420" y2="152"/><line x1="420" y1="152" x2="345" y2="178"/><line x1="420" y1="152" x2="585" y2="186"/><line x1="560" y1="78" x2="585" y2="186"/></g>
 <g class="f-accent2"><circle cx="465" cy="48" r="4.5"/><circle cx="370" cy="108" r="4.5"/><circle cx="490" cy="128" r="4.5"/><circle cx="595" cy="132" r="4.5"/><circle cx="460" cy="195" r="4.5"/></g>
 </svg><figcaption>Left: k-NN draws a neighbourhood around $q$ and takes the majority class (or average) inside it. Right: 1-NN divides the space into cells owned by each individual training point.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how k nearest neighbors makes a prediction</summary><div>
+<p><b>k-NN</b> works on one simple everyday idea: <b>ask your $k$ closest neighbors to vote!</b> Imagine placing every past record as a dot on a map, then dropping your new mystery record onto that same map. You measure straight-line distance to every dot and pick the $k$ nearest ones:</p>
+<ul>
+<li><b>For categories (classification):</b> Let the $k$ neighbors vote and pick the winner! If $k$ is 3 and the 3 closest neighbors say Yes, Yes, and No, you predict <b>Yes</b>.</li>
+<li><b>For numbers (regression):</b> Average the neighbors' numbers! If the 3 closest students scored 70, 75, and 80, you predict <b>75</b>.</li>
+</ul></div></details>
 
 <p><b>Why feature normalisation is essential:</b> Without normalisation, a feature with large numeric values (e.g., <b>salary in thousands</b>) swamps a small-range feature (e.g., a <b>1–5 rating</b>) inside Euclidean distance, even if salary is less important.</p>
+<details class="explain"><summary>Explain simply: why big numbers like salary bully small numbers like ratings</summary><div>
+<p>Suppose you compare two customers: <b>Customer A</b> earns 50,000 USD with a 1-star rating, and <b>Customer B</b> earns 50,200 USD with a 5-star rating. Their salaries are nearly identical (only 200 USD apart), while their ratings are complete opposites (1 versus 5!). Yet raw straight-line distance squares those raw units before adding them:</p>
+<div class="math-line">$$d(A, B) = \sqrt{(50{,}200 - 50{,}000)^2 + (5 - 1)^2} = \sqrt{40{,}000 + 16} = \sqrt{40{,}016} \approx 200.04$$</div>
+<p>Salary hogs <b>99.96%</b> of the squared distance while the huge rating difference barely counts at all (16 versus 40,000)! Scaling every feature onto the same range (such as $0$ to $1$) gives every column a fair voice before measuring distances.</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: k = 3 Pass/Fail &amp; how normalisation flips the answer</div>
 <ol class="steps">
-<li><b>Query:</b> $q = (\text{hours}=4,\ \text{attendance}=70)$. Formula: $d = \sqrt{(h-4)^2 + (a-70)^2}$.</li>
+<li><b>Query:</b> $q = (\text{hours} = 4,\ \text{attendance} = 70)$:
+<div class="math-line">$$d(x, q) = \sqrt{(h - 4)^2 + (a - 70)^2}$$</div></li>
 </ol>
 <table class="data"><thead><tr><th>Record (hours, att.)</th><th>Class</th><th>Raw $d$</th><th>Rank</th></tr></thead><tbody>
 <tr><td>(8, 70)</td><td>Pass</td><td>$\sqrt{16+0} = 4.00$</td><td><b>1</b></td></tr>
@@ -63,6 +80,13 @@
 <li><b>How to choose $k$:</b> Test multiple values on <b>validation data</b> and select the best-performing $k$. For <b>binary classification</b>, choose an <b>odd $k$</b> (e.g., 3, 5, 7) to avoid tie votes.</li>
 </ul>
 <figure class="fig"><img src="img/knn-k-boundaries.webp" alt="Three panels of the same two-class dataset showing k=3 very jagged with noise islands, k=5 smoother, and k=117 nearly linear underfitting boundary" width="720"><figcaption>Effect of $k$ on decision boundaries: too small overfits noise; too large oversimplifies; moderate $k$ balances both. Source: <a href="http://scott.fortmann-roe.com/docs/BiasVariance.html" target="_blank" rel="noopener">http://scott.fortmann-roe.com/docs/BiasVariance.html</a></figcaption></figure>
+<details class="explain"><summary>Explain simply: why choosing too small or too large a neighborhood goes wrong</summary><div>
+<p>Picking $k$ is just like deciding how many people to ask for advice:</p>
+<ul>
+<li><b>Too small (like asking only 1 neighbor):</b> If that one closest neighbor happens to be a weird exception or data mistake, you copy their bad label — making the model jumpy and prone to <b>overfitting</b> noise.</li>
+<li><b>Too large (like polling 100 people across town):</b> Local patterns get drowned out by the giant crowd, so the model becomes too blurry and <b>underfits</b>.</li>
+<li><b>Why pick an odd number for two classes?</b> For a Yes-or-No vote, choosing an odd $k$ (like 3, 5, or 7) prevents an awkward 50–50 tie!</li>
+</ul></div></details>
 
 <h4>Distance-Weighted k-NN</h4>
 <p>Standard k-NN gives all $k$ neighbours equal voting power. <b>Distance-weighted k-NN</b> gives closer neighbours stronger influence:</p>
@@ -71,10 +95,15 @@
 <div class="worked"><div class="worked-title">🧮 Worked example: distance weighting flips a 2-vs-1 vote</div>
 <ol class="steps">
 <li><b>Given ($k = 3$):</b> A at $d = 1$ (Yes), B at $d = 2$ (No), C at $d = 2$ (No).</li>
-<li><b>Standard vote:</b> 1 Yes vs. 2 No → <b>No</b>.</li>
-<li><b>Weighted vote:</b> Yes $= 1/1^2 = \mathbf{1.00}$; No $= 1/2^2 + 1/2^2 = 0.25 + 0.25 = \mathbf{0.50}$.</li>
+<li><b>Standard unweighted vote:</b> 1 Yes vs. 2 No → <b>No</b>.</li>
+<li><b>Distance-weighted vote ($w = 1/d^2$):</b>
+<div class="math-line">$$\text{Weight}(\text{Yes}) = \frac{1}{1^2} = \mathbf{1.00} \qquad\text{vs.}\qquad \text{Weight}(\text{No}) = \frac{1}{2^2} + \frac{1}{2^2} = 0.25 + 0.25 = \mathbf{0.50}$$</div></li>
 </ol>
 <div class="verdict">Weighted prediction: <b>Yes</b> ($1.00 &gt; 0.50$)—one very close neighbour outweighs two farther ones.</div></div>
+<details class="explain"><summary>Explain simply: how distance weighting gives closer neighbors louder votes</summary><div>
+<p>In ordinary k-NN, a near-twin sitting right next to your query gets the exact same 1 vote as two much farther neighbors near the edge of the circle. Distance weighting fixes this by giving every neighbor a vote weight based on its distance $d$:</p>
+<div class="math-line">$$\text{Weight} = \frac{1}{d^2}$$</div>
+<p>Doubling the distance shrinks a neighbor's vote down to one quarter as strong, and tripling the distance shrinks it to one ninth! That way, one super-close match easily outweighs two distant matches — and if a stored record is an exact match at distance $0$, you copy its class right away instead of dividing by $0$.</p></div></details>
 
 <div class="grid two">
 <div class="tile"><h4>✅ k-NN Strengths</h4><ul>
@@ -97,6 +126,14 @@
 <g class="s-line" stroke-width="2"><line x1="146" y1="47" x2="164" y2="47"/><line x1="308" y1="47" x2="326" y2="47"/><line x1="470" y1="47" x2="488" y2="47"/></g>
 <polygon points="162,42 170,47 162,52" class="f-muted"/><polygon points="324,42 332,47 324,52" class="f-muted"/><polygon points="486,42 494,47 486,52" class="f-muted"/>
 </svg><figcaption>The 4 R's of Case-Based Reasoning (p. 56). Unlike k-NN's pure mathematical distance, CBR uses richer structured/text case descriptions and adapts solutions. Main challenge: defining case similarity.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how Case-Based Reasoning solves new problems step by step</summary><div>
+<p>Imagine you work at an IT help desk and a new ticket comes in: <i>"Office laser printer Model X prints completely blank pages right after a toner swap."</i> Here is how the four steps work in plain English:</p>
+<ol>
+<li><b>Retrieve (Look up a similar past case):</b> Search your old tickets and pull up the closest story — <i>"Laser printer Model Y printed blank pages after a toner swap."</i></li>
+<li><b>Reuse (Try the old solution):</b> Try the fix that worked on Model Y: <i>"Peel the orange protective sealing tape off the new toner cartridge."</i></li>
+<li><b>Revise (Tweak it if needed):</b> Suppose Model X has no tape, but you spot a plastic drum-lock tab blocking the toner — so you adapt the fix to <i>"Check for sealing tape or release the Model X drum-lock tab."</i></li>
+<li><b>Retain (Save the new lesson):</b> Store this solved Model X ticket and its updated fix in the case library so the next technician solves it immediately.</li>
+</ol></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul><li><b>Eager vs. Lazy:</b> Lazy learners (k-NN, CBR) have <b>fast training, slow prediction</b>; eager learners (trees, Naïve Bayes) have <b>slow training, fast prediction</b>.</li>

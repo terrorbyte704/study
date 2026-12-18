@@ -3,6 +3,12 @@
 <dt>Fact table</dt><dd>The central table containing numeric <b>measures</b> (e.g., <code>units_sold</code>, <code>dollars_sold</code>, <code>avg_sales</code>) and <b>foreign keys</b> pointing to each related dimension table. It holds no long text descriptions.</dd>
 <dt>Dimension table</dt><dd>A surrounding table describing one analysis perspective (e.g., <code>time</code>, <code>item</code>, <code>branch</code>, <code>location</code>) with its primary key and descriptive attributes (e.g., <code>brand</code>, <code>city</code>, <code>quarter</code>).</dd>
 </dl>
+<details class="explain"><summary>Explain simply: what is a Fact Table vs. a Dimension Table? (think of a store receipt)</summary><div>
+<p>Look at any everyday <b>store receipt</b> — it naturally splits into two kinds of information:</p>
+<ul>
+<li><b>Fact Table = the numbers you measure and add up:</b> How many items were bought (<code>units_sold</code>) and how much money came in (<code>dollars_sold</code>), paired with short ID codes pointing to the details. Think of it as the numeric scoreboard sitting in the center.</li>
+<li><b>Dimension Tables = the "Who, What, Where, and When?" labels:</b> Separate lookup tables that spell out the text details — <b>When</b> (<code>time</code>: day, month, quarter, year), <b>What</b> (<code>item</code>: product name, brand, type), and <b>Where</b> (<code>branch</code> and <code>location</code>: street, city, country). Keeping long text descriptions out of the massive Fact Table makes totals much faster to compute.</li>
+</ul></div></details>
 
 <h3>Comparing the three multidimensional schemas <span class="src">p. 36</span></h3>
 <table class="compare">
@@ -15,6 +21,13 @@
 <tr><td><b>Slide example</b></td><td>Sales</td><td>Sales with <code>item → supplier</code> and <code>location → city</code></td><td>Sales + Shipping sharing <code>time, item, location</code></td></tr>
 </tbody>
 </table>
+<details class="explain"><summary>Explain simply: how Star, Snowflake, and Galaxy schemas differ in plain English</summary><div>
+<p>All three organize the same Fact and Dimension tables — they just differ in how neatly they split up the tables:</p>
+<ul>
+<li><b>Star Schema (one center, flat spokes, fastest):</b> One Fact Table in the middle connected directly to flat Dimension Tables around it like a star. Even if "Toronto, Ontario, Canada" repeats on every Toronto street row, keeping each dimension in one flat table means queries only make <b>one quick hop</b> from the Fact Table.</li>
+<li><b>Snowflake Schema (one center, branching spokes, less repetition):</b> Still just <b>one</b> Fact Table, but repeating groups inside a dimension get pulled out into smaller side tables (like splitting <code>city</code> out of <code>location</code>, or <code>supplier</code> out of <code>item</code>). The branches look like a snowflake: you waste less disk space, but queries need an extra hop (join) to follow the branches.</li>
+<li><b>Fact Constellation / Galaxy Schema (two or more stars sharing planets):</b> Real companies track more than one business event — such as <b>Sales</b> AND <b>Shipping</b>. A Galaxy schema puts <b>two or more Fact Tables</b> side by side and lets them share the same Dimension Tables (like <code>time</code>, <code>item</code>, and <code>location</code>). Multiple stars together form a galaxy!</li>
+</ul></div></details>
 
 <h3>1. Star schema <span class="src">p. 37</span></h3>
 <figure class="fig"><svg viewBox="0 0 700 295" width="700" role="img" aria-label="Star schema: Sales fact table linked to time, branch, item, and location dimension tables">
@@ -153,6 +166,13 @@
 <li><b>Normalize <code>item → supplier</code>:</b> Move <code>supplier_type</code> into <code>supplier(supplier_key, supplier_type)</code> and replace it in <code>item</code> with <code>supplier_key</code>.</li>
 </ol>
 <div class="verdict">Result: Because at least one dimension table branches out to a normalized sub-dimension table via a foreign key, the schema is now a <b>Snowflake schema</b>.</div></div>
+<details class="explain"><summary>Explain simply: how to turn any Star schema into a Snowflake schema in two easy steps</summary><div>
+<p>You never have to guess which table to split — follow this 2-step recipe on any exam diagram:</p>
+<ol>
+<li><b>Spot columns that keep repeating together inside a flat dimension table:</b> For instance, <code>city, state_or_province, country</code> repeat for every street inside <code>location</code>, or <code>supplier_type</code> repeats for every product inside <code>item</code>.</li>
+<li><b>Pull those repeating columns into a small side table linked by an ID:</b> Create a new child table with its own ID key (like <code>city(city_key, city, state_or_province, country)</code>), remove those copied columns from the parent table, and leave only the short ID (<code>city_key</code>) pointing to the new side table.</li>
+</ol>
+<p><b>Golden rule:</b> The central <b>Fact Table never changes</b>. You cut down repeated text inside dimensions, at the small trade-off of one extra table lookup during queries.</p></div></details>
 
 <details class="reveal"><summary>📝 Exam drawing template: University Snowflake Schema (2024-220ai Q10 / 2023-220cs Essay Q7)</summary>
 <div>
@@ -244,10 +264,16 @@
 <polyline points="595,58 575,58 575,14 78,14 78,28" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
 <text x="330" y="10" font-size="11" text-anchor="middle" class="f-accent">Shipping.time_key → shared time table</text>
 </svg><figcaption>Fact constellation / Galaxy schema (p. 39): <b>Sales</b> and <b>Shipping</b> share <code>time</code>, <code>item</code>, and <code>location</code> (both <code>from_location</code> and <code>to_location</code>); <code>branch</code> belongs only to Sales and <code>shipper</code> only to Shipping.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why multiple Fact Tables share the same Dimension Tables in a Galaxy schema</summary><div>
+<p>In a real company, different teams count different things — the <b>Sales</b> team tracks how many items sold and total revenue, while the <b>Shipping</b> team tracks how many boxes shipped and delivery cost. Instead of building two separate calendars and two separate product lists that could fall out of sync, a <b>Fact Constellation (Galaxy)</b> connects both Fact Tables to the <b>exact same shared Dimension Tables</b> (<code>time</code>, <code>item</code>, and <code>location</code>).</p>
+<p>Two neat things happen in the diagram above: first, one Fact Table can point to the same shared Dimension Table twice (<code>Shipping</code> uses <code>location</code> both for where a box shipped <i>from</i> and where it shipped <i>to</i>); second, dimensions that only matter to one team stay private to that Fact Table (<code>branch</code> connects only to <code>Sales</code>; <code>shipper</code> connects only to <code>Shipping</code>). Sharing the common tables guarantees that "Q1 Laptop sales in Toronto" and "Q1 Laptop shipping cost to Toronto" always match cleanly.</p></div></details>
 
 <h3>Concept hierarchies <span class="src">pp. 40–41, 43</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div>
 <p>A <b>concept hierarchy</b> organizes attribute values from detailed, <b>low-level concepts</b> to more general, <b>high-level concepts</b> (e.g., numeric <code>age → youth, adult, senior</code>). Hierarchies may be <b>defined manually</b> by domain experts/warehouse designers or <b>generated automatically</b> from data. They attach to dimensions to enable <b>roll-up</b> and <b>drill-down</b>.</p></div>
+<details class="explain"><summary>Explain simply: what is a concept hierarchy? (like zooming out on a map)</summary><div>
+<p>A <b>concept hierarchy</b> is just a zoom ladder from tiny specific details at the bottom to big broad groups at the top. Think of zooming out on Google Maps: <b>street → city → state or province → country → region → all</b>.</p>
+<p>It works for numbers too — like grouping exact customer ages (14, 29, 72) into broad buckets (<code>youth</code>, <code>adult</code>, <code>senior</code>). Attaching this ladder to a dimension is what lets a manager click "zoom out" (<b>roll-up</b>, combining all cities into one country total) or "zoom in" (<b>drill-down</b>, opening a country total to see every city inside it).</p></div></details>
 
 <figure class="fig"><svg viewBox="0 0 700 230" width="700" role="img" aria-label="Concept hierarchy for location dimension and hierarchical summarization paths for Product, Location, and Time">
 <text x="195" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent2">Location Concept Hierarchy (p. 41)</text>
@@ -309,6 +335,9 @@
 <line x1="662" y1="164" x2="634" y2="194" class="s-muted" stroke-width="1.4"/>
 <text x="631" y="208" font-size="11.5" text-anchor="middle">Day</text>
 </svg><figcaption>Left: total-order hierarchy on Location (office → city → country → region → all). Right: partial-order hierarchy on Time (Day rolls up either via Month → Quarter → Year or via Week → Year).</figcaption></figure>
+<details class="explain"><summary>Explain simply: why Time splits into two paths (Month vs. Week) while Location is one straight ladder</summary><div>
+<p>In <b>Location</b>, every smaller box fits cleanly inside one bigger box — an office is inside one city, a city is inside one country, and a country is inside one region. That forms one straight, unbroken chain (a <b>total order</b>).</p>
+<p>In <b>Time</b>, a 7-day <b>Week</b> does <i>not</i> fit neatly inside one <b>Month</b> — for example, a single week can start on March 29 and end on April 4! Because weeks cross month borders, <code>Day</code> splits into two separate upward paths: either <code>Day → Month → Quarter → Year</code> OR <code>Day → Week → Year</code> (a <b>partial order</b>).</p></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul>

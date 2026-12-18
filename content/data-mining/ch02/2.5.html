@@ -6,13 +6,25 @@
 <div class="formula">$$z_{if} = \frac{r_{if} - 1}{M_f - 1}$$</div></li>
 <li>Compute dissimilarity using any numeric distance (e.g. $|z_{if} - z_{jf}|$ or Minkowski across attributes).</li>
 </ol>
+
+<details class="explain"><summary>Explain simply: how do we turn word rankings like freshman-to-senior into numbers?</summary><div>
+<p>A computer cannot subtract "senior minus sophomore," yet unlike plain colors, rankings DO have a clear order (freshman is closer to sophomore than to senior). So we turn the ordered labels into evenly spaced positions along a ruler from $0$ to $1$:</p>
+<ul><li><b>$M_f$</b> is just the total number of ranked levels (for example, $4$ university years).</li>
+<li><b>$r_{if}$</b> is the rank number ($1$ for the lowest level, $2$ for the next, up to $M_f$ for the highest).</li>
+<li><b>$z_{if}$</b> is that rank rescaled onto $[0, 1]$ so it behaves like a fair normalized number that can be subtracted or combined with other columns.</li></ul></div></details>
+
 <div class="worked"><div class="worked-title">🧮 Worked example (slide p. 39): academic year ($M_f = 4$)</div>
 <ol class="steps">
 <li><b>Ranks:</b> freshman $= 1$, sophomore $= 2$, junior $= 3$, senior $= 4$.</li>
 <li><b>Map to $[0, 1]$</b> with $M_f - 1 = 3$: freshman $= 0$, sophomore $= 1/3$, junior $= 2/3$, senior $= 1$.</li>
 <li><b>Distances:</b> $d(\text{freshman, senior}) = |0 - 1| = \mathbf{1}$; $d(\text{junior, senior}) = |2/3 - 1| = \mathbf{1/3}$.</li>
 </ol>
-<div class="verdict">Adjacent states are always $1/(M_f - 1)$ apart; extremes are $1$ apart. Boundary: $M_f = 1$ divides by $0$ (constant attribute carries no information).</div></div>
+<div class="verdict">Adjacent states are always $1/(M_f - 1)$ apart; extremes are $1$ apart. Boundary: $M_f = 1$ divides by $0$ (constant attribute carries no information).</div>
+<details class="explain"><summary>Explain simply: why does the ordinal formula subtract 1 and divide by (total ranks minus 1)?</summary><div>
+<p>We want the lowest rank ($1$) to land exactly at <b>$0$</b> and the highest rank ($M_f$) to land exactly at <b>$1$</b>. Think of $4$ fence posts in a row — there are only <b>$3$ gaps</b> between them ($M_f - 1 = 3$):</p>
+<div class="math-line">$$\text{freshman} = \frac{1 - 1}{3} = 0, \quad \text{sophomore} = \frac{2 - 1}{3} = \frac{1}{3}, \quad \text{junior} = \frac{3 - 1}{3} = \frac{2}{3}, \quad \text{senior} = \frac{4 - 1}{3} = 1$$</div>
+<p>If you divided by $M_f = 4$ instead of $M_f - 1 = 3$, the highest rank would stop short of $1$:</p>
+<div class="math-line">$$\frac{4 - 1}{4} = \frac{3}{4} = 0.75 \neq 1$$</div></div></details></div>
 
 <h3>Mixed-type attributes <span class="tag">Self-study slide</span> <span class="src">p. 40</span></h3>
 <p>When a database contains nominal, binary, ordinal, and numeric attributes together, Slide 40 combines each column's normalized dissimilarity $d_{ij}^{(f)} \in [0, 1]$ into a single weighted average:</p>
@@ -25,9 +37,30 @@
 </tbody></table>
 <p><b>Key idea:</b> scaling every attribute to $[0, 1]$ prevents large-unit numeric columns from dominating, while setting $w_{ij}^{(f)} = 0$ excludes missing values and uninformative asymmetric $0\text{--}0$ pairs from both numerator and denominator.</p>
 
+<details class="explain"><summary>Explain simply: how does the mixed-type formula combine text, yes/no, ranks, and numbers into one score?</summary><div>
+<p>Real tables mix everything together — a patient row might have <b>City</b> (text), <b>HIV test</b> (asymmetric binary), <b>Pain level</b> (ordinal rank), and <b>Weight</b> (number). This formula blends them in two simple steps:</p>
+<ol><li><b>Score every column on the same $0$-to-$1$ scale:</b> For text or binary, match $= 0$ and mismatch $= 1$. For numbers, divide the gap by the column's full range so big numbers like salary cannot overpower small numbers like age.</li>
+<li><b>Use $w$ as an ON/OFF switch:</b> Each column gets a weight of either <b>$1$ (ON — count this column)</b> or <b>$0$ (OFF — skip this column)</b>. We flip the switch OFF whenever a value is <b>missing</b>, OR whenever an <b>asymmetric binary</b> column is $0$ for both objects (like both patients testing negative for a rare disease).</li></ol>
+<p><b>Quick example:</b> Suppose $3$ active columns have mini-distances $0$, $1$, and $0.5$, while a 4th column is missing (switched OFF, $w = 0$). We average ONLY the $3$ active columns:</p>
+<div class="math-line">$$d(i, j) = \frac{1(0) + 1(1) + 1(0.5) + 0(\text{missing})}{1 + 1 + 1 + 0} = \frac{1.5}{3} = 0.5$$</div></div></details>
+
 <h3>Cosine similarity &amp; hidden semantics <span class="src">pp. 41–43</span></h3>
 <p>Text documents (bag-of-terms frequency vectors) and gene micro-arrays are long, <b>sparse</b> vectors full of zeros. Euclidean distance penalizes a longer article even if it discusses the exact same topic; <b>cosine similarity</b> compares only the <b>angle $\theta$ (direction)</b> between vectors:</p>
 <div class="formula">$$\cos(d_1, d_2) = \frac{d_1 \bullet d_2}{\|d_1\| \times \|d_2\|} = \frac{\sum_{k} d_{1k}\, d_{2k}}{\sqrt{\sum_{k} d_{1k}^2}\,\sqrt{\sum_{k} d_{2k}^2}}$$</div>
+
+<details class="explain"><summary>Explain simply: what is a "sparse vector", why does Euclidean fail on long articles, and what is cosine similarity?</summary><div>
+<p><b>1. What is a "sparse vector" (word-count list)?</b> Computers cannot read sentences like humans, so they turn an article into a list of word counts. Imagine a dictionary of $10{,}000$ words — a short news story only uses maybe $100$ of them, leaving $9{,}900$ counts equal to <b>$0$</b>. A long list of numbers filled mostly with zeros is called a <b>sparse vector</b>.</p>
+<p><b>2. What is Euclidean distance, and why does it penalize longer articles?</b> <b>Euclidean distance</b> is ordinary straight-line distance — it <b>subtracts</b> the word counts of two articles. That breaks down when one article is short and another is long!</p>
+<p>Suppose we only count two words: <code>[football, goal]</code>:</p>
+<ul><li><b>Short article (1 paragraph about football):</b> uses "football" $2$ times and "goal" $2$ times → <code>[2, 2]</code>.</li>
+<li><b>Long article (5 pages about the EXACT same football topic):</b> uses "football" $20$ times and "goal" $20$ times → <code>[20, 20]</code>.</li></ul>
+<p>Both articles are 100% about football! Yet Euclidean distance subtracts their counts ($20 - 2 = 18$) and claims they are miles apart:</p>
+<div class="math-line">$$d_{\text{Euclidean}} = \sqrt{(20 - 2)^2 + (20 - 2)^2} = \sqrt{18^2 + 18^2} = \sqrt{648} \approx 25.5 \quad (\text{falsely looks "far apart"!})$$</div>
+<p>That is what <b>"penalizes a longer article"</b> means — simply having more words creates a huge subtraction gap, tricking Euclidean distance into thinking the articles are different topics.</p>
+<p><b>3. How does cosine similarity fix this?</b> Instead of caring how <i>long</i> each article is (total word count), <b>cosine similarity</b> draws an arrow for each article and ONLY checks the <b>angle (direction)</b> between them — meaning <b>do they have the same recipe/mix of words?</b></p>
+<p>Both <code>[2, 2]</code> and <code>[20, 20]</code> have the exact same 50/50 mix of "football" and "goal", so their arrows point in the exact same direction (angle $= 0^\circ$). Dividing by each arrow's length cancels out the article length completely:</p>
+<div class="math-line">$$\cos(\text{short}, \text{long}) = \frac{2(20) + 2(20)}{\sqrt{2^2 + 2^2} \times \sqrt{20^2 + 20^2}} = \frac{80}{\sqrt{8} \times \sqrt{800}} = \frac{80}{80} = \mathbf{1.0} \quad (100\% \text{ same topic!})$$</div>
+<p><b>Quick cheat code for word counts:</b> $\cos = 1$ means identical word mix (angle $0^\circ$); $\cos = 0$ means zero words in common (angle $90^\circ$, completely unrelated topics).</p></div></details>
 
 <figure class="fig"><svg viewBox="0 0 640 190" width="640" role="img" aria-label="Vector angle geometry for cosine similarity: d1 and 2*d1 point in the same direction (theta=0, cos=1), d2 forms a small angle theta with d1 (high cosine), and d3 is perpendicular at 90 degrees (cos=0)">
 <!-- Axes -->
@@ -66,11 +99,22 @@
 <tr><td>$d_3$</td><td>0</td><td>7</td><td>0</td><td>2</td><td>1</td><td>0</td><td>0</td><td>3</td><td>0</td><td>0</td></tr>
 </tbody></table>
 <ol class="steps">
-<li><b>Dot product ($d_1, d_2$):</b> $5(3) + 3(2) + 2(1) + 2(1) = 15 + 6 + 2 + 2 = \mathbf{25}$.</li>
-<li><b>Vector lengths (use ALL entries, not just shared ones!):</b> $\|d_1\| = \sqrt{5^2+3^2+2^2+2^2} = \sqrt{42} = \mathbf{6.481}$; $\|d_2\| = \sqrt{3^2+2^2+1^2+1^2+1^2+1^2} = \sqrt{17} = \mathbf{4.123}$ (slide rounds to $4.12$).</li>
-<li><b>Cosine:</b> $\cos(d_1, d_2) = \dfrac{25}{6.481 \times 4.12} = \dfrac{25}{26.70} = \mathbf{0.94}$ (very similar).</li>
-<li><b>Compare with $d_1, d_3$:</b> $d_1 \bullet d_3 = 2(1) + 2(3) = 8$; $\|d_3\| = \sqrt{49+4+1+9} = \sqrt{63} = 7.937 \Rightarrow \cos(d_1, d_3) = \dfrac{8}{6.481 \times 7.937} = \mathbf{0.16}$ (dissimilar).</li>
-</ol></div>
+<li><b>Dot product ($d_1 \bullet d_2$)</b> — multiply matching columns and add (any column with a $0$ contributes $0$):
+<div class="math-line">$$d_1 \bullet d_2 = 5(3) + 3(2) + 2(1) + 2(1) = 15 + 6 + 2 + 2 = \mathbf{25}$$</div></li>
+<li><b>Vector lengths ($\|d_1\|, \|d_2\|$)</b> — square <b>every</b> non-zero entry in each vector (even unshared ones!), add, then take $\sqrt{\phantom{x}}$:
+<div class="math-line">$$\|d_1\| = \sqrt{5^2 + 3^2 + 2^2 + 2^2} = \sqrt{42} = \mathbf{6.481}$$</div>
+<div class="math-line">$$\|d_2\| = \sqrt{3^2 + 2^2 + 1^2 + 1^2 + 1^2 + 1^2} = \sqrt{17} = \mathbf{4.123}$$</div></li>
+<li><b>Cosine similarity ($\cos(d_1, d_2)$):</b>
+<div class="math-line">$$\cos(d_1, d_2) = \frac{25}{6.481 \times 4.123} = \frac{25}{26.72} = \mathbf{0.94} \quad (\text{very similar})$$</div></li>
+<li><b>Compare with $d_1, d_3$:</b>
+<div class="math-line">$$d_1 \bullet d_3 = 2(1) + 2(3) = 8, \qquad \|d_3\| = \sqrt{7^2 + 2^2 + 1^2 + 3^2} = \sqrt{63} = 7.937$$</div>
+<div class="math-line">$$\cos(d_1, d_3) = \frac{8}{6.481 \times 7.937} = \mathbf{0.16} \quad (\text{dissimilar})$$</div></li>
+</ol>
+<details class="explain"><summary>Explain simply: what are the dot product and vector length, and why include unshared words in the denominator?</summary><div>
+<p><b>Top (dot product):</b> Multiply matching word counts column by column and add them up. Any word that is $0$ in either document gives $0$, so ONLY <b>shared words</b> add to the numerator.</p>
+<p><b>Bottom (vector lengths):</b> Measures the overall "size" (length) of each document by squaring <b>every</b> non-zero word count in that document, adding them, and taking the square root. You MUST include words the other document does not have (like <code>penalty = 1</code> and <code>season = 1</code> in $d_2$) — otherwise you would ignore how much extra unrelated content $d_2$ contains!</p>
+<p><b>Why length cancels out:</b> If you copy-paste Document 1 twice so every count doubles ($2 d_1$), the numerator doubles AND the denominator doubles, so the factor of $2$ cancels cleanly:</p>
+<div class="math-line">$$\cos(d_1, 2 d_1) = \frac{2\,(d_1 \bullet d_1)}{\|d_1\| \times 2\|d_1\|} = \mathbf{1}$$</div></div></details></div>
 
 <div class="lab" data-lab="cosine"></div>
 
@@ -85,12 +129,26 @@
 <tr><td><b>Equal-depth (frequency)</b></td><td>$N$ bins each holding ≈ same number of samples</td><td><b>Good data scaling</b>; managing categorical attributes can be tricky</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: what are discretization and binning, and equal-width vs. equal-depth bins?</summary><div>
+<p><b>Discretization</b> just means grouping exact continuous numbers into tidy <b>ranges or buckets</b> — like turning exact ages ($14, 23, 68$) into labels (Teen, Adult, Senior), or turning numeric test scores into letter grades (A, B, C).</p>
+<p><b>Binning &amp; smoothing:</b> Sort your numbers from smallest to largest and split them into $N$ boxes ("bins"). To calm down random errors (noise), replace the numbers inside each box with that box's mean, median, or nearest edge.</p>
+<p><b>Equal-width vs. Equal-depth (why outliers matter):</b> Imagine $12$ salaries where $11$ people earn $30{,}000$ to $60{,}000$ USD and $1$ CEO earns $900{,}000$ USD:</p>
+<ul><li><b>Equal-width</b> chops the dollar ruler into $3$ equal spans ($0$–$300$k, $300$k–$600$k, $600$k–$900$k). All $11$ normal people get jammed into Bin 1, Bin 2 is empty, and the CEO sits alone in Bin 3! That is why outliers ruin equal-width binning.</li>
+<li><b>Equal-depth (equal-frequency)</b> puts the <b>same number of people</b> ($4$ people) into every box, keeping all $3$ bins balanced even with the CEO outlier.</li></ul></div></details>
+
 <div class="worked"><div class="worked-title">🧮 Worked example (slide p. 61): binning &amp; smoothing sorted prices (n = 12, 3 equal-depth bins)</div>
 <ol class="steps">
 <li><b>Sorted data:</b> 4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34 → <b>Equal-depth bins (4 each):</b> Bin 1: (4, 8, 9, 15) · Bin 2: (21, 21, 24, 25) · Bin 3: (26, 28, 29, 34).</li>
 <li><b>Smooth by bin means:</b> Bin 1 $= 36/4 = 9 \to (9,9,9,9)$ · Bin 2 $= 91/4 = 22.75 \approx 23 \to (23,23,23,23)$ · Bin 3 $= 117/4 = 29.25 \approx 29 \to (29,29,29,29)$.</li>
 <li><b>Smooth by bin medians:</b> Bin 1 $= 8.5$ · Bin 2 $= 22.5$ · Bin 3 $= 28.5$ (each repeated 4 times).</li>
-<li><b>Smooth by bin boundaries</b> (replace each value by nearer of bin min/max): Bin 1 $(4|15) \to \mathbf{4, 4, 4, 15}$ · Bin 2 $(21|25) \to \mathbf{21, 21, 25, 25}$ · Bin 3 $(26|34) \to \mathbf{26, 26, 26, 34}$.</li>
+<li><b>Smooth by bin boundaries</b> (replace each value by the nearer of its bin's min or max): Bin 1 $(4\mid 15) \to \mathbf{4, 4, 4, 15}$ · Bin 2 $(21\mid 25) \to \mathbf{21, 21, 25, 25}$ · Bin 3 $(26\mid 34) \to \mathbf{26, 26, 26, 34}$.
+<details class="explain"><summary>Explain simply: how boundary smoothing picks the closer bin edge</summary><div>
+<p>For each bin, look at its two outer edges: the <b>minimum</b> (left edge) and the <b>maximum</b> (right edge). Keep both edges as they are, and replace every number in between with whichever edge is closer.</p>
+<p>In Bin 1, the values are $4, 8, 9, 15$ (edges are $4$ and $15$):</p>
+<div class="math-line">$$8 \text{ to } 4 = 4 \quad \text{vs.} \quad 15 \text{ to } 8 = 7 \implies 8 \text{ snaps to } 4$$</div>
+<div class="math-line">$$9 \text{ to } 4 = 5 \quad \text{vs.} \quad 15 \text{ to } 9 = 6 \implies 9 \text{ snaps to } 4$$</div>
+<p>In Bin 2, the values are $21, 21, 24, 25$ (edges are $21$ and $25$):</p>
+<div class="math-line">$$24 \text{ to } 21 = 3 \quad \text{vs.} \quad 25 \text{ to } 24 = 1 \implies 24 \text{ snaps to } 25$$</div></div></details></li>
 <li><b>Compare equal-width ($N=3$):</b> $W = (34-4)/3 = 10$ → $[4,14)$: 4, 8, 9 · $[14,24)$: 15, 21, 21 · $[24,34]$: 24, 25, 26, 28, 29, 34.</li>
 </ol></div>
 
@@ -130,6 +188,17 @@
 <tr><td><b>Sampling</b></td><td>Sample $s$ represents $N$ (sub-linear mining, but <b>may not reduce database I/O</b> because disks read page-by-page). Types: <b>SRSWOR</b> (without replacement — removed once picked), <b>SRSWR</b> (with replacement — stays in pool), <b>Stratified sampling</b> (partition &amp; sample proportionally — handles <b>skewed data</b> where simple random sampling fails).</td></tr>
 <tr><td><b>Curse of dimensionality</b></td><td>As dimensions grow: data becomes <b>sparse</b>, density &amp; distance lose meaning (hurting clustering/outlier analysis), and subspace combinations grow exponentially ($2^d$). Dimensionality reduction avoids the curse, removes noise/irrelevant features, cuts time/space, and eases visualization via <b>feature selection</b> (subset of originals) or <b>feature extraction</b> (new transformed axes like <b>PCA</b>).</td></tr>
 </tbody></table>
+
+<details class="explain"><summary>Explain simply: lossless vs. lossy compression, sampling types, the curse of dimensionality, and feature selection vs. PCA</summary><div>
+<p><b>Lossless vs. Lossy compression:</b> <b>Lossless</b> shrinks a file without losing a single character — like a ZIP file, where unzipping gives back an exact copy (needed for text and code). <b>Lossy</b> permanently drops tiny details humans barely notice to shrink files dramatically — like MP3 music or JPEG/MP4 video.</p>
+<p><b>Sampling (picking a smaller piece of data):</b> Think of drawing names out of a hat:</p>
+<ul><li><b>Without replacement (SRSWOR):</b> Once you pull a name out, keep it out (no duplicate picks).</li>
+<li><b>With replacement (SRSWR):</b> Write the name down and toss it back in the hat (the same item can be picked twice).</li>
+<li><b>Stratified sampling:</b> Used when groups are uneven ("skewed") — say $90\%$ undergrads and $10\%$ grad students. Instead of risking drawing zero grad students by chance, you split them into two separate hats and sample proportionally from each.</li></ul>
+<p><b>What is the "Curse of Dimensionality"?</b> Every column (attribute) adds one more dimension. Imagine placing $10$ people along a $10$-meter hallway (1D) — they are right next to each other. Now spread those same $10$ people across a soccer field (2D), then inside a 10-story building (3D), then across $100$ dimensions! As columns increase, the space explodes so fast that <b>every point ends up isolated in empty space ("sparse")</b>, and distance formulas stop working well because almost every pair of points looks equally far apart.</p>
+<p><b>Feature Selection vs. Feature Extraction (PCA):</b> Both cut down columns to beat the curse, in two different ways:</p>
+<ul><li><b>Feature Selection</b> = <b>pick the best original columns</b> and drop the useless ones (keep <code>Age</code> and <code>Income</code>, delete <code>Favorite_Color</code>). You keep the original column meanings.</li>
+<li><b>Feature Extraction (like PCA)</b> = <b>blend existing columns into fewer brand-new combined columns</b> (for example, merging <code>Height</code>, <code>Weight</code>, and <code>Waist</code> into one new "Body Size" axis).</li></ul></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul><li><b>Apply-to-data:</b> Ordinal rank mapping $z_{if} = (r_{if}-1)/(M_f-1)$ (p. 39); Cosine similarity (dot product over product of lengths, pp. 41–42); Equal-depth bin smoothing by means, medians, and boundaries (p. 61).</li>

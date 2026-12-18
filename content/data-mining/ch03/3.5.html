@@ -53,6 +53,13 @@
 <tr><td><b>Top Tier</b> <span class="tag">Exam</span></td><td><b>Front-End Client Layer:</b> contains <b>query and reporting tools</b>, <b>analysis tools</b>, and <b>data mining tools</b> (trend analysis, prediction).</td></tr>
 </tbody>
 </table>
+<details class="explain"><summary>Explain simply: how the three-tier architecture works (like a three-floor restaurant)</summary><div>
+<p>Picture a busy restaurant stacked on three floors, from bottom to top:</p>
+<ul>
+<li><b>Bottom Tier (the basement pantry &amp; kitchen — Data Warehouse Server):</b> Raw deliveries arrive from store databases, get washed, chopped, and packed by the <b>ETL</b> crew, and sit neatly in the main pantry (<b>Data Warehouse</b>), smaller team shelves (<b>Data Marts</b>), and inventory notebook (<b>Metadata Repository</b>).</li>
+<li><b>Middle Tier (the calculator counter — OLAP Server):</b> Sits in between and runs the heavy multidimensional operations (rolling up, slicing, and dicing cubes) so front-end apps get fast summarized answers.</li>
+<li><b>Top Tier (the dining room — Front-End Client Layer):</b> The screens managers and analysts actually click: reporting dashboards, visual OLAP charts, and <b>Data Mining</b> tools for spotting trends and making predictions.</li>
+</ul></div></details>
 
 <h3>Metadata repository &amp; ETL pipeline <span class="src">pp. 13–14</span></h3>
 <div class="grid two">
@@ -75,6 +82,9 @@
 <li><b>Refresh:</b> propagate ongoing updates from data sources to the warehouse.</li>
 </ol></div>
 </div>
+<details class="explain"><summary>Explain simply: what Metadata and the five ETL steps actually do</summary><div>
+<p><b>Metadata ("data about data"):</b> Think of the <b>card catalog and nutrition labels</b> of the warehouse. It does not store the sales numbers themselves — it tracks <i>what</i> tables exist, <i>where</i> each piece of data came from and how it was transformed (its <b>lineage</b>), <i>how fresh</i> it is, <i>how</i> totals were calculated, and <i>who</i> owns it.</p>
+<p><b>The 5 ETL Steps ("moving day for data"):</b> (1) <b>Extract</b> — pull files out of all the separate store databases; (2) <b>Clean</b> — fix typos, missing fields, and duplicates; (3) <b>Transform</b> — convert different currencies, dates, and codes into one shared warehouse layout; (4) <b>Load</b> — sort, summarize, check rules, and build fast indexes inside the warehouse; (5) <b>Refresh</b> — repeat on a schedule so new daily sales keep arriving.</p></div></details>
 
 <h3>Three data warehouse models <span class="src">p. 15</span></h3>
 <table class="compare">
@@ -85,6 +95,13 @@
 <tr><td><b>Virtual Warehouse</b></td><td>A <b>set of views over operational databases</b>; only some of the possible summary views may be materialized (easy to build, but adds load to operational DBs).</td></tr>
 </tbody>
 </table>
+<details class="explain"><summary>Explain simply: Enterprise Warehouse vs. Data Mart vs. Virtual Warehouse (and Dependent vs. Independent Marts)</summary><div>
+<p>Think of the three models like choosing between a whole library, one team's bookshelf, or just looking through a live window:</p>
+<ul>
+<li><b>Enterprise Warehouse (the central city library):</b> One giant, unified warehouse covering the <i>entire company</i>. Every department speaks the same clean data language, though it takes years and a big budget to build.</li>
+<li><b>Data Mart (one department's bookshelf):</b> A smaller slice built for a single team (like Marketing or Finance). A <b>Dependent Data Mart</b> pulls its already-cleaned data straight from the <i>Enterprise Warehouse</i>, so all departments agree on the numbers. An <b>Independent Data Mart</b> pulls directly from store databases or outside files — faster to build when no big warehouse exists yet, but different departments risk ending up with clashing numbers!</li>
+<li><b>Virtual Warehouse (a glass window with no new building):</b> Skips building a separate warehouse altogether and simply defines saved SQL queries (<b>views</b>) directly over the live store database. Cheap and quick to set up, but heavy reports can slow down the live store system.</li>
+</ul></div></details>
 
 <h3>Modern data platforms: Lakes, Lakehouses, Fabric &amp; Mesh <span class="src">pp. 16–32</span></h3>
 <p>Traditional data warehouses excel at structured BI/OLAP (SQL/Python), whereas operational AI/ML applications also need raw, unstructured data (Java/Scala/Python/R). Slides pp. 16–32 introduce four modern architectures addressing this:</p>
@@ -118,6 +135,7 @@
 </svg><figcaption>Modern architectures (pp. 16–32): Data Lakes store raw data through 5 layers; Lakehouses merge lakes + warehouses; Fabric unifies access (via Virtualization), while Mesh decentralizes by domain.</figcaption></figure>
 
 <h4>Data Lake essentials (pp. 16–25)</h4>
+<figure class="fig"><img src="img/datalake-arch.jpg" alt="Slide p. 18 Data Lake conceptual architecture showing databases, documents, web crawling, social media, images, and external data sources feeding through connectors into the Data Lake, topped by a search engine guided by data models and business rules dictionaries, APIs, and analytics and reporting"><figcaption>Slide p. 18: Data Lake conceptual architecture — connectors ingest heterogeneous raw sources as-is, while dictionaries and a search engine make them discoverable for APIs and analytics.</figcaption></figure>
 <ul>
 <li><b>Definition:</b> centralized repository storing all structured &amp; unstructured data at any scale <b>as is</b> (schema applied via extraction/parsing and <b>schema inference</b> when needed). Conceptual architecture connects diverse sources (DBs, documents, web crawling, social media, images, external) via <b>connectors</b> into the lake, topped by a <b>search engine</b> (guided by data models &amp; business rules dictionaries), <b>APIs</b>, and analytics/reporting.</li>
 <li><b>Key facts for MCQs:</b> the <b>core task</b> in building a data lake is <b>metadata management</b> (p. 20); the <b>No. 1 most cited task</b> is <b>data cleaning</b> (&gt;85% consider it major or critical, p. 21).</li>
@@ -137,6 +155,20 @@
 <tr><td><b>Data Mesh</b></td><td>Decentralized domain-focused management pattern</td><td>Creates <b>multiple domain-specific systems</b>, specialized by use, closer to consumers</td></tr>
 </tbody>
 </table>
+<details class="explain"><summary>Explain simply: Data Warehouse vs. Data Lake vs. Data Lakehouse</summary><div>
+<p>Think of these three as three ways to store company data, each solving a different everyday problem:</p>
+<ul>
+<li><b>Data Warehouse (neatly boxed and labeled pantry):</b> Everything must be cleaned, checked, and packed into strict rows and columns <i>before</i> it enters. Perfect for trusted business dashboards and SQL/OLAP reports, but pricey and rigid if you want to dump in raw photos, server logs, or messy text for AI.</li>
+<li><b>Data Lake (giant raw storage depot):</b> Dump <i>every</i> kind of file in <b>as-is</b> — tables, images, web logs, social media posts — cheaply at huge scale, and clean/organize it later as it climbs its 5 layers (<code>Raw → Standardized → Cleansed → Application → Sandbox</code>). Awesome for data science and exploration, <b>but</b> without strong <b>metadata management</b> (the core task) and <b>data cleaning</b> (the #1 cited task), it turns into a messy junkyard ("data swamp") and lacks warehouse transaction guarantees.</li>
+<li><b>Data Lakehouse (best of both worlds under one roof):</b> Keeps the Data Lake's cheap, open file storage for AI/ML and raw data, and bolts Data Warehouse reliability (<b>ACID transactions</b>, schema enforcement, governance, and fast BI querying) right on top — so business analysts and ML engineers share one unified platform with decoupled storage, compute, and real-time streaming.</li>
+</ul></div></details>
+<details class="explain"><summary>Explain simply: Data Fabric vs. Data Virtualization vs. Data Mesh</summary><div>
+<p>All three deal with data spread across many places, so keep them separate with one simple picture for each:</p>
+<ul>
+<li><b>Data Fabric (one universal front door):</b> A single, smart, automated architecture that gives everyone in the company <b>one unified place to reach all data</b> across different clouds and databases, hiding how scattered the storage really is.</li>
+<li><b>Data Virtualization (the "view without copying" engine inside a Data Fabric):</b> The technology layer that makes a Data Fabric work <b>without traditional ETL copying</b>. Instead of physically moving giant files into a new warehouse, it leaves the data where it sits and stitches together a virtual catalog (<b>metadata</b>) so users can query it live in place.</li>
+<li><b>Data Mesh (neighborhood specialty shops instead of one mega-store):</b> The opposite of funneling everything through one central team. It splits management into <b>multiple decentralized, domain-specific systems</b> (each tailored to a specific team like Sales or Shipping), keeping data ownership right next to the people who use it.</li>
+</ul></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul>

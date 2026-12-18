@@ -5,6 +5,9 @@
 <li><b>Barry Devlin (practitioner viewpoint):</b> "A single, complete, and consistent store of data obtained from a variety of sources and made available to end users in a way they can understand and use it in a business context."</li>
 <li><b>Data warehousing:</b> the process of constructing and using data warehouses. It is a <b>decision support database</b> maintained <b>separately</b> from the organization's operational database, providing consolidated, historical data for analysis.</li>
 </ul></div>
+<details class="explain"><summary>Explain simply: what is a data warehouse in everyday life?</summary><div>
+<p>Picture a big supermarket chain with hundreds of branches. Every second, cash registers scan groceries and print receipts — that fast, everyday checkout system is the <b>operational database</b>.</p>
+<p>At night, headquarters copies all those receipts from every branch into one giant, neatly organized archive room called the <b>data warehouse</b>. Nobody rings up customers inside the archive room — instead, managers walk in to answer big-picture questions like <i>"Which drinks sold best over the last 5 summers?"</i></p></div></details>
 
 <h3>The four defining properties <span class="src">pp. 6–9</span></h3>
 <div class="grid two">
@@ -17,9 +20,23 @@
 <div class="tile"><h4>4. Nonvolatile <span class="src">p. 9</span></h4>
 <p><b>Independent:</b> physically separate store transformed from the operational environment.<br><b>Static:</b> operational updates do not occur here, so it needs <b>no transaction processing, recovery, or concurrency control</b>. Only <b>two operations</b> are needed: <b>initial loading</b> and <b>access</b> of data.</p></div>
 </div>
+<details class="explain"><summary>Explain simply: what the four big words mean using a supermarket example (and why nonvolatile still loads new data)</summary><div>
+<p>Those four textbook words sound scary, so translate each one into how a supermarket chain runs its archive room:</p>
+<ul>
+<li><b>Subject-Oriented (sorted by business topic, not by app):</b> Instead of filing papers by "Cash Register #1" or "Payroll System", headquarters organizes everything around major topics bosses care about — like <b>Sales</b>, <b>Products</b>, and <b>Customers</b> — and throws away daily clutter (like a cashier's login screen) that does not help make decisions.</li>
+<li><b>Integrated (one clean shared language):</b> Branch A records prices in US dollars, Branch B uses Canadian dollars, and one store codes gender as <code>M/F</code> while another uses <code>0/1</code> (just like the slide's hotel example where different websites treat tax, breakfast, and parking differently). Before data enters the warehouse, it is cleaned and converted into <b>one consistent format</b> so totals actually add up.</li>
+<li><b>Time-Variant (a 5-to-10-year photo album):</b> A store cash register only cares about <i>right now</i> ("How much is milk today?"). A warehouse keeps <b>5 to 10 years of history</b> so managers can compare this winter against five winters ago. That is why <b>every key</b> in a data warehouse includes a date or time stamp.</li>
+<li><b>Nonvolatile (a printed history book, not a chalkboard):</b> Nonvolatile does <b>not</b> mean frozen forever — new batches of receipts are still appended on a schedule (for example, every night). It means nobody edits or deletes old history rows one by one while shoppers are checking out. Because the warehouse only does <b>batch loading</b> and <b>read-only access</b>, it completely skips the heavy locking (concurrency control) and crash-recovery work a live cash-register database needs.</li>
+</ul></div></details>
 
 <h3>OLTP vs. OLAP <span class="src">p. 10</span></h3>
 <p><b>OLTP (Online Transactional Processing)</b> handles day-to-day DBMS queries and transactions. <b>OLAP (Online Analytical Processing)</b> handles data warehouse analysis such as drilling, slicing, and dicing.</p>
+<details class="explain"><summary>Explain simply: normal store database (OLTP) vs. data warehouse (OLAP)</summary><div>
+<p>Think of <b>OLTP</b> as the <b>checkout lanes</b> and <b>OLAP</b> as the <b>headquarters strategy room</b>:</p>
+<ul>
+<li><b>OLTP (normal store database):</b> Used by <b>thousands</b> of clerks and shoppers all day to do tiny, repetitive jobs ("Ring up 3 items", "Update stock count", "Look up customer #42"). Each action reads or writes just a handful of rows (<b>tens of records</b>) and must finish in milliseconds.</li>
+<li><b>OLAP (data warehouse):</b> Used by a smaller team (<b>hundreds</b> of managers and analysts) asking big, one-off questions ("Compare 5 years of snack sales across every city"). Each question scans <b>millions of records</b>, almost never edits anything, and is measured by how fast big analytical reports come back.</li>
+</ul></div></details>
 
 <figure class="fig"><svg viewBox="0 0 700 235" width="700" role="img" aria-label="Comparison of OLTP transactional workflow versus OLAP analytical workflow">
 <defs>
@@ -91,6 +108,12 @@
 <li><b>Data quality:</b> different sources use inconsistent representations, codes, and formats that must be reconciled before analysis.</li>
 </ul></div>
 </div>
+<details class="explain"><summary>Explain simply: why separating the warehouse from the store database stops slowdowns</summary><div>
+<p>Putting both jobs on the same computer causes two huge headaches:</p>
+<ol>
+<li><b>Checkout lines freeze (workload clash):</b> A cashier checking out a shopper only needs to touch <b>tens of rows</b> in a blink of an eye. If a boss runs a giant 5-year sales report scanning <b>millions of rows</b> on that same database, the database has to lock tables and churn its disks — stalling the checkout lanes for everyone.</li>
+<li><b>Ten years of old receipts clog the register (historical bloat):</b> A store database stays tiny and speedy (100 MB to a few GB) by keeping only current, active records. Stuffing <b>5 to 10 years of old receipts</b> (100 GB to terabytes) into the live checkout database would bloat every table and slow down every daily lookup. Giving each workload its own separate machine lets both run at full speed.</li>
+</ol></div></details>
 <div class="callout note"><div class="callout-title">📝 Modern trend</div>
 <p>The slide notes that more and more systems can now perform OLAP analysis directly on relational databases, though separating analytical and transactional workloads remains standard for large-scale decision support.</p></div>
 

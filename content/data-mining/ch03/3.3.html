@@ -6,6 +6,14 @@
 <li><b>Apex cuboid ($0$-D, written <code>all</code> or <code>()</code>):</b> the top-most cuboid holding the <b>highest level of summarization</b> (a single grand total).</li>
 <li><b>Data cube:</b> the entire <b>lattice of cuboids</b> from the 0-D apex down to the $n$-D base.</li>
 </ul></div>
+<details class="explain"><summary>Explain simply: what a cuboid and a lattice actually are (just ways to group a spreadsheet)</summary><div>
+<p>Ignore the fancy math names — picture an ordinary <b>sales spreadsheet</b> with columns for <code>time</code>, <code>item</code>, <code>location</code>, and <code>supplier</code>:</p>
+<ul>
+<li><b>Cuboid = one grouped summary table:</b> Whenever you group your spreadsheet by a chosen set of columns (just like an Excel Pivot Table or SQL <code>GROUP BY</code>), that summary table is a <b>cuboid</b>. For example, totaling sales by <code>item</code> and <code>location</code> gives one 2-D cuboid.</li>
+<li><b>Base cuboid (bottom) = maximum detail:</b> Every column is kept ON, showing the finest breakdown of every combination.</li>
+<li><b>Apex cuboid (top) = one grand total:</b> Every column is turned OFF, collapsing the entire spreadsheet into one single number called <code>all</code>.</li>
+<li><b>Lattice (Data Cube) = the full family tree of summary tables:</b> It simply draws every possible way you could group the spreadsheet, wired from the single grand total at the top down to the full detailed table at the bottom.</li>
+</ul></div></details>
 
 <figure class="fig"><svg viewBox="0 0 820 392" width="720" role="img" aria-label="4-D Lattice of 16 cuboids for time, item, location, supplier">
 <line x1="445" y1="41" x2="194" y2="90" class="s-muted" stroke-width="1.2"/>
@@ -91,17 +99,32 @@
 
 <div class="worked"><div class="worked-title">🧮 Worked example: Counting cuboids in 4-D and 5-D cubes</div>
 <ol class="steps">
-<li><b>4-D cube (p. 35 &amp; Past Exam 2024-220ai Q3):</b> Given $n = 4$ (time, item, location, supplier):
-<br>Total $= 2^4 = 16$. Level breakdown: $\binom{4}{0}=1$, $\binom{4}{1}=4$, $\binom{4}{2}=\frac{4\times 3}{2}=6$, $\binom{4}{3}=4$, $\binom{4}{4}=1 \implies 1+4+6+4+1 = 16$.</li>
-<li><b>5-D cube:</b> Adding a fifth dimension (e.g., <code>branch</code>) doubles the lattice:
-<br>Total $= 2^5 = 32$; number of 2-D cuboids $= \binom{5}{2} = \frac{5 \times 4}{2} = 10$; number of 3-D cuboids $= \binom{5}{3} = 10$.</li>
+<li><b>4-D cube (p. 35 &amp; Past Exam 2024-220ai Q3):</b> Given $n = 4$ dimensions (<code>time, item, location, supplier</code>):
+<div class="math-line">$$\text{Total cuboids} = 2^4 = \mathbf{16}$$</div>
+<div class="math-line">$$\binom{4}{0} = 1,\quad \binom{4}{1} = 4,\quad \binom{4}{2} = \frac{4 \times 3}{2} = 6,\quad \binom{4}{3} = 4,\quad \binom{4}{4} = 1 \implies 1 + 4 + 6 + 4 + 1 = \mathbf{16}$$</div></li>
+<li><b>5-D cube:</b> Adding a fifth dimension (e.g., <code>branch</code>) doubles the entire lattice:
+<div class="math-line">$$\text{Total cuboids} = 2^5 = \mathbf{32}, \qquad \binom{5}{2} = \frac{5 \times 4}{2} = \mathbf{10}\text{ (2-D)}, \qquad \binom{5}{3} = \mathbf{10}\text{ (3-D)}$$</div></li>
 </ol>
+<details class="explain"><summary>Explain simply: why having n dimensions gives a power of two groupings (and how picking k dimensions works)</summary><div>
+<p>Picture a row of light switches — one switch for each dimension (<code>time</code>, <code>item</code>, <code>location</code>, <code>supplier</code>). To build any summary table (cuboid), you flip each switch either <b>ON</b> (group by this column) or <b>OFF</b> (collapse this column into <code>all</code>).</p>
+<p>Because each switch has just $2$ independent settings, multiplying the choices across $n = 4$ dimensions gives:</p>
+<div class="math-line">$$2 \times 2 \times 2 \times 2 = 2^4 = 16 \text{ possible summary tables (cuboids)}$$</div>
+<p>Now read the layers of the lattice from top to bottom:</p>
+<ul>
+<li><b>All switches OFF ($k = 0$):</b> Only $1$ table — the <b>0-D Apex</b> grand total (<code>all</code>).</li>
+<li><b>Exactly $k$ switches ON:</b> Count how many ways you can pick $k$ switches out of $n$. For example, picking $k = 2$ dimensions out of $n = 4$ gives:
+<div class="math-line">$$\binom{4}{2} = \frac{4 \times 3}{2} = 6 \text{ two-dimensional summary tables}$$</div></li>
+<li><b>All switches ON ($k = 4$):</b> Only $1$ table — the <b>4-D Base</b> table with every column turned on.</li>
+</ul>
+<p>Adding just one more switch creates two copies of every old table (one with the new switch OFF and one with it ON), which is why every extra dimension always doubles the total:</p>
+<div class="math-line">$$2^{n+1} = 2 \times 2^n$$</div></div></details>
 <div class="verdict">Answer: 16 cuboids (6 are 2-D) for 4 dimensions; 32 cuboids (10 are 2-D and 10 are 3-D) for 5 dimensions.</div></div>
 
 <div class="lab" data-lab="cuboids"></div>
 
 <h3>3-D sample cube &amp; reading cuboids from margins <span class="src">pp. 44–45</span></h3>
 <p>In a 3-D cube of <b>Product</b> (TV, PC, VCR) × <b>Date</b> (1Qtr–4Qtr) × <b>Country</b> (U.S.A., Canada, Mexico), adding a <b>sum</b> margin along every axis exposes every smaller cuboid directly:</p>
+<figure class="fig"><img src="img/cube-3d-margins.jpg" alt="3-D sales cube from Slide p. 44 showing Product, Date, and Country axes with color-coded sum margins for 2-D cuboids, 1-D cuboids, and the dark blue (All, All, All) 0-D apex cuboid"><figcaption>Slide p. 44: interior white blocks = <b>3-D base cuboid</b>; outer side strips (green/peach) = <b>2-D cuboids</b> (e.g., total annual sales of TVs in U.S.A.); edge bars (gray/dark-green/orange) = <b>1-D cuboids</b>; dark-blue corner <code>(All, All, All)</code> = <b>0-D apex cuboid</b>.</figcaption></figure>
 <div class="worked"><div class="worked-title">🧊 Front face of the 3-D cube (Country = U.S.A., illustrative sales)</div>
 <table class="data"><thead><tr><th>Product \ Date</th><th>1Qtr</th><th>2Qtr</th><th>3Qtr</th><th>4Qtr</th><th>sum (all dates)</th></tr></thead><tbody>
 <tr><td>TV</td><td>10</td><td>12</td><td>15</td><td>13</td><td><b>50</b></td></tr>
@@ -158,21 +181,41 @@
 <tr><td><b>Holistic</b></td><td>There is <b>no constant bound</b> on the storage size needed to describe a sub-aggregate.</td><td>Cannot combine fixed summaries — must scan raw data (or keep growing state).</td><td><code>median()</code>, <code>mode()</code>, <code>rank()</code></td></tr>
 </tbody>
 </table>
+<details class="explain"><summary>Explain simply: distributive, algebraic, and holistic measures using a regional totals story</summary><div>
+<p>Imagine a store chain with three regional offices (North, South, and West). Each region already summarized its own million receipts, and now headquarters wants the <b>national answer</b> without re-reading every single receipt from scratch:</p>
+<ul>
+<li><b>Distributive ("just merge the regional answers directly"):</b> If North sold 15 items, South sold 30, and West sold 16, headquarters just adds those three numbers together to get the national total. The same direct merge works for <code>count</code>, <code>sum</code>, <code>min</code>, and <code>max</code> — the regional answer alone is all you need!</li>
+<li><b>Algebraic ("send a tiny fixed-size sticky note, then finish the formula"):</b> You <i>cannot</i> get the true national average by averaging each region's average (a tiny branch with 2 sales would wrongly carry the same weight as a giant branch with 2,000 sales!). Instead, each region writes just <b>2 numbers</b> on a sticky note — its total sum and its count — and headquarters combines those and divides once. Whenever a tiny, fixed-size sticky note is enough (no matter how many billions of rows a region has), the measure is <b>algebraic</b>.</li>
+<li><b>Holistic ("no tiny sticky note works — send the raw receipts"):</b> Suppose headquarters wants the exact national <b>median</b> (the middle price across the whole country). Knowing each region's median, count, min, and max still cannot tell you which exact receipt lands in the dead center once all regions are mixed together. Because no fixed-size summary can guarantee the exact answer, you have to keep or re-scan the raw data.</li>
+</ul></div></details>
 
 <div class="callout note"><div class="callout-title">📝 Answering the two slide questions (p. 42)</div>
 <ul>
 <li><b>Is <code>min_N()</code> algebraic? Yes!</b> Keep the $N$ smallest values from each partition (a fixed, bounded number $M = N$ of values), then pick the $N$ smallest across all partitions.</li>
 <li><b>Is <code>standard_deviation()</code> algebraic? Yes!</b> It needs only $M = 3$ distributive sub-aggregates per partition — $n = \text{count}$, $S_1 = \sum x$, and $S_2 = \sum x^2$ — combined via:
 <div class="formula">$$\sigma = \sqrt{\frac{\sum x^2}{n} - \left(\frac{\sum x}{n}\right)^2}$$</div></li>
-<li><b>Why is <code>avg()</code> algebraic (not distributive)?</b> Because the average of partition averages is <b>wrong</b> when partition sizes differ! You must store $M = 2$ distributive values: $\text{avg}(x) = \text{sum}(x) / \text{count}(x)$.</li>
+<li><b>Why is <code>avg()</code> algebraic (not distributive)?</b> Because the average of partition averages is <b>wrong</b> when partition sizes differ! You must store $M = 2$ distributive values:
+<div class="math-line">$$\text{avg}(x) = \frac{\sum_{p} \text{sum}_p}{\sum_{p} \text{count}_p}$$</div></li>
 </ul></div>
+<details class="explain"><summary>Explain simply: why average, top N smallest, and standard deviation are algebraic while median is holistic</summary><div>
+<p>Use one simple test to separate <b>algebraic</b> from <b>holistic</b>: <i>"Can each region send a fixed-size sticky note of $M$ numbers — a size that never grows even if the region has 10 billion rows — so headquarters can calculate the exact global answer?"</i></p>
+<ul>
+<li><b>Average (Algebraic, $M = 2$):</b> Each region sends just $2$ running totals — its <code>sum</code> and its <code>count</code>. Headquarters adds up the sums, adds up the counts, and divides once:
+<div class="math-line">$$\text{Global average} = \frac{\sum \text{sum}_p}{\sum \text{count}_p}$$</div></li>
+<li><b>Top $N$ smallest values (Algebraic, $M = N$):</b> To find the $3$ cheapest prices nationwide, each region only needs to send its own $3$ cheapest prices ($M = 3$, even if the region holds millions of items). The national $3$ cheapest are guaranteed to be inside that tiny pile!</li>
+<li><b>Standard deviation (Algebraic, $M = 3$):</b> Each region sends just $3$ running totals — how many items ($n$), the sum of values, and the sum of squared values. Headquarters adds each of the three totals across all regions and plugs them straight into:
+<div class="math-line">$$\sigma = \sqrt{\frac{\sum x^2}{n} - \left(\frac{\sum x}{n}\right)^2}$$</div></li>
+<li><b>Median (Holistic — no fixed limit $M$):</b> When different regions have overlapping price ranges, knowing each region's median, min, max, or count still cannot pinpoint the true global middle value. To be 100% certain of the exact median, a region may have to hand over <b>all its raw values</b> — so the required storage grows with the dataset instead of staying bounded.</li>
+</ul></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: combining partition summaries</div>
 <p>Three branches report: Branch A raw $\{4, 5, 6\}$ ($\text{sum}=15, \text{count}=3, \text{avg}=5, \text{median}=5$); Branch B raw $\{10, 20\}$ ($\text{sum}=30, \text{count}=2, \text{avg}=15, \text{median}=15$); Branch C raw $\{2, 3, 5, 6\}$ ($\text{sum}=16, \text{count}=4, \text{avg}=4, \text{median}=4$).</p>
 <ol class="steps">
-<li><b>Distributive:</b> Global $\text{sum} = 15 + 30 + 16 = 61$; global $\text{count} = 3 + 2 + 4 = 9$.</li>
-<li><b>Algebraic:</b> True $\text{avg} = \frac{61}{9} \approx 6.78$. Notice the trap: averaging branch averages gives $(5 + 15 + 4)/3 = 8.00 \neq 6.78$.</li>
-<li><b>Holistic:</b> True $\text{median}$ requires sorting all 9 raw values $\{2, 3, 4, 5, \mathbf{5}, 6, 6, 10, 20\} \implies 5$. Taking the median of branch medians $\{4, 5, 15\}$ happened to give $5$ only by coincidence; if Branch C were $\{1, 2, 2, 3\}$ (median $2$), the true median of $\{1,2,2,3,4,5,6,10,20\}$ is $4$ while the median of $\{2, 5, 15\}$ is $5 \neq 4$.</li>
+<li><b>Distributive:</b> combine partition totals directly:
+<div class="math-line">$$\text{Global sum} = 15 + 30 + 16 = \mathbf{61}, \qquad \text{Global count} = 3 + 2 + 4 = \mathbf{9}$$</div></li>
+<li><b>Algebraic:</b> divide the combined totals (do <b>NOT</b> average the branch averages!):
+<div class="math-line">$$\text{True avg} = \frac{61}{9} = \mathbf{6.78} \qquad \left(\text{Trap: } \frac{5 + 15 + 4}{3} = 8.00 \neq 6.78\right)$$</div></li>
+<li><b>Holistic:</b> true $\text{median}$ requires sorting all 9 raw values $\{2, 3, 4, 5, \mathbf{5}, 6, 6, 10, 20\} \implies \mathbf{5}$. Taking the median of branch medians $\{4, 5, 15\}$ happened to give $5$ only by coincidence; if Branch C were $\{1, 2, 2, 3\}$ (median $2$), the true median of $\{1,2,2,3,\mathbf{4},5,6,10,20\}$ is $\mathbf{4}$ while the median of $\{2, 5, 15\}$ is $5 \neq 4$.</li>
 </ol>
 <div class="verdict">Answer: Global sum = 61, global avg = 6.78, true median = 5 (requires raw data).</div></div>
 

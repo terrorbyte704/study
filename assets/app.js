@@ -284,9 +284,10 @@
     $$("[data-dir]").forEach((a) => a.addEventListener("click", () => (navDir = a.dataset.dir)));
     const bc = $("#btnComp"); if (bc) bc.onclick = () => { SH.store.set("hideCompanion", !hideComp); route(); };
     const be = $("#btnExplain"), exps = $$("details.explain", $("#article"));
+    exps.forEach((d) => d.addEventListener("toggle", () => { if (d.open) typeset(d); }));
     if (be) {
       if (!exps.length) be.remove();
-      else be.onclick = () => { const open = !exps.every((d) => d.open); exps.forEach((d) => (d.open = open)); be.textContent = open ? "➖ Collapse all explanations" : "➕ Expand all explanations"; };
+      else be.onclick = () => { const open = !exps.every((d) => d.open); exps.forEach((d) => { d.open = open; if (open) typeset(d); }); be.textContent = open ? "➖ Collapse all explanations" : "➕ Expand all explanations"; };
     }
     if (sub) {
       $("#btnDone").onclick = () => { const k = lec.id + "/" + sub.id; if (done[k]) delete done[k]; else done[k] = true; SH.store.set(K("done"), done); route(); };

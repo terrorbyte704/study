@@ -6,6 +6,10 @@
 <tr><td>Database scans</td><td>Many (one full scan per level $k$)</td><td><b>Exactly 2 scans</b> (1st for f-list, 2nd to build FP-tree)</td></tr>
 <tr><td>Data structure</td><td>Flat candidate &amp; frequent tables</td><td>Compact <b>FP-Tree + Header Table + node-links</b></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: why FP-Growth builds a shared prefix tree instead of scanning over and over</summary><div>
+<p>Think of organizing thousands of shopping lists the way words share beginnings in a dictionary — except we sort every shopper's list from <b>most popular item to least popular item</b>.</p>
+<p>When dozens of shoppers all start their sorted lists with <code>f, c, a</code>, instead of writing <code>f, c, a</code> over and over, FP-Growth draws <b>one shared branch</b> and simply adds 1 to the counter on each shared node! If one receipt ends with <code>m, p</code> and another ends with <code>b, m</code>, they only split apart at the spot where they finally disagree.</p>
+<p>That single compressed tree takes <b>only 2 passes through the database</b> to build (once to count item popularity, once to insert every receipt). After that, FP-Growth never touches the database again and never wastes time generating huge candidate lists like Apriori — it reads all frequent combos directly off the tree!</p></div></details>
 
 <h3>2. Building the FP-Tree (Exactly 2 DB Scans) <span class="src">pp. 30–33</span></h3>
 <p>Consider the slide database with <b>$\text{min\_support} = 3$</b>:</p>
@@ -80,6 +84,10 @@
 <rect x="576" y="118" width="40" height="22" rx="4" class="s-warn f-card" stroke-width="1.8"/><text x="596" y="134" font-size="12" text-anchor="middle">b:1</text>
 <rect x="576" y="158" width="40" height="22" rx="4" class="s-warn f-card" stroke-width="1.8"/><text x="596" y="174" font-size="12" text-anchor="middle">p:1</text>
 </svg><figcaption>Progressive FP-tree construction (pp. 31–32). Shared prefixes merge and increment counts; TID 400 (c,b,p) creates a separate branch from the root.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why we sort most popular items first and why receipt 400 starts a new branch</summary><div>
+<p><b>Why put the most popular items at the top?</b> Putting top sellers like <code>f</code> and <code>c</code> right under the empty root forces almost every receipt to enter through the exact same top trunk before splitting near the bottom. If you put rare items first instead, receipts would split immediately at the root into lots of skinny, unshared twigs — ruining all the compression!</p>
+<p><b>Why receipt 400 (<code>c, b, p</code>) CANNOT join <code>f → c</code>:</b> Every node in a prefix tree stands for the <i>entire path from the root down to that box</i>. The node <code>c:3</code> sitting below <code>f:4</code> specifically means "3 shoppers who bought <b>both <code>f</code> and <code>c</code></b>." Because receipt 400 did NOT buy <code>f</code>, attaching it there would falsely claim it contained <code>f</code>! Branches can only share nodes when they match all the way from the very top.</p>
+<p><b>What the Header Table and dotted arrows do:</b> Think of the Header Table as a quick book index. When you want to find every spot where item <code>p</code> appears in the tree, you don't search the whole tree — you just start at <code>p</code> in the table and hop along its dotted arrows!</p></div></details>
 
 <figure class="fig"><svg viewBox="0 0 680 326" width="680" role="img" aria-label="Final FP-tree with Header Table and dashed node-links; item p's chain and nodes p:2 and p:1 are highlighted in red">
 <defs><marker id="arr43" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-muted"/></marker></defs>
@@ -143,6 +151,14 @@
 <li><b>Conditional FP-Tree:</b> Sum each item's count across all prefix paths in the base and keep only items with total count $\ge \text{min\_support}$ (build a mini FP-tree from them).</li>
 <li><b>Generate Frequent Patterns:</b> Recursively mine the conditional FP-tree and append $x$ to every pattern found. <b>Single-path shortcut:</b> when a conditional FP-tree is a single path of $n$ nodes, generate all $2^n - 1$ non-empty combinations in one shot, each appended with $x$!</li>
 </ol>
+<details class="explain"><summary>Explain simply: what a Conditional Pattern Base and Conditional FP-Tree actually mean</summary><div>
+<p>Instead of hunting for all combos at once, FP-Growth solves <b>one item's world at a time</b>, starting from the bottom of the Header Table (least popular frequent item, <code>p</code>) and working upward. Once we finish every combo containing <code>p</code>, we never look at <code>p</code> again — guaranteeing we never double-count a single pattern!</p>
+<ol>
+<li><b>Conditional Pattern Base ("Who rode in the same cart as this item?"):</b> Follow the item's dotted arrows to every node where it appears, then look <b>straight up toward the root</b> to list the items above it. Stamp that whole path with the <b>bottom item's own count</b> — NOT the bigger counts above it, because those bigger counts include shoppers who never bought the bottom item!</li>
+<li><b>Conditional FP-Tree ("Keep only the loyal buddies"):</b> Add up each buddy's count across all those paths. Toss out any buddy whose total is below the minimum threshold, and pack the surviving buddies into a tiny mini-tree.</li>
+<li><b>Read off the patterns:</b> Glue the target item onto every combo from that mini-tree. If the mini-tree is just one straight chain with no forks (length $n$), you don't even need another round — just take every non-empty combination of items on that chain and glue on the target item:
+<div class="math-line">$$\text{Combos from a single straight chain of } n \text{ items} = 2^n - 1$$</div></li>
+</ol></div></details>
 
 <table class="data"><thead><tr><th>Item</th><th>Conditional Pattern Base</th><th>Item Totals in Base</th><th>Cond. FP-Tree</th><th>Frequent Patterns Generated</th></tr></thead><tbody>
 <tr><td><b>p:3</b></td><td>fcam:2, cb:1</td><td>f:2, <b>c:3</b>, a:2, m:2, b:1</td><td><b>c:3</b></td><td>⟨c, p : 3⟩</td></tr>
@@ -152,7 +168,27 @@
 <tr><td><b>c:4</b></td><td>f:3</td><td><b>f:3</b></td><td><b>f:3</b></td><td>⟨f,c:3⟩</td></tr>
 <tr><td><b>f:4</b></td><td>ϕ</td><td>–</td><td><b>ϕ</b></td><td>–</td></tr>
 </tbody></table>
-<p><b>Total frequent patterns ($\text{min\_sup} = 3$):</b> 6 single-item patterns from the Header Table (<code>f:4, c:4, a:3, b:3, m:3, p:3</code>) + 12 grown patterns from the table = <b>18 frequent itemsets</b>. Notice how <code>m</code>'s single-branch tree <code>f:3 → c:3 → a:3</code> ($n=3$) immediately yields $2^3 - 1 = 7$ patterns containing <code>m</code> (plus <code>m:3</code> itself).</p>
+<div class="math-line">$$\text{Single-path shortcut for } m\text{ (tree } f{:}3 \to c{:}3 \to a{:}3,\; n = 3\text{):} \quad 2^3 - 1 = \mathbf{7}\text{ multi-item patterns } (+1\text{ for } m{:}3)$$</div>
+<p><b>Total frequent patterns ($\text{min\_sup} = 3$):</b> 6 single-item patterns from the Header Table (<code>f:4, c:4, a:3, b:3, m:3, p:3</code>) + 12 grown patterns from the table = <b>18 frequent itemsets</b>.</p>
+<details class="explain"><summary>Explain simply: walking through p, m, and b one branch at a time</summary><div>
+<p>The biggest trap in FP-Growth is copying an <b>upper</b> node's count instead of carrying the <b>bottom item's</b> count up the branch. Watch all three cases at minimum support 3:</p>
+<ol>
+<li><b>Mining <code>p</code> (red chain):</b> Follow <code>p</code>'s dotted arrows to its two boxes:
+  <ul>
+  <li>Left box <code>p:2</code> sits under <code>f:4 → c:3 → a:3 → m:2</code>. Even though 4 shoppers bought <code>f</code>, <b>only 2</b> of them continued all the way to <code>p</code>! So we stamp the entire path above <code>p:2</code> with count <b>2</b>: <code>fcam:2</code>.</li>
+  <li>Right box <code>p:1</code> sits under <code>c:1 → b:1</code>, so we stamp that path with count <b>1</b>: <code>cb:1</code>.</li>
+  <li>Add up each item across <code>p</code>'s paths:
+  <div class="math-line">$$f = 2,\qquad c = 2 + 1 = \mathbf{3},\qquad a = 2,\qquad m = 2,\qquad b = 1$$</div>
+  Drop everything below 3 — only <code>c:3</code> survives! Glue <code>p</code> onto it to get <code>⟨c, p : 3⟩</code>.</li>
+  </ul></li>
+<li><b>Mining <code>m</code> (single straight chain shortcut):</b> Follow <code>m</code>'s links to <code>m:2</code> (path <code>fca:2</code>) and <code>m:1</code> (path <code>fcab:1</code>). We ignore <code>p</code> below <code>m</code> because every combo with <code>p</code> was already found! Adding up gives:
+  <div class="math-line">$$f = 2 + 1 = \mathbf{3},\qquad c = 2 + 1 = \mathbf{3},\qquad a = 2 + 1 = \mathbf{3},\qquad b = 1\text{ (dropped)}$$</div>
+  The surviving mini-tree is one straight line <code>f:3 → c:3 → a:3</code> ($n = 3$ items). Every non-empty combo of those 3 items gives:
+  <div class="math-line">$$2^3 - 1 = \mathbf{7}\text{ combinations, each glued with } m \text{ (all with count 3)}$$</div></li>
+<li><b>Mining <code>b</code> (popular alone, zero buddies!):</b> Its three boxes sit on three separate paths: <code>fca:1</code>, <code>f:1</code>, and <code>c:1</code>. Adding up gives:
+  <div class="math-line">$$f = 1 + 1 = 2,\qquad c = 1 + 1 = 2,\qquad a = 1 \qquad (\text{all below 3!})$$</div>
+  Every single buddy fails the threshold, so <code>b</code>'s conditional tree is empty. Shoppers bought <code>b</code> 3 times overall, just never 3 times with the same partner above it.</li>
+</ol></div></details>
 
 <div class="lab" data-lab="fpmine"></div>
 
@@ -189,6 +225,15 @@
 <line x1="600" y1="128" x2="580" y2="160" class="s-muted"/><line x1="612" y1="128" x2="632" y2="160" class="s-muted"/>
 </g>
 </svg><figcaption>Single prefix-path decomposition (p. 38): mine the linear chain ($2^3 - 1$ combos) and the branching tree separately, then concatenate.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what Single Prefix Path and Parallel vs. Partition projection mean</summary><div>
+<p><b>Single Prefix Path ("don't keep re-copying the shared trunk"):</b> Imagine a tree that starts with one straight trunk ($P$) of 3 items before splitting into forks ($Q$). If you mine normally, every single fork copies that exact same trunk over and over. Instead, snip the straight trunk off! List all combinations of the straight trunk in one shot:</p>
+<div class="math-line">$$\text{Straight trunk combos} = 2^3 - 1 = \mathbf{7}$$</div>
+<p>Mine the branching part ($Q$) separately, and then simply glue every trunk combo onto every branch combo (plus keep each group on its own).</p>
+<p><b>When the whole FP-tree is too huge to fit in RAM:</b> Instead of cramming the entire store into one massive tree, split the receipts into smaller item-specific folders and build a small tree for each folder:</p>
+<ul>
+<li><b>Parallel projection ("photocopy into every folder at once"):</b> Put a copy of each receipt's prefix into <i>every</i> item's folder right away. Great for speed because all folders can be mined at the exact same time — <b>but uses lots of extra storage space</b> because of all the duplicate copies.</li>
+<li><b>Partition projection ("pass the baton one folder at a time"):</b> Place each receipt into <i>only one</i> folder (the folder for its last item). After finishing that folder, trim off that last item and pass the leftover part of the receipt along to the next folder in line. Uses <b>much less space</b>, <b>but runs one folder after another</b> instead of in parallel.</li>
+</ul></div></details>
 
 <details class="reveal"><summary>🎯 Exam Bonus Walkthrough: 9-Transaction FP-Tree (past 2024-220ai Q7)</summary><div>
 <p>Transactions (<b>minsup = 2</b>): T100={I1,I2,I5}, T200={I2,I4}, T300={I2,I3}, T400={I1,I2,I4}, T500={I1,I3}, T600={I2,I3}, T700={I1,I3}, T800={I1,I2,I3,I5}, T900={I1,I2,I3}.</p>

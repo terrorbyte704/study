@@ -7,6 +7,9 @@
 <tr><td><b>Goal</b></td><td>Partition objects into natural groups so within-group similarity is maximised</td><td>Learn a model to predict the known class label of unseen objects</td></tr>
 <tr><td><b>Role in data mining</b></td><td>Organise data, discover hidden patterns, or preprocess for classification &amp; outlier detection</td><td>Direct prediction of categorical labels (e.g., spam vs. ham)</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: what unsupervised clustering is</summary><div>
+<p>Imagine dumping a giant box of mixed LEGO bricks onto a table with <b>no instructions</b> and <b>no labels</b> telling you what the piles should be called. You sort them into natural piles just by looking at which bricks are alike. That is <b>unsupervised clustering</b>: the computer discovers hidden groups on its own without an answer key.</p>
+<p>By contrast, <b>classification</b> is <i>supervised</i>: a teacher first hands the computer labeled examples (like emails already tagged "spam" or "not spam") so it can learn to predict those exact known labels on new items.</p></div></details>
 
 <figure class="fig"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="Good clustering with high intra-class and low inter-class similarity versus poor overlapping clustering">
   <!-- Left panel: Good clustering -->
@@ -45,6 +48,13 @@
   <circle cx="555" cy="142" r="5" class="f-warn"/><circle cx="545" cy="92" r="5" class="f-warn"/>
   <text x="482" y="198" text-anchor="middle" font-size="10" class="t-muted">Scattered members inside clusters, heavy overlap across them</text>
 </svg><figcaption>The core quality goal of clustering: maximise intra-class similarity (cohesion) and minimise inter-class similarity (separation).</figcaption></figure>
+<details class="explain"><summary>Explain simply: what high intra-class and low inter-class similarity mean</summary><div>
+<p>Think of good clusters like <b>tight friend groups at a party that stay far apart from other groups</b>. The two Latin prefixes make the wording impossible to mix up:</p>
+<ul>
+<li><b>Intra- means inside one group</b> (like an <i>intra</i>net inside one company): points in the same cluster should be very similar and huddle closely together (<b>high intra-class similarity</b>).</li>
+<li><b>Inter- means between different groups</b> (like <i>inter</i>national between different countries): different clusters should look very different and sit across a wide empty gap (<b>low inter-class similarity</b>).</li>
+</ul>
+<p>In the left panel (<b>Good Clustering</b>), $C_1$ and $C_2$ are tight, cozy circles with a wide gap between them. In the right panel (<b>Poor Clustering</b>), points inside each oval are scattered far apart and the two groups crash right into each other.</p></div></details>
 
 <p><b>Why clustering is valuable &amp; broad applications:</b></p>
 <div class="grid">
@@ -62,8 +72,11 @@
 <tr><td><b>1. Clustering structure</b></td><td><b>Single-level (flat):</b> divide data into groups at one level (e.g., k-Means)</td><td><b>Hierarchical:</b> organise groups into nested sub-groups at multiple levels (dendrogram)</td></tr>
 <tr><td><b>2. Cluster membership</b></td><td><b>Exclusive (hard):</b> each object belongs to strictly one cluster</td><td><b>Non-exclusive (fuzzy):</b> an object can belong to multiple clusters with weights (e.g., 0.6 / 0.3 / 0.1)</td></tr>
 <tr><td><b>3. Similarity measure</b></td><td><b>Distance-based:</b> group points by spatial closeness (e.g., Euclidean distance)</td><td><b>Connectivity-based:</b> group points linked through dense regions (captures curved shapes)</td></tr>
-<tr><td><b>4. Clustering space</b></td><td><b>Full space:</b> use all attributes simultaneously</td><td><b>Subspaces:</b> use only selected subsets of features to reveal hidden groups in high dimensions</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: hard vs. fuzzy groups and distance vs. connectivity</summary><div>
+<p><b>Single-level vs. Hierarchical:</b> Single-level (flat) clustering sorts items into one row of buckets, whereas hierarchical clustering builds folders inside folders (like a family tree) so you can zoom in or out.</p>
+<p><b>Exclusive (hard) vs. Non-exclusive (fuzzy):</b> In hard clustering, a news article must go into strictly <i>one</i> folder (100% Sports). In fuzzy clustering, an article about building a new stadium can belong 60% to Sports, 30% to Business, and 10% to Politics.</p>
+<p><b>Distance-based vs. Connectivity-based:</b> Distance-based methods drop a pin in the middle and pull in everything nearby (forming round circles, which can accidentally slice curved shapes in half). Connectivity-based methods hop from neighbor to neighbor through crowded regions, so they can trace moons, spirals, or rings without breaking them.</p></div></details>
 
 <p><b>Requirements &amp; challenges (criteria for a good clustering method):</b></p>
 <div class="grid two">
@@ -159,6 +172,14 @@
   <text x="595" y="156" text-anchor="middle" font-size="10" class="t-muted">Quantised space cells</text>
   <text x="595" y="169" text-anchor="middle" font-size="9.5" class="t-muted">STING, CLIQUE</text>
 </svg><figcaption>Overview of the four major clustering approaches and the structure each produces.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how the four clustering approaches differ and when to pick each</summary><div>
+<p>Each of the four families groups points in a completely different everyday way:</p>
+<ul>
+<li><b>Partitioning (k-Means, k-Medoids, k-Modes):</b> Drop $K$ pins on a map and pull nearby points into round groups around each pin. Pick this when you know $K$ upfront and expect roughly round blobs (switch to <b>k-Medoids / PAM</b> if extreme outliers are present, or <b>k-Modes</b> when data is categories like color or payment method).</li>
+<li><b>Hierarchical (AGNES, DIANA):</b> Build a nested family tree (<b>dendrogram</b>) by either merging closest pairs bottom-up or splitting big groups top-down. Pick this when you do <i>not</i> know $K$ upfront and have a small-to-medium dataset where building the full tree is still fast enough.</li>
+<li><b>Density-Based (DBSCAN):</b> Trace crowded neighborhoods step by step and leave isolated stragglers labeled as <b>noise</b>. Pick this when clusters have weird curved shapes (moons, rings, S-curves) and noisy outliers must be ignored without choosing $K$.</li>
+<li><b>Grid-Based (STING, CLIQUE):</b> Lay a chessboard grid over a huge map and summarize each square instead of checking every individual point. Pick this on massive spatial datasets where speed needs to depend on the number of grid squares rather than the millions of raw points.</li>
+</ul></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul>

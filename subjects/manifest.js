@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
-    "built":  "2026-12-18T19:19",
+    "built":  "2026-12-18T20:51",
     "subjects":  [
                      {
                          "id":  "data-mining",
@@ -77,7 +77,7 @@ window.SH_MANIFEST={
                                               "title":  "Getting to Know Your Data",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "005f5dec",
+                                              "v":  "bb1d3c14",
                                               "subs":  [
                                                            {
                                                                "id":  "2.1",
@@ -142,7 +142,7 @@ window.SH_MANIFEST={
                                               "title":  "Data Warehousing and OLAP",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "4c82914c",
+                                              "v":  "1088ef7e",
                                               "subs":  [
                                                            {
                                                                "id":  "3.1",
@@ -205,7 +205,7 @@ window.SH_MANIFEST={
                                               "title":  "Pattern Mining: Basic Concepts and Methods",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "6ac246e3",
+                                              "v":  "e342f86a",
                                               "subs":  [
                                                            {
                                                                "id":  "4.1",
@@ -265,7 +265,7 @@ window.SH_MANIFEST={
                                               "title":  "Classification: Basic Concepts \u0026 Evaluation",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "5c0a1808",
+                                              "v":  "953f20e8",
                                               "subs":  [
                                                            {
                                                                "id":  "6.1",
@@ -340,7 +340,7 @@ window.SH_MANIFEST={
                                               "title":  "Cluster Analysis: Basic Concepts and Methods",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "94f53e24",
+                                              "v":  "a75c5b3b",
                                               "subs":  [
                                                            {
                                                                "id":  "8.1",
@@ -404,7 +404,7 @@ window.SH_MANIFEST={
                                               "title":  "Outlier Detection",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "2a8c9117",
+                                              "v":  "b9e4d13d",
                                               "subs":  [
                                                            {
                                                                "id":  "11.1",

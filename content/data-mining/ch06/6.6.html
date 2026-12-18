@@ -7,18 +7,46 @@
 <tr><td><b>Column Total</b></td><td>$P' = TP + FP$</td><td>$N' = FN + TN$</td><td>$\text{All} = P + N$</td></tr>
 </tbody></table>
 <p class="muted">Memory trick: <b>True/False</b> = was the model right? <b>Positive/Negative</b> = what did the model predict? So a COVID patient testing <i>negative</i> is a <b>False Negative (FN)</b>.</p>
+<details class="explain"><summary>Explain simply: what true positive, true negative, false positive, and false negative mean</summary><div>
+<p>Picture a simple <b>medical test</b> for a disease. Every two-word label works the exact same way — <b>True or False</b> tells you whether the test was right or wrong, and <b>Positive or Negative</b> tells you what the test said:</p>
+<ul>
+<li><b>True Positive (TP):</b> The test said <i>Positive (sick)</i> and it was <b>right</b> — a sick patient was caught.</li>
+<li><b>True Negative (TN):</b> The test said <i>Negative (healthy)</i> and it was <b>right</b> — a healthy person was cleared.</li>
+<li><b>False Positive (FP):</b> The test said <i>Positive (sick)</i> and it was <b>wrong</b> — a <b>false alarm</b> on a healthy person.</li>
+<li><b>False Negative (FN):</b> The test said <i>Negative (healthy)</i> and it was <b>wrong</b> — a <b>missed case</b> where a sick patient was told they were fine!</li>
+</ul></div></details>
 
-<div class="formula">$$\text{Accuracy} = \frac{TP+TN}{\text{All}} \qquad \text{Error Rate} = \frac{FP+FN}{\text{All}} = 1 - \text{Accuracy}$$
-$$\text{Sensitivity (Recall / TPR)} = \frac{TP}{P} \qquad \text{Specificity (TNR)} = \frac{TN}{N}$$
-$$\text{Precision} = \frac{TP}{TP+FP} \qquad F_1 = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$$</div>
+<div class="grid two">
+<div class="tile"><h4>Accuracy (Recognition Rate)</h4>
+<div class="formula">$$\text{Accuracy} = \frac{TP + TN}{\text{All}}$$</div>
+<p>Denominator = <b>All</b> ($P + N$). Share of all test records classified correctly — <b>misleading under class imbalance</b> (e.g., rare fraud or cancer).</p></div>
+<div class="tile"><h4>Error Rate (Misclassification Rate)</h4>
+<div class="formula">$$\text{Error Rate} = \frac{FP + FN}{\text{All}} = 1 - \text{Accuracy}$$</div>
+<p>Denominator = <b>All</b> ($P + N$). Share of all test records classified wrongly.</p></div>
+<div class="tile"><h4>Sensitivity (Recall / TPR — Completeness)</h4>
+<div class="formula">$$\text{Sensitivity (Recall)} = \frac{TP}{P} = \frac{TP}{TP + FN}$$</div>
+<p>Denominator = <b>Actual Positives ($P$)</b>. Share of real positives caught; pairs with Specificity to evaluate <b>class-imbalanced</b> data.</p></div>
+<div class="tile"><h4>Specificity (True Negative Rate / TNR)</h4>
+<div class="formula">$$\text{Specificity} = \frac{TN}{N} = \frac{TN}{FP + TN}$$</div>
+<p>Denominator = <b>Actual Negatives ($N$)</b>. Share of real negatives correctly rejected; <b>unrelated to Recall</b> (uses $TN, FP$ only).</p></div>
+<div class="tile"><h4>Precision (Exactness)</h4>
+<div class="formula">$$\text{Precision} = \frac{TP}{P'} = \frac{TP}{TP + FP}$$</div>
+<p>Denominator = <b>Predicted Positives ($P'$)</b>. Share of positive alarms that are actually positive.</p></div>
+<div class="tile"><h4>$F_1$-Measure (Harmonic Mean of $P$ &amp; $R$)</h4>
+<div class="formula">$$F_1 = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$$</div>
+<p>Combines Precision &amp; Recall into one score; <b>punishes imbalance</b> — high ONLY when <b>both</b> Precision and Recall are high.</p></div>
+</div>
 
-<table class="symbols"><thead><tr><th>Metric</th><th>Focus / Alias</th><th>Denominator</th><th>Key insight</th></tr></thead><tbody>
-<tr><td>Accuracy</td><td>Recognition rate</td><td>All ($P+N$)</td><td>Misleading under <b>class imbalance</b> (e.g., rare fraud or HIV-positive)</td></tr>
-<tr><td>Sensitivity</td><td>Recall, TPR, <b>completeness</b></td><td>Actual positives ($P$)</td><td>Share of real positives caught; pairs with Specificity for <b>class imbalance</b></td></tr>
-<tr><td>Specificity</td><td>True negative rate (TNR)</td><td>Actual negatives ($N$)</td><td>Share of real negatives rejected; unrelated to Recall (uses $TN, FP$)</td></tr>
-<tr><td>Precision</td><td><b>Exactness</b></td><td>Predicted positives ($P'$)</td><td>Share of positive alarms that are actually positive</td></tr>
-<tr><td>$F_1$-measure</td><td>Harmonic mean of $P$ and $R$</td><td>$P + R$</td><td>Punishes imbalance: high ONLY when both Precision and Recall are high</td></tr>
-</tbody></table>
+<details class="explain"><summary>Explain simply: the difference between precision, recall, and specificity</summary><div>
+<p>Imagine screening patients for a disease. Each score answers a different everyday question from its own row or column in the table:</p>
+<ul>
+<li><b>Precision (trustworthiness of an alarm):</b> <i>"When the test shouts sick, how often is it actually right?"</i> It divides caught cases by everyone the test flagged:
+<div class="math-line">$$\text{Precision} = \frac{TP}{TP + FP}$$</div></li>
+<li><b>Recall / Sensitivity (catching real sick patients):</b> <i>"Out of all the truly sick patients, how many did we catch?"</i> It uses only the top row of real sick people:
+<div class="math-line">$$\text{Recall} = \frac{TP}{TP + FN}$$</div></li>
+<li><b>Specificity (clearing healthy people):</b> <i>"Out of all the truly healthy people, how many did we correctly clear?"</i> It uses only the bottom row of healthy people — completely separate boxes from Recall, so knowing Recall tells you nothing about Specificity:
+<div class="math-line">$$\text{Specificity} = \frac{TN}{TN + FP}$$</div></li>
+</ul></div></details>
 
 <figure class="fig"><svg viewBox="0 0 640 215" width="640" role="img" aria-label="Left: Venn diagram showing precision as TP over selected circle and recall as TP over actual positive left half. Right: Precision-Recall trade-off curves as decision threshold increases">
 <text x="155" y="16" font-size="12" font-weight="700" text-anchor="middle">Precision vs. Recall Visually</text>
@@ -44,11 +72,23 @@ $$\text{Precision} = \frac{TP}{TP+FP} \qquad F_1 = \frac{2 \times \text{Precisio
 <tr><td>cancer = no</td><td><b>140</b> (FP)</td><td><b>9560</b> (TN)</td><td>9700 (N)</td></tr>
 <tr><td>Total</td><td>230 (P′)</td><td>9770 (N′)</td><td>10000 (All)</td></tr></tbody></table>
 <ol class="steps">
-<li><b>Accuracy:</b> $(90+9560)/10000 = \mathbf{96.50\%}$ · <b>Error rate:</b> $(140+210)/10000 = \mathbf{3.50\%}$.</li>
-<li><b>Sensitivity (Recall):</b> $90/300 = \mathbf{30.00\%}$ · <b>Specificity:</b> $9560/9700 = \mathbf{98.56\%}$.</li>
-<li><b>Precision:</b> $90/230 = \mathbf{39.13\%}$ · <b>$F_1$:</b> $\dfrac{2(0.3913)(0.30)}{0.3913+0.30} = \mathbf{33.96\%}$.</li>
+<li><b>Accuracy &amp; Error rate:</b>
+<div class="math-line">$$\text{Accuracy} = \frac{90 + 9560}{10000} = \mathbf{96.50\%}, \qquad \text{Error rate} = \frac{140 + 210}{10000} = \mathbf{3.50\%}$$</div></li>
+<li><b>Sensitivity (Recall) &amp; Specificity:</b>
+<div class="math-line">$$\text{Sensitivity (Recall)} = \frac{90}{300} = \mathbf{30.00\%}, \qquad \text{Specificity} = \frac{9560}{9700} = \mathbf{98.56\%}$$</div></li>
+<li><b>Precision &amp; $F_1$-measure:</b>
+<div class="math-line">$$\text{Precision} = \frac{90}{230} = \mathbf{39.13\%}, \qquad F_1 = \frac{2(0.3913)(0.30)}{0.3913 + 0.30} = \mathbf{33.96\%}$$</div></li>
 </ol>
 <div class="verdict">Despite 96.5% accuracy, the test misses 70% of cancers! (On the p. 72 Play Golf matrix TP=6954, FN=46, FP=412, TN=2588: Accuracy = 95.42%, Error = 4.58%, Sensitivity = 99.34%, Specificity = 86.27%.)</div></div>
+<details class="explain"><summary>Explain simply: why accuracy lies when a disease is rare</summary><div>
+<p>In the cancer table above, <b>9,700 out of 10,000 people (97%) are healthy</b> and only 300 (3%) actually have cancer. Imagine a completely useless "lazy" test that ignores every medical scan and simply tells every single person <b>"No cancer!"</b>:</p>
+<ul>
+<li>Its overall <b>Accuracy</b> looks impressive — even higher than the 96.5% model above!
+<div class="math-line">$$\text{Accuracy} = \frac{9{,}700}{10{,}000} = 97.0\%$$</div></li>
+<li>Yet its <b>Sensitivity (Recall)</b> is a total catastrophe — it missed every single cancer patient:
+<div class="math-line">$$\text{Recall} = \frac{0}{300} = 0\%$$</div></li>
+</ul>
+<p>Whenever one group makes up 95% to 99% of the data (rare diseases, fraud, spam), Accuracy hides complete failure on the rare group that matters most. That is why imbalanced problems always require checking <b>Sensitivity (Recall) and Specificity</b> (or Precision and $F_1$).</p></div></details>
 
 <div class="lab" data-lab="metrics"></div>
 
@@ -60,40 +100,52 @@ $$\text{Precision} = \frac{TP}{TP+FP} \qquad F_1 = \frac{2 \times \text{Precisio
 <tr><td><b>Overfitting</b></td><td>Too complex</td><td><b>Very low</b> (keeps falling)</td><td><b>Rises</b> sharply</td><td>Memorises training noise &amp; quirks</td></tr>
 </tbody></table>
 
-<figure class="fig"><svg viewBox="0 0 640 225" width="640" role="img" aria-label="Left: Prediction error versus model complexity showing underfitting on the left, good fit at validation minimum, and overfitting on the right. Right: 5-fold cross-validation rotating the test fold across 5 iterations">
-<text x="160" y="16" font-size="12" font-weight="700" text-anchor="middle">Error vs. Model Complexity</text>
-<rect x="35" y="24" width="75" height="162" class="f-warn" opacity=".12"/><rect x="215" y="24" width="85" height="162" class="f-hot" opacity=".10"/>
-<line x1="35" y1="186" x2="300" y2="186" class="s-line" stroke-width="1.5"/><line x1="35" y1="24" x2="35" y2="186" class="s-line" stroke-width="1.5"/>
-<path d="M44 58 C 92 110, 134 140, 166 144 C 204 148, 250 110, 294 68" class="s-hot" stroke-width="2.5" fill="none"/>
-<path d="M44 68 C 92 126, 146 160, 200 170 C 242 176, 272 178, 294 179" class="s-accent2" stroke-width="2.5" fill="none"/>
-<line x1="166" y1="144" x2="166" y2="186" class="s-muted" stroke-dasharray="4 4"/>
-<circle cx="166" cy="144" r="4" class="f-accent"/>
-<g font-size="10.5"><text x="200" y="60" class="f-hot" font-weight="700">Validation error</text><text x="202" y="168" class="f-accent2" font-weight="700">Training error</text><text x="166" y="135" text-anchor="middle" class="f-accent">Good fit</text></g>
-<g font-size="10.5" class="t-muted" text-anchor="middle"><text x="72" y="38">Underfit</text><text x="256" y="38">Overfit</text><text x="168" y="205">Model complexity: low → high</text></g>
-
-<text x="480" y="16" font-size="12" font-weight="700" text-anchor="middle">k-Fold Cross-Validation (k = 5)</text>
-<g font-size="11" text-anchor="middle">
-<rect x="340" y="34" width="224" height="24" class="f-warn" opacity=".32"/><rect x="564" y="34" width="56" height="24" class="f-accent" opacity=".65"/><text x="452" y="50">Train</text><text x="592" y="50" font-weight="700">Test</text>
-<rect x="340" y="64" width="280" height="24" class="f-warn" opacity=".32"/><rect x="508" y="64" width="56" height="24" class="f-accent" opacity=".65"/><text x="536" y="80" font-weight="700">Test</text>
-<rect x="340" y="94" width="280" height="24" class="f-warn" opacity=".32"/><rect x="452" y="94" width="56" height="24" class="f-accent" opacity=".65"/><text x="480" y="110" font-weight="700">Test</text>
-<rect x="340" y="124" width="280" height="24" class="f-warn" opacity=".32"/><rect x="396" y="124" width="56" height="24" class="f-accent" opacity=".65"/><text x="424" y="140" font-weight="700">Test</text>
-<rect x="340" y="154" width="280" height="24" class="f-warn" opacity=".32"/><rect x="340" y="154" width="56" height="24" class="f-accent" opacity=".65"/><text x="368" y="170" font-weight="700">Test</text></g>
-<text x="480" y="205" font-size="10.5" class="t-muted" text-anchor="middle">Every record tested once, trained k−1 times</text>
-</svg><figcaption>Left: Past the optimal complexity, training error keeps dropping while validation error climbs (overfitting). Right: k-fold CV partitions data into $k$ mutually exclusive equal folds.</figcaption></figure>
+<figure class="fig"><img src="img/overfit-complexity.jpg" alt="Slide p. 78 Prediction Error versus Model Complexity curve showing underfitting on the left where both training and validation errors are high, good fit at the minimum validation error, and overfitting on the right where training error drops while validation error rises"><figcaption>Slide p. 78: past the optimal complexity ("Good fit"), training error keeps falling while validation error climbs sharply (overfitting).</figcaption></figure>
+<details class="explain"><summary>Explain simply: overfitting versus underfitting in everyday terms</summary><div>
+<p>Think of the chart from left (simple model) to right (complex model) like two students preparing for an exam:</p>
+<ul>
+<li><b>Left — Underfitting (barely studying):</b> The model is too simple to learn the real pattern, so it misses lots of answers on <b>both</b> the practice questions and the real exam (both errors stay high).</li>
+<li><b>Middle — Good fit (the sweet spot):</b> The model truly learns the underlying pattern and reaches its <b>lowest error on the real exam</b> (validation error hits the bottom of the valley). Always choose the model right here — never where training error is lowest!</li>
+<li><b>Right — Overfitting (memorizing practice answers word for word):</b> The model memorizes every tiny quirk and mistake in the training data, so practice error drops toward $0$ while real-exam error shoots right back up as soon as brand-new questions appear!</li>
+</ul></div></details>
 
 <h3>3 · Accuracy Estimation: Holdout &amp; Cross-Validation <span class="src">pp. 79–80</span></h3>
+<figure class="fig"><svg viewBox="0 0 360 198" width="360" role="img" aria-label="5-fold cross-validation rotating the test fold across 5 iterations so every record is tested once and trained 4 times">
+<text x="180" y="16" font-size="12" font-weight="700" text-anchor="middle">k-Fold Cross-Validation (k = 5)</text>
+<g font-size="11" text-anchor="middle">
+<rect x="40" y="28" width="224" height="24" class="f-warn" opacity=".32"/><rect x="264" y="28" width="56" height="24" class="f-accent" opacity=".65"/><text x="152" y="44">Train</text><text x="292" y="44" font-weight="700">Test</text>
+<rect x="40" y="58" width="280" height="24" class="f-warn" opacity=".32"/><rect x="208" y="58" width="56" height="24" class="f-accent" opacity=".65"/><text x="236" y="74" font-weight="700">Test</text>
+<rect x="40" y="88" width="280" height="24" class="f-warn" opacity=".32"/><rect x="152" y="88" width="56" height="24" class="f-accent" opacity=".65"/><text x="180" y="104" font-weight="700">Test</text>
+<rect x="40" y="118" width="280" height="24" class="f-warn" opacity=".32"/><rect x="96" y="118" width="56" height="24" class="f-accent" opacity=".65"/><text x="124" y="134" font-weight="700">Test</text>
+<rect x="40" y="148" width="280" height="24" class="f-warn" opacity=".32"/><rect x="40" y="148" width="56" height="24" class="f-accent" opacity=".65"/><text x="68" y="164" font-weight="700">Test</text></g>
+<text x="180" y="191" font-size="10.5" class="t-muted" text-anchor="middle">Every record tested once, trained k−1 times</text>
+</svg><figcaption>$k$-fold cross-validation partitions data into $k$ mutually exclusive equal folds and averages all $k$ test accuracies (slide p. 80).</figcaption></figure>
 <dl class="defs">
 <dt>Holdout Method</dt><dd>Randomly split data into two independent sets: <b>training (e.g., 2/3)</b> and <b>test (e.g., 1/3)</b>. <b>Repeated random sub-sampling</b> repeats holdout $k$ times and averages the accuracies.</dd>
 <dt>$k$-Fold Cross-Validation ($k = 10$ most popular)</dt><dd>Partition data into $k$ <b>mutually exclusive</b>, roughly equal folds $D_1, \dots, D_k$. Iteration $i$ tests on $D_i$ and trains on the other $k-1$ folds; average all $k$ accuracies. (E.g., 1,000 tuples with 10-fold CV → 10 runs of 900 train / 100 test.)</dd>
 <dt>Leave-One-Out (LOO)</dt><dd>Special case with $k = |D|$ (number of tuples); best for <b>small datasets</b>.</dd>
 <dt>Stratified Cross-Validation</dt><dd>Ensures each fold keeps roughly the <b>same class distribution</b> as the original dataset. (Note: <i>Bootstrap</i> is listed on p. 71 as an accuracy-estimation method but marked <b>not covered</b>.)</dd>
 </dl>
+<details class="explain"><summary>Explain simply: how holdout and cross-validation give a fairer test score</summary><div>
+<p>If you only split your data once into a study pile and a test pile (<b>Holdout</b>), you might get lucky or unlucky depending on which records happened to land in the test pile.</p>
+<ul>
+<li><b>Cross-Validation (taking turns as the exam):</b> Slice your records into equal stacks (commonly 5 or 10). In Round 1, hide Stack 1 as the exam and study the rest. In Round 2, hide Stack 2 and study the rest — keep rotating until <b>every single stack has been tested once</b>, then average all the scores! No data is wasted, and the final score is much more trustworthy.</li>
+<li><b>Leave-One-Out:</b> Best for tiny datasets — hold back just 1 single record as the test, train on everyone else, and repeat for every record.</li>
+<li><b>Stratified:</b> Makes sure every stack keeps the same balanced mix of classes (for example, the same share of sick and healthy patients) instead of accidentally putting all rare cases into one stack.</li>
+</ul></div></details>
 
 <h3>4 · ROC Curves, AUC &amp; Chapter Summary <span class="src">pp. 81–82</span></h3>
 <p>An <b>ROC (Receiver Operating Characteristic) curve</b> visually compares classifiers across all decision thresholds by plotting <b>True Positive Rate (TPR)</b> on the vertical axis against <b>False Positive Rate (FPR)</b> on the horizontal axis:</p>
-<div class="formula">$$\text{TPR (vertical)} = \frac{TP}{P} \qquad\qquad \text{FPR (horizontal)} = \frac{FP}{N} = 1 - \text{Specificity}$$</div>
+<div class="grid two">
+<div class="tile"><h4>Vertical Axis (TPR / Recall)</h4>
+<div class="formula">$$\text{TPR} = \frac{TP}{P}$$</div></div>
+<div class="tile"><h4>Horizontal Axis (FPR)</h4>
+<div class="formula">$$\text{FPR} = \frac{FP}{N} = 1 - \text{Specificity}$$</div></div>
+</div>
 
-<figure class="fig"><svg viewBox="0 0 360 270" width="350" role="img" aria-label="ROC curve plotting TPR against FPR: dashed diagonal represents random guessing AUC 0.5, moderate model bows above it, and strong model hugs the top-left corner approaching AUC 1.0">
+<div class="fig-row">
+<figure class="fig"><img src="img/roc-slide.jpg" alt="Slide p. 81 ROC curve plotting True positive rate vs False positive rate showing a strong upper curve, a weaker middle curve, and the diagonal chance line"><figcaption>Slide p. 81 ROC plot comparing two classifiers against the diagonal baseline.</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 360 270" width="350" role="img" aria-label="Annotated ROC curve plotting TPR against FPR: dashed diagonal represents random guessing AUC 0.5, moderate model bows above it, and strong model hugs the top-left corner approaching AUC 1.0">
 <rect x="52" y="18" width="220" height="215" class="s-line" stroke-width="1.5" fill="none"/>
 <line x1="52" y1="233" x2="272" y2="18" class="s-muted" stroke-width="1.8" stroke-dasharray="6 4"/>
 <path d="M52 233 C 76 184, 128 144, 166 105 C 208 72, 244 42, 272 18" class="s-warn" stroke-width="2.5" fill="none"/>
@@ -102,7 +154,16 @@ $$\text{Precision} = \frac{TP}{TP+FP} \qquad F_1 = \frac{2 \times \text{Precisio
 <g font-size="11"><text x="148" y="176" class="f-accent" font-weight="700">Strong model (AUC ≈ 0.9+)</text><text x="148" y="194" class="f-warn">Weaker model</text><text x="148" y="212" class="t-muted">Diagonal: AUC = 0.5 (chance)</text></g>
 <g font-size="11" class="t-muted"><text x="162" y="260" text-anchor="middle">False Positive Rate (FPR = FP / N)</text><text x="45" y="237" text-anchor="end">0</text><text x="45" y="24" text-anchor="end">1</text><text x="272" y="247" text-anchor="middle">1</text></g>
 <text x="18" y="126" font-size="11" class="t-muted" transform="rotate(-90 18 126)" text-anchor="middle">True Positive Rate (TPR = TP / P)</text>
-</svg><figcaption>Sweeping the threshold from high to low traces the ROC curve from $(0,0)$ to $(1,1)$. The closer to the top-left corner $(0,1)$, the larger the <b>AUC</b> and the better the model.</figcaption></figure>
+</svg><figcaption>Annotated guide: closer to the top-left corner $(0, 1)$ = higher <b>AUC</b> = better classifier.</figcaption></figure>
+</div>
+<details class="explain"><summary>Explain simply: how to read an ROC curve and what AUC means</summary><div>
+<p>Picture an airport metal detector with a sensitivity dial you can turn from super strict to super loose. An <b>ROC curve</b> shows the trade-off between catching real threats (<b>True Positive Rate</b>, vertical axis) and triggering false alarms (<b>False Positive Rate</b>, horizontal axis) at every dial setting:</p>
+<ul>
+<li><b>Bottom-left corner (super strict dial):</b> Almost never beeps — zero false alarms, but also catches zero real threats.</li>
+<li><b>Top-right corner (super loose dial):</b> Beeps on everyone — catches 100% of real threats, but also triggers false alarms on 100% of innocent travelers.</li>
+<li><b>Top-left corner (dream detector):</b> Catches 100% of real threats with <b>zero</b> false alarms! The closer a curve bends toward that top-left corner, the larger its <b>Area Under the Curve (AUC)</b> — reaching $1$ for perfection.</li>
+<li><b>Dashed diagonal line (coin flip):</b> A random guesser triggers false alarms just as fast as real catches, giving an AUC of $0.5$. When comparing two curves, the higher curve closer to the top-left corner is always the better classifier!</li>
+</ul></div></details>
 
 <ul>
 <li><b>AUC (Area Under the Curve):</b> $\text{AUC} = 1.0$ = perfect separation; $\text{AUC} \approx 0.5$ (diagonal) = no better than random guessing; $\text{AUC} &lt; 0.5$ = worse than chance.</li>

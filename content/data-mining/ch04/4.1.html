@@ -30,8 +30,21 @@
 </tbody></table>
 <ul>
 <li><b>Boundary cases:</b> $\text{sup}(X) = 0$ if no transaction contains all of $X$; $\text{sup}(X) = N$ ($s = 100\%$) if every transaction contains $X$. Adding an item can never increase support: $\text{sup}(X \cup Y) \le \min(\text{sup}(X), \text{sup}(Y))$.</li>
-<li><b>Converting % to an integer count:</b> an itemset is frequent iff $\text{sup}(X) \ge \lceil \sigma \cdot N \rceil$. For $\sigma = 50\%$ and $N = 5$, $0.50 \times 5 = 2.5 \implies$ you need count <b>$\ge 3$</b> (2/5 = 40% fails!).</li>
+<li><b>Converting % to an integer count:</b> an itemset is frequent iff $\text{sup}(X) \ge \lceil \sigma \cdot N \rceil$:</li>
 </ul>
+<div class="math-line">$$\sigma = 50\%,\; N = 5 \implies \lceil 0.50 \times 5 \rceil = \lceil 2.5 \rceil = \mathbf{3} \quad (\text{count } 2/5 = 40\% \text{ fails!})$$</div>
+<details class="explain"><summary>Explain simply: what baskets, frequent itemsets, support, and the union symbol mean</summary><div>
+<p><b>Think of a stack of grocery store receipts:</b></p>
+<ul>
+<li>A <b>Transactional Database (TDB)</b> is just a big stack of store receipts. Each receipt has a receipt number (its <b>TID</b>) and the list of products the shopper put in their cart (an <b>itemset</b>). A 3-itemset is simply any combo of 3 products together.</li>
+<li><b>Support</b> just answers: <em>"How many receipts contain this exact combo?"</em> Absolute support is the raw receipt count; relative support turns that count into a percentage of all receipts in the stack.</li>
+<li>A <b>frequent itemset</b> is any product combo popular enough to beat the store's minimum cutoff.</li>
+</ul>
+<p><b>Why 50% of 5 receipts needs at least 3 receipts (always round UP):</b> With $N = 5$ receipts, half is 2.5 receipts — and there is no such thing as half a receipt! A count of 2 only reaches 40% (below 50%), so you must round up to 3:</p>
+<div class="math-line">$$50\% \text{ of } 5 = 2.5 \implies \lceil 2.5 \rceil = \mathbf{3} \quad \left(\frac{2}{5} = 40\% \text{ fails}, \quad \frac{3}{5} = 60\% \text{ passes}\right)$$</div>
+<p><b>Why the union symbol means BOTH items in the same cart (NOT "or"):</b> Putting a union symbol between two itemsets simply combines their shopping lists into one bigger list:</p>
+<div class="math-line">$$\{\text{Beer}\} \cup \{\text{Diaper}\} = \{\text{Beer, Diaper}\}$$</div>
+<p>A receipt matches that bigger list only if the shopper bought <b>BOTH</b> Beer <b>AND</b> Diaper on the same trip — never "Beer or Diaper"!</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: Beer &amp; Diaper TDB ($N = 5$, $\sigma = 50\% \implies \text{count} \ge 3$) <span class="src">pp. 6–8</span></div>
 <table class="data"><thead><tr><th>TID</th><th>Items bought</th></tr></thead><tbody>
@@ -51,17 +64,36 @@
 
 <h3>3. Association rules, confidence &amp; the two-step framework <span class="src">pp. 9–11</span></h3>
 <p>An <b>association rule</b> has the form $X \to Y$ where $X, Y \subseteq I$, $X \ne \emptyset$, $Y \ne \emptyset$, and $X \cap Y = \emptyset$. Here $X \cup Y$ is the <b>itemset union</b> (all items in $X$ and $Y$ combined), which corresponds to the <b>overlap (intersection)</b> of transactions containing $X$ and transactions containing $Y$.</p>
-<div class="formula">$$s(X \to Y) = s(X \cup Y) = \frac{\text{sup}(X \cup Y)}{N} \qquad c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)} = \frac{s(X \cup Y)}{s(X)} = P(Y \mid X)$$</div>
+<div class="tile" style="margin:.8rem 0">
+<h4>Rule Support — fraction of ALL $N$ transactions containing both $X$ and $Y$</h4>
+<div class="formula">$$s(X \to Y) = s(X \cup Y) = \frac{\text{sup}(X \cup Y)}{N} = P(X \cup Y)$$</div>
+<p><b>Symmetric:</b> $s(X \to Y) = s(Y \to X)$. Denominator is ALWAYS the total database size $N$.</p>
+</div>
+<div class="tile" style="margin:.8rem 0">
+<h4>Rule Confidence — fraction of $X$-transactions that ALSO contain $Y$</h4>
+<div class="formula">$$c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)} = \frac{s(X \cup Y)}{s(X)} = P(Y \mid X)$$</div>
+<p><b>Asymmetric:</b> $c(X \to Y)$ divides by $\text{sup}(X)$ (left-hand side), whereas $c(Y \to X)$ divides by $\text{sup}(Y)$.</p>
+</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>$X$</td><td>itemset</td><td>Antecedent (left-hand side, "if")</td></tr>
 <tr><td>$Y$</td><td>itemset</td><td>Consequent (right-hand side, "then")</td></tr>
-<tr><td>$s(X \to Y)$</td><td>fraction / %</td><td><b>Rule support:</b> popularity of $X$ and $Y$ appearing <b>together</b></td></tr>
+<tr><td>$s(X \to Y)$</td><td>fraction / %</td><td><b>Rule support:</b> popularity of $X$ and $Y$ appearing <b>together</b> out of all $N$ baskets</td></tr>
 <tr><td>$c(X \to Y)$</td><td>fraction / %</td><td><b>Rule confidence:</b> conditional probability that a basket with $X$ also has $Y$</td></tr>
 </tbody></table>
 <ul>
 <li><b>Boundary cases:</b> $c = 100\%$ means every basket containing $X$ also contains $Y$; $c = 0\%$ means $X$ and $Y$ never co-occur. Confidence is always $\ge$ rule support because $\text{sup}(X) \le N$.</li>
-<li><b>Asymmetry of confidence:</b> Support is symmetric ($s(X \to Y) = s(Y \to X)$), but confidence is <b>not</b> ($c(X \to Y)$ divides by $\text{sup}(X)$, whereas $c(Y \to X)$ divides by $\text{sup}(Y)$).</li>
 </ul>
+<details class="explain"><summary>Explain simply: how to tell Support and Confidence apart on grocery receipts</summary><div>
+<p>An association rule like "Beer leads to Diaper" is just a store-aisle hunch: <em>"If a shopper already put Beer in their cart, how likely are they to grab Diaper too?"</em></p>
+<p>Support and Confidence share the <b>exact same top number</b> — the count of receipts that contain <b>BOTH</b> items together. Only the <b>bottom number (the group you divide by)</b> changes:</p>
+<ul>
+<li><b>Support</b> looks at <b>EVERY receipt in the whole store</b>: <em>"Out of all shoppers today, what share bought both Beer and Diaper?"</em></li>
+<li><b>Confidence</b> ignores everyone else and zooms in <b>ONLY on receipts that have the left-hand item</b>: <em>"Out of the shoppers who bought Beer, what share ALSO bought Diaper?"</em></li>
+</ul>
+<p>Look at how the same 3 shared receipts (out of $N = 5$ total) give the same support in both directions, but two different confidences:</p>
+<div class="math-line">$$s(\text{Beer} \to \text{Diaper}) = s(\text{Diaper} \to \text{Beer}) = \frac{3}{5} = \mathbf{60\%}$$</div>
+<div class="math-line">$$c(\text{Beer} \to \text{Diaper}) = \frac{3}{3} = \mathbf{100\%}, \qquad c(\text{Diaper} \to \text{Beer}) = \frac{3}{4} = \mathbf{75\%}$$</div>
+<p>Every single Beer buyer (3 out of 3) also bought Diaper, whereas only 3 out of the 4 Diaper buyers bought Beer. Because a single item's buyers are always a smaller (or equal) group than the whole store, dividing by a smaller bottom number means <b>confidence is always at least as big as support</b>!</p></div></details>
 
 <figure class="fig"><svg viewBox="0 0 700 225" width="700" role="img" aria-label="Left: Venn diagram showing transactions with Beer overlapping transactions with Diaper; Right: two-step association rule mining pipeline showing Step 1 minsup before Step 2 minconf">
 <text x="175" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent2">Itemset union = Transaction overlap</text>
@@ -90,13 +122,14 @@
 
 <div class="callout key"><div class="callout-title">🔑 Strong association rules (Two-step framework)</div>
 <p>Given thresholds <b>minsup</b> and <b>minconf</b>, a rule $X \to Y$ is <b>strong</b> if $s(X \cup Y) \ge \text{minsup}$ <b>and</b> $c(X \to Y) \ge \text{minconf}$. We ALWAYS find all frequent itemsets via <b>support first</b> (Step 1), then split them into rules and test <b>confidence second</b> (Step 2).</p></div>
+<details class="explain"><summary>Explain simply: why we always filter by support first and confidence second</summary><div>
+<p>Imagine checking confidence first in a real supermarket with thousands of products. If just one shopper in the whole year happened to buy a waffle iron and cat food together, the rule "waffle iron leads to cat food" would score 100% confidence — even though it happened only once! Filtering by <b>minimum support first</b> sweeps away all those rare flukes so we only build rules from combos that actually matter.</p>
+<p>Even better, once Step 1 finishes, we already know the exact receipt count of every popular item and combo. That means Step 2 can calculate every rule's confidence with quick division — without scanning the receipts a single extra time!</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: Support &amp; Confidence table (Slide + Classic Exam TDB)</div>
-<p><b>Part A (Beer/Diaper TDB, minsup = 50%, minconf = 50%):</b> The only frequent itemset of size $\ge 2$ is $\{\text{Beer, Diaper}\}$ (sup = 3). Splitting it gives exactly two rules, both strong:</p>
-<ul>
-<li><b>Beer → Diaper:</b> $s = 3/5 = 60\% \ge 50\%$, $c = 3/3 = 100\% \ge 50\%$ ✓</li>
-<li><b>Diaper → Beer:</b> $s = 3/5 = 60\% \ge 50\%$, $c = 3/4 = 75\% \ge 50\%$ ✓</li>
-</ul>
+<p><b>Part A (Beer/Diaper TDB, $N = 5$, $\text{minsup} = 50\%$, $\text{minconf} = 50\%$):</b> The only frequent itemset of size $\ge 2$ is $\{\text{Beer, Diaper}\}$ ($\text{sup} = 3$). Splitting it gives two strong rules:</p>
+<div class="math-line">$$\text{Beer} \to \text{Diaper}: \quad s = \frac{3}{5} = \mathbf{60\%} \ge 50\%, \qquad c = \frac{3}{\text{sup}(\text{Beer})} = \frac{3}{3} = \mathbf{100\%} \ge 50\%\;\checkmark$$</div>
+<div class="math-line">$$\text{Diaper} \to \text{Beer}: \quad s = \frac{3}{5} = \mathbf{60\%} \ge 50\%, \qquad c = \frac{3}{\text{sup}(\text{Diaper})} = \frac{3}{4} = \mathbf{75\%} \ge 50\%\;\checkmark$$</div>
 <p><b>Part B (Bread / Peanut-Butter / Jelly TDB, $N = 5$):</b> T1 = {Bread, Jelly, PB}, T2 = {Bread, PB}, T3 = {Bread, Milk, PB}, T4 = {Beer, Bread}, T5 = {Beer, Milk}. Single counts: Bread=4, PB=3, Beer=2, Milk=2, Jelly=1.</p>
 <table class="data"><thead><tr><th>Rule $X \to Y$</th><th>$\text{sup}(X \cup Y)$</th><th>Support $s$</th><th>$\text{sup}(X)$</th><th>Confidence $c$</th></tr></thead><tbody>
 <tr><td>Bread → PB</td><td>3 (T1, T2, T3)</td><td>3/5 = 60%</td><td>4</td><td>3/4 = 75%</td></tr>
@@ -118,9 +151,17 @@
 <tr><td>Definition</td><td>$X$ is frequent, and <b>no super-pattern $Y \supset X$ has the same support</b> as $X$</td><td>$X$ is frequent, and <b>no super-pattern $Y \supset X$ is frequent</b> at all</td></tr>
 <tr><td>Compression type</td><td><b>Lossless</b> (recovers every frequent itemset <b>and</b> its exact support)</td><td><b>Lossy</b> (recovers which itemsets are frequent, but <b>loses exact supports</b>)</td></tr>
 <tr><td>$\text{TDB}_1$ ($\text{minsup}=1$)</td><td><b>2 patterns:</b> $\{a_1,\dots,a_{50}\}:2$ and $\{a_1,\dots,a_{100}\}:1$</td><td><b>1 pattern:</b> $\{a_1,\dots,a_{100}\}:1$</td></tr>
-<tr><td>Recovery rule</td><td>$\text{sup}(S) = \max\{\text{sup}(C) : C \text{ closed},\; C \supseteq S\}$</td><td>Can only tell $S$ is frequent (subset of a max-pattern), not its count</td></tr>
+<tr><td>Recovery rule</td><td>Take the <b>maximum support</b> among all closed supersets containing $S$</td><td>Can only tell $S$ is frequent (subset of a max-pattern), not its count</td></tr>
 <tr><td>Hierarchy &amp; preference</td><td colspan="2">Every maximal pattern is automatically closed: <b>$\text{Maximal} \subseteq \text{Closed} \subseteq \text{Frequent}$</b>. Closed patterns are usually preferred because support counts are needed to compute rule confidence.</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: what Closed and Maximal patterns mean in everyday words</summary><div>
+<p><b>Why we need compression at all:</b> If one huge shopping cart contains 100 items, then every single mini-combo inside that cart (every pair, every triple, every 50-item mix, all the way up to all 100 items) is also frequent. Listing every single one would produce more patterns than grains of sand on Earth!</p>
+<p>Instead of saving every sub-combo, we summarize them in one of two ways:</p>
+<ul>
+<li><b>Closed ("no bigger combo has the same count"):</b> Suppose every shopper who bought <code>{A, C}</code> ALSO bought <code>D</code>, so both <code>{A, C}</code> and <code>{A, C, D}</code> show up on the exact same 3 receipts. Keeping <code>{A, C}</code> separately adds zero new information — it is redundant! A combo is <b>Closed</b> only when adding <i>any</i> extra item forces the receipt count to <b>strictly drop</b>. Because we keep every combo where the count drops, we can recover the exact count of every frequent combo later — <b>lossless</b> (zero information lost).</li>
+<li><b>Maximal ("dead end — adding anything drops it below the threshold"):</b> Keep adding items to a popular combo until you hit a wall where adding <i>any</i> extra item makes it infrequent (too rare). You save ONLY those largest dead-end combos. That shrinks the list even more, but you forget how popular the smaller pieces inside were — <b>lossy</b> (exact counts are lost).</li>
+</ul>
+<p><b>Why every Maximal pattern is automatically Closed:</b> If adding any extra item drops the combo below the cutoff threshold, its count obviously dropped strictly below its current frequent count too!</p></div></details>
 
 <h4>Worked example: Frequent, Closed &amp; Maximal itemsets ($\text{minsup} = 3$) <span class="src">pp. 15–18</span></h4>
 <div class="grid two">
@@ -157,6 +198,24 @@
 <tr><td>{B, C, D}</td><td>3</td><td>✓</td><td><b>✓</b></td><td><b>✓</b></td><td>only superset {A, B, C, D} has sup = 2 (infrequent)</td></tr>
 <tr><td>{A, B, C, D}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>sup &lt; 3 → not frequent</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how to check Closed and Maximal on an exam table without getting tricked</summary><div>
+<p>First cross out every infrequent itemset (anything with support below the threshold). Then for any remaining frequent combo, look at every bigger combo formed by adding 1 more item and run two quick checks:</p>
+<ol>
+<li><b>Closed check ("strict drop"):</b> Does EVERY bigger combo have a <b>strictly smaller</b> count?
+  <ul>
+  <li>Check <code>{D}</code> (count 5): its bigger neighbors are <code>{A,D}</code> (3), <code>{B,D}</code> (4), and <code>{C,D}</code> (4). Every single one dropped below 5, so <code>{D}</code> is <b>Closed</b>!</li>
+  <li>Check <code>{A,C}</code> (count 3): its bigger neighbor <code>{A,C,D}</code> has the <b>exact same</b> count of 3, so <code>{A,C}</code> is <b>NOT closed</b> (it is redundant!).</li>
+  </ul></li>
+<li><b>Maximal check ("dead end"):</b> Is EVERY bigger combo <b>infrequent</b> (below the threshold of 3)?
+  <ul>
+  <li>Check <code>{B,D}</code> (count 4): its bigger neighbor <code>{B,C,D}</code> has count 3, which still meets the threshold — so <code>{B,D}</code> is <b>NOT maximal</b> (even though it IS closed!).</li>
+  <li>Check <code>{A,C,D}</code> (count 3): its only bigger neighbor is <code>{A,B,C,D}</code> with count 2 (infrequent!) — dead end, so <code>{A,C,D}</code> is <b>Maximal</b> (and automatically closed!).</li>
+  </ul></li>
+</ol>
+<p><b>How Closed recovers any hidden count losslessly:</b> To find the exact support of a frequent combo like <code>{A,C}</code>, just find all Closed combos that contain it and take the largest count among them:</p>
+<div class="math-line">$$\text{sup}(S) = \max\bigl\{\text{sup}(C) : C \text{ is closed and } C \supseteq S\bigr\}$$</div>
+<div class="math-line">$$\text{sup}(\{A, C\}) = \text{sup}(\{A, C, D\}) = \mathbf{3}$$</div>
+<p>By contrast, Maximal kept only <code>{A,C,D}</code> (3) and <code>{B,C,D}</code> (3) — from those two alone, you could never tell that <code>{D}</code> actually appeared 5 times or that <code>{B,D}</code> appeared 4 times!</p></div></details>
 
 <figure class="fig"><svg viewBox="0 0 700 302" width="700" role="img" aria-label="Itemset lattice for {A,B,C,D} at minsup=3 showing 11 frequent, 5 closed, and 2 maximal itemsets, plus a nested hierarchy inset Max subset of Closed subset of Frequent">
 <line x1="120" y1="50" x2="80" y2="94" class="s-line" stroke-width="1"/>

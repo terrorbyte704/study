@@ -12,26 +12,61 @@
 <tr><td><b>$\Sigma_{\text{col}}$</b></td><td><b>600</b></td><td>400</td><td><b>1000</b></td></tr>
 </tbody></table>
 <ol class="steps">
-<li><b>Rule $B \Rightarrow C$:</b> $s = 400/1000 = 40\% \ge 30\%$, $c = 400/600 = 66.7\% \ge 60\%$ → <b>looks like a strong rule!</b></li>
-<li><b>Why it misleads:</b> The overall baseline rate of eating cereal is $s(C) = 750/1000 = \mathbf{75\%} &gt; 66.7\%$. Playing basketball actually <em>decreases</em> the probability of eating cereal!</li>
-<li><b>The more telling rule ($\neg B \Rightarrow C$):</b> $s = 350/1000 = 35\% \ge 30\%$, $c = 350/400 = \mathbf{87.5\%} &gt; 60\%$ (well above the 75% baseline).</li>
+<li><b>Rule $B \Rightarrow C$ (looks strong!):</b>
+<div class="math-line">$$s(B \Rightarrow C) = \frac{400}{1000} = \mathbf{40\%} \ge 30\%, \qquad c(B \Rightarrow C) = \frac{400}{600} = \mathbf{66.7\%} \ge 60\%\;\checkmark$$</div></li>
+<li><b>Check the consequent's baseline $s(C)$:</b>
+<div class="math-line">$$s(C) = \frac{750}{1000} = \mathbf{75\%} &gt; 66.7\% \implies \text{playing basketball actually LOWERED cereal-eating!}$$</div></li>
+<li><b>Compare with $\neg B \Rightarrow C$ (the truly positive rule):</b>
+<div class="math-line">$$s(\neg B \Rightarrow C) = \frac{350}{1000} = \mathbf{35\%} \ge 30\%, \qquad c(\neg B \Rightarrow C) = \frac{350}{400} = \mathbf{87.5\%} &gt; 75\%\text{ baseline!}$$</div></li>
 </ol>
+<details class="explain"><summary>Explain simply: why high confidence can actually be a trap</summary><div>
+<p>Imagine 75% of <b>ALL</b> students at school eat cereal anyway — cereal is just super popular on its own. Now you zoom in on basketball players and see that 66.7% of them eat cereal:</p>
+<div class="math-line">$$\text{Everyone eating cereal} = \frac{750}{1000} = \mathbf{75\%}, \qquad \text{Basketball players eating cereal} = \frac{400}{600} = \mathbf{66.7\%}$$</div>
+<p>At first glance, 66.7% sounds like a strong rule — it even beats the 60% minimum confidence! <b>Wait a second:</b> compared to the 75% school-wide average, basketball players actually eat <b>LESS</b> cereal than a random person (while non-basketball players eat cereal even more often!):</p>
+<div class="math-line">$$\text{Non-basketball players eating cereal} = \frac{350}{400} = \mathbf{87.5\%} &gt; 75\%$$</div>
+<p><b>Why Support–Confidence got fooled:</b> Confidence only measures how often $C$ appears inside group $B$, and <b>never checks how popular $C$ already is overall</b>. Whenever the right-hand item is already a bestseller on its own, almost ANY rule pointing to it looks "confident" — even when the two things actually push each other away!</p></div></details>
 <div class="verdict">Support and confidence ignore the baseline support $s(C)$ of the consequent, so they can flag negatively correlated events as "strong rules."</div></div>
 
 <h3>2. Correlation Measures: Lift and Chi-Square ($\chi^2$) <span class="src">pp. 44–45</span></h3>
-<div class="formula">$$\text{lift}(B, C) = \frac{c(B \to C)}{s(C)} = \frac{s(B \cup C)}{s(B) \times s(C)} = \frac{N \cdot n_{BC}}{n_B \cdot n_C} \qquad \chi^2 = \sum \frac{(O - E)^2}{E}, \quad E = \frac{(\text{row total})(\text{col total})}{N}$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Range</th><th>Interpretation &amp; Boundary Cases</th></tr></thead><tbody>
-<tr><td>$\text{lift}(B,C)$</td><td>$[0, \infty]$</td><td><b>$= 1$</b>: independent · <b>$&gt; 1$</b>: positively correlated · <b>$&lt; 1$</b>: negatively correlated · <b>$= 0$</b>: never co-occur. Symmetric: $\text{lift}(B,C)=\text{lift}(C,B)$.</td></tr>
-<tr><td>$\chi^2$</td><td>$[0, \infty]$</td><td><b>$= 0$</b>: perfectly independent ($O = E$ in all cells). For a $2\times 2$ table, $df = (2-1)(2-1) = 1$, critical value $= \mathbf{3.841}$ at $\alpha = 0.05$. Always $\ge 0$, so check <b>$O$ vs $E$ in cell $(B,C)$</b> for direction!</td></tr>
-</tbody></table>
+<div class="tile" style="margin:.8rem 0">
+<h4>1. Lift — Confidence Divided by Baseline Support</h4>
+<div class="formula">$$\text{lift}(B, C) = \frac{c(B \to C)}{s(C)} = \frac{s(B \cup C)}{s(B) \times s(C)} = \frac{N \cdot n_{BC}}{n_B \cdot n_C} \in [0, \infty]$$</div>
+<p><b>Interpretation:</b> <b>$= 1$</b> independent · <b>$&gt; 1$</b> positively correlated · <b>$&lt; 1$</b> negatively correlated · <b>$= 0$</b> never co-occur. Symmetric: $\text{lift}(B,C) = \text{lift}(C,B)$.</p>
+</div>
+<div class="tile" style="margin:.8rem 0">
+<h4>2. Chi-Square ($\chi^2$) — Squared Deviation from Independence Across All 4 Cells</h4>
+<div class="formula">$$\chi^2 = \sum_{\text{all 4 cells}} \frac{(O - E)^2}{E} \qquad\text{where}\qquad E = \frac{(\text{row total})(\text{col total})}{N}$$</div>
+<p><b>Interpretation:</b> <b>$= 0$</b> perfectly independent ($O = E$ everywhere). For a $2\times 2$ table, $df = (2-1)(2-1) = 1$, critical value $= \mathbf{3.841}$ at $\alpha = 0.05$. Always $\ge 0$, so check <b>$O$ vs. $E$ in cell $(B,C)$</b> for positive vs. negative direction!</p>
+</div>
+<details class="explain"><summary>Explain simply: what Lift and Chi-Square are really measuring</summary><div>
+<p>Both measures fix the confidence trap by comparing <b>what actually happened</b> against <b>pure coincidence</b>:</p>
+<ul>
+<li><b>Lift ("Did buying B actually boost C above normal?"):</b> Lift is just a multiplier comparing reality to the everyday baseline:
+  <div class="math-line">$$\text{Lift} = \frac{\text{How often } B\text{-buyers get } C}{\text{How often EVERYONE gets } C}$$</div>
+  If Lift equals $1$, knowing $B$ makes <b>zero difference</b> (independent). Above $1$ means $B$ boosts $C$ (positive link). Below $1$ means $B$ actually drags $C$ down (negative link)!</li>
+<li><b>Chi-Square ("How far is the whole table from pure coincidence?"):</b> First figure out what the 4 boxes in the table <i>would</i> look like if $B$ and $C$ had nothing to do with each other (those are the <b>Expected</b> counts). Then measure how far the real counts (<b>Observed</b>) stray from those coincidence counts across all 4 boxes. If reality matches coincidence, Chi-Square equals $0$. The further reality drifts from coincidence, the bigger Chi-Square gets — once it passes 3.841 for a 2-by-2 table, the link is too strong to be random luck!</li>
+</ul></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example: Lift &amp; $\chi^2$ on Basketball ($B$) vs. Cereal ($C$) <span class="src">pp. 44–45</span></div>
 <ol class="steps">
-<li><b>Lift:</b> $\text{lift}(B,C) = \dfrac{400/1000}{(600/1000)(750/1000)} = \dfrac{0.40}{0.45} \approx \mathbf{0.89} &lt; 1$ (<b>negative</b> correlation). By contrast, $\text{lift}(\neg B, C) = \dfrac{0.35}{0.40 \times 0.75} \approx \mathbf{1.17} &gt; 1$ (<b>positive</b>).</li>
-<li><b>Expected counts ($E = \text{row} \times \text{col} / 1000$):</b> $(B,C) = 750 \times 600 / 1000 = \mathbf{450}$; $(\neg B, C) = 750 \times 400 / 1000 = \mathbf{300}$; $(B, \neg C) = 250 \times 600 / 1000 = \mathbf{150}$; $(\neg B, \neg C) = 250 \times 400 / 1000 = \mathbf{100}$.</li>
-<li><b>Compute $\chi^2$:</b> $\chi^2 = \dfrac{(400-450)^2}{450} + \dfrac{(350-300)^2}{300} + \dfrac{(200-150)^2}{150} + \dfrac{(50-100)^2}{100} = 5.56 + 8.33 + 16.67 + 25.00 = \mathbf{55.56}$.</li>
-<li><b>Conclude:</b> $55.56 \gg 3.841$ ($df=1, \alpha=0.05$) → strongly correlated. Because Observed $(B,C) = 400 &lt;$ Expected $450$, the association is <b>negative</b>.</li>
+<li><b>Compute Lift (benchmarking against $s(C) = 0.75$):</b>
+<div class="math-line">$$\text{lift}(B, C) = \frac{400/1000}{(600/1000)(750/1000)} = \frac{0.40}{0.45} \approx \mathbf{0.89} &lt; 1 \quad (\textbf{negative}\text{ correlation})$$</div>
+<div class="math-line">$$\text{lift}(\neg B, C) = \frac{350/1000}{(400/1000)(750/1000)} = \frac{0.35}{0.30} \approx \mathbf{1.17} &gt; 1 \quad (\textbf{positive}\text{ correlation})$$</div></li>
+<li><b>Compute Expected counts ($E = \text{row total} \times \text{col total} / 1000$):</b>
+<div class="math-line">$$E(B,C) = \frac{750 \times 600}{1000} = \mathbf{450}, \qquad E(\neg B,C) = \frac{750 \times 400}{1000} = \mathbf{300}$$</div>
+<div class="math-line">$$E(B,\neg C) = \frac{250 \times 600}{1000} = \mathbf{150}, \qquad E(\neg B,\neg C) = \frac{250 \times 400}{1000} = \mathbf{100}$$</div></li>
+<li><b>Compute $\chi^2$ across all four inner cells:</b>
+<div class="math-line">$$\chi^2 = \frac{(400-450)^2}{450} + \frac{(350-300)^2}{300} + \frac{(200-150)^2}{150} + \frac{(50-100)^2}{100}$$</div>
+<div class="math-line">$$\chi^2 = 5.56 + 8.33 + 16.67 + 25.00 = \mathbf{55.56}$$</div></li>
+<li><b>Conclude:</b> $55.56 \gg 3.841$ ($df=1, \alpha=0.05$) → strongly correlated (not independent). Because Observed $(B,C) = 400 &lt;$ Expected $450$, the association is <b>negative</b>.</li>
 </ol>
+<details class="explain"><summary>Explain simply: why a huge Chi-Square score can still mean a negative link</summary><div>
+<p><b>Reading Lift directly:</b> Here Lift compares basketball players' cereal rate (66.7%) to everyone's cereal rate (75%):</p>
+<div class="math-line">$$\text{lift}(B, C) = \frac{66.7\%}{75\%} = \mathbf{0.89} &lt; 1$$</div>
+<p>If basketball had zero effect on cereal, you would get 1.00. Dropping below 1 immediately tells you basketball players eat <i>less</i> cereal than average.</p>
+<p><b>Why Chi-Square equal to 55.56 is still NEGATIVE:</b> Chi-Square squares the gap between Observed and Expected in every box. Squaring wipes out the minus sign — being 50 <i>below</i> expected produces the exact same positive penalty as being 50 <i>above</i> expected:</p>
+<div class="math-line">$$(400 - 450)^2 = (-50)^2 = +2{,}500, \qquad (500 - 450)^2 = (+50)^2 = +2{,}500$$</div>
+<p>So passing 3.841 ONLY proves <em>"these two things are definitely connected, not coincidence."</em> To tell whether the connection is positive or negative, ALWAYS check the main box itself: here we saw <b>400</b> basketball-and-cereal students, which is <b>lower</b> than the <b>450</b> expected by chance — proving the link is <b>negative</b>!</p></div></details>
 <div class="verdict">Both Lift ($0.89 &lt; 1$) and $\chi^2$ ($55.56$, $O &lt; E$) expose the negative association that support–confidence missed.</div></div>
 
 <div class="lab" data-lab="liftchi"></div>
@@ -40,9 +75,14 @@
 <h3>3. Null Transactions ($\neg B\neg C$ / $\neg m\neg c$) &amp; Null-Invariance <span class="src">pp. 46–48</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Null Transaction &amp; Null-Invariance</div>
 <p>A <b>null transaction</b> (cell $\neg B\neg C$ or $\neg m\neg c$, also written $f_{00}$ in textbooks) is a transaction that contains <b>neither</b> of the two items being analyzed. A measure is <b>null-invariant</b> if its value is <b>completely unaffected</b> by the number of null transactions.</p></div>
+<details class="explain"><summary>Explain simply: what a null transaction is (the shampoo-shopper analogy)</summary><div>
+<p>Suppose you run a supermarket and want to know: <em>"Do people who buy milk also buy coffee?"</em></p>
+<p>A <b>null transaction</b> is simply every shopper who bought <b>NEITHER milk nor coffee</b> — like the 100,000 people who walked in to buy shampoo, toothpaste, or snacks! Common sense says whether 100 people or 100,000 people bought shampoo today should have <b>zero effect</b> on whether milk and coffee go together.</p>
+<p>A <b>null-invariant</b> measure agrees with common sense: it completely ignores those unrelated shampoo shoppers so its score stays rock-steady no matter how huge the rest of the store is.</p></div></details>
 <p>In massive retail databases, most baskets contain neither Milk ($m$) nor Coffee ($c$) — so $\neg m\neg c$ is gigantic. Because the total $N = mc + \neg mc + m\neg c + \neg m\neg c$ sits directly inside Lift and $\chi^2$, <b>neither Lift nor $\chi^2$ is null-invariant</b> — too many null transactions "<b>spoil the soup</b>":</p>
 <ul>
-<li><b>Dataset $D$ (p. 46):</b> $BC = 100$, $B\neg C = 1000$, $\neg BC = 1000$, and $\neg B\neg C = \mathbf{100{,}000}$ ($N = 102{,}100$). Clearly $B$ and $C$ rarely co-occur ($100$ vs $1000$), yet $\text{lift}(B,C) = \frac{102100 \times 100}{1100 \times 1100} = \mathbf{8.44 \gg 1}$ and $\chi^2 = \mathbf{670}$ ($O=100 \gg E=11.85$), falsely screaming strong positive correlation!</li>
+<li><b>Dataset $D$ (p. 46):</b> $BC = 100$, $B\neg C = 1000$, $\neg BC = 1000$, and $\neg B\neg C = \mathbf{100{,}000}$ ($N = 102{,}100$). Clearly $B$ and $C$ rarely co-occur ($100$ vs. $1000$), yet Lift and $\chi^2$ falsely scream strong positive correlation:
+<div class="math-line">$$\text{lift}(B, C) = \frac{102{,}100 \times 100}{1{,}100 \times 1{,}100} = \mathbf{8.44} \gg 1, \qquad \chi^2 = \mathbf{670} \quad (O = 100 \gg E = 11.85)$$</div></li>
 <li><b>Milk ($m$) vs. Coffee ($c$) — $D_1$ vs. $D_2$ (p. 48):</b> Both have the exact same $mc=10{,}000$, $\neg mc=1{,}000$, $m\neg c=1{,}000$. Only the null cell $\neg m\neg c$ changes ($100{,}000 \to 100$). Lift plummets from <b>9.26 to 1.00</b> and $\chi^2$ plummets from <b>90,557 to 0</b> — while every null-invariant measure stays rock-steady!</li>
 </ul>
 
@@ -80,28 +120,64 @@
 <text x="342" y="166" font-size="11">D₁:</text><rect x="372" y="154" width="218" height="16" rx="3" class="s-accent f-accent"/><text x="598" y="166" font-size="11" font-weight="700" class="f-accent">0.91</text>
 <text x="342" y="188" font-size="11">D₂:</text><rect x="372" y="176" width="218" height="16" rx="3" class="s-accent f-accent"/><text x="598" y="188" font-size="11" font-weight="700" class="f-accent">0.91 (unchanged!)</text>
 </svg><figcaption>Changing ONLY the null-transaction cell $\neg m\neg c$ destroys Lift and $\chi^2$, whereas null-invariant measures ignore $\neg m\neg c$ completely.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why unrelated shoppers break Lift and Chi-Square but never touch Kulczynski or IR</summary><div>
+<p>Every shopper in the store — including the unrelated "neither" shoppers — gets added into the total receipt count $N$:</p>
+<div class="math-line">$$N = mc + \neg mc + m\neg c + \mathbf{\neg m\neg c}$$</div>
+<p>Look at where that total $N$ sneaks inside each formula:</p>
+<ul>
+<li><b>Lift gets inflated by shampoo shoppers:</b> Look at $N$ sitting right on top of the fraction:
+  <div class="math-line">$$\text{lift}(m, c) = \frac{\mathbf{N} \cdot mc}{(mc + m\neg c)(mc + \neg mc)}$$</div>
+  Adding 100,000 shoppers who bought shampoo makes $N$ explode and multiplies Lift sky-high — even though <b>not a single milk or coffee basket changed!</b></li>
+<li><b>Chi-Square shifts across all 4 boxes:</b> It puts the "neither" box directly into the 4th cell AND puts $N$ in the bottom of every Expected count:
+  <div class="math-line">$$E = \frac{(\text{row total})(\text{col total})}{\mathbf{N}}$$</div>
+  Changing only those unrelated shoppers collapses Chi-Square from 90,557 all the way down to $0$!</li>
+<li><b>Kulczynski, Imbalance Ratio, and all 5 null-invariant measures:</b> They use ONLY the three milk/coffee boxes (both, milk-only, coffee-only). Neither $N$ nor the "neither" box appears anywhere — you can add 10 million shampoo shoppers to the store and their scores stay 100% identical!</li>
+</ul></div></details>
 
 <div class="lab" data-lab="nullinv"></div>
 
 <h3>4. The Five Null-Invariant Measures &amp; Kulczynski + Imbalance Ratio <span class="src">pp. 47, 49–52</span></h3>
 <p>On Slide 47, <b>$\chi^2$ and Lift</b> are active (un-dimmed) formulas, while the <b>five null-invariant formulas</b> (<code>Allconf</code>, <code>Jaccard</code>, <code>Cosine</code>, <code>Kulc</code>, <code>MaxConf</code>) carry an explicit <span class="tag">Read-only formulas on Slide 47</span> stamp — focus on their <b>conceptual meaning</b>, range $[0,1]$, why they ignore $\neg B\neg C$ / $\neg m\neg c$, and why <b>Kulc + IR</b> are recommended together (Slides 48–52).</p>
-<table class="compare"><thead><tr><th>Measure</th><th>Formula</th><th>Conceptual Meaning</th><th>Range</th><th>Null-Invariant?</th></tr></thead><tbody>
-<tr><td>$\chi^2(A,B)$</td><td>$\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$</td><td>Tests independence using all 4 cells (depends on $\neg B\neg C$ &amp; $N$)</td><td>$[0,\infty]$</td><td><b>No</b></td></tr>
-<tr><td>$\text{Lift}(A,B)$</td><td>$\frac{s(A\cup B)}{s(A)\,s(B)}$</td><td>Joint support vs. independent expectation (depends on $N$)</td><td>$[0,\infty]$</td><td><b>No</b></td></tr>
-<tr><td><b>Allconf</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{s(A\cup B)}{\max\{s(A),\, s(B)\}}$</td><td>Minimum of $P(B\mid A)$ and $P(A\mid B)$ (strictest direction)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
-<tr><td><b>Jaccard</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{s(A\cup B)}{s(A)+s(B)-s(A\cup B)}$</td><td>Co-occurrence divided by transactions containing $A$ or $B$</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
-<tr><td><b>Cosine</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{s(A\cup B)}{\sqrt{s(A)\,s(B)}}$</td><td>Geometric mean $\sqrt{P(B\mid A)\cdot P(A\mid B)}$ (null-invariant lift)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
-<tr><td><b>Kulc</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{1}{2}\left(\frac{s(A\cup B)}{s(A)} + \frac{s(A\cup B)}{s(B)}\right)$</td><td>Arithmetic average of the two directional confidences $P(B\mid A)$ and $P(A\mid B)$</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
-<tr><td><b>MaxConf</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\max\left\{\frac{s(A\cup B)}{s(A)},\, \frac{s(A\cup B)}{s(B)}\right\}$</td><td>Maximum of $P(B\mid A)$ and $P(A\mid B)$ (strongest direction)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<table class="compare"><thead><tr><th>Measure</th><th>Conceptual Meaning</th><th>Range</th><th>Null-Invariant?</th></tr></thead><tbody>
+<tr><td><b>$\chi^2(A,B)$</b></td><td>Tests independence using all 4 cells (depends on $\neg B\neg C$ &amp; $N$)</td><td>$[0,\infty]$</td><td><b>No</b></td></tr>
+<tr><td><b>$\text{Lift}(A,B)$</b></td><td>Joint support vs. independent expectation (depends on $N$)</td><td>$[0,\infty]$</td><td><b>No</b></td></tr>
+<tr><td><b>Allconf</b>$(A,B)$</td><td>Minimum of $P(B\mid A)$ and $P(A\mid B)$ (strictest direction)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>Jaccard</b>$(A,B)$</td><td>Co-occurrence divided by transactions containing $A$ or $B$</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>Cosine</b>$(A,B)$</td><td>Geometric mean $\sqrt{P(B\mid A)\cdot P(A\mid B)}$ (null-invariant lift)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>Kulc</b>$(A,B)$</td><td>Arithmetic average of directional confidences $P(B\mid A)$ and $P(A\mid B)$</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>MaxConf</b>$(A,B)$</td><td>Maximum of $P(B\mid A)$ and $P(A\mid B)$ (strongest direction)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
 </tbody></table>
 
+<div class="grid two" style="margin:.8rem 0">
+<div class="tile"><h4>Allconf <span class="tag">Read-only on Slide 47</span></h4>
+<div class="formula">$$\text{Allconf}(A, B) = \frac{s(A \cup B)}{\max\{s(A),\, s(B)\}}$$</div></div>
+<div class="tile"><h4>MaxConf <span class="tag">Read-only on Slide 47</span></h4>
+<div class="formula">$$\text{MaxConf}(A, B) = \max\!\left\{\frac{s(A \cup B)}{s(A)},\; \frac{s(A \cup B)}{s(B)}\right\}$$</div></div>
+<div class="tile"><h4>Jaccard <span class="tag">Read-only on Slide 47</span></h4>
+<div class="formula">$$\text{Jaccard}(A, B) = \frac{s(A \cup B)}{s(A) + s(B) - s(A \cup B)}$$</div></div>
+<div class="tile"><h4>Cosine <span class="tag">Read-only on Slide 47</span></h4>
+<div class="formula">$$\text{Cosine}(A, B) = \frac{s(A \cup B)}{\sqrt{s(A)\, s(B)}}$$</div></div>
+</div>
+
 <h4>Why Kulczynski + Imbalance Ratio ($IR$) is the Recommended Pair (pp. 48–52)</h4>
-<p>Even among null-invariant measures, datasets $D_4$–$D_6$ below show a crucial subtlety: <b>Allconf, Jaccard, Cosine, and MaxConf disagree wildly</b> when one item is far more frequent than the other, whereas <b>Kulc holds steady at 0.50</b>. To see whether Kulc = 0.50 came from a balanced relation ($0.5$ &amp; $0.5$) or a lopsided one ($0.01$ &amp; $0.99$), pair it with the <b>Imbalance Ratio ($IR$)</b> (active full-black formula on Slide 50):</p>
+<p>Even among null-invariant measures, datasets $D_4$–$D_6$ below show a crucial subtlety: <b>Allconf, Jaccard, Cosine, and MaxConf disagree wildly</b> when one item is far more frequent than the other, whereas <b>Kulc holds steady at 0.50</b>. To see whether $\text{Kulc} = 0.50$ came from a balanced relation ($0.5$ &amp; $0.5$) or a lopsided one ($0.01$ &amp; $0.99$), pair it with the <b>Imbalance Ratio ($IR$)</b> (active full-black formula on Slide 50):</p>
+
+<div class="tile" style="margin:.8rem 0">
+<h4>Kulczynski (Kulc) <span class="tag">Read-only on Slide 47</span></h4>
+<div class="formula">$$\text{Kulc}(A, B) = \frac{1}{2}\left(\frac{s(A \cup B)}{s(A)} + \frac{s(A \cup B)}{s(B)}\right) = \frac{1}{2}\bigl(P(B \mid A) + P(A \mid B)\bigr) \in [0, 1]$$</div>
+<p><b>Reads overall association strength:</b> near $1$ = strong positive, near $0$ = strong negative, near $0.5$ = neutral <i>or</i> one-sided (check $IR$!).</p>
+</div>
+<div class="tile" style="margin:.8rem 0">
+<h4>Imbalance Ratio ($IR$) — Active Exam Formula <span class="src">p. 50</span></h4>
 <div class="formula">$$IR(A, B) = \frac{|s(A) - s(B)|}{s(A) + s(B) - s(A \cup B)} \in [0, 1]$$</div>
-<table class="symbols"><thead><tr><th>Symbol / Value</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$IR = 0$</td><td><b>Perfectly balanced:</b> $s(A) = s(B)$, so $P(B\mid A) = P(A\mid B)$.</td></tr>
-<tr><td>$IR \to 1$</td><td><b>Highly imbalanced / one-sided:</b> one item is far more common than the other (e.g. advisor vs. advisee!).</td></tr>
-</tbody></table>
+<p><b>$IR = 0$:</b> perfectly balanced ($s(A) = s(B)$, so $P(B\mid A) = P(A\mid B)$). &nbsp;·&nbsp; <b>$IR \to 1$:</b> highly imbalanced / one-sided (one item is far more common than the other, e.g., advisor vs. advisee!).</p>
+</div>
+<details class="explain"><summary>Explain simply: what Kulczynski and Imbalance Ratio mean in everyday words</summary><div>
+<p><b>Kulczynski (Kulc) — the simple two-way average:</b> To score how tightly two items stick together without letting shampoo shoppers ruin it, just compute confidence in <b>both directions</b> ("Of Milk buyers, how many bought Coffee?" and "Of Coffee buyers, how many bought Milk?") and average the two numbers! Near $1$ means they almost always show up together; near $0$ means they almost never do.</p>
+<p><b>The one blind spot (the 0.50 puzzle):</b> An average of 0.50 can hide two completely different stories:</p>
+<div class="math-line">$$\frac{0.50 + 0.50}{2} = \mathbf{0.50}\text{ (balanced coin flip)} \qquad \text{vs.} \qquad \frac{0.01 + 0.99}{2} = \mathbf{0.50}\text{ (one-way!)}$$</div>
+<p>Think of a famous professor and one PhD student: <b>100%</b> of the student's papers are with the professor, while only a tiny sliver of the professor's papers are with that one student. The average looks middling, even though the student almost never publishes without the professor!</p>
+<p><b>Imbalance Ratio (IR) — the lopsidedness meter:</b> IR measures how unequal the two items' sizes are, from $0$ to $1$. When both items sell in equal amounts, IR is $0$ (perfectly balanced). When one item is huge and the other is tiny, IR climbs close to $1$ (heavily one-sided). Pairing <b>Kulc + IR</b> gives you the whole truth: strength AND direction!</p></div></details>
 
 <table class="data"><thead><tr><th>Data set</th><th>$mc$</th><th>$\neg mc$</th><th>$m\neg c$</th><th>$\neg m\neg c$</th><th>$\chi^2$</th><th>Lift</th><th>Allconf</th><th>Jaccard</th><th>Cosine</th><th><b>Kulc</b></th><th><b>IR</b></th></tr></thead><tbody>
 <tr><td>$D_1$</td><td>10,000</td><td>1,000</td><td>1,000</td><td>100,000</td><td>90,557</td><td>9.26</td><td>0.91</td><td>0.83</td><td>0.91</td><td><b>0.91</b></td><td><b>0</b></td></tr>
@@ -136,14 +212,28 @@
 <text x="579" y="152" font-size="11" font-weight="700" text-anchor="middle">Kulc = 0.50 · Almost 1-way!</text>
 </svg><figcaption>D₄, D₅, and D₆ all score Kulc = 0.50, yet IR cleanly separates symmetric co-occurrence (0) from one-way implication (0.89, 0.99).</figcaption></figure>
 
-<div class="worked"><div class="worked-title">🧮 Worked example: D₅ (Milk/Coffee) &amp; DBLP Advisor–Advisee (Kriegel &amp; Pfeifle) <span class="src">pp. 50–51</span></div>
+<div class="worked"><div class="worked-title">🧮 Worked example: $D_5$ (Milk/Coffee) &amp; DBLP Advisor–Advisee (Kriegel &amp; Pfeifle) <span class="src">pp. 50–51</span></div>
 <ol class="steps">
-<li><b>Milk/Coffee $D_5$ ($mc=1000, \neg mc=100, m\neg c=10000$):</b> $s(m) = 1000+10000 = 11{,}000$; $s(c) = 1000+100 = 1{,}100$.
-  $Kulc = \frac{1}{2}(\frac{1000}{11000} + \frac{1000}{1100}) = \frac{1}{2}(0.091 + 0.909) = \mathbf{0.50}$.
-  $IR = \dfrac{|11000 - 1100|}{11000 + 1100 - 1000} = \dfrac{9900}{11100} = \mathbf{0.89}$ (highly imbalanced!).</li>
-<li><b>DBLP Coauthors (p. 51):</b> Hans-Peter Kriegel ($s(A)=146$) &amp; Martin Pfeifle ($s(B)=18$) share $s(A\cup B)=18$ papers.
-  $Kulc = \frac{1}{2}(\frac{18}{146} + \frac{18}{18}) = \frac{1}{2}(0.123 + 1.0) = \mathbf{0.562}$ (Rank 2 in DBLP!). $IR = \frac{|146-18|}{146+18-18} = \frac{128}{146} = \mathbf{0.88}$.</li>
+<li><b>Milk/Coffee $D_5$ ($mc = 1{,}000,\; \neg mc = 100,\; m\neg c = 10{,}000$):</b>
+<div class="math-line">$$s(m) = 1{,}000 + 10{,}000 = \mathbf{11{,}000}, \qquad s(c) = 1{,}000 + 100 = \mathbf{1{,}100}$$</div>
+<div class="math-line">$$\text{Kulc}(m, c) = \frac{1}{2}\left(\frac{1{,}000}{11{,}000} + \frac{1{,}000}{1{,}100}\right) = \frac{1}{2}(0.091 + 0.909) = \mathbf{0.50}$$</div>
+<div class="math-line">$$IR(m, c) = \frac{|11{,}000 - 1{,}100|}{11{,}000 + 1{,}100 - 1{,}000} = \frac{9{,}900}{11{,}100} = \mathbf{0.89} \quad (\text{highly imbalanced!})$$</div></li>
+<li><b>DBLP Coauthors (p. 51):</b> Hans-Peter Kriegel ($s(A) = 146$) &amp; Martin Pfeifle ($s(B) = 18$) share $s(A \cup B) = 18$ papers:
+<div class="math-line">$$\text{Kulc}(A, B) = \frac{1}{2}\left(\frac{18}{146} + \frac{18}{18}\right) = \frac{1}{2}(0.123 + 1.000) = \mathbf{0.562} \quad (\text{Rank 2 in DBLP!})$$</div>
+<div class="math-line">$$IR(A, B) = \frac{|146 - 18|}{146 + 18 - 18} = \frac{128}{146} = \mathbf{0.88} \quad (\text{strongly one-sided!})$$</div></li>
 </ol>
+<details class="explain"><summary>Explain simply: how to read Kulczynski and Imbalance Ratio together on an exam</summary><div>
+<p>Always read them as a <b>two-number dashboard</b>:</p>
+<ol>
+<li><b>First read Kulc (overall strength, from $0$ to $1$):</b> Near $1$ means strong positive co-occurrence (like 0.91 in datasets 1 and 2). Near $0$ means strong negative co-occurrence (like 0.09 in dataset 3). Near 0.50 is the tricky middle zone — it could mean "50/50 coin flip" OR "99% one way and 1% the other"!</li>
+<li><b>Then read IR (balanced vs. one-sided, from $0$ to $1$):</b>
+  <ul>
+  <li><b>IR near $0$</b> (like dataset 4 with IR equal to $0$): both items are equally common, so both directions are 50% — symmetric and neutral.</li>
+  <li><b>IR near $1$</b> (like dataset 5 at 0.89, dataset 6 at 0.99, or Kriegel and Pfeifle at 0.88): one item is rare and almost ALWAYS appears with the common item! Look at the two directions for Kriegel and Pfeifle:
+  <div class="math-line">$$P(\text{Kriegel} \mid \text{Pfeifle}) = \frac{18}{18} = \mathbf{100\%}, \qquad P(\text{Pfeifle} \mid \text{Kriegel}) = \frac{18}{146} = \mathbf{12.3\%}$$</div>
+  Every single one of Pfeifle's 18 papers was written with Kriegel, instantly flagging a strong <b>one-way relationship</b> (advisee to advisor)!</li>
+  </ul></li>
+</ol></div></details>
 <div class="verdict">Because every one of Pfeifle's 18 papers is with Kriegel ($s(A\cup B)=s(B)$, high Kulc + high IR), Kriegel ($A$) is likely the <b>advisor</b> and Pfeifle ($B$) the <b>advisee</b>. (Same for Agrawal–Hsiung rank 1 and Agrawal–Po rank 3!)</div></div>
 
 <div class="lab" data-lab="kulcir"></div>

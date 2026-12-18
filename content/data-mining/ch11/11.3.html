@@ -32,6 +32,12 @@
 <text x="562" y="136" font-size="11" font-weight="700" class="f-hot">rare bin</text>
 <text x="394" y="170" font-size="11" class="t-muted">estimated directly from data</text>
 </svg><figcaption>Parametric methods fit a chosen distribution and flag tail points; nonparametric methods read rarity straight from the empirical data.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what parametric and nonparametric mean in plain English</summary><div>
+<p>Both approaches are <b>statistical</b> because both ask the same core question: <i>"How unlikely is this value to happen?"</i> Anything with a tiny chance gets flagged. The difference is whether you guess the shape of the data ahead of time:</p>
+<ul>
+<li><b>Parametric ("assume a known shape"):</b> You assume the data fits a textbook curve, such as a bell curve (normal distribution). A "parameter" is just a tuning knob that sets that curve — the average ($\mu$) places the center, and the standard deviation ($\sigma$) sets how wide the bell is. Anything out in the thin tails gets flagged. This works well <i>only if</i> your data actually matches that curve.</li>
+<li><b>Nonparametric ("let the data speak for itself"):</b> Real-world data (like purchase amounts) is often lopsided or bumpy, so forcing a bell curve onto it fails. Nonparametric methods make <b>no shape assumption at all</b> — they measure what is common vs. rare straight from the data itself using tools like <b>boxplots</b> or <b>histograms</b>.</li>
+</ul></div></details>
 
 <h3>Boxplot &amp; the $1.5 \times \text{IQR}$ rule <span class="src">p. 22</span></h3>
 <p>A <b>boxplot</b> summarises a numerical dataset using its <b>five-number summary</b>: <b>Min</b>, <b>$Q_1$</b> (first quartile: 25% of values fall below it), <b>Median ($Q_2$)</b> (middle value, 50%), <b>$Q_3$</b> (third quartile: 75% of values fall below it), and <b>Max</b>. Its <b>whiskers</b> extend to the <b>smallest and largest values that are not outliers</b>; values outside the boundaries are plotted separately as dots.</p>
@@ -92,26 +98,68 @@ $$\text{Lower boundary} = Q_1 - 1.5 \times IQR \qquad \text{Upper boundary} = Q_
 <li><b>Exact boundary:</b> a point <b>equal to</b> the lower or upper boundary is <b>not</b> outside it, so it is <b>not</b> flagged.</li>
 <li><b>Negative lower fence:</b> if the data cannot be negative (e.g. transaction amounts), a negative lower boundary simply means no low outliers are possible.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how the boxplot and IQR fences catch outliers</summary><div>
+<p>Forget the technical names for a moment — a boxplot simply lines up all your numbers from smallest to largest and splits them into <b>four equal quarters</b> (25% of the values in each quarter):</p>
+<ul>
+<li><b>$Q_1$</b> is the 25% cut-off, the <b>median</b> is the 50% midpoint, and <b>$Q_3$</b> is the 75% cut-off.</li>
+<li>The <b>box</b> wraps around the <b>middle 50%</b> of your data, from $Q_1$ to $Q_3$. The width of that middle box is the <b>interquartile range (IQR)</b>:</li>
+</ul>
+<div class="math-line">$$IQR = Q_3 - Q_1$$</div>
+<p>Next, you plant two invisible <b>fences</b> — one to the left of the box and one to the right — by stepping one-and-a-half box widths past each edge of the box:</p>
+<div class="math-line">$$\text{Lower boundary} = Q_1 - 1.5 \times IQR$$</div>
+<div class="math-line">$$\text{Upper boundary} = Q_3 + 1.5 \times IQR$$</div>
+<p>Any value lying <b>strictly outside</b> those two fences is flagged as a potential outlier, while the <b>whiskers</b> stretch only to the smallest and largest <i>normal</i> (non-outlier) data points.</p>
+<p><b>Why this rule is so sturdy:</b> Because $Q_1$ and $Q_3$ only care about the middle half of the list, one extreme number (like 10,000 USD) barely budges the box — unlike an average and standard deviation, an extreme value cannot stretch the ruler to hide itself. Also remember: landing <i>exactly on</i> a fence is still safe (not an outlier), and if the lower fence goes below $0$ for positive-only data like prices, it simply means no low outliers are possible.</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example 1 (Past final 2024-221 Q9): five-number summary</div>
 <table class="data"><thead><tr><th>Minimum</th><th>$Q_1$</th><th>Median</th><th>$Q_3$</th><th>Maximum</th></tr></thead><tbody><tr><td>2.7</td><td>10.5</td><td>12.3</td><td>15.6</td><td>23.5</td></tr></tbody></table>
 <ol class="steps">
-<li><b>Given:</b> $Q_1 = 10.5$, $Q_3 = 15.6$, $\text{Min} = 2.7$, $\text{Max} = 23.5$ (the median $12.3$ is not used in the boundary formulas).</li>
-<li><b>Formula:</b> $IQR = Q_3 - Q_1$; $\text{Lower} = Q_1 - 1.5 \times IQR$; $\text{Upper} = Q_3 + 1.5 \times IQR$.</li>
-<li><b>Substitute:</b> $IQR = 15.6 - 10.5 = 5.1$; then $1.5 \times 5.1 = 7.65$.</li>
-<li><b>Compute:</b> $\text{Lower} = 10.5 - 7.65 = 2.85$; $\text{Upper} = 15.6 + 7.65 = 23.25$.</li>
-<li><b>Check both ends:</b> $\text{Min} = 2.7 &lt; 2.85$ (outlier) and $\text{Max} = 23.5 &gt; 23.25$ (outlier).</li>
+<li><b>Given:</b> $Q_1 = 10.5$, $Q_3 = 15.6$, $\text{Min} = 2.7$, $\text{Max} = 23.5$ (the median $12.3$ is <i>not</i> used in the fence formulas).</li>
+<li><b>Compute $IQR$ and the $1.5 \times IQR$ margin:</b>
+<div class="math-line">$$IQR = Q_3 - Q_1 = 15.6 - 10.5 = \mathbf{5.1}$$</div>
+<div class="math-line">$$1.5 \times IQR = 1.5 \times 5.1 = \mathbf{7.65}$$</div></li>
+<li><b>Compute both fences (subtract from $Q_1$, add to $Q_3$):</b>
+<div class="math-line">$$\text{Lower boundary} = Q_1 - 1.5 \times IQR = 10.5 - 7.65 = \mathbf{2.85}$$</div>
+<div class="math-line">$$\text{Upper boundary} = Q_3 + 1.5 \times IQR = 15.6 + 7.65 = \mathbf{23.25}$$</div></li>
+<li><b>Test both ends against $[2.85,\; 23.25]$:</b>
+<div class="math-line">$$\text{Min} = 2.7 &lt; 2.85 \implies \mathbf{\text{outlier}} \qquad\qquad \text{Max} = 23.5 &gt; 23.25 \implies \mathbf{\text{outlier}}$$</div></li>
 </ol>
+<details class="explain"><summary>Explain simply: walking through the five-number summary fence check</summary><div>
+<p>Whenever a question hands you a five-number summary, follow this calm four-step routine:</p>
+<ol class="steps">
+<li><b>Skip the median:</b> The median (12.3) is a decoy here — it never goes into the fence formulas. Subtract $Q_1$ from $Q_3$ to get the width of the middle box:
+<div class="math-line">$$IQR = Q_3 - Q_1 = 15.6 - 10.5 = 5.1$$</div></li>
+<li><b>Find the cushion:</b> Multiply that box width by $1.5$:
+<div class="math-line">$$1.5 \times IQR = 1.5 \times 5.1 = 7.65$$</div></li>
+<li><b>Plant both fences:</b> Subtract the cushion from $Q_1$ for the left fence, and add it to $Q_3$ for the right fence:
+<div class="math-line">$$\text{Lower boundary} = 10.5 - 7.65 = 2.85 \qquad\qquad \text{Upper boundary} = 15.6 + 7.65 = 23.25$$</div></li>
+<li><b>Test both ends separately:</b> Check whether Min falls strictly below the lower fence and whether Max rises strictly above the upper fence:
+<div class="math-line">$$2.7 &lt; 2.85 \implies \text{Min is an outlier} \qquad\qquad 23.5 &gt; 23.25 \implies \text{Max is an outlier}$$</div></li>
+</ol>
+<p>A dataset can have outliers on neither end, one end, or both ends — so always check both! If a value lands <i>exactly</i> on 2.85 or 23.25, it is <b>not</b> flagged because an outlier must cross strictly past the fence.</p></div></details>
 <div class="verdict">Answer: Both Minimum (2.7) and Maximum (23.5) are potential outliers—each lies just outside [2.85, 23.25].</div></div>
 
 <div class="worked"><div class="worked-title">🧮 Worked example 2: finding quartiles from a sorted list (USD)</div>
 <ol class="steps">
-<li><b>Given (sorted, $n = 11$):</b> 18, 22, 25, 27, 30, 32, 34, 36, 40, 45, 120.</li>
-<li><b>Quartiles:</b> Median ($Q_2$) = 6th value = <b>32</b>. Lower half (18, 22, 25, 27, 30) → $Q_1 = 25$. Upper half (34, 36, 40, 45, 120) → $Q_3 = 40$.</li>
-<li><b>IQR &amp; margin:</b> $IQR = 40 - 25 = 15$; $1.5 \times 15 = 22.5$.</li>
-<li><b>Boundaries:</b> $\text{Lower} = 25 - 22.5 = 2.5$; $\text{Upper} = 40 + 22.5 = 62.5$.</li>
-<li><b>Compare:</b> 18 through 45 all lie inside [2.5, 62.5], while <b>120 &gt; 62.5</b>.</li>
+<li><b>Given (sorted, $n = 11$):</b> 18, 22, 25, 27, 30, <b>32</b>, 34, 36, 40, 45, 120.</li>
+<li><b>Find quartiles:</b> Median ($Q_2$) = 6th value = <b>32</b> (exclude it for odd $n$).
+<div class="math-line">$$\text{Lower half } (18, 22, \mathbf{25}, 27, 30) \implies Q_1 = \mathbf{25} \qquad\qquad \text{Upper half } (34, 36, \mathbf{40}, 45, 120) \implies Q_3 = \mathbf{40}$$</div></li>
+<li><b>Compute $IQR$ and the $1.5 \times IQR$ margin:</b>
+<div class="math-line">$$IQR = 40 - 25 = \mathbf{15} \qquad\Longrightarrow\qquad 1.5 \times IQR = 1.5 \times 15 = \mathbf{22.5}$$</div></li>
+<li><b>Compute both fences &amp; compare every value:</b>
+<div class="math-line">$$\text{Lower} = 25 - 22.5 = \mathbf{2.5} \qquad\qquad \text{Upper} = 40 + 22.5 = \mathbf{62.5}$$</div>
+<div class="math-line">$$18 \dots 45 \in [2.5,\; 62.5]\ \text{(normal)}, \qquad \mathbf{120 &gt; 62.5} \implies \mathbf{120\text{ is an outlier}}$$</div></li>
 </ol>
+<details class="explain"><summary>Explain simply: how we split the sorted list to find the quartiles and whiskers</summary><div>
+<p>When you start with raw numbers instead of a summary table, sort them from smallest to largest first and chop the list in half:</p>
+<ol class="steps">
+<li><b>Find the middle number:</b> With 11 numbers, the 6th value (32) sits dead center. Because 11 is odd, set 32 aside so both remaining halves have 5 numbers each.</li>
+<li><b>Find the middle of each half:</b> The center of the lower five is 25 ($Q_1$), and the center of the upper five is 40 ($Q_3$).</li>
+<li><b>Compute the box width, cushion, and both fences:</b>
+<div class="math-line">$$IQR = 40 - 25 = 15 \qquad\Longrightarrow\qquad 1.5 \times 15 = 22.5$$</div>
+<div class="math-line">$$\text{Lower} = 25 - 22.5 = 2.5 \qquad\qquad \text{Upper} = 40 + 22.5 = 62.5$$</div></li>
+<li><b>Flag anything past the fences and place the whiskers:</b> Every value from 18 to 45 fits inside the fences, while 120 sails far past 62.5 (flagged!). Notice the right whisker stops at <b>45</b> — the largest actual non-outlier in the data — never at the fence value 62.5.</li>
+</ol></div></details>
 <div class="verdict">Answer: 120 is a potential outlier. The whiskers extend from 18 to 45, and 120 is plotted as a separate dot.</div></div>
 <div class="callout note"><div class="callout-title">📝 Note on quartiles</div>
 <p>Here we find $Q_1$ and $Q_3$ as the medians of the lower and upper halves (excluding the median when $n$ is odd). Software may interpolate slightly differently, but the <b>IQR boundary formulas never change</b>.</p></div>
@@ -148,13 +196,38 @@ $$\text{Lower boundary} = Q_1 - 1.5 \times IQR \qquad \text{Upper boundary} = Q_
 <text x="370" y="220" font-size="11" class="t-muted">4–5</text><text x="466" y="220" font-size="11" class="f-hot">7–8</text>
 <text x="176" y="238" font-size="11" class="t-muted">Amount per transaction (× 1,000 USD)</text>
 </svg><figcaption>Slide histogram: 60% of transactions sit in 0–1k USD (score 1.67), while the tiny 0.2% tail bin containing 7,500 USD yields a score of 500.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why flipping a bin chance upside down turns rare bins into huge alarm scores</summary><div>
+<p>A <b>histogram</b> sorts values into buckets (called <b>bins</b>) and checks what share of the dataset lands in each bucket — that share is the bucket's probability.</p>
+<p>We want an alarm score where a <b>rare value gets a big number</b> and a <b>common value gets a small number</b>. Simply flipping the bin's probability upside down does that automatically:</p>
+<div class="math-line">$$\text{Outlier Score} = \frac{1}{\text{Probability of the bin}}$$</div>
+<p>Look at how dramatic the flip is:</p>
+<ul>
+<li>A crowded bucket holding 60% of transactions has a big chance (0.60), so flipping it gives a calm score near $1$:
+<div class="math-line">$$\frac{1}{0.60} = 1.67$$</div></li>
+<li>A lonely bucket holding only 0.2% of transactions has a tiny chance (0.002), so flipping it blasts the alarm score sky-high:
+<div class="math-line">$$\frac{1}{0.002} = 500$$</div></li>
+</ul></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example 3 (Slide p. 23): histogram outlier scores</div>
 <ol class="steps">
 <li><b>Given:</b> 7,500 USD lies in a bin holding <b>0.2%</b> of transactions; 385 USD lies in the 0–1k bin holding <b>60%</b>.</li>
-<li><b>Convert % to decimals:</b> $0.2\% = 0.002$ and $60\% = 0.60$.</li>
-<li><b>Compute:</b> 7,500 USD → $\dfrac{1}{0.002} = \mathbf{500}$; 385 USD → $\dfrac{1}{0.60} = \mathbf{1.67}$ (2 d.p.).</li>
+<li><b>Convert percentages to decimals first:</b>
+<div class="math-line">$$P(7\text{–}8\text{k bin}) = 0.2\% = \frac{0.2}{100} = \mathbf{0.002} \qquad\qquad P(0\text{–}1\text{k bin}) = 60\% = \frac{60}{100} = \mathbf{0.60}$$</div></li>
+<li><b>Apply $\text{Outlier Score} = \dfrac{1}{P(\text{bin})}$:</b>
+<div class="math-line">$$\text{Score}(7{,}500\text{ USD}) = \frac{1}{0.002} = \mathbf{500}$$</div>
+<div class="math-line">$$\text{Score}(385\text{ USD}) = \frac{1}{0.60} = \mathbf{1.67}\quad (\text{2 d.p.})$$</div></li>
 </ol>
+<details class="explain"><summary>Explain simply: avoiding the percentage trap and why bin width matters</summary><div>
+<p><b>1. Always turn percentages into decimals before dividing:</b> The easiest mistake on an exam is plugging 0.2 straight into the bottom of the fraction instead of dividing by 100 first. Remember that "percent" literally means "out of 100":</p>
+<div class="math-line">$$0.2\% = \frac{0.2}{100} = 0.002 \qquad\Longrightarrow\qquad \text{Score} = \frac{1}{0.002} = 500$$</div>
+<div class="math-line">$$60\% = \frac{60}{100} = 0.60 \qquad\Longrightarrow\qquad \text{Score} = \frac{1}{0.60} = 1.67$$</div>
+<p><b>Shortcut when given raw counts instead of percentages:</b> The bin chance is simply the bin's count divided by the total number of records, so flipping that fraction upside down gives total divided by count:</p>
+<div class="math-line">$$P(\text{bin}) = \frac{\text{count}}{\text{total}} \qquad\Longrightarrow\qquad \text{Outlier Score} = \frac{\text{total}}{\text{count}}$$</div>
+<p><b>2. Why bucket width (bin size) makes or breaks detection:</b></p>
+<ul>
+<li><b>Bins too wide</b> (for example, one giant bucket covering 0 to 10,000 USD): Normal purchases and weird outliers get dumped into the same crowded bucket, giving the outlier a calm, low score — <b>true outliers hide and get missed</b>.</li>
+<li><b>Bins too narrow</b> (for example, 1 USD wide): Even totally normal purchases get chopped into tiny, nearly empty buckets with huge scores — <b>normal points set off false alarms</b>.</li>
+</ul></div></details>
 <div class="verdict">Answer: 7,500 USD scores 500 vs. 1.67 for 385 USD, so 7,500 USD is far more unusual.</div></div>
 
 <div class="lab" data-lab="histscore"></div>

@@ -14,7 +14,15 @@
 <li><b>$K = n$:</b> every point is its own cluster centre ($x_i = c_k$) → <b>$SSE = 0$</b>. Because SSE always falls as $K$ increases, minimum SSE alone cannot choose $K$.</li>
 <li><b>Outliers:</b> because distances are <b>squared</b>, a point $10\times$ farther away adds $100\times$ more error—forcing the centroid to shift toward the outlier.</li>
 </ul>
-<p><b>Distance formulas used in partitioning:</b> Euclidean $d_E(p,q) = \sqrt{\sum_j (p_j - q_j)^2}$ (default for k-Means; squared in SSE) and Manhattan $d_M(p,q) = \sum_j |p_j - q_j|$ (commonly used in PAM / k-Medoids).</p>
+<details class="explain"><summary>Explain simply: what SSE is and why one giant outlier drags the mean away</summary><div>
+<p><b>SSE (Sum of Squared Errors)</b> is a tightness score for your clusters: measure how far each point sits from its cluster center, <b>square</b> that distance as a penalty, and add all the penalties together. Smaller SSE means tighter groups (and if every point gets its own center, every distance is $0$, so total SSE hits $0$).</p>
+<p>Because every distance is <b>squared</b>, far-away points explode in cost. Compare a normal point at distance 2 against a single outlier at distance 20 (ten times farther away):</p>
+<div class="math-line">$$\text{Normal point penalty: } 2^2 = 4 \qquad\text{vs.}\qquad \text{Outlier penalty: } 20^2 = \mathbf{400}\;\text{ (100 times larger!)}$$</div>
+<p>Now watch what happens if k-Means slides the cluster center just 1 step toward that lone outlier:</p>
+<div class="math-line">$$\text{Outlier saves: } 20^2 - 19^2 = 400 - 361 = 39 \qquad\text{vs.}\qquad \text{Normal point costs: } 3^2 - 2^2 = 9 - 4 = 5$$</div>
+<p>Saving 39 easily outweighs paying 5 — so to shrink total SSE, k-Means lets that single outlier bully the average right out of the real cluster!</p></div></details>
+<p><b>Distance formulas used in partitioning:</b> Euclidean $d_E$ (default for k-Means; squared inside SSE) and Manhattan $d_M$ (commonly used in PAM / k-Medoids):</p>
+<div class="formula">$$d_E(p, q) = \sqrt{\sum_{j=1}^{d} (p_j - q_j)^2} \qquad\qquad d_M(p, q) = \sum_{j=1}^{d} |p_j - q_j|$$</div>
 <div class="lab" data-lab="dist"></div>
 
 <h3>The k-Means algorithm (Lloyd's method) <span class="src">pp. 14–15</span></h3>
@@ -24,36 +32,44 @@
 <li><b>Update:</b> Recompute each centroid $c_k$ as the <b>mean</b> of all points currently assigned to $C_k$ (average each coordinate separately).</li>
 <li><b>Repeat:</b> Repeat Steps 2–3 until assignments stop changing (or centroid movement falls below a tiny threshold).</li>
 </ol>
+<details class="explain"><summary>Explain simply: how k-Means works step by step</summary><div>
+<p>Picture your data points scattered across a floor and imagine dropping $K$ pushpins to organize them:</p>
+<ol>
+<li><b>Drop $K$ pins</b> onto the floor as your starting group centers.</li>
+<li><b>Assign every point to its nearest pin</b> — each point simply joins whichever pin is closest.</li>
+<li><b>Move each pin to the exact average center</b> of the points currently in its group (like finding the balance point of those dots).</li>
+<li><b>Repeat until nobody moves!</b> Moving the pins may leave some border points closer to a different pin, so keep reassigning and re-centering until a full round passes with zero points switching groups.</li>
+</ol>
+<p>Because each pin moves to the <b>average (mean)</b> of its points, the final center — called a <b>centroid</b> — usually lands in empty space between points rather than on an actual data point.</p></div></details>
 
 <div class="worked"><div class="worked-title">🧮 Worked example 1 (1D — Past Exam 2020): cluster {2, 4, 10, 12, 3, 20, 30, 11, 25} with $K=2$</div>
 <ol class="steps">
 <li><b>Given:</b> Data $= \{2, 4, 10, 12, 3, 20, 30, 11, 25\}$, $K = 2$, initial centroids $M_1 = 4$, $M_2 = 11$. (In 1D, distance is $|x - M|$ and the decision midpoint is $\frac{M_1 + M_2}{2}$.)</li>
 <li><b>Iteration 1</b> ($M_1 = 4, M_2 = 11$, midpoint $= 7.5$):
-  <ul>
-  <li>Points $\le 7.5 \Rightarrow C_1 = \{2, 3, 4\}$; points $&gt; 7.5 \Rightarrow C_2 = \{10, 11, 12, 20, 25, 30\}$.</li>
-  <li>Update means: $M_1 = \frac{2+3+4}{3} = \mathbf{3}$, $\; M_2 = \frac{10+11+12+20+25+30}{6} = \frac{108}{6} = \mathbf{18}$. ($SSE = 348$)</li>
-  </ul>
+  <div class="math-line">$$C_1 = \{2, 3, 4\} \quad (\le 7.5), \qquad C_2 = \{10, 11, 12, 20, 25, 30\} \quad (&gt; 7.5)$$</div>
+  <div class="math-line">$$M_1 = \frac{2+3+4}{3} = \mathbf{3}, \qquad M_2 = \frac{10+11+12+20+25+30}{6} = \frac{108}{6} = \mathbf{18} \qquad (SSE = 348)$$</div>
 </li>
 <li><b>Iteration 2</b> ($M_1 = 3, M_2 = 18$, midpoint $= 10.5$):
-  <ul>
-  <li>Point $10$ is now closer to $3$ ($|10-3|=7$) than to $18$ ($|10-18|=8$), so $10$ moves to $C_1$!</li>
-  <li>$C_1 = \{2, 3, 4, 10\}$, $\; C_2 = \{11, 12, 20, 25, 30\}$.</li>
-  <li>Update means: $M_1 = \frac{19}{4} = \mathbf{4.75}$, $\; M_2 = \frac{98}{5} = \mathbf{19.6}$. ($SSE = 307.95$)</li>
-  </ul>
+  <p>Point $10$ is now closer to $3$ ($|10-3|=7$) than to $18$ ($|10-18|=8$), so $10$ switches to $C_1$:</p>
+  <div class="math-line">$$C_1 = \{2, 3, 4, 10\}, \qquad C_2 = \{11, 12, 20, 25, 30\}$$</div>
+  <div class="math-line">$$M_1 = \frac{19}{4} = \mathbf{4.75}, \qquad M_2 = \frac{98}{5} = \mathbf{19.6} \qquad (SSE = 307.95)$$</div>
 </li>
 <li><b>Iteration 3</b> ($M_1 = 4.75, M_2 = 19.6$, midpoint $= 12.175$):
-  <ul>
-  <li>Points $11$ and $12$ are now $\le 12.175$, so both move to $C_1$!</li>
-  <li>$C_1 = \{2, 3, 4, 10, 11, 12\}$, $\; C_2 = \{20, 25, 30\}$.</li>
-  <li>Update means: $M_1 = \frac{42}{6} = \mathbf{7}$, $\; M_2 = \frac{75}{3} = \mathbf{25}$. ($SSE = (25+16+9+9+16+25)+(25+0+25) = \mathbf{150}$)</li>
-  </ul>
+  <p>Points $11$ and $12$ are now $\le 12.175$, so both switch to $C_1$:</p>
+  <div class="math-line">$$C_1 = \{2, 3, 4, 10, 11, 12\}, \qquad C_2 = \{20, 25, 30\}$$</div>
+  <div class="math-line">$$M_1 = \frac{42}{6} = \mathbf{7}, \qquad M_2 = \frac{75}{3} = \mathbf{25}$$</div>
+  <div class="math-line">$$SSE = (25 + 16 + 9 + 9 + 16 + 25) + (25 + 0 + 25) = \mathbf{150}$$</div>
 </li>
 <li><b>Iteration 4</b> ($M_1 = 7, M_2 = 25$, midpoint $= 16$):
-  <ul>
-  <li>All points in $C_1$ are $\le 12 &lt; 16$; all points in $C_2$ are $\ge 20 &gt; 16$. <b>No point changes cluster → Stop!</b></li>
-  </ul>
+  <p>Every point in $C_1$ is $\le 12 &lt; 16$ and every point in $C_2$ is $\ge 20 &gt; 16$. <b>No point changes cluster → Stop!</b></p>
 </li>
 </ol>
+<details class="explain"><summary>Explain simply: why k-Means needs extra rounds and how you know when to stop</summary><div>
+<p>Each round alternates two simple moves: first <b>freeze the pins</b> and let every point walk to its closest pin; then <b>freeze the groups</b> and slide each pin to the average of its members.</p>
+<p>Look at the chain reaction in the example above: when the second pin jumps from 11 to 18 (pulled right by 20, 25, and 30), the halfway border between the two groups slides right too:</p>
+<div class="math-line">$$\text{Round 1 border: } \frac{4 + 11}{2} = 7.5 \quad\longrightarrow\quad \text{Round 2 border: } \frac{3 + 18}{2} = 10.5$$</div>
+<p>Suddenly point 10 sits to the left of the new border, so it switches to the first group. That makes both averages slide right again, pushing the border to 12.175 and pulling points 11 and 12 across too!</p>
+<p><b>Golden stopping rule:</b> never stop right after updating the centers. Always run one more check with the updated centers. You <b>stop</b> only when an entire check causes <b>zero points to switch clusters</b>.</p></div></details>
 <div class="verdict">Answer: Final clusters $C_1 = \{2, 3, 4, 10, 11, 12\}$ ($M_1 = 7$) and $C_2 = \{20, 25, 30\}$ ($M_2 = 25$), with $SSE = 150$.</div></div>
 
 <div class="worked"><div class="worked-title">🧮 Worked example 2 (2D — Past Exam 2023/2024): Height &amp; Weight dataset ($K=2$)</div>
@@ -68,11 +84,9 @@
 <tr><td>$P_5$</td><td>$(182, 72)$</td><td>$\sqrt{3^2 + 0^2} = 3.00$</td><td>$\sqrt{12^2 + 16^2} = 20.00$</td><td><b>$C_1$</b></td></tr>
 <tr><td>$P_6$</td><td>$(188, 77)$</td><td>$\sqrt{3^2 + 5^2} = 5.83$</td><td>$\sqrt{18^2 + 21^2} = 27.66$</td><td><b>$C_1$</b></td></tr>
 </tbody></table></li>
-<li><b>Update centroids:</b>
-  <ul>
-  <li>$C_1 = \{P_1, P_4, P_5, P_6\} \Rightarrow \text{new } C_1 = \left(\frac{185+179+182+188}{4},\; \frac{72+68+72+77}{4}\right) = \left(\frac{734}{4},\; \frac{289}{4}\right) = \mathbf{(183.5,\; 72.25)}$.</li>
-  <li>$C_2 = \{P_2, P_3\} \Rightarrow \text{new } C_2 = \left(\frac{170+168}{2},\; \frac{56+60}{2}\right) = \mathbf{(169.0,\; 58.0)}$.</li>
-  </ul>
+<li><b>Update centroids</b> (average $x$-coordinates and $y$-coordinates separately):
+  <div class="math-line">$$C_1 = \{P_1, P_4, P_5, P_6\} \implies \text{new } c_1 = \left(\frac{185+179+182+188}{4},\; \frac{72+68+72+77}{4}\right) = \left(\frac{734}{4},\; \frac{289}{4}\right) = \mathbf{(183.5,\; 72.25)}$$</div>
+  <div class="math-line">$$C_2 = \{P_2, P_3\} \implies \text{new } c_2 = \left(\frac{170+168}{2},\; \frac{56+60}{2}\right) = \mathbf{(169.0,\; 58.0)}$$</div>
 </li>
 <li><b>Iteration 2 (check convergence):</b> Recompute distances to $(183.5, 72.25)$ and $(169, 58)$:
   $P_1$ ($1.52$ vs $21.26 \to C_1$), $P_2$ ($21.13$ vs $2.24 \to C_2$), $P_3$ ($19.76$ vs $2.24 \to C_2$), $P_4$ ($6.19$ vs $14.14 \to C_1$), $P_5$ ($1.52$ vs $19.10 \to C_1$), $P_6$ ($6.54$ vs $26.87 \to C_1$). <b>No point moves → Converged!</b></li>
@@ -137,12 +151,17 @@
 
 <p><b>Main k-Means variations covered in this course (Slide 16):</b> (1) better initial centroids (<b>k-Means++</b>) and (2) different centre representations (<b>k-Medoids</b>, <b>k-Medians</b>, and <b>k-Modes</b>). In particular, <b>k-Medians</b> replaces the mean with the coordinate-wise median of each cluster so extreme outliers have far less pull on the cluster centre. (Other extensions listed in grey on Slide 16—such as Intelligent/Genetic k-Means and Weighted/Kernel k-Means—are de-emphasized in this course.)</p>
 <p><b>k-Means++</b> fixes bad random starts by spreading the initial centroids apart: pick the first centroid randomly, then choose each subsequent centroid randomly while <b>giving points farther from existing centroids a higher probability of being selected</b>. Repeat until $K$ centroids are selected, then run standard k-Means. On slide p. 17's 1D points $A, B, C, D$, once $A$ is selected as the first centroid, the farthest point $D$ has the highest probability of being selected next.</p>
+<details class="explain"><summary>Explain simply: how k-Means++ avoids unlucky starting pins</summary><div>
+<p>Plain k-Means drops all $K$ starting pins completely at random. If two pins accidentally land side by side inside the same cloud, k-Means can get trapped in a lopsided grouping with high error.</p>
+<p><b>k-Means++</b> fixes this with a smart spread-out rule: pick the first pin at random, then weight the lottery so points sitting <b>farther away</b> from already-chosen pins have a much better chance of being picked next. That naturally places starting pins in different clouds before standard k-Means takes over.</p></div></details>
 
 <h3>Solving outlier sensitivity: k-Medoids &amp; PAM <span class="src">pp. 19–20</span></h3>
 <p><b>Why k-Means breaks on outliers:</b> k-Means uses the <b>mean</b> and minimises <b>squared</b> distances. Consider a 1D cluster $\{1, 2, 3, 4\}$ plus one outlier $100$: the <b>mean</b> jumps from $2.5$ to $\frac{110}{5} = \mathbf{22}$—nowhere near the real group! Its squared error is also dominated by $(100 - 22)^2 = 6{,}084$.</p>
 <p><b>How k-Medoids solves it:</b> Instead of a synthetic mean, k-Medoids represents each cluster by an <b>actual data point</b> called a <b>medoid</b>—the object in the cluster with the smallest <b>total (unsquared / absolute-error) distance</b> to all other members:</p>
 <div class="formula">$$E = \sum_{k=1}^{K} \sum_{x_i \in C_k} \text{dist}(x_i, o_k)$$</div>
-<p>On $\{1, 2, 3, 4, 100\}$, testing each point as medoid gives total distances: $1 \to 105$, $2 \to 102$, $\mathbf{3 \to 101}$, $4 \to 102$, $100 \to 390$. The medoid stays solidly at $\mathbf{3}$ right inside the main cluster!</p>
+<p>On $\{1, 2, 3, 4, 100\}$, testing each actual point as the candidate medoid gives absolute-error costs:</p>
+<div class="math-line">$$o = 1 \to 105, \qquad o = 2 \to 102, \qquad \mathbf{o = 3 \to 101}, \qquad o = 4 \to 102, \qquad o = 100 \to 390$$</div>
+<p>The medoid stays solidly at $\mathbf{3}$ right inside the main cluster!</p>
 
 <figure class="fig"><svg viewBox="0 0 640 210" width="640" role="img" aria-label="Comparison showing an outlier dragging the k-Means centroid far away while the k-Medoids medoid stays anchored inside the cluster">
   <!-- Left: k-Means -->
@@ -194,6 +213,18 @@
 <li>Repeat Steps 2–4 until no swap reduces total cost.</li>
 </ol>
 <p><b>PAM example (slide p. 20, $K=2$, Manhattan distance):</b> With 10 grid points and initial medoids $(3,8)$ and $(6,4)$, total cost $= 19$. Evaluating swaps reveals that replacing $(6,4)$ with $(7,4)$ drops total cost to $\mathbf{18}$ (a negative change of $-1$), so PAM accepts the swap and stops once no further swap improves cost. <b>Trade-off:</b> PAM is far more robust to outliers than k-Means, but evaluating all $K(n-K)$ swaps per iteration is computationally expensive for large datasets.</p>
+<details class="explain"><summary>Explain simply: how k-Medoids and PAM fix outliers</summary><div>
+<p>k-Medoids stops outliers from hijacking your cluster center by making <b>two smart changes at once</b>:</p>
+<ol>
+<li><b>Force the center to be a real data point (a medoid):</b> Think of picking one real friend's house as the meetup spot instead of an imaginary map average that lands in the middle of an empty highway. On our group of 1, 2, 3, 4 plus the giant outlier 100, a floating average drifts out to 22, whereas a medoid must stay anchored on a real point like 3.</li>
+<li><b>Use plain unsquared distance instead of squared error:</b> Without squaring, one outlier cannot outweigh a whole crowd! Suppose we try shifting the medoid one step toward the outlier, from 3 to 4:</li>
+</ol>
+<div class="math-line">$$\text{Closer to } 4 \text{ and } 100: (-1) + (-1) = -2 \qquad\text{but farther from } 1, 2, 3: (+1) + (+1) + (+1) = +3$$</div>
+<div class="math-line">$$\text{Net change in total distance} = -2 + 3 = \mathbf{+1}\;\text{ (worse!)}$$</div>
+<p>Because the 3 normal points outvote the single outlier plus point 4, k-Medoids refuses to budge toward the outlier.</p>
+<p>In each round of <b>PAM</b>, the algorithm tests swapping every current medoid with every non-medoid point, computes the new total unsquared distance, and keeps the single best swap only if it lowers the total cost:</p>
+<div class="math-line">$$\Delta E = E_{\text{new}} - E_{\text{old}} < 0$$</div>
+<p>Once no swap shrinks total distance any further, PAM stops.</p></div></details>
 <div class="lab" data-lab="pam"></div>
 
 <h3>k-Modes: partitioning categorical data <span class="src">p. 21</span></h3>
@@ -203,6 +234,8 @@
 <li><b>Cluster representative (mode):</b> update each cluster centre using the <b>most frequent category</b> of every attribute within the cluster.</li>
 </ul>
 <p><b>Mini-example:</b> If Cluster 1 holds records <code>(Red, S, Cash)</code>, <code>(Red, M, Cash)</code>, and <code>(Blue, S, Card)</code>, the updated mode is <code>(Red, S, Cash)</code>. A new point <code>(Red, L, Card)</code> has 2 mismatches against this mode (Size and Payment).</p>
+<details class="explain"><summary>Explain simply: how k-Modes clusters categories instead of numbers</summary><div>
+<p>You cannot take the numeric average of "Red" and "Blue", or measure a ruler distance between "Cash" and "Card". So <b>k-Modes</b> replaces two pieces of k-Means with category-friendly versions: instead of geometric distance, it simply <b>counts how many columns do not match</b>; and instead of a numeric mean, each cluster's center is built from the <b>most common value (mode)</b> in every column.</p></div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
 <ul>

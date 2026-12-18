@@ -14,6 +14,15 @@
 <tr><td><b>Pivot</b><br><span class="muted">(rotate)</span></td><td><b>Rotates</b> the cube / swaps axes in visual analysis; <b>no values change</b>.</td><td>Swap rows (cities) and columns (item types) of the Q1 slice</td><td>Same numbers, reoriented axes</td></tr>
 </tbody>
 </table>
+<details class="explain"><summary>Explain simply: everyday guide to Roll-Up, Drill-Down, Slice, Dice, and Pivot</summary><div>
+<p>Imagine your sales numbers stacked inside a see-through <b>3-D Rubik's cube</b> — cities going back, quarters going down, and product types going across:</p>
+<ul>
+<li><b>Roll-Up (zoom out):</b> Glue smaller boxes together into bigger totals — like combining Chicago and New York into one <b>USA</b> total, or merging all product types together so you drop that axis. You get fewer, bigger summary numbers.</li>
+<li><b>Drill-Down (zoom in):</b> The exact reverse of Roll-Up — crack open one summary box to see finer pieces inside, like splitting <b>Q1 (400)</b> into <b>Jan (150) + Feb (100) + Mar (150)</b>, or adding a new dimension for extra detail.</li>
+<li><b>Slice (cut one flat sheet off the cube):</b> Lock <b>one single value on one axis</b> — like slicing straight through <code>time = Q1</code> with a knife. A 3-D cube flattens into a single 2-D spreadsheet page (only Q1 remains).</li>
+<li><b>Dice (carve out a smaller mini-cube):</b> Pick specific values or ranges on <b>two or more axes</b> at once — like keeping only 2 cities, 2 quarters, and 2 product types. Instead of a flat sheet, you carve out a smaller 3-D mini-cube!</li>
+<li><b>Pivot (turn the table sideways):</b> Rotate the view so rows become columns and columns become rows (like swapping Cities and Product types). <b>Not a single number changes</b> — you are just looking at the exact same data from a better angle.</li>
+</ul></div></details>
 
 <h4>The running-example 3-D sales cube <span class="src">p. 50</span></h4>
 <figure class="fig"><svg viewBox="0 25 540 265" width="540" role="img" aria-label="3-D sales cube: location cities by time quarters by item types">
@@ -163,23 +172,64 @@
 <div class="worked"><div class="worked-title">🧮 Worked examples: Roll-up &amp; Drill-down (pp. 48, 50)</div>
 <ol class="steps">
 <li><b>Roll-up by hierarchy + dimension reduction (p. 48):</b> <code>(Day, Store, Product type, SUM(sales)) → (Month, City, *, SUM(sales))</code> climbs Day→Month and Store→City while removing Product type (<code>*</code> = all).</li>
-<li><b>Roll-up on location (cities → countries, Q1 home ent.):</b> USA $= 440\text{ (Chicago)} + 1560\text{ (New York)} = 2000$; Canada $= 395\text{ (Toronto)} + 605\text{ (Vancouver)} = 1000$.</li>
-<li><b>Drill-down on time (quarters → months, Vancouver security):</b> Q1 $= 400$ expands to Jan $= 150$, Feb $= 100$, Mar $= 150$ ($150 + 100 + 150 = 400$ ✓).</li>
+<li><b>Roll-up on location (cities → countries, Q1 home ent.):</b>
+<div class="math-line">$$\text{USA} = 440\text{ (Chicago)} + 1560\text{ (New York)} = \mathbf{2000}$$</div>
+<div class="math-line">$$\text{Canada} = 395\text{ (Toronto)} + 605\text{ (Vancouver)} = \mathbf{1000}$$</div></li>
+<li><b>Drill-down on time (quarters → months, Vancouver security):</b>
+<div class="math-line">$$\text{Q1} = \mathbf{400} \implies \text{Jan } 150 + \text{Feb } 100 + \text{Mar } 150 = \mathbf{400}\;\checkmark$$</div></li>
 </ol>
+<details class="explain"><summary>Explain simply: four quick questions to tell Roll-Up, Drill-Down, Slice, Dice, and Pivot apart on exams</summary><div>
+<p>Ask these four yes/no questions in order whenever an exam shows a cube transformation:</p>
+<ol>
+<li><b>Did the numbers get merged into bigger totals (coarser) or split into smaller pieces (finer)?</b> Merged / dropped a dimension = <b>Roll-Up</b>; split into sub-levels / added a dimension = <b>Drill-Down</b>.</li>
+<li><b>Did we lock ONE single value on ONE dimension, flattening a 3-D cube into a 2-D sheet?</b> For example, fixing <code>time = "Q1"</code> = <b>Slice</b>.</li>
+<li><b>Did we filter TWO OR MORE dimensions (lists of values or ranges) to cut out a smaller block?</b> For example, keeping 2 cities, 2 quarters, and 2 items = <b>Dice</b> (it stays 3-D, just a smaller mini-cube).</li>
+<li><b>Are all the exact same numbers still there, just with rows and columns swapped?</b> = <b>Pivot</b>.</li>
+</ol></div></details>
 <div class="verdict">Answer: Roll-up aggregates upward (USA 2000, Canada 1000); drill-down disaggregates downward while preserving totals.</div></div>
 
 <div class="lab" data-lab="olap"></div>
 
 <h3>Indexing OLAP data: Bitmap indexes <span class="src">pp. 51–55</span></h3>
 <p>Suppose a medicine trials table has columns <code>(age, gender, …, succeed, …)</code> and we want the <b>total count of succeeding trials</b>. Scanning the whole table reads every row, and even a <b>B+ tree index</b> on <code>succeed</code> still has to access all records of succeeding trials. A <b>bitmap index</b> answers aggregate counts without reading the data rows at all.</p>
+<details class="explain"><summary>Explain simply: what is a bitmap index? (a tiny checklist of 1s and 0s)</summary><div>
+<p>Picture a clinic with 1,000,000 patient folders in a warehouse, and you simply ask: <i>"How many trials succeeded?"</i> Opening every folder one by one — or even using a normal index to jump to every "success" folder — still forces you to pull hundreds of thousands of bulky files off the shelf.</p>
+<p>A <b>bitmap index</b> skips the folders completely! It keeps one ultra-thin strip of <b>yes/no checkboxes</b> in row order: $1$ means "yes, succeeded" and $0$ means "no". Because 8 checkboxes fit into a single byte of memory, the entire 1,000,000-patient checklist is tiny, and counting successes just means counting the $1$s. Better yet, checking two conditions together (like <i>Female AND Succeeded</i>) just lines up two strips of $1$s and $0$s and checks where both have a $1$!</p>
+<p><b>The catch:</b> This trick only stays tiny for columns with <b>few distinct categories</b> (like Gender or Pass/Fail). For 50 US states you need 50 separate checklists, and for exact dollar prices you would need millions of checklists — so bitmaps are not used for continuous numbers unless you group them into ranges first.</p></div></details>
 
 <div class="callout key"><div class="callout-title">🔑 Bitmap index formulas</div>
 <p>A <b>bitmap index</b> represents each record with a single bit (<code>1</code> or <code>0</code>) showing whether a condition holds; each bit corresponds to a specific <code>row-id</code>.</p>
-<div class="formula">$$\text{bytes} = \left\lceil \frac{n}{8} \right\rceil \qquad\qquad \text{words} = \left\lceil \frac{n}{32} \right\rceil \qquad\qquad \text{row-id} = p \times 8 + j$$</div>
-<p>Here $n$ = number of records, $p$ = byte index (0-based), and $j \in \{0,\dots,7\}$ = bit position inside byte $p$. Always round <b>up</b> ($\lceil \cdot \rceil$): e.g., $n = 1{,}000{,}000 \implies \lceil 1{,}000{,}000/8 \rceil = 125{,}000\text{ bytes}$ ($31{,}250$ words); bit $j=5$ in byte $p=3$ is $\text{row-id} = 3\times 8 + 5 = 29$.</p></div>
+<div class="formula">$$\text{bytes} = \left\lceil \frac{n}{8} \right\rceil \qquad\qquad \text{words} = \left\lceil \frac{n}{32} \right\rceil \qquad\qquad \text{row-id} = p \times 8 + j$$</div></div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$n$</td><td>integer ≥ 1</td><td>Total number of rows (records) in the table; always round <b>up</b> ($\lceil \cdot \rceil$)</td></tr>
+<tr><td>$p$</td><td>integer ≥ 0</td><td>0-based byte index in the bitmap array <code>B[p]</code></td></tr>
+<tr><td>$j$</td><td>integer ($0 \dots 7$)</td><td>0-based bit offset inside byte $p$ (8 bits per byte)</td></tr>
+<tr><td><code>shcount[]</code></td><td>256-entry table</td><td>Precomputed lookup storing the count of 1-bits (or 0-bits) for every possible 8-bit byte</td></tr>
+</tbody></table>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: Bitmap sizing, row-id decoding &amp; shcount[] counting (pp. 52–54)</div>
+<ol class="steps">
+<li><b>Exact sizing ($n = 1{,}000{,}000$ rows):</b>
+<div class="math-line">$$\text{bytes} = \left\lceil \frac{1{,}000{,}000}{8} \right\rceil = \mathbf{125{,}000\text{ bytes}}, \qquad \text{words} = \left\lceil \frac{1{,}000{,}000}{32} \right\rceil = \mathbf{31{,}250\text{ words}}$$</div></li>
+<li><b>Ceiling round-up ($n = 100$ rows):</b> never truncate partial bytes or words!
+<div class="math-line">$$\text{bytes} = \left\lceil \frac{100}{8} \right\rceil = \lceil 12.5 \rceil = \mathbf{13\text{ bytes}}, \qquad \text{words} = \left\lceil \frac{100}{32} \right\rceil = \lceil 3.125 \rceil = \mathbf{4\text{ words}}$$</div></li>
+<li><b>Decoding a bit to its <code>row-id</code>:</b> bit $j = 5$ inside byte $p = 3$:
+<div class="math-line">$$\text{row-id} = p \times 8 + j = 3 \times 8 + 5 = \mathbf{29}$$</div></li>
+<li><b>Fast block counting via <code>shcount[]</code> (pp. 53–54):</b> sum 8 rows per loop step with <code>for (i = 0; i &lt; SHNUM; i++) count += shcount[B[i]];</code>. For example, <code>shcount[01100101] = 4</code> (four 1-bits). On the Gender slide (Ada=F, Bob=M, Cathy=F, Dan=M, Elsa=F, Flora=F, George=M, Hogan=M → byte <code>01010011</code>), a zero-counting lookup table returns <code>4</code> females in one single array lookup.</li>
+</ol>
+<details class="explain"><summary>Explain simply: how to count bytes and words, find a row number, and count eight rows at once</summary><div>
+<p><b>1. Why we always round UP (ceiling):</b> Computers hand out memory in whole $8$-bit boxes (bytes) or whole $32$-bit boxes (words) — you cannot use half a box. For $n = 100$ rows, $12$ bytes only hold:</p>
+<div class="math-line">$$12 \times 8 = 96 \text{ bits (leaving 4 rows with nowhere to go!)}$$</div>
+<p>So you must grab a 13th byte and pad the $4$ extra unused slots with $0$:</p>
+<div class="math-line">$$\text{bytes} = \left\lceil \frac{100}{8} \right\rceil = \lceil 12.5 \rceil = 13 \text{ bytes}$$</div>
+<p><b>2. How to find which row a bit belongs to:</b> Picture egg cartons that hold $8$ eggs each, numbered starting at $0$. Carton $p = 0$ holds rows <code>0..7</code>, carton $p = 1$ holds <code>8..15</code>, carton $p = 2$ holds <code>16..23</code>, and carton $p = 3$ starts at row <code>24</code>. Stepping $j = 5$ slots inside carton $p = 3$ lands on:</p>
+<div class="math-line">$$\text{row-id} = p \times 8 + j = 3 \times 8 + 5 = 24 + 5 = 29$$</div>
+<p><b>3. Why the precomputed cheat sheet (<code>shcount[]</code>) is so fast:</b> Checking 1,000,000 bits one by one takes 1,000,000 loop steps. Because an $8$-bit byte only has a small number of possible bit patterns:</p>
+<div class="math-line">$$2^8 = 256 \text{ possible 8-bit patterns}$$</div>
+<p>we build a tiny 256-entry lookup table once that stores how many $1$-bits (or $0$-bits) sit in each pattern. Then our loop reads one full byte at a time and looks up the count for <b>8 rows in a single step</b> — an 8-times speedup without ever opening the patient data rows on disk!</p></div></details>
+<div class="verdict">Answer: 100 rows → 13 bytes / 4 words; (p=3, j=5) → row-id 29; byte 01010011 → 4 females in 1 lookup.</div></div>
 
 <ul>
-<li><b>Fast block counting via lookup table (pp. 53–54):</b> A 256-entry lookup table <code>shcount[]</code> stores the number of 1-bits for every possible byte (e.g., <code>shcount[01100101] = 4</code>). Counting sums one byte per iteration: <code>for (i = 0; i &lt; SHNUM; i++) count += shcount[B[i]];</code>. On the Gender slide (Ada=F, Bob=M, Cathy=F, Dan=M, Elsa=F, Flora=F, George=M, Hogan=M → byte <code>01010011</code>), a zero-counting lookup gives <code>4</code> females in a single lookup.</li>
 <li><b>Advantages:</b> (1) very <b>space-efficient</b> (1 bit/record/value); (2) ideal for <b>logic composition</b> — <code>C = C1 AND C2</code> is computed with fast bitwise <code>AND</code>/<code>OR</code>.</li>
 <li><b>Key limitation (p. 55):</b> works <b>only for categorical data with low cardinality</b>. Naively storing US states takes <b>50 bits per row</b>, and continuous numeric values like <i>sales in dollars</i> have far too many distinct values to index as bitmaps without discretizing first.</li>
 </ul>
@@ -188,6 +238,12 @@
 
 <h3>Horizontal vs. vertical (column-based) storage <span class="src">pp. 56–58</span></h3>
 <p>Warehouse fact tables are often <b>fat</b> (tens or hundreds of attributes), yet an OLAP query typically touches only 2–4 attributes.</p>
+<details class="explain"><summary>Explain simply: row storage vs. column storage (the 100-column notebook analogy)</summary><div>
+<p>Imagine every sale has <b>100 details</b> (customer name, address, date, product, price, tax, discount, and 93 more):</p>
+<ul>
+<li><b>Horizontal (Row-Based) Storage:</b> Writes all 100 details of Sale 1 together on page 1, all 100 details of Sale 2 on page 2, and so on. That is super fast when you want <i>one full receipt</i> — flip to one page and every detail is right there!</li>
+<li><b>Vertical (Column-Based) Storage (Projection Index):</b> Keeps each column in its <b>own separate notebook</b> — Notebook 22 holds only Column 22 for every sale, Notebook 83 holds only Column 83, and Notebook 100 holds only Column 100. When a manager runs a report that only uses 3 columns, the computer opens just <b>3 notebooks</b> and leaves the other <b>97 notebooks closed on the shelf</b>!</li>
+</ul></div></details>
 
 <figure class="fig"><svg viewBox="0 0 680 185" width="680" role="img" aria-label="Horizontal row-based storage versus Vertical column-based projection index storage">
 <rect x="12" y="10" width="305" height="165" rx="8" class="s-accent f-card" stroke-width="1.4"/>
@@ -212,7 +268,19 @@
 </svg><figcaption>Vertical (column-based) storage = <b>projection index</b>: reads only the $k$ attributes used by the query, costing $k/A$ of a horizontal scan.</figcaption></figure>
 
 <div class="formula">$$\frac{\text{Vertical scan cost}}{\text{Horizontal scan cost}} = \frac{k \cdot n}{A \cdot n} = \frac{k}{A}$$</div>
-<p>With $A = 100$ attributes and query <code>SUM(a100) GROUP BY {a22, a83}</code> ($k = 3$ attributes touched), vertical storage reads $O(3n)$ vs. horizontal $O(100n)$ — just <b>3%</b> of the I/O! For OLTP single-tuple retrieval, however, horizontal wins (1 lookup vs. 100 column lists).</p>
+<div class="worked"><div class="worked-title">🧮 Worked example: Column-based I/O savings on a 100-column fact table (pp. 56–58)</div>
+<ol class="steps">
+<li><b>Given:</b> A table has $A = 100$ attributes and $n$ rows. Query: <code>SELECT a22, a83, SUM(a100) FROM T GROUP BY a22, a83;</code>.</li>
+<li><b>Count columns touched ($k$):</b> include both the aggregated column (<code>a100</code>) and every <code>GROUP BY</code> column (<code>a22, a83</code>) → $k = \mathbf{3}$.</li>
+<li><b>Compare scan costs:</b>
+<div class="math-line">$$\text{Horizontal (row-based)} = O(100n), \qquad \text{Vertical (column-based)} = O(3n)$$</div>
+<div class="math-line">$$\text{I/O fraction read} = \frac{k}{A} = \frac{3}{100} = \mathbf{3\%} \quad (\text{97\% of disk I/O skipped!})$$</div></li>
+</ol>
+<details class="explain"><summary>Explain simply: why reading 3 columns out of 100 touches only 3 percent of the disk (and when row storage still wins)</summary><div>
+<p><b>Why column storage skips 97% of the disk:</b> Hard drives read data in big strips. In <b>horizontal (row-based) storage</b>, all 100 columns of each row sit packed side by side, so to read just <code>a22</code>, <code>a83</code>, and <code>a100</code> across $n$ rows, the disk still drags all 97 unused columns along with them. In <b>vertical (column-based) storage</b>, each column lives in its own separate list — so the engine reads only the $k = 3$ needed lists out of $A = 100$:</p>
+<div class="math-line">$$\frac{\text{Vertical scan}}{\text{Horizontal scan}} = \frac{3n}{100n} = \frac{3}{100} = 3\% \text{ of the disk read (97\% skipped!)}$$</div>
+<p><b>When row-based storage still wins:</b> For an everyday <b>OLTP</b> lookup fetching one complete customer profile (<code>SELECT * FROM customer WHERE id = 42</code>), row storage grabs the entire row in <b>1 single disk jump</b>. Column storage would have to jump to <b>100 different column lists</b> just to glue that one customer's record back together!</p></div></details>
+<div class="verdict">Answer: Vertical storage reads $k/A = 3/100 = 3\%$ of a horizontal scan for OLAP; horizontal wins for single-row OLTP fetches.</div></div>
 
 <div class="lab" data-lab="colstore"></div>
 

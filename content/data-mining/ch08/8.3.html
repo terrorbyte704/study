@@ -6,6 +6,13 @@
 <tr><td><b>Direction</b></td><td><b>Bottom-up:</b> start with $n$ singleton clusters → repeatedly merge the two closest clusters → end with 1 cluster</td><td><b>Top-down:</b> start with 1 macro-cluster of all $n$ points → repeatedly split into two groups → end with $n$ singletons</td></tr>
 <tr><td><b>Perspective &amp; speed</b></td><td>Local merging decisions; builds from the leaves upward</td><td>Considered a <b>global</b> approach; <b>more efficient</b> than agglomerative when stopping at a small $K$</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: AGNES bottom-up merging vs. DIANA top-down splitting</summary><div>
+<p>Picture a room full of people that you want to organize into groups:</p>
+<ul>
+<li><b>AGNES (bottom-up merging):</b> Everyone starts alone as their own group of $1$. Step by step, the two closest groups merge together until eventually everyone sits inside one giant group.</li>
+<li><b>DIANA (top-down splitting):</b> Everyone starts together in one giant group. Step by step, the messiest group splits into two smaller groups until you hit your stopping point (or everyone is alone).</li>
+</ul>
+<p>Because DIANA looks at the entire dataset from above, it is a <b>global</b> approach — and if you only want a small number of clusters (say 3 or 4), DIANA gets there in just a few top-down splits instead of building thousands of tiny bottom-up merges first!</p></div></details>
 
 <figure class="fig"><svg viewBox="0 0 650 220" width="650" role="img" aria-label="Left: AGNES bottom-up versus DIANA top-down merge/split progression. Right: Dendrogram with horizontal cut line yielding 3 clusters">
   <!-- Left: AGNES vs DIANA -->
@@ -69,16 +76,46 @@
   <text x="493" y="198" text-anchor="middle" font-size="10" class="f-accent2">C2</text>
   <text x="569" y="198" text-anchor="middle" font-size="10" class="f-warn">C3</text>
 </svg><figcaption>AGNES and DIANA traverse the same hierarchy in opposite directions; cutting a dendrogram horizontally creates one cluster per connected subtree below the cut.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how to read and slice a dendrogram</summary><div>
+<p>Think of a <b>dendrogram</b> like an upside-down <b>family tree</b> that records every merge in one picture. Your individual data points sit along the bottom, and the <b>vertical height</b> of each horizontal bridge shows how far apart two groups were when they joined: low bridges join close buddies early, while tall bridges join distant groups near the end.</p>
+<p>To pick how many clusters you want, imagine taking a pair of scissors and <b>slicing horizontally straight across the tree</b> (like the red dashed line in the right panel). Simply <b>count how many vertical branches your scissors cut through</b> — that number is your cluster count $K$, and all the points hanging below each cut branch belong together in one cluster! Slice higher for fewer, looser clusters (at the very top, $K = 1$); slice lower for more, tighter clusters (at the bottom, $K = n$).</p></div></details>
 
 <h3>Linkage (distance) measures in agglomerative clustering <span class="src">pp. 26–29</span></h3>
 <p>At every AGNES step, we merge the two clusters with the <b>smallest inter-cluster dissimilarity</b>. How we define the distance $d(C_a, C_b)$ between two multi-point clusters defines the linkage method:</p>
 
-<table class="compare"><thead><tr><th>Linkage</th><th>Formula / rule</th><th>Update after merging $X,Y$</th><th>Behaviour &amp; strengths</th><th>Weaknesses</th></tr></thead><tbody>
-<tr><td><b>Single link</b><br><span class="tag">nearest neighbour</span></td><td>$d_{\min}(C_a, C_b) = \min_{p \in C_a,\, q \in C_b} d(p,q)$</td><td>$d(XY, Z) = \min(d(X,Z), d(Y,Z))$</td><td><b>Local</b>; can find <b>non-elliptical / elongated</b> shapes</td><td>Sensitive to <b>noise &amp; outliers</b> ("chaining" bridges clusters)</td></tr>
-<tr><td><b>Complete link</b><br><span class="tag">diameter / farthest</span></td><td>$d_{\max}(C_a, C_b) = \max_{p \in C_a,\, q \in C_b} d(p,q)$</td><td>$d(XY, Z) = \max(d(X,Z), d(Y,Z))$</td><td><b>Non-local</b>; merges to form smallest diameter → <b>compact</b> clusters</td><td>Sensitive to <b>outliers</b>; breaks large natural clusters</td></tr>
-<tr><td><b>Average link</b><br><span class="tag">group average</span></td><td>$d_{\text{avg}}(C_a, C_b) = \frac{1}{|C_a||C_b|} \sum_{p \in C_a} \sum_{q \in C_b} d(p,q)$</td><td>Mean of all pairwise distances across $C_a$ and $C_b$</td><td>Compromise between single and complete link</td><td><b>Expensive to compute</b> (all cross-pairs)</td></tr>
-<tr><td><b>Centroid link</b></td><td>$d_{\text{cent}}(C_a, C_b) = d(c_a, c_b)$</td><td>Distance between cluster centroids</td><td>Fast to evaluate</td><td>Can cause dendrogram inversions</td></tr>
-</tbody></table>
+<div class="grid two">
+  <div class="tile"><h4>1. Single link <span class="tag">nearest neighbour</span></h4>
+    <div class="formula">$$d_{\min}(C_a, C_b) = \min_{p \in C_a,\, q \in C_b} d(p, q)$$</div>
+    <div class="math-line">$$\text{Merge update: } d(XY, Z) = \min\!\big(d(X, Z),\; d(Y, Z)\big)$$</div>
+    <p><b>Local:</b> finds non-elliptical / elongated shapes, but sensitive to noise &amp; outliers ("chaining" bridges clusters).</p></div>
+  <div class="tile"><h4>2. Complete link <span class="tag">diameter / farthest</span></h4>
+    <div class="formula">$$d_{\max}(C_a, C_b) = \max_{p \in C_a,\, q \in C_b} d(p, q)$$</div>
+    <div class="math-line">$$\text{Merge update: } d(XY, Z) = \max\!\big(d(X, Z),\; d(Y, Z)\big)$$</div>
+    <p><b>Non-local:</b> merges to keep cluster diameter small → compact blobs, but sensitive to outliers and breaks large clusters.</p></div>
+  <div class="tile"><h4>3. Average link <span class="tag">group average</span></h4>
+    <div class="formula">$$d_{\text{avg}}(C_a, C_b) = \frac{1}{|C_a|\,|C_b|} \sum_{p \in C_a} \sum_{q \in C_b} d(p, q)$$</div>
+    <p>Mean of all pairwise distances across $C_a$ and $C_b$. Smooth compromise between single and complete link, but <b>expensive to compute</b>.</p></div>
+  <div class="tile"><h4>4. Centroid link</h4>
+    <div class="formula">$$d_{\text{cent}}(C_a, C_b) = d(c_a, c_b)$$</div>
+    <p>Distance between the two cluster centroids $c_a$ and $c_b$. Fast to evaluate, but can cause dendrogram inversions.</p></div>
+</div>
+<details class="explain"><summary>Explain simply: Single linkage vs. Complete linkage and how to update the distance table</summary><div>
+<p>Imagine measuring the gap between two crowds standing in a park:</p>
+<ul>
+<li><b>Single linkage (closest pair):</b> Measure the distance between the <b>two closest people</b>, one from each crowd. Just one narrow bridge of points pulls two crowds together — great for tracing long or curved shapes, but a line of noisy points can accidentally glue two separate groups together ("chaining").</li>
+<li><b>Complete linkage (farthest pair):</b> Measure the distance between the <b>two farthest people</b>, one from each crowd. Two crowds merge only when <i>everybody</i> in both crowds is reasonably close — creating neat, compact blobs, though outliers stretch the farthest distance.</li>
+</ul>
+<p>When solving a distance-matrix problem by hand, follow the exact same 4 steps for both methods — only Step 3 changes:</p>
+<ol>
+<li><b>Always merge the smallest distance</b> in the current table (even in Complete linkage! Never merge the largest entry).</li>
+<li><b>Combine those two rows and columns</b> ($X$ and $Y$) into one new cluster $XY$.</li>
+<li><b>Update the distance from $XY$ to every other cluster $Z$:</b> look up the two old distances and apply the matching rule:</li>
+</ol>
+<div class="math-line">$$\text{Single linkage (closest pair): } d(XY, Z) = \min\!\big(d(X, Z),\; d(Y, Z)\big)$$</div>
+<div class="math-line">$$\text{Complete linkage (farthest pair): } d(XY, Z) = \max\!\big(d(X, Z),\; d(Y, Z)\big)$$</div>
+<ol start="4">
+<li><b>Copy every untouched pair unchanged</b> and repeat until only one cluster remains.</li>
+</ol></div></details>
 
 <figure class="fig"><svg viewBox="0 0 640 155" width="640" role="img" aria-label="Single link connects closest pair, Complete link connects farthest pair, Centroid link connects cluster centres">
   <!-- Single link -->
@@ -127,6 +164,12 @@
 <tr><td>$c_{a \cup b}$</td><td>vector</td><td>Centroid of the merged cluster $C_a \cup C_b$</td></tr>
 </tbody></table>
 <p><b>Boundary cases:</b> if $N_a = N_b$, $c_{a \cup b}$ is the exact midpoint $\frac{c_a + c_b}{2}$; if $N_a \gg N_b$, the new centroid stays very close to the larger cluster's centroid $c_a$.</p>
+<details class="explain"><summary>Explain simply: why GAAC uses a weighted average center so bigger clusters pull more</summary><div>
+<p>Imagine merging a group of 4 friends centered at (2, 2) with 1 lone person standing at (7, 7). If you took a plain halfway midpoint, that 1 lone person would pull just as hard as all 4 friends combined — which is unfair!</p>
+<div class="math-line">$$\text{Wrong plain midpoint: } \frac{(2, 2) + (7, 7)}{2} = (4.5,\; 4.5)$$</div>
+<p><b>GAAC</b> fixes this by weighting each cluster center by how many points live inside it, so bigger clusters pull proportionally harder. Multiplying each center by its size recovers the sum of all coordinates, and dividing by the total number of points gives the exact true average:</p>
+<div class="math-line">$$c_{a \cup b} = \frac{4(2, 2) + 1(7, 7)}{4 + 1} = \frac{(8, 8) + (7, 7)}{5} = \frac{(15, 15)}{5} = \mathbf{(3,\; 3)}$$</div>
+<p>Sure enough, (3, 3) stays much closer to the 4-person group than to the single newcomer.</p></div></details>
 <div class="lab" data-lab="gaac"></div>
 
 <h3>Full worked examples: Single Linkage &amp; Complete Linkage</h3>
@@ -142,22 +185,13 @@
 <tr><td><b>5</b></td><td>11</td><td>10</td><td>2</td><td>8</td><td>0</td></tr>
 </tbody></table></li>
 <li><b>Step 1 — Smallest entry is $d(3,5) = \mathbf{2}$ → Merge $\{3,5\}$ at height $2$.</b> Update distances using <b>$\min$</b>:
-  <ul>
-  <li>$d(\{3,5\}, 1) = \min(d(3,1), d(5,1)) = \min(3, 11) = \mathbf{3}$</li>
-  <li>$d(\{3,5\}, 2) = \min(7, 10) = \mathbf{7}$</li>
-  <li>$d(\{3,5\}, 4) = \min(9, 8) = \mathbf{8}$</li>
-  </ul>
-  Remaining pairs: $d(1,2)=9,\; d(1,4)=6,\; d(2,4)=5$.</li>
+  <div class="math-line">$$d(\{3,5\}, 1) = \min(3, 11) = \mathbf{3}, \qquad d(\{3,5\}, 2) = \min(7, 10) = \mathbf{7}, \qquad d(\{3,5\}, 4) = \min(9, 8) = \mathbf{8}$$</div>
+  Remaining pairs unchanged: $d(1,2)=9,\; d(1,4)=6,\; d(2,4)=5$.</li>
 <li><b>Step 2 — Smallest entry is $d(\{3,5\}, 1) = \mathbf{3}$ → Merge $\{1,3,5\}$ at height $3$.</b> Update using $\min$:
-  <ul>
-  <li>$d(\{1,3,5\}, 2) = \min(d(\{3,5\},2), d(1,2)) = \min(7, 9) = \mathbf{7}$</li>
-  <li>$d(\{1,3,5\}, 4) = \min(d(\{3,5\},4), d(1,4)) = \min(8, 6) = \mathbf{6}$</li>
-  </ul>
+  <div class="math-line">$$d(\{1,3,5\}, 2) = \min(7, 9) = \mathbf{7}, \qquad d(\{1,3,5\}, 4) = \min(8, 6) = \mathbf{6}$$</div>
   Remaining pair: $d(2,4) = \mathbf{5}$.</li>
 <li><b>Step 3 — Smallest entry is $d(2,4) = \mathbf{5}$ → Merge $\{2,4\}$ at height $5$.</b>
-  <ul>
-  <li>$d(\{1,3,5\}, \{2,4\}) = \min(d(\{1,3,5\},2), d(\{1,3,5\},4)) = \min(7, 6) = \mathbf{6}$.</li>
-  </ul></li>
+  <div class="math-line">$$d(\{1,3,5\}, \{2,4\}) = \min\!\big(d(\{1,3,5\}, 2),\; d(\{1,3,5\}, 4)\big) = \min(7, 6) = \mathbf{6}$$</div></li>
 <li><b>Step 4 — Merge $\{1,3,5\} + \{2,4\}$ at height $\mathbf{6}$</b> → all objects in $\{1,2,3,4,5\}$.</li>
 </ol>
 <div class="verdict">Answer: Merge sequence $\{3,5\}@2 \to \{1,3,5\}@3 \to \{2,4\}@5 \to \{1,2,3,4,5\}@6$.</div></div>
@@ -173,18 +207,12 @@
 <tr><td><b>F</b></td><td>0.7</td><td>4.5</td><td>4.3</td><td>4.7</td><td>0</td></tr>
 </tbody></table></li>
 <li><b>Step 1 — Smallest entry is $d(B,C) = \mathbf{0.5}$ → Merge $\{B,C\}$ at height $0.5$.</b> Update using <b>$\max$</b>:
-  <ul>
-  <li>$d(\{B,C\}, A) = \max(4.0, 3.5) = \mathbf{4.0}$; $\; d(\{B,C\}, E) = \max(1.0, 0.6) = \mathbf{1.0}$; $\; d(\{B,C\}, F) = \max(4.5, 4.3) = \mathbf{4.5}$.</li>
-  <li>Other pairs unchanged: $d(A,F)=\mathbf{0.7}$, $d(A,E)=3.7$, $d(E,F)=4.7$.</li>
-  </ul></li>
+  <div class="math-line">$$d(\{B,C\}, A) = \max(4.0, 3.5) = \mathbf{4.0}, \qquad d(\{B,C\}, E) = \max(1.0, 0.6) = \mathbf{1.0}, \qquad d(\{B,C\}, F) = \max(4.5, 4.3) = \mathbf{4.5}$$</div>
+  Other pairs unchanged: $d(A,F)=\mathbf{0.7}$, $d(A,E)=3.7$, $d(E,F)=4.7$.</li>
 <li><b>Step 2 — Smallest entry is $d(A,F) = \mathbf{0.7}$ → Merge $\{A,F\}$ at height $0.7$.</b> Update using $\max$:
-  <ul>
-  <li>$d(\{A,F\}, \{B,C\}) = \max(4.0, 4.5) = \mathbf{4.5}$; $\; d(\{A,F\}, E) = \max(3.7, 4.7) = \mathbf{4.7}$; $\; d(\{B,C\}, E) = \mathbf{1.0}$.</li>
-  </ul></li>
+  <div class="math-line">$$d(\{A,F\}, \{B,C\}) = \max(4.0, 4.5) = \mathbf{4.5}, \qquad d(\{A,F\}, E) = \max(3.7, 4.7) = \mathbf{4.7}, \qquad d(\{B,C\}, E) = \mathbf{1.0}$$</div></li>
 <li><b>Step 3 — Smallest entry is $d(\{B,C\}, E) = \mathbf{1.0}$ → Merge $\{B,C,E\}$ at height $1.0$.</b>
-  <ul>
-  <li>$d(\{A,F\}, \{B,C,E\}) = \max(d(\{A,F\},\{B,C\}), d(\{A,F\},E)) = \max(4.5, 4.7) = \mathbf{4.7}$.</li>
-  </ul></li>
+  <div class="math-line">$$d(\{A,F\}, \{B,C,E\}) = \max\!\big(d(\{A,F\}, \{B,C\}),\; d(\{A,F\}, E)\big) = \max(4.5, 4.7) = \mathbf{4.7}$$</div></li>
 <li><b>Step 4 — Merge $\{A,F\} + \{B,C,E\}$ at height $\mathbf{4.7}$</b> → complete hierarchy $\{A,B,C,E,F\}$.</li>
 </ol>
 <div class="verdict">Answer: Merge sequence $\{B,C\}@0.5 \to \{A,F\}@0.7 \to \{B,C,E\}@1.0 \to \{A,B,C,E,F\}@4.7$.</div></div>
@@ -302,6 +330,13 @@
   <path d="M582 128 V166 H245 V132" fill="none" class="s-muted" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr-diana)"/>
   <text x="414" y="184" text-anchor="middle" font-size="10" class="t-muted">If threshold not met, repeat top-down splitting on the cluster with the next largest SSE</text>
 </svg><figcaption>DIANA top-down divisive clustering workflow (Slides 30–32): select the largest-SSE cluster, split using Ward's criterion (numerical) or Gini index (categorical), and halt via a termination threshold.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how DIANA picks which cluster to split, how it splits, and when to stop</summary><div>
+<p>DIANA breaks down into three commonsense rules:</p>
+<ol>
+<li><b>Which group to split? Pick the largest SSE:</b> A tight, tidy group already has a small error (SSE) — leave it alone! Always split whichever group is currently the messiest and most spread out (the largest SSE).</li>
+<li><b>How to split it? Ward's criterion vs. Gini index:</b> If your data is <b>numbers</b>, <b>Ward's criterion</b> chooses the cut that drops the total spread (SSE) the most. If your data is <b>categories</b> (where numeric averages don't exist), the <b>Gini index</b> picks the split that separates mixed categories into the cleanest, purest sub-groups.</li>
+<li><b>When to stop? Use a stopping threshold:</b> Without a brake, DIANA would keep chopping until every single point sits alone in a cluster of $1$. Stopping once groups reach a <b>termination threshold</b> (like a minimum cluster size) prevents carving out tiny junk clusters made of noise — and saves huge amounts of work when you only want a small number of clusters $K$.</li>
+</ol></div></details>
 
 <h3>Weaknesses of hierarchical clustering <span class="src">p. 33</span></h3>
 <div class="grid two">
