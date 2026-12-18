@@ -1,38 +1,112 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>A supermarket's checkout system records every sale, every second. It is built to <b>run the shop</b>. A manager who asks "how did dairy sell in each region over the last five years?" needs something else: one clean, combined, historical copy of the data, built to <b>answer questions</b>. That copy is the <b>data warehouse</b>. It is kept apart from the live system so heavy analysis never slows down the tills.</p></div>
+<p>Your store's <b>operational database (OLTP)</b> is like a busy cash register: clerks ring up sales all day, updating stock counts in milliseconds. A <b>data warehouse (OLAP)</b> is the headquarters archive: every night, cleaned copies of receipts from every branch are combined into a 5–10 year history so executives can spot trends without ever slowing down the cashiers.</p></div>
 
-<h3>A practitioner's definition <span class="src">p. 4</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition (Barry Devlin, IBM consultant)</div>
-<p>A data warehouse is simply a <b>single, complete, and consistent store of data</b> obtained from a <b>variety of sources</b> and made available to end users in a way they can <b>understand and use in a business context</b>.</p></div>
-<div class="grid">
-<div class="tile"><h4>Single</h4><p>One place to look, instead of many separate systems.</p></div>
-<div class="tile"><h4>Complete</h4><p>Holds everything needed for analysis, from all sources.</p></div>
-<div class="tile"><h4>Consistent</h4><p>The sources are reconciled, so the same thing is named and coded the same way.</p></div>
+<h3>What is a data warehouse? <span class="src">pp. 4–5</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definitions</div>
+<ul>
+<li><b>W. H. Inmon (classic exam definition):</b> "A data warehouse is a <b>subject-oriented</b>, <b>integrated</b>, <b>time-variant</b>, and <b>nonvolatile</b> collection of data in support of management's decision-making process."</li>
+<li><b>Barry Devlin (practitioner viewpoint):</b> "A single, complete, and consistent store of data obtained from a variety of sources and made available to end users in a way they can understand and use it in a business context."</li>
+<li><b>Data warehousing:</b> the process of constructing and using data warehouses. It is a <b>decision support database</b> maintained <b>separately</b> from the organization's operational database, providing consolidated, historical data for analysis.</li>
+</ul></div>
+
+<h3>The four defining properties <span class="src">pp. 6–9</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1. Subject-Oriented <span class="src">p. 6</span></h4>
+<p>Organized around major business subjects such as <b>customer, product, sales</b> rather than daily operations or transaction processing. Focuses on modeling and analysis for decision makers and gives a simple, concise view by <b>excluding data not useful for decision support</b>.</p></div>
+<div class="tile"><h4>2. Integrated <span class="src">p. 7</span></h4>
+<p>Built from <b>multiple heterogeneous sources</b> (relational DBs, flat files, online transaction records). Data cleaning and integration enforce consistent naming conventions, encoding structures, and attribute measures — data is <b>converted</b> when moved to the warehouse.<br><b>Slide example:</b> hotel prices differing in <i>currency, tax, breakfast covered, and parking</i> must be standardized.</p></div>
+<div class="tile"><h4>3. Time-Variant <span class="src">p. 8</span></h4>
+<p>Has a <b>significantly longer time horizon</b> than operational systems: historical perspective (e.g., <b>past 5–10 years</b>) instead of only current values. <b>Every key structure</b> in the data warehouse contains an <b>element of time</b> (explicitly or implicitly), whereas operational keys may or may not.</p></div>
+<div class="tile"><h4>4. Nonvolatile <span class="src">p. 9</span></h4>
+<p><b>Independent:</b> physically separate store transformed from the operational environment.<br><b>Static:</b> operational updates do not occur here, so it needs <b>no transaction processing, recovery, or concurrency control</b>. Only <b>two operations</b> are needed: <b>initial loading</b> and <b>access</b> of data.</p></div>
 </div>
 
-<h3>What is a data warehouse? <span class="src">p. 5</span></h3>
-<p>It is defined in many different ways, but not rigorously. Two common descriptions:</p>
-<ul>
-<li>A <b>decision support database</b> that is <b>maintained separately</b> from the organization's <b>operational database</b>.</li>
-<li>It <b>supports information processing</b> by providing a solid platform of <b>consolidated, historical data for analysis</b>.</li>
-</ul>
-<div class="callout key"><div class="callout-title">🔑 Inmon's definition (the one to memorise)</div>
-<p>"A data warehouse is a <b>subject-oriented</b>, <b>integrated</b>, <b>time-variant</b>, and <b>nonvolatile</b> collection of data in support of <b>management's decision-making process</b>." (W. H. Inmon)</p></div>
-<p><b>Data warehousing</b> is the <b>process of constructing and using</b> data warehouses.</p>
+<h3>OLTP vs. OLAP <span class="src">p. 10</span></h3>
+<p><b>OLTP (Online Transactional Processing)</b> handles day-to-day DBMS queries and transactions. <b>OLAP (Online Analytical Processing)</b> handles data warehouse analysis such as drilling, slicing, and dicing.</p>
 
-<h3>The four properties</h3>
-<table class="compare"><thead><tr><th>Property</th><th>What the slides say</th><th>Quick example</th></tr></thead><tbody>
-<tr><td>Subject-oriented <span class="src">p. 6</span></td><td>Organized around <b>major subjects</b> (customer, product, sales); focuses on <b>modeling and analysis for decision makers</b>, not on daily operations or transaction processing; gives a <b>simple, concise view</b> of a subject by <b>excluding data not useful</b> for decision support</td><td>A "sales" subject area keeps amounts, dates, products; it drops the cashier's login time</td></tr>
-<tr><td>Integrated <span class="src">p. 7</span></td><td>Built by <b>integrating multiple, heterogeneous sources</b> (relational databases, flat files, on-line transaction records); <b>data cleaning and data integration</b> are applied to ensure <b>consistency in naming conventions, encoding structures, attribute measures</b>, etc.; data is <b>converted</b> when moved into the warehouse</td><td>Hotel prices from different sources differ in <b>currency, tax, breakfast covered, and parking</b>; they must be converted to one standard before comparing</td></tr>
-<tr><td>Time-variant <span class="src">p. 8</span></td><td>Time horizon is <b>significantly longer</b> than operational systems: operational DB = <b>current value</b> data; warehouse = <b>historical perspective</b> (e.g. past <b>5–10 years</b>). <b>Every key structure</b> in the warehouse contains an <b>element of time</b>, explicitly or implicitly; the key of operational data <b>may or may not</b> contain a time element</td><td>Warehouse key: (product, store, <b>month</b>). Operational key: just order_id</td></tr>
-<tr><td>Nonvolatile <span class="src">p. 9</span></td><td><b>Independence:</b> a <b>physically separate</b> store of data transformed from the operational environment. <b>Static:</b> operational <b>update of data does not occur</b> in the warehouse, so it does <b>not require transaction processing, recovery, and concurrency control</b>. It needs <b>only two operations</b>: <b>initial loading</b> of data and <b>access</b> of data</td><td>Rows are loaded in batches and then only read; nobody edits last year's sales</td></tr>
-</tbody></table>
+<figure class="fig"><svg viewBox="0 0 700 235" width="700" role="img" aria-label="Comparison of OLTP transactional workflow versus OLAP analytical workflow">
+<defs>
+<marker id="m31-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" class="f-accent"/></marker>
+<marker id="m31-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" class="f-accent2"/></marker>
+<marker id="m31-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" class="f-warn"/></marker>
+</defs>
+<rect x="10" y="10" width="290" height="215" rx="10" class="s-accent f-card" stroke-width="1.6"/>
+<text x="155" y="32" font-size="14" font-weight="700" text-anchor="middle" class="f-accent">OLTP — Operational DB</text>
+<rect x="30" y="46" width="250" height="36" rx="6" class="s-muted f-card" stroke-width="1.2"/>
+<text x="155" y="62" font-size="12" font-weight="700" text-anchor="middle">Thousands of Clerks &amp; IT Pros</text>
+<text x="155" y="76" font-size="11" text-anchor="middle" class="t-muted">Repetitive short read/write transactions</text>
+<line x1="155" y1="82" x2="155" y2="108" class="s-accent" stroke-width="1.8" marker-end="url(#m31-a)"/>
+<text x="220" y="99" font-size="10.5" class="t-muted">PK lookup (tens of rows)</text>
+<rect x="45" y="112" width="220" height="58" rx="8" class="s-accent f-card" stroke-width="1.5"/>
+<text x="155" y="132" font-size="12" font-weight="700" text-anchor="middle">Relational Operational DB</text>
+<text x="155" y="148" font-size="11" text-anchor="middle">Current, detailed, flat, isolated</text>
+<text x="155" y="162" font-size="10.5" text-anchor="middle" class="t-muted">100 MB–GB · Concurrency &amp; Recovery</text>
+<text x="155" y="206" font-size="11.5" font-weight="700" text-anchor="middle">Metric: Transaction Throughput</text>
+
+<line x1="304" y1="141" x2="394" y2="141" class="s-warn" stroke-width="2.2" marker-end="url(#m31-w)"/>
+<rect x="312" y="106" width="76" height="26" rx="5" class="s-warn f-card" stroke-width="1.2"/>
+<text x="350" y="123" font-size="11" font-weight="700" text-anchor="middle" class="f-warn">ETL Load</text>
+<text x="350" y="158" font-size="10" text-anchor="middle" class="t-muted">clean &amp; unify</text>
+<text x="350" y="171" font-size="10" text-anchor="middle" class="t-muted">(separate store)</text>
+
+<rect x="400" y="10" width="290" height="215" rx="10" class="s-accent2 f-card" stroke-width="1.6"/>
+<text x="545" y="32" font-size="14" font-weight="700" text-anchor="middle" class="f-accent2">OLAP — Data Warehouse</text>
+<rect x="420" y="46" width="250" height="36" rx="6" class="s-muted f-card" stroke-width="1.2"/>
+<text x="545" y="62" font-size="12" font-weight="700" text-anchor="middle">Hundreds of Knowledge Workers</text>
+<text x="545" y="76" font-size="11" text-anchor="middle" class="t-muted">Ad-hoc complex queries (roll-up, slice, dice)</text>
+<line x1="545" y1="112" x2="545" y2="86" class="s-accent2" stroke-width="1.8" marker-end="url(#m31-b)"/>
+<text x="613" y="101" font-size="10.5" class="t-muted">Scans (millions of rows)</text>
+<rect x="430" y="112" width="230" height="58" rx="8" class="s-accent2 f-card" stroke-width="1.5"/>
+<text x="545" y="132" font-size="12" font-weight="700" text-anchor="middle">Multidimensional Warehouse</text>
+<text x="545" y="148" font-size="11" text-anchor="middle">Historical (5–10 yr), integrated, static</text>
+<text x="545" y="162" font-size="10.5" text-anchor="middle" class="t-muted">100 GB–TB · Load &amp; Read-Only Access</text>
+<text x="545" y="206" font-size="11.5" font-weight="700" text-anchor="middle">Metric: Query Throughput &amp; Response Time</text>
+</svg><figcaption>OLTP optimizes fast read/write transactions on current records; OLAP optimizes read-heavy scans across consolidated historical data.</figcaption></figure>
+
+<table class="compare">
+<thead><tr><th>Feature</th><th>OLTP</th><th>OLAP</th></tr></thead>
+<tbody>
+<tr><td><b>Users</b> <span class="tag">Exam</span></td><td>Clerk, IT professional (DBA)</td><td>Knowledge worker (manager, executive, analyst)</td></tr>
+<tr><td><b>Function</b> <span class="tag">Exam</span></td><td>Day-to-day operations (transaction-oriented)</td><td>Decision support (analysis-oriented)</td></tr>
+<tr><td><b>DB design</b> <span class="tag">Exam</span></td><td>Application-oriented</td><td>Subject-oriented</td></tr>
+<tr><td><b>Data</b> <span class="tag">Exam</span></td><td>Current, up-to-date, detailed, flat relational, isolated</td><td>Historical, summarized, multidimensional, integrated, consolidated</td></tr>
+<tr><td><b>Usage</b></td><td>Repetitive</td><td>Ad-hoc</td></tr>
+<tr><td><b>Access</b> <span class="tag">Exam</span></td><td>Read/write; index/hash on primary key</td><td>Mostly read; lots of scans</td></tr>
+<tr><td><b>Unit of work</b></td><td>Short, simple transaction</td><td>Complex query</td></tr>
+<tr><td><b># records accessed</b></td><td>Tens</td><td>Millions</td></tr>
+<tr><td><b># users</b></td><td>Thousands</td><td>Hundreds</td></tr>
+<tr><td><b>DB size</b></td><td>100 MB–GB</td><td>100 GB–TB</td></tr>
+<tr><td><b>Metric</b></td><td>Transaction throughput</td><td>Query throughput, response time</td></tr>
+</tbody>
+</table>
+
+<h3>Why keep a separate data warehouse? <span class="src">p. 11</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1. High performance for both systems</h4>
+<ul>
+<li><b>Operational DBMS (tuned for OLTP):</b> optimized for fast primary-key access methods, indexing, concurrency control, and crash recovery. Heavy analytical scans would lock tables and stall daily operations.</li>
+<li><b>Data Warehouse (tuned for OLAP):</b> optimized for complex multidimensional queries, aggregation, and consolidation.</li>
+</ul></div>
+<div class="tile"><h4>2. Different functions and different data</h4>
+<ul>
+<li><b>Missing historical data:</b> decision support needs years of history that operational DBs typically purge or overwrite.</li>
+<li><b>Data consolidation:</b> decision support needs aggregation and summarization across multiple heterogeneous sources.</li>
+<li><b>Data quality:</b> different sources use inconsistent representations, codes, and formats that must be reconciled before analysis.</li>
+</ul></div>
+</div>
+<div class="callout note"><div class="callout-title">📝 Modern trend</div>
+<p>The slide notes that more and more systems can now perform OLAP analysis directly on relational databases, though separating analytical and transactional workloads remains standard for large-scale decision support.</p></div>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Classify a description:</b> "contains 10 years of history and every key includes time" → <b>time-variant</b>; "only loading and access, no updates" → <b>nonvolatile</b>; "converts currencies and naming from many sources" → <b>integrated</b>; "organized around customer/product/sales, excludes useless data" → <b>subject-oriented</b>.</li>
-<li><b>Descriptive:</b> "Define a data warehouse and explain its four characteristics." Give Inmon's definition, then one line plus one example per property.</li>
-<li><b>T/F:</b> "A data warehouse needs concurrency control and recovery like an OLTP database." False: it is static (nonvolatile).</li></ul></div>
+<ul>
+<li><b>Descriptive (2024-221 Q6 &amp; 2022-218 p.6):</b> Be ready to explain <b>Subject-Oriented</b>, <b>Integrated</b> (mention cleaning + the hotel price example), <b>Time-Variant</b> (5–10 years + time element in every key), and <b>Nonvolatile</b> (separate, static, only initial load + access).</li>
+<li><b>Fill-in-the-table (2024-220ai Q2 / 2020-a p.7):</b> Memorize the top exam rows of OLTP vs. OLAP: <i>Users, Function/Orientation, DB design, Data, Access, Records accessed, Size, Metric</i>.</li>
+<li><b>MCQ trap:</b> Operational DB keys <i>may or may not</i> contain a time element, whereas <b>every</b> data warehouse key contains one (explicitly or implicitly).</li>
+</ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>"Nonvolatile" does not mean the warehouse never grows. New data is <b>loaded</b>; existing data is just not <b>updated</b> by operations.</li>
-<li>Mixing up <b>integrated</b> (many sources made consistent) with <b>subject-oriented</b> (organized around business subjects).</li>
-<li>Data warehouse = the store; data <b>warehousing</b> = the <b>process</b> of constructing and using it.</li></ul></div>
+<ul>
+<li><b>Saying a DW has "no updates at all":</b> New data arrives via periodic <b>refresh/loading</b>, but <i>operational record-by-record updates</i> do not occur — hence no concurrency control or transaction recovery is needed.</li>
+<li><b>Flipping # users and # records:</b> OLTP has <b>thousands</b> of users touching <b>tens</b> of records; OLAP has <b>hundreds</b> of users scanning <b>millions</b> of records.</li>
+<li><b>Confusing "application-oriented" with "subject-oriented":</b> OLTP is designed around applications (billing, payroll); OLAP/DW is designed around business subjects (sales, customer, product).</li>
+</ul></div>

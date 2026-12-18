@@ -1,45 +1,222 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Before you cluster, you make four design choices: <b>one level or many</b>? Can a point belong to <b>one group or several</b>? Is "similar" about being <b>close</b> or about being <b>connected</b>? Do you use <b>all features</b> or only <b>some</b>? Then there is a wish list every good clustering method tries to meet: quality, scalability, user constraints and results people can understand.</p></div>
+<p>Suppose you want to place $K$ delivery hubs across a city so every customer is as close as possible to their nearest hub. Drop $K$ pins on the map, assign every customer to their closest pin, then slide each pin to the average location (<b>centroid</b>) of its customers. Repeat until no customer switches hubs—that is <b>k-Means</b>. If one billionaire lives 500 km away and drags the average off the map, force each hub to sit at an <b>actual customer's house</b> (<b>medoid</b>) instead—that is <b>k-Medoids (PAM)</b>.</p></div>
 
-<h3>Four considerations for cluster analysis <span class="src">p. 8</span></h3>
-<table class="compare"><thead><tr><th>Consideration</th><th>Option 1</th><th>Option 2</th></tr></thead><tbody>
-<tr><td><b>1 · Clustering structure</b></td><td><b>Single-level</b> (flat): divide data into groups at <b>one level</b></td><td><b>Hierarchical</b>: organise groups into smaller groups at <b>multiple levels</b> (e.g. a dendrogram cut high gives 3 clusters, cut low gives 6)</td></tr>
-<tr><td><b>2 · Cluster membership</b></td><td><b>Exclusive (hard)</b>: each point belongs to <b>only one</b> cluster</td><td><b>Non-exclusive (fuzzy)</b>: a point can belong to <b>multiple clusters</b> with different membership values (slide example: Cluster 1 = 0.6, Cluster 2 = 0.3, Cluster 3 = 0.1)</td></tr>
-<tr><td><b>3 · Similarity measure</b></td><td><b>Distance-based</b>: group points by <b>how close</b> they are (e.g. Euclidean distance)</td><td><b>Connectivity-based</b>: group points by <b>how they are connected</b> (e.g. through dense regions)</td></tr>
-<tr><td><b>4 · Clustering space</b></td><td><b>Full space</b>: use <b>all features</b> to group data</td><td><b>Subspaces</b>: use <b>only selected features</b> to find meaningful groups (e.g. features 1 &amp; 2 for one group, 2 &amp; 3 for another)</td></tr>
+<h3>Partitioning objective: Sum of Squared Errors (SSE) <span class="src">p. 13</span></h3>
+<p>A <b>partitioning method</b> divides $n$ data points into $K$ clusters by iteratively minimising a clustering-error objective. For k-Means, that objective is the <b>Sum of Squared Errors (SSE)</b>:</p>
+<div class="formula">$$SSE(C) = \sum_{k=1}^{K} \sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$K$</td><td>integer ≥ 1</td><td>Fixed number of clusters chosen beforehand</td></tr>
+<tr><td>$C_k$</td><td>set of points</td><td>The $k$-th cluster</td></tr>
+<tr><td>$x_i$</td><td>vector</td><td>A data point assigned to cluster $C_k$</td></tr>
+<tr><td>$c_k$</td><td>vector</td><td>Centre of cluster $C_k$ (for k-Means, the <b>mean/centroid</b> of points in $C_k$)</td></tr>
+<tr><td>$\lVert x_i - c_k \rVert^2$</td><td>scalar ≥ 0</td><td><b>Squared Euclidean distance</b> between point $x_i$ and its cluster centre $c_k$: $\sum_j (x_{ij} - c_{kj})^2$</td></tr>
+</tbody></table>
+<p><b>Boundary cases of SSE:</b></p>
+<ul>
+<li><b>$K = 1$:</b> all points share one global mean → SSE is at its <b>maximum</b> (total variance of the dataset).</li>
+<li><b>$K = n$:</b> every point is its own cluster centre ($x_i = c_k$) → <b>$SSE = 0$</b>. Because SSE always falls as $K$ increases, minimum SSE alone cannot choose $K$.</li>
+<li><b>Outliers:</b> because distances are <b>squared</b>, a point $10\times$ farther away adds $100\times$ more error—forcing the centroid to shift toward the outlier.</li>
+</ul>
+<p><b>Distance formulas used in partitioning:</b> Euclidean $d_E(p,q) = \sqrt{\sum_j (p_j - q_j)^2}$ (default for k-Means; squared in SSE) and Manhattan $d_M(p,q) = \sum_j |p_j - q_j|$ (commonly used in PAM / k-Medoids).</p>
+<div class="lab" data-lab="dist"></div>
+
+<h3>The k-Means algorithm (Lloyd's method) <span class="src">pp. 14–15</span></h3>
+<ol class="steps">
+<li><b>Initialise:</b> Choose $K$ initial centroids $c_1, \dots, c_K$ (often randomly from the data points).</li>
+<li><b>Assign:</b> Assign every data point $x_i$ to the cluster whose centroid $c_k$ is nearest (smallest distance).</li>
+<li><b>Update:</b> Recompute each centroid $c_k$ as the <b>mean</b> of all points currently assigned to $C_k$ (average each coordinate separately).</li>
+<li><b>Repeat:</b> Repeat Steps 2–3 until assignments stop changing (or centroid movement falls below a tiny threshold).</li>
+</ol>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (1D — Past Exam 2020): cluster {2, 4, 10, 12, 3, 20, 30, 11, 25} with $K=2$</div>
+<ol class="steps">
+<li><b>Given:</b> Data $= \{2, 4, 10, 12, 3, 20, 30, 11, 25\}$, $K = 2$, initial centroids $M_1 = 4$, $M_2 = 11$. (In 1D, distance is $|x - M|$ and the decision midpoint is $\frac{M_1 + M_2}{2}$.)</li>
+<li><b>Iteration 1</b> ($M_1 = 4, M_2 = 11$, midpoint $= 7.5$):
+  <ul>
+  <li>Points $\le 7.5 \Rightarrow C_1 = \{2, 3, 4\}$; points $&gt; 7.5 \Rightarrow C_2 = \{10, 11, 12, 20, 25, 30\}$.</li>
+  <li>Update means: $M_1 = \frac{2+3+4}{3} = \mathbf{3}$, $\; M_2 = \frac{10+11+12+20+25+30}{6} = \frac{108}{6} = \mathbf{18}$. ($SSE = 348$)</li>
+  </ul>
+</li>
+<li><b>Iteration 2</b> ($M_1 = 3, M_2 = 18$, midpoint $= 10.5$):
+  <ul>
+  <li>Point $10$ is now closer to $3$ ($|10-3|=7$) than to $18$ ($|10-18|=8$), so $10$ moves to $C_1$!</li>
+  <li>$C_1 = \{2, 3, 4, 10\}$, $\; C_2 = \{11, 12, 20, 25, 30\}$.</li>
+  <li>Update means: $M_1 = \frac{19}{4} = \mathbf{4.75}$, $\; M_2 = \frac{98}{5} = \mathbf{19.6}$. ($SSE = 307.95$)</li>
+  </ul>
+</li>
+<li><b>Iteration 3</b> ($M_1 = 4.75, M_2 = 19.6$, midpoint $= 12.175$):
+  <ul>
+  <li>Points $11$ and $12$ are now $\le 12.175$, so both move to $C_1$!</li>
+  <li>$C_1 = \{2, 3, 4, 10, 11, 12\}$, $\; C_2 = \{20, 25, 30\}$.</li>
+  <li>Update means: $M_1 = \frac{42}{6} = \mathbf{7}$, $\; M_2 = \frac{75}{3} = \mathbf{25}$. ($SSE = (25+16+9+9+16+25)+(25+0+25) = \mathbf{150}$)</li>
+  </ul>
+</li>
+<li><b>Iteration 4</b> ($M_1 = 7, M_2 = 25$, midpoint $= 16$):
+  <ul>
+  <li>All points in $C_1$ are $\le 12 &lt; 16$; all points in $C_2$ are $\ge 20 &gt; 16$. <b>No point changes cluster → Stop!</b></li>
+  </ul>
+</li>
+</ol>
+<div class="verdict">Answer: Final clusters $C_1 = \{2, 3, 4, 10, 11, 12\}$ ($M_1 = 7$) and $C_2 = \{20, 25, 30\}$ ($M_2 = 25$), with $SSE = 150$.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2 (2D — Past Exam 2023/2024): Height &amp; Weight dataset ($K=2$)</div>
+<ol class="steps">
+<li><b>Given:</b> Six points (Height, Weight): $P_1(185,72)$, $P_2(170,56)$, $P_3(168,60)$, $P_4(179,68)$, $P_5(182,72)$, $P_6(188,77)$. Initial centroids: $C_1 = P_1 = (185, 72)$ and $C_2 = P_2 = (170, 56)$.</li>
+<li><b>Iteration 1 — Euclidean distances to $C_1(185,72)$ and $C_2(170,56)$:</b>
+<table class="data"><thead><tr><th>Point</th><th>Coords $(x,y)$</th><th>$d(P, C_1)$</th><th>$d(P, C_2)$</th><th>Assigned</th></tr></thead><tbody>
+<tr><td>$P_1$</td><td>$(185, 72)$</td><td>$0.00$</td><td>$\sqrt{15^2 + 16^2} = 21.93$</td><td><b>$C_1$</b></td></tr>
+<tr><td>$P_2$</td><td>$(170, 56)$</td><td>$21.93$</td><td>$0.00$</td><td><b>$C_2$</b></td></tr>
+<tr><td>$P_3$</td><td>$(168, 60)$</td><td>$\sqrt{17^2 + 12^2} = 20.81$</td><td>$\sqrt{2^2 + 4^2} = 4.47$</td><td><b>$C_2$</b></td></tr>
+<tr><td>$P_4$</td><td>$(179, 68)$</td><td>$\sqrt{6^2 + 4^2} = 7.21$</td><td>$\sqrt{9^2 + 12^2} = 15.00$</td><td><b>$C_1$</b></td></tr>
+<tr><td>$P_5$</td><td>$(182, 72)$</td><td>$\sqrt{3^2 + 0^2} = 3.00$</td><td>$\sqrt{12^2 + 16^2} = 20.00$</td><td><b>$C_1$</b></td></tr>
+<tr><td>$P_6$</td><td>$(188, 77)$</td><td>$\sqrt{3^2 + 5^2} = 5.83$</td><td>$\sqrt{18^2 + 21^2} = 27.66$</td><td><b>$C_1$</b></td></tr>
+</tbody></table></li>
+<li><b>Update centroids:</b>
+  <ul>
+  <li>$C_1 = \{P_1, P_4, P_5, P_6\} \Rightarrow \text{new } C_1 = \left(\frac{185+179+182+188}{4},\; \frac{72+68+72+77}{4}\right) = \left(\frac{734}{4},\; \frac{289}{4}\right) = \mathbf{(183.5,\; 72.25)}$.</li>
+  <li>$C_2 = \{P_2, P_3\} \Rightarrow \text{new } C_2 = \left(\frac{170+168}{2},\; \frac{56+60}{2}\right) = \mathbf{(169.0,\; 58.0)}$.</li>
+  </ul>
+</li>
+<li><b>Iteration 2 (check convergence):</b> Recompute distances to $(183.5, 72.25)$ and $(169, 58)$:
+  $P_1$ ($1.52$ vs $21.26 \to C_1$), $P_2$ ($21.13$ vs $2.24 \to C_2$), $P_3$ ($19.76$ vs $2.24 \to C_2$), $P_4$ ($6.19$ vs $14.14 \to C_1$), $P_5$ ($1.52$ vs $19.10 \to C_1$), $P_6$ ($6.54$ vs $26.87 \to C_1$). <b>No point moves → Converged!</b></li>
+</ol>
+<div class="verdict">Answer: Final clusters $C_1 = \{1, 4, 5, 6\}$ with centroid $(183.5, 72.25)$, and $C_2 = \{2, 3\}$ with centroid $(169, 58)$.</div></div>
+
+<figure class="fig"><svg viewBox="0 0 560 245" width="560" role="img" aria-label="2D scatter plot of the Height and Weight dataset showing converged k-Means clusters C1 and C2 and their centroids">
+  <!-- Axes -->
+  <line x1="65" y1="205" x2="520" y2="205" class="s-muted" stroke-width="1.3"/>
+  <line x1="65" y1="205" x2="65" y2="22" class="s-muted" stroke-width="1.3"/>
+  <text x="292" y="236" text-anchor="middle" font-size="11" class="t-muted">Height (x)</text>
+  <text x="22" y="114" text-anchor="middle" font-size="11" class="t-muted" transform="rotate(-90 22 114)">Weight (y)</text>
+  <!-- Grid ticks: x from 165 to 190 (scale 18 px/unit, x0=70 at 165), y from 54 to 80 (scale 6.8 px/unit, y0=200 at 54) -->
+  <g class="s-line" stroke-width="0.6">
+    <line x1="70" y1="205" x2="70" y2="25"/><line x1="160" y1="205" x2="160" y2="25"/>
+    <line x1="250" y1="205" x2="250" y2="25"/><line x1="340" y1="205" x2="340" y2="25"/>
+    <line x1="430" y1="205" x2="430" y2="25"/><line x1="520" y1="205" x2="520" y2="25"/>
+  </g>
+  <text x="70" y="220" text-anchor="middle" font-size="10" class="t-muted">165</text>
+  <text x="160" y="220" text-anchor="middle" font-size="10" class="t-muted">170</text>
+  <text x="250" y="220" text-anchor="middle" font-size="10" class="t-muted">175</text>
+  <text x="340" y="220" text-anchor="middle" font-size="10" class="t-muted">180</text>
+  <text x="430" y="220" text-anchor="middle" font-size="10" class="t-muted">185</text>
+  <text x="520" y="220" text-anchor="middle" font-size="10" class="t-muted">190</text>
+  <text x="56" y="191" text-anchor="end" font-size="10" class="t-muted">56</text>
+  <text x="56" y="136" text-anchor="end" font-size="10" class="t-muted">64</text>
+  <text x="56" y="81" text-anchor="end" font-size="10" class="t-muted">72</text>
+  <text x="56" y="34" text-anchor="end" font-size="10" class="t-muted">79</text>
+  <!-- Cluster ellipses -->
+  <ellipse cx="142" cy="173" rx="46" ry="30" fill="none" class="s-accent2" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <ellipse cx="403" cy="79" rx="102" ry="48" fill="none" class="s-accent" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <!-- Points C2: P2(170,56)->(160,186), P3(168,60)->(124,159) -->
+  <circle cx="160" cy="186" r="5.5" class="f-accent2"/><text x="169" y="194" font-size="10.5">P2(170,56)</text>
+  <circle cx="124" cy="159" r="5.5" class="f-accent2"/><text x="72" y="153" font-size="10.5">P3(168,60)</text>
+  <!-- Final C2 centroid (169,58)->(142,173) -->
+  <rect x="137" y="168" width="10" height="10" class="f-hot"/>
+  <text x="152" y="171" font-size="10.5" font-weight="700" class="f-hot">C2(169, 58)</text>
+  <!-- Points C1: P1(185,72)->(430,78), P4(179,68)->(322,105), P5(182,72)->(376,78), P6(188,77)->(484,44) -->
+  <circle cx="430" cy="78" r="5.5" class="f-accent"/><text x="438" y="83" font-size="10.5">P1(185,72)</text>
+  <circle cx="322" cy="105" r="5.5" class="f-accent"/><text x="276" y="121" font-size="10.5">P4(179,68)</text>
+  <circle cx="376" cy="78" r="5.5" class="f-accent"/><text x="316" y="72" font-size="10.5">P5(182,72)</text>
+  <circle cx="484" cy="44" r="5.5" class="f-accent"/><text x="415" y="39" font-size="10.5">P6(188,77)</text>
+  <!-- Final C1 centroid (183.5, 72.25)->(403, 76) -->
+  <rect x="398" y="71" width="10" height="10" class="f-hot"/>
+  <text x="396" y="64" text-anchor="middle" font-size="10.5" font-weight="700" class="f-hot">C1(183.5, 72.25)</text>
+</svg><figcaption>Converged 2D k-Means clusters for the past-exam Height/Weight dataset (red squares mark final centroids).</figcaption></figure>
+<div class="lab" data-lab="kmeans"></div>
+
+<h3>Strengths, weaknesses &amp; k-Means++ initialisation <span class="src">pp. 16–18</span></h3>
+<table class="compare"><thead><tr><th>Strengths of k-Means</th><th>Weaknesses of k-Means</th></tr></thead><tbody>
+<tr><td><ul>
+  <li>Simple, intuitive, and computationally fast ($O(nKt)$).</li>
+  <li>Monotonically reduces SSE at every iteration until convergence.</li>
+  <li>Works cleanly on well-separated, roughly spherical numerical clusters.</li>
+</ul></td><td><ul>
+  <li><b>Sensitive to outliers:</b> extreme points pull the mean (centroid) and dominate squared error.</li>
+  <li><b>Sensitive to initialisation (local optimum):</b> random seeds can converge to a poor clustering with higher SSE.</li>
+  <li><b>Must specify $K$</b> in advance; struggles with <b>non-spherical / arbitrary shapes</b> or very different sizes.</li>
+  <li><b>Numerical data only:</b> cannot compute means of categorical attributes directly.</li>
+</ul></td></tr>
 </tbody></table>
 
-<figure class="fig"><svg viewBox="0 0 640 210" width="640" role="img" aria-label="Left: three compact blobs grouped by distance. Right: two interleaved arcs grouped by connectivity">
-<text x="20" y="20" font-size="13" font-weight="700">Distance-based</text>
-<line x1="20" y1="190" x2="290" y2="190" class="s-line"/><line x1="20" y1="30" x2="20" y2="190" class="s-line"/>
-<g class="f-hot"><circle cx="70" cy="130" r="5"/><circle cx="85" cy="145" r="5"/><circle cx="60" cy="150" r="5"/><circle cx="80" cy="120" r="5"/><circle cx="95" cy="135" r="5"/></g>
-<g class="f-accent2"><circle cx="160" cy="60" r="5"/><circle cx="178" cy="55" r="5"/><circle cx="170" cy="75" r="5"/><circle cx="190" cy="68" r="5"/><circle cx="155" cy="78" r="5"/></g>
-<g class="f-accent"><circle cx="230" cy="150" r="5"/><circle cx="250" cy="140" r="5"/><circle cx="245" cy="162" r="5"/><circle cx="265" cy="155" r="5"/><circle cx="235" cy="170" r="5"/></g>
-<text x="350" y="20" font-size="13" font-weight="700">Connectivity-based</text>
-<line x1="350" y1="190" x2="620" y2="190" class="s-line"/><line x1="350" y1="30" x2="350" y2="190" class="s-line"/>
-<g class="f-hot"><circle cx="380" cy="120" r="5"/><circle cx="388" cy="95" r="5"/><circle cx="403" cy="74" r="5"/><circle cx="424" cy="60" r="5"/><circle cx="448" cy="55" r="5"/><circle cx="472" cy="62" r="5"/><circle cx="490" cy="78" r="5"/><circle cx="502" cy="100" r="5"/></g>
-<g class="f-accent2"><circle cx="450" cy="100" r="5"/><circle cx="458" cy="125" r="5"/><circle cx="473" cy="146" r="5"/><circle cx="494" cy="160" r="5"/><circle cx="518" cy="165" r="5"/><circle cx="542" cy="158" r="5"/><circle cx="560" cy="142" r="5"/><circle cx="572" cy="120" r="5"/></g>
-</svg><figcaption>Distance-based methods find compact "blobs". Connectivity-based methods can follow chains of nearby points, so they find the two interleaved arcs that a pure distance-to-centre view would cut in half.</figcaption></figure>
+<p><b>Main k-Means variations covered in this course (Slide 16):</b> (1) better initial centroids (<b>k-Means++</b>) and (2) different centre representations (<b>k-Medoids</b>, <b>k-Medians</b>, and <b>k-Modes</b>). In particular, <b>k-Medians</b> replaces the mean with the coordinate-wise median of each cluster so extreme outliers have far less pull on the cluster centre. (Other extensions listed in grey on Slide 16—such as Intelligent/Genetic k-Means and Weighted/Kernel k-Means—are de-emphasized in this course.)</p>
+<p><b>k-Means++</b> fixes bad random starts by spreading the initial centroids apart: pick the first centroid randomly, then choose each subsequent centroid randomly while <b>giving points farther from existing centroids a higher probability of being selected</b>. Repeat until $K$ centroids are selected, then run standard k-Means. On slide p. 17's 1D points $A, B, C, D$, once $A$ is selected as the first centroid, the farthest point $D$ has the highest probability of being selected next.</p>
 
-<h3>Requirements and challenges in clustering <span class="src">p. 9</span></h3>
-<div class="grid two">
-<div class="tile"><h4>✅ Quality</h4><ul>
-<li>Handle <b>different types of data</b> (numerical, categorical, text, …) and <b>mixtures</b> of types</li>
-<li>Discover clusters of <b>different shapes and sizes</b></li>
-<li>Handle <b>noisy data and outliers</b></li></ul></div>
-<div class="tile"><h4>📈 Scalability</h4><ul>
-<li>Work efficiently with <b>large datasets</b></li>
-<li>Handle data with <b>many features</b> (high-dimensional data)</li>
-<li>Handle <b>new or continuously arriving</b> data</li></ul></div>
-<div class="tile"><h4>📏 Constraint-based clustering</h4><p>Allow users to <b>specify rules or requirements</b> for how data should be grouped.</p></div>
-<div class="tile"><h4>🧭 Interpretability and usability</h4><p>Produce clusters that are <b>easy to understand</b> and <b>useful in practice</b>.</p></div>
-</div>
+<h3>Solving outlier sensitivity: k-Medoids &amp; PAM <span class="src">pp. 19–20</span></h3>
+<p><b>Why k-Means breaks on outliers:</b> k-Means uses the <b>mean</b> and minimises <b>squared</b> distances. Consider a 1D cluster $\{1, 2, 3, 4\}$ plus one outlier $100$: the <b>mean</b> jumps from $2.5$ to $\frac{110}{5} = \mathbf{22}$—nowhere near the real group! Its squared error is also dominated by $(100 - 22)^2 = 6{,}084$.</p>
+<p><b>How k-Medoids solves it:</b> Instead of a synthetic mean, k-Medoids represents each cluster by an <b>actual data point</b> called a <b>medoid</b>—the object in the cluster with the smallest <b>total (unsquared / absolute-error) distance</b> to all other members:</p>
+<div class="formula">$$E = \sum_{k=1}^{K} \sum_{x_i \in C_k} \text{dist}(x_i, o_k)$$</div>
+<p>On $\{1, 2, 3, 4, 100\}$, testing each point as medoid gives total distances: $1 \to 105$, $2 \to 102$, $\mathbf{3 \to 101}$, $4 \to 102$, $100 \to 390$. The medoid stays solidly at $\mathbf{3}$ right inside the main cluster!</p>
+
+<figure class="fig"><svg viewBox="0 0 640 210" width="640" role="img" aria-label="Comparison showing an outlier dragging the k-Means centroid far away while the k-Medoids medoid stays anchored inside the cluster">
+  <!-- Left: k-Means -->
+  <rect x="8" y="8" width="302" height="194" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="159" y="29" text-anchor="middle" font-size="12.5" font-weight="700" class="f-hot">k-Means (Mean + Squared Error)</text>
+  <line x1="26" y1="122" x2="292" y2="122" class="s-line" stroke-width="1.2"/>
+  <!-- Main cluster points -->
+  <circle cx="48" cy="112" r="5" class="f-accent"/><circle cx="62" cy="130" r="5" class="f-accent"/>
+  <circle cx="72" cy="108" r="5" class="f-accent"/><circle cx="80" cy="126" r="5" class="f-accent"/>
+  <circle cx="58" cy="118" r="5" class="f-accent"/>
+  <!-- Old centroid ghost -->
+  <circle cx="64" cy="118" r="6" fill="none" class="s-muted" stroke-dasharray="3 2" stroke-width="1.3"/>
+  <text x="64" y="152" text-anchor="middle" font-size="10" class="t-muted">true centre</text>
+  <!-- Outlier -->
+  <circle cx="272" cy="118" r="6" class="f-warn"/>
+  <text x="272" y="102" text-anchor="middle" font-size="10.5" font-weight="700" class="f-warn">Outlier (100)</text>
+  <!-- Shifted centroid -->
+  <line x1="72" y1="118" x2="152" y2="118" class="s-hot" stroke-width="2"/>
+  <polygon points="154,118 146,113 146,123" class="f-hot"/>
+  <rect x="156" y="112" width="12" height="12" class="f-hot"/>
+  <text x="162" y="98" text-anchor="middle" font-size="10.5" font-weight="700" class="f-hot">Dragged mean (22)</text>
+  <text x="159" y="184" text-anchor="middle" font-size="10" class="t-muted">Centroid pulled into empty space → distorted boundary</text>
+
+  <!-- Right: k-Medoids -->
+  <rect x="330" y="8" width="302" height="194" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="481" y="29" text-anchor="middle" font-size="12.5" font-weight="700" class="f-accent">k-Medoids / PAM (Actual Point + Absolute Cost)</text>
+  <line x1="348" y1="122" x2="614" y2="122" class="s-line" stroke-width="1.2"/>
+  <!-- Main cluster points -->
+  <circle cx="370" cy="112" r="5" class="f-accent"/><circle cx="384" cy="130" r="5" class="f-accent"/>
+  <circle cx="394" cy="108" r="5" class="f-accent"/><circle cx="402" cy="126" r="5" class="f-accent"/>
+  <!-- Medoid highlighted -->
+  <circle cx="384" cy="118" r="9" fill="none" class="s-accent2" stroke-width="2.2"/>
+  <circle cx="384" cy="118" r="5" class="f-accent2"/>
+  <text x="386" y="92" text-anchor="middle" font-size="10.5" font-weight="700" class="f-accent2">Medoid (3) stays anchored</text>
+  <!-- Outlier -->
+  <circle cx="594" cy="118" r="6" class="f-warn"/>
+  <text x="594" y="102" text-anchor="middle" font-size="10.5" font-weight="700" class="f-warn">Outlier (100)</text>
+  <line x1="395" y1="118" x2="585" y2="118" class="s-muted" stroke-dasharray="4 3" stroke-width="1.2"/>
+  <text x="490" y="138" text-anchor="middle" font-size="10" class="t-muted">linear distance (not squared)</text>
+  <text x="481" y="184" text-anchor="middle" font-size="10" class="t-muted">Actual central object minimises sum of distances → robust</text>
+</svg><figcaption>An extreme outlier drags the k-Means centroid into empty space, whereas k-Medoids keeps its centre anchored at an actual central object.</figcaption></figure>
+
+<p><b>PAM (Partitioning Around Medoids) — swap-based algorithm:</b></p>
+<ol class="steps">
+<li>Select $K$ actual data points as initial medoids.</li>
+<li>Assign every non-medoid point to its nearest medoid and compute the total cost (sum of distances).</li>
+<li>Evaluate <b>all possible swaps</b> between a current medoid $o_i$ and a non-medoid point $o_{\text{random}}$.</li>
+<li>Perform the single swap that <b>reduces the total cost the most</b>.</li>
+<li>Repeat Steps 2–4 until no swap reduces total cost.</li>
+</ol>
+<p><b>PAM example (slide p. 20, $K=2$, Manhattan distance):</b> With 10 grid points and initial medoids $(3,8)$ and $(6,4)$, total cost $= 19$. Evaluating swaps reveals that replacing $(6,4)$ with $(7,4)$ drops total cost to $\mathbf{18}$ (a negative change of $-1$), so PAM accepts the swap and stops once no further swap improves cost. <b>Trade-off:</b> PAM is far more robust to outliers than k-Means, but evaluating all $K(n-K)$ swaps per iteration is computationally expensive for large datasets.</p>
+<div class="lab" data-lab="pam"></div>
+
+<h3>k-Modes: partitioning categorical data <span class="src">p. 21</span></h3>
+<p>Converting categorical attributes into dummy binary features inflates dimensionality and hurts clustering quality. <b>k-Modes</b> adapts k-Means directly to categorical data in two ways:</p>
+<ul>
+<li><b>Dissimilarity:</b> count the number of categorical attributes that <b>do not match</b> (simple matching dissimilarity).</li>
+<li><b>Cluster representative (mode):</b> update each cluster centre using the <b>most frequent category</b> of every attribute within the cluster.</li>
+</ul>
+<p><b>Mini-example:</b> If Cluster 1 holds records <code>(Red, S, Cash)</code>, <code>(Red, M, Cash)</code>, and <code>(Blue, S, Card)</code>, the updated mode is <code>(Red, S, Cash)</code>. A new point <code>(Red, L, Card)</code> has 2 mismatches against this mode (Size and Payment).</p>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Classify (CLO 2):</b> "A customer can belong to 'sports fans' with 0.7 and 'tech buyers' with 0.3" → <b>non-exclusive (fuzzy)</b> membership. "Each email belongs to exactly one topic group" → <b>exclusive (hard)</b>.</li>
-<li><b>Match the pair:</b> structure → single-level vs. hierarchical; membership → exclusive vs. non-exclusive; similarity → distance vs. connectivity; space → full vs. subspace.</li>
-<li><b>List question:</b> "State the requirements of clustering": quality (data types, shapes/sizes, noise/outliers), scalability (large, high-dimensional, streaming data), constraint-based, interpretability &amp; usability.</li>
-<li><b>MCQ:</b> "Handling data with many features" belongs under <b>scalability</b>, not quality.</li></ul></div>
+<ul>
+<li><b>2D &amp; 1D k-Means calculation (VERY high frequency — 2020, 2023, 2024 finals):</b> Expect to compute Euclidean distances, assign points to $C_1/C_2$, recompute mean centroids, and repeat until convergence. Always write the full table of distances!</li>
+<li><b>Essay (2024 final Q8):</b> "Explain why k-Means is sensitive to outliers and how k-Medoids solves it." Hit all 4 marks: (1) k-Means uses mean + squared distance, (2) outliers drag the mean &amp; dominate SSE, (3) k-Medoids uses an actual data object (medoid), (4) minimises absolute-error / sum of distances → robust.</li>
+<li><b>Conceptual MCQs:</b> k-Means++ gives points farther from existing centroids a higher probability of being selected; k-Medians uses coordinate medians; k-Modes counts mismatches and updates via the mode; PAM's weakness is high swap cost.</li>
+</ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Mixing up "subspace" (which <b>features</b> are used) with "hierarchical" (how many <b>levels</b> of groups).</li>
-<li>Thinking fuzzy membership values are arbitrary: for one point they describe how strongly it belongs to each cluster (0.6 / 0.3 / 0.1 in the slide add up to 1).</li></ul></div>
+<ul>
+<li>Stopping after <b>one</b> k-Means iteration without checking whether the new centroids cause any point to switch clusters (like $10, 11, 12$ in the 1D example!).</li>
+<li>Forgetting to <b>square</b> Euclidean distances when computing SSE (or confusing SSE with PAM's unsquared sum of distances).</li>
+<li>Thinking a k-Means centroid must be one of the original data points—only a <b>medoid</b> must be an actual data point; a centroid is usually a fractional average not in the dataset.</li>
+</ul></div>

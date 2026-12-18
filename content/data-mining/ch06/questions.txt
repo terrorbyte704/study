@@ -1,0 +1,427 @@
+=== mcq | sub=6.1 | src=past:2024-221 Q1.11 | marks=0.75
+Q: Classification predicts ______ labels, whereas regression (numeric prediction) predicts ______ values.
+- Continuous; discrete nominal || This reverses the two tasks: classification handles discrete categories, while regression handles continuous numbers.
+* Categorical; numeric || Correct: classification predicts categorical (discrete/nominal) class labels, while regression predicts continuous numeric targets.
+- Unlabelled; predefined nominal || Unlabelled data belong to unsupervised clustering, not supervised classification.
+- Numeric; unordered categorical || This swaps the targets: numeric targets belong to regression, and categorical labels belong to classification.
+E: Slide p. 6: Classification predicts categorical (discrete/nominal) class labels (e.g., Play Golf = Yes/No), whereas numeric prediction models continuous-valued functions (e.g., exam mark).
+
+=== mcq | sub=6.1 | src=gen
+Q: How is a standard decision tree constructed from training data?
+* Top-down, recursive, divide-and-conquer || Correct: all examples start at the root and are recursively partitioned down branches using an attribute selection measure.
+- Bottom-up, iterative, agglomerative merging || Bottom-up agglomerative merging describes hierarchical clustering (Ch 8), not decision tree induction.
+- Random-walk, non-recursive, breadth-first search || Trees are built systematically using an attribute selection measure, not by random walks.
+- Lazy, instance-based, nearest-neighbour lookup || Lazy instance-based lookup describes k-NN and CBR; decision trees are eager model-based learners.
+E: Slide p. 11: decision tree construction is top-down, recursive, and divide-and-conquer, starting with all training examples at the root.
+
+=== mcq | sub=6.1 | src=gen
+Q: Which statement is a genuine <b>advantage</b> of decision trees?
+- They are completely insensitive to small changes or noise in training data || False: instability and sensitivity to noise are major weaknesses of decision trees (p. 15).
+- Their greedy splitting always guarantees the globally optimal tree || False: finding the optimal tree is NP-hard, so greedy heuristics are used instead.
+- They require min-max feature normalisation before computing any split || False: normalisation is required for distance-based k-NN, not for decision trees.
+* They are white-box, non-parametric models needing no feature normalisation || Correct: every path is an interpretable rule, no distribution/independence assumption is made, and thresholds are scale-invariant.
+E: Slides pp. 14–15: decision trees are white-box, easy to explain, tolerate missing data, need no normalisation, and make no distribution or attribute-independence assumptions.
+
+=== tf | sub=6.1 | src=gen
+Q: To estimate a classifier's accuracy reliably, the test set should reuse the same records that were used in the training set.
+ANS: false
+FIX: The test set must be independent of the training set; otherwise the model is evaluated on data it already memorised.
+E: Slide p. 8 explicitly states that the test set must be independent of the training set.
+
+=== blank | sub=6.1 | src=gen
+Q: When a test set is used to select or refine models before final testing, it is called a ______ set.
+ANS: validation | development | validation (development)
+E: Slide p. 8: a test set used to select or refine models is called a validation (or development) set.
+
+=== calc | sub=6.1 | src=gen | marks=1.5
+Q: <p>To find the best binary split for a continuous attribute <b>Age</b> at a decision-tree node, the observed values are <b>28, 16, 22, 18, 26</b>. Sort the values in ascending order and compute the four candidate split midpoints $P_1 &lt; P_2 &lt; P_3 &lt; P_4$ using $\dfrac{a_i + a_{i+1}}{2}$.</p>
+ANS: P1 = 17 ; tol=0.01
+ANS: P2 = 20 ; tol=0.01
+ANS: P3 = 24 ; tol=0.01
+ANS: P4 = 27 ; tol=0.01
+S: <ol class="steps">
+<li><b>Sort ascending:</b> $16,\ 18,\ 22,\ 26,\ 28$ ($n = 5$ distinct values yield $n - 1 = 4$ candidate split points).</li>
+<li><b>Compute adjacent midpoints $(a_i + a_{i+1})/2$:</b><br>
+• $P_1 = (16 + 18)/2 = \mathbf{17}$<br>
+• $P_2 = (18 + 22)/2 = \mathbf{20}$<br>
+• $P_3 = (22 + 26)/2 = \mathbf{24}$<br>
+• $P_4 = (26 + 28)/2 = \mathbf{27}$</li>
+<li><b>Next step in induction:</b> Evaluate Information Gain for each binary split $A \le P_i$ vs. $A &gt; P_i$ and choose the split point with maximum gain.</li>
+</ol>
+E: Slide p. 13: always sort continuous values first, compute adjacent midpoints $(a_i + a_{i+1})/2$, and pick the split point giving maximum information gain.
+
+=== essay | sub=6.1 | src=gen | marks=2
+Q: State the three stopping conditions for decision tree partitioning, explain how a leaf assigns its class, and describe the two ways a decision tree handles a continuous-valued attribute.
+R: Stopping condition 1: all samples at the node belong to the same class (pure)
+R: Stopping condition 2: no remaining attributes for further partitioning
+R: Stopping condition 3: no samples left in a branch
+R: Leaf prediction uses majority voting (or parent majority if the branch is empty)
+R: Continuous attribute methods: (1) discretize into ranges, or (2) sort values, test midpoints (a_i + a_{i+1})/2, and split at the point P with maximum information gain (A <= P vs A > P)
+M: <p>Partitioning in a decision tree stops when any of three conditions holds: (1) <b>all samples at the node belong to the same class</b> (pure node), (2) <b>no remaining attributes</b> are available for further partitioning, or (3) <b>no samples are left</b> for a branch. A leaf assigns its predicted class using <b>majority voting</b> among its training samples (or the parent node's majority class for an empty branch).</p><p>To handle a <b>continuous-valued attribute</b> $A$, the tree can either (1) <b>discretize</b> it into categorical ranges (e.g., age buckets), or (2) <b>sort</b> its values, form candidate midpoints $(a_i + a_{i+1})/2$ between adjacent values, compute the information gain of each binary split $A \le P$ vs. $A &gt; P$, and select the split point $P$ with the maximum gain.</p>
+E: Combines slides pp. 12–13 directly.
+
+=== mcq | sub=6.2 | src=past:2024-221 Q1.1 | marks=0.75
+Q: At a decision-tree node, four candidate splits have the following Information Gains: $\text{Gain}(\text{Sunny}) = 0.394$, $\text{Gain}(\text{Cloudy}) = 0.317$, $\text{Gain}(\text{Rainy}) = 0.315$, and $\text{Gain}(\text{Foggy}) = 0.294$. Which attribute will the decision tree choose?
+* Sunny || Correct: ID3/C4.5 always selects the attribute with the highest Information Gain (0.394).
+- Cloudy || 0.317 is the second highest, not the maximum gain.
+- Rainy || 0.315 removes less uncertainty than Sunny (0.394).
+- Foggy || 0.294 is the lowest gain; never pick the minimum gain (that confuses gain with conditional entropy).
+E: Higher Information Gain means a greater reduction in entropy (uncertainty), so the algorithm selects the maximum: Sunny (0.394).
+
+=== mcq | sub=6.2 | src=twin:2024-221 Q1.1
+Q: A university dataset includes <code>Student_ID</code> (unique for every student) alongside <code>Attendance</code> and <code>Study_Hours</code>. Why does C4.5 prefer <b>Gain Ratio</b> over raw Information Gain here?
+- Raw Information Gain always assigns Student_ID a gain of zero || False: Student_ID produces pure 1-record leaves, giving the maximum possible Information Gain.
+- Gain Ratio ignores the number of branches and rewards deep trees || False: Gain Ratio explicitly penalises attributes with many branches via SplitInfo.
+* Raw Gain favours many-valued IDs; Gain Ratio penalises broad splits || Correct: dividing Gain by SplitInfo penalises splits into many small partitions that cannot generalise to new students.
+- Gain Ratio works only on binary numeric splits and skips categorical columns || False: Gain Ratio works on multi-valued categorical attributes specifically to curb multi-valued bias.
+E: Slide p. 30: Information Gain is biased toward attributes with many distinct values (like Student ID); Gain Ratio normalises Gain by SplitInfo.
+
+=== mcq | sub=6.2 | src=gen
+Q: For a binary classification node (Yes/No), what is the entropy $H(D)$ when the node contains (i) 8 Yes and 0 No, and (ii) 4 Yes and 4 No?
+- (i) 1.0 bit and (ii) 0.0 bits || This swaps pure and maximally mixed nodes: pure is 0, while 50/50 is 1.
+- (i) 0.5 bits and (ii) 0.5 bits || Entropy is 0 for a pure node and 1.0 for a 50/50 binary split, not 0.5 for either.
+- (i) 0.0 bits and (ii) 0.693 bits || 0.693 comes from mistakenly using natural log (ln) instead of log base 2.
+* (i) 0.0 bits and (ii) 1.0 bit || Correct: a pure node has zero uncertainty (0), and an even two-class split hits the maximum binary entropy of 1 bit.
+E: Slide p. 16: pure node → $H = -1\log_2 1 = 0$; 50/50 binary node → $H = -0.5\log_2 0.5 - 0.5\log_2 0.5 = 1$.
+
+=== tf | sub=6.2 | src=gen
+Q: When computing $\text{SplitInfo}(D|A)$ for Gain Ratio, you must use the class counts (Yes and No) inside each branch.
+ANS: false
+FIX: SplitInfo uses only the branch size proportions $|D_j|/|D|$ and ignores the class labels completely.
+E: Slide p. 30: $\text{SplitInfo}(D|A) = -\sum_j \frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}$ measures only how broadly $A$ partitions the data.
+
+=== blank | sub=6.2 | src=gen
+Q: To correct Information Gain's bias toward attributes with many distinct values, C4.5 divides Information Gain by SplitInfo to obtain the ______.
+ANS: gain ratio | GainRatio | Gain Ratio
+E: Slide p. 30: $\text{GainRatio}(A) = \text{Gain}(A) / \text{SplitInfo}(D|A)$.
+
+=== calc | sub=6.2 | src=twin:2020-a p.5 | marks=3
+Q: <p>A training node has <b>10 students</b>: <b>6 Pass</b> and <b>4 Fail</b>. Splitting on attribute <b>Homework</b> yields two branches: <b>Done</b> (5 Pass, 1 Fail) and <b>Missed</b> (1 Pass, 3 Fail). Compute $H(D)$, conditional entropy $H(D|\text{Homework})$, $\text{Gain}(\text{Homework})$, and $\text{GainRatio}(\text{Homework})$ to 3 decimal places.</p>
+ANS: H(D) = 0.971 ; tol=0.005
+ANS: H(D|Homework) = 0.715 ; tol=0.005
+ANS: Gain(Homework) = 0.256 ; tol=0.005
+ANS: GainRatio(Homework) = 0.264 ; tol=0.005
+S: <ol class="steps">
+<li><b>Parent entropy $H(D)$:</b> $-\tfrac{6}{10}\log_2\tfrac{6}{10} - \tfrac{4}{10}\log_2\tfrac{4}{10} = 0.4422 + 0.5288 = \mathbf{0.971}$.</li>
+<li><b>Branch entropies:</b><br>
+• Done (5P, 1F; size 6): $H(\text{Done}) = -\tfrac{5}{6}\log_2\tfrac{5}{6} - \tfrac{1}{6}\log_2\tfrac{1}{6} = 0.2192 + 0.4308 = 0.6500$.<br>
+• Missed (1P, 3F; size 4): $H(\text{Missed}) = -\tfrac{1}{4}\log_2\tfrac{1}{4} - \tfrac{3}{4}\log_2\tfrac{3}{4} = 0.5000 + 0.3113 = 0.8113$.</li>
+<li><b>Conditional entropy:</b> $H(D|\text{Homework}) = \tfrac{6}{10}(0.6500) + \tfrac{4}{10}(0.8113) = 0.3900 + 0.3245 = \mathbf{0.715}$ (0.7145).</li>
+<li><b>Information Gain:</b> $\text{Gain} = 0.9710 - 0.7145 = \mathbf{0.256}$ (0.2564).</li>
+<li><b>SplitInfo &amp; Gain Ratio:</b> Branch sizes are 6 and 4 out of 10, so $\text{SplitInfo} = -\tfrac{6}{10}\log_2\tfrac{6}{10} - \tfrac{4}{10}\log_2\tfrac{4}{10} = 0.9710$. Thus $\text{GainRatio} = \dfrac{0.2564}{0.9710} = \mathbf{0.264}$.</li>
+</ol>
+E: Classic CLO4 exam pattern: compute parent entropy, each child's entropy, weighted conditional entropy, Gain, SplitInfo (from branch sizes only), and GainRatio.
+
+=== essay | sub=6.2 | src=gen | marks=2
+Q: Explain why Information Gain is biased toward attributes with many distinct values, give a concrete example, and explain how Gain Ratio solves the problem.
+R: Information gain prefers splits producing pure child nodes regardless of branch count
+R: Concrete example: Student ID (or transaction ID) creates one pure single-record branch per value, giving maximum gain
+R: Such a split memorises training IDs and cannot generalise to unseen records
+R: Gain Ratio divides Gain(A) by SplitInfo(D|A), the entropy of branch-size proportions |D_j|/|D|
+R: Many small branches produce a large SplitInfo (e.g., log2 v), heavily penalising high-cardinality attributes
+M: <p><b>Information Gain</b> rewards any attribute that produces pure child partitions, even if it does so by splitting the dataset into dozens of tiny branches. For example, splitting on <b>Student ID</b> creates one branch per student, making every leaf 100% pure and giving the maximum possible gain—yet the resulting split is useless for predicting new students.</p><p><b>Gain Ratio</b> solves this bias by normalising Information Gain with <b>SplitInfo</b>: $\text{GainRatio}(A) = \text{Gain}(A)/\text{SplitInfo}(D|A)$, where $\text{SplitInfo}(D|A) = -\sum_j \frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}$ measures how broadly $A$ partitions the records (ignoring class labels). Attributes with many small branches yield a large SplitInfo (up to $\log_2 v$), reducing their Gain Ratio so truly informative splits win.</p>
+E: Slide p. 30 core concept.
+
+=== mcq | sub=6.3 | src=past:2024-221 Q1.13 | marks=0.75
+Q: You wake up and see that the morning is <b>cloudy</b>, and you want to know the chance that it will <b>rain</b> today. Which probability represents this updated (posterior) chance of rain?
+- $P(\text{Cloud} \mid \text{Rain})$ — the likelihood of cloudy mornings on rainy days || Careful! That is the likelihood (how often rainy days start cloudy, 50% in the slides), NOT the chance of rain given a cloudy morning.
+* $P(\text{Rain} \mid \text{Cloud})$ — the posterior probability of rain || Correct: we observed Cloud and want the probability of Rain, which is $P(\text{Rain}\mid\text{Cloud}) = \frac{P(\text{Cloud}\mid\text{Rain})P(\text{Rain})}{P(\text{Cloud})}$.
+- $P(\text{Rain})$ — the prior probability of rain before checking the sky || The prior ignores today's observed clouds; once we see clouds we update to the posterior.
+- $P(\text{Cloud})$ — the evidence probability of any morning being cloudy || Evidence is the probability of seeing clouds overall, not the probability of rain.
+E: Past exam 2024-221 Q1.13 (slides pp. 32–35). Always read the vertical bar "|" as "given": "given the morning is cloudy, chance of rain" = $P(\text{Rain}\mid\text{Cloud})$ (<b>posterior</b>, 12.5% in the slide picnic example), whereas $P(\text{Cloud}\mid\text{Rain})$ is the <b>likelihood</b> (50%).
+
+=== mcq | sub=6.3 | src=twin:2024-221 Q1.13
+Q: Out of <b>200 past days</b>, <b>30</b> were rainy and <b>80</b> started cloudy. Exactly <b>18</b> of the rainy days started cloudy. If today starts cloudy, what is the posterior probability $P(\text{Rain} \mid \text{Cloud})$?
+- 0.600 (60.0%) || 18/30 = 0.600 is the likelihood $P(\text{Cloud}\mid\text{Rain})$, not the posterior $P(\text{Rain}\mid\text{Cloud})$.
+- 0.150 (15.0%) || 30/200 = 0.150 is the prior $P(\text{Rain})$ before looking at the sky.
+* 0.225 (22.5%) || Correct: $P(\text{Rain}\mid\text{Cloud}) = \frac{(18/30)(30/200)}{80/200} = \frac{18}{80} = 0.225$ (22.5%).
+- 0.400 (40.0%) || 80/200 = 0.400 is the evidence $P(\text{Cloud})$, not the posterior.
+E: Bayes' theorem: $P(\text{Rain}\mid\text{Cloud}) = \frac{0.60 \times 0.15}{0.40} = 0.225$, which matches direct counting inside the cloudy column ($18/80$).
+
+=== mcq | sub=6.3 | src=gen
+Q: Among 1,000 tuples of a class, attribute <code>income</code> has 3 values with counts: low = 0, medium = 990, high = 10. Using the <b>Laplacian correction</b>, what is the corrected probability for <code>income = low</code>?
+* 1 / 1003 || Correct: add 1 to each of the 3 value counts, so the numerator becomes 0 + 1 = 1 and the denominator becomes 1000 + 3 = 1003.
+- 1 / 1001 || Adding 1 only to the zero count breaks probability normalisation (sum would exceed 1); add 1 to all q = 3 values.
+- 1 / 1000 || Keeping the denominator at 1000 makes the three probabilities sum to 1003/1000, not 1.
+- 0 / 1003 || Leaving the numerator at 0 fails to solve the zero-probability problem.
+E: Slide p. 45 exact worked example: $(0+1)/(1000+3) = 1/1003$, $991/1003$, $11/1003$.
+
+=== tf | sub=6.3 | src=gen
+Q: When comparing classes with Naïve Bayes to predict a record's label, the evidence denominator $P(\mathbf{X})$ can be omitted because it is the same for every class.
+ANS: true
+E: Slide p. 36: $P(C\mid \mathbf{X}) \propto P(\mathbf{X}\mid C)P(C)$; dividing every class score by the same positive constant $P(\mathbf{X})$ never changes which class is largest.
+
+=== blank | sub=6.3 | src=gen
+Q: Adding 1 to every feature-value count to prevent a single zero conditional probability from wiping out the entire Naïve Bayes product is called the ______ correction.
+ANS: Laplacian | Laplace
+E: Slide p. 45: the Laplacian correction (or Laplacian estimator) replaces $c/n$ with $(c+1)/(n+q)$.
+
+=== calc | sub=6.3 | src=past:2020-a p.5 | marks=3
+Q: <p>Using the 14-row Play Golf training set from this chapter (<b>9 Yes, 5 No</b>) with likelihoods summarised below, apply <b>Naïve Bayes</b> to classify the new day $X = (\text{Outlook}=\text{Rainy},\ \text{Temp}=\text{Mild},\ \text{Humidity}=\text{Normal},\ \text{Windy}=\text{True})$. Compute the unnormalised scores $\text{Score}(\text{Yes})$ and $\text{Score}(\text{No})$ (to 5 decimal places) and the normalised posterior $P(\text{Yes}\mid X)$ as a percentage (to 2 decimal places).</p>
+<table class="data"><thead><tr><th>Feature value</th><th>Count with Yes (of 9)</th><th>Count with No (of 5)</th></tr></thead><tbody>
+<tr><td>Outlook = Rainy</td><td>2</td><td>3</td></tr>
+<tr><td>Temp = Mild</td><td>4</td><td>2</td></tr>
+<tr><td>Humidity = Normal</td><td>6</td><td>1</td></tr>
+<tr><td>Windy = True</td><td>3</td><td>3</td></tr></tbody></table>
+ANS: Score(Yes) = 0.01411 ; tol=0.0002
+ANS: Score(No) = 0.01029 ; tol=0.0002
+ANS: P(Yes|X) (%) = 57.84 ; tol=0.2
+S: <ol class="steps">
+<li><b>Priors:</b> $P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$.</li>
+<li><b>Formula:</b> $\text{Score}(C) = P(C) \times P(\text{Rainy}\mid C) \times P(\text{Mild}\mid C) \times P(\text{Normal}\mid C) \times P(\text{True}\mid C)$.</li>
+<li><b>Score(Yes):</b> $\tfrac{9}{14} \times \tfrac{2}{9} \times \tfrac{4}{9} \times \tfrac{6}{9} \times \tfrac{3}{9} = \tfrac{2}{14} \times \tfrac{4}{9} \times \tfrac{2}{3} \times \tfrac{1}{3} = \tfrac{16}{1134} = \mathbf{0.01411}$.</li>
+<li><b>Score(No):</b> $\tfrac{5}{14} \times \tfrac{3}{5} \times \tfrac{2}{5} \times \tfrac{1}{5} \times \tfrac{3}{5} = \tfrac{3}{14} \times \tfrac{6}{125} = \tfrac{18}{1750} = \mathbf{0.01029}$.</li>
+<li><b>Normalised posterior:</b> $\text{Total} = 0.01411 + 0.01029 = 0.02440$. $P(\text{Yes}\mid X) = \dfrac{0.01411}{0.02440} = \mathbf{57.84\%}$ ($P(\text{No}\mid X) = 42.16\%$).</li>
+<li><b>Decision:</b> Score(Yes) &gt; Score(No) → predict <b>Play Golf = Yes</b>.</li>
+</ol>
+E: Past exam 2020-a p. 5 worked on this term's Play Golf table. Notice likelihoods always divide by the class total (9 for Yes, 5 for No).
+
+=== essay | sub=6.3 | src=gen | marks=2
+Q: Explain what makes Naïve Bayes "naïve", describe the zero-probability problem and how it is fixed, and name the model used when feature dependencies must be represented explicitly.
+R: "Naïve" = assumes class-conditional independence among features so P(X|C) factors into a product of P(x_i|C)
+R: Realistic counterexample where clues correlate (e.g., fever and cough)
+R: Zero-probability problem: a single zero count makes the entire product 0 regardless of other strong features
+R: Fix: Laplacian correction adds 1 to every count and q (number of attribute values) to the denominator
+R: Dependencies between features are modelled explicitly by Bayesian Belief Networks
+M: <p>Naïve Bayes is called <b>"naïve"</b> because it assumes all input features are <b>conditionally independent</b> given the class label, allowing $P(\mathbf{X}\mid C) = \prod_i P(x_i\mid C)$. In reality clues often correlate—for example, <b>fever and cough</b> frequently occur together.</p><p>Because likelihoods are multiplied, a single unseen feature value with count 0 yields $P(x_i\mid C) = 0$ and forces the entire class score to <b>0</b> (the <b>zero-probability problem</b>). This is fixed by the <b>Laplacian correction</b>, which adds 1 to each value's count and $q$ (number of distinct values) to the denominator: $(c+1)/(n+q)$. When dependencies among attributes must be captured directly, <b>Bayesian Belief Networks</b> are used instead.</p>
+E: Slides pp. 37, 45–46.
+
+=== mcq | sub=6.4 | src=gen
+Q: How do <b>lazy learners</b> (such as k-NN) differ from <b>eager learners</b> (such as decision trees)?
+- Lazy learners build a compact parametric model before seeing any test data || That describes eager learners; lazy learners store records without building a model upfront.
+- Lazy learners require slow training runs and deliver instant predictions || This reverses the speed trade-off: lazy learners train fast and predict slowly.
+- Lazy learners cannot be applied to numeric prediction problems || False: k-NN predicts numeric targets by averaging the k nearest neighbours' values.
+* Lazy learners store records and defer work to prediction time || Correct: training is nearly instant, while most computation happens when classifying a new record.
+E: Slide p. 48: Eager = learn first, predict later (slow train, fast predict); Lazy = store first, calculate when needed (fast train, slow predict).
+
+=== mcq | sub=6.4 | src=gen
+Q: In k-NN classification, what happens when $k$ is chosen <b>too small</b> (e.g., $k = 1$) versus <b>too large</b>?
+- Small k underfits with a smooth boundary; large k overfits local noise || This reverses both effects: small k overfits noise, while large k oversmooths and underfits.
+* Small k overfits local noise; large k ignores local patterns and underfits || Correct: small k produces complex, noise-sensitive boundaries, whereas overly large k smooths away local structure.
+- Small k guarantees zero test error; large k guarantees zero training error || Small k (k=1) achieves 0 training error on distinct points, not 0 test error.
+- Both very small k and very large k always produce identical linear boundaries || Changing k drastically alters boundary complexity, as shown in the k=3, 5, 117 plots.
+E: Slides pp. 52–53: tune k on validation data and use an odd k for binary problems to reduce ties.
+
+=== mcq | sub=6.4 | src=gen
+Q: Why should numeric features normally be <b>normalised</b> before applying k-NN with Euclidean distance?
+- Euclidean distance is undefined whenever features contain values above 100 || False: the formula is mathematically defined for any real numbers, just scale-biased.
+- Normalisation eliminates the need to choose a value for the parameter k || False: k must still be tuned on validation data after normalisation.
+* Large-range features would otherwise dominate the distance metric || Correct: e.g., salary measured in thousands swamps a 1–5 rating even if salary is less informative.
+- Normalisation converts k-NN from a lazy learner into an eager learner || False: k-NN remains lazy regardless of feature scaling.
+E: Slide p. 51: large-scale attributes dominate squared differences unless features are scaled to comparable ranges.
+
+=== tf | sub=6.4 | src=gen
+Q: Case-Based Reasoning (CBR) compares records solely by Euclidean distance and never adapts past solutions.
+ANS: false
+FIX: Unlike k-NN's numerical distance, CBR uses richer case descriptions and adapts previous solutions through the Retrieve → Reuse → Revise → Retain cycle.
+E: Slides pp. 56–57: CBR retrieves similar cases, reuses and revises their solutions, and retains new cases.
+
+=== blank | sub=6.4 | src=gen
+Q: The four steps of Case-Based Reasoning (the 4 R's) are Retrieve, Reuse, ______, and Retain.
+ANS: Revise | revise
+E: Slide p. 56: Retrieve a similar case → Reuse its solution → Revise (adapt) it when necessary → Retain the new experience.
+
+=== calc | sub=6.4 | src=gen | marks=2
+Q: <p>A <b>distance-weighted k-NN</b> classifier ($k = 3$, weight $w = 1/d^2$) classifies query $q = (5, 5)$ using its 3 nearest training points: $P_1 = (5, 6)$ (Class <b>Yes</b>), $P_2 = (5, 2)$ (Class <b>No</b>), and $P_3 = (2, 5)$ (Class <b>No</b>). Compute the Euclidean distances $d_1, d_2$ and the total weighted votes for <b>Yes</b> and <b>No</b> (to 3 decimal places).</p>
+ANS: d1 = 1 ; tol=0.01
+ANS: d2 = 3 ; tol=0.01
+ANS: Total weight (Yes) = 1 ; tol=0.01
+ANS: Total weight (No) = 0.222 ; tol=0.005
+S: <ol class="steps">
+<li><b>Distances from $q = (5, 5)$:</b><br>
+• $d_1 = \sqrt{(5-5)^2 + (6-5)^2} = \sqrt{1} = \mathbf{1}$ (Yes).<br>
+• $d_2 = \sqrt{(5-5)^2 + (2-5)^2} = \sqrt{9} = \mathbf{3}$ (No).<br>
+• $d_3 = \sqrt{(2-5)^2 + (5-5)^2} = \sqrt{9} = \mathbf{3}$ (No).</li>
+<li><b>Weights ($w = 1/d^2$):</b> $w_1 = 1/1^2 = 1.000$; $w_2 = 1/3^2 = 0.111$; $w_3 = 1/3^2 = 0.111$.</li>
+<li><b>Sum per class:</b> $\text{Yes} = \mathbf{1.000}$; $\text{No} = 0.111 + 0.111 = \mathbf{0.222}$.</li>
+<li><b>Decision:</b> Standard unweighted voting would predict No (2 vs. 1), but distance weighting flips the prediction to <b>Yes</b> ($1.000 &gt; 0.222$).</li>
+</ol>
+E: Slide p. 54: distance-weighted k-NN uses $1/d^2$ so a very close neighbour outweighs farther ones.
+
+=== calc | sub=6.4 | src=gen | marks=2
+Q: <p>A <b>k-NN numeric prediction</b> model ($k = 3$, Euclidean distance) predicts the exam mark for a new student $q = (\text{Hours}=5,\ \text{Quizzes}=6)$ using the five stored training records below. Find the distance to the <b>3rd nearest neighbour</b> and the <b>predicted exam mark</b>.</p>
+<table class="data"><thead><tr><th>Student</th><th>Hours ($x_1$)</th><th>Quizzes ($x_2$)</th><th>Exam Mark ($y$)</th></tr></thead><tbody>
+<tr><td>$S_1$</td><td>1</td><td>6</td><td>55</td></tr>
+<tr><td>$S_2$</td><td>5</td><td>4</td><td>71</td></tr>
+<tr><td>$S_3$</td><td>9</td><td>9</td><td>96</td></tr>
+<tr><td>$S_4$</td><td>6</td><td>6</td><td>80</td></tr>
+<tr><td>$S_5$</td><td>8</td><td>6</td><td>89</td></tr></tbody></table>
+ANS: 3rd nearest distance = 3 ; tol=0.01
+ANS: Predicted mark = 80 ; tol=0.05
+S: <ol class="steps">
+<li><b>Euclidean distances from $q = (5, 6)$:</b><br>
+• $S_1(1,6)$: $\sqrt{(1-5)^2 + (6-6)^2} = \sqrt{16} = 4$<br>
+• $S_2(5,4)$: $\sqrt{(5-5)^2 + (4-6)^2} = \sqrt{4} = \mathbf{2}$ (Rank 2)<br>
+• $S_3(9,9)$: $\sqrt{(9-5)^2 + (9-6)^2} = \sqrt{16+9} = 5$<br>
+• $S_4(6,6)$: $\sqrt{(6-5)^2 + (6-6)^2} = \sqrt{1} = \mathbf{1}$ (Rank 1)<br>
+• $S_5(8,6)$: $\sqrt{(8-5)^2 + (6-6)^2} = \sqrt{9} = \mathbf{3}$ (Rank 3)</li>
+<li><b>Select $k = 3$ nearest neighbours:</b> $S_4$ ($d=1$, mark 80), $S_2$ ($d=2$, mark 71), and $S_5$ ($d=3$, mark 89).</li>
+<li><b>Average their target values:</b> $\hat{y} = \dfrac{80 + 71 + 89}{3} = \dfrac{240}{3} = \mathbf{80}$.</li>
+</ol>
+E: Slide p. 50: for numeric prediction, k-NN computes the average target value of the $k$ nearest neighbours (rather than majority voting).
+
+=== mcq | sub=6.5 | src=gen
+Q: Which statement accurately describes <b>logistic regression</b>?
+* A classification method mapping a linear score via sigmoid to a probability || Correct: despite its name, logistic regression predicts a probability in (0, 1) and applies a threshold to output a class.
+- It is a numeric prediction method that outputs unbounded continuous values directly || That describes linear regression, not logistic regression.
+- It is an unsupervised clustering algorithm that groups points without labels || Logistic regression is a supervised classifier trained on labelled outcomes.
+- It is a lazy learner that memorises training records and uses Euclidean distance || Lazy distance-based learning describes k-NN, not logistic regression.
+E: Slides pp. 62–64 &amp; 69: logistic regression is a classification method producing a probability via the sigmoid function, then applying a decision threshold (e.g., 0.5).
+
+=== mcq | sub=6.5 | src=gen
+Q: During <b>gradient descent</b>, what happens if the <b>learning rate</b> is set <b>too high</b>?
+- The algorithm converges smoothly to the minimum in fewer iterations || That happens when the learning rate is "just right", not too high.
+- The algorithm takes tiny steps and requires very many updates to converge || Tiny slow steps happen when the learning rate is too low.
+- The loss function automatically switches from least squares to entropy || The learning rate only scales parameter step sizes; it never changes the loss function.
+* Updates overshoot the minimum and can cause divergent behaviour || Correct: an overly large learning rate bounces across the valley so the loss worsens instead of decreasing.
+E: Slide p. 68: too low = many tiny slow updates; just right = swift convergence; too high = drastic updates and divergent behaviour.
+
+=== mcq | sub=6.5 | src=gen
+Q: On a Cost-vs.-Parameter curve, how does <b>gradient descent</b> find the parameters that minimise a model's loss?
+- It exhaustively evaluates every possible parameter combination in a single massive step || Exhaustive search is impractical; gradient descent updates parameters iteratively one step at a time.
+* It iteratively takes small downhill steps reducing loss until updates flatten || Correct: starting from initial values, it measures loss, finds a downhill direction, takes a small step, and stops when improvement is tiny.
+- It climbs uphill along the steepest positive slope until the cost curve hits its peak || Gradient descent moves downhill to minimise loss, never uphill to maximise it.
+- It keeps the initial parameter values completely fixed and replaces the training data || Gradient descent updates the model's parameters (weights and bias), not the training dataset.
+E: Slides pp. 66–67: gradient descent follows a 5-step process—start with initial values, measure loss, find a direction that reduces loss, take a small step and repeat, and stop when updates yield little improvement.
+
+=== tf | sub=6.5 | src=gen
+Q: Linear regression outputs a probability between 0 and 1 and then applies a 0.5 threshold to assign a class label.
+ANS: false
+FIX: Logistic regression outputs a probability and applies a threshold for classification; linear regression outputs a continuous numeric value used directly for numeric prediction.
+E: Slide p. 69 comparison table: linear regression predicts a number directly; logistic regression outputs a probability and thresholds it.
+
+=== tf | sub=6.5 | src=gen
+Q: In linear regression, least-squares loss squares each residual $(y_i - \hat{y}_i)$ so positive and negative errors do not cancel out.
+ANS: true
+E: Slide p. 61: $L(w,b) = \sum_{i=1}^n (y_i - wx_i - b)^2$ measures total squared error; smaller values indicate a better-fitting line.
+
+=== blank | sub=6.5 | src=gen
+Q: In logistic regression, the S-shaped ______ function converts any real linear score $z$ into a probability between 0 and 1.
+ANS: sigmoid | logistic
+E: Slide p. 63: the S-shaped sigmoid function converts any real linear score $z = b + w_1x_1 + \cdots + w_nx_n$ into a probability in $[0, 1]$, which is then compared against a threshold such as 0.5 (p. 64).
+
+=== calc | sub=6.5 | src=gen | marks=2
+Q: <p>A linear regression model predicting exam marks from study hours $x$ is given by $\hat{y} = 30 + 6x$. Using the four training points $(2, 40),\ (4, 57),\ (6, 65),\ (8, 80)$, compute the predicted mark at <b>$x = 7$ hours</b> and the <b>least-squares loss</b> $L(w, b) = \sum_{i=1}^{n}(y_i - wx_i - b)^2$.</p>
+ANS: Predicted mark at x=7 = 72 ; tol=0.01
+ANS: L(w,b) = 18 ; tol=0.01
+S: <ol class="steps">
+<li><b>Prediction at $x = 7$:</b> $\hat{y} = 30 + 6(7) = 30 + 42 = \mathbf{72}$.</li>
+<li><b>Residuals and squared residuals on each training point ($w = 6, b = 30$):</b><br>
+• $(2, 40)$: $\hat{y}_1 = 30 + 6(2) = 42 \implies (40 - 42)^2 = (-2)^2 = 4$<br>
+• $(4, 57)$: $\hat{y}_2 = 30 + 6(4) = 54 \implies (57 - 54)^2 = (+3)^2 = 9$<br>
+• $(6, 65)$: $\hat{y}_3 = 30 + 6(6) = 66 \implies (65 - 66)^2 = (-1)^2 = 1$<br>
+• $(8, 80)$: $\hat{y}_4 = 30 + 6(8) = 78 \implies (80 - 78)^2 = (+2)^2 = 4$</li>
+<li><b>Least-squares loss:</b> $L(6, 30) = 4 + 9 + 1 + 4 = \mathbf{18}$.</li>
+</ol>
+E: Slides pp. 60–61: linear regression predicts $\hat{y} = b + wx$ directly, and least-squares loss $L(w,b) = \sum (y_i - wx_i - b)^2$ sums the squared vertical residuals so positive and negative errors do not cancel.
+
+=== mcq | sub=6.6 | src=past:2024-220ai Q21 | marks=0.75
+Q: A patient who actually has COVID-19 receives a <b>negative</b> test result. What is this outcome called in a confusion matrix?
+- True negative || A true negative requires the patient to actually be healthy (negative) and test negative.
+* False negative || Correct: the model predicted negative, and it was wrong because the patient is actually positive (a missed case).
+- False positive || A false positive is a healthy person wrongly testing positive (a false alarm).
+- True positive || A true positive requires a sick patient to correctly test positive.
+E: Past exam 2024-220ai Q21 / 2023-220cs MCQ11. "True/False" tells you if the prediction was right; "Positive/Negative" tells you what the test predicted. (Note: one student-recalled PDF had a typo marking FP—the exact textbook and slide definition is <b>False Negative</b>.)
+
+=== mcq | sub=6.6 | src=past:2024-220ai Q22 | marks=0.75
+Q: Which two evaluation metrics are specifically recommended to handle the <b>class imbalance problem</b> (e.g., rare fraud or HIV-positive cases)?
+- Accuracy and Error Rate || Both are dominated by the huge majority negative class and hide poor detection of rare positives.
+- True Positive Count and Total Tuples || Raw counts alone do not measure per-class recognition rates.
+* Sensitivity and Specificity || Correct: sensitivity ($TP/P$) tracks positive recognition and specificity ($TN/N$) tracks negative recognition independently.
+- SplitInfo and Gain Ratio || SplitInfo and Gain Ratio are decision-tree splitting measures, not classification evaluation metrics.
+E: Slide p. 73 explicitly states that sensitivity and specificity are measures that handle the class imbalance problem.
+
+=== mcq | sub=6.6 | src=past:2022-218 p.8
+Q: A classifier achieves a <b>Recall</b> of 60% and a <b>Specificity</b> of 60%. Does this mean Recall and Specificity measure the same quantity?
+* No — they are unrelated metrics using different matrix rows || Correct: Recall $= TP/(TP+FN)$ uses actual positives, whereas Specificity $= TN/(TN+FP)$ uses actual negatives; equal values are coincidental.
+- Yes — whenever Recall equals 60%, Specificity is mathematically forced to equal 60% || False: a classifier can have 100% Recall and 0% Specificity (or vice versa).
+- Yes — Recall and Specificity share the exact same numerator and denominator || False: Recall divides TP by P, while Specificity divides TN by N.
+- No — Specificity is always defined as 1 minus Recall for every classifier || False: $1 - \text{Specificity} = \text{FPR}$, not Recall.
+E: Past exam 2022-218 p. 8–9. Recall ($TP/P$) evaluates actual positives; Specificity ($TN/N$) evaluates actual negatives.
+
+=== mcq | sub=6.6 | src=gen
+Q: What does <b>stratified $k$-fold cross-validation</b> guarantee that ordinary $k$-fold cross-validation might not?
+- Every fold contains exactly one test tuple regardless of dataset size || That describes leave-one-out cross-validation ($k = |D|$), not stratification.
+- Training and test folds intentionally overlap by 50% in every iteration || Folds in cross-validation are always mutually exclusive (non-overlapping).
+- The test set is always fixed at one-third of the data and never rotated || A fixed 2/3–1/3 split is the holdout method, not k-fold cross-validation.
+* Each fold preserves approximately the original class distribution || Correct: stratification prevents a fold from accidentally missing rare-class examples.
+E: Slide p. 80: stratified cross-validation preserves the original class distribution in each fold; $k = 10$ is the most popular choice.
+
+=== mcq | sub=6.6 | src=gen
+Q: Which statement correctly distinguishes the <b>holdout method</b> (and repeated random sub-sampling) from <b>leave-one-out cross-validation</b>?
+- Holdout sets k equal to the number of tuples, whereas leave-one-out fixes a single two-thirds split || This swaps the two methods: leave-one-out uses k = |D|, whereas holdout uses a random split such as 2/3 train and 1/3 test.
+- Holdout guarantees every record is tested exactly once, whereas leave-one-out tests only one-third || Opposite: repeated random sub-sampling does not form disjoint folds, whereas leave-one-out tests every single tuple once.
+* Holdout splits into train/test (repeated k times); leave-one-out sets k = |D| for small data || Correct: holdout splits randomly (e.g., 2/3 train, 1/3 test; repeated random sub-sampling averages k runs), while LOO is k-fold CV with k = |D|, best for small datasets.
+- Leave-one-out is designed only for massive datasets because it requires training just a single model || False: LOO trains |D| separate models (one per tuple), making it best suited for small datasets, not massive ones.
+E: Slides pp. 79–80: Holdout randomly splits data into training (e.g., 2/3) and test (e.g., 1/3), and repeated random sub-sampling repeats holdout k times; Leave-One-Out is k-fold CV with k = |D|, recommended for small datasets.
+
+=== blank | sub=6.6 | src=gen
+Q: The $F_1$-measure combines precision and recall into a single score by computing their ______ mean.
+ANS: harmonic
+E: Slide p. 75: $F_1 = \dfrac{2 \times P \times R}{P + R}$ is the harmonic mean, which stays low if either precision or recall is poor.
+
+=== tf | sub=6.6 | src=gen
+Q: In classification, one single algorithm has been proven superior over all other methods for every dataset.
+ANS: false
+FIX: No single classification method is superior over all others for all datasets; model selection depends on the data and evaluation results.
+E: Slide p. 82 (Chapter Summary) explicitly emphasises that no single method is superior across all datasets.
+
+=== calc | sub=6.6 | src=past:2024-220ai Q5 | marks=3
+Q: <p>Given the cancer screening confusion matrix below (10,000 patients), calculate <b>Recall (Sensitivity)</b>, <b>Specificity</b>, <b>Precision</b>, and <b>$F_1$-measure</b> as percentages (to 2 decimal places).</p>
+<table class="data"><thead><tr><th>Actual \ Predicted</th><th>cancer = yes</th><th>cancer = no</th><th>Total</th></tr></thead><tbody>
+<tr><td>cancer = yes</td><td>90</td><td>210</td><td>300</td></tr>
+<tr><td>cancer = no</td><td>140</td><td>9560</td><td>9700</td></tr>
+<tr><td>Total</td><td>230</td><td>9770</td><td>10000</td></tr></tbody></table>
+ANS: Recall (%) = 30 ; tol=0.05
+ANS: Specificity (%) = 98.56 ; tol=0.05
+ANS: Precision (%) = 39.13 ; tol=0.05
+ANS: F1 (%) = 33.96 ; tol=0.05
+S: <ol class="steps">
+<li><b>Identify cells:</b> $TP = 90$, $FN = 210$, $FP = 140$, $TN = 9560$; $P = 300$, $N = 9700$, $P' = 230$, $\text{All} = 10000$.</li>
+<li><b>Recall (Sensitivity):</b> $\dfrac{TP}{P} = \dfrac{90}{300} = 0.30 = \mathbf{30.00\%}$.</li>
+<li><b>Specificity:</b> $\dfrac{TN}{N} = \dfrac{9560}{9700} = 0.9856 = \mathbf{98.56\%}$.</li>
+<li><b>Precision:</b> $\dfrac{TP}{TP+FP} = \dfrac{90}{230} = 0.3913 = \mathbf{39.13\%}$.</li>
+<li><b>$F_1$-measure:</b> $\dfrac{2 \times 0.3913 \times 0.30}{0.3913 + 0.30} = \dfrac{0.23478}{0.6913} = 0.3396 = \mathbf{33.96\%}$.</li>
+</ol>
+E: Exact slide pp. 76–77 example AND past exam 2024-220ai Q5 / 2023-220cs Essay Q2. Note that overall Accuracy is 96.50% yet Recall is only 30%.
+
+=== calc | sub=6.6 | src=past:2020-a p.6 | marks=3
+Q: <p>An email spam filter is evaluated on a test set with the confusion matrix below. Compute <b>Precision</b>, <b>Recall (Sensitivity)</b>, <b>Specificity</b>, <b>Accuracy</b>, <b>Error Rate</b>, and <b>$F_1$-measure</b> as percentages (to 2 decimal places).</p>
+<table class="data"><thead><tr><th>Actual \ Predicted</th><th>Spam (Yes)</th><th>Not Spam (No)</th></tr></thead><tbody>
+<tr><td>Spam (Yes)</td><td>320</td><td>43</td></tr>
+<tr><td>Not Spam (No)</td><td>20</td><td>538</td></tr></tbody></table>
+ANS: Precision (%) = 94.12 ; tol=0.05
+ANS: Recall (%) = 88.15 ; tol=0.05
+ANS: Specificity (%) = 96.42 ; tol=0.05
+ANS: Accuracy (%) = 93.16 ; tol=0.05
+ANS: Error Rate (%) = 6.84 ; tol=0.05
+ANS: F1 (%) = 91.04 ; tol=0.05
+S: <ol class="steps">
+<li><b>Totals:</b> $TP = 320$, $FN = 43$, $FP = 20$, $TN = 538$; $P = 363$, $N = 558$, $P' = 340$, $\text{All} = 921$.</li>
+<li><b>Precision:</b> $320 / (320 + 20) = 320 / 340 = \mathbf{94.12\%}$.</li>
+<li><b>Recall (Sensitivity):</b> $320 / (320 + 43) = 320 / 363 = \mathbf{88.15\%}$.</li>
+<li><b>Specificity:</b> $538 / (538 + 20) = 538 / 558 = \mathbf{96.42\%}$.</li>
+<li><b>Accuracy:</b> $(320 + 538) / 921 = 858 / 921 = \mathbf{93.16\%}$.</li>
+<li><b>Error Rate:</b> $(20 + 43) / 921 = 63 / 921 = \mathbf{6.84\%}$ (check: $100 - 93.16 = 6.84$).</li>
+<li><b>$F_1$:</b> $\dfrac{2 \times 0.9412 \times 0.8815}{0.9412 + 0.8815} = \dfrac{1.6593}{1.8227} = \mathbf{91.04\%}$.</li>
+</ol>
+E: Past exam 2020-a p. 6 exact numbers. Always compute row/column totals ($P, N, P', \text{All}$) first to avoid denominator mistakes.
+
+=== essay | sub=6.6 | src=past:2024-221 Q2 | marks=2
+Q: Explain how to read and compare two classifiers on an <b>ROC curve</b>: state what each axis represents, what the diagonal line means, and how AUC identifies the better model.
+R: Vertical axis = True Positive Rate (TPR = TP/P = Sensitivity); Horizontal axis = False Positive Rate (FPR = FP/N = 1 - Specificity)
+R: Each point on a curve corresponds to one decision threshold; sweeping the threshold traces from (0,0) to (1,1)
+R: The diagonal line represents random guessing (AUC = 0.5), where the model barely distinguishes classes
+R: The better classifier bows closer to the top-left corner (0, 1) — high TPR at low FPR
+R: Larger Area Under the Curve (AUC) means stronger discrimination; AUC = 1.0 is a perfect model
+M: <p>An <b>ROC (Receiver Operating Characteristic) curve</b> compares binary classifiers across all decision thresholds by plotting the <b>True Positive Rate</b> ($\text{TPR} = TP/P$) on the vertical axis against the <b>False Positive Rate</b> ($\text{FPR} = FP/N$) on the horizontal axis. Each threshold produces one $(\text{FPR}, \text{TPR})$ point.</p><p>The <b>dashed diagonal line</b> from $(0,0)$ to $(1,1)$ has $\text{AUC} = 0.5$ and represents a weak model no better than random guessing. A <b>better model</b> bends closer to the <b>top-left corner $(0, 1)$</b>, achieving a high TPR while keeping FPR low. Overall discrimination is summarised by the <b>Area Under the Curve (AUC)</b>: the higher the AUC, the better the classifier, with $\text{AUC} = 1.0$ indicating perfect separation.</p>
+E: Past exam 2024-221 Q2 (slide p. 81).
+
+=== essay | sub=6.6 | src=past:2024-221 Q3 | marks=2
+Q: Using the relationship between <b>Prediction Error</b> and <b>Model Complexity</b>, explain <b>Underfitting</b>, <b>Good Fit</b>, and <b>Overfitting</b>, and state how we select the best model.
+R: Low complexity (Underfitting): model is too simple, misses real patterns → both training error and validation/test error are high
+R: Optimal complexity (Good fit): captures generalisable patterns → validation/test error reaches its minimum
+R: High complexity (Overfitting): model memorises training details and noise → training error keeps falling very low while validation/test error rises
+R: Selection rule: choose the model with the lowest validation/unseen-data error, NOT the lowest training error
+M: <p>As <b>model complexity</b> increases from low to high, training error decreases steadily, but validation (unseen test) error forms a U-shape with three regimes:</p><ul><li><b>Underfitting (too simple):</b> at low complexity the model misses important underlying patterns, so <b>both training error and validation error are high</b>.</li><li><b>Good fit (optimal complexity):</b> the model captures patterns that generalise to new records, and <b>validation error reaches its lowest point</b>.</li><li><b>Overfitting (too complex):</b> past the optimum the model fits noise and quirks specific to the training data, so <b>training error continues to drop while validation error rises</b>.</li></ul><p>Therefore, we should select the model with the <b>lowest error on unseen validation data</b>, not simply the model with the lowest training error.</p>
+E: Past exam 2024-221 Q3 (slide p. 78).

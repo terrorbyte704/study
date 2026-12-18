@@ -8,7 +8,7 @@ labs.cuboids = function (el, u) {
   function fresh() { n = u.rand(2, 6, 1); k = u.rand(1, n - 1, 1); dims = POOL.slice(0, n); paint(false, ""); }
   function paint(show, msg) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: count the cuboids</div>' +
-      '<div>A data cube has <b>' + n + '</b> dimensions: <b>' + dims.join(", ") + '</b> (no concept hierarchies).</div>' +
+      '<div>A data cube has <b>' + n + '</b> dimensions: <b>' + dims.join(", ") + '</b>.</div>' +
       '<div class="lab-row">Total cuboids <input type="number" data-k="t"> Number of ' + k + '-D cuboids <input type="number" data-k="c"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="check">Check</button><button class="btn small" data-a="steps">Show steps</button><button class="btn small" data-a="new">New numbers</button></div>' +
       '<div class="lab-out">' + msg + (show ? steps() : "") + '</div>';

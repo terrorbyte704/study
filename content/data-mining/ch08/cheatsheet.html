@@ -1,36 +1,31 @@
 <div class="grid two">
-<div class="tile"><h4>Definitions</h4><ul>
-<li><b>Cluster:</b> similar within the group, dissimilar to other groups. <b>Clustering</b> = <b>unsupervised</b> (no predefined classes); classification is supervised.</li>
-<li><b>Considerations:</b> single-level vs. hierarchical · exclusive vs. fuzzy · distance vs. connectivity · full space vs. subspace.</li>
-<li><b>Requirements:</b> quality (data types, shapes, noise) · scalability (large, high-dim, streaming) · constraints · interpretability.</li>
-<li><b>Families:</b> partitioning (k-means/medoids/modes) · hierarchical (AGNES/DIANA) · density (DBSCAN) · grid (STING, CLIQUE).</li></ul></div>
-<div class="tile"><h4>Formulas (given in the exam: know how to apply them)</h4>
-<p>$SSE = \sum_k \sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$ (squared, to own centre)</p>
-<p>Euclid $\sqrt{\sum (p_j - q_j)^2}$ · Manhattan $\sum |p_j - q_j|$</p>
-<p>Centroid $c_k$ = mean of members · k-means++ $P(x) \propto D(x)^2$</p>
-<p>GAAC $c_{a\cup b} = \frac{N_a c_a + N_b c_b}{N_a + N_b}$</p>
-<p>$N_{Eps}(q) = \{p : dist(p,q) \le Eps\}$ (includes $q$); core if $|N_{Eps}| \ge MinPts$</p>
-<p>$k \approx \sqrt{n/2}$, cluster size $\approx \sqrt{2n}$ (200 → 10 of 20)</p></div>
+<div class="tile"><h4>Core Concepts &amp; 4 Major Families (8.1)</h4><ul>
+<li><b>Cluster:</b> <b>high intra-class</b> (within-group) similarity &amp; <b>low inter-class</b> (between-group) similarity. <b>Unsupervised</b> (no predefined labels) vs. classification (supervised).</li>
+<li><b>4 Considerations:</b> flat vs. hierarchical · exclusive (hard) vs. non-exclusive (fuzzy) · distance vs. connectivity · full space vs. subspace.</li>
+<li><b>4 Requirements:</b> quality (mixed data types, arbitrary shapes, noise) · scalability (large, high-dim, streaming) · constraints · interpretability.</li>
+<li><b>4 Families &amp; Methods:</b> <b>Partitioning</b> (k-Means, k-Medians, k-Medoids/PAM, k-Modes) · <b>Hierarchical</b> (AGNES, DIANA) · <b>Density-based</b> (DBSCAN) · <b>Grid-based</b> (STING, CLIQUE).</li>
+</ul></div>
+<div class="tile"><h4>Must-Know Formulas (8.2–8.5)</h4>
+<p><b>SSE:</b> $SSE(C) = \sum_{k=1}^{K} \sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$ (squared Euclidean to own centroid)</p>
+<p><b>Distances:</b> Euclidean $\sqrt{\sum (p_j - q_j)^2}$ · Manhattan $\sum |p_j - q_j|$</p>
+<p><b>GAAC merged centroid:</b> $c_{a \cup b} = \dfrac{N_a c_a + N_b c_b}{N_a + N_b}$</p>
+<p><b>DBSCAN:</b> $N_{Eps}(q) = \{p \in D \mid \text{dist}(p,q) \le Eps\}$ (counts $q$); core if $|N_{Eps}| \ge MinPts$</p>
+<p><b>Empirical $k$:</b> $k \approx \sqrt{n/2}$, expected cluster size $\approx \sqrt{2n}$ ($n=200 \Rightarrow k=10$, size $20$)</p>
 </div>
-<table class="compare"><thead><tr><th>Algorithm</th><th>Steps (apply-to-data)</th></tr></thead><tbody>
-<tr><td>K-means</td><td>Pick K centroids → assign to nearest → centroid = mean → repeat until no change. Minimises SSE.</td></tr>
-<tr><td>PAM (k-medoids)</td><td>Pick K medoids → assign → cost = Σ distances → evaluate all medoid/non-medoid swaps → do the best improving swap → stop when none improves.</td></tr>
-<tr><td>K-modes</td><td>Dissimilarity = # mismatching attributes → assign to fewest mismatches → mode = most frequent value per attribute → repeat.</td></tr>
-<tr><td>AGNES</td><td>Merge the smallest matrix entry → update the new cluster's row with <b>min</b> (single) / <b>max</b> (complete) / average / centroid distance → repeat; draw the dendrogram with merge heights.</td></tr>
-<tr><td>DIANA</td><td>Split the cluster with the largest SSE; Ward's criterion (max SSE reduction) or Gini for categorical; size threshold against noise.</td></tr>
-<tr><td>DBSCAN</td><td>Neighbourhood table → core / border (within Eps of a core) / noise → expand clusters only through core points.</td></tr>
+</div>
+
+<table class="compare"><thead><tr><th>Algorithm</th><th>Exam Step-by-Step Procedure</th><th>Key Complexity / Trade-Off</th></tr></thead><tbody>
+<tr><td><b>k-Means / k-Means++ / k-Medians</b></td><td>Pick $K$ centroids (k-Means++ gives farther points higher selection probability) → assign to nearest → recompute centroid = <b>mean</b> (or median in k-Medians) → repeat until no point moves. Minimises SSE.</td><td>Fast, numerical only; sensitive to <b>outliers</b> &amp; random seeds; spherical shapes; needs $K$.</td></tr>
+<tr><td><b>k-Medoids (PAM)</b></td><td>Pick $K$ actual points (medoids) → assign → total cost $= \sum \text{dist}$ → test all medoid/non-medoid swaps → keep best reducing swap → stop.</td><td><b>Robust to outliers</b> (actual object + linear distance); swap search is costly.</td></tr>
+<tr><td><b>k-Modes</b></td><td>Categorical data: dissimilarity = count of <b>mismatching</b> attributes; update centre = <b>mode</b> (most frequent value per attribute).</td><td>Avoids high-dim binary encoding of categorical data.</td></tr>
+<tr><td><b>AGNES</b></td><td>Bottom-up: merge <b>smallest</b> matrix entry → update row using <b>$\min$</b> (Single) / <b>$\max$</b> (Complete) / Average / Centroid → draw dendrogram at merge heights.</td><td>No $K$ needed; deterministic; <b>no revisit</b> (irreversible); $\ge O(n^2)$.</td></tr>
+<tr><td><b>DIANA (Divisive)</b></td><td>Top-down from 1 macro-cluster: pick cluster with <b>largest SSE</b> → split via <b>Ward's criterion</b> (numerical) or <b>Gini index</b> (categorical) → stop at <b>termination threshold</b> to avoid noise/over-splitting.</td><td>Global view, more efficient than AGNES; still no revisit &amp; $\ge O(n^2)$.</td></tr>
+<tr><td><b>DBSCAN</b></td><td>Compute $N_{Eps}$ (incl. self) → Core ($|N_{Eps}| \ge MinPts$), Border (in core's $N_{Eps}$), Noise (neither). Expand clusters only through core points.</td><td><b>Arbitrary shapes</b> + labels noise; $O(n \log n)$ w/ index, $O(n^2)$ w/o; sensitive to $Eps, MinPts$.</td></tr>
+<tr><td><b>STING</b></td><td>Multi-level rectangular grid storing <b>count, mean, $s$, min, max, distribution</b>. Region query descends top-down, pruning irrelevant cells.</td><td><b>$O(K)$</b> ($K$ bottom cells $\ll N$), parallel, incremental; probabilistic → accuracy loss; 4 grid challenges (efficiency, uniformity, locality, curse of dim.).</td></tr>
 </tbody></table>
-<table class="compare"><thead><tr><th>Method</th><th>Strengths</th><th>Weaknesses</th></tr></thead><tbody>
-<tr><td>K-means</td><td>Simple, iterative SSE minimisation</td><td>Needs K; numeric only; sensitive to initialisation and outliers</td></tr>
-<tr><td>K-medoids</td><td>Less sensitive to outliers (real data point as centre)</td><td>Evaluating all swaps is costly</td></tr>
-<tr><td>Hierarchical</td><td>No K needed; dendrogram; deterministic</td><td>No revisit; scalability bottleneck; ≥ $O(n^2)$</td></tr>
-<tr><td>Single / complete link</td><td>Single: non-elliptical shapes · Complete: compact clusters</td><td>Single: noise &amp; outliers · Complete: outliers · Average: expensive</td></tr>
-<tr><td>DBSCAN</td><td>Arbitrary shapes; handles noise; finds #clusters; $O(n \log n)$ with index</td><td>Sensitive to Eps/MinPts; $O(n^2)$ without index</td></tr>
-<tr><td>STING (grid)</td><td>$O(K)$ cells; query-independent; parallel; incremental</td><td>Probabilistic → accuracy loss; uniform grid, locality, high dimensions</td></tr>
+
+<table class="compare"><thead><tr><th>Exam Trap / Comparison</th><th>Exact Rule to Remember</th></tr></thead><tbody>
+<tr><td><b>Single vs. Complete Link</b></td><td><b>Single ($\min$):</b> closest pair, local, finds non-elliptical shapes, sensitive to noise/chaining. <b>Complete ($\max$):</b> farthest pair (diameter), non-local, compact clusters, sensitive to outliers. <i>Both ALWAYS merge the smallest entry in the matrix!</i></td></tr>
+<tr><td><b>DBSCAN Reachability vs. Connectivity</b></td><td><b>Directly reachable</b> ($q \to p$): $q$ core &amp; $p \in N_{Eps}(q)$ (asymmetric). <b>Density-reachable</b> ($o \to \dots \to q$): directed chain of cores (asymmetric). <b>Density-connected</b> ($p \leftrightarrow q$ via $o$): both reachable from common core $o$ (<b>symmetric</b>). Cluster = maximal set of density-connected points.</td></tr>
+<tr><td><b>Evaluation Order &amp; Types</b></td><td>(1) <b>Clustering tendency</b> = FIRST step (spatial histogram, distance distribution, Hopkins statistic). (2) <b>Number of clusters $k$</b> ($\sqrt{n/2}$, Elbow turning point; avoid $k=1$ no value / $k=n$ no summarisation). (3) <b>Extrinsic</b> = supervised, uses expert ground truth. (4) <b>Intrinsic</b> = unsupervised, compactness + separation (e.g., Silhouette coefficient).</td></tr>
 </tbody></table>
-<table class="compare"><thead><tr><th>Evaluation</th><th>Key facts</th></tr></thead><tbody>
-<tr><td>Clustering tendency</td><td>Is there non-random structure? Spatial histogram, distance distribution, Hopkins statistic.</td></tr>
-<tr><td>Number of clusters</td><td>Extremes: 1 cluster (no value) / n clusters (no summarisation). $\sqrt{n/2}$ rule; <b>elbow</b> = turning point of SSE vs. k.</td></tr>
-<tr><td>Quality</td><td><b>Extrinsic</b> = supervised, uses ground truth · <b>Intrinsic</b> = unsupervised, separation + compactness (silhouette).</td></tr>
-</tbody></table>
-<p class="muted">AGNES = AGglomerative NESting (bottom-up merge) · DIANA = DIvisive ANAlysis (top-down split, global, more efficient) · DBSCAN cluster = maximal set of density-connected points.</p>

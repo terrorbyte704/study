@@ -1,65 +1,156 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Throwing everything into one place is easy. <b>Finding</b>, <b>trusting</b> and <b>combining</b> what you threw in is hard. These slides list what goes wrong in a data lake (too many datasets, cryptic columns, dirty values, endless copies, mixed formats) and the tasks needed to keep it usable.</p></div>
+<p>Think of a data warehouse like a city water system: <b>ETL pipes</b> collect and purify water from scattered rivers (sources) into a central reservoir and neighborhood tanks (<b>Bottom Tier:</b> DW + Data Marts). Pressure stations (<b>Middle Tier:</b> OLAP Server) organize it for instant delivery to household taps (<b>Top Tier:</b> Query, Analysis, Data Mining tools). Today, organizations also deploy <b>Data Lakes</b>, <b>Lakehouses</b>, <b>Fabrics</b>, and <b>Meshes</b> to handle raw, unstructured big data alongside structured warehouses.</p></div>
 
-<h3>Data lake challenges <span class="src">p. 20</span></h3>
+<h3>Three-tier data warehouse architecture <span class="src">p. 12</span></h3>
+<figure class="fig"><svg viewBox="0 0 700 345" width="700" role="img" aria-label="Three-tier Data Warehouse Architecture: Data Sources, ETL, Bottom Tier DW Server, Middle Tier OLAP Server, Top Tier Front-End Tools">
+<defs>
+<marker id="m35-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" class="f-accent"/></marker>
+<marker id="m35-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" class="f-accent2"/></marker>
+<marker id="m35-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" class="f-warn"/></marker>
+</defs>
+
+<!-- Top Tier -->
+<rect x="14" y="10" width="526" height="64" rx="8" class="s-hot f-card" stroke-width="1.6"/>
+<text x="556" y="34" font-size="12" font-weight="700" class="f-hot">Top Tier</text>
+<text x="556" y="50" font-size="11" class="t-muted">Front-end client</text>
+<text x="556" y="64" font-size="11" class="t-muted">layer</text>
+<rect x="30" y="22" width="150" height="40" rx="6" class="s-muted f-card"/><text x="105" y="46" font-size="12" font-weight="700" text-anchor="middle">Query / Reporting</text>
+<rect x="202" y="22" width="150" height="40" rx="6" class="s-muted f-card"/><text x="277" y="46" font-size="12" font-weight="700" text-anchor="middle">Analysis (OLAP UI)</text>
+<rect x="374" y="22" width="150" height="40" rx="6" class="s-hot f-card" stroke-width="1.5"/><text x="449" y="46" font-size="12" font-weight="700" text-anchor="middle" class="f-hot">Data Mining Tools</text>
+
+<line x1="277" y1="100" x2="277" y2="78" class="s-accent2" stroke-width="2" marker-end="url(#m35-b)"/>
+<text x="315" y="92" font-size="10.5" class="t-muted">Output</text>
+
+<!-- Middle Tier -->
+<rect x="14" y="102" width="526" height="64" rx="8" class="s-accent2 f-card" stroke-width="1.6"/>
+<text x="556" y="130" font-size="12" font-weight="700" class="f-accent2">Middle Tier</text>
+<text x="556" y="146" font-size="11" class="t-muted">OLAP Server</text>
+<rect x="122" y="114" width="310" height="40" rx="6" class="s-accent2 f-card"/><text x="277" y="133" font-size="12.5" font-weight="700" text-anchor="middle">OLAP Server</text><text x="277" y="148" font-size="10.5" text-anchor="middle" class="t-muted">Multidimensional analytical query engine</text>
+
+<line x1="250" y1="194" x2="250" y2="169" class="s-accent" stroke-width="1.8" marker-end="url(#m35-a)"/>
+<line x1="425" y1="194" x2="360" y2="169" class="s-accent" stroke-width="1.8" marker-end="url(#m35-a)"/>
+
+<!-- Bottom Tier -->
+<rect x="14" y="196" width="526" height="68" rx="8" class="s-accent f-card" stroke-width="1.6"/>
+<text x="556" y="220" font-size="12" font-weight="700" class="f-accent">Bottom Tier</text>
+<text x="556" y="236" font-size="11" class="t-muted">Data Warehouse</text>
+<text x="556" y="250" font-size="11" class="t-muted">Server</text>
+<rect x="26" y="208" width="124" height="44" rx="6" class="s-muted f-card"/><text x="88" y="227" font-size="11" font-weight="700" text-anchor="middle">Metadata Repo</text><text x="88" y="242" font-size="9.5" text-anchor="middle" class="t-muted">Monitoring &amp; Admin</text>
+<rect x="172" y="208" width="176" height="44" rx="6" class="s-accent f-card" stroke-width="1.5"/><text x="260" y="228" font-size="12" font-weight="700" text-anchor="middle">Data Warehouse</text><text x="260" y="243" font-size="10" text-anchor="middle" class="t-muted">(Relational / Enterprise Store)</text>
+<line x1="348" y1="230" x2="378" y2="230" class="s-accent" stroke-width="1.6" marker-end="url(#m35-a)"/>
+<rect x="382" y="208" width="144" height="44" rx="6" class="s-accent f-card"/><text x="454" y="228" font-size="11.5" font-weight="700" text-anchor="middle">Data Marts</text><text x="454" y="243" font-size="10" text-anchor="middle" class="t-muted">(Dependent subsets)</text>
+
+<!-- ETL & Sources -->
+<line x1="260" y1="296" x2="260" y2="268" class="s-warn" stroke-width="2.2" marker-end="url(#m35-w)"/>
+<rect x="115" y="271" width="290" height="20" rx="5" class="s-warn f-card"/><text x="260" y="285" font-size="10.5" font-weight="700" text-anchor="middle" class="f-warn">ETL: Extract · Clean · Transform · Load · Refresh</text>
+<rect x="36" y="300" width="205" height="34" rx="6" class="s-muted f-card"/><text x="138" y="321" font-size="11.5" text-anchor="middle">Operational Databases</text>
+<rect x="279" y="300" width="205" height="34" rx="6" class="s-muted f-card"/><text x="381" y="321" font-size="11.5" text-anchor="middle">External Data Sources</text>
+<text x="556" y="321" font-size="11.5" font-weight="700" class="t-muted">Data Sources</text>
+</svg><figcaption>Three-tier DW architecture (p. 12): Bottom tier = DW server + marts + metadata; Middle tier = OLAP server; Top tier = Front-end client tools including Data Mining.</figcaption></figure>
+
+<table class="compare">
+<thead><tr><th>Tier / Server</th><th>Role &amp; Key Components</th></tr></thead>
+<tbody>
+<tr><td><b>Bottom Tier</b> <span class="tag">Exam</span></td><td><b>Data Warehouse Server</b> (almost always a relational DB system). Houses the enterprise warehouse, dependent data marts, metadata repository, and monitoring/administration tools. Fed by back-end <b>ETL</b> utilities.</td></tr>
+<tr><td><b>Middle Tier</b></td><td><b>OLAP Server:</b> sits between the warehouse database server and front-end client tools, presenting multidimensional views of warehouse data and executing analytical queries (roll-up, drill-down, slice, dice).</td></tr>
+<tr><td><b>Top Tier</b> <span class="tag">Exam</span></td><td><b>Front-End Client Layer:</b> contains <b>query and reporting tools</b>, <b>analysis tools</b>, and <b>data mining tools</b> (trend analysis, prediction).</td></tr>
+</tbody>
+</table>
+
+<h3>Metadata repository &amp; ETL pipeline <span class="src">pp. 13–14</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Metadata Repository (p. 13)</h4>
+<p><b>Metadata</b> is data defining warehouse objects. It stores 6 categories:</p>
 <ul>
-<li><b>Many data sets</b>: hundreds of thousands and more.</li>
-<li><b>Complicated queries</b>: keyword queries, finding <b>joinable</b> data sets, finding features, …</li>
-<li>The <b>core task</b> in building a data lake is <b>metadata management</b>.</li>
-</ul>
-<div class="worked"><div class="worked-title">🔎 Slide example: an open-government table</div>
-<p>A homicide-statistics table from the <a href="https://open.canada.ca/data/en/dataset/be073ee2-a302-4d32-af20-a48f5fbe2e63">Canadian open data portal</a> has columns such as <code>UOM</code>, <code>SCALAR_FACTOR</code>, <code>VECTOR</code>, <code>COORDINATE</code>, <code>VALUE</code>, <code>STATUS</code>, <code>SYMBOL</code>. Its attached description only says it is the "number and percentage of homicide victims, by type of firearm used". <b>What are "VECTOR" and "COORDINATE"?</b> The metadata does not say: <b>not helpful!</b></p>
-<div class="verdict">Lesson: without good metadata, a dataset in the lake is hard to understand, find or reuse.</div></div>
-
-<h3>Data cleaning in data lakes <span class="src">p. 21</span></h3>
-<ul>
-<li>Data cleaning is the <b>No. 1 most cited task</b> in data lakes.</li>
-<li><b>Over 85%</b> considered it either <b>major or critical</b> to the business.</li>
-</ul>
-<div class="worked"><div class="worked-title">🚕 Slide example: NYC taxi trips (<a href="https://data.cityofnewyork.us/Transportation/2017-Yellow-Taxi-Trip-Data/biws-g3hs">2017 Yellow Taxi Trip Data</a>)</div>
-<table class="data"><thead><tr><th>trip distance</th><th>fare_amount</th><th></th></tr></thead><tbody>
-<tr><td>3.3</td><td>12.5</td><td>normal</td></tr><tr><td>0.9</td><td>5</td><td>normal</td></tr><tr><td>1.1</td><td>5.5</td><td>normal</td></tr>
-<tr><td>0</td><td>538,579.2</td><td><b>suspicious</b></td></tr><tr><td>0</td><td>538,481.03</td><td><b>suspicious</b></td></tr><tr><td>1,178.6</td><td>404,093.97</td><td><b>suspicious</b></td></tr>
-</tbody></table>
-<div class="verdict">"Are these values correct?" Fares of hundreds of thousands for trips of 0 distance are almost certainly errors, so they must be cleaned before analysis.</div></div>
-
-<h3>Evolving data in data lakes <span class="src">p. 22</span></h3>
-<ul>
-<li><b>Many duplicates</b>, because data sets are often <b>copied for new projects</b>.</li>
-<li>Data sets are <b>constantly updated</b>, have their <b>schema altered</b>, are <b>derived into new ones</b>, and <b>disappear/reappear</b>.</li>
-<li><b>Data set versioning</b> maintains <b>all versions</b> of datasets, for <b>storage cost-saving, collaboration, auditing, and experimental reproducibility</b>.</li>
-</ul>
-
-<h3>Diversity in data lakes <span class="src">p. 23</span></h3>
-<ul>
-<li>Dataset formats in the open world can be <b>highly heterogeneous</b>.</li>
-<li><b>Ingestion and extraction</b> = bringing <b>structured</b> datasets into the lake:
-  <ul><li><b>ingest</b> already-structured data sets;</li><li><b>extract</b> structured data from <b>unstructured and semi-structured</b> sources.</li></ul></li>
-<li><b>Data integration</b> = finding <b>joinable or union-able tables</b>, or <b>populating a schema on demand</b> with all lake data that conforms to it.
-  <ul><li>Example: <b>enrich Electronic Health Records</b> using various non-standard personal health record data sets, to better <b>predict health risks</b>.</li>
-  <li>Means <b>joining or "union-ing"</b> tables from different data sets and sources.</li></ul></li>
-</ul>
-<p class="muted">Clarification: <b>join</b> = combine tables side by side on a shared key (more columns); <b>union</b> = stack tables with the same columns (more rows).</p>
-
-<h3>Common tasks in building data lakes <span class="src">p. 24</span></h3>
-<div class="grid">
-<div class="tile"><h4>Ingestion</h4><p>Bring already-structured datasets in.</p></div>
-<div class="tile"><h4>Extraction (type inference)</h4><p>Pull structure (and data types) out of unstructured/semi-structured data.</p></div>
-<div class="tile"><h4>Metadata management</h4><p>Describe datasets so they can be understood and found (the core task).</p></div>
-<div class="tile"><h4>Cleaning</h4><p>Detect and fix wrong values (the most cited task).</p></div>
-<div class="tile"><h4>Integration</h4><p>Find joinable/union-able tables; combine sources.</p></div>
-<div class="tile"><h4>Discovery</h4><p>Find the relevant datasets among hundreds of thousands.</p></div>
-<div class="tile"><h4>Versioning</h4><p>Keep all versions of evolving datasets.</p></div>
+<li><b>DW structure:</b> schema, views, dimensions, hierarchies, derived data, data mart locations &amp; contents.</li>
+<li><b>Operational metadata:</b> <b>data lineage</b> (migration &amp; transformation history), <b>currency</b> (active, archived, purged), and <b>monitoring info</b> (usage stats, error reports, audit trails).</li>
+<li><b>Summarization algorithms</b> used to pre-aggregate data.</li>
+<li><b>Mapping</b> from operational sources to the warehouse.</li>
+<li><b>System performance</b> data (indices, query profiles).</li>
+<li><b>Business data:</b> business terms/definitions, ownership, charging policies.</li>
+</ul></div>
+<div class="tile"><h4>ETL — Five Back-End Steps (p. 14)</h4>
+<ol>
+<li><b>Data Extraction:</b> gather data from multiple, heterogeneous, and external sources.</li>
+<li><b>Data Cleaning:</b> detect errors in the data and rectify them when possible.</li>
+<li><b>Data Transformation:</b> convert data from legacy/host formats into warehouse format.</li>
+<li><b>Load:</b> sort, summarize, consolidate, compute views, check integrity, and build indices and partitions.</li>
+<li><b>Refresh:</b> propagate ongoing updates from data sources to the warehouse.</li>
+</ol></div>
 </div>
 
-<h3>Metadata management in data lakes: ideas <span class="src">p. 25</span></h3>
-<ol>
-<li><b>Enrich</b> data and metadata with <b>semantic information</b>; support <b>template-based queries</b> on metadata.</li>
-<li><b>Extract deeply embedded metadata and contextual metadata</b> to support <b>topic-based discovery</b>.</li>
-<li><b>Integrate metadata</b> about data, users, and queries, and support <b>visual analytics</b>.</li>
-</ol>
+<h3>Three data warehouse models <span class="src">p. 15</span></h3>
+<table class="compare">
+<thead><tr><th>Model (p. 15)</th><th>Scope &amp; Architecture</th></tr></thead>
+<tbody>
+<tr><td><b>Enterprise Warehouse</b> <span class="tag">Exam</span></td><td>Collects <b>all information about subjects spanning the entire organization</b>; provides corporate-wide integration (takes years to design/build).</td></tr>
+<tr><td><b>Data Mart</b> <span class="tag">Exam</span></td><td>A <b>subset of corporate-wide data</b> valuable to a specific group of users (e.g., marketing data mart).<br>• <b>Dependent data mart:</b> sourced directly from the enterprise data warehouse.<br>• <b>Independent data mart:</b> sourced directly from operational DBs or external sources.</td></tr>
+<tr><td><b>Virtual Warehouse</b></td><td>A <b>set of views over operational databases</b>; only some of the possible summary views may be materialized (easy to build, but adds load to operational DBs).</td></tr>
+</tbody>
+</table>
+
+<h3>Modern data platforms: Lakes, Lakehouses, Fabric &amp; Mesh <span class="src">pp. 16–32</span></h3>
+<p>Traditional data warehouses excel at structured BI/OLAP (SQL/Python), whereas operational AI/ML applications also need raw, unstructured data (Java/Scala/Python/R). Slides pp. 16–32 introduce four modern architectures addressing this:</p>
+
+<figure class="fig"><svg viewBox="0 0 700 200" width="700" role="img" aria-label="Comparison of Data Lake 5 storage layers versus Data Warehouse, Lakehouse, Data Fabric, and Data Mesh">
+<rect x="10" y="12" width="225" height="176" rx="8" class="s-accent f-card" stroke-width="1.4"/>
+<text x="122" y="30" font-size="12" font-weight="700" text-anchor="middle" class="f-accent">Data Lake: 5 Storage Layers (p. 17)</text>
+<rect x="24" y="40" width="197" height="22" rx="4" class="s-accent2 f-card" stroke-dasharray="3 2"/><text x="122" y="55" font-size="10.5" text-anchor="middle">5. Sandbox (DS enrichment)</text>
+<rect x="24" y="68" width="197" height="22" rx="4" class="s-accent f-card"/><text x="122" y="83" font-size="10.5" text-anchor="middle">4. Application (business logic)</text>
+<rect x="24" y="96" width="197" height="22" rx="4" class="s-accent f-card"/><text x="122" y="111" font-size="10.5" text-anchor="middle">3. Cleansed (clean &amp; transform)</text>
+<rect x="24" y="124" width="197" height="22" rx="4" class="s-accent2 f-card" stroke-dasharray="3 2"/><text x="122" y="139" font-size="10.5" text-anchor="middle">2. Standardized (transfer &amp; clean)</text>
+<rect x="24" y="152" width="197" height="22" rx="4" class="s-warn f-card"/><text x="122" y="167" font-size="10.5" font-weight="700" text-anchor="middle">1. Raw (load raw data as-is)</text>
+
+<rect x="252" y="12" width="210" height="176" rx="8" class="s-accent2 f-card" stroke-width="1.4"/>
+<text x="357" y="30" font-size="12" font-weight="700" text-anchor="middle" class="f-accent2">Lakehouse Convergence (p. 27)</text>
+<rect x="268" y="46" width="178" height="38" rx="6" class="s-accent f-card"/><text x="357" y="63" font-size="11" font-weight="700" text-anchor="middle">Data Lake Benefits</text><text x="357" y="77" font-size="10" text-anchor="middle" class="t-muted">Scale, low cost, open formats, ML</text>
+<text x="357" y="99" font-size="13" font-weight="700" text-anchor="middle" class="f-warn">+</text>
+<rect x="268" y="106" width="178" height="38" rx="6" class="s-warn f-card"/><text x="357" y="123" font-size="11" font-weight="700" text-anchor="middle">Warehouse Benefits</text><text x="357" y="137" font-size="10" text-anchor="middle" class="t-muted">ACID transactions, governance, BI</text>
+<text x="357" y="169" font-size="10.5" font-weight="700" text-anchor="middle" class="f-accent2">= BI + ML on all data</text>
+
+<rect x="478" y="12" width="212" height="176" rx="8" class="s-hot f-card" stroke-width="1.4"/>
+<text x="584" y="30" font-size="12" font-weight="700" text-anchor="middle" class="f-hot">Fabric vs. Mesh (pp. 30–32)</text>
+<rect x="494" y="44" width="180" height="58" rx="6" class="s-muted f-card"/>
+<text x="584" y="61" font-size="11" font-weight="700" text-anchor="middle">Data Fabric</text>
+<text x="584" y="76" font-size="10" text-anchor="middle">Single point of access to all data</text>
+<text x="584" y="92" font-size="9.5" text-anchor="middle" class="t-muted">Enabled by Virtualization (no ETL)</text>
+<rect x="494" y="114" width="180" height="58" rx="6" class="s-muted f-card"/>
+<text x="584" y="131" font-size="11" font-weight="700" text-anchor="middle">Data Mesh</text>
+<text x="584" y="146" font-size="10" text-anchor="middle">Multiple domain-specific systems</text>
+<text x="584" y="162" font-size="9.5" text-anchor="middle" class="t-muted">Brings data closer to consumers</text>
+</svg><figcaption>Modern architectures (pp. 16–32): Data Lakes store raw data through 5 layers; Lakehouses merge lakes + warehouses; Fabric unifies access (via Virtualization), while Mesh decentralizes by domain.</figcaption></figure>
+
+<h4>Data Lake essentials (pp. 16–25)</h4>
+<ul>
+<li><b>Definition:</b> centralized repository storing all structured &amp; unstructured data at any scale <b>as is</b> (schema applied via extraction/parsing and <b>schema inference</b> when needed). Conceptual architecture connects diverse sources (DBs, documents, web crawling, social media, images, external) via <b>connectors</b> into the lake, topped by a <b>search engine</b> (guided by data models &amp; business rules dictionaries), <b>APIs</b>, and analytics/reporting.</li>
+<li><b>Key facts for MCQs:</b> the <b>core task</b> in building a data lake is <b>metadata management</b> (p. 20); the <b>No. 1 most cited task</b> is <b>data cleaning</b> (&gt;85% consider it major or critical, p. 21).</li>
+<li><b>Dataset versioning (p. 22):</b> maintains all dataset versions (as schemas evolve and copies multiply) for <b>storage cost-saving, collaboration, auditing, and experimental reproducibility</b>.</li>
+<li><b>7 common tasks in building data lakes (p. 24):</b> Ingestion, Extraction (Type Inference), Metadata Management, Cleaning, Integration (finding joinable/union-able tables, e.g., enriching EPR health records), Discovery, and Versioning.</li>
+</ul>
+
+<h4>When to use which? (p. 29) &amp; Fabric / Virtualization / Mesh (pp. 30–32)</h4>
+<table class="compare">
+<thead><tr><th>Architecture</th><th>Core Strength</th><th>Typical Use / Key Mechanism</th></tr></thead>
+<tbody>
+<tr><td><b>Data Warehouse</b></td><td>Governed, structured, historical data</td><td>BI dashboards, OLAP, trusted reporting (SQL/Python)</td></tr>
+<tr><td><b>Data Lake</b></td><td>Stores raw data at scale in many formats</td><td>Data science, exploration, logs, images, semi-structured data</td></tr>
+<tr><td><b>Data Lakehouse</b></td><td>Combines lake flexibility/scale with warehouse ACID transactions &amp; governance</td><td>BI + ML on open data with transactions, decoupled storage &amp; compute, real-time streaming</td></tr>
+<tr><td><b>Data Fabric</b></td><td>Holistic, unified architecture giving a <b>single point of access to all data</b></td><td>End-to-end integration across clouds &amp; pipelines using automated systems</td></tr>
+<tr><td><b>Data Virtualization</b></td><td>Technology/layer that <b>enables a data fabric</b></td><td>Connects to sources <b>without physically moving data (no ETL)</b>; integrates metadata into a virtual layer</td></tr>
+<tr><td><b>Data Mesh</b></td><td>Decentralized domain-focused management pattern</td><td>Creates <b>multiple domain-specific systems</b>, specialized by use, closer to consumers</td></tr>
+</tbody>
+</table>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>MCQ:</b> "The core task in building a data lake" → <b>metadata management</b>. "The No. 1 most cited task" → <b>data cleaning</b>. Don't mix them up.</li>
-<li><b>MCQ:</b> "Maintaining all versions of datasets for cost-saving, collaboration, auditing and reproducibility" → <b>data set versioning</b>.</li>
-<li><b>List:</b> the seven common tasks: ingestion, extraction (type inference), metadata management, cleaning, integration, discovery, versioning.</li></ul></div>
+<ul>
+<li><b>3-Tier Architecture MCQs (2024-220ai Q27, 2023-220cs MCQ13 &amp; 2020-a p.8):</b> Top tier = Front-End Client Layer (<b>Query/Report, Analysis, Data Mining</b>); Middle tier = <b>OLAP Server</b>; Bottom tier = <b>Data Warehouse Server</b>.</li>
+<li><b>3 DW Models &amp; ETL/Metadata (pp. 13–15, 2022-218 p.5):</b> Know Enterprise Warehouse vs. Dependent/Independent Data Mart vs. Virtual Warehouse, all 5 ETL steps in order, and key Metadata Repository categories.</li>
+<li><b>Modern data platforms (pp. 16–32):</b> Data Lake (5 layers: Raw→Standardized→Cleansed→Application→Sandbox; core task = metadata management; #1 cited = cleaning; dataset versioning), Lakehouse (ACID + open formats for BI &amp; ML), Data Fabric (single access point via Virtualization, no ETL), and Data Mesh (decentralized domain-specific systems).</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li><b>Putting Data Mining in the Middle Tier:</b> Data mining sits in the <b>Top Tier</b> (front-end client tools), not the Middle Tier (which is strictly the OLAP server).</li>
+<li><b>Swapping Dependent vs. Independent Data Marts:</b> A <b>dependent</b> mart pulls data from the <b>enterprise warehouse</b>; an <b>independent</b> mart pulls directly from operational/external sources.</li>
+<li><b>Confusing Data Fabric with Data Mesh:</b> Fabric = <b>unified single point of access</b>; Mesh = <b>multiple decentralized domain-specific systems</b>.</li>
+</ul></div>

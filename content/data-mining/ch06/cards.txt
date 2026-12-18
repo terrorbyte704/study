@@ -1,229 +1,101 @@
 @6.1
+Q: What is the difference between classification and numeric prediction (regression)?
+A: <b>Classification</b> predicts <b>categorical</b> (discrete/nominal) class labels (e.g., Yes/No); <b>numeric prediction</b> models continuous-valued functions to predict a <b>numeric</b> target (e.g., exam mark).
+
 Q: Supervised vs. unsupervised learning?
-A: Supervised (classification): training data come with <b>class labels</b>; the model classifies new data. Unsupervised (clustering): labels are <b>unknown</b>; the goal is to discover whether classes/clusters exist.
+A: Supervised (classification): training data include known <b>class labels</b> to predict new data. Unsupervised (clustering): labels are <b>unknown</b>; goal is discovering groups/clusters.
 
-Q: Classification vs. numeric prediction?
-A: Classification predicts <b>categorical</b> (discrete/nominal) class labels; numeric prediction models <b>continuous-valued</b> functions to predict a number.
+Q: What are the two steps of classification, and what is a validation set?
+A: Step 1: <b>Model construction</b> on a labelled training set. Step 2: <b>Testing</b> on an <b>independent</b> test set (deploy if accuracy is acceptable). A test set used to select/refine models is a <b>validation (development) set</b>.
 
-Q: Ways a classification model can be represented?
-A: Decision trees, rules, mathematical formulas, or other forms.
+Q: How is a decision tree built, what are its 3 stopping conditions, and how does a leaf predict?
+A: Built <b>top-down, recursive, divide-and-conquer</b>. Stops when (1) all samples have the <b>same class</b> (pure), (2) <b>no remaining attributes</b>, or (3) <b>no samples left</b>. Leaves predict via <b>majority voting</b>.
 
-Q: Define accuracy of a classifier on a test set.
-A: The % of test-set samples correctly classified by the model (known label vs. model output). The test set must be independent of the training set.
+Q: How does a decision tree handle a continuous-valued attribute?
+A: Either (1) <b>discretize</b> it into ranges, or (2) <b>sort</b> its values, form midpoints $(a_i + a_{i+1})/2$, and pick the split point $P$ with <b>maximum information gain</b> ($A \le P$ vs. $A &gt; P$).
 
-Q: What is a validation (development) set?
-A: A test set that is used to <b>select or refine</b> models.
+Q: Name key pros and cons of decision trees.
+A: <b>Pros:</b> white box, easy to explain, fast, tolerates missing data, <b>no normalisation needed</b>, non-parametric (no independence assumption). <b>Cons:</b> unstable/noise-sensitive, optimal split is NP-hard (uses greedy splits), overfitting.
 
 @6.2
-Q: How is a decision tree constructed?
-A: Top-down, recursive, divide-and-conquer: all training examples start at the root and are partitioned recursively on attributes chosen by a measure (e.g. information gain, Gini index).
+Q: Entropy formula $H(D)$ and its extreme values for 2 classes?
+A: $H(D) = -\sum_{i=1}^m p_i \log_2(p_i)$ ($\log_2 x = \ln x / \ln 2$). For 2 classes: <b>0</b> when pure (all one class), <b>1 bit</b> when evenly split (50/50).
 
-Q: Three conditions for stopping partitioning?
-A: All samples at the node belong to the same class; no remaining attributes; no samples left.
+Q: Conditional entropy $H(D|A)$ and Information Gain formulas?
+A: $H(D|A) = \sum_{j=1}^v \frac{|D_j|}{|D|} H(D_j)$ (weighted by branch size); $\text{Gain}(A) = H(D) - H(D|A)$. ID3/C4.5 chooses the attribute with the <b>highest Gain</b>.
 
-Q: How does a leaf predict its class?
-A: Majority voting among the training samples at the leaf.
+Q: In the Play Golf tree, what is $H(\text{Play})$ and which attributes split the root, Sunny, and Rainy branches?
+A: $H(\text{Play}) = 0.940$ (9 Yes, 5 No). Root = <b>Outlook</b> (Gain 0.246 vs. Humidity 0.151, Windy 0.048, Temp 0.029). Overcast → Yes (pure); Sunny → <b>Windy</b> (0.971); Rainy → <b>Humidity</b> (0.971).
+
+Q: Why is Gain Ratio needed, and what are its formulas?
+A: Information Gain is biased toward attributes with <b>many values</b> (e.g., Student ID gives pure 1-row leaves that cannot generalise). $\text{SplitInfo}(D|A) = -\sum_j \frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}$ (branch sizes only); $\text{GainRatio}(A) = \text{Gain}(A)/\text{SplitInfo}(D|A)$ → pick <b>max</b>.
+
+Q: Which attribute selection measures are mentioned for decision trees in this chapter, and what does each do?
+A: <b>Information Gain</b> (ID3/C4.5: picks the split with highest entropy reduction), <b>Gain Ratio</b> (normalises Gain by SplitInfo to fix multi-valued attribute bias), and <b>Gini Index</b> (named on p. 11 as another splitting measure).
 
 @6.3
-Q: Two ways to handle a continuous attribute in a decision tree?
-A: (1) Discretize it into ranges and treat as categorical; (2) find the best split point P (max information gain) and split into A ≤ P vs. A &gt; P.
+Q: State Bayes' theorem and identify each of its four terms.
+A: $P(C\mid \mathbf{X}) = \dfrac{P(\mathbf{X}\mid C)\,P(C)}{P(\mathbf{X})}$: <b>Posterior</b> $= \dfrac{\text{Likelihood} \times \text{Prior}}{\text{Evidence}}$. When comparing classes, $P(\mathbf{X})$ is constant and can be dropped.
 
-Q: Candidate split points for sorted values 15, 18, 21?
-A: Midpoints $(a_i+a_{i+1})/2$: 16.5 and 19.5.
+Q: Picnic example: $P(\text{Rain})=0.10$, $P(\text{Cloud})=0.40$, $P(\text{Cloud}\mid\text{Rain})=0.50$. What is $P(\text{Rain}\mid\text{Cloud})$ vs. $P(\text{Cloud}\mid\text{Rain})$?
+A: <b>Posterior</b> $P(\text{Rain}\mid\text{Cloud}) = \frac{0.50\times 0.10}{0.40} = 0.125$ (<b>12.5%</b> — chance of rain given clouds). <b>Likelihood</b> $P(\text{Cloud}\mid\text{Rain}) = 50\%$ (chance of clouds given rain). Never swap them!
 
-Q: Four pros of decision trees?
-A: Any four of: white box, easy to explain, easy to implement, efficient, tolerate missing data, no normalisation needed, various attribute types, non-parametric (no distribution or independence assumption).
+Q: What is the "naïve" assumption in Naïve Bayes, and what is its classification rule?
+A: Assumes features are <b>conditionally independent</b> given the class (e.g., ignores correlation between fever &amp; cough; fixed by <b>Bayesian Belief Networks</b>). Rule: $P(C\mid \mathbf{X}) \propto P(C)\prod_{i=1}^n P(x_i\mid C)$; pick the highest score.
 
-Q: Cons of decision trees?
-A: Unstable/sensitive to noise; accuracy may not be good enough; optimal splitting is NP so greedy algorithms are used; overfitting.
+Q: Play Golf Naïve Bayes: what are the scores for `(Rainy, Cool, High, True)`?
+A: Yes: $\frac{9}{14}\cdot\frac{2}{9}\cdot\frac{3}{9}\cdot\frac{3}{9}\cdot\frac{3}{9} = 0.00529$; No: $\frac{5}{14}\cdot\frac{3}{5}\cdot\frac{1}{5}\cdot\frac{4}{5}\cdot\frac{3}{5} = 0.02057$ → predict <b>No</b> (normalised ≈ 20% Yes / 80% No).
+
+Q: What is the zero-probability problem, and how does Laplacian correction fix it?
+A: A single zero likelihood (e.g., $P(\text{Overcast}\mid\text{No}) = 0/5$) forces the entire Naïve Bayes product to <b>0</b>. <b>Laplacian correction</b> adds 1 to each count and $q$ (number of attribute values) to the denominator: $\frac{\text{count}+1}{n+q}$ (e.g., $0, 990, 10 \to 1/1003, 991/1003, 11/1003$).
 
 @6.4
-Q: Entropy formula and meaning?
-A: $H(Y) = -\sum p_i\log_2 p_i$; impurity/uncertainty of class labels in a node. Higher = more uncertain.
+Q: Contrast eager learners vs. lazy learners.
+A: <b>Eager</b> (trees, Naïve Bayes): build a model during training → slower train, <b>fast prediction</b>. <b>Lazy</b> (k-NN, CBR): store training records and compute at query time → <b>fast train</b>, slower prediction.
 
-Q: Entropy of a node with 4 Pass, 4 Fail? With 6 Pass, 0 Fail?
-A: 1 (maximum for 2 classes); 0 (pure).
+Q: How does k-NN predict for classification vs. numeric prediction, and why must features be normalised?
+A: Computes Euclidean distance $d(x,q) = \sqrt{\sum(x_i-q_i)^2}$, selects $k$ nearest neighbours, and takes the <b>majority class</b> (classification) or <b>average</b> (numeric). Features must be <b>normalised</b> so large-scale attributes (salary) do not dominate small-scale ones (1–5 rating).
 
-Q: What is conditional entropy $H(Y|X)$?
-A: The weighted average entropy of the child nodes, $\sum \frac{|D_x|}{|D|} H(Y|X=x)$: the uncertainty remaining after the split.
+Q: Compare small $k$ vs. large $k$ in k-NN, and how do you pick $k$?
+A: <b>Small $k$</b>: noise-sensitive, <b>overfits</b>, complex boundary. <b>Large $k$</b>: ignores local patterns, <b>underfits</b>, smooth boundary. Pick $k$ using <b>validation data</b>; use an <b>odd $k$</b> for binary classification to reduce ties.
 
-Q: Information gain formula?
-A: $\text{Gain}(A) = H(D) - H(D|A)$; choose the attribute with the <b>highest</b> gain (ID3/C4.5).
+Q: What is the weight formula in distance-weighted k-NN?
+A: $\text{Weight} = \dfrac{1}{(\text{Distance})^2}$ — closer neighbours get quadratically more voting power (halving distance quadruples weight).
 
-Q: Student example: H = 1, children 2P/0F (H = 0) and 2P/4F (H = 0.918). Gain?
-A: $H(Y|X) = \frac28(0) + \frac68(0.918) = 0.689$; Gain $= 1 - 0.689 = 0.311$ bits.
-
-Q: How do you compute $\log_2 x$ on a calculator?
-A: $\ln x / \ln 2$ (or $\log_{10}x / \log_{10}2$).
+Q: What are the 4 R's of Case-Based Reasoning (CBR), how does it differ from k-NN, and what is its main challenge?
+A: <b>Retrieve → Reuse → Revise → Retain</b>. Unlike k-NN's numerical distance, CBR stores richer case descriptions and <b>adapts</b> past solutions. Main challenge: deciding which previous cases are truly <b>similar</b>.
 
 @6.5
-Q: Entropy of the golf data (9 Yes, 5 No)?
-A: $-\frac{9}{14}\log_2\frac{9}{14} - \frac{5}{14}\log_2\frac{5}{14} = 0.940$.
+Q: Linear regression equation, roles of $w$ and $b$, and least-squares loss?
+A: $\hat{y} = b + wx$ ($w$ = slope per unit $x$, $b$ = intercept at $x=0$; e.g., $40 + 5\times 6 = 70$). Least-squares loss: $L(w,b) = \sum_{i=1}^n (y_i - wx_i - b)^2$ (sum of squared residuals; minimise it).
 
-Q: H(Play | Outlook) and Gain(Outlook)?
-A: $\frac{5}{14}(0.971) + \frac{4}{14}(0) + \frac{5}{14}(0.971) = 0.694$; Gain $= 0.940 - 0.694 = 0.246$.
+Q: Is logistic regression used for regression or classification, and what are its two stages?
+A: <b>Classification</b> (despite its name!). Stage 1: linear score $z = b + w_1x_1 + \cdots + w_nx_n$. Stage 2: S-shaped <b>sigmoid</b> curve maps $z$ into a probability in $[0, 1]$, then a decision threshold (e.g., $\ge 0.5 \to$ Class 1, $&lt; 0.5 \to$ Class 0) assigns the class.
 
-Q: Gains of the four golf attributes at the root?
-A: Outlook 0.246, Humidity 0.151, Windy 0.048, Temp 0.029 → Outlook is the root.
+Q: What are the steps of gradient descent, and what happens if the learning rate is too low vs. too high?
+A: Start with initial parameters → measure loss → find downhill direction → take a small step → repeat until little improvement. <b>Too low:</b> very slow (many updates). <b>Too high:</b> overshoots minimum and <b>diverges</b>.
+
+Q: Five differences between linear regression and logistic regression?
+A: Linear: numeric prediction, outputs a number used directly, minimises squared prediction error. Logistic: classification, outputs a probability converted via a threshold, minimises loss on predicted probabilities.
 
 @6.6
-Q: Which attribute splits the Sunny branch, and why?
-A: Windy: gain 0.971 (both children pure) vs. 0.020 for Temp and Humidity.
+Q: Define TP, FN, FP, TN in a confusion matrix (rows = actual, columns = predicted).
+A: <b>TP</b>: actual Pos, predicted Pos. <b>FN</b>: actual Pos, predicted Neg (missed positive, e.g., COVID patient testing negative). <b>FP</b>: actual Neg, predicted Pos (false alarm). <b>TN</b>: actual Neg, predicted Neg.
 
-Q: Which attribute splits the Rainy branch?
-A: Humidity: gain 0.971 (Normal → Yes, High → No); Temp 0.571, Windy 0.020.
+Q: Formulas for Accuracy, Error Rate, Sensitivity (Recall), Specificity, Precision, and $F_1$?
+A: $\text{Acc}=\frac{TP+TN}{\text{All}}$, $\text{Err}=\frac{FP+FN}{\text{All}}$, $\text{Sens/Rec}=\frac{TP}{P}$, $\text{Spec}=\frac{TN}{N}$, $\text{Prec}=\frac{TP}{TP+FP}$, $F_1=\frac{2PR}{P+R}$ (harmonic mean).
 
-Q: Why is Overcast a leaf immediately?
-A: All 4 Overcast records are Yes (pure node).
+Q: Why does class imbalance fool accuracy, and which metrics handle it?
+A: When positives are rare (e.g., cancer, fraud, HIV), predicting "negative" for everyone gives very high accuracy (e.g., 97%) with 0% detection. <b>Sensitivity</b> and <b>Specificity</b> handle imbalance by measuring each class separately.
 
-@6.7
-Q: Why is gain ratio needed?
-A: Information gain is biased towards attributes with many values (e.g. Student ID: pure branches but useless for new cases).
+Q: Are Recall and Specificity related if both equal 60%?
+A: <b>No — they are unrelated.</b> Recall $= TP/(TP+FN)$ uses only the actual-positive row, whereas Specificity $= TN/(TN+FP)$ uses only the actual-negative row.
 
-Q: Gain ratio formulas?
-A: $\text{SplitInfo} = -\sum \frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}$; $\text{GainRatio} = \text{Gain}/\text{SplitInfo}$; choose the maximum.
+Q: Distinguish Underfitting vs. Overfitting on an Error-vs.-Complexity curve.
+A: <b>Underfitting</b> (too simple): both training and validation errors are high. <b>Overfitting</b> (too complex): training error stays very low while validation/test error rises because the model memorises noise.
 
-Q: SplitInfo of a split into $v$ equal branches?
-A: $\log_2 v$ (2 → 1, 3 → 1.585). More branches → bigger penalty.
+Q: Compare Holdout, $k$-Fold Cross-Validation, Leave-One-Out, and Stratified CV.
+A: <b>Holdout:</b> random split (e.g., 2/3 train, 1/3 test). <b>$k$-fold CV</b> ($k=10$ popular): $k$ mutually exclusive equal folds; each tests once. <b>LOO:</b> $k = |D|$ (small datasets). <b>Stratified:</b> preserves original class ratios in every fold.
 
-@6.8
-Q: Bayes' theorem in words?
-A: Posterior = Likelihood × Prior ÷ Evidence, e.g. $P(Rain|Cloud) = P(Cloud|Rain)P(Rain)/P(Cloud)$.
-
-Q: Picnic example: P(Rain) = 0.1, P(Cloud) = 0.4, P(Cloud|Rain) = 0.5. P(Rain|Cloud)?
-A: $0.5 \times 0.1 / 0.4 = 0.125$ (12.5%), the same as 5 rainy-cloudy mornings ÷ 40 cloudy mornings.
-
-Q: Why can P(X) be ignored when classifying with Bayes?
-A: It is the same for every class, so comparing likelihood × prior gives the same winner.
-
-@6.9
-Q: Naive Bayes classification rule?
-A: $P(C|X) \propto P(C)\prod_i P(x_i|C)$; compute for each class and pick the highest.
-
-Q: What is "naive" about naive Bayes?
-A: It assumes the features (clues) are unrelated (independent) given the class, so their likelihoods are multiplied.
-
-Q: In the golf data, P(Sunny | Yes) and P(Yes | Sunny)?
-A: P(Sunny|Yes) = 3/9; P(Yes|Sunny) = (3/9)(9/14)/(5/14) = 0.60.
-
-@6.10
-Q: Golf new day (Rainy, Cool, High, True): scores?
-A: Yes: $\frac{9}{14}\cdot\frac29\cdot\frac39\cdot\frac39\cdot\frac39 = 0.00529$; No: $\frac{5}{14}\cdot\frac35\cdot\frac15\cdot\frac45\cdot\frac35 = 0.02057$ → predict No (≈80%).
-
-Q: What is the zero-probability problem?
-A: If any conditional probability is 0, the whole naive Bayes product becomes 0, regardless of other features.
-
-Q: Laplacian correction for income low 0, medium 990, high 10 (1,000 tuples)?
-A: Add 1 to each count: 1/1003, 991/1003, 11/1003. Corrected values stay close to the uncorrected ones.
-
-Q: Naive Bayes strengths and weakness?
-A: Fast and simple (counting), often as accurate as decision trees, updates counts incrementally. Weakness: assumes clues are unrelated (fever &amp; cough); fix: Bayesian belief networks.
-
-@6.11
-Q: Eager vs. lazy learning?
-A: Eager builds a model first (slow training, fast prediction; decision trees, naive Bayes). Lazy stores records and computes at prediction time (fast training, slow prediction; k-NN).
-
-Q: Steps of k-NN for a new record?
-A: Choose k; compute distance to every training record; select the k closest; predict by majority class (classification) or average (numeric).
-
-Q: Euclidean distance formula?
-A: $d(x,q) = \sqrt{(x_1-q_1)^2 + \cdots + (x_n-q_n)^2}$.
-
-Q: Why normalise features before k-NN?
-A: Otherwise large-valued features (e.g. salary in thousands) dominate the distance.
-
-@6.12
-Q: Effect of small vs. large k?
-A: Small k: sensitive to noise, overfits, complex boundary. Large k: may ignore local patterns, underfits, smoother boundary.
-
-Q: How should k be chosen?
-A: Try several values on validation data and pick the best; use an odd k for binary classification to reduce ties.
-
-Q: Distance-weighted k-NN weight?
-A: $\text{Weight} = 1/\text{Distance}^2$: closer neighbours get more influence.
-
-Q: Two weaknesses of k-NN?
-A: Any two: slow prediction on large training sets; depends on distance measure and scaling; irrelevant features mislead; high-dimensional data lack clear near neighbours.
-
-@6.13
-Q: The four steps of case-based reasoning?
-A: Retrieve a similar case, Reuse its solution, Revise it when necessary, Retain the new experience.
-
-Q: CBR vs. k-NN, and CBR's main challenge?
-A: k-NN compares records by mathematical distance; CBR compares richer case descriptions and adapts solutions. Challenge: deciding which past cases are truly similar.
-
-@6.14
-Q: Linear regression equation and meaning of w and b?
-A: $\hat{y} = b + wx$; w = slope (change per unit increase in x), b = intercept (prediction at x = 0).
-
-Q: b = 40, w = 5: predicted mark for 6 hours?
-A: $40 + 5 \times 6 = 70$.
-
-Q: Least-squares loss?
-A: $L(w,b) = \sum (y_i - wx_i - b)^2$, the sum of squared residuals; training chooses w, b that make it small.
-
-@6.15
-Q: Is logistic regression for regression or classification?
-A: Classification (despite its name); it outputs a probability between 0 and 1.
-
-Q: Two stages of logistic regression?
-A: (1) Linear score $z = b + w_1x_1 + \cdots + w_nx_n$; (2) sigmoid converts z into a probability in (0, 1).
-
-Q: Threshold rule with 0.5?
-A: Probability ≥ 0.5 → Pass (class 1); &lt; 0.5 → Fail (class 0).
-
-@6.16
-Q: Steps of gradient descent?
-A: Start with initial parameters; measure loss; find a direction that reduces loss; take a small step and repeat; stop when updates give little improvement.
-
-Q: Learning rate too low / too high?
-A: Too low: many updates before reaching the minimum. Too high: drastic updates, overshooting, divergence.
-
-Q: Linear vs. logistic regression output and final prediction?
-A: Linear: a number, used directly. Logistic: a probability, converted with a threshold.
-
-@6.17
-Q: Confusion matrix cells?
-A: Rows = actual, columns = predicted: TP (pos→pos), FN (pos→neg), FP (neg→pos), TN (neg→neg).
-
-Q: Accuracy and error rate formulas?
-A: Accuracy $= (TP+TN)/All$; error rate $= (FP+FN)/All = 1 -$ accuracy.
-
-Q: Sensitivity and specificity formulas?
-A: Sensitivity (recall) $= TP/P$; specificity $= TN/N$.
-
-Q: What is the class imbalance problem?
-A: One class is rare (fraud, HIV-positive), so accuracy is misleading; sensitivity and specificity handle it.
-
-@6.18
-Q: Precision and recall formulas?
-A: Precision $= TP/(TP+FP)$ (exactness); recall $= TP/(TP+FN)$ (completeness). Range [0, 1].
-
-Q: F1 formula?
-A: $F_1 = 2PR/(P+R)$, the harmonic mean of precision and recall.
-
-Q: Cancer matrix TP 90, FN 210, FP 140, TN 9560: precision, recall, F1, accuracy?
-A: Precision 39.13%, recall 30%, F1 33.96%, accuracy 96.50% (specificity 98.56%, error 3.50%).
-
-@6.19
-Q: Signs of underfitting vs. overfitting?
-A: Underfitting: training and validation errors both high. Overfitting: training error low but validation error rises.
-
-Q: Holdout method?
-A: Randomly split into independent training (e.g. 2/3) and test (1/3) sets; repeated random sub-sampling repeats this k times and averages accuracy.
-
-Q: k-fold cross-validation?
-A: Split into k mutually exclusive, roughly equal folds; in iteration i, fold $D_i$ is the test set and the rest train. k = 10 is most popular.
-
-Q: Leave-one-out and stratified cross-validation?
-A: Leave-one-out: k = number of tuples (small data). Stratified: each fold keeps about the same class distribution as the full data.
-
-@6.20
-Q: ROC curve axes?
-A: Vertical: true positive rate TP/P. Horizontal: false positive rate FP/N. One point per decision threshold.
-
-Q: What do AUC = 1.0 and AUC ≈ 0.5 mean?
-A: 1.0 = perfect model; ≈ 0.5 = close to the diagonal, barely distinguishes the classes.
-
-Q: Is any classification method best for all data sets?
-A: No: no single method is superior over all others for all data sets.
+Q: What are the axes of an ROC curve, and what do AUC = 1.0 and AUC ≈ 0.5 mean?
+A: Vertical = <b>TPR</b> ($TP/P$), Horizontal = <b>FPR</b> ($FP/N$). Curves closer to the top-left corner $(0,1)$ are better: <b>AUC = 1.0</b> is perfect; <b>AUC ≈ 0.5</b> (diagonal) is random guessing.

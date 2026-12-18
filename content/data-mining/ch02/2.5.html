@@ -1,80 +1,145 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Five numbers can sketch a whole dataset: the smallest, the largest, the middle, and the two "quarter marks". Line everyone up, cut the line into four equal groups, and note where the cuts fall. A <b>boxplot</b> draws exactly those five numbers, so in one glance you see the centre, the spread of the middle half, and any stragglers far out.</p></div>
+<p>Real datasets mix everything together: a customer record has an ordinal satisfaction tier alongside nominal and numeric fields, while a document is a sparse vector of thousands of word counts. You handle ordinal values by mapping ranks onto $[0, 1]$, combine mixed columns conceptually with a weighted average of $[0, 1]$ dissimilarities, and compare sparse documents by the <b>angle</b> between their vectors (<b>cosine similarity</b>). Finally, <b>discretization, compression, sampling, and dimensionality reduction</b> shrink huge tables without losing their patterns.</p></div>
 
-<h3>Graphic displays of basic statistical descriptions <span class="src">p. 22</span></h3>
-<div class="grid">
-<div class="tile"><h4>📦 Boxplot</h4><p>Graphic display of the <b>five-number summary</b> (this sub-lesson).</p></div>
-<div class="tile"><h4>📊 Histogram</h4><p><b>x-axis = values</b>, <b>y-axis = frequencies</b> (2.6).</p></div>
-<div class="tile"><h4>⁘ Scatter plot</h4><p>Each <b>pair of values</b> is a pair of coordinates, plotted as a point in the plane (2.6).</p></div>
-</div>
-
-<h3>Quartiles, IQR and the five-number summary <span class="src">p. 23</span></h3>
-<dl class="defs">
-<dt>Quartiles</dt><dd>$Q_1$ = the <b>25th percentile</b>; $Q_3$ = the <b>75th percentile</b>. (The median is $Q_2$, the 50th percentile.)</dd>
-<dt>Inter-quartile range</dt><dd>$IQR = Q_3 - Q_1$: the spread of the <b>middle 50%</b> of the data.</dd>
-<dt>Five-number summary</dt><dd><b>min, $Q_1$, median, $Q_3$, max</b>.</dd>
-</dl>
-<div class="formula">$$IQR = Q_3 - Q_1$$
-$$\text{outlier if } x &lt; Q_1 - 1.5 \times IQR \quad\text{or}\quad x &gt; Q_3 + 1.5 \times IQR$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$Q_1$</td><td>scalar</td><td>25% of the values lie below it</td></tr>
-<tr><td>$Q_3$</td><td>scalar</td><td>75% of the values lie below it</td></tr>
-<tr><td>$IQR$</td><td>scalar ≥ 0</td><td>Height of the box = spread of the middle half</td></tr>
-<tr><td>$1.5 \times IQR$</td><td>scalar</td><td>The outlier threshold distance beyond the box</td></tr>
-</tbody></table>
-<p>The slide says an outlier is "usually a value higher/lower than 1.5 × IQR". In full: <b>more than 1.5 × IQR above $Q_3$ or below $Q_1$</b> (the same rule as Chapter 11).</p>
-
-<h3>Reading a boxplot <span class="src">p. 23</span></h3>
-<ul>
-<li>Data is represented with a <b>box</b>: its <b>ends are at $Q_1$ and $Q_3$</b>, so the <b>height of the box is the IQR</b>.</li>
-<li>The <b>median ($Q_2$)</b> is marked by a <b>line within the box</b>.</li>
-<li><b>Whiskers:</b> two lines outside the box extended to the <b>minimum and maximum</b>.</li>
-<li><b>Outliers:</b> points beyond the outlier threshold, <b>plotted individually</b>. When outliers exist, the whiskers stop at the most extreme values that are <b>not</b> outliers.</li>
-</ul>
-
-<h4>Boundary cases</h4>
-<ul>
-<li><b>$IQR = 0$</b> (middle half all identical): both fences equal $Q_1 = Q_3$, so every different value is flagged.</li>
-<li><b>An extreme value</b> barely moves $Q_1$ and $Q_3$, so the IQR is <b>robust</b> to outliers (unlike the standard deviation).</li>
-<li>A value <b>exactly on</b> a fence is <b>not</b> an outlier.</li>
-<li><b>No outliers:</b> whiskers reach the true min and max.</li>
-</ul>
-
-<div class="worked"><div class="worked-title">🧮 Worked example: salary list from 2.2 (n = 12, even)</div>
-<ol class="steps">
-<li><b>Given (sorted):</b> 30, 36, 47, 50, 52, 52, 56, 60, 63, 70, 70, 110</li>
-<li><b>Median:</b> average of the 6th and 7th values $= (52 + 56)/2 = 54$</li>
-<li><b>Halves</b> (n even, so split straight down the middle): lower = 30, 36, 47, 50, 52, 52; upper = 56, 60, 63, 70, 70, 110</li>
-<li><b>$Q_1$</b> = median of lower half $= (47 + 50)/2 = 48.5$; <b>$Q_3$</b> = median of upper half $= (63 + 70)/2 = 66.5$</li>
-<li><b>Five-number summary:</b> min 30, $Q_1$ 48.5, median 54, $Q_3$ 66.5, max 110</li>
-<li><b>IQR</b> $= 66.5 - 48.5 = 18$; $1.5 \times 18 = 27$</li>
-<li><b>Fences:</b> lower $= 48.5 - 27 = 21.5$; upper $= 66.5 + 27 = 93.5$</li>
-<li><b>Check:</b> 30 … 70 all lie inside [21.5, 93.5]; <b>110 &gt; 93.5</b></li>
+<h3>Ordinal attributes <span class="src">p. 39</span></h3>
+<p>An ordinal attribute (discrete or continuous) has meaningful order (e.g. <code>{freshman, sophomore, junior, senior}</code>). Treat it like an interval-scaled numeric attribute in <b>three steps</b>:</p>
+<ol>
+<li>Replace each value by its rank $r_{if} \in \{1, 2, \dots, M_f\}$, where $M_f$ is the number of ordered states.</li>
+<li>Normalize the rank onto $[0, 1]$:
+<div class="formula">$$z_{if} = \frac{r_{if} - 1}{M_f - 1}$$</div></li>
+<li>Compute dissimilarity using any numeric distance (e.g. $|z_{if} - z_{jf}|$ or Minkowski across attributes).</li>
 </ol>
-<div class="verdict">Answer: five-number summary (30, 48.5, 54, 66.5, 110); 110 is an outlier, so the right whisker stops at 70 and 110 is drawn as a separate dot.</div></div>
-<figure class="fig"><svg viewBox="0 0 620 150" width="620" role="img" aria-label="Horizontal boxplot of the salary data: whisker 30 to 48.5, box 48.5 to 66.5 with median 54, whisker to 70, outlier dot at 110">
-<line x1="95" y1="60" x2="197" y2="60" class="s-accent2" stroke-width="2"/><line x1="95" y1="45" x2="95" y2="75" class="s-accent2" stroke-width="2"/>
-<rect x="197" y="35" width="99" height="50" class="f-card s-accent2" stroke-width="2"/>
-<line x1="227" y1="35" x2="227" y2="85" class="s-accent" stroke-width="3"/>
-<line x1="296" y1="60" x2="303" y2="60" class="s-accent2" stroke-width="2"/><line x1="303" y1="45" x2="303" y2="75" class="s-accent2" stroke-width="2"/>
-<circle cx="535" cy="60" r="6" class="f-hot"/>
-<line x1="444" y1="25" x2="444" y2="95" class="s-hot" stroke-dasharray="5 4"/><text x="444" y="18" font-size="12" text-anchor="middle" class="t-muted">upper fence 93.5</text>
-<line x1="48" y1="25" x2="48" y2="95" class="s-hot" stroke-dasharray="5 4"/><text x="60" y="18" font-size="12" text-anchor="middle" class="t-muted">lower fence 21.5</text>
-<line x1="40" y1="110" x2="590" y2="110" class="s-line" stroke-width="1.5"/>
-<g font-size="12" text-anchor="middle"><text x="40" y="128">20</text><text x="150" y="128">40</text><text x="260" y="128">60</text><text x="370" y="128">80</text><text x="480" y="128">100</text><text x="590" y="128">120</text></g>
-<g font-size="11" text-anchor="middle" class="t-muted"><text x="95" y="100">30</text><text x="197" y="100">48.5</text><text x="232" y="100">54</text><text x="296" y="100">66.5</text><text x="320" y="100">70</text><text x="535" y="85">110</text></g>
-<text x="310" y="146" font-size="12" text-anchor="middle" class="t-muted">salary (thousands)</text>
-</svg><figcaption>Box = 48.5 to 66.5 (IQR 18), median line at 54, whiskers to 30 and 70, outlier 110 plotted on its own.</figcaption></figure>
-<div class="callout note"><div class="callout-title">📝 Note on computing quartiles</div>
-<p>The slides define $Q_1$/$Q_3$ as the 25th/75th percentiles but don't fix a calculation method. We use the <b>"median of each half"</b> method (same as Chapter 11): sort, split into lower and upper halves, and when n is odd leave the median out of both halves. Software sometimes interpolates and gets slightly different quartiles. In the exam use the quartiles given, or the method your instructor used.</p></div>
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 39): academic year ($M_f = 4$)</div>
+<ol class="steps">
+<li><b>Ranks:</b> freshman $= 1$, sophomore $= 2$, junior $= 3$, senior $= 4$.</li>
+<li><b>Map to $[0, 1]$</b> with $M_f - 1 = 3$: freshman $= 0$, sophomore $= 1/3$, junior $= 2/3$, senior $= 1$.</li>
+<li><b>Distances:</b> $d(\text{freshman, senior}) = |0 - 1| = \mathbf{1}$; $d(\text{junior, senior}) = |2/3 - 1| = \mathbf{1/3}$.</li>
+</ol>
+<div class="verdict">Adjacent states are always $1/(M_f - 1)$ apart; extremes are $1$ apart. Boundary: $M_f = 1$ divides by $0$ (constant attribute carries no information).</div></div>
 
-<div class="lab" data-lab="fivenum"></div>
+<h3>Mixed-type attributes <span class="tag">Self-study slide</span> <span class="src">p. 40</span></h3>
+<p>When a database contains nominal, binary, ordinal, and numeric attributes together, Slide 40 combines each column's normalized dissimilarity $d_{ij}^{(f)} \in [0, 1]$ into a single weighted average:</p>
+<div class="formula">$$d(i, j) = \frac{\sum_{f=1}^{p} w_{ij}^{(f)}\, d_{ij}^{(f)}}{\sum_{f=1}^{p} w_{ij}^{(f)}}$$</div>
+<table class="symbols"><thead><tr><th>Component</th><th>Rule (Slide p. 40)</th></tr></thead><tbody>
+<tr><td><b>Weight $w_{ij}^{(f)}$</b></td><td><b>$w_{ij}^{(f)} = 0$</b> if (a) either $x_{if}$ or $x_{jf}$ is <b>missing</b>, OR (b) attribute $f$ is <b>asymmetric binary</b> and $x_{if} = x_{jf} = 0$. Otherwise <b>$w_{ij}^{(f)} = 1$</b>.</td></tr>
+<tr><td><b>Numeric</b> $d_{ij}^{(f)}$</td><td>Range-normalized distance: $\dfrac{|x_{if} - x_{jf}|}{\max_f - \min_f} \in [0, 1]$</td></tr>
+<tr><td><b>Nominal or Binary</b> $d_{ij}^{(f)}$</td><td>$0$ if $x_{if} = x_{jf}$; $1$ otherwise</td></tr>
+<tr><td><b>Ordinal</b> $d_{ij}^{(f)}$</td><td>Convert to $z_{if} = \dfrac{r_{if} - 1}{M_f - 1}$, then treat as numeric ($|z_{if} - z_{jf}|$)</td></tr>
+</tbody></table>
+<p><b>Key idea:</b> scaling every attribute to $[0, 1]$ prevents large-unit numeric columns from dominating, while setting $w_{ij}^{(f)} = 0$ excludes missing values and uninformative asymmetric $0\text{--}0$ pairs from both numerator and denominator.</p>
+
+<h3>Cosine similarity &amp; hidden semantics <span class="src">pp. 41–43</span></h3>
+<p>Text documents (bag-of-terms frequency vectors) and gene micro-arrays are long, <b>sparse</b> vectors full of zeros. Euclidean distance penalizes a longer article even if it discusses the exact same topic; <b>cosine similarity</b> compares only the <b>angle $\theta$ (direction)</b> between vectors:</p>
+<div class="formula">$$\cos(d_1, d_2) = \frac{d_1 \bullet d_2}{\|d_1\| \times \|d_2\|} = \frac{\sum_{k} d_{1k}\, d_{2k}}{\sqrt{\sum_{k} d_{1k}^2}\,\sqrt{\sum_{k} d_{2k}^2}}$$</div>
+
+<figure class="fig"><svg viewBox="0 0 640 190" width="640" role="img" aria-label="Vector angle geometry for cosine similarity: d1 and 2*d1 point in the same direction (theta=0, cos=1), d2 forms a small angle theta with d1 (high cosine), and d3 is perpendicular at 90 degrees (cos=0)">
+<!-- Axes -->
+<line x1="50" y1="162" x2="360" y2="162" class="s-line" stroke-width="1.5"/>
+<line x1="50" y1="162" x2="50" y2="18" class="s-line" stroke-width="1.5"/>
+<!-- d3 orthogonal (vertical along y-axis) -->
+<line x1="50" y1="162" x2="50" y2="42" class="s-hot" stroke-width="3"/><circle cx="50" cy="42" r="4.5" class="f-hot"/>
+<text x="60" y="38" font-size="11" class="f-hot" font-weight="700">d3 (90° → cos = 0)</text>
+<!-- d1 and 2*d1 along same ray -->
+<line x1="50" y1="162" x2="320" y2="108" class="s-accent" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="320" cy="108" r="4.5" class="f-accent"/>
+<line x1="50" y1="162" x2="185" y2="135" class="s-accent" stroke-width="3.5"/><circle cx="185" cy="135" r="5" class="f-accent"/>
+<text x="172" y="152" font-size="11" class="f-accent" font-weight="700">d1</text>
+<text x="276" y="126" font-size="11" class="f-accent">2·d1 (θ=0° → cos=1)</text>
+<!-- d2 small angle -->
+<line x1="50" y1="162" x2="235" y2="54" class="s-accent2" stroke-width="3"/><circle cx="235" cy="54" r="5" class="f-accent2"/>
+<text x="242" y="52" font-size="11" class="f-accent2" font-weight="700">d2 (small θ → cos ≈ 0.94)</text>
+<!-- Angle arc -->
+<path d="M126 147 A 78 78 0 0 0 116 123" fill="none" class="s-warn" stroke-width="2.5"/>
+<text x="132" y="126" font-size="13" class="f-warn" font-weight="700">θ</text>
+
+<!-- Key properties box on right -->
+<rect x="392" y="24" width="236" height="142" rx="8" class="f-card s-line" stroke-width="1.5"/>
+<text x="510" y="46" font-size="12" text-anchor="middle" font-weight="700">Cosine Boundary Cases</text>
+<text x="406" y="70" font-size="11" class="f-accent">• cos = 1 (θ = 0°): identical direction</text>
+<text x="414" y="85" font-size="10" class="t-muted">(length ignored: cos(d1, 2·d1) = 1)</text>
+<text x="406" y="108" font-size="11" class="f-hot">• cos = 0 (θ = 90°): orthogonal</text>
+<text x="414" y="123" font-size="10" class="t-muted">(zero shared terms; dot product = 0)</text>
+<text x="406" y="144" font-size="11" class="f-warn">• Term counts ≥ 0 → cos ∈ [0, 1]</text>
+<text x="414" y="158" font-size="10" class="t-muted">(all-zero vector → 0/0 undefined)</text>
+</svg><figcaption>Cosine similarity measures vector direction ($\theta$), ignoring document length and shared zeros.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 42): cosine similarity of Documents 1 &amp; 2</div>
+<table class="data"><thead><tr><th>Doc</th><th>team</th><th>coach</th><th>hockey</th><th>baseball</th><th>soccer</th><th>penalty</th><th>score</th><th>win</th><th>loss</th><th>season</th></tr></thead><tbody>
+<tr><td>$d_1$</td><td>5</td><td>0</td><td>3</td><td>0</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>$d_2$</td><td>3</td><td>0</td><td>2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>$d_3$</td><td>0</td><td>7</td><td>0</td><td>2</td><td>1</td><td>0</td><td>0</td><td>3</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<ol class="steps">
+<li><b>Dot product ($d_1, d_2$):</b> $5(3) + 3(2) + 2(1) + 2(1) = 15 + 6 + 2 + 2 = \mathbf{25}$.</li>
+<li><b>Vector lengths (use ALL entries, not just shared ones!):</b> $\|d_1\| = \sqrt{5^2+3^2+2^2+2^2} = \sqrt{42} = \mathbf{6.481}$; $\|d_2\| = \sqrt{3^2+2^2+1^2+1^2+1^2+1^2} = \sqrt{17} = \mathbf{4.123}$ (slide rounds to $4.12$).</li>
+<li><b>Cosine:</b> $\cos(d_1, d_2) = \dfrac{25}{6.481 \times 4.12} = \dfrac{25}{26.70} = \mathbf{0.94}$ (very similar).</li>
+<li><b>Compare with $d_1, d_3$:</b> $d_1 \bullet d_3 = 2(1) + 2(3) = 8$; $\|d_3\| = \sqrt{49+4+1+9} = \sqrt{63} = 7.937 \Rightarrow \cos(d_1, d_3) = \dfrac{8}{6.481 \times 7.937} = \mathbf{0.16}$ (dissimilar).</li>
+</ol></div>
+
+<div class="lab" data-lab="cosine"></div>
+
+<div class="callout note"><div class="callout-title">📝 Capturing hidden semantics (slide p. 43)</div>
+<p>Vector-space cosine similarity <b>cannot capture hidden semantics or word order</b>: "The cat bites a mouse" and "The mouse bites a cat" have identical bag-of-words vectors ($\cos = 1$) despite opposite meanings; related topics like <i>geometry</i> and <i>algebra</i> share no words. Complex structured objects (graphs/networks) also require semantic or structural similarity measures.</p></div>
+
+<h3>Discretization, binning, data reduction &amp; dimensionality reduction <span class="src">pp. 59–65, 67–68</span></h3>
+<p><b>Discretization</b> partitions a continuous attribute into intervals (methods: <b>binning, histogram analysis, clustering, decision-tree analysis, correlation $\chi^2$ analysis</b>; recursive discretization builds concept hierarchies).</p>
+
+<table class="compare"><thead><tr><th>Binning method</th><th>Rule</th><th>Strengths &amp; weaknesses (p. 60)</th></tr></thead><tbody>
+<tr><td><b>Equal-width (distance)</b></td><td>$N$ intervals of width $W = \dfrac{B - A}{N}$ ($A$ = min, $B$ = max)</td><td>Most straightforward, but <b>outliers dominate</b> and <b>skewed data is handled badly</b></td></tr>
+<tr><td><b>Equal-depth (frequency)</b></td><td>$N$ bins each holding ≈ same number of samples</td><td><b>Good data scaling</b>; managing categorical attributes can be tricky</td></tr>
+</tbody></table>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 61): binning &amp; smoothing sorted prices (n = 12, 3 equal-depth bins)</div>
+<ol class="steps">
+<li><b>Sorted data:</b> 4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34 → <b>Equal-depth bins (4 each):</b> Bin 1: (4, 8, 9, 15) · Bin 2: (21, 21, 24, 25) · Bin 3: (26, 28, 29, 34).</li>
+<li><b>Smooth by bin means:</b> Bin 1 $= 36/4 = 9 \to (9,9,9,9)$ · Bin 2 $= 91/4 = 22.75 \approx 23 \to (23,23,23,23)$ · Bin 3 $= 117/4 = 29.25 \approx 29 \to (29,29,29,29)$.</li>
+<li><b>Smooth by bin medians:</b> Bin 1 $= 8.5$ · Bin 2 $= 22.5$ · Bin 3 $= 28.5$ (each repeated 4 times).</li>
+<li><b>Smooth by bin boundaries</b> (replace each value by nearer of bin min/max): Bin 1 $(4|15) \to \mathbf{4, 4, 4, 15}$ · Bin 2 $(21|25) \to \mathbf{21, 21, 25, 25}$ · Bin 3 $(26|34) \to \mathbf{26, 26, 26, 34}$.</li>
+<li><b>Compare equal-width ($N=3$):</b> $W = (34-4)/3 = 10$ → $[4,14)$: 4, 8, 9 · $[14,24)$: 15, 21, 21 · $[24,34]$: 24, 25, 26, 28, 29, 34.</li>
+</ol></div>
+
+<div class="lab" data-lab="binning"></div>
+
+<figure class="fig"><svg viewBox="0 0 650 148" width="650" role="img" aria-label="Left: Lossless vs Lossy data compression diagram. Right: Dimensionality reduction splitting into Feature Selection (subset of original attributes) vs Feature Extraction (transform to new PCA axes)">
+<!-- Left: Compression -->
+<text x="155" y="18" font-size="12" text-anchor="middle" font-weight="700">Data Compression (p. 62)</text>
+<rect x="14" y="30" width="96" height="40" rx="6" class="f-card s-accent2" stroke-width="1.5"/><text x="62" y="54" font-size="11" text-anchor="middle">Original Data</text>
+<rect x="200" y="30" width="102" height="40" rx="6" class="f-card s-warn" stroke-width="1.5"/><text x="251" y="54" font-size="11" text-anchor="middle">Compressed</text>
+<line x1="110" y1="44" x2="196" y2="44" class="s-line" stroke-width="1.5"/><polygon points="194,40 201,44 194,48" class="f-muted"/>
+<line x1="200" y1="58" x2="114" y2="58" class="s-accent" stroke-width="2"/><polygon points="116,54 109,58 116,62" class="f-accent"/>
+<text x="155" y="75" font-size="10" text-anchor="middle" class="f-accent">lossless (strings)</text>
+<rect x="14" y="96" width="114" height="40" rx="6" class="f-card s-hot" stroke-width="1.5"/><text x="71" y="114" font-size="10" text-anchor="middle">Approximated</text><text x="71" y="127" font-size="10" text-anchor="middle" class="t-muted">(audio / video)</text>
+<line x1="240" y1="70" x2="132" y2="112" class="s-hot" stroke-width="2"/><polygon points="135,106 127,114 138,114" class="f-hot"/>
+<text x="212" y="110" font-size="10" class="f-hot">lossy</text>
+
+<!-- Right: Dimensionality Reduction -->
+<text x="485" y="18" font-size="12" text-anchor="middle" font-weight="700">Dimensionality Reduction (p. 68)</text>
+<rect x="342" y="34" width="134" height="96" rx="8" class="f-card s-accent" stroke-width="1.5"/>
+<text x="409" y="54" font-size="11" text-anchor="middle" font-weight="700" class="f-accent">Feature Selection</text>
+<text x="409" y="74" font-size="10" text-anchor="middle">Keep subset of</text>
+<text x="409" y="88" font-size="10" text-anchor="middle">original attributes</text>
+<text x="409" y="112" font-size="10" text-anchor="middle" class="t-muted">e.g. Attribute Subset</text>
+<text x="409" y="124" font-size="10" text-anchor="middle" class="t-muted">Selection</text>
+
+<rect x="492" y="34" width="144" height="96" rx="8" class="f-card s-accent2" stroke-width="1.5"/>
+<text x="564" y="54" font-size="11" text-anchor="middle" font-weight="700" class="f-accent2">Feature Extraction</text>
+<text x="564" y="74" font-size="10" text-anchor="middle">Transform into fewer</text>
+<text x="564" y="88" font-size="10" text-anchor="middle">new dimensions</text>
+<text x="564" y="112" font-size="10" text-anchor="middle" class="t-muted">e.g. PCA, Nonlinear DR</text>
+</svg><figcaption>Left: lossless vs. lossy compression. Right: feature selection keeps original columns; feature extraction builds new combined axes.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Reduction topic</th><th>Key exam facts (pp. 62–65, 67–68)</th></tr></thead><tbody>
+<tr><td><b>Data reduction (numerosity)</b></td><td>Much smaller volume yielding nearly the same analytical results. Methods: <b>regression &amp; log-linear models</b>, <b>histograms/clustering/sampling</b>, <b>data cube aggregation</b>, <b>data compression</b>.</td></tr>
+<tr><td><b>Compression</b></td><td><b>Lossless</b> (exact copy; typical for strings; limited manipulation without expansion) vs. <b>Lossy</b> (approximation; typical for audio/video with progressive refinement). Time sequences are short and vary slowly (not audio).</td></tr>
+<tr><td><b>Sampling</b></td><td>Sample $s$ represents $N$ (sub-linear mining, but <b>may not reduce database I/O</b> because disks read page-by-page). Types: <b>SRSWOR</b> (without replacement — removed once picked), <b>SRSWR</b> (with replacement — stays in pool), <b>Stratified sampling</b> (partition &amp; sample proportionally — handles <b>skewed data</b> where simple random sampling fails).</td></tr>
+<tr><td><b>Curse of dimensionality</b></td><td>As dimensions grow: data becomes <b>sparse</b>, density &amp; distance lose meaning (hurting clustering/outlier analysis), and subspace combinations grow exponentially ($2^d$). Dimensionality reduction avoids the curse, removes noise/irrelevant features, cuts time/space, and eases visualization via <b>feature selection</b> (subset of originals) or <b>feature extraction</b> (new transformed axes like <b>PCA</b>).</td></tr>
+</tbody></table>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data (CLO 4):</b> find the five-number summary of a short list, the IQR, the fences and the outliers; or read them off a drawn boxplot.</li>
-<li><b>MCQ:</b> "The five-number summary consists of…" → min, Q1, median, Q3, max (not the mean!).</li>
-<li><b>MCQ:</b> "The height (length) of the box equals…" → the IQR. "The line inside the box is…" → the median.</li></ul></div>
+<ul><li><b>Apply-to-data:</b> Ordinal rank mapping $z_{if} = (r_{if}-1)/(M_f-1)$ (p. 39); Cosine similarity (dot product over product of lengths, pp. 41–42); Equal-depth bin smoothing by means, medians, and boundaries (p. 61).</li>
+<li><b>Conceptual MCQs:</b> Cosine $= 0 \to$ orthogonal (no shared terms); cosine limitation $\to$ ignores word order &amp; hidden semantics; equal-width (outlier-sensitive) vs. equal-depth binning; lossless (strings) vs. lossy (audio/video) compression; stratified sampling $\to$ skewed data; curse of dimensionality &amp; PCA $\to$ feature extraction (not selection).</li></ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Putting the <b>mean</b> in the five-number summary.</li>
-<li>Adding $1.5 \times IQR$ to the median or the max instead of to $Q_3$.</li>
-<li>Drawing the whisker all the way to an outlier.</li></ul></div>
+<ul><li>Ordinal normalization: dividing by $M_f$ instead of $M_f - 1$ (so the highest rank wouldn't reach $1$).</li>
+<li>Cosine similarity: forgetting the square roots in $\|d_1\|, \|d_2\|$, or computing norms only over the shared terms instead of all terms.</li>
+<li>Confusing cosine (similarity: higher = more alike) with distance (lower = more alike).</li>
+<li>Mixing up <b>feature selection</b> (keeping a subset of original columns) with <b>feature extraction</b> (creating new transformed dimensions like PCA).</li></ul></div>

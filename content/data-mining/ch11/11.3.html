@@ -1,38 +1,172 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>There are three ways to "not fit in". A <b>global</b> outlier is strange compared with <b>everyone</b>. A <b>contextual</b> outlier is strange only <b>in its situation</b> (30 °C in winter). A <b>collective</b> outlier is a <b>group</b> that is strange together, even though each member looks fine alone. The global one is the simplest, so we start there.</p></div>
+<p>Statistical outlier detection asks one question: <b>how likely is this observation?</b> Points with very low probability are flagged as potential outliers. You can judge rarity either by fitting an assumed bell curve (<b>parametric</b>) or directly from the data's own quartiles and bin counts (<b>nonparametric</b>—like the <b>boxplot $1.5 \times \text{IQR}$ rule</b> and the <b>histogram outlier score</b>).</p></div>
 
-<h3>The three types of outliers <span class="src">p. 9</span></h3>
-<table class="compare"><thead><tr><th>Type</th><th>Unusual compared with…</th><th>Quick example</th></tr></thead><tbody>
-<tr><td>Global outlier</td><td>The <b>entire dataset</b></td><td>A transaction far larger than any other</td></tr>
-<tr><td>Contextual (conditional) outlier</td><td>Points in the <b>same context</b> (time, place…)</td><td>30 °C in Toronto in <b>winter</b></td></tr>
-<tr><td>Collective outlier</td><td>Normal behaviour, but as a <b>group</b> of related points</td><td>Many students absent on the same day</td></tr>
+<h3>Statistical approaches: parametric vs. nonparametric <span class="src">p. 21</span></h3>
+<p>Statistical methods use the <b>distribution of the data</b>; data points with a <b>low probability of occurring</b> are treated as <b>potential outliers</b>. They divide into two categories:</p>
+<table class="compare"><thead><tr><th></th><th>Parametric methods</th><th>Nonparametric methods</th></tr></thead><tbody>
+<tr><td><b>Assumption</b></td><td>Data follows a <b>specific probability distribution</b> (e.g. a <b>normal distribution</b>)</td><td><b>No specific</b> probability distribution assumed</td></tr>
+<tr><td><b>What is estimated</b></td><td>Distribution <b>parameters</b> (e.g. <b>mean $\mu$ and standard deviation $\sigma$</b>)</td><td>The distribution itself, or unusual values <b>directly from the data</b></td></tr>
+<tr><td><b>Outlier rule</b></td><td>Observations <b>unlikely under the estimated distribution</b> (far in the tails)</td><td>Values that are rare directly in the data (e.g. low-frequency bin)</td></tr>
+<tr><td><b>Example</b></td><td>Normal-distribution model (mean, std)</td><td><b>Histogram-based</b> outlier detection</td></tr>
 </tbody></table>
-<p class="muted">Contextual and collective outliers have their own sub-lessons next (11.4, 11.5).</p>
 
-<h3>Global outliers <span class="src">p. 10</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p>A <b>global outlier</b> is a data point that <b>differs significantly from most other points in the entire dataset</b>. It is identified by <b>comparing the point with the overall data distribution</b>.</p></div>
-<ul><li>Global outliers are the <b>simplest and most common</b> type of outlier considered in basic detection methods.</li></ul>
-<figure class="fig"><svg viewBox="0 0 360 190" width="360" role="img" aria-label="Dense cloud of points with one far-away point labelled global outlier">
-<g class="f-accent2">
-<circle cx="120" cy="105" r="4"/><circle cx="135" cy="92" r="4"/><circle cx="108" cy="120" r="4"/><circle cx="150" cy="110" r="4"/><circle cx="128" cy="126" r="4"/>
-<circle cx="98" cy="96" r="4"/><circle cx="142" cy="136" r="4"/><circle cx="160" cy="98" r="4"/><circle cx="116" cy="82" r="4"/><circle cx="88" cy="118" r="4"/>
-<circle cx="170" cy="124" r="4"/><circle cx="104" cy="142" r="4"/><circle cx="138" cy="110" r="4"/><circle cx="124" cy="148" r="4"/><circle cx="154" cy="78" r="4"/></g>
-<circle cx="295" cy="45" r="22" class="s-muted" stroke-dasharray="5 4"/><circle cx="295" cy="45" r="5" class="f-hot"/>
-<text x="245" y="88" font-size="13" class="t-muted">Global outlier</text>
-</svg><figcaption>The red point is far from the whole dataset, so it is a global outlier.</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 640 190" width="640" role="img" aria-label="Left: parametric bell curve with shaded rare tails. Right: nonparametric histogram with a rare tail bin">
+<rect x="6" y="6" width="306" height="178" rx="10" class="f-card"/>
+<rect x="6" y="6" width="306" height="178" rx="10" class="s-line"/>
+<text x="22" y="28" font-size="13" font-weight="700" class="f-accent2">Parametric · assume distribution</text>
+<path d="M26 150 C 92 148, 112 44, 159 44 C 206 44, 226 148, 292 150" class="s-accent2" stroke-width="2.5"/>
+<line x1="26" y1="150" x2="292" y2="150" class="s-line"/>
+<rect x="26" y="114" width="42" height="36" class="f-hot" opacity=".28"/>
+<rect x="250" y="114" width="42" height="36" class="f-hot" opacity=".28"/>
+<line x1="159" y1="44" x2="159" y2="150" class="s-muted" stroke-dasharray="3 3"/>
+<text x="26" y="170" font-size="11" class="f-hot">unlikely</text>
+<text x="252" y="170" font-size="11" class="f-hot">unlikely</text>
+<text x="116" y="170" font-size="11" class="t-muted">fit mean μ, std σ</text>
 
-<h3>Detecting global outliers <span class="src">p. 11</span></h3>
+<rect x="328" y="6" width="306" height="178" rx="10" class="f-card"/>
+<rect x="328" y="6" width="306" height="178" rx="10" class="s-line"/>
+<text x="344" y="28" font-size="13" font-weight="700" class="f-accent">Nonparametric · no shape assumed</text>
+<line x1="344" y1="150" x2="618" y2="150" class="s-line"/>
+<rect x="350" y="52" width="38" height="98" class="f-accent" opacity=".8"/>
+<rect x="394" y="92" width="38" height="58" class="f-accent" opacity=".8"/>
+<rect x="438" y="116" width="38" height="34" class="f-accent" opacity=".8"/>
+<rect x="482" y="134" width="38" height="16" class="f-accent" opacity=".8"/>
+<rect x="570" y="145" width="38" height="5" class="f-hot"/>
+<text x="562" y="136" font-size="11" font-weight="700" class="f-hot">rare bin</text>
+<text x="394" y="170" font-size="11" class="t-muted">estimated directly from data</text>
+</svg><figcaption>Parametric methods fit a chosen distribution and flag tail points; nonparametric methods read rarity straight from the empirical data.</figcaption></figure>
+
+<h3>Boxplot &amp; the $1.5 \times \text{IQR}$ rule <span class="src">p. 22</span></h3>
+<p>A <b>boxplot</b> summarises a numerical dataset using its <b>five-number summary</b>: <b>Min</b>, <b>$Q_1$</b> (first quartile: 25% of values fall below it), <b>Median ($Q_2$)</b> (middle value, 50%), <b>$Q_3$</b> (third quartile: 75% of values fall below it), and <b>Max</b>. Its <b>whiskers</b> extend to the <b>smallest and largest values that are not outliers</b>; values outside the boundaries are plotted separately as dots.</p>
+
+<div class="formula">$$IQR = Q_3 - Q_1$$
+$$\text{Lower boundary} = Q_1 - 1.5 \times IQR \qquad \text{Upper boundary} = Q_3 + 1.5 \times IQR$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$Q_1$</td><td>scalar</td><td>First quartile: 25% of values lie below it (bottom/left edge of the box)</td></tr>
+<tr><td>$Q_3$</td><td>scalar</td><td>Third quartile: 75% of values lie below it (top/right edge of the box)</td></tr>
+<tr><td>$IQR$</td><td>scalar ≥ 0</td><td>Interquartile range: the spread of the <b>middle 50%</b> of the data</td></tr>
+<tr><td>$1.5$</td><td>constant</td><td>Fence multiplier: how many IQRs beyond the box still count as normal</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 220" width="660" role="img" aria-label="Horizontal boxplot fence diagram showing the past-exam numbers Min 2.7, lower boundary 2.85, Q1 10.5, Median 12.3, Q3 15.6, upper boundary 23.25, and Max 23.5">
+<!-- Scale: x = 40 + val * 22.5 (so 0 -> 40, 2.7 -> 100.75, 2.85 -> 104.1, 10.5 -> 276.25, 12.3 -> 316.75, 15.6 -> 391, 23.25 -> 563.1, 23.5 -> 568.75) -->
+<line x1="40" y1="168" x2="620" y2="168" class="s-line" stroke-width="1.5"/>
+<!-- Lower & Upper Fence dashed lines -->
+<line x1="112" y1="42" x2="112" y2="168" class="s-hot" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="556" y1="42" x2="556" y2="168" class="s-hot" stroke-width="1.6" stroke-dasharray="5 4"/>
+<!-- Whiskers (non-outlier extent inside fences) -->
+<line x1="142" y1="106" x2="276" y2="106" class="s-accent2" stroke-width="2.2"/>
+<line x1="142" y1="90" x2="142" y2="122" class="s-accent2" stroke-width="2.2"/>
+<line x1="391" y1="106" x2="526" y2="106" class="s-accent2" stroke-width="2.2"/>
+<line x1="526" y1="90" x2="526" y2="122" class="s-accent2" stroke-width="2.2"/>
+<!-- Box Q1 to Q3 -->
+<rect x="276" y="72" width="115" height="68" class="f-card"/>
+<rect x="276" y="72" width="115" height="68" class="s-accent2" stroke-width="2.4"/>
+<!-- Median -->
+<line x1="317" y1="72" x2="317" y2="140" class="s-accent" stroke-width="3"/>
+<!-- IQR bracket -->
+<line x1="276" y1="54" x2="391" y2="54" class="s-warn" stroke-width="2"/>
+<line x1="276" y1="48" x2="276" y2="60" class="s-warn" stroke-width="2"/>
+<line x1="391" y1="48" x2="391" y2="60" class="s-warn" stroke-width="2"/>
+<text x="294" y="44" font-size="12" font-weight="700" class="f-warn">IQR = 5.1</text>
+<!-- Outliers -->
+<circle cx="84" cy="106" r="6" class="f-hot"/>
+<circle cx="584" cy="106" r="6" class="f-hot"/>
+<!-- Labels -->
+<text x="48" y="88" font-size="11" font-weight="700" class="f-hot">Min = 2.7</text>
+<text x="52" y="130" font-size="10" class="f-hot">(outlier)</text>
+<text x="86" y="34" font-size="11" class="f-hot">Lower = 2.85</text>
+<text x="256" y="158" font-size="11" class="f-accent2">Q1 = 10.5</text>
+<text x="296" y="186" font-size="11" class="f-accent">Med = 12.3</text>
+<text x="368" y="158" font-size="11" class="f-accent2">Q3 = 15.6</text>
+<text x="512" y="34" font-size="11" class="f-hot">Upper = 23.25</text>
+<text x="562" y="88" font-size="11" font-weight="700" class="f-hot">Max = 23.5</text>
+<text x="568" y="130" font-size="10" class="f-hot">(outlier)</text>
+<text x="152" y="190" font-size="11" class="t-muted">← Q1 − 1.5×IQR</text>
+<text x="424" y="190" font-size="11" class="t-muted">Q3 + 1.5×IQR →</text>
+<text x="148" y="84" font-size="10" class="t-muted">Whiskers stop at</text>
+<text x="148" y="96" font-size="10" class="t-muted">non-outliers</text>
+</svg><figcaption>Annotated boxplot fences for the past-final dataset: both Min (2.7 &lt; 2.85) and Max (23.5 &gt; 23.25) sit just outside the 1.5 × IQR fences, so both are potential outliers.</figcaption></figure>
+
+<h4>Boundary &amp; extreme cases</h4>
 <ul>
-<li>To detect them we must <b>measure how much a data point differs from normal behaviour</b>.</li>
-<li>The <b>appropriate measure depends on the application and the type of data</b>. There is no single universal measure.</li>
+<li><b>$IQR = 0$</b> (middle 50% are all identical): both fences collapse onto $Q_1 = Q_3$, so <b>any</b> different value is flagged.</li>
+<li><b>Robustness to extremes:</b> one huge value (e.g. 10,000 in a list of 20–50) barely moves $Q_1$ or $Q_3$, so it cannot hide itself by inflating the spread (unlike mean/std).</li>
+<li><b>Exact boundary:</b> a point <b>equal to</b> the lower or upper boundary is <b>not</b> outside it, so it is <b>not</b> flagged.</li>
+<li><b>Negative lower fence:</b> if the data cannot be negative (e.g. transaction amounts), a negative lower boundary simply means no low outliers are possible.</li>
 </ul>
-<div class="grid two">
-<div class="tile"><h4>🌐 Network intrusion detection</h4><p>Unusually <b>high network traffic</b> or an unexpected <b>number of login attempts</b>.</p></div>
-<div class="tile"><h4>💰 Financial transaction monitoring</h4><p>Transactions with <b>unusually large amounts</b> or <b>unexpected trading activity</b>.</p></div>
-</div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (Past final 2024-221 Q9): five-number summary</div>
+<table class="data"><thead><tr><th>Minimum</th><th>$Q_1$</th><th>Median</th><th>$Q_3$</th><th>Maximum</th></tr></thead><tbody><tr><td>2.7</td><td>10.5</td><td>12.3</td><td>15.6</td><td>23.5</td></tr></tbody></table>
+<ol class="steps">
+<li><b>Given:</b> $Q_1 = 10.5$, $Q_3 = 15.6$, $\text{Min} = 2.7$, $\text{Max} = 23.5$ (the median $12.3$ is not used in the boundary formulas).</li>
+<li><b>Formula:</b> $IQR = Q_3 - Q_1$; $\text{Lower} = Q_1 - 1.5 \times IQR$; $\text{Upper} = Q_3 + 1.5 \times IQR$.</li>
+<li><b>Substitute:</b> $IQR = 15.6 - 10.5 = 5.1$; then $1.5 \times 5.1 = 7.65$.</li>
+<li><b>Compute:</b> $\text{Lower} = 10.5 - 7.65 = 2.85$; $\text{Upper} = 15.6 + 7.65 = 23.25$.</li>
+<li><b>Check both ends:</b> $\text{Min} = 2.7 &lt; 2.85$ (outlier) and $\text{Max} = 23.5 &gt; 23.25$ (outlier).</li>
+</ol>
+<div class="verdict">Answer: Both Minimum (2.7) and Maximum (23.5) are potential outliers—each lies just outside [2.85, 23.25].</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2: finding quartiles from a sorted list (USD)</div>
+<ol class="steps">
+<li><b>Given (sorted, $n = 11$):</b> 18, 22, 25, 27, 30, 32, 34, 36, 40, 45, 120.</li>
+<li><b>Quartiles:</b> Median ($Q_2$) = 6th value = <b>32</b>. Lower half (18, 22, 25, 27, 30) → $Q_1 = 25$. Upper half (34, 36, 40, 45, 120) → $Q_3 = 40$.</li>
+<li><b>IQR &amp; margin:</b> $IQR = 40 - 25 = 15$; $1.5 \times 15 = 22.5$.</li>
+<li><b>Boundaries:</b> $\text{Lower} = 25 - 22.5 = 2.5$; $\text{Upper} = 40 + 22.5 = 62.5$.</li>
+<li><b>Compare:</b> 18 through 45 all lie inside [2.5, 62.5], while <b>120 &gt; 62.5</b>.</li>
+</ol>
+<div class="verdict">Answer: 120 is a potential outlier. The whiskers extend from 18 to 45, and 120 is plotted as a separate dot.</div></div>
+<div class="callout note"><div class="callout-title">📝 Note on quartiles</div>
+<p>Here we find $Q_1$ and $Q_3$ as the medians of the lower and upper halves (excluding the median when $n$ is odd). Software may interpolate slightly differently, but the <b>IQR boundary formulas never change</b>.</p></div>
+
+<div class="lab" data-lab="iqr"></div>
+
+<h3>Nonparametric histogram-based outlier score <span class="src">p. 23</span></h3>
+<p>A <b>histogram</b> divides numerical data into <b>intervals (bins)</b> and counts how frequently values occur in each bin. Points falling in <b>low-frequency bins</b> are more likely to be outliers. Because no probability distribution is assumed, this method is <b>nonparametric</b>.</p>
+<div class="formula">$$\text{Outlier Score} = \frac{1}{\text{Probability of the bin}}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Probability of the bin</td><td>scalar in $(0, 1]$</td><td>Fraction of all observations falling in that bin ($\text{bin count} \div \text{total count}$)</td></tr>
+<tr><td>Outlier Score</td><td>scalar $\ge 1$</td><td>Inverse of bin probability; a <b>higher score = more unusual</b></td></tr>
+</tbody></table>
+<ul>
+<li><b>Boundary cases:</b> $P = 1$ (all points in one bin) gives the minimum score $1/1 = 1$; $P = 0.5$ gives $2$; as $P \to 0$ (nearly empty bin), the score grows without limit ($0.2\% \to 500$). Always convert percentages to decimals first ($60\% = 0.60$).</li>
+</ul>
+
+<figure class="fig"><svg viewBox="0 0 560 245" width="560" role="img" aria-label="Histogram of transaction amounts in thousands of USD showing 60, 20, 10, 6.7, 3.1 percent bins and a tiny 0.2 percent outlier bin">
+<line x1="46" y1="202" x2="540" y2="202" class="s-line" stroke-width="1.5"/>
+<line x1="46" y1="18" x2="46" y2="202" class="s-line" stroke-width="1.5"/>
+<rect x="56" y="34" width="66" height="168" class="f-accent" opacity=".82"/><text x="75" y="28" font-size="12" font-weight="700">60%</text>
+<rect x="130" y="146" width="66" height="56" class="f-accent" opacity=".82"/><text x="150" y="140" font-size="12">20%</text>
+<rect x="204" y="174" width="66" height="28" class="f-accent" opacity=".82"/><text x="224" y="168" font-size="12">10%</text>
+<rect x="278" y="183" width="66" height="19" class="f-accent" opacity=".82"/><text x="294" y="177" font-size="12">6.7%</text>
+<rect x="352" y="193" width="66" height="9" class="f-accent" opacity=".82"/><text x="368" y="187" font-size="12">3.1%</text>
+<text x="424" y="198" font-size="12" class="t-muted">…</text>
+<rect x="448" y="199" width="66" height="3" class="f-hot"/>
+<text x="458" y="176" font-size="12" font-weight="700" class="f-hot">0.2%</text>
+<text x="444" y="191" font-size="10" class="f-hot">score = 500</text>
+<text x="64" y="88" font-size="10" class="t-muted">385 USD</text>
+<text x="62" y="102" font-size="10" font-weight="700">score 1.67</text>
+<text x="74" y="220" font-size="11" class="t-muted">0–1</text><text x="148" y="220" font-size="11" class="t-muted">1–2</text>
+<text x="222" y="220" font-size="11" class="t-muted">2–3</text><text x="296" y="220" font-size="11" class="t-muted">3–4</text>
+<text x="370" y="220" font-size="11" class="t-muted">4–5</text><text x="466" y="220" font-size="11" class="f-hot">7–8</text>
+<text x="176" y="238" font-size="11" class="t-muted">Amount per transaction (× 1,000 USD)</text>
+</svg><figcaption>Slide histogram: 60% of transactions sit in 0–1k USD (score 1.67), while the tiny 0.2% tail bin containing 7,500 USD yields a score of 500.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 3 (Slide p. 23): histogram outlier scores</div>
+<ol class="steps">
+<li><b>Given:</b> 7,500 USD lies in a bin holding <b>0.2%</b> of transactions; 385 USD lies in the 0–1k bin holding <b>60%</b>.</li>
+<li><b>Convert % to decimals:</b> $0.2\% = 0.002$ and $60\% = 0.60$.</li>
+<li><b>Compute:</b> 7,500 USD → $\dfrac{1}{0.002} = \mathbf{500}$; 385 USD → $\dfrac{1}{0.60} = \mathbf{1.67}$ (2 d.p.).</li>
+</ol>
+<div class="verdict">Answer: 7,500 USD scores 500 vs. 1.67 for 385 USD, so 7,500 USD is far more unusual.</div></div>
+
+<div class="lab" data-lab="histscore"></div>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>MCQ:</b> "Which outlier type is the simplest and most common?" → <b>global</b>.</li>
-<li><b>Classify a scenario:</b> if the point is odd compared with <i>all</i> data regardless of time or place, it's global. If it's odd only under a condition, it's contextual. If only a group is odd, it's collective.</li>
-<li><b>T/F:</b> "One fixed measure works for detecting global outliers in all applications." False, the measure depends on the application and data type.</li></ul></div>
+<ul><li><b>Guaranteed calculation target (CLO 4):</b> Given a five-number summary (or small sorted list), compute $IQR$, Lower, and Upper boundaries, and test <b>both</b> Min and Max separately.</li>
+<li><b>Histogram calculation:</b> If given bin <b>counts</b> instead of percentages, compute $P(\text{bin}) = \text{count}/\text{total}$ first, so $\text{Score} = \text{total}/\text{count}$.</li>
+<li><b>Quick MCQs:</b> IQR = spread of the <b>middle 50%</b>; whiskers stop at min/max <b>non-outliers</b>; histogram detection is <b>nonparametric</b>; higher score = <b>more unusual</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Adding $1.5 \times IQR$ to the <b>median</b> or max—always subtract from <b>$Q_1$</b> and add to <b>$Q_3$</b>.</li>
+<li>Dividing by a whole-number percentage ($1/60$ instead of $1/0.60$), or returning the bin probability itself instead of its inverse.</li>
+<li>Thinking "nonparametric" means "no statistics"—it means <b>no assumed distribution shape</b>.</li></ul></div>

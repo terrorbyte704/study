@@ -1,47 +1,242 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>A supermarket keeps millions of receipts. Nobody can read them all, but a computer can notice that <b>milk and bread keep turning up together</b>, or that people who buy an iPad <b>later</b> buy a case. Those repeated "things that go together" are <b>patterns</b>, and <b>pattern discovery</b> is the job of finding them automatically in huge data.</p></div>
+<p>Supermarket receipts hide regularities: shoppers who grab diapers often grab beer too. <b>Pattern mining</b> turns raw baskets into actionable rules like <em>Diaper → Beer</em> using two filters: <b>support</b> (does this combination happen often enough to matter?) and <b>confidence</b> (when a basket has the left side, how reliably does it also have the right side?). Because long frequent baskets explode into exponentially many subsets, <b>closed</b> and <b>maximal</b> patterns compress the results without burying you in duplicates.</p></div>
 
-<h3>What are patterns? <span class="src">p. 3</span></h3>
+<h3>1. Patterns, pattern discovery &amp; real-world applications <span class="src">pp. 3–5</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p><b>Patterns</b> are a set of <b>items</b>, <b>subsequences</b>, or <b>substructures</b> that <b>occur frequently together</b> (or are <b>strongly correlated</b>) in a data set. Patterns represent <b>intrinsic and important properties</b> of datasets.</p></div>
-<p>The slide shows three kinds of pattern, one per picture:</p>
-<div class="grid">
-<div class="tile"><h4>🥕 Frequent itemset</h4><p>A <b>set</b> of items that appear together, order not important. Picture: chopped onion, carrot and celery, which are usually cooked together.</p></div>
-<div class="tile"><h4>🤒 Frequent sequence</h4><p>Events that happen in a typical <b>order</b>. Picture: the stages of the flu (incubation → first symptoms → severe symptoms → recovery → end of infection).</p></div>
-<div class="tile"><h4>🧩 Frequent structure</h4><p>A <b>substructure</b> (e.g. a sub-graph or sub-tree) that keeps recurring. Picture: a word-processor toolbar layout. <span class="muted">(Clarification: the slide only shows the picture.)</span></p></div>
-</div>
-
-<h3>What is pattern discovery? <span class="src">p. 4</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p><b>Pattern discovery</b> = uncovering patterns from <b>massive</b> data sets.</p></div>
-<p>It can answer questions such as:</p>
-<ul>
-<li><b>What products were often purchased together?</b> → a frequent <b>itemset</b> question (market-basket analysis).</li>
-<li><b>What are the subsequent purchases after buying an iPad?</b> → a frequent <b>sequence</b> question (order matters).</li>
-</ul>
-<div class="worked"><div class="worked-title">🛒 Slide picture: the market analyst's shopping baskets</div>
-<table class="data"><thead><tr><th>Customer</th><th>Basket</th></tr></thead><tbody>
-<tr><td>1</td><td>milk, bread, cereal</td></tr>
-<tr><td>2</td><td>milk, bread, sugar, eggs</td></tr>
-<tr><td>3</td><td>milk, bread, butter</td></tr>
-<tr><td>n</td><td>sugar, eggs</td></tr>
-</tbody></table>
-<div class="verdict">The analyst asks "Which items are frequently purchased together?" Here {milk, bread} appears in 3 of the 4 baskets shown, so it is a candidate frequent pattern.</div></div>
-
-<h3>Why is pattern discovery important? <span class="src">p. 5</span></h3>
-<p>It is the <b>foundation</b> for many essential data-mining tasks:</p>
-<table class="compare"><thead><tr><th>Task</th><th>How patterns are used</th></tr></thead><tbody>
-<tr><td>Association, correlation, causality analysis</td><td>Find which items go together and how strongly</td></tr>
-<tr><td>Sequential &amp; structural patterns</td><td>Mining <b>sequential</b> and <b>structural</b> (e.g. sub-graph) patterns</td></tr>
-<tr><td>Classification</td><td><b>Discriminative</b> pattern-based analysis</td></tr>
-<tr><td>Cluster analysis</td><td>Pattern-based <b>subspace</b> clustering</td></tr>
-</tbody></table>
+<p><b>Patterns</b> are sets of items (<b>itemsets</b>), <b>subsequences</b>, or <b>substructures</b> that occur frequently together (or are strongly correlated) in a dataset. They capture intrinsic and important properties of the data.</p></div>
+<p><b>Pattern discovery</b> uncovers such patterns from massive datasets — answering questions like <em>"What products were often purchased together?"</em> (itemsets) or <em>"What are the subsequent purchases after buying an iPad?"</em> (sequences).</p>
 <div class="grid two">
-<div class="tile"><h4>Broad applications</h4><p>Market basket analysis, cross-marketing, catalog design, sale campaign analysis, Web log analysis, biological sequence analysis.</p></div>
-<div class="tile"><h4>Many types of data</h4><p>Spatiotemporal, multimedia, time-series, and stream data.</p></div>
+<div class="tile"><h4>Foundation for data mining tasks</h4>
+<ul>
+<li><b>Association, correlation &amp; causality</b> analysis</li>
+<li><b>Sequential &amp; structural</b> (e.g., sub-graph) pattern mining</li>
+<li><b>Classification:</b> discriminative pattern-based analysis</li>
+<li><b>Cluster analysis:</b> pattern-based subspace clustering</li>
+</ul></div>
+<div class="tile"><h4>Real-life applications</h4>
+<ul>
+<li><b>Retail:</b> market basket analysis, cross-marketing, shelf/catalog design, sale campaign &amp; inventory optimization</li>
+<li><b>Web &amp; science:</b> Web clickstream/log analysis, biological DNA/protein sequence analysis</li>
+<li><b>Complex data:</b> spatiotemporal, multimedia, time-series, and data streams</li>
+</ul></div>
 </div>
 
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>MCQ:</b> "Patterns are items, subsequences or substructures that…" → <b>occur frequently together</b> (or are strongly correlated).</li>
-<li><b>Classify:</b> "What do customers buy after an iPad?" → <b>sequential</b> pattern; "What is bought together?" → <b>itemset</b>.</li>
-<li><b>List:</b> applications (market basket, cross-marketing, catalog design, sale campaigns, Web logs, biological sequences) or the tasks pattern mining supports (association, classification, clustering…).</li></ul></div>
+<h3>2. Transactional databases, $k$-itemsets &amp; support <span class="src">pp. 6–8</span></h3>
+<p>A <b>Transactional Database (TDB)</b> stores transactions, each identified by a <b>TID</b> (Transaction ID) and a set of items bought (optionally with item quantities). Let the universe of items be $I = \{I_1, I_2, \dots, I_m\}$. An <b>itemset</b> is any non-empty subset of $I$, and a <b>$k$-itemset</b> contains exactly $k$ items — e.g., $\{\text{Beer, Nuts, Diaper}\}$ is a 3-itemset.</p>
+<div class="formula">$$\text{sup}(X) = \text{number of transactions containing } X \qquad s(X) = \frac{\text{sup}(X)}{N} = P(X)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$X$</td><td>itemset</td><td>Set of $k$ items $\{x_1, \dots, x_k\} \subseteq I$</td></tr>
+<tr><td>$N$</td><td>integer</td><td>Total number of transactions in the TDB</td></tr>
+<tr><td>$\text{sup}(X)$</td><td>integer (count)</td><td><b>Absolute support:</b> count of transactions containing <b>all</b> items in $X$</td></tr>
+<tr><td>$s(X)$</td><td>fraction / %</td><td><b>Relative support:</b> fraction (probability) of transactions containing $X$</td></tr>
+<tr><td>$\sigma$ (minsup)</td><td>threshold</td><td>Minimum support threshold; $X$ is <b>frequent</b> iff $s(X) \ge \sigma$ (or $\text{sup}(X) \ge \text{minsup}_{\text{count}}$)</td></tr>
+</tbody></table>
+<ul>
+<li><b>Boundary cases:</b> $\text{sup}(X) = 0$ if no transaction contains all of $X$; $\text{sup}(X) = N$ ($s = 100\%$) if every transaction contains $X$. Adding an item can never increase support: $\text{sup}(X \cup Y) \le \min(\text{sup}(X), \text{sup}(Y))$.</li>
+<li><b>Converting % to an integer count:</b> an itemset is frequent iff $\text{sup}(X) \ge \lceil \sigma \cdot N \rceil$. For $\sigma = 50\%$ and $N = 5$, $0.50 \times 5 = 2.5 \implies$ you need count <b>$\ge 3$</b> (2/5 = 40% fails!).</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: Beer &amp; Diaper TDB ($N = 5$, $\sigma = 50\% \implies \text{count} \ge 3$) <span class="src">pp. 6–8</span></div>
+<table class="data"><thead><tr><th>TID</th><th>Items bought</th></tr></thead><tbody>
+<tr><td>1</td><td>Beer, Nuts, Diaper</td></tr>
+<tr><td>2</td><td>Beer, Coffee, Diaper</td></tr>
+<tr><td>3</td><td>Beer, Diaper, Eggs</td></tr>
+<tr><td>4</td><td>Nuts, Eggs, Milk</td></tr>
+<tr><td>5</td><td>Nuts, Coffee, Diaper, Eggs, Milk</td></tr>
+</tbody></table>
+<ol class="steps">
+<li><b>Count all 1-itemsets:</b> Beer = 3 (60%), Nuts = 3 (60%), Diaper = 4 (80%), Eggs = 3 (60%), Coffee = 2 (40% ✗), Milk = 2 (40% ✗).</li>
+<li><b>Frequent 1-itemsets ($\ge 3$):</b> $\{\text{Beer}\}:3$, $\{\text{Nuts}\}:3$, $\{\text{Diaper}\}:4$, $\{\text{Eggs}\}:3$.</li>
+<li><b>Check 2-itemsets of frequent items:</b> $\{\text{Beer, Diaper}\} = 3$ (TIDs 1, 2, 3 → <b>60% ✓</b>); $\{\text{Nuts, Diaper}\} = 2$ (1, 5 ✗); $\{\text{Nuts, Eggs}\} = 2$ (4, 5 ✗); $\{\text{Diaper, Eggs}\} = 2$ (3, 5 ✗); $\{\text{Beer, Nuts}\} = 1$ (1 ✗); $\{\text{Beer, Eggs}\} = 1$ (3 ✗).</li>
+<li><b>Frequent 3-itemsets:</b> <b>None</b> (any 3-itemset needs all its 2-subsets frequent, and only one 2-itemset survived).</li>
+</ol>
+<div class="verdict">Complete set of frequent itemsets at $\sigma = 50\%$: $\{\text{Beer}\}$, $\{\text{Nuts}\}$, $\{\text{Diaper}\}$, $\{\text{Eggs}\}$, and $\{\text{Beer, Diaper}\}$.</div></div>
+
+<h3>3. Association rules, confidence &amp; the two-step framework <span class="src">pp. 9–11</span></h3>
+<p>An <b>association rule</b> has the form $X \to Y$ where $X, Y \subseteq I$, $X \ne \emptyset$, $Y \ne \emptyset$, and $X \cap Y = \emptyset$. Here $X \cup Y$ is the <b>itemset union</b> (all items in $X$ and $Y$ combined), which corresponds to the <b>overlap (intersection)</b> of transactions containing $X$ and transactions containing $Y$.</p>
+<div class="formula">$$s(X \to Y) = s(X \cup Y) = \frac{\text{sup}(X \cup Y)}{N} \qquad c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)} = \frac{s(X \cup Y)}{s(X)} = P(Y \mid X)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$X$</td><td>itemset</td><td>Antecedent (left-hand side, "if")</td></tr>
+<tr><td>$Y$</td><td>itemset</td><td>Consequent (right-hand side, "then")</td></tr>
+<tr><td>$s(X \to Y)$</td><td>fraction / %</td><td><b>Rule support:</b> popularity of $X$ and $Y$ appearing <b>together</b></td></tr>
+<tr><td>$c(X \to Y)$</td><td>fraction / %</td><td><b>Rule confidence:</b> conditional probability that a basket with $X$ also has $Y$</td></tr>
+</tbody></table>
+<ul>
+<li><b>Boundary cases:</b> $c = 100\%$ means every basket containing $X$ also contains $Y$; $c = 0\%$ means $X$ and $Y$ never co-occur. Confidence is always $\ge$ rule support because $\text{sup}(X) \le N$.</li>
+<li><b>Asymmetry of confidence:</b> Support is symmetric ($s(X \to Y) = s(Y \to X)$), but confidence is <b>not</b> ($c(X \to Y)$ divides by $\text{sup}(X)$, whereas $c(Y \to X)$ divides by $\text{sup}(Y)$).</li>
+</ul>
+
+<figure class="fig"><svg viewBox="0 0 700 225" width="700" role="img" aria-label="Left: Venn diagram showing transactions with Beer overlapping transactions with Diaper; Right: two-step association rule mining pipeline showing Step 1 minsup before Step 2 minconf">
+<text x="175" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent2">Itemset union = Transaction overlap</text>
+<ellipse cx="125" cy="112" rx="92" ry="62" class="s-warn" stroke-width="2" fill-opacity="0"/>
+<ellipse cx="225" cy="112" rx="92" ry="62" class="s-accent2" stroke-width="2" fill-opacity="0"/>
+<text x="78" y="108" font-size="13" font-weight="700" text-anchor="middle" class="f-warn">Beer</text>
+<text x="78" y="125" font-size="11" text-anchor="middle" class="t-muted">sup = 3</text>
+<text x="272" y="108" font-size="13" font-weight="700" text-anchor="middle" class="f-accent2">Diaper</text>
+<text x="272" y="125" font-size="11" text-anchor="middle" class="t-muted">sup = 4</text>
+<text x="175" y="105" font-size="11" font-weight="700" text-anchor="middle">{Beer, Diaper}</text>
+<text x="175" y="122" font-size="11" text-anchor="middle" class="f-accent">both: 3 / 5</text>
+<text x="175" y="198" font-size="11" text-anchor="middle" class="t-muted">Beer → Diaper: c = 3/3 = 100% · Diaper → Beer: c = 3/4 = 75%</text>
+<line x1="355" y1="16" x2="355" y2="210" class="s-line" stroke-dasharray="4 4"/>
+<text x="528" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent">Two-Step Association Rule Mining</text>
+<rect x="380" y="38" width="295" height="62" rx="8" class="s-accent f-card" stroke-width="2"/>
+<text x="528" y="59" font-size="12" font-weight="700" text-anchor="middle" class="f-accent">Step 1 · Frequent Itemset Generation</text>
+<text x="528" y="77" font-size="11" text-anchor="middle">Filter by minsup: keep all X with s(X) ≥ minsup</text>
+<text x="528" y="92" font-size="10" text-anchor="middle" class="t-muted">(Computationally expensive bottleneck → Apriori / FP-Growth)</text>
+<line x1="528" y1="100" x2="528" y2="128" class="s-muted" stroke-width="2"/>
+<polygon points="528,132 523,123 533,123" class="f-muted"/>
+<rect x="380" y="134" width="295" height="62" rx="8" class="s-accent2 f-card" stroke-width="2"/>
+<text x="528" y="155" font-size="12" font-weight="700" text-anchor="middle" class="f-accent2">Step 2 · Strong Rule Generation</text>
+<text x="528" y="173" font-size="11" text-anchor="middle">Split each frequent itemset into X → Y; keep c ≥ minconf</text>
+<text x="528" y="188" font-size="10" text-anchor="middle" class="t-muted">(Fast: supports are already known from Step 1!)</text>
+</svg><figcaption>Left: $\{X\} \cup \{Y\}$ means transactions containing <b>both</b> $X$ and $Y$. Right: support filtering ALWAYS comes before confidence filtering.</figcaption></figure>
+
+<div class="callout key"><div class="callout-title">🔑 Strong association rules (Two-step framework)</div>
+<p>Given thresholds <b>minsup</b> and <b>minconf</b>, a rule $X \to Y$ is <b>strong</b> if $s(X \cup Y) \ge \text{minsup}$ <b>and</b> $c(X \to Y) \ge \text{minconf}$. We ALWAYS find all frequent itemsets via <b>support first</b> (Step 1), then split them into rules and test <b>confidence second</b> (Step 2).</p></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: Support &amp; Confidence table (Slide + Classic Exam TDB)</div>
+<p><b>Part A (Beer/Diaper TDB, minsup = 50%, minconf = 50%):</b> The only frequent itemset of size $\ge 2$ is $\{\text{Beer, Diaper}\}$ (sup = 3). Splitting it gives exactly two rules, both strong:</p>
+<ul>
+<li><b>Beer → Diaper:</b> $s = 3/5 = 60\% \ge 50\%$, $c = 3/3 = 100\% \ge 50\%$ ✓</li>
+<li><b>Diaper → Beer:</b> $s = 3/5 = 60\% \ge 50\%$, $c = 3/4 = 75\% \ge 50\%$ ✓</li>
+</ul>
+<p><b>Part B (Bread / Peanut-Butter / Jelly TDB, $N = 5$):</b> T1 = {Bread, Jelly, PB}, T2 = {Bread, PB}, T3 = {Bread, Milk, PB}, T4 = {Beer, Bread}, T5 = {Beer, Milk}. Single counts: Bread=4, PB=3, Beer=2, Milk=2, Jelly=1.</p>
+<table class="data"><thead><tr><th>Rule $X \to Y$</th><th>$\text{sup}(X \cup Y)$</th><th>Support $s$</th><th>$\text{sup}(X)$</th><th>Confidence $c$</th></tr></thead><tbody>
+<tr><td>Bread → PB</td><td>3 (T1, T2, T3)</td><td>3/5 = 60%</td><td>4</td><td>3/4 = 75%</td></tr>
+<tr><td>PB → Bread</td><td>3 (T1, T2, T3)</td><td>3/5 = 60%</td><td>3</td><td>3/3 = 100%</td></tr>
+<tr><td>Beer → Bread</td><td>1 (T4)</td><td>1/5 = 20%</td><td>2</td><td>1/2 = 50%</td></tr>
+<tr><td>PB → Jelly</td><td>1 (T1)</td><td>1/5 = 20%</td><td>3</td><td>1/3 = 33.3%</td></tr>
+<tr><td>Jelly → PB</td><td>1 (T1)</td><td>1/5 = 20%</td><td>1</td><td>1/1 = 100%</td></tr>
+<tr><td>Jelly → Milk</td><td>0 (none)</td><td>0/5 = 0%</td><td>1</td><td>0/1 = 0%</td></tr>
+</tbody></table>
+<div class="verdict">Notice how Bread → PB (75%) and PB → Bread (100%) share the exact same support (60%) but have different confidences because $\text{sup}(\text{Bread}) = 4 \ne \text{sup}(\text{PB}) = 3$.</div></div>
+
+<div class="lab" data-lab="supconf"></div>
+
+<h3>4. Combinatorial explosion: Closed vs. Maximal frequent patterns <span class="src">pp. 12–18</span></h3>
+<p>A long frequent itemset contains an exponential number of frequent sub-patterns. Consider $\text{TDB}_1$ with $T_1 = \{a_1, \dots, a_{50}\}$ and $T_2 = \{a_1, \dots, a_{100}\}$ at $\text{minsup} = 1$. Every non-empty subset of $T_2$ appears at least once, producing:</p>
+<div class="formula">$$\binom{100}{1} + \binom{100}{2} + \cdots + \binom{100}{100} = 2^{100} - 1 \approx 1.27 \times 10^{30} \text{ frequent itemsets!}$$</div>
+<p>Storing $2^{100}-1$ patterns is impossible. We solve this with two compressed representations:</p>
+<table class="compare"><thead><tr><th>Property</th><th>Closed frequent pattern</th><th>Max-pattern (Maximal frequent)</th></tr></thead><tbody>
+<tr><td>Definition</td><td>$X$ is frequent, and <b>no super-pattern $Y \supset X$ has the same support</b> as $X$</td><td>$X$ is frequent, and <b>no super-pattern $Y \supset X$ is frequent</b> at all</td></tr>
+<tr><td>Compression type</td><td><b>Lossless</b> (recovers every frequent itemset <b>and</b> its exact support)</td><td><b>Lossy</b> (recovers which itemsets are frequent, but <b>loses exact supports</b>)</td></tr>
+<tr><td>$\text{TDB}_1$ ($\text{minsup}=1$)</td><td><b>2 patterns:</b> $\{a_1,\dots,a_{50}\}:2$ and $\{a_1,\dots,a_{100}\}:1$</td><td><b>1 pattern:</b> $\{a_1,\dots,a_{100}\}:1$</td></tr>
+<tr><td>Recovery rule</td><td>$\text{sup}(S) = \max\{\text{sup}(C) : C \text{ closed},\; C \supseteq S\}$</td><td>Can only tell $S$ is frequent (subset of a max-pattern), not its count</td></tr>
+<tr><td>Hierarchy &amp; preference</td><td colspan="2">Every maximal pattern is automatically closed: <b>$\text{Maximal} \subseteq \text{Closed} \subseteq \text{Frequent}$</b>. Closed patterns are usually preferred because support counts are needed to compute rule confidence.</td></tr>
+</tbody></table>
+
+<h4>Worked example: Frequent, Closed &amp; Maximal itemsets ($\text{minsup} = 3$) <span class="src">pp. 15–18</span></h4>
+<div class="grid two">
+<div class="tile"><h4>TDB ($N = 5$, $\text{minsup} = 3$)</h4>
+<table class="data"><thead><tr><th>TID</th><th>List of items</th></tr></thead><tbody>
+<tr><td>1</td><td>A, C, D</td></tr>
+<tr><td>2</td><td>B, C, D</td></tr>
+<tr><td>3</td><td>A, B, C, D</td></tr>
+<tr><td>4</td><td>B, D</td></tr>
+<tr><td>5</td><td>A, B, C, D</td></tr>
+</tbody></table></div>
+<div class="tile"><h4>3-Question checklist per itemset</h4>
+<ol>
+<li><b>Frequent?</b> Is $\text{sup}(X) \ge 3$? If no, ignore it completely.</li>
+<li><b>Closed?</b> Does any superset $Y \supset X$ have the <b>exact same</b> support? If none does → <b>Closed</b>.</li>
+<li><b>Maximal?</b> Does any superset $Y \supset X$ have support $\ge 3$? If none does → <b>Maximal</b>.</li>
+</ol></div>
+</div>
+
+<table class="data"><thead><tr><th>Itemset</th><th>sup</th><th>Frequent?</th><th>Closed?</th><th>Maximal?</th><th>Why</th></tr></thead><tbody>
+<tr><td>{A}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>superset {A, C} (and {A, D}, {A, C, D}) also has sup = 3</td></tr>
+<tr><td>{B}</td><td>4</td><td>✓</td><td>✗</td><td>✗</td><td>superset {B, D} also has sup = 4</td></tr>
+<tr><td>{C}</td><td>4</td><td>✓</td><td>✗</td><td>✗</td><td>superset {C, D} also has sup = 4</td></tr>
+<tr><td>{D}</td><td>5</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset has sup = 5; but {B, D}, {C, D} are frequent</td></tr>
+<tr><td>{A, B}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>sup &lt; 3 → not frequent</td></tr>
+<tr><td>{A, C}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>superset {A, C, D} also has sup = 3</td></tr>
+<tr><td>{A, D}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>superset {A, C, D} also has sup = 3</td></tr>
+<tr><td>{B, C}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>superset {B, C, D} also has sup = 3</td></tr>
+<tr><td>{B, D}</td><td>4</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset has sup = 4; {B, C, D} is frequent (3)</td></tr>
+<tr><td>{C, D}</td><td>4</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset has sup = 4; {A, C, D} &amp; {B, C, D} are frequent (3)</td></tr>
+<tr><td>{A, B, C}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>sup &lt; 3 → not frequent</td></tr>
+<tr><td>{A, B, D}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>sup &lt; 3 → not frequent</td></tr>
+<tr><td>{A, C, D}</td><td>3</td><td>✓</td><td><b>✓</b></td><td><b>✓</b></td><td>only superset {A, B, C, D} has sup = 2 (infrequent)</td></tr>
+<tr><td>{B, C, D}</td><td>3</td><td>✓</td><td><b>✓</b></td><td><b>✓</b></td><td>only superset {A, B, C, D} has sup = 2 (infrequent)</td></tr>
+<tr><td>{A, B, C, D}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>sup &lt; 3 → not frequent</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 700 302" width="700" role="img" aria-label="Itemset lattice for {A,B,C,D} at minsup=3 showing 11 frequent, 5 closed, and 2 maximal itemsets, plus a nested hierarchy inset Max subset of Closed subset of Frequent">
+<line x1="120" y1="50" x2="80" y2="94" class="s-line" stroke-width="1"/>
+<line x1="240" y1="50" x2="80" y2="94" class="s-line" stroke-width="1"/>
+<line x1="120" y1="50" x2="165" y2="94" class="s-line" stroke-width="1"/>
+<line x1="360" y1="50" x2="165" y2="94" class="s-line" stroke-width="1"/>
+<line x1="120" y1="50" x2="250" y2="94" class="s-line" stroke-width="1"/>
+<line x1="480" y1="50" x2="250" y2="94" class="s-line" stroke-width="1"/>
+<line x1="240" y1="50" x2="335" y2="94" class="s-line" stroke-width="1"/>
+<line x1="360" y1="50" x2="335" y2="94" class="s-line" stroke-width="1"/>
+<line x1="240" y1="50" x2="420" y2="94" class="s-line" stroke-width="1"/>
+<line x1="480" y1="50" x2="420" y2="94" class="s-line" stroke-width="1"/>
+<line x1="360" y1="50" x2="505" y2="94" class="s-line" stroke-width="1"/>
+<line x1="480" y1="50" x2="505" y2="94" class="s-line" stroke-width="1"/>
+<line x1="80" y1="122" x2="120" y2="166" class="s-line" stroke-width="1"/>
+<line x1="165" y1="122" x2="120" y2="166" class="s-line" stroke-width="1"/>
+<line x1="335" y1="122" x2="120" y2="166" class="s-line" stroke-width="1"/>
+<line x1="80" y1="122" x2="240" y2="166" class="s-line" stroke-width="1"/>
+<line x1="250" y1="122" x2="240" y2="166" class="s-line" stroke-width="1"/>
+<line x1="420" y1="122" x2="240" y2="166" class="s-line" stroke-width="1"/>
+<line x1="165" y1="122" x2="360" y2="166" class="s-line" stroke-width="1"/>
+<line x1="250" y1="122" x2="360" y2="166" class="s-line" stroke-width="1"/>
+<line x1="505" y1="122" x2="360" y2="166" class="s-line" stroke-width="1"/>
+<line x1="335" y1="122" x2="480" y2="166" class="s-line" stroke-width="1"/>
+<line x1="420" y1="122" x2="480" y2="166" class="s-line" stroke-width="1"/>
+<line x1="505" y1="122" x2="480" y2="166" class="s-line" stroke-width="1"/>
+<line x1="120" y1="194" x2="300" y2="236" class="s-line" stroke-width="1"/>
+<line x1="240" y1="194" x2="300" y2="236" class="s-line" stroke-width="1"/>
+<line x1="360" y1="194" x2="300" y2="236" class="s-line" stroke-width="1"/>
+<line x1="480" y1="194" x2="300" y2="236" class="s-line" stroke-width="1"/>
+<rect x="88" y="22" width="64" height="28" rx="6" class="s-accent2 f-card" stroke-width="1.4"/><text x="120" y="41" font-size="12" text-anchor="middle">A:3</text>
+<rect x="208" y="22" width="64" height="28" rx="6" class="s-accent2 f-card" stroke-width="1.4"/><text x="240" y="41" font-size="12" text-anchor="middle">B:4</text>
+<rect x="328" y="22" width="64" height="28" rx="6" class="s-accent2 f-card" stroke-width="1.4"/><text x="360" y="41" font-size="12" text-anchor="middle">C:4</text>
+<rect x="448" y="22" width="64" height="28" rx="6" class="s-accent f-card" stroke-width="2.6"/><text x="480" y="41" font-size="12" font-weight="700" text-anchor="middle">D:5</text>
+<rect x="48" y="94" width="64" height="28" rx="6" class="s-line f-card" stroke-dasharray="4 3"/><text x="80" y="113" font-size="12" text-anchor="middle" class="t-muted">AB:2</text>
+<rect x="133" y="94" width="64" height="28" rx="6" class="s-accent2 f-card" stroke-width="1.4"/><text x="165" y="113" font-size="12" text-anchor="middle">AC:3</text>
+<rect x="218" y="94" width="64" height="28" rx="6" class="s-accent2 f-card" stroke-width="1.4"/><text x="250" y="113" font-size="12" text-anchor="middle">AD:3</text>
+<rect x="303" y="94" width="64" height="28" rx="6" class="s-accent2 f-card" stroke-width="1.4"/><text x="335" y="113" font-size="12" text-anchor="middle">BC:3</text>
+<rect x="388" y="94" width="64" height="28" rx="6" class="s-accent f-card" stroke-width="2.6"/><text x="420" y="113" font-size="12" font-weight="700" text-anchor="middle">BD:4</text>
+<rect x="473" y="94" width="64" height="28" rx="6" class="s-accent f-card" stroke-width="2.6"/><text x="505" y="113" font-size="12" font-weight="700" text-anchor="middle">CD:4</text>
+<rect x="88" y="166" width="64" height="28" rx="6" class="s-line f-card" stroke-dasharray="4 3"/><text x="120" y="185" font-size="12" text-anchor="middle" class="t-muted">ABC:2</text>
+<rect x="208" y="166" width="64" height="28" rx="6" class="s-line f-card" stroke-dasharray="4 3"/><text x="240" y="185" font-size="12" text-anchor="middle" class="t-muted">ABD:2</text>
+<rect x="328" y="166" width="64" height="28" rx="6" class="s-hot f-card" stroke-width="3"/><text x="360" y="185" font-size="12" font-weight="700" text-anchor="middle">ACD:3</text>
+<rect x="448" y="166" width="64" height="28" rx="6" class="s-hot f-card" stroke-width="3"/><text x="480" y="185" font-size="12" font-weight="700" text-anchor="middle">BCD:3</text>
+<rect x="264" y="236" width="72" height="28" rx="6" class="s-line f-card" stroke-dasharray="4 3"/><text x="300" y="255" font-size="12" text-anchor="middle" class="t-muted">ABCD:2</text>
+<g transform="translate(555,24)">
+<rect x="0" y="0" width="136" height="214" rx="8" class="s-line f-card"/>
+<text x="68" y="20" font-size="11" font-weight="700" text-anchor="middle">Inclusion Hierarchy</text>
+<ellipse cx="68" cy="118" rx="58" ry="82" class="s-accent2" stroke-width="1.6" fill-opacity="0"/>
+<text x="68" y="54" font-size="11" text-anchor="middle" class="f-accent2">Frequent (11)</text>
+<ellipse cx="68" cy="132" rx="46" ry="56" class="s-accent" stroke-width="2.2" fill-opacity="0"/>
+<text x="68" y="96" font-size="11" font-weight="700" text-anchor="middle" class="f-accent">Closed (5)</text>
+<ellipse cx="68" cy="150" rx="34" ry="28" class="s-hot" stroke-width="2.6" fill-opacity="0"/>
+<text x="68" y="148" font-size="11" font-weight="700" text-anchor="middle" class="f-hot">Max (2)</text>
+<text x="68" y="163" font-size="10" text-anchor="middle" class="t-muted">ACD, BCD</text>
+</g>
+<g transform="translate(18,278)">
+<rect x="0" y="0" width="18" height="12" rx="3" class="s-line f-card" stroke-dasharray="4 3"/><text x="24" y="10" font-size="11" class="t-muted">infrequent (&lt;3)</text>
+<rect x="135" y="0" width="18" height="12" rx="3" class="s-accent2 f-card" stroke-width="1.4"/><text x="159" y="10" font-size="11">frequent only</text>
+<rect x="260" y="0" width="18" height="12" rx="3" class="s-accent f-card" stroke-width="2.6"/><text x="284" y="10" font-size="11">closed (not max)</text>
+<rect x="405" y="0" width="18" height="12" rx="3" class="s-hot f-card" stroke-width="3"/><text x="429" y="10" font-size="11">maximal (also closed)</text>
+</g>
+</svg><figcaption>Full lattice for {A, B, C, D} at minsup = 3. Frequent = 11, Closed = 5 ({D}, {B,D}, {C,D}, {A,C,D}, {B,C,D}), Maximal = 2 ({A,C,D}, {B,C,D}).</figcaption></figure>
+
+<div class="lab" data-lab="closedmax"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (HIGHEST-YIELD FUNDAMENTALS)</div>
+<ul>
+<li><b>Past-exam MCQ (2024-221 Q1.10):</b> Given the 5-transaction Beer/Diaper table, identify which itemset satisfies $\text{minsup}=3$ → $\{\text{Beer, Diaper}\}$.</li>
+<li><b>Past-exam T/F (2023-220cs MCQ17):</b> "In association rule mining, confidence is computed before support." → <b>False!</b> Find frequent itemsets by support first, then compute confidence for rules.</li>
+<li><b>Past-exam MCQ (2024-220ai Q23):</b> Definition of a <b>closed pattern</b> (frequent, and NO super-pattern has the same support — all super-patterns are strictly less frequent). Know lossless (closed) vs lossy (max).</li>
+<li><b>Past-exam Calc (2020-a p.5):</b> Compute support count, relative support, and confidence for 5–6 rules from a 5-transaction table.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Dividing by $\text{sup}(Y)$ instead of $\text{sup}(X)$ in $c(X \to Y)$. The denominator is ALWAYS the <b>left-hand side</b>.</li>
+<li>Confusing $X \cup Y$ with "transactions containing $X$ OR $Y$". It means transactions containing <b>BOTH</b> $X$ and $Y$.</li>
+<li>Saying an itemset is "not closed" because it has <em>any</em> frequent superset. It only fails closure if a superset has the <b>exact same</b> support.</li>
+<li>Claiming "every closed itemset is maximal" (<b>False!</b> $\{D\}:5$ is closed, not maximal). The true direction is <b>Maximal $\implies$ Closed</b>.</li>
+</ul></div>

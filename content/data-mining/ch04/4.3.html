@@ -1,76 +1,221 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>"{Beer, Diaper} is frequent" tells you they appear together. A <b>rule</b> says more: "<b>if</b> a basket has diapers, <b>then</b> it probably has beer". Two numbers judge a rule. <b>Support</b>: how often the whole combination appears (is it common enough to matter?). <b>Confidence</b>: among baskets with the "if" part, how many also have the "then" part (how reliable is the rule?).</p></div>
+<p>Apriori wastes huge effort generating candidates and rescanning the database at every level. <b>FP-Growth</b> flips the strategy: scan the DB just <b>twice</b> to compress all frequent items into a prefix tree (<b>FP-Tree</b>) where baskets sharing common frequent prefixes merge onto the same branch (like words in a dictionary). Then mine the tree <b>depth-first</b> from the least frequent item up — pulling out each item's prefix paths (its <b>conditional pattern base</b>) and growing patterns with <b>zero candidate generation</b>.</p></div>
 
-<h3>From frequent itemsets to association rules <span class="src">p. 9</span></h3>
-<ul>
-<li>Compared with itemsets, <b>association rules can be more telling</b>. Example: <b>Diaper → Beer</b>: buying diapers may likely lead to buying beer.</li>
-<li><b>Notation:</b> $X \cup Y$ is the <b>union of two itemsets</b>: the itemset that contains <b>both</b> X and Y. {Beer} ∪ {Diaper} = {Beer, Diaper}.</li>
-</ul>
-<figure class="fig"><svg viewBox="0 0 520 230" width="520" role="img" aria-label="Venn diagram: transactions containing beer and transactions containing diaper overlap; the overlap contains both, which is the itemset Beer union Diaper">
-<ellipse cx="200" cy="115" rx="130" ry="80" class="s-warn" stroke-width="2" fill-opacity="0"/>
-<ellipse cx="320" cy="115" rx="130" ry="80" class="s-accent2" stroke-width="2" fill-opacity="0"/>
-<text x="130" y="120" font-size="15" font-weight="700" class="f-warn">Beer</text>
-<text x="360" y="120" font-size="15" font-weight="700" class="f-accent2">Diaper</text>
-<text x="260" y="108" font-size="12" text-anchor="middle">{Beer} ∪ {Diaper}</text>
-<text x="260" y="126" font-size="12" text-anchor="middle">= {Beer, Diaper}</text>
-<text x="60" y="222" font-size="12" class="t-muted">Transactions containing beer</text>
-<text x="300" y="222" font-size="12" class="t-muted">Transactions containing diaper</text>
-<text x="260" y="22" font-size="12" text-anchor="middle" class="t-muted">Overlap = transactions containing both</text>
-<line x1="260" y1="28" x2="260" y2="92" class="s-muted" stroke-dasharray="3 3"/>
-</svg><figcaption>The <b>itemset</b> X ∪ Y is bigger (more items), but the set of <b>transactions</b> that contain it is the <b>overlap</b> of the two circles.</figcaption></figure>
-
-<h3>Support and confidence of a rule X → Y <span class="src">p. 10</span></h3>
-<p>To measure the strength of a rule $X \to Y$ (X and Y are both itemsets) we compute two metrics:</p>
-<div class="formula">$$s(X \to Y) = s(X \cup Y) = \frac{\text{sup}(X \cup Y)}{N} \qquad c(X \to Y) = \frac{\text{sup}(X \cup Y)}{\text{sup}(X)} = P(Y \mid X)$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$X$</td><td>itemset</td><td>The rule's left side (antecedent, the "if" part)</td></tr>
-<tr><td>$Y$</td><td>itemset</td><td>The rule's right side (consequent, the "then" part)</td></tr>
-<tr><td>$\text{sup}(X \cup Y)$</td><td>count</td><td>Transactions containing <b>both</b> X and Y (the slide writes sup(X, Y))</td></tr>
-<tr><td>$\text{sup}(X)$</td><td>count</td><td>Transactions containing X</td></tr>
-<tr><td>$N$</td><td>count</td><td>Number of transactions</td></tr>
-<tr><td>$s$</td><td>fraction</td><td><b>Support</b> of the rule = relative support of X ∪ Y</td></tr>
-<tr><td>$c$</td><td>fraction</td><td><b>Confidence</b> = <b>conditional probability</b> that a transaction containing X also contains Y</td></tr>
+<h3>1. Why FP-Growth Beats Apriori <span class="src">p. 29</span></h3>
+<p>FP-Growth (Han, Pei &amp; Yin, SIGMOD 2000) asks: instead of Apriori's breadth-first candidate generation, can we search <b>depth-first</b> and confine the search for a frequent pattern $\rho$ strictly to transactions containing $\rho$?</p>
+<table class="compare"><thead><tr><th>Dimension</th><th>Apriori</th><th>FP-Growth</th></tr></thead><tbody>
+<tr><td>Search strategy</td><td><b>Breadth-first (level-wise)</b></td><td><b>Depth-first (divide &amp; conquer / pattern growth)</b></td></tr>
+<tr><td>Candidate generation</td><td>Yes — self-join + prune generates huge $C_k$</td><td><b>None!</b> Mines directly from compressed tree</td></tr>
+<tr><td>Database scans</td><td>Many (one full scan per level $k$)</td><td><b>Exactly 2 scans</b> (1st for f-list, 2nd to build FP-tree)</td></tr>
+<tr><td>Data structure</td><td>Flat candidate &amp; frequent tables</td><td>Compact <b>FP-Tree + Header Table + node-links</b></td></tr>
 </tbody></table>
-<ul>
-<li>Slide examples: $s\{\text{Diaper, Beer}\} = 3/5 = 0.6$ (60%), and $c(\text{Diaper} \to \text{Beer}) = \text{sup}\{\text{Diaper, Beer}\}/\text{sup}\{\text{Diaper}\} = 3/4 = 0.75$.</li>
-<li>In pattern analysis we want rules that <b>dominate the database</b>: support ensures the <b>popularity</b> of X and Y together; confidence ensures their <b>correlation</b> (how strongly X implies Y).</li>
-</ul>
 
-<h4>Boundary cases</h4>
-<ul>
-<li>$c = 1$ (100%): <b>every</b> transaction with X also has Y (Beer → Diaper). $c = 0$: X and Y never appear together.</li>
-<li><b>Direction matters for confidence</b>, not for support: $s(X\to Y) = s(Y \to X)$, but $c(\text{Beer}\to\text{Diaper}) = 100\%$ while $c(\text{Diaper}\to\text{Beer}) = 75\%$ (different denominators).</li>
-<li>Confidence is always ≥ support of the rule, because $\text{sup}(X) \le N$.</li>
-<li>If $\text{sup}(X) = 0$ the confidence is undefined (no transaction to condition on).</li>
-</ul>
-
-<h3>Mining frequent itemsets and association rules <span class="src">p. 11</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Association rule mining</div>
-<p>Given two thresholds <b>minsup</b> and <b>minconf</b>, find <b>all</b> rules $X \to Y$ (s, c) such that $s \ge$ minsup <b>and</b> $c \ge$ minconf.</p></div>
-<div class="worked"><div class="worked-title">🧮 Slide example: minsup = 50%, minconf = 50%</div>
+<h3>2. Building the FP-Tree (Exactly 2 DB Scans) <span class="src">pp. 30–33</span></h3>
+<p>Consider the slide database with <b>$\text{min\_support} = 3$</b>:</p>
+<table class="data"><thead><tr><th>TID</th><th>Original transaction</th><th>Ordered, frequent itemlist (by f-list)</th></tr></thead><tbody>
+<tr><td>100</td><td>{f, a, c, d, g, i, m, p}</td><td><b>f, c, a, m, p</b></td></tr>
+<tr><td>200</td><td>{a, b, c, f, l, m, o}</td><td><b>f, c, a, b, m</b></td></tr>
+<tr><td>300</td><td>{b, f, h, j, o, w}</td><td><b>f, b</b></td></tr>
+<tr><td>400</td><td>{b, c, k, s, p}</td><td><b>c, b, p</b></td></tr>
+<tr><td>500</td><td>{a, f, c, e, l, p, m, n}</td><td><b>f, c, a, m, p</b></td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Scan 1 (f-list) &amp; Scan 2 (Prefix-Tree Insertion)</div>
 <ol class="steps">
-<li><b>Frequent itemsets (from 4.2):</b> 1-itemsets Beer: 3, Nuts: 3, Diaper: 4, Eggs: 3; 2-itemset {Beer, Diaper}: 3.</li>
-<li><b>Candidate rules</b> come from frequent itemsets with ≥ 2 items, split into a left and right side: {Beer, Diaper} gives Beer → Diaper and Diaper → Beer.</li>
-<li><b>Beer → Diaper:</b> $s = 3/5 = 60\%$, $c = \text{sup}\{\text{Beer, Diaper}\}/\text{sup}\{\text{Beer}\} = 3/3 = 100\%$.</li>
-<li><b>Diaper → Beer:</b> $s = 3/5 = 60\%$, $c = 3/4 = 75\%$.</li>
-<li><b>Check thresholds:</b> both have s = 60% ≥ 50% and c ≥ 50%.</li>
+<li><b>Scan 1 — Count &amp; sort into f-list:</b> Frequent items ($\ge 3$) are <code>f:4, c:4, a:3, b:3, m:3, p:3</code> (all others like <code>l:2, o:2, d:1...</code> are discarded). Sort in <b>descending frequency order</b>: <b>f-list = f–c–a–b–m–p</b>. (Any consistent tie-break works; placing the most frequent items nearest the root maximizes prefix sharing!)</li>
+<li><b>Scan 2 — Filter, reorder &amp; insert from root <code>{}</code>:</b> For each transaction, keep only frequent items in f-list order, then walk down from <code>{}</code> incrementing counts by $+1$ along matching nodes and branching with count $1$ whenever a child doesn't exist yet:
+  <ul>
+  <li><b>TID 100</b> (<code>f,c,a,m,p</code>): new path <code>f:1 → c:1 → a:1 → m:1 → p:1</code>.</li>
+  <li><b>TID 200</b> (<code>f,c,a,b,m</code>): shares <code>f,c,a</code> → <code>f:2, c:2, a:2</code>, then branches <code>b:1 → m:1</code> under <code>a:2</code>.</li>
+  <li><b>TID 300</b> (<code>f,b</code>): shares <code>f</code> → <code>f:3</code>, branches <code>b:1</code> under <code>f:3</code>.</li>
+  <li><b>TID 400</b> (<code>c,b,p</code>): starts with <code>c</code> (not <code>f</code>!), so creates a brand-new branch directly under root <code>{}</code>: <code>c:1 → b:1 → p:1</code>.</li>
+  <li><b>TID 500</b> (<code>f,c,a,m,p</code>): entire path exists → increments to <code>f:4 → c:3 → a:3 → m:2 → p:2</code>.</li>
+  </ul></li>
+<li><b>Sanity check (ALWAYS do this in exams!):</b> The sum of all node counts for each item MUST equal its frequency in the Header Table! Check: <code>f:4</code> ✓, <code>c: 3+1=4</code> ✓, <code>a:3</code> ✓, <code>b: 1+1+1=3</code> ✓, <code>m: 2+1=3</code> ✓, <code>p: 2+1=3</code> ✓.</li>
 </ol>
-<div class="verdict">Answer: Beer → Diaper (60%, 100%) and Diaper → Beer (60%, 75%).</div></div>
-<details class="reveal"><summary>Slide question: are these all the rules satisfying the two conditions? (solved)</summary><div>
-<p><b>Yes.</b> A rule's support equals the support of $X \cup Y$, so $X \cup Y$ must itself be a <b>frequent itemset</b> with at least 2 items (X and Y are non-empty and don't overlap). The only such itemset is {Beer, Diaper}, which can be split in only two ways, and both rules pass minconf = 50%. A rule like Beer → Eggs fails at once: s{Beer, Eggs} = 20% &lt; 50%.</p></div></details>
+<div class="verdict">All 5 transactions (34 raw item occurrences) compressed into a single 11-node tree with Header Table and node-links.</div></div>
+
+<figure class="fig"><svg viewBox="0 0 720 278" width="720" role="img" aria-label="Multi-stage FP-tree construction after TID 100, TID 200, TID 300, and final tree after TID 400 and TID 500">
+<text x="82" y="14" font-size="12" text-anchor="middle" font-weight="700" class="f-accent2">1. After TID 100</text>
+<text x="82" y="28" font-size="11" text-anchor="middle" class="t-muted">f, c, a, m, p</text>
+<line x1="82" y1="62" x2="82" y2="250" class="s-muted" stroke-width="1.4"/>
+<rect x="62" y="38" width="40" height="22" rx="4" class="s-accent2 f-card"/><text x="82" y="54" font-size="12" text-anchor="middle">{}</text>
+<rect x="62" y="78" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="82" y="94" font-size="12" text-anchor="middle">f:1</text>
+<rect x="62" y="118" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="82" y="134" font-size="12" text-anchor="middle">c:1</text>
+<rect x="62" y="158" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="82" y="174" font-size="12" text-anchor="middle">a:1</text>
+<rect x="62" y="198" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="82" y="214" font-size="12" text-anchor="middle">m:1</text>
+<rect x="62" y="238" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="82" y="254" font-size="12" text-anchor="middle">p:1</text>
+
+<text x="242" y="14" font-size="12" text-anchor="middle" font-weight="700" class="f-accent2">2. After TID 200</text>
+<text x="242" y="28" font-size="11" text-anchor="middle" class="t-muted">f, c, a, b, m</text>
+<line x1="242" y1="60" x2="242" y2="158" class="s-muted" stroke-width="1.4"/>
+<line x1="242" y1="180" x2="212" y2="198" class="s-muted" stroke-width="1.4"/><line x1="212" y1="220" x2="212" y2="238" class="s-muted" stroke-width="1.4"/>
+<line x1="242" y1="180" x2="272" y2="198" class="s-muted" stroke-width="1.4"/><line x1="272" y1="220" x2="272" y2="238" class="s-muted" stroke-width="1.4"/>
+<rect x="222" y="38" width="40" height="22" rx="4" class="s-accent2 f-card"/><text x="242" y="54" font-size="12" text-anchor="middle">{}</text>
+<rect x="222" y="78" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="242" y="94" font-size="12" text-anchor="middle">f:2</text>
+<rect x="222" y="118" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="242" y="134" font-size="12" text-anchor="middle">c:2</text>
+<rect x="222" y="158" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="242" y="174" font-size="12" text-anchor="middle">a:2</text>
+<rect x="192" y="198" width="40" height="22" rx="4" class="s-accent2 f-card"/><text x="212" y="214" font-size="12" text-anchor="middle">m:1</text>
+<rect x="192" y="238" width="40" height="22" rx="4" class="s-accent2 f-card"/><text x="212" y="254" font-size="12" text-anchor="middle">p:1</text>
+<rect x="252" y="198" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="272" y="214" font-size="12" text-anchor="middle">b:1</text>
+<rect x="252" y="238" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="272" y="254" font-size="12" text-anchor="middle">m:1</text>
+
+<text x="530" y="14" font-size="12" text-anchor="middle" font-weight="700" class="f-accent">3. Final FP-Tree (after TIDs 300, 400, 500)</text>
+<text x="530" y="28" font-size="11" text-anchor="middle" class="t-muted">+ "f,b" · "c,b,p" · "f,c,a,m,p"</text>
+<line x1="530" y1="60" x2="465" y2="78" class="s-muted" stroke-width="1.4"/>
+<line x1="465" y1="100" x2="420" y2="118" class="s-muted" stroke-width="1.4"/>
+<line x1="420" y1="140" x2="420" y2="158" class="s-muted" stroke-width="1.4"/>
+<line x1="420" y1="180" x2="392" y2="198" class="s-muted" stroke-width="1.4"/><line x1="392" y1="220" x2="392" y2="238" class="s-muted" stroke-width="1.4"/>
+<line x1="420" y1="180" x2="452" y2="198" class="s-muted" stroke-width="1.4"/><line x1="452" y1="220" x2="452" y2="238" class="s-muted" stroke-width="1.4"/>
+<line x1="465" y1="100" x2="512" y2="118" class="s-muted" stroke-width="1.4"/>
+<line x1="530" y1="60" x2="596" y2="78" class="s-muted" stroke-width="1.4"/>
+<line x1="596" y1="100" x2="596" y2="118" class="s-muted" stroke-width="1.4"/>
+<line x1="596" y1="140" x2="596" y2="158" class="s-muted" stroke-width="1.4"/>
+<rect x="510" y="38" width="40" height="22" rx="4" class="s-accent2 f-card"/><text x="530" y="54" font-size="12" text-anchor="middle">{}</text>
+<rect x="445" y="78" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="465" y="94" font-size="12" text-anchor="middle">f:4</text>
+<rect x="400" y="118" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="420" y="134" font-size="12" text-anchor="middle">c:3</text>
+<rect x="400" y="158" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="420" y="174" font-size="12" text-anchor="middle">a:3</text>
+<rect x="372" y="198" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="392" y="214" font-size="12" text-anchor="middle">m:2</text>
+<rect x="372" y="238" width="40" height="22" rx="4" class="s-accent f-card" stroke-width="2"/><text x="392" y="254" font-size="12" text-anchor="middle">p:2</text>
+<rect x="432" y="198" width="40" height="22" rx="4" class="s-accent2 f-card"/><text x="452" y="214" font-size="12" text-anchor="middle">b:1</text>
+<rect x="432" y="238" width="40" height="22" rx="4" class="s-accent2 f-card"/><text x="452" y="254" font-size="12" text-anchor="middle">m:1</text>
+<rect x="492" y="118" width="40" height="22" rx="4" class="s-warn f-card" stroke-width="1.8"/><text x="512" y="134" font-size="12" text-anchor="middle">b:1</text>
+<rect x="576" y="78" width="40" height="22" rx="4" class="s-warn f-card" stroke-width="1.8"/><text x="596" y="94" font-size="12" text-anchor="middle">c:1</text>
+<rect x="576" y="118" width="40" height="22" rx="4" class="s-warn f-card" stroke-width="1.8"/><text x="596" y="134" font-size="12" text-anchor="middle">b:1</text>
+<rect x="576" y="158" width="40" height="22" rx="4" class="s-warn f-card" stroke-width="1.8"/><text x="596" y="174" font-size="12" text-anchor="middle">p:1</text>
+</svg><figcaption>Progressive FP-tree construction (pp. 31–32). Shared prefixes merge and increment counts; TID 400 (c,b,p) creates a separate branch from the root.</figcaption></figure>
+
+<figure class="fig"><svg viewBox="0 0 680 326" width="680" role="img" aria-label="Final FP-tree with Header Table and dashed node-links; item p's chain and nodes p:2 and p:1 are highlighted in red">
+<defs><marker id="arr43" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="f-muted"/></marker></defs>
+<text x="95" y="54" font-size="13" text-anchor="middle" font-weight="700" class="f-accent2">Header Table</text>
+<rect x="20" y="66" width="150" height="210" rx="6" class="s-line f-card"/>
+<text x="45" y="86" font-size="12" font-weight="700" text-anchor="middle">Item</text><text x="95" y="86" font-size="12" font-weight="700" text-anchor="middle">Freq.</text><text x="145" y="86" font-size="12" font-weight="700" text-anchor="middle">Head</text>
+<line x1="20" y1="96" x2="170" y2="96" class="s-line"/>
+<text x="45" y="116" font-size="14" text-anchor="middle" font-style="italic">f</text><text x="95" y="116" font-size="14" text-anchor="middle">4</text><circle cx="145" cy="111" r="3" class="f-muted"/>
+<line x1="20" y1="126" x2="170" y2="126" class="s-line"/>
+<text x="45" y="146" font-size="14" text-anchor="middle" font-style="italic">c</text><text x="95" y="146" font-size="14" text-anchor="middle">4</text><circle cx="145" cy="141" r="3" class="f-muted"/>
+<line x1="20" y1="156" x2="170" y2="156" class="s-line"/>
+<text x="45" y="176" font-size="14" text-anchor="middle" font-style="italic">a</text><text x="95" y="176" font-size="14" text-anchor="middle">3</text><circle cx="145" cy="171" r="3" class="f-muted"/>
+<line x1="20" y1="186" x2="170" y2="186" class="s-line"/>
+<text x="45" y="206" font-size="14" text-anchor="middle" font-style="italic">b</text><text x="95" y="206" font-size="14" text-anchor="middle">3</text><circle cx="145" cy="201" r="3" class="f-muted"/>
+<line x1="20" y1="216" x2="170" y2="216" class="s-line"/>
+<text x="45" y="236" font-size="14" text-anchor="middle" font-style="italic">m</text><text x="95" y="236" font-size="14" text-anchor="middle">3</text><circle cx="145" cy="231" r="3" class="f-muted"/>
+<line x1="20" y1="246" x2="170" y2="246" class="s-line"/>
+<text x="45" y="266" font-size="14" text-anchor="middle" font-style="italic" font-weight="700" class="f-hot">p</text><text x="95" y="266" font-size="14" text-anchor="middle" class="f-hot">3</text><circle cx="145" cy="261" r="3" class="f-hot"/>
+<path d="M148 111 C 208 111, 310 78, 350 78" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M148 141 C 208 141, 242 130, 282 130" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M328 134 C 358 160, 477 108, 507 82" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M148 171 C 208 171, 242 182, 282 182" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M148 201 C 208 201, 287 234, 327 234" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M373 238 C 403 264, 387 160, 417 134" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M463 134 C 493 160, 477 160, 507 134" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M148 231 C 208 231, 197 234, 237 234" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M283 238 C 313 264, 297 316, 327 290" class="s-muted" stroke-dasharray="4 4" stroke-width="1.2" marker-end="url(#arr43)"/>
+<path d="M148 261 C 208 261, 197 286, 237 286" class="s-hot" stroke-dasharray="4 4" stroke-width="1.8" marker-end="url(#arr43)"/>
+<path d="M283 290 C 313 316, 477 212, 507 186" class="s-hot" stroke-dasharray="4 4" stroke-width="1.8" marker-end="url(#arr43)"/>
+<line x1="451" y1="39" x2="372" y2="65" class="s-muted" stroke-width="1.5"/>
+<line x1="372" y1="91" x2="305" y2="117" class="s-muted" stroke-width="1.5"/>
+<line x1="305" y1="143" x2="305" y2="169" class="s-muted" stroke-width="1.5"/>
+<line x1="305" y1="195" x2="260" y2="221" class="s-muted" stroke-width="1.5"/>
+<line x1="260" y1="247" x2="260" y2="273" class="s-muted" stroke-width="1.5"/>
+<line x1="305" y1="195" x2="350" y2="221" class="s-muted" stroke-width="1.5"/>
+<line x1="350" y1="247" x2="350" y2="273" class="s-muted" stroke-width="1.5"/>
+<line x1="372" y1="91" x2="440" y2="117" class="s-muted" stroke-width="1.5"/>
+<line x1="451" y1="39" x2="530" y2="65" class="s-muted" stroke-width="1.5"/>
+<line x1="530" y1="91" x2="530" y2="117" class="s-muted" stroke-width="1.5"/>
+<line x1="530" y1="143" x2="530" y2="169" class="s-muted" stroke-width="1.5"/>
+<rect x="428" y="13" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="451" y="31" font-size="14" text-anchor="middle" font-style="italic">{}</text>
+<rect x="350" y="65" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="372" y="83" font-size="14" text-anchor="middle" font-style="italic">f:4</text>
+<rect x="282" y="117" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="305" y="135" font-size="14" text-anchor="middle" font-style="italic">c:3</text>
+<rect x="282" y="169" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="305" y="187" font-size="14" text-anchor="middle" font-style="italic">a:3</text>
+<rect x="237" y="221" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="260" y="239" font-size="14" text-anchor="middle" font-style="italic">m:2</text>
+<rect x="237" y="273" width="46" height="26" rx="5" class="s-hot f-card" stroke-width="2.6"/><text x="260" y="291" font-size="14" text-anchor="middle" font-style="italic" font-weight="700" class="f-hot">p:2</text>
+<rect x="327" y="221" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="350" y="239" font-size="14" text-anchor="middle" font-style="italic">b:1</text>
+<rect x="327" y="273" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="350" y="291" font-size="14" text-anchor="middle" font-style="italic">m:1</text>
+<rect x="417" y="117" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="440" y="135" font-size="14" text-anchor="middle" font-style="italic">b:1</text>
+<rect x="507" y="65" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="530" y="83" font-size="14" text-anchor="middle" font-style="italic">c:1</text>
+<rect x="507" y="117" width="46" height="26" rx="5" class="s-accent2 f-card" stroke-width="1.6"/><text x="530" y="135" font-size="14" text-anchor="middle" font-style="italic">b:1</text>
+<rect x="507" y="169" width="46" height="26" rx="5" class="s-hot f-card" stroke-width="2.6"/><text x="530" y="187" font-size="14" text-anchor="middle" font-style="italic" font-weight="700" class="f-hot">p:1</text>
+</svg><figcaption>Final FP-Tree with Header Table &amp; dashed node-links (pp. 33–34). Following <b>p</b>'s red chain immediately finds its two prefix paths: <code>fcam:2</code> and <code>cb:1</code>.</figcaption></figure>
+
+<div class="lab" data-lab="fptree"></div>
+
+<h3>3. Mining the FP-Tree: Conditional Pattern Bases &amp; Trees <span class="src">pp. 34–37</span></h3>
+<p>Mining proceeds <b>bottom-up</b> through the Header Table (<code>p → m → b → a → c → f</code>) so that once patterns containing <code>p</code> are found, later items (<code>m, b, a, c, f</code>) never touch <code>p</code> again — guaranteeing <b>zero duplicate patterns</b>:</p>
+<ol>
+<li><b>Conditional Pattern Base:</b> Follow item $x$'s node-links and record the <b>prefix path above each $x$ node</b>, stamped with <b>$x$'s own node count</b> (NOT the ancestor's count!). Ignore any $x$ hanging directly under root <code>{}</code>.</li>
+<li><b>Conditional FP-Tree:</b> Sum each item's count across all prefix paths in the base and keep only items with total count $\ge \text{min\_support}$ (build a mini FP-tree from them).</li>
+<li><b>Generate Frequent Patterns:</b> Recursively mine the conditional FP-tree and append $x$ to every pattern found. <b>Single-path shortcut:</b> when a conditional FP-tree is a single path of $n$ nodes, generate all $2^n - 1$ non-empty combinations in one shot, each appended with $x$!</li>
+</ol>
+
+<table class="data"><thead><tr><th>Item</th><th>Conditional Pattern Base</th><th>Item Totals in Base</th><th>Cond. FP-Tree</th><th>Frequent Patterns Generated</th></tr></thead><tbody>
+<tr><td><b>p:3</b></td><td>fcam:2, cb:1</td><td>f:2, <b>c:3</b>, a:2, m:2, b:1</td><td><b>c:3</b></td><td>⟨c, p : 3⟩</td></tr>
+<tr><td><b>m:3</b></td><td>fca:2, fcab:1</td><td><b>f:3, c:3, a:3</b>, b:1</td><td><b>fca:3</b></td><td>⟨f,m:3⟩ ⟨c,m:3⟩ ⟨a,m:3⟩ ⟨f,c,m:3⟩ ⟨f,a,m:3⟩ ⟨c,a,m:3⟩ ⟨f,c,a,m:3⟩</td></tr>
+<tr><td><b>b:3</b></td><td>fca:1, f:1, c:1</td><td>f:2, c:2, a:1 (all &lt; 3)</td><td><b>ϕ</b></td><td>– (none!)</td></tr>
+<tr><td><b>a:3</b></td><td>fc:3</td><td><b>f:3, c:3</b></td><td><b>fc:3</b></td><td>⟨f,a:3⟩ ⟨c,a:3⟩ ⟨f,c,a:3⟩</td></tr>
+<tr><td><b>c:4</b></td><td>f:3</td><td><b>f:3</b></td><td><b>f:3</b></td><td>⟨f,c:3⟩</td></tr>
+<tr><td><b>f:4</b></td><td>ϕ</td><td>–</td><td><b>ϕ</b></td><td>–</td></tr>
+</tbody></table>
+<p><b>Total frequent patterns ($\text{min\_sup} = 3$):</b> 6 single-item patterns from the Header Table (<code>f:4, c:4, a:3, b:3, m:3, p:3</code>) + 12 grown patterns from the table = <b>18 frequent itemsets</b>. Notice how <code>m</code>'s single-branch tree <code>f:3 → c:3 → a:3</code> ($n=3$) immediately yields $2^3 - 1 = 7$ patterns containing <code>m</code> (plus <code>m:3</code> itself).</p>
+
+<div class="lab" data-lab="fpmine"></div>
+
+<h3>4. Single Prefix Path Decomposition &amp; Memory Scaling <span class="src">pp. 38–40</span></h3>
+<p>Two finishing ideas complete FP-Growth:</p>
 <div class="grid two">
-<div class="tile"><h4>Observation 1</h4><p>Mining association rules and mining frequent patterns are <b>very close problems</b>: once you have the frequent itemsets, rules are just splits of them checked for confidence.</p></div>
-<div class="tile"><h4>Observation 2</h4><p><b>Scalable methods</b> are needed for mining large datasets (next: Apriori, FP-growth).</p></div>
+<div class="tile"><h4>Single Prefix Path (pp. 38–39)</h4>
+<p>Recursion stops when a conditional FP-tree is <b>empty</b> or a <b>single path</b> ($2^n - 1$ patterns). If a tree has a shared single prefix path $P$ above a branching part $Q$, decompose it: reduce $P$ to a single root node $r_1$, mine $P$ (all combinations) and $Q$ separately, then <b>concatenate</b> the results.</p></div>
+<div class="tile"><h4>Scaling if FP-Tree Exceeds RAM (p. 40)</h4>
+<p>Do <b>not</b> build one giant FP-tree; instead <b>project</b> the DB on frequent single items and mine a small FP-tree per projected DB:</p>
+<ul>
+<li><b>Parallel projection:</b> project DB onto every frequent item at once — <em>space costly</em>, but all partitions run in parallel.</li>
+<li><b>Partition projection:</b> partition DB in order (assign each transaction to its last item's partition), passing unprocessed prefixes to later partitions — <em>less space</em>, processed sequentially.</li>
+</ul></div>
 </div>
 
-<div class="lab" data-lab="supconf"></div>
+<figure class="fig"><svg viewBox="0 0 680 205" width="680" role="img" aria-label="Single prefix path decomposition: a tree with prefix a1-a2-a3 above branches b1 and c1(c2,c3) decomposes into the single prefix path r1 plus the branching tree rooted at r1">
+<g font-size="12" font-style="italic" text-anchor="middle">
+<text x="80" y="22">{}</text><text x="80" y="50">a₁:n₁</text><text x="80" y="78">a₂:n₂</text><text x="80" y="106">a₃:n₃</text>
+<text x="42" y="148">b₁:m₁</text><text x="122" y="148">c₁:k₁</text><text x="94" y="190">c₂:k₂</text><text x="150" y="190">c₃:k₃</text>
+<line x1="80" y1="26" x2="80" y2="38" class="s-accent" stroke-width="2"/><line x1="80" y1="54" x2="80" y2="66" class="s-accent" stroke-width="2"/><line x1="80" y1="82" x2="80" y2="94" class="s-accent" stroke-width="2"/>
+<line x1="74" y1="112" x2="48" y2="136" class="s-muted"/><line x1="86" y1="112" x2="116" y2="136" class="s-muted"/>
+<line x1="116" y1="154" x2="98" y2="178" class="s-muted"/><line x1="128" y1="154" x2="146" y2="178" class="s-muted"/>
+<text x="206" y="108" font-style="normal" font-size="22" class="f-accent2">⇒</text>
+<rect x="255" y="26" width="128" height="146" rx="7" class="s-accent f-card" stroke-width="1.6"/>
+<text x="319" y="45" font-style="normal" font-size="11" font-weight="700" class="f-accent">Single prefix (r₁)</text>
+<text x="319" y="68">{}</text><text x="319" y="96">a₁:n₁</text><text x="319" y="124">a₂:n₂</text><text x="319" y="152">a₃:n₃</text>
+<line x1="319" y1="72" x2="319" y2="84" class="s-accent"/><line x1="319" y1="100" x2="319" y2="112" class="s-accent"/><line x1="319" y1="128" x2="319" y2="140" class="s-accent"/>
+<text x="418" y="108" font-style="normal" font-size="22" class="f-accent2">+</text>
+<rect x="454" y="26" width="212" height="170" rx="7" class="s-accent2 f-card" stroke-width="1.6"/>
+<text x="560" y="45" font-style="normal" font-size="11" font-weight="700" class="f-accent2">Branching subtree</text>
+<text x="560" y="72" font-weight="700" class="f-accent">r₁</text><text x="506" y="122">b₁:m₁</text><text x="606" y="122">c₁:k₁</text><text x="576" y="172">c₂:k₂</text><text x="636" y="172">c₃:k₃</text>
+<line x1="552" y1="78" x2="512" y2="110" class="s-muted"/><line x1="568" y1="78" x2="600" y2="110" class="s-muted"/>
+<line x1="600" y1="128" x2="580" y2="160" class="s-muted"/><line x1="612" y1="128" x2="632" y2="160" class="s-muted"/>
+</g>
+</svg><figcaption>Single prefix-path decomposition (p. 38): mine the linear chain ($2^3 - 1$ combos) and the branching tree separately, then concatenate.</figcaption></figure>
 
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data:</b> "Compute support and confidence of A → B from this TDB" is the most likely calculation of the chapter. Count sup(A ∪ B) and sup(A), then divide.</li>
-<li><b>MCQ:</b> "Confidence of X → Y is…" → $P(Y \mid X)$ = sup(X ∪ Y) / sup(X).</li>
-<li><b>T/F:</b> "c(X → Y) = c(Y → X)." <b>False</b> (only support is symmetric).</li>
-<li><b>Strong rule</b> = meets <b>both</b> minsup and minconf.</li></ul></div>
+<details class="reveal"><summary>🎯 Exam Bonus Walkthrough: 9-Transaction FP-Tree (past 2024-220ai Q7)</summary><div>
+<p>Transactions (<b>minsup = 2</b>): T100={I1,I2,I5}, T200={I2,I4}, T300={I2,I3}, T400={I1,I2,I4}, T500={I1,I3}, T600={I2,I3}, T700={I1,I3}, T800={I1,I2,I3,I5}, T900={I1,I2,I3}.</p>
+<ol class="steps">
+<li><b>Counts &amp; f-list:</b> <code>I2:7, I1:6, I3:6, I4:2, I5:2</code> (all 5 items $\ge 2$). Descending order: <b>I2–I1–I3–I4–I5</b>.</li>
+<li><b>Ordered lists:</b> T100(I2,I1,I5), T200(I2,I4), T300(I2,I3), T400(I2,I1,I4), T500(I1,I3), T600(I2,I3), T700(I1,I3), T800(I2,I1,I3,I5), T900(I2,I1,I3).</li>
+<li><b>Branches from root <code>{}</code>:</b>
+  <ul>
+  <li>Left main branch <code>I2:7</code> splits into: <code>I1:4</code> (which splits into <code>I5:1</code>, <code>I4:1</code>, and <code>I3:2 → I5:1</code>), <code>I4:1</code>, and <code>I3:2</code>.</li>
+  <li>Right branch from root: <code>I1:2 → I3:2</code> (from T500 and T700).</li>
+  </ul></li>
+<li><b>Sanity check sums:</b> I2 = 7 ✓; I1 = 4+2 = 6 ✓; I3 = 2+2+2 = 6 ✓; I4 = 1+1 = 2 ✓; I5 = 1+1 = 2 ✓.</li>
+</ol></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (HEAVYWEIGHT EXAM ALGORITHM!)</div>
+<ul>
+<li><b>Past-exam Drawing/Calc (2024-220ai Q7 &amp; 2020-a p.5):</b> Construct the FP-Tree (always write counts → f-list → ordered lists → tree with node counts → header table) and/or fill out the Conditional Pattern Base → Conditional FP-Tree → Frequent Patterns table.</li>
+<li><b>MCQ:</b> "How many DB scans does FP-Growth need to build the FP-Tree?" → <b>2</b>. "Items in each transaction are ordered by…" → <b>descending frequency (f-list)</b>. "Recursion stops when…" → tree is <b>empty or a single path</b>. Know <b>Parallel vs. Partition projection</b> (p. 40).</li>
+<li><b>Compare:</b> Apriori (BFS, generates candidates, multiple scans) vs FP-Growth (DFS, no candidates, 2 scans).</li>
+</ul></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Dividing by sup(Y) instead of sup(X). The denominator is always the <b>left side</b>.</li>
-<li>Reading X ∪ Y as "transactions with X <b>or</b> Y". It is the itemset with <b>both</b>, so you count transactions that contain both.</li>
-<li>Using sup(X) as the rule's support. The rule's support is sup(X ∪ Y).</li></ul></div>
+<ul>
+<li>Inserting transactions in alphabetical order instead of descending <b>f-list</b> frequency order.</li>
+<li>Merging <code>c, b, p</code> into <code>f → c</code> just because both contain <code>c</code>. Prefixes only merge from the <b>root down</b>!</li>
+<li>Stamping a prefix path with an ancestor's count (e.g., <code>fcam:4</code>) instead of the conditioning item's own node count (<code>fcam:2</code>).</li>
+<li>Including the conditioning item itself inside its conditional pattern base, or forgetting to append it to the generated patterns.</li>
+</ul></div>

@@ -219,22 +219,22 @@ labs.lsqloss = function (el, u) {
 
 labs.logistic = function (el, u) {
   c6Lab(el, u, {
-    title: "logistic regression: score → probability → class",
-    hint: "z = b + w·x, then σ(z) = 1/(1 + e^(−z)). Class = Pass if σ(z) ≥ 0.5. Probability to 3 d.p.",
+    title: "logistic regression: linear score & threshold check",
+    hint: "Stage 1: z = b + w·x. Stage 2: apply threshold 0.5 to the given sigmoid probability (≥ 0.5 → Pass, < 0.5 → Fail).",
     gen: function () {
       var b = u.rand(-6, -1), w = u.rand(0.5, 1.5, 0.25), x = u.rand(0, 10);
-      var z = b + w * x, pr = 1 / (1 + Math.exp(-z));
+      var z = b + w * x, pr = u.round(1 / (1 + Math.exp(-z)), 3);
       return { b: b, w: w, x: x, z: z, pr: pr, cls: pr >= 0.5 ? "Pass" : "Fail" };
     },
     given: function (p) {
-      return '<p>Trained model: $b = ' + p.b + '$, $w = ' + p.w + '$ (feature: study hours). A student studies <b>' + p.x + ' hours</b>. Threshold 0.5.</p>';
+      return '<p>Trained model: $b = ' + p.b + '$, $w = ' + p.w + '$ (study hours). A student studies <b>' + p.x + ' hours</b>. The S-shaped sigmoid maps this linear score to probability <b>$P = ' + p.pr + '$</b> (decision threshold $= 0.5$).</p>';
     },
-    fields: [{ k: "z", label: "score $z$", tol: 0.006 }, { k: "pr", label: "probability", tol: 0.0051 }, { k: "cls", label: "Pass/Fail", type: "text" }],
-    ans: function (p) { return { z: p.z, pr: p.pr, cls: p.cls }; },
+    fields: [{ k: "z", label: "linear score $z$", tol: 0.006 }, { k: "cls", label: "Pass/Fail", type: "text" }],
+    ans: function (p) { return { z: p.z, cls: p.cls }; },
     steps: function (p) {
-      return '<ol class="steps"><li><b>Stage 1:</b> $z = ' + p.b + ' + ' + p.w + ' \\times ' + p.x + ' = ' + u.round(p.z, 3) + '$</li>' +
-        '<li><b>Stage 2:</b> $\\sigma(z) = \\dfrac{1}{1 + e^{' + u.round(-p.z, 3) + '}} = \\dfrac{1}{1 + ' + u.round(Math.exp(-p.z), 4) + '} = ' + u.round(p.pr, 4) + '$</li>' +
-        '<li><b>Threshold:</b> ' + u.round(p.pr, 4) + (p.pr >= 0.5 ? ' ≥ 0.5 → <b>Pass</b>' : ' &lt; 0.5 → <b>Fail</b>') + '</li></ol>';
+      return '<ol class="steps"><li><b>Stage 1 (linear score):</b> $z = ' + p.b + ' + ' + p.w + ' \\times ' + p.x + ' = ' + u.round(p.z, 3) + '$</li>' +
+        '<li><b>Stage 2 (sigmoid curve):</b> Maps $z = ' + u.round(p.z, 3) + '$ into probability $P = ' + p.pr + ' \\in [0, 1]$ (note: $z \\ge 0 \\iff P \\ge 0.5$).</li>' +
+        '<li><b>Threshold (0.5):</b> ' + p.pr + (p.pr >= 0.5 ? ' ≥ 0.5 → <b>Pass</b>' : ' &lt; 0.5 → <b>Fail</b>') + '</li></ol>';
     }
   });
 };

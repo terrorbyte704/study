@@ -1,44 +1,328 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>A bank teller does thousands of tiny, fast jobs: withdraw, deposit, check a balance. That is <b>OLTP</b>. An analyst asks a few huge questions: "average balance by region and age group over ten years". That is <b>OLAP</b>. Running both on the same system would make each one slow, so they get separate systems.</p></div>
+<p>Put the <b>numbers</b> you want to analyze (units sold, dollars) in one central table, and put the <b>context</b> (when, what item, which branch, where) in surrounding tables. One center + flat surrounding tables looks like a <b>Star</b>. Split repetitive hierarchy levels out of those surrounding tables and the branches fork like a <b>Snowflake</b>. Put several central tables sharing the same context tables together and you get a <b>Galaxy (Fact Constellation)</b>.</p></div>
 
-<h3>OLTP vs. OLAP <span class="src">p. 10</span></h3>
-<div class="grid two">
-<div class="tile"><h4>OLTP: Online Transactional Processing</h4><ul><li>The job of a traditional <b>DBMS</b>.</li><li><b>Query and transactional processing</b> (day-to-day inserts, updates, lookups).</li></ul></div>
-<div class="tile"><h4>OLAP: Online Analytical Processing</h4><ul><li>The job of a <b>data warehouse</b>.</li><li><b>Drilling, slicing, dicing</b>, etc. (see 3.11).</li></ul></div>
-</div>
-<table class="compare"><thead><tr><th></th><th>OLTP</th><th>OLAP</th></tr></thead><tbody>
-<tr><td>users</td><td>clerk, IT professional</td><td>knowledge worker</td></tr>
-<tr><td>function</td><td>day-to-day operations</td><td>decision support</td></tr>
-<tr><td>DB design</td><td>application-oriented</td><td>subject-oriented</td></tr>
-<tr><td>data</td><td>current, up-to-date, detailed, flat relational, isolated</td><td>historical, summarized, multidimensional, integrated, consolidated</td></tr>
-<tr><td>usage</td><td>repetitive</td><td>ad-hoc</td></tr>
-<tr><td>access</td><td>read/write, index/hash on primary key</td><td>lots of scans</td></tr>
-<tr><td>unit of work</td><td>short, simple transaction</td><td>complex query</td></tr>
-<tr><td># records accessed</td><td>tens</td><td>millions</td></tr>
-<tr><td># users</td><td>thousands</td><td>hundreds</td></tr>
-<tr><td>DB size</td><td>100 MB – GB</td><td>100 GB – TB</td></tr>
-<tr><td>metric</td><td>transaction throughput</td><td>query throughput, response time</td></tr>
-</tbody></table>
-<p class="muted">Memory trick: OLTP has <b>more users</b> (thousands) but touches <b>few records</b> (tens) each time; OLAP has <b>fewer users</b> (hundreds) but each query scans <b>millions</b> of records in a <b>much bigger</b> database.</p>
+<h3>Multidimensional model: Fact vs. Dimension tables <span class="src">pp. 34, 36</span></h3>
+<dl class="defs">
+<dt>Fact table</dt><dd>The central table containing numeric <b>measures</b> (e.g., <code>units_sold</code>, <code>dollars_sold</code>, <code>avg_sales</code>) and <b>foreign keys</b> pointing to each related dimension table. It holds no long text descriptions.</dd>
+<dt>Dimension table</dt><dd>A surrounding table describing one analysis perspective (e.g., <code>time</code>, <code>item</code>, <code>branch</code>, <code>location</code>) with its primary key and descriptive attributes (e.g., <code>brand</code>, <code>city</code>, <code>quarter</code>).</dd>
+</dl>
 
-<h3>Why a separate data warehouse? <span class="src">p. 11</span></h3>
-<h4>1 · High performance for both systems</h4>
-<table class="compare"><thead><tr><th></th><th>Tuned for</th><th>Tuning features</th></tr></thead><tbody>
-<tr><td>DBMS</td><td>OLTP</td><td>access methods, indexing, concurrency control, recovery</td></tr>
-<tr><td>Warehouse</td><td>OLAP</td><td>complex OLAP queries, multidimensional view, consolidation</td></tr>
-</tbody></table>
-<h4>2 · Different functions and different data</h4>
-<div class="grid">
-<div class="tile"><h4>Missing data</h4><p>Decision support needs <b>historical data</b>, which operational DBs do <b>not typically maintain</b>.</p></div>
-<div class="tile"><h4>Data consolidation</h4><p>Decision support (DS) needs <b>consolidation</b> (aggregation, summarization) of data from <b>heterogeneous sources</b>.</p></div>
-<div class="tile"><h4>Data quality</h4><p>Sources use <b>inconsistent representations, codes and formats</b> that must be <b>reconciled</b>.</p></div>
-</div>
-<div class="callout note"><div class="callout-title">📝 Note from the slide</div><p>There are more and more systems that perform <b>OLAP analysis directly on relational databases</b>, so the separation is a design choice, not an absolute rule.</p></div>
+<h3>Comparing the three multidimensional schemas <span class="src">p. 36</span></h3>
+<table class="compare">
+<thead><tr><th>Feature</th><th>Star Schema</th><th>Snowflake Schema</th><th>Fact Constellation (Galaxy)</th></tr></thead>
+<tbody>
+<tr><td><b>Structure</b></td><td><b>One central fact table</b> connected directly to a set of <b>denormalized</b> dimension tables</td><td>Refinement of Star where some <b>dimensional hierarchies are normalized</b> into smaller sub-dimension tables</td><td><b>Multiple fact tables share</b> common dimension tables (a collection of stars)</td></tr>
+<tr><td><b># Fact tables</b></td><td>1</td><td>1</td><td>2 or more</td></tr>
+<tr><td><b>Storage &amp; redundancy</b></td><td>More redundancy inside dimensions (e.g., city/country repeated per street)</td><td>Less redundancy (saves space, easier to maintain hierarchies)</td><td>Reuses shared dimensions across business processes</td></tr>
+<tr><td><b>Query speed</b></td><td>Faster (fewer joins: 1 hop from fact to dimension)</td><td>Slower (extra joins across normalized dimension chains)</td><td>Supports cross-subject queries (e.g., Sales + Shipping)</td></tr>
+<tr><td><b>Slide example</b></td><td>Sales</td><td>Sales with <code>item → supplier</code> and <code>location → city</code></td><td>Sales + Shipping sharing <code>time, item, location</code></td></tr>
+</tbody>
+</table>
+
+<h3>1. Star schema <span class="src">p. 37</span></h3>
+<figure class="fig"><svg viewBox="0 0 700 295" width="700" role="img" aria-label="Star schema: Sales fact table linked to time, branch, item, and location dimension tables">
+<rect x="18" y="15" width="150" height="130" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="18" y="15" width="150" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="26" y="31" font-size="13" font-weight="700">time</text>
+<text x="28" y="50" font-size="12" font-weight="700">time_key (PK)</text>
+<text x="28" y="67" font-size="12">day</text>
+<text x="28" y="84" font-size="12">day_of_the_week</text>
+<text x="28" y="101" font-size="12">month</text>
+<text x="28" y="118" font-size="12">quarter</text>
+<text x="28" y="135" font-size="12">year</text>
+
+<rect x="18" y="200" width="150" height="79" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="18" y="200" width="150" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="26" y="216" font-size="13" font-weight="700">branch</text>
+<text x="28" y="235" font-size="12" font-weight="700">branch_key (PK)</text>
+<text x="28" y="252" font-size="12">branch_name</text>
+<text x="28" y="269" font-size="12">branch_type</text>
+
+<rect x="270" y="42" width="164" height="148" rx="6" class="s-warn f-card" stroke-width="1.8"/>
+<rect x="270" y="42" width="164" height="22" rx="6" class="f-warn" opacity=".28"/>
+<text x="278" y="58" font-size="13" font-weight="700">Sales Fact Table</text>
+<text x="280" y="77" font-size="12">time_key (FK)</text>
+<text x="280" y="94" font-size="12">item_key (FK)</text>
+<text x="280" y="111" font-size="12">branch_key (FK)</text>
+<text x="280" y="128" font-size="12">location_key (FK)</text>
+<line x1="274" y1="135" x2="430" y2="135" class="s-muted" stroke-width="1"/>
+<text x="280" y="150" font-size="12" class="f-hot" font-weight="700">units_sold</text>
+<text x="280" y="167" font-size="12" class="f-hot" font-weight="700">dollars_sold</text>
+<text x="280" y="184" font-size="12" class="f-hot" font-weight="700">avg_sales</text>
+
+<rect x="532" y="15" width="150" height="113" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="532" y="15" width="150" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="540" y="31" font-size="13" font-weight="700">item</text>
+<text x="542" y="50" font-size="12" font-weight="700">item_key (PK)</text>
+<text x="542" y="67" font-size="12">item_name</text>
+<text x="542" y="84" font-size="12">brand</text>
+<text x="542" y="101" font-size="12">type</text>
+<text x="542" y="118" font-size="12">supplier_type</text>
+
+<rect x="532" y="170" width="150" height="113" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="532" y="170" width="150" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="540" y="186" font-size="13" font-weight="700">location</text>
+<text x="542" y="205" font-size="12" font-weight="700">location_key (PK)</text>
+<text x="542" y="222" font-size="12">street</text>
+<text x="542" y="239" font-size="12">city</text>
+<text x="542" y="256" font-size="12">state_or_province</text>
+<text x="542" y="273" font-size="12">country</text>
+
+<line x1="270" y1="73" x2="168" y2="46" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="270" y1="107" x2="168" y2="230" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="434" y1="90" x2="532" y2="46" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="434" y1="124" x2="532" y2="200" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="352" y="212" font-size="12" text-anchor="middle" class="f-hot">Red = numeric measures</text>
+<text x="352" y="230" font-size="11.5" text-anchor="middle" class="t-muted">1 fact table + 1 flat table per dimension</text>
+</svg><figcaption>Star schema (p. 37): every dimension is a single flat table; notice <code>city/state/country</code> repeat for every street in <code>location</code>.</figcaption></figure>
+
+<h3>2. Snowflake schema <span class="src">p. 38</span></h3>
+<p>In a snowflake schema, repetitive hierarchy attributes inside dimension tables are split ("normalized") into separate sub-dimension tables linked by foreign keys. The <b>fact table itself does not change</b>.</p>
+
+<figure class="fig"><svg viewBox="0 0 740 295" width="720" role="img" aria-label="Snowflake schema: item normalized into item and supplier, location normalized into location and city">
+<rect x="10" y="15" width="136" height="130" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="10" y="15" width="136" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="18" y="31" font-size="13" font-weight="700">time</text>
+<text x="20" y="50" font-size="12">time_key</text>
+<text x="20" y="67" font-size="12">day</text>
+<text x="20" y="84" font-size="12">day_of_the_week</text>
+<text x="20" y="101" font-size="12">month</text>
+<text x="20" y="118" font-size="12">quarter</text>
+<text x="20" y="135" font-size="12">year</text>
+
+<rect x="10" y="200" width="136" height="79" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="10" y="200" width="136" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="18" y="216" font-size="13" font-weight="700">branch</text>
+<text x="20" y="235" font-size="12">branch_key</text>
+<text x="20" y="252" font-size="12">branch_name</text>
+<text x="20" y="269" font-size="12">branch_type</text>
+
+<rect x="205" y="42" width="150" height="148" rx="6" class="s-warn f-card" stroke-width="1.8"/>
+<rect x="205" y="42" width="150" height="22" rx="6" class="f-warn" opacity=".28"/>
+<text x="213" y="58" font-size="13" font-weight="700">Sales Fact Table</text>
+<text x="215" y="77" font-size="12">time_key</text>
+<text x="215" y="94" font-size="12">item_key</text>
+<text x="215" y="111" font-size="12">branch_key</text>
+<text x="215" y="128" font-size="12">location_key</text>
+<line x1="209" y1="135" x2="351" y2="135" class="s-muted" stroke-width="1"/>
+<text x="215" y="150" font-size="12" class="f-hot" font-weight="700">units_sold</text>
+<text x="215" y="167" font-size="12" class="f-hot" font-weight="700">dollars_sold</text>
+<text x="215" y="184" font-size="12" class="f-hot" font-weight="700">avg_sales</text>
+
+<rect x="415" y="12" width="130" height="113" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="415" y="12" width="130" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="423" y="28" font-size="13" font-weight="700">item</text>
+<text x="425" y="47" font-size="12">item_key</text>
+<text x="425" y="64" font-size="12">item_name</text>
+<text x="425" y="81" font-size="12">brand</text>
+<text x="425" y="98" font-size="12">type</text>
+<text x="425" y="115" font-size="12" class="f-accent" font-weight="700">supplier_key (FK)</text>
+
+<rect x="598" y="28" width="128" height="62" rx="6" class="s-hot f-card" stroke-width="1.6"/>
+<rect x="598" y="28" width="128" height="22" rx="6" class="f-hot" opacity=".25"/>
+<text x="606" y="44" font-size="13" font-weight="700">supplier</text>
+<text x="608" y="63" font-size="12">supplier_key</text>
+<text x="608" y="80" font-size="12">supplier_type</text>
+
+<rect x="415" y="165" width="130" height="79" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="415" y="165" width="130" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="423" y="181" font-size="13" font-weight="700">location</text>
+<text x="425" y="200" font-size="12">location_key</text>
+<text x="425" y="217" font-size="12">street</text>
+<text x="425" y="234" font-size="12" class="f-accent" font-weight="700">city_key (FK)</text>
+
+<rect x="598" y="160" width="132" height="96" rx="6" class="s-hot f-card" stroke-width="1.6"/>
+<rect x="598" y="160" width="132" height="22" rx="6" class="f-hot" opacity=".25"/>
+<text x="606" y="176" font-size="13" font-weight="700">city</text>
+<text x="608" y="195" font-size="12">city_key</text>
+<text x="608" y="212" font-size="12">city</text>
+<text x="608" y="229" font-size="12">state_or_province</text>
+<text x="608" y="246" font-size="12">country</text>
+
+<line x1="205" y1="73" x2="146" y2="46" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="205" y1="107" x2="146" y2="230" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="355" y1="90" x2="415" y2="43" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="355" y1="124" x2="415" y2="196" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="545" y1="111" x2="598" y2="59" class="s-hot" stroke-width="1.8" stroke-dasharray="4 3"/>
+<line x1="545" y1="230" x2="598" y2="191" class="s-hot" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="565" y="280" font-size="12" text-anchor="middle" class="f-hot">Normalized sub-dimension tables: supplier &amp; city</text>
+</svg><figcaption>Snowflake schema (p. 38): <code>item</code> links to <code>supplier</code> via <code>supplier_key</code>, and <code>location</code> links to <code>city</code> via <code>city_key</code>.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: Converting a Star Schema → Snowflake Schema (Past Exam Pattern)</div>
+<p>Suppose a Sales Star Schema has <code>branch(branch_key, branch_name, branch_type, street, city, country)</code> and <code>item(item_key, item_name, brand, supplier_type)</code>. How do we convert it into a <b>Snowflake schema</b>?</p>
+<ol class="steps">
+<li><b>Keep the Fact Table unchanged:</b> <code>Sales(time_key, item_key, branch_key, location_key, units_sold, dollars_sold, avg_sales)</code>.</li>
+<li><b>Normalize <code>branch → address</code>:</b> Move the repeating address attributes into a new sub-dimension <code>address(address_key, street, city, country)</code> and replace them in <code>branch</code> with the foreign key <code>address_key</code>: <code>branch(branch_key, branch_name, branch_type, address_key)</code>.</li>
+<li><b>Normalize <code>item → supplier</code>:</b> Move <code>supplier_type</code> into <code>supplier(supplier_key, supplier_type)</code> and replace it in <code>item</code> with <code>supplier_key</code>.</li>
+</ol>
+<div class="verdict">Result: Because at least one dimension table branches out to a normalized sub-dimension table via a foreign key, the schema is now a <b>Snowflake schema</b>.</div></div>
+
+<details class="reveal"><summary>📝 Exam drawing template: University Snowflake Schema (2024-220ai Q10 / 2023-220cs Essay Q7)</summary>
+<div>
+<p>Past finals asked students to draw a Snowflake schema for a <b>University</b> warehouse (Student, Course, Semester, Instructor). Follow this 4-step drawing recipe:</p>
+<ol class="steps">
+<li><b>Center Fact Table — <code>Enrollment_Fact</code>:</b> foreign keys <code>student_key, course_key, semester_key, instructor_key, grade_key</code> + numeric measures <code>count</code> (or <code>total_credits</code>, <code>avg_score</code>).</li>
+<li><b>Main Dimension Tables:</b> <code>Student(student_key, name, major, dept_key)</code>, <code>Course(course_key, course_name, credits, dept_key)</code>, <code>Semester(semester_key, term, year)</code>, <code>Instructor(instructor_key, name, rank, dept_key)</code>.</li>
+<li><b>Normalize ≥ 1 Dimension (makes it a Snowflake!):</b> Add a sub-dimension table such as <code>Department(dept_key, dept_name, college)</code> linked from <code>Course</code>/<code>Instructor</code>, or <code>Grade_Scale(grade_key, letter_grade, gpa_points)</code> linked from <code>Grade</code>.</li>
+<li><b>Draw dashed FK lines</b> from Fact → Dimensions, and from Dimension → Sub-dimension, clearly labeling <b>Fact</b>, <b>Measures</b>, and <b>Dimensions</b>.</li>
+</ol>
+</div></details>
+
+<h3>3. Fact constellation (Galaxy) schema <span class="src">p. 39</span></h3>
+<figure class="fig"><svg viewBox="0 0 770 335" width="720" role="img" aria-label="Fact constellation schema: Sales and Shipping fact tables sharing time, item, and location dimensions">
+<rect x="10" y="28" width="136" height="130" rx="6" class="s-accent f-card" stroke-width="1.6"/>
+<rect x="10" y="28" width="136" height="22" rx="6" class="f-accent" opacity=".25"/>
+<text x="18" y="44" font-size="13" font-weight="700">time (shared)</text>
+<text x="20" y="63" font-size="12">time_key</text>
+<text x="20" y="80" font-size="12">day</text>
+<text x="20" y="97" font-size="12">day_of_the_week</text>
+<text x="20" y="114" font-size="12">month</text>
+<text x="20" y="131" font-size="12">quarter</text>
+<text x="20" y="148" font-size="12">year</text>
+
+<rect x="10" y="220" width="136" height="79" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="10" y="220" width="136" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="18" y="236" font-size="13" font-weight="700">branch</text>
+<text x="20" y="255" font-size="12">branch_key</text>
+<text x="20" y="272" font-size="12">branch_name</text>
+<text x="20" y="289" font-size="12">branch_type</text>
+
+<rect x="195" y="55" width="148" height="148" rx="6" class="s-warn f-card" stroke-width="1.8"/>
+<rect x="195" y="55" width="148" height="22" rx="6" class="f-warn" opacity=".28"/>
+<text x="203" y="71" font-size="13" font-weight="700">Sales Fact Table</text>
+<text x="205" y="90" font-size="12">time_key</text>
+<text x="205" y="107" font-size="12">item_key</text>
+<text x="205" y="124" font-size="12">branch_key</text>
+<text x="205" y="141" font-size="12">location_key</text>
+<text x="205" y="158" font-size="12" class="f-hot" font-weight="700">units_sold</text>
+<text x="205" y="175" font-size="12" class="f-hot" font-weight="700">dollars_sold</text>
+<text x="205" y="192" font-size="12" class="f-hot" font-weight="700">avg_sales</text>
+
+<rect x="395" y="28" width="136" height="113" rx="6" class="s-accent f-card" stroke-width="1.6"/>
+<rect x="395" y="28" width="136" height="22" rx="6" class="f-accent" opacity=".25"/>
+<text x="403" y="44" font-size="13" font-weight="700">item (shared)</text>
+<text x="405" y="63" font-size="12">item_key</text>
+<text x="405" y="80" font-size="12">item_name</text>
+<text x="405" y="97" font-size="12">brand</text>
+<text x="405" y="114" font-size="12">type</text>
+<text x="405" y="131" font-size="12">supplier_type</text>
+
+<rect x="395" y="205" width="142" height="113" rx="6" class="s-accent f-card" stroke-width="1.6"/>
+<rect x="395" y="205" width="142" height="22" rx="6" class="f-accent" opacity=".25"/>
+<text x="403" y="221" font-size="13" font-weight="700">location (shared)</text>
+<text x="405" y="240" font-size="12">location_key</text>
+<text x="405" y="257" font-size="12">street</text>
+<text x="405" y="274" font-size="12">city</text>
+<text x="405" y="291" font-size="12">province_or_state</text>
+<text x="405" y="308" font-size="12">country</text>
+
+<rect x="595" y="28" width="160" height="148" rx="6" class="s-warn f-card" stroke-width="1.8"/>
+<rect x="595" y="28" width="160" height="22" rx="6" class="f-warn" opacity=".28"/>
+<text x="603" y="44" font-size="13" font-weight="700">Shipping Fact Table</text>
+<text x="605" y="63" font-size="12">time_key</text>
+<text x="605" y="80" font-size="12">item_key</text>
+<text x="605" y="97" font-size="12">shipper_key</text>
+<text x="605" y="114" font-size="12">from_location</text>
+<text x="605" y="131" font-size="12">to_location</text>
+<text x="605" y="148" font-size="12" class="f-hot" font-weight="700">dollars_cost</text>
+<text x="605" y="165" font-size="12" class="f-hot" font-weight="700">units_shipped</text>
+
+<rect x="600" y="228" width="150" height="96" rx="6" class="s-accent2 f-card" stroke-width="1.5"/>
+<rect x="600" y="228" width="150" height="22" rx="6" class="f-accent2" opacity=".28"/>
+<text x="608" y="244" font-size="13" font-weight="700">shipper</text>
+<text x="610" y="263" font-size="12">shipper_key</text>
+<text x="610" y="280" font-size="12">shipper_name</text>
+<text x="610" y="297" font-size="12">location_key</text>
+<text x="610" y="314" font-size="12">shipper_type</text>
+
+<line x1="195" y1="86" x2="146" y2="58" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="195" y1="120" x2="146" y2="250" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="343" y1="103" x2="395" y2="58" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="343" y1="137" x2="395" y2="236" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="595" y1="76" x2="531" y2="58" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="595" y1="110" x2="537" y2="236" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="595" y1="126" x2="537" y2="246" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="675" y1="176" x2="675" y2="228" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="600" y1="292" x2="537" y2="256" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<polyline points="595,58 575,58 575,14 78,14 78,28" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="330" y="10" font-size="11" text-anchor="middle" class="f-accent">Shipping.time_key → shared time table</text>
+</svg><figcaption>Fact constellation / Galaxy schema (p. 39): <b>Sales</b> and <b>Shipping</b> share <code>time</code>, <code>item</code>, and <code>location</code> (both <code>from_location</code> and <code>to_location</code>); <code>branch</code> belongs only to Sales and <code>shipper</code> only to Shipping.</figcaption></figure>
+
+<h3>Concept hierarchies <span class="src">pp. 40–41, 43</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>A <b>concept hierarchy</b> organizes attribute values from detailed, <b>low-level concepts</b> to more general, <b>high-level concepts</b> (e.g., numeric <code>age → youth, adult, senior</code>). Hierarchies may be <b>defined manually</b> by domain experts/warehouse designers or <b>generated automatically</b> from data. They attach to dimensions to enable <b>roll-up</b> and <b>drill-down</b>.</p></div>
+
+<figure class="fig"><svg viewBox="0 0 700 230" width="700" role="img" aria-label="Concept hierarchy for location dimension and hierarchical summarization paths for Product, Location, and Time">
+<text x="195" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent2">Location Concept Hierarchy (p. 41)</text>
+<text x="15" y="44" font-size="11" class="t-muted">all</text>
+<text x="15" y="88" font-size="11" class="t-muted">region</text>
+<text x="15" y="132" font-size="11" class="t-muted">country</text>
+<text x="15" y="176" font-size="11" class="t-muted">city</text>
+<text x="15" y="216" font-size="11" class="t-muted">office</text>
+
+<line x1="205" y1="48" x2="120" y2="74" class="s-muted" stroke-width="1.4"/>
+<line x1="205" y1="48" x2="290" y2="74" class="s-muted" stroke-width="1.4"/>
+<line x1="120" y1="92" x2="88" y2="118" class="s-muted" stroke-width="1.4"/>
+<line x1="120" y1="92" x2="152" y2="118" class="s-muted" stroke-width="1.4"/>
+<line x1="290" y1="92" x2="255" y2="118" class="s-muted" stroke-width="1.4"/>
+<line x1="290" y1="92" x2="328" y2="118" class="s-muted" stroke-width="1.4"/>
+<line x1="88" y1="136" x2="88" y2="162" class="s-muted" stroke-width="1.4"/>
+<line x1="255" y1="136" x2="225" y2="162" class="s-muted" stroke-width="1.4"/>
+<line x1="255" y1="136" x2="298" y2="162" class="s-muted" stroke-width="1.4"/>
+<line x1="225" y1="180" x2="192" y2="202" class="s-muted" stroke-width="1.4"/>
+<line x1="225" y1="180" x2="258" y2="202" class="s-muted" stroke-width="1.4"/>
+
+<rect x="183" y="28" width="44" height="20" rx="10" class="s-accent2 f-card"/><text x="205" y="42" font-size="11.5" text-anchor="middle" font-weight="700">all</text>
+<rect x="88" y="72" width="64" height="20" rx="5" class="s-accent f-card"/><text x="120" y="86" font-size="11" text-anchor="middle">Europe</text>
+<rect x="242" y="72" width="96" height="20" rx="5" class="s-accent f-card"/><text x="290" y="86" font-size="11" text-anchor="middle">North_America</text>
+<text x="88" y="131" font-size="11" text-anchor="middle">Germany</text>
+<text x="152" y="131" font-size="11" text-anchor="middle">Spain</text>
+<text x="255" y="131" font-size="11" text-anchor="middle">Canada</text>
+<text x="328" y="131" font-size="11" text-anchor="middle">Mexico</text>
+<text x="88" y="175" font-size="11" text-anchor="middle">Frankfurt</text>
+<text x="225" y="175" font-size="11" text-anchor="middle">Vancouver</text>
+<text x="298" y="175" font-size="11" text-anchor="middle">Toronto</text>
+<text x="192" y="216" font-size="10.5" text-anchor="middle" class="t-muted">L. Chan</text>
+<text x="258" y="216" font-size="10.5" text-anchor="middle" class="t-muted">M. Wind</text>
+
+<line x1="380" y1="16" x2="380" y2="220" class="s-muted" stroke-dasharray="4 3"/>
+<text x="540" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-warn">Summarization Paths (p. 43)</text>
+<text x="430" y="54" font-size="11.5" font-weight="700" text-anchor="middle">Industry</text>
+<line x1="430" y1="60" x2="430" y2="92" class="s-muted" stroke-width="1.4"/>
+<text x="430" y="106" font-size="11.5" text-anchor="middle">Category</text>
+<line x1="430" y1="112" x2="430" y2="144" class="s-muted" stroke-width="1.4"/>
+<text x="430" y="158" font-size="11.5" text-anchor="middle">Product</text>
+
+<text x="515" y="54" font-size="11.5" font-weight="700" text-anchor="middle">Region</text>
+<line x1="515" y1="60" x2="515" y2="92" class="s-muted" stroke-width="1.4"/>
+<text x="515" y="106" font-size="11.5" text-anchor="middle">Country</text>
+<line x1="515" y1="112" x2="515" y2="144" class="s-muted" stroke-width="1.4"/>
+<text x="515" y="158" font-size="11.5" text-anchor="middle">City</text>
+<line x1="515" y1="164" x2="515" y2="194" class="s-muted" stroke-width="1.4"/>
+<text x="515" y="208" font-size="11.5" text-anchor="middle">Office</text>
+
+<text x="625" y="54" font-size="11.5" font-weight="700" text-anchor="middle">Year</text>
+<line x1="620" y1="60" x2="600" y2="92" class="s-muted" stroke-width="1.4"/>
+<line x1="632" y1="60" x2="662" y2="144" class="s-muted" stroke-width="1.4"/>
+<text x="600" y="106" font-size="11.5" text-anchor="middle">Quarter</text>
+<line x1="600" y1="112" x2="600" y2="144" class="s-muted" stroke-width="1.4"/>
+<text x="600" y="158" font-size="11.5" text-anchor="middle">Month</text>
+<text x="664" y="158" font-size="11.5" text-anchor="middle">Week</text>
+<line x1="600" y1="164" x2="628" y2="194" class="s-muted" stroke-width="1.4"/>
+<line x1="662" y1="164" x2="634" y2="194" class="s-muted" stroke-width="1.4"/>
+<text x="631" y="208" font-size="11.5" text-anchor="middle">Day</text>
+</svg><figcaption>Left: total-order hierarchy on Location (office → city → country → region → all). Right: partial-order hierarchy on Time (Day rolls up either via Month → Quarter → Year or via Week → Year).</figcaption></figure>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Classify a scenario:</b> "a cashier records a sale" → OLTP; "a manager compares yearly sales by region" → OLAP.</li>
-<li><b>MCQ on table rows:</b> OLAP access = <b>lots of scans</b>; OLTP metric = <b>transaction throughput</b>; OLAP DB design = <b>subject-oriented</b>; OLAP usage = <b>ad-hoc</b>.</li>
-<li><b>Descriptive:</b> "Why keep the warehouse separate from operational databases?" → performance for both systems + different functions/data (missing historical data, consolidation, data quality).</li></ul></div>
+<ul>
+<li><b>Draw a Snowflake schema (2024-220ai Q10, 2022-218 p.4–5, 2020-a p.7):</b> Always include (1) a central fact table with foreign keys + numeric measures, (2) surrounding dimension tables, and (3) at least one normalized sub-dimension table branching off a dimension.</li>
+<li><b>Classify a schema:</b> 1 fact + flat dimensions → <b>Star</b>; normalized dimension chains → <b>Snowflake</b>; 2+ fact tables sharing dimensions → <b>Fact Constellation (Galaxy)</b>.</li>
+<li><b>Concept hierarchies:</b> know that they map low-level details to high-level concepts and directly enable <b>roll-up</b> and <b>drill-down</b>.</li>
+</ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Thinking OLAP has more users. OLTP has <b>thousands</b>, OLAP <b>hundreds</b>.</li>
-<li>OLAP data is <b>summarized and historical</b>; OLTP data is <b>detailed and current</b>.</li></ul></div>
+<ul>
+<li><b>Saying Snowflake normalizes the fact table:</b> No — it normalizes <b>dimension tables</b>. The fact table stays the same.</li>
+<li><b>Calling two fact tables a Snowflake:</b> Multiple fact tables sharing dimensions is a <b>Fact Constellation (Galaxy)</b>, not a Snowflake.</li>
+<li><b>Putting descriptive text in the fact table:</b> Attributes like <code>brand</code>, <code>city</code>, or <code>student_name</code> belong in <b>dimension tables</b>; fact tables store only keys and numeric measures.</li>
+</ul></div>

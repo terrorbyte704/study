@@ -1,64 +1,122 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>"Outlook" has three neat values, but "age" could be 17, 23.5, 41… You can't make one branch per age. Either <b>bucket</b> ages into ranges first, or ask a <b>yes/no threshold question</b> such as "age ≤ 19.5?" and pick the threshold that separates the classes best.</p></div>
+<p>Suppose rain happens on only 10% of days, and today starts cloudy. Seeing clouds raises your belief in rain—but not to 100%, because most cloudy mornings still stay dry. <b>Bayes' theorem</b> is the exact update rule (<b>prior → new evidence → posterior</b>). <b>Naïve Bayes</b> scales this to many features by assuming the clues are independent given the class, turning training into fast counting.</p></div>
 
-<h3>Handling continuous-valued attributes <span class="src">p. 13</span></h3>
-<div class="grid two">
-<div class="tile"><h4>Method 1 · Discretize</h4><p>Turn continuous values into ranges and treat them as <b>categorical</b> values. E.g. age: &lt; 20, 20..30, 30..40, 40..50, &gt; 50.</p></div>
-<div class="tile"><h4>Method 2 · Best split point</h4><p>Find the single <b>split point P</b> for attribute A that gives the <b>maximum information gain</b>, then split into <b>A ≤ P</b> vs. <b>A &gt; P</b>.</p></div>
-</div>
-<p><b>Method 2, step by step:</b></p>
-<ol>
-<li><b>Sort</b> the values of A, e.g. 15, 18, 21, 22, 24, 25, 29, 31, …</li>
-<li>Each <b>midpoint</b> between two adjacent values is a <b>possible split point</b>:</li>
-</ol>
-<div class="formula">$$\text{split point}_i = \frac{a_i + a_{i+1}}{2}$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$a_i$</td><td>scalar</td><td>The $i$-th value of A after sorting</td></tr>
-<tr><td>$a_{i+1}$</td><td>scalar</td><td>The next (larger) value</td></tr>
-<tr><td>split point</td><td>scalar</td><td>Candidate threshold P halfway between them</td></tr>
+<h3>1 · Bayes' Theorem: Updating Beliefs with Evidence <span class="src">pp. 32–36</span></h3>
+<div class="formula">$$P(C \mid \mathbf{X}) = \frac{P(\mathbf{X} \mid C)\, P(C)}{P(\mathbf{X})} \qquad\Longleftrightarrow\qquad \text{Posterior} = \frac{\text{Likelihood} \times \text{Prior}}{\text{Evidence}}$$</div>
+<table class="symbols"><thead><tr><th>Term</th><th>Picnic example</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$P(C)$</td><td>$P(\text{Rain}) = 10/100 = 0.10$</td><td><b>Prior:</b> probability of class $C$ <b>before</b> seeing today's evidence</td></tr>
+<tr><td>$P(\mathbf{X}\mid C)$</td><td>$P(\text{Cloud}\mid\text{Rain}) = 5/10 = 0.50$</td><td><b>Likelihood:</b> probability of seeing evidence $\mathbf{X}$ <b>when class is $C$</b></td></tr>
+<tr><td>$P(\mathbf{X})$</td><td>$P(\text{Cloud}) = 40/100 = 0.40$</td><td><b>Evidence:</b> probability of observing $\mathbf{X}$ overall</td></tr>
+<tr><td>$P(C\mid \mathbf{X})$</td><td>$P(\text{Rain}\mid\text{Cloud}) = 0.125$</td><td><b>Posterior:</b> updated probability of class $C$ <b>after</b> observing $\mathbf{X}$</td></tr>
 </tbody></table>
-<ol start="3">
-<li>Compute the <b>information gain</b> of the binary split "A ≤ P vs. A &gt; P" for every candidate (formula in 6.4).</li>
-<li>The point with the <b>maximum information gain</b> becomes the <b>split point</b> for A.</li>
-<li><b>Split:</b> tuples in D satisfying <b>A ≤ P</b> go left; those with <b>A &gt; P</b> go right.</li>
-</ol>
-<div class="worked"><div class="worked-title">🧮 Worked example: candidate split points (slide values)</div>
-<ol class="steps"><li><b>Given (sorted):</b> 15, 18, 21, 22, 24, 25, 29, 31</li>
-<li><b>Formula:</b> $(a_i + a_{i+1})/2$ for each adjacent pair</li>
-<li><b>Compute:</b> $(15+18)/2 = 16.5$; $(18+21)/2 = 19.5$; $(21+22)/2 = 21.5$; $(22+24)/2 = 23$; $(24+25)/2 = 24.5$; $(25+29)/2 = 27$; $(29+31)/2 = 30$</li></ol>
-<div class="verdict">Answer: 8 sorted values give 7 candidates: 16.5, 19.5, 21.5, 23, 24.5, 27, 30. (6.4 finishes a similar example by computing the gain of each candidate and choosing the best.)</div></div>
-<h4>Boundary cases</h4>
-<ul><li>With $n$ distinct sorted values there are $n - 1$ candidate split points.</li>
-<li>Two <b>equal</b> adjacent values give a "midpoint" equal to the value itself, which separates nothing, so it isn't a useful candidate.</li>
-<li>A midpoint always lies strictly between the two values, so no training value sits exactly on P; the "≤" side is well defined.</li></ul>
 
-<h3>Pros of decision trees <span class="src">p. 14</span></h3>
-<div class="grid">
-<div class="tile"><h4>White box</h4><p>You can see exactly how a decision is made (every path is a readable rule).</p></div>
-<div class="tile"><h4>Easy to explain</h4><p>Even to a non-expert.</p></div>
-<div class="tile"><h4>Easy to implement</h4><p>Many software packages already provide them.</p></div>
-<div class="tile"><h4>Efficient</h4><p>Fast to build and fast to classify (a few questions per record).</p></div>
-<div class="tile"><h4>Tolerates missing data</h4><p>Can still work when some values are missing.</p></div>
-<div class="tile"><h4>No normalisation needed</h4><p>Splits compare a value with a threshold, so the scale of the attribute doesn't matter.</p></div>
-<div class="tile"><h4>Various attribute types</h4><p>Works with categorical and continuous attributes.</p></div>
-<div class="tile"><h4>Non-parametric</h4><p><b>No assumption on the data distribution</b> and <b>no assumption of attribute independence</b>.</p></div>
-</div>
+<figure class="fig"><svg viewBox="0 0 640 205" width="640" role="img" aria-label="100 past days broken into 40 cloudy days and 60 not cloudy days; 10 rainy days split into 5 cloudy-rainy and 5 not-cloudy-rainy, visually showing P(Rain|Cloud)=5/40=12.5% versus P(Cloud|Rain)=5/10=50%">
+<text x="155" y="18" font-size="12" font-weight="700" text-anchor="middle">100 Past Days (Contingency View)</text>
+<rect x="20" y="30" width="120" height="120" class="f-accent2" opacity=".22" stroke-width="1.5"/><rect x="140" y="30" width="160" height="120" class="f-muted" opacity=".15"/>
+<rect x="20" y="30" width="120" height="36" class="f-hot" opacity=".45"/><rect x="140" y="30" width="160" height="36" class="f-warn" opacity=".35"/>
+<rect x="20" y="30" width="280" height="120" fill="none" class="s-line" stroke-width="1.5"/>
+<line x1="140" y1="30" x2="140" y2="150" class="s-line" stroke-width="1.5"/><line x1="20" y1="66" x2="300" y2="66" class="s-line" stroke-width="1.5"/>
+<g font-size="11" text-anchor="middle">
+<text x="80" y="52" font-weight="700">Rain &amp; Cloud: 5</text><text x="220" y="52">Rain, No Cloud: 5</text>
+<text x="80" y="112">Dry &amp; Cloud: 35</text><text x="220" y="112">Dry, No Cloud: 55</text></g>
+<g font-size="11" class="t-muted" text-anchor="middle"><text x="80" y="168">Cloudy = 40</text><text x="220" y="168">Not Cloudy = 60</text><text x="160" y="188">Rain row = 10 · Dry row = 90</text></g>
 
-<h3>Cons of decision trees <span class="src">p. 15</span></h3>
+<text x="485" y="18" font-size="12" font-weight="700" text-anchor="middle">Don't Swap Posterior &amp; Likelihood!</text>
+<rect x="335" y="34" width="290" height="66" rx="8" class="f-card s-accent" stroke-width="2"/>
+<text x="480" y="56" font-size="12" text-anchor="middle" font-weight="700" class="f-accent">Posterior: P(Rain | Cloud) = 5 / 40 = 12.5%</text>
+<text x="480" y="75" font-size="11" text-anchor="middle" class="t-muted">"Morning is cloudy — what is the chance of rain?"</text>
+<text x="480" y="91" font-size="11" text-anchor="middle" class="t-muted">Divide overlap (5) by all CLOUDY days (40)</text>
+
+<rect x="335" y="114" width="290" height="66" rx="8" class="f-card s-warn" stroke-width="2"/>
+<text x="480" y="136" font-size="12" text-anchor="middle" font-weight="700" class="f-warn">Likelihood: P(Cloud | Rain) = 5 / 10 = 50%</text>
+<text x="480" y="155" font-size="11" text-anchor="middle" class="t-muted">"Given it rained — how often did it start cloudy?"</text>
+<text x="480" y="171" font-size="11" text-anchor="middle" class="t-muted">Divide overlap (5) by all RAINY days (10)</text>
+</svg><figcaption>Picnic example (pp. 32–35): Bayes' rule gives $P(\text{Rain}\mid\text{Cloud}) = \frac{0.50 \times 0.10}{0.40} = 0.125 = 5/40$. Notice how different it is from $P(\text{Cloud}\mid\text{Rain}) = 50\%$.</figcaption></figure>
+
+<p><b>Classification rule:</b> When comparing candidate classes $C_1, \dots, C_m$ for the same record $\mathbf{X}$, the denominator $P(\mathbf{X})$ is <b>identical for every class</b>, so we drop it and pick the class maximising:</p>
+<div class="formula">$$P(C \mid \mathbf{X}) \propto P(\mathbf{X} \mid C)\, P(C)$$</div>
+<ul><li><b>Boundary cases:</b> If $P(\text{Cloud}|\text{Rain}) = P(\text{Cloud})$, posterior equals prior (evidence is uninformative). If $P(\text{Cloud}|\text{Rain}) = 0$, posterior drops to 0.</li></ul>
+
+<div class="lab" data-lab="bayesrule"></div>
+
+<h3>2 · Naïve Bayes: Class-Conditional Independence <span class="src">pp. 37–42</span></h3>
+<p>A real record has $n$ features $\mathbf{X} = (x_1, x_2, \dots, x_n)$. Estimating the joint probability of every exact combination is impractical, so Naïve Bayes makes the <b>class-conditional independence assumption</b>—treating each feature as independent of the others given class $C$—and multiplies their individual likelihoods:</p>
+<div class="formula">$$P(C \mid \mathbf{X}) \propto P(C)\prod_{i=1}^{n} P(x_i \mid C) = P(C)\,P(x_1\mid C)\,P(x_2\mid C)\cdots P(x_n\mid C)$$</div>
+
+<figure class="fig"><svg viewBox="0 0 560 155" width="540" role="img" aria-label="Naive Bayes dependency structure: a single class node C points independently to each feature x1 Outlook, x2 Temp, x3 Humidity, and x4 Windy with no edges between features">
+<rect x="210" y="10" width="140" height="36" rx="18" class="f-card s-accent2" stroke-width="2"/><text x="280" y="33" font-size="13" text-anchor="middle" font-weight="700">Class C (Play?)</text>
+<g class="s-line" stroke-width="1.8">
+<line x1="235" y1="46" x2="80" y2="100"/><line x1="265" y1="46" x2="215" y2="100"/>
+<line x1="295" y1="46" x2="345" y2="100"/><line x1="325" y1="46" x2="480" y2="100"/></g>
+<rect x="20" y="100" width="120" height="38" rx="8" class="f-card s-accent"/><text x="80" y="123" font-size="12" text-anchor="middle">x₁: Outlook</text>
+<rect x="155" y="100" width="120" height="38" rx="8" class="f-card s-accent"/><text x="215" y="123" font-size="12" text-anchor="middle">x₂: Temp</text>
+<rect x="285" y="100" width="120" height="38" rx="8" class="f-card s-accent"/><text x="345" y="123" font-size="12" text-anchor="middle">x₃: Humidity</text>
+<rect x="420" y="100" width="120" height="38" rx="8" class="f-card s-accent"/><text x="480" y="123" font-size="12" text-anchor="middle">x₄: Windy</text>
+<text x="280" y="152" font-size="11" class="t-muted" text-anchor="middle">No links between features → likelihoods multiply: P(X|C) = P(x₁|C)·P(x₂|C)·P(x₃|C)·P(x₄|C)</text>
+</svg><figcaption>Why it is called "naïve": features are assumed conditionally independent given class $C$.</figcaption></figure>
+
+<h4>Play Golf Frequency &amp; Likelihood Tables (9 Yes, 5 No out of 14) <span class="src">pp. 38–42</span></h4>
+<p>Count each feature value per class, then divide by the <b>class total</b> (9 for Yes, 5 for No). Notice each likelihood column sums to 1.</p>
 <div class="grid two">
-<div class="tile"><h4>Unstable, sensitive to noise</h4><p>A small change in the data can produce a very different tree (figure below).</p></div>
-<div class="tile"><h4>Accuracy may not be good enough</h4><p>Depends on your data.</p></div>
-<div class="tile"><h4>Optimal splitting is NP (hard)</h4><p>Finding the best possible tree is computationally intractable, so <b>greedy algorithms</b> are used: pick the best split at each node and never go back.</p></div>
-<div class="tile"><h4>Overfitting</h4><p>A deep tree can memorise noise in the training data and do worse on new data (see 6.19).</p></div>
+<div class="tile"><h4>Outlook</h4><table class="data"><thead><tr><th>Value</th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>Sunny</td><td>3</td><td>2</td><td>3/9</td><td>2/5</td></tr>
+<tr><td>Overcast</td><td>4</td><td>0</td><td>4/9</td><td><b>0/5</b></td></tr>
+<tr><td>Rainy</td><td>2</td><td>3</td><td>2/9</td><td>3/5</td></tr></tbody></table></div>
+<div class="tile"><h4>Humidity</h4><table class="data"><thead><tr><th>Value</th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>High</td><td>3</td><td>4</td><td>3/9</td><td>4/5</td></tr>
+<tr><td>Normal</td><td>6</td><td>1</td><td>6/9</td><td>1/5</td></tr></tbody></table></div>
+<div class="tile"><h4>Temp</h4><table class="data"><thead><tr><th>Value</th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>Hot</td><td>2</td><td>2</td><td>2/9</td><td>2/5</td></tr>
+<tr><td>Mild</td><td>4</td><td>2</td><td>4/9</td><td>2/5</td></tr>
+<tr><td>Cool</td><td>3</td><td>1</td><td>3/9</td><td>1/5</td></tr></tbody></table></div>
+<div class="tile"><h4>Windy</h4><table class="data"><thead><tr><th>Value</th><th>Yes</th><th>No</th><th>P(·|Yes)</th><th>P(·|No)</th></tr></thead><tbody>
+<tr><td>False</td><td>6</td><td>2</td><td>6/9</td><td>2/5</td></tr>
+<tr><td>True</td><td>3</td><td>3</td><td>3/9</td><td>3/5</td></tr></tbody></table></div>
 </div>
-<figure class="fig"><img src="img/dt-instability.webp" alt="Two partitions of the same 2-D points into regions R1 and R2; moving one red point slightly produces a completely different set of splits" width="700"><figcaption>Instability: the two panels show the regions a tree creates from almost the same data. Moving a single point (marked * on the left, † on the right) changes the splits completely.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Single-feature check (pp. 40–41): P(Yes | Sunny) &amp; P(No | Sunny)</div>
+<ol class="steps">
+<li>$P(\text{Yes}\mid\text{Sunny}) = \dfrac{P(\text{Sunny}\mid\text{Yes})P(\text{Yes})}{P(\text{Sunny})} = \dfrac{(3/9)(9/14)}{5/14} = \dfrac{3}{5} = \mathbf{0.60}$.</li>
+<li>$P(\text{No}\mid\text{Sunny}) = \dfrac{(2/5)(5/14)}{5/14} = \dfrac{2}{5} = \mathbf{0.40}$ (check: $0.60 + 0.40 = 1$).</li>
+</ol>
+<div class="verdict">Keep exact fractions until the end—multiplying pre-rounded decimals ($0.33 \times 0.64 / 0.36 = 0.587$) introduces rounding error.</div></div>
+
+<h3>3 · Full Worked Example: Classifying a New Day &amp; Normalising <span class="src">pp. 43–44</span></h3>
+<div class="worked"><div class="worked-title">🧮 Slide example: X = (Outlook=Rainy, Temp=Cool, Humidity=High, Windy=True)</div>
+<ol class="steps">
+<li><b>Priors:</b> $P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$.</li>
+<li><b>Score(Yes):</b> $\tfrac{9}{14} \times \tfrac{2}{9} \times \tfrac{3}{9} \times \tfrac{3}{9} \times \tfrac{3}{9} = \tfrac{2}{14} \times \tfrac{1}{27} = \mathbf{0.00529}$.</li>
+<li><b>Score(No):</b> $\tfrac{5}{14} \times \tfrac{3}{5} \times \tfrac{1}{5} \times \tfrac{4}{5} \times \tfrac{3}{5} = \tfrac{3}{14} \times \tfrac{12}{125} = \mathbf{0.02057}$.</li>
+<li><b>Optional normalisation (convert to probabilities):</b> Total $= 0.00529 + 0.02057 = 0.02586$.<br>
+$P(\text{Yes}\mid X) = \frac{0.00529}{0.02586} \approx \mathbf{20\%}$, $P(\text{No}\mid X) = \frac{0.02057}{0.02586} \approx \mathbf{80\%}$.</li>
+</ol>
+<div class="verdict">Score(No) &gt; Score(Yes) → predict <b>Play = No</b>. Normalising never changes the winning class.</div></div>
+
+<div class="lab" data-lab="naivebayes"></div>
+
+<h3>4 · Zero-Probability Problem &amp; Laplacian Correction <span class="src">p. 45</span></h3>
+<p>Because Naïve Bayes <b>multiplies</b> likelihoods, a single zero count (like $P(\text{Overcast}\mid\text{No}) = 0/5$) forces the entire class score to <b>0</b>, wiping out all other clues. The <b>Laplacian correction (Laplacian estimator)</b> adds 1 to every count and adds $q$ (the number of distinct values of that attribute) to the denominator:</p>
+<div class="formula">$$P(x \mid C) = \frac{\text{count}(x, C) + 1}{\text{count}(C) + q}$$</div>
+<div class="worked"><div class="worked-title">🧮 Slide example: income in 1,000 tuples (q = 3 values: low, medium, high)</div>
+<ol class="steps">
+<li><b>Uncorrected counts:</b> low = 0 ($0/1000 = 0$), medium = 990 ($0.990$), high = 10 ($0.010$).</li>
+<li><b>Add 1 to each of the $q = 3$ counts → denominator becomes $1000 + 3 = 1003$:</b></li>
+<li><b>Corrected:</b> low $= 1/1003 = \mathbf{0.000997}$, medium $= 991/1003 = \mathbf{0.988}$, high $= 11/1003 = \mathbf{0.011}$ (sum = 1).</li>
+</ol>
+<div class="verdict">Zero becomes a small positive probability while non-zero estimates barely shift. (In Play Golf: $P(\text{Overcast}\mid\text{No}) = (0+1)/(5+3) = 1/8 = 0.125$.)</div></div>
+
+<h3>5 · Strengths &amp; Weaknesses of Naïve Bayes <span class="src">p. 46</span></h3>
+<table class="compare"><thead><tr><th>Aspect</th><th>Details</th></tr></thead><tbody>
+<tr><td><b>Strengths</b></td><td><b>Fast &amp; simple</b> (mostly counting); <b>often as accurate as decision trees</b>; <b>incremental learning</b> (new examples simply update counts).</td></tr>
+<tr><td><b>Weakness</b></td><td>Assumes features are <b>conditionally independent</b>, which often fails in practice (e.g., <b>fever and cough</b> occur together).</td></tr>
+<tr><td><b>Fix for dependencies</b></td><td><b>Bayesian Belief Networks</b> (Chapter 7) explicitly model feature dependencies.</td></tr>
+</tbody></table>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data:</b> sort a list of numbers and write all candidate split points $(a_i+a_{i+1})/2$.</li>
-<li><b>MCQ:</b> "How is the split point of a continuous attribute chosen?" → the candidate with the <b>maximum information gain</b>.</li>
-<li><b>Pros/cons question:</b> name 3 advantages (white box, no normalisation, non-parametric…) and 3 disadvantages (unstable, NP → greedy, overfitting).</li>
-<li><b>T/F:</b> "Decision trees assume attributes are independent." False, that's naive Bayes. Trees make <b>no</b> independence assumption.</li></ul></div>
+<ul><li><b>Past MCQ (2024-221 Q1.13):</b> "The morning is cloudy—what is the chance of rain?" asks for the <b>posterior</b> $P(\text{Rain}\mid\text{Cloud})$, NOT the likelihood $P(\text{Cloud}\mid\text{Rain})$!</li>
+<li><b>Past Calc (2020-a p.5):</b> Classify a new Play Golf day by computing $\text{Prior} \times \prod \text{Likelihoods}$ for Yes and No and picking the higher score.</li>
+<li><b>Laplacian correction:</b> Know both <i>why</i> it is needed (zero kills the whole product) and <i>how</i> to compute $(c+1)/(n+q)$.</li></ul></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Forgetting to <b>sort</b> before taking midpoints.</li>
-<li>Saying trees "need normalised data". They don't: that's a k-NN requirement (6.11).</li>
-<li>Thinking greedy splitting finds the optimal tree. It finds a good tree quickly; the optimum is NP-hard.</li></ul></div>
+<ul><li>Dividing likelihoods by the <b>feature</b> total instead of the <b>class</b> total ($P(\text{Sunny}\mid\text{Yes}) = 3/9$, NOT $3/5$).</li>
+<li>Forgetting to multiply by the prior $P(C)$, or adding likelihoods instead of multiplying them.</li>
+<li>Adding $+1$ to the numerator in Laplace smoothing without adding $+q$ to the denominator.</li></ul></div>

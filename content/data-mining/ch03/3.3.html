@@ -1,77 +1,196 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Think of a restaurant. Raw ingredients arrive from many suppliers (<b>data sources</b>). The kitchen cleans and prepares them (<b>ETL</b>) and stores them in the pantry (<b>warehouse server, bottom tier</b>). Chefs combine them into dishes on demand (<b>OLAP server, middle tier</b>). Waiters bring the dishes to customers (<b>front-end tools, top tier</b>). The recipe book that says what is where is the <b>metadata</b>.</p></div>
+<p>A spreadsheet has only two axes (rows and columns), but business questions have many: <b>what</b> was sold, <b>when</b>, <b>where</b>, and from which <b>supplier</b>. A <b>data cube</b> adds as many axes as needed, and every margin total (sales per item, sales per city, grand total) is a summary table called a <b>cuboid</b>. To compute all cuboids quickly, we classify measures by whether sub-totals can be merged directly (<b>distributive</b>), merged via a small formula (<b>algebraic</b>), or cannot be merged at all without raw data (<b>holistic</b>).</p></div>
 
-<h3>The multi-tiered architecture <span class="src">p. 12</span></h3>
-<figure class="fig"><svg viewBox="0 0 720 430" width="720" role="img" aria-label="Three-tier data warehouse architecture: data sources, ETL, bottom tier warehouse server, middle tier OLAP servers, top tier front-end tools">
-<g font-size="12">
-<text x="560" y="28" font-size="13" font-weight="700" class="f-accent">Top tier: front-end tools</text>
-<rect x="40" y="12" width="140" height="40" rx="6" class="s-accent f-card" stroke-width="1.5"/><text x="110" y="37" text-anchor="middle">Query / report</text>
-<rect x="200" y="12" width="140" height="40" rx="6" class="s-accent f-card" stroke-width="1.5"/><text x="270" y="37" text-anchor="middle">Analysis</text>
-<rect x="360" y="12" width="140" height="40" rx="6" class="s-accent f-card" stroke-width="1.5"/><text x="430" y="37" text-anchor="middle">Data mining</text>
-<text x="270" y="76" text-anchor="middle" class="t-muted">▲ output</text>
-<line x1="0" y1="88" x2="720" y2="88" class="s-line" stroke-dasharray="5 4"/>
-<text x="560" y="118" font-size="13" font-weight="700" class="f-accent2">Middle tier: OLAP server</text>
-<rect x="90" y="100" width="150" height="44" rx="6" class="s-accent2 f-card" stroke-width="1.5"/><text x="165" y="127" text-anchor="middle">OLAP server</text>
-<rect x="300" y="100" width="150" height="44" rx="6" class="s-accent2 f-card" stroke-width="1.5"/><text x="375" y="127" text-anchor="middle">OLAP server</text>
-<line x1="0" y1="160" x2="720" y2="160" class="s-line" stroke-dasharray="5 4"/>
-<text x="560" y="186" font-size="13" font-weight="700" class="f-warn">Bottom tier:</text><text x="560" y="202" font-size="13" font-weight="700" class="f-warn">data warehouse server</text>
-<rect x="20" y="172" width="100" height="32" rx="6" class="s-muted f-card"/><text x="70" y="193" text-anchor="middle">Monitoring</text>
-<rect x="130" y="172" width="110" height="32" rx="6" class="s-muted f-card"/><text x="185" y="193" text-anchor="middle">Administration</text>
-<rect x="20" y="216" width="220" height="32" rx="6" class="s-muted f-card"/><text x="130" y="237" text-anchor="middle">Metadata repository</text>
-<rect x="260" y="172" width="130" height="76" rx="8" class="s-warn f-card" stroke-width="1.8"/><text x="325" y="215" text-anchor="middle" font-weight="700">Data warehouse</text>
-<rect x="410" y="172" width="110" height="76" rx="8" class="s-warn f-card" stroke-width="1.8"/><text x="465" y="215" text-anchor="middle" font-weight="700">Data marts</text>
-<line x1="390" y1="210" x2="410" y2="210" class="s-warn" stroke-width="1.6"/>
-<line x1="165" y1="144" x2="300" y2="172" class="s-accent2" stroke-width="1.4"/><line x1="375" y1="144" x2="455" y2="172" class="s-accent2" stroke-width="1.4"/>
-<line x1="0" y1="262" x2="720" y2="262" class="s-line" stroke-dasharray="5 4"/>
-<rect x="240" y="272" width="200" height="70" rx="8" class="s-hot f-card" stroke-width="1.6"/>
-<text x="340" y="292" text-anchor="middle" font-weight="700" class="f-hot">ETL</text>
-<text x="340" y="310" text-anchor="middle">Extract · Clean · Transform</text><text x="340" y="328" text-anchor="middle">Load · Refresh</text>
-<line x1="340" y1="272" x2="340" y2="250" class="s-hot" stroke-width="2"/><text x="350" y="266" class="f-hot">▲</text>
-<text x="560" y="312" font-size="13" font-weight="700">Data</text>
-<rect x="80" y="370" width="230" height="40" rx="6" class="s-muted f-card"/><text x="195" y="395" text-anchor="middle">Operational databases</text>
-<rect x="370" y="370" width="230" height="40" rx="6" class="s-muted f-card"/><text x="485" y="395" text-anchor="middle">External sources</text>
-<line x1="195" y1="370" x2="300" y2="342" class="s-muted" stroke-width="1.5"/><line x1="485" y1="370" x2="380" y2="342" class="s-muted" stroke-width="1.5"/>
-</g></svg><figcaption>Redrawn from the slide: data flows bottom-up, from the sources through ETL into the warehouse server, then to OLAP servers, then out to the users' tools.</figcaption></figure>
-<table class="compare"><thead><tr><th>Tier</th><th>What it is</th><th>Parts shown on the slide</th></tr></thead><tbody>
-<tr><td>Top tier</td><td><b>Front-end tools</b> that users work with</td><td>Query/report, analysis, data mining tools</td></tr>
-<tr><td>Middle tier</td><td><b>OLAP server</b>: presents data as multidimensional cubes and answers analytical queries</td><td>One or more OLAP servers</td></tr>
-<tr><td>Bottom tier</td><td><b>Data warehouse server</b>: stores the data</td><td>Data warehouse, data marts, metadata repository, monitoring, administration</td></tr>
-<tr><td>Data (below the tiers)</td><td>Where the data comes from, fed in by ETL</td><td>Operational databases, external sources</td></tr>
+<h3>Data cube: a lattice of cuboids <span class="src">pp. 34–35</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Key terms</div>
+<ul>
+<li><b>Cuboid:</b> the sales (or fact) data summarized over one specific subset of the dimensions (one <code>GROUP BY</code>).</li>
+<li><b>Base cuboid ($n$-D):</b> the bottom-most cuboid containing all $n$ dimensions — the <b>most detailed</b> level.</li>
+<li><b>Apex cuboid ($0$-D, written <code>all</code> or <code>()</code>):</b> the top-most cuboid holding the <b>highest level of summarization</b> (a single grand total).</li>
+<li><b>Data cube:</b> the entire <b>lattice of cuboids</b> from the 0-D apex down to the $n$-D base.</li>
+</ul></div>
+
+<figure class="fig"><svg viewBox="0 0 820 392" width="720" role="img" aria-label="4-D Lattice of 16 cuboids for time, item, location, supplier">
+<line x1="445" y1="41" x2="194" y2="90" class="s-muted" stroke-width="1.2"/>
+<line x1="445" y1="41" x2="361" y2="116" class="s-muted" stroke-width="1.2"/>
+<line x1="445" y1="41" x2="529" y2="90" class="s-muted" stroke-width="1.2"/>
+<line x1="445" y1="41" x2="696" y2="116" class="s-muted" stroke-width="1.2"/>
+<line x1="194" y1="112" x2="166" y2="174" class="s-muted" stroke-width="1.2"/>
+<line x1="194" y1="112" x2="278" y2="200" class="s-muted" stroke-width="1.2"/>
+<line x1="194" y1="112" x2="389" y2="174" class="s-muted" stroke-width="1.2"/>
+<line x1="361" y1="138" x2="166" y2="174" class="s-muted" stroke-width="1.2"/>
+<line x1="361" y1="138" x2="501" y2="200" class="s-muted" stroke-width="1.2"/>
+<line x1="361" y1="138" x2="612" y2="174" class="s-muted" stroke-width="1.2"/>
+<line x1="529" y1="112" x2="278" y2="200" class="s-muted" stroke-width="1.2"/>
+<line x1="529" y1="112" x2="501" y2="200" class="s-muted" stroke-width="1.2"/>
+<line x1="529" y1="112" x2="724" y2="200" class="s-muted" stroke-width="1.2"/>
+<line x1="696" y1="138" x2="389" y2="174" class="s-muted" stroke-width="1.2"/>
+<line x1="696" y1="138" x2="612" y2="174" class="s-muted" stroke-width="1.2"/>
+<line x1="696" y1="138" x2="724" y2="200" class="s-muted" stroke-width="1.2"/>
+<line x1="166" y1="196" x2="194" y2="258" class="s-muted" stroke-width="1.2"/>
+<line x1="166" y1="196" x2="361" y2="284" class="s-muted" stroke-width="1.2"/>
+<line x1="278" y1="222" x2="194" y2="258" class="s-muted" stroke-width="1.2"/>
+<line x1="278" y1="222" x2="529" y2="258" class="s-muted" stroke-width="1.2"/>
+<line x1="389" y1="196" x2="361" y2="284" class="s-muted" stroke-width="1.2"/>
+<line x1="389" y1="196" x2="529" y2="258" class="s-muted" stroke-width="1.2"/>
+<line x1="501" y1="222" x2="194" y2="258" class="s-muted" stroke-width="1.2"/>
+<line x1="501" y1="222" x2="696" y2="284" class="s-muted" stroke-width="1.2"/>
+<line x1="612" y1="196" x2="361" y2="284" class="s-muted" stroke-width="1.2"/>
+<line x1="612" y1="196" x2="696" y2="284" class="s-muted" stroke-width="1.2"/>
+<line x1="724" y1="222" x2="529" y2="258" class="s-muted" stroke-width="1.2"/>
+<line x1="724" y1="222" x2="696" y2="284" class="s-muted" stroke-width="1.2"/>
+<line x1="194" y1="280" x2="445" y2="352" class="s-muted" stroke-width="1.2"/>
+<line x1="361" y1="306" x2="445" y2="352" class="s-muted" stroke-width="1.2"/>
+<line x1="529" y1="280" x2="445" y2="352" class="s-muted" stroke-width="1.2"/>
+<line x1="696" y1="306" x2="445" y2="352" class="s-muted" stroke-width="1.2"/>
+
+<text x="6" y="34" font-size="13" font-weight="700" class="f-hot">0-D (apex): 1</text>
+<rect x="421" y="19" width="48" height="22" rx="11" class="s-hot f-card" stroke-width="1.8"/>
+<text x="445" y="35" font-size="13" font-weight="700" text-anchor="middle">all</text>
+
+<text x="6" y="118" font-size="13" class="t-muted">1-D: 4</text>
+<rect x="171" y="90" width="46" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="194" y="106" font-size="12.5" text-anchor="middle">time</text>
+<rect x="339" y="116" width="46" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="361" y="132" font-size="12.5" text-anchor="middle">item</text>
+<rect x="492" y="90" width="74" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="529" y="106" font-size="12.5" text-anchor="middle">location</text>
+<rect x="660" y="116" width="74" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="696" y="132" font-size="12.5" text-anchor="middle">supplier</text>
+
+<text x="6" y="202" font-size="13" class="t-muted">2-D: 6</text>
+<rect x="122" y="174" width="88" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="166" y="190" font-size="12" text-anchor="middle">time, item</text>
+<rect x="219" y="200" width="118" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="278" y="216" font-size="12" text-anchor="middle">time, location</text>
+<rect x="331" y="174" width="116" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="389" y="190" font-size="12" text-anchor="middle">time, supplier</text>
+<rect x="443" y="200" width="116" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="501" y="216" font-size="12" text-anchor="middle">item, location</text>
+<rect x="554" y="174" width="116" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="612" y="190" font-size="12" text-anchor="middle">item, supplier</text>
+<rect x="652" y="200" width="146" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="724" y="216" font-size="12" text-anchor="middle">location, supplier</text>
+
+<text x="6" y="286" font-size="13" class="t-muted">3-D: 4</text>
+<rect x="114" y="258" width="160" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="194" y="274" font-size="12" text-anchor="middle">time, item, location</text>
+<rect x="281" y="284" width="160" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="361" y="300" font-size="12" text-anchor="middle">time, item, supplier</text>
+<rect x="434" y="258" width="190" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="529" y="274" font-size="12" text-anchor="middle">time, location, supplier</text>
+<rect x="601" y="284" width="190" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="696" y="300" font-size="12" text-anchor="middle">item, location, supplier</text>
+
+<text x="6" y="368" font-size="13" font-weight="700" class="f-warn">4-D (base): 1</text>
+<rect x="328" y="352" width="234" height="24" rx="12" class="s-warn f-card" stroke-width="1.8"/>
+<text x="445" y="368" font-size="12.5" font-weight="700" text-anchor="middle">time, item, location, supplier</text>
+</svg><figcaption>4-D lattice (p. 35): $1 + 4 + 6 + 4 + 1 = 16$ cuboids. Moving up = more summarized; moving down = more detailed.</figcaption></figure>
+
+<h3>Counting cuboids: the $2^n$ formula <span class="src">pp. 35, 45</span></h3>
+<div class="formula">$$\text{Total cuboids} = 2^{n} \qquad\qquad \text{Number of } k\text{-D cuboids} = \binom{n}{k} = \frac{n!}{k!\,(n-k)!}$$</div>
+
+<table class="symbols">
+<thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>$n$</td><td>integer ≥ 0</td><td>Number of dimensions in the base cuboid</td></tr>
+<tr><td>$k$</td><td>integer ($0 \le k \le n$)</td><td>Number of dimensions kept in a cuboid (its dimensionality)</td></tr>
+<tr><td>$\binom{n}{k}$</td><td>integer</td><td>Number of ways to pick $k$ dimensions out of $n$</td></tr>
+</tbody>
+</table>
+
+<h4>Boundary &amp; extreme cases</h4>
+<ul>
+<li><b>$k = 0$ and $k = n$:</b> $\binom{n}{0} = 1$ (always exactly one <b>apex</b> cuboid) and $\binom{n}{n} = 1$ (always exactly one <b>base</b> cuboid).</li>
+<li><b>Small cubes ($n = 0, 1, 2$):</b> $2^0 = 1$ (apex only), $2^1 = 2$ (apex + 1-D base), and $2^2 = 4$ ($1 + 2 + 1$).</li>
+<li><b>Curse of dimensionality:</b> each extra dimension <b>doubles</b> the cuboid count ($n=3 \to 8$, $n=4 \to 16$, $n=5 \to 32$, $n=10 \to 1024$), which is why warehouses cannot always precompute every cuboid.</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: Counting cuboids in 4-D and 5-D cubes</div>
+<ol class="steps">
+<li><b>4-D cube (p. 35 &amp; Past Exam 2024-220ai Q3):</b> Given $n = 4$ (time, item, location, supplier):
+<br>Total $= 2^4 = 16$. Level breakdown: $\binom{4}{0}=1$, $\binom{4}{1}=4$, $\binom{4}{2}=\frac{4\times 3}{2}=6$, $\binom{4}{3}=4$, $\binom{4}{4}=1 \implies 1+4+6+4+1 = 16$.</li>
+<li><b>5-D cube:</b> Adding a fifth dimension (e.g., <code>branch</code>) doubles the lattice:
+<br>Total $= 2^5 = 32$; number of 2-D cuboids $= \binom{5}{2} = \frac{5 \times 4}{2} = 10$; number of 3-D cuboids $= \binom{5}{3} = 10$.</li>
+</ol>
+<div class="verdict">Answer: 16 cuboids (6 are 2-D) for 4 dimensions; 32 cuboids (10 are 2-D and 10 are 3-D) for 5 dimensions.</div></div>
+
+<div class="lab" data-lab="cuboids"></div>
+
+<h3>3-D sample cube &amp; reading cuboids from margins <span class="src">pp. 44–45</span></h3>
+<p>In a 3-D cube of <b>Product</b> (TV, PC, VCR) × <b>Date</b> (1Qtr–4Qtr) × <b>Country</b> (U.S.A., Canada, Mexico), adding a <b>sum</b> margin along every axis exposes every smaller cuboid directly:</p>
+<div class="worked"><div class="worked-title">🧊 Front face of the 3-D cube (Country = U.S.A., illustrative sales)</div>
+<table class="data"><thead><tr><th>Product \ Date</th><th>1Qtr</th><th>2Qtr</th><th>3Qtr</th><th>4Qtr</th><th>sum (all dates)</th></tr></thead><tbody>
+<tr><td>TV</td><td>10</td><td>12</td><td>15</td><td>13</td><td><b>50</b></td></tr>
+<tr><td>PC</td><td>20</td><td>18</td><td>22</td><td>25</td><td><b>85</b></td></tr>
+<tr><td>VCR</td><td>5</td><td>4</td><td>3</td><td>2</td><td><b>14</b></td></tr>
+<tr><td>sum (all products)</td><td><b>35</b></td><td><b>34</b></td><td><b>40</b></td><td><b>40</b></td><td><b>149</b></td></tr>
 </tbody></table>
+<ul>
+<li>Inner cell <code>(TV, 1Qtr, U.S.A.) = 10</code> → <b>3-D base cuboid</b> <code>(product, date, country)</code>.</li>
+<li>Slide callout <b>"Total annual sales of TVs in U.S.A."</b> = 50 (summed over all quarters) → <b>2-D cuboid</b> <code>(product, country)</code>.</li>
+<li>Corner cell <code>149</code> (summed over product &amp; date) → <b>1-D cuboid</b> <code>(country)</code>.</li>
+<li>Bottom-right corner across all countries <code>(All, All, All)</code> → <b>0-D apex cuboid</b>.</li>
+</ul></div>
 
-<h3>Metadata repository <span class="src">p. 13</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Metadata</b> is the <b>data defining warehouse objects</b> ("data about data").</p></div>
-<p>The repository stores:</p>
-<dl class="defs">
-<dt>1. Description of the structure of the warehouse</dt><dd>Schema, views, dimensions, hierarchies, derived data, data mart locations and contents.</dd>
-<dt>2. Operational metadata</dt><dd><b>Data lineage</b> (history of migrated data and its transformation path), <b>currency of data</b> (active, archived, or purged), <b>monitoring information</b> (warehouse usage statistics, error reports, audit trails).</dd>
-<dt>3. Algorithms used for summarization</dt><dd>How the summaries/aggregates were computed.</dd>
-<dt>4. Mapping from the operational environment to the warehouse</dt><dd>Which source field became which warehouse field, and how.</dd>
-<dt>5. Data related to system performance</dt><dd>Information used to tune and speed up the warehouse.</dd>
-<dt>6. Business data</dt><dd>Business terms and definitions, ownership of data, charging policies.</dd>
-</dl>
+<figure class="fig"><svg viewBox="0 0 700 285" width="700" role="img" aria-label="3-D Lattice of 8 cuboids for product, date, country">
+<line x1="380" y1="38" x2="195" y2="96" class="s-muted" stroke-width="1.3"/>
+<line x1="380" y1="38" x2="380" y2="96" class="s-muted" stroke-width="1.3"/>
+<line x1="380" y1="38" x2="565" y2="96" class="s-muted" stroke-width="1.3"/>
+<line x1="195" y1="118" x2="195" y2="174" class="s-muted" stroke-width="1.3"/>
+<line x1="195" y1="118" x2="380" y2="174" class="s-muted" stroke-width="1.3"/>
+<line x1="380" y1="118" x2="195" y2="174" class="s-muted" stroke-width="1.3"/>
+<line x1="380" y1="118" x2="565" y2="174" class="s-muted" stroke-width="1.3"/>
+<line x1="565" y1="118" x2="380" y2="174" class="s-muted" stroke-width="1.3"/>
+<line x1="565" y1="118" x2="565" y2="174" class="s-muted" stroke-width="1.3"/>
+<line x1="195" y1="196" x2="380" y2="250" class="s-muted" stroke-width="1.3"/>
+<line x1="380" y1="196" x2="380" y2="250" class="s-muted" stroke-width="1.3"/>
+<line x1="565" y1="196" x2="380" y2="250" class="s-muted" stroke-width="1.3"/>
 
-<h3>Extraction, Transformation, and Loading (ETL) <span class="src">p. 14</span></h3>
-<table class="compare"><thead><tr><th>Step</th><th>What it does</th></tr></thead><tbody>
-<tr><td>1. Data extraction</td><td>Get data from <b>multiple, heterogeneous, and external</b> sources</td></tr>
-<tr><td>2. Data cleaning</td><td><b>Detect errors</b> in the data and <b>rectify</b> them when possible</td></tr>
-<tr><td>3. Data transformation</td><td>Convert data from <b>legacy or host format to warehouse format</b></td></tr>
-<tr><td>4. Load</td><td><b>Sort, summarize, consolidate, compute views, check integrity, build indices and partitions</b></td></tr>
-<tr><td>5. Refresh</td><td><b>Propagate the updates</b> from the data sources to the warehouse</td></tr>
-</tbody></table>
+<text x="12" y="32" font-size="13" font-weight="700" class="f-hot">0-D (apex): 1</text>
+<rect x="356" y="16" width="48" height="22" rx="11" class="s-hot f-card" stroke-width="1.8"/><text x="380" y="32" font-size="13" font-weight="700" text-anchor="middle">all</text>
 
-<h3>Three data warehouse models <span class="src">p. 15</span></h3>
-<table class="compare"><thead><tr><th></th><th>Enterprise warehouse</th><th>Data mart</th><th>Virtual warehouse</th></tr></thead><tbody>
-<tr><td>Scope</td><td><b>All</b> information about subjects spanning the <b>entire organization</b></td><td>A <b>subset</b> of corporate-wide data of value to a <b>specific group</b> of users (e.g. a <b>marketing</b> data mart)</td><td>A <b>set of views over operational databases</b></td></tr>
-<tr><td>Storage</td><td>Physically stored</td><td>Physically stored; <b>independent</b> (own sources) or <b>dependent</b> (fed <b>directly from the warehouse</b>)</td><td>Mostly not stored: <b>only some</b> of the possible summary views may be <b>materialized</b></td></tr>
-</tbody></table>
-<p class="muted">Clarification: "materialized" means the view's result is computed in advance and stored, instead of being recomputed every time it is queried.</p>
+<text x="12" y="112" font-size="13" class="t-muted">1-D: 3</text>
+<rect x="160" y="96" width="70" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="195" y="112" font-size="12.5" text-anchor="middle">product</text>
+<rect x="354" y="96" width="52" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="380" y="112" font-size="12.5" text-anchor="middle">date</text>
+<rect x="530" y="96" width="70" height="22" rx="11" class="s-accent2 f-card" stroke-width="1.4"/><text x="565" y="112" font-size="12.5" text-anchor="middle">country</text>
+
+<text x="12" y="190" font-size="13" class="t-muted">2-D: 3</text>
+<rect x="140" y="174" width="110" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="195" y="190" font-size="12.5" text-anchor="middle">product, date</text>
+<rect x="315" y="174" width="130" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="380" y="190" font-size="12.5" text-anchor="middle">product, country</text>
+<rect x="510" y="174" width="110" height="22" rx="11" class="s-accent f-card" stroke-width="1.4"/><text x="565" y="190" font-size="12.5" text-anchor="middle">date, country</text>
+
+<text x="12" y="266" font-size="13" font-weight="700" class="f-warn">3-D (base): 1</text>
+<rect x="292" y="250" width="176" height="24" rx="12" class="s-warn f-card" stroke-width="1.8"/><text x="380" y="266" font-size="12.5" font-weight="700" text-anchor="middle">product, date, country</text>
+</svg><figcaption>3-D sample lattice (p. 45): $2^3 = 8$ cuboids ($1 + 3 + 3 + 1$). Frequently asked as a drawing question on past finals.</figcaption></figure>
+
+<h3>Data cube measures: three categories <span class="src">p. 42</span></h3>
+<p>A <b>measure</b> is a numeric function evaluated at each cell of a cuboid. Measures fall into three categories depending on how easily a parent cuboid can be computed from its child partitions:</p>
+
+<table class="compare">
+<thead><tr><th>Category</th><th>Formal Definition</th><th>How to Compute Across Partitions</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td><b>Distributive</b></td><td>Applying the function to $n$ partition aggregate values gives the <b>exact same result</b> as applying it to all raw data without partitioning.</td><td>Combine sub-results directly (e.g., $\text{sum} = \sum \text{sum}_i$; global $\text{count} = \sum \text{count}_i$).</td><td><code>count()</code>, <code>sum()</code>, <code>min()</code>, <code>max()</code></td></tr>
+<tr><td><b>Algebraic</b></td><td>Computed by an algebraic function with <b>$M$ arguments</b> (where $M$ is a <b>bounded integer</b>), each obtained by a distributive function.</td><td>Store $M$ distributive sub-aggregates per partition, combine them, then apply the formula.</td><td><code>avg()</code>, <code>min_N()</code>, <code>standard_deviation()</code></td></tr>
+<tr><td><b>Holistic</b></td><td>There is <b>no constant bound</b> on the storage size needed to describe a sub-aggregate.</td><td>Cannot combine fixed summaries — must scan raw data (or keep growing state).</td><td><code>median()</code>, <code>mode()</code>, <code>rank()</code></td></tr>
+</tbody>
+</table>
+
+<div class="callout note"><div class="callout-title">📝 Answering the two slide questions (p. 42)</div>
+<ul>
+<li><b>Is <code>min_N()</code> algebraic? Yes!</b> Keep the $N$ smallest values from each partition (a fixed, bounded number $M = N$ of values), then pick the $N$ smallest across all partitions.</li>
+<li><b>Is <code>standard_deviation()</code> algebraic? Yes!</b> It needs only $M = 3$ distributive sub-aggregates per partition — $n = \text{count}$, $S_1 = \sum x$, and $S_2 = \sum x^2$ — combined via:
+<div class="formula">$$\sigma = \sqrt{\frac{\sum x^2}{n} - \left(\frac{\sum x}{n}\right)^2}$$</div></li>
+<li><b>Why is <code>avg()</code> algebraic (not distributive)?</b> Because the average of partition averages is <b>wrong</b> when partition sizes differ! You must store $M = 2$ distributive values: $\text{avg}(x) = \text{sum}(x) / \text{count}(x)$.</li>
+</ul></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: combining partition summaries</div>
+<p>Three branches report: Branch A raw $\{4, 5, 6\}$ ($\text{sum}=15, \text{count}=3, \text{avg}=5, \text{median}=5$); Branch B raw $\{10, 20\}$ ($\text{sum}=30, \text{count}=2, \text{avg}=15, \text{median}=15$); Branch C raw $\{2, 3, 5, 6\}$ ($\text{sum}=16, \text{count}=4, \text{avg}=4, \text{median}=4$).</p>
+<ol class="steps">
+<li><b>Distributive:</b> Global $\text{sum} = 15 + 30 + 16 = 61$; global $\text{count} = 3 + 2 + 4 = 9$.</li>
+<li><b>Algebraic:</b> True $\text{avg} = \frac{61}{9} \approx 6.78$. Notice the trap: averaging branch averages gives $(5 + 15 + 4)/3 = 8.00 \neq 6.78$.</li>
+<li><b>Holistic:</b> True $\text{median}$ requires sorting all 9 raw values $\{2, 3, 4, 5, \mathbf{5}, 6, 6, 10, 20\} \implies 5$. Taking the median of branch medians $\{4, 5, 15\}$ happened to give $5$ only by coincidence; if Branch C were $\{1, 2, 2, 3\}$ (median $2$), the true median of $\{1,2,2,3,4,5,6,10,20\}$ is $4$ while the median of $\{2, 5, 15\}$ is $5 \neq 4$.</li>
+</ol>
+<div class="verdict">Answer: Global sum = 61, global avg = 6.78, true median = 5 (requires raw data).</div></div>
+
+<div class="lab" data-lab="measures"></div>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>MCQ:</b> "The OLAP server sits in the… tier" → <b>middle</b>. "Front-end tools" → top. "Data warehouse server" → bottom.</li>
-<li><b>MCQ:</b> "Data lineage and audit trails are part of…" → <b>operational metadata</b>.</li>
-<li><b>Order the ETL steps / match a step:</b> "convert legacy format to warehouse format" → transformation; "propagate source updates" → refresh; "build indices and partitions" → load.</li>
-<li><b>Classify:</b> "a data store for the marketing department only" → <b>data mart</b>; "views over operational DBs, few materialized" → <b>virtual warehouse</b>; "a dependent data mart" gets its data <b>from the warehouse</b>.</li></ul></div>
+<ul>
+<li><b>Cuboid count calculation (2024-220ai Q3 &amp; 2022-218 p.1):</b> "How many cuboids / group-by's for 4 dimensions?" → $2^4 = 16$. Also practice drawing the complete 3-D lattice ($2^3 = 8$: 1 + 3 + 3 + 1) from apex <code>()</code> to base (asked in 2020-a p.8–9 &amp; 2019-tb Q4).</li>
+<li><b>Measure classification (2022-218 p.3):</b> Know all 3 definitions and exact examples — especially that <code>avg</code>, <code>min_N</code>, and <code>standard_deviation</code> are <b>algebraic</b> while <code>median</code>, <code>mode</code>, and <code>rank</code> are <b>holistic</b>.</li>
+<li><b>Apex vs. Base MCQ:</b> Apex = 0-D (most summarized, top); Base = $n$-D (most detailed, bottom).</li>
+</ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Putting cleaning under "transformation". On these slides <b>cleaning</b> (fix errors) and <b>transformation</b> (change format) are separate steps.</li>
-<li>Saying a data mart covers the whole organization. That's the <b>enterprise warehouse</b>.</li></ul></div>
+<ul>
+<li><b>Forgetting the apex or base cuboid:</b> A 4-D cube has $2^4 = 16$ cuboids, NOT 14 or 15.</li>
+<li><b>Calling <code>avg()</code> distributive:</b> Average is <b>algebraic</b> ($M=2$: sum and count) because averaging sub-averages fails when partition sizes differ.</li>
+<li><b>Swapping apex and base cuboids:</b> The <b>apex</b> cuboid is 0-D (top, grand total <code>all</code>), whereas the <b>base</b> cuboid is $n$-D (bottom, finest detail).</li>
+</ul></div>

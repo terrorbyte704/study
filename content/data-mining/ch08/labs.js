@@ -125,39 +125,6 @@ labs.kmeans = function (el, u) {
   });
 };
 
-/* ---------- 8.6 k-means++ selection probabilities ---------- */
-labs.kmpp = function (el, u) {
-  var xs, first, pick, d2, tot;
-  labs._ui(el, u, {
-    title: "k-means++ probability of the next centroid",
-    fresh: function () {
-      do {
-        xs = [];
-        while (xs.length < 5) { var x = u.rand(0, 20); if (xs.indexOf(x) < 0) xs.push(x); }
-        xs.sort(function (a, b) { return a - b; });
-        first = u.rand(0, 4); pick = u.rand(0, 4);
-      } while (pick === first);
-      d2 = xs.map(function (x) { return (x - xs[first]) * (x - xs[first]); });
-      tot = d2.reduce(function (a, b) { return a + b; }, 0);
-    },
-    problem: function () {
-      return '1-D points ' + xs.map(function (x, i) { return '<b>' + "ABCDE"[i] + '</b> = ' + x; }).join(", ") + '. The first centroid (chosen randomly) is <b>' + "ABCDE"[first] + '</b>. With $P(x) = D(x)^2 / \\sum D^2$, find the total $\\sum D^2$ and the probability that <b>' + "ABCDE"[pick] + '</b> is chosen next.';
-    },
-    fields: [[{ k: "t", label: "$\\sum D^2$" }, { k: "p", label: "P (3 d.p.)" }], [{ k: "m", label: "Most likely next point (letter)", text: true, w: "4em" }]],
-    check: function (v) {
-      var mx = Math.max.apply(null, d2), best = "ABCDE".split("").filter(function (c, i) { return d2[i] === mx; });
-      return [["Total", labs._near(v.t, tot, 0.01)], ["Probability", labs._near(v.p, d2[pick] / tot, 0.0015)], ["Most likely", best.indexOf(v.m.toUpperCase()) >= 0]];
-    },
-    steps: function () {
-      var mx = Math.max.apply(null, d2);
-      return '<ol class="steps"><li>Distance to the only centroid ' + "ABCDE"[first] + ' (' + xs[first] + '): ' + xs.map(function (x, i) { return "ABCDE"[i] + ": " + Math.abs(x - xs[first]); }).join(", ") + '</li>' +
-        '<li>Squared: ' + d2.join(", ") + ' → total $= ' + tot + '$</li>' +
-        '<li>$P(' + "ABCDE"[pick] + ') = \\dfrac{' + d2[pick] + '}{' + tot + '} = ' + u.round(d2[pick] / tot, 3) + '$</li>' +
-        '<li>Most likely: the <b>farthest</b> point, ' + "ABCDE".split("").filter(function (c, i) { return d2[i] === mx; }).join(" or ") + ' ($P = ' + u.round(mx / tot, 3) + '$). The first centroid itself has $P = 0$.</li></ol>';
-    }
-  });
-};
-
 /* ---------- 8.7 PAM total cost and swap ---------- */
 labs.pam = function (el, u) {
   var pts, m, sw, newM, cost0, cost1, names = ["A", "B", "C", "D", "E", "F", "G"];

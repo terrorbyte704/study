@@ -1,64 +1,142 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Do taller people weigh more? Do students who study longer score higher? <b>Correlation</b> puts a single number on "when one goes up, does the other go up too?". It is <b>+1</b> when the points lie on a rising straight line, <b>−1</b> on a falling line, and around <b>0</b> when there's no straight-line pattern. Dividing by the two standard deviations makes the number <b>unit-free</b>, so it doesn't matter whether you measure in cm or inches.</p></div>
+<p>Clustering, $k$-NN classification, and outlier detection all depend on measuring <b>how alike two data objects are</b>. A <b>similarity</b> is large when objects match; a <b>dissimilarity (distance)</b> is 0 when they match. You cannot subtract "red" from "blue", so nominal, binary, and numeric attributes each get their own formula — and numeric distances require <b>normalization</b> so a column measured in thousands (income) doesn't drown out one measured in single digits (age).</p></div>
 
-<h3>The correlation coefficient <span class="src">p. 20</span></h3>
-<p>The <b>correlation</b> between two variables $X_1$ and $X_2$ is the <b>standard (standardized) covariance</b>: the covariance <b>normalized by the standard deviation of each variable</b>.</p>
-<div class="formula">$$\rho_{12} = \frac{\sigma_{12}}{\sigma_1 \sigma_2} = \frac{\sigma_{12}}{\sqrt{\sigma_1^2\,\sigma_2^2}}$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$\rho_{12}$</td><td>scalar in [−1, 1]</td><td>Correlation coefficient ("rho") between $X_1$ and $X_2$</td></tr>
-<tr><td>$\sigma_{12}$</td><td>scalar</td><td><b>Covariance</b> of $X_1$ and $X_2$: do they move together (+) or opposite (−)?</td></tr>
-<tr><td>$\sigma_1, \sigma_2$</td><td>scalars &gt; 0</td><td>The respective <b>standard deviations</b> of $X_1$ and $X_2$ (see 2.3)</td></tr>
+<h3>Proximity, data matrix &amp; dissimilarity matrix <span class="src">pp. 30–31</span></h3>
+<table class="compare"><thead><tr><th>Concept</th><th>Definition &amp; structure</th><th>Direction &amp; range</th></tr></thead><tbody>
+<tr><td><b>Similarity</b> $s(i, j)$</td><td>Real-valued function quantifying how alike two objects are</td><td><b>Higher = more alike</b>; typically $[0, 1]$ ($0$ = no similarity, $1$ = identical)</td></tr>
+<tr><td><b>Dissimilarity (distance)</b> $d(i, j)$</td><td>Numerical measure of how different two objects are (inverse of similarity)</td><td><b>Lower = more alike</b>; minimum $0$, range $[0, 1]$ or $[0, \infty)$</td></tr>
+<tr><td><b>Proximity</b></td><td>Umbrella term referring to <b>either</b> similarity or dissimilarity</td><td>—</td></tr>
+<tr><td><b>Data matrix</b> ($n \times l$)</td><td>Table of $n$ objects (rows) × $l$ attributes (columns)</td><td>Stores raw feature values $x_{if}$</td></tr>
+<tr><td><b>Dissimilarity matrix</b> ($n \times n$)</td><td>Table storing pairwise distances $d(i, j)$ between $n$ objects</td><td>Usually symmetric ($d(i,j)=d(j,i)$) with $0$s on the diagonal → stored as a <b>lower-triangular matrix</b></td></tr>
 </tbody></table>
-<div class="callout note"><div class="callout-title">📝 Covariance formula (clarification: needed to use the slide formula)</div>
-<p>The deck doesn't print the covariance formula, but you need it to compute $\rho$ from data:
-$$\sigma_{12} = \frac{1}{n}\sum_{i=1}^{n}(x_{1i} - \mu_1)(x_{2i} - \mu_2)$$
-Multiply each pair's two deviations from their means, then average. If you divide by $n$ (or by $n-1$) <b>consistently</b> in the covariance and both standard deviations, the factor cancels and $\rho$ comes out the same.</p></div>
 
-<h4>Interpreting the value <span class="src">pp. 20–21</span></h4>
-<table class="compare"><thead><tr><th>Value</th><th>Meaning (slide wording)</th></tr></thead><tbody>
-<tr><td>$\rho_{12} &gt; 0$</td><td><b>Positively correlated</b>: $X_1$'s values increase as $X_2$'s do. <b>The higher, the stronger</b> the correlation.</td></tr>
-<tr><td>$\rho_{12} = 0$</td><td><b>Independent</b> "under the same assumption as discussed in covariance". Strictly it means <b>no linear correlation</b>.</td></tr>
-<tr><td>$\rho_{12} &lt; 0$</td><td><b>Negatively correlated</b>: as one increases, the other decreases.</td></tr>
-<tr><td>Range</td><td>The correlation coefficient always lies in <b>[−1, 1]</b>.</td></tr>
-</tbody></table>
-<p class="muted">Slide typo: p. 20 writes "A and B are positively correlated" while the variables are called $X_1$ and $X_2$; they mean the same two variables.</p>
-<figure class="fig"><svg viewBox="0 0 640 160" width="640" role="img" aria-label="Five scatter plots with correlation -1, -0.7, 0, 0.7 and 1"><rect x="10" y="20" width="110" height="110" class="s-line"/><g class="f-accent2"><circle cx="67" cy="77" r="2.6"/><circle cx="49" cy="59" r="2.6"/><circle cx="61" cy="71" r="2.6"/><circle cx="97" cy="107" r="2.6"/><circle cx="64" cy="74" r="2.6"/><circle cx="84" cy="94" r="2.6"/><circle cx="75" cy="85" r="2.6"/><circle cx="59" cy="69" r="2.6"/><circle cx="42" cy="52" r="2.6"/><circle cx="37" cy="47" r="2.6"/><circle cx="62" cy="72" r="2.6"/><circle cx="66" cy="76" r="2.6"/><circle cx="64" cy="74" r="2.6"/><circle cx="78" cy="88" r="2.6"/><circle cx="58" cy="68" r="2.6"/><circle cx="56" cy="66" r="2.6"/><circle cx="41" cy="51" r="2.6"/><circle cx="28" cy="38" r="2.6"/><circle cx="71" cy="81" r="2.6"/><circle cx="73" cy="83" r="2.6"/><circle cx="83" cy="93" r="2.6"/><circle cx="55" cy="65" r="2.6"/><circle cx="48" cy="58" r="2.6"/><circle cx="52" cy="62" r="2.6"/><circle cx="33" cy="43" r="2.6"/><circle cx="49" cy="59" r="2.6"/><circle cx="97" cy="107" r="2.6"/><circle cx="60" cy="70" r="2.6"/></g><text x="65" y="148" font-size="13" text-anchor="middle">ρ = −1</text><rect x="136" y="20" width="110" height="110" class="s-line"/><g class="f-accent2"><circle cx="219" cy="119" r="2.6"/><circle cx="209" cy="97" r="2.6"/><circle cx="188" cy="81" r="2.6"/><circle cx="202" cy="96" r="2.6"/><circle cx="190" cy="70" r="2.6"/><circle cx="222" cy="125" r="2.6"/><circle cx="217" cy="82" r="2.6"/><circle cx="183" cy="66" r="2.6"/><circle cx="183" cy="49" r="2.6"/><circle cx="195" cy="80" r="2.6"/><circle cx="187" cy="75" r="2.6"/><circle cx="188" cy="84" r="2.6"/><circle cx="226" cy="123" r="2.6"/><circle cx="141" cy="34" r="2.6"/><circle cx="189" cy="69" r="2.6"/><circle cx="188" cy="74" r="2.6"/><circle cx="197" cy="67" r="2.6"/><circle cx="183" cy="74" r="2.6"/><circle cx="224" cy="92" r="2.6"/><circle cx="174" cy="35" r="2.6"/><circle cx="204" cy="91" r="2.6"/><circle cx="171" cy="57" r="2.6"/><circle cx="177" cy="78" r="2.6"/><circle cx="169" cy="66" r="2.6"/><circle cx="210" cy="93" r="2.6"/><circle cx="166" cy="50" r="2.6"/><circle cx="192" cy="66" r="2.6"/><circle cx="211" cy="91" r="2.6"/></g><text x="191" y="148" font-size="13" text-anchor="middle">ρ = −0.7</text><rect x="262" y="20" width="110" height="110" class="s-line"/><g class="f-accent2"><circle cx="315" cy="76" r="2.6"/><circle cx="298" cy="64" r="2.6"/><circle cx="340" cy="72" r="2.6"/><circle cx="313" cy="79" r="2.6"/><circle cx="304" cy="89" r="2.6"/><circle cx="310" cy="89" r="2.6"/><circle cx="310" cy="102" r="2.6"/><circle cx="323" cy="74" r="2.6"/><circle cx="297" cy="114" r="2.6"/><circle cx="317" cy="56" r="2.6"/><circle cx="305" cy="83" r="2.6"/><circle cx="307" cy="64" r="2.6"/><circle cx="301" cy="58" r="2.6"/><circle cx="312" cy="59" r="2.6"/><circle cx="318" cy="79" r="2.6"/><circle cx="292" cy="87" r="2.6"/><circle cx="313" cy="64" r="2.6"/><circle cx="321" cy="87" r="2.6"/><circle cx="324" cy="58" r="2.6"/><circle cx="314" cy="82" r="2.6"/><circle cx="310" cy="61" r="2.6"/><circle cx="326" cy="91" r="2.6"/><circle cx="323" cy="83" r="2.6"/><circle cx="304" cy="54" r="2.6"/><circle cx="331" cy="87" r="2.6"/><circle cx="318" cy="66" r="2.6"/><circle cx="306" cy="77" r="2.6"/><circle cx="328" cy="105" r="2.6"/></g><text x="317" y="148" font-size="13" text-anchor="middle">ρ = 0</text><rect x="388" y="20" width="110" height="110" class="s-line"/><g class="f-accent2"><circle cx="449" cy="62" r="2.6"/><circle cx="452" cy="85" r="2.6"/><circle cx="448" cy="82" r="2.6"/><circle cx="453" cy="61" r="2.6"/><circle cx="447" cy="82" r="2.6"/><circle cx="433" cy="72" r="2.6"/><circle cx="428" cy="80" r="2.6"/><circle cx="452" cy="72" r="2.6"/><circle cx="484" cy="46" r="2.6"/><circle cx="479" cy="74" r="2.6"/><circle cx="405" cy="90" r="2.6"/><circle cx="454" cy="71" r="2.6"/><circle cx="442" cy="99" r="2.6"/><circle cx="432" cy="95" r="2.6"/><circle cx="439" cy="67" r="2.6"/><circle cx="444" cy="70" r="2.6"/><circle cx="431" cy="89" r="2.6"/><circle cx="445" cy="77" r="2.6"/><circle cx="465" cy="71" r="2.6"/><circle cx="475" cy="64" r="2.6"/><circle cx="461" cy="72" r="2.6"/><circle cx="471" cy="54" r="2.6"/><circle cx="450" cy="61" r="2.6"/><circle cx="432" cy="95" r="2.6"/><circle cx="409" cy="84" r="2.6"/><circle cx="431" cy="90" r="2.6"/><circle cx="442" cy="51" r="2.6"/><circle cx="414" cy="93" r="2.6"/></g><text x="443" y="148" font-size="13" text-anchor="middle">ρ = 0.7</text><rect x="514" y="20" width="110" height="110" class="s-line"/><g class="f-accent2"><circle cx="562" cy="82" r="2.6"/><circle cx="538" cy="106" r="2.6"/><circle cx="583" cy="61" r="2.6"/><circle cx="596" cy="48" r="2.6"/><circle cx="570" cy="74" r="2.6"/><circle cx="546" cy="98" r="2.6"/><circle cx="582" cy="62" r="2.6"/><circle cx="567" cy="77" r="2.6"/><circle cx="552" cy="92" r="2.6"/><circle cx="569" cy="75" r="2.6"/><circle cx="577" cy="67" r="2.6"/><circle cx="574" cy="70" r="2.6"/><circle cx="602" cy="42" r="2.6"/><circle cx="586" cy="58" r="2.6"/><circle cx="563" cy="81" r="2.6"/><circle cx="554" cy="90" r="2.6"/><circle cx="555" cy="89" r="2.6"/><circle cx="574" cy="70" r="2.6"/><circle cx="584" cy="60" r="2.6"/><circle cx="565" cy="79" r="2.6"/><circle cx="578" cy="66" r="2.6"/><circle cx="553" cy="91" r="2.6"/><circle cx="572" cy="72" r="2.6"/><circle cx="577" cy="67" r="2.6"/><circle cx="554" cy="90" r="2.6"/><circle cx="543" cy="101" r="2.6"/><circle cx="546" cy="98" r="2.6"/><circle cx="557" cy="87" r="2.6"/></g><text x="569" y="148" font-size="13" text-anchor="middle">ρ = 1</text></svg><figcaption>Like the slide's grid of scatter plots (p. 21): as ρ goes from −1 to 1 the cloud turns from a falling line, through a shapeless blob, into a rising line.</figcaption></figure>
+<h3>Nominal attributes (categorical) <span class="tag">Self-study slide</span> <span class="src">p. 38</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Method 1: simple matching (mismatch ratio)</h4>
+<div class="formula">$$d(i, j) = \frac{p - m}{p} \qquad s(i, j) = 1 - d(i, j) = \frac{m}{p}$$</div>
+<p>$m$ = number of attributes where $i$ and $j$ <b>match</b>; $p$ = total number of nominal attributes. Boundary: all match → $d = 0$; none match → $d = 1$.</p></div>
+<div class="tile"><h4>Method 2: binary attributes (one-hot encoding)</h4>
+<p>Create a <b>new asymmetric binary attribute for each of the $M$ nominal states</b> (e.g. colour with 4 states → red = (1,0,0,0), blue = (0,1,0,0)), then apply binary proximity measures.</p></div>
+</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: nominal simple matching</div>
+<p>Given $p = 4$ nominal attributes (colour, job, city, status): $A = (\text{red, teacher, Riyadh, single})$, $B = (\text{red, engineer, Riyadh, married})$. Matches: colour &amp; city ($m = 2$). Dissimilarity $d(A, B) = \dfrac{4 - 2}{4} = \mathbf{0.5}$ (similarity $= 0.5$).</p></div>
 
-<h4>Boundary cases</h4>
-<ul>
-<li><b>$\rho = +1$ / $-1$:</b> all points lie exactly on a rising / falling straight line.</li>
-<li><b>$\rho \approx 0$:</b> no straight-line trend. There can still be a <b>curved</b> relationship (the arch-shaped plot in 2.6 is clearly related but has a correlation near 0).</li>
-<li><b>A constant variable</b> ($\sigma_1 = 0$): the denominator is 0, so $\rho$ is <b>undefined</b>.</li>
-<li><b>Changing units</b> (cm → inches, adding a constant) does not change $\rho$: it is unit-free.</li>
-</ul>
+<h3>Binary attributes: symmetric vs. asymmetric <span class="tag">Self-study slide</span> <span class="src">pp. 36–37</span></h3>
+<p>Count how two objects $i$ and $j$ align across $p$ binary attributes in a $2 \times 2$ <b>contingency table</b> (slides use $q, r, s, t$; some past exams write $a, b, c, d$ — memorize both!):</p>
 
-<div class="worked"><div class="worked-title">🧮 Worked example: study hours vs. exam score</div>
-<table class="data"><thead><tr><th>Student</th><th>$x_1$ (hours)</th><th>$x_2$ (score)</th><th>$x_1-\mu_1$</th><th>$x_2-\mu_2$</th><th>product</th><th>$(x_1-\mu_1)^2$</th><th>$(x_2-\mu_2)^2$</th></tr></thead><tbody>
-<tr><td>A</td><td>2</td><td>50</td><td>−4</td><td>−18</td><td>72</td><td>16</td><td>324</td></tr>
-<tr><td>B</td><td>4</td><td>60</td><td>−2</td><td>−8</td><td>16</td><td>4</td><td>64</td></tr>
-<tr><td>C</td><td>6</td><td>65</td><td>0</td><td>−3</td><td>0</td><td>0</td><td>9</td></tr>
-<tr><td>D</td><td>8</td><td>75</td><td>2</td><td>7</td><td>14</td><td>4</td><td>49</td></tr>
-<tr><td>E</td><td>10</td><td>90</td><td>4</td><td>22</td><td>88</td><td>16</td><td>484</td></tr>
-<tr><td><b>Sum</b></td><td>30</td><td>340</td><td></td><td></td><td><b>190</b></td><td><b>40</b></td><td><b>930</b></td></tr>
+<div class="grid two">
+<div class="tile"><table class="data"><thead><tr><th></th><th>Object $j$ = 1</th><th>Object $j$ = 0</th><th>Row sum</th></tr></thead><tbody>
+<tr><td><b>Object $i$ = 1</b></td><td>$q$ (or $a$)</td><td>$r$ (or $b$)</td><td>$q + r$</td></tr>
+<tr><td><b>Object $i$ = 0</b></td><td>$s$ (or $c$)</td><td>$t$ (or $d$)</td><td>$s + t$</td></tr>
+<tr><td><b>Col sum</b></td><td>$q + s$</td><td>$r + t$</td><td>$p$</td></tr>
+</tbody></table></div>
+<div class="tile"><figure class="fig"><svg viewBox="0 0 280 155" width="270" role="img" aria-label="2x2 binary contingency diagram highlighting q (both 1), r and s (mismatches in numerator), and t (both 0, ignored in asymmetric distance)">
+<rect x="65" y="28" width="90" height="50" class="f-card s-accent" stroke-width="2"/><text x="110" y="50" font-size="13" text-anchor="middle" font-weight="700" class="f-accent">q (a)</text><text x="110" y="66" font-size="10" text-anchor="middle" class="t-muted">both 1 (+ match)</text>
+<rect x="160" y="28" width="95" height="50" class="f-card s-hot" stroke-width="2"/><text x="207" y="50" font-size="13" text-anchor="middle" font-weight="700" class="f-hot">r (b)</text><text x="207" y="66" font-size="10" text-anchor="middle" class="t-muted">mismatch (1, 0)</text>
+<rect x="65" y="83" width="90" height="50" class="f-card s-hot" stroke-width="2"/><text x="110" y="105" font-size="13" text-anchor="middle" font-weight="700" class="f-hot">s (c)</text><text x="110" y="121" font-size="10" text-anchor="middle" class="t-muted">mismatch (0, 1)</text>
+<rect x="160" y="83" width="95" height="50" class="f-card s-muted" stroke-width="1.5" stroke-dasharray="4 3"/><text x="207" y="105" font-size="13" text-anchor="middle" class="t-muted">t (d)</text><text x="207" y="121" font-size="10" text-anchor="middle" class="t-muted">both 0 (ignored!)</text>
+<text x="110" y="18" font-size="11" text-anchor="middle">j = 1</text><text x="207" y="18" font-size="11" text-anchor="middle">j = 0</text>
+<text x="32" y="57" font-size="11" text-anchor="middle">i = 1</text><text x="32" y="112" font-size="11" text-anchor="middle">i = 0</text>
+<text x="155" y="150" font-size="10" text-anchor="middle" class="t-muted">Asymmetric binary drops t (both-0 is uninformative)</text>
+</svg></figure></div>
+</div>
+
+<div class="formula">$$d_{\text{sym}}(i, j) = \frac{r + s}{q + r + s + t} \qquad d_{\text{asym}}(i, j) = \frac{r + s}{q + r + s} = \frac{b + c}{a + b + c}$$</div>
+<p><b>Boundary cases:</b> $r = s = 0 \Rightarrow d = 0$; $q = t = 0 \Rightarrow d = 1$. If both vectors are all-zero ($q = r = s = 0$), asymmetric distance is undefined ($0/0$). Adding shared zeros increases $t$, lowering $d_{\text{sym}}$ while leaving $d_{\text{asym}}$ unchanged.</p>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (slide p. 37 &amp; past exam 2020-a): Jack, Mary &amp; Jim (X, Y, Z)</div>
+<table class="data"><thead><tr><th>Patient (Exam alias)</th><th>Gender</th><th>Fever</th><th>Cough</th><th>Test-1</th><th>Test-2</th><th>Test-3</th><th>Test-4</th></tr></thead><tbody>
+<tr><td>Jack ($X$)</td><td>M</td><td>Y (1)</td><td>N (0)</td><td>P (1)</td><td>N (0)</td><td>N (0)</td><td>N (0)</td></tr>
+<tr><td>Mary ($Y$)</td><td>F</td><td>Y (1)</td><td>N (0)</td><td>P (1)</td><td>N (0)</td><td>P (1)</td><td>N (0)</td></tr>
+<tr><td>Jim ($Z$)</td><td>M</td><td>Y (1)</td><td>P (1)</td><td>N (0)</td><td>N (0)</td><td>N (0)</td><td>N (0)</td></tr>
 </tbody></table>
 <ol class="steps">
-<li><b>Means:</b> $\mu_1 = 30/5 = 6$, $\mu_2 = 340/5 = 68$</li>
-<li><b>Covariance:</b> $\sigma_{12} = 190/5 = 38$</li>
-<li><b>Standard deviations:</b> $\sigma_1 = \sqrt{40/5} = \sqrt{8} = 2.828$; $\sigma_2 = \sqrt{930/5} = \sqrt{186} = 13.638$</li>
-<li><b>Formula:</b> $\rho_{12} = \dfrac{\sigma_{12}}{\sigma_1\sigma_2}$</li>
-<li><b>Substitute:</b> $\rho_{12} = \dfrac{38}{2.828 \times 13.638} = \dfrac{38}{38.575}$</li>
-<li><b>Compute:</b> $\rho_{12} = 0.985$</li>
+<li><b>Drop Gender</b> (symmetric binary, not counted). Code Y/P = 1, N = 0 over the 6 asymmetric attributes:<br>
+$X\ (\text{Jack}) = (1, 0, 1, 0, 0, 0)$ · $Y\ (\text{Mary}) = (1, 0, 1, 0, 1, 0)$ · $Z\ (\text{Jim}) = (1, 1, 0, 0, 0, 0)$.</li>
+<li><b>Jack vs. Mary ($X, Y$):</b> $q=2$ (Fever, T1), $r=0$, $s=1$ (T3), $t=3$ → $d(X, Y) = \dfrac{0+1}{2+0+1} = \dfrac{1}{3} = \mathbf{0.33}$.</li>
+<li><b>Jack vs. Jim ($X, Z$):</b> $q=1$ (Fever), $r=1$ (T1), $s=1$ (Cough), $t=3$ → $d(X, Z) = \dfrac{1+1}{1+1+1} = \dfrac{2}{3} = \mathbf{0.67}$.</li>
+<li><b>Mary vs. Jim ($Y, Z$):</b> compare $(1,0,1,0,1,0)$ vs $(1,1,0,0,0,0)$ → pos 1: (1,1) $q=1$; pos 3 &amp; 5: (1,0) $r=2$; pos 2: (0,1) $s=1$; pos 4 &amp; 6: (0,0) $t=2$ (ignored!).<br>
+$d(Y, Z) = \dfrac{r + s}{q + r + s} = \dfrac{2 + 1}{1 + 2 + 1} = \dfrac{3}{4} = \mathbf{0.75}$.</li>
 </ol>
-<div class="verdict">Answer: ρ ≈ 0.985 → very strong positive correlation: more hours, higher score.</div></div>
+<div class="verdict">Answer: Jack &amp; Mary are most similar ($d = 0.33$); Mary &amp; Jim ($Y, Z$) are least similar ($d = 0.75$).</div></div>
 
-<div class="lab" data-lab="correlation"></div>
+<div class="lab" data-lab="binary"></div>
+
+<h3>Numeric attributes: Minkowski, Manhattan, Euclidean &amp; Supremum <span class="src">pp. 32–35</span></h3>
+<div class="formula">$$d(i, j) = \left(\sum_{f=1}^{l} |x_{if} - x_{jf}|^p\right)^{1/p} \quad (p \ge 1)$$</div>
+<table class="compare"><thead><tr><th>Order $p$</th><th>Distance name</th><th>Formula</th><th>Notes</th></tr></thead><tbody>
+<tr><td>$p = 1$</td><td><b>Manhattan</b> (city-block, $L_1$)</td><td>$\sum_{f=1}^{l} |x_{if} - x_{jf}|$</td><td>Grid-street distance; equals <b>Hamming distance</b> (differing bits) on binary vectors</td></tr>
+<tr><td>$p = 2$</td><td><b>Euclidean</b> ($L_2$)</td><td>$\sqrt{\sum_{f=1}^{l} (x_{if} - x_{jf})^2}$</td><td>Straight-line distance</td></tr>
+<tr><td>$p \to \infty$</td><td><b>Supremum</b> ($L_{\max}$ / $L_\infty$)</td><td>$\max_{f=1}^{l} |x_{if} - x_{jf}|$</td><td>Single largest coordinate difference across all attributes</td></tr>
+</tbody></table>
+
+<p><b>Metric properties (p. 33):</b> A distance is a <b>metric</b> if it obeys: (1) <b>Positivity:</b> $d(i, j) &gt; 0$ for $i \ne j$ and $d(i, i) = 0$; (2) <b>Symmetry:</b> $d(i, j) = d(j, i)$; (3) <b>Triangle inequality:</b> $d(i, j) \le d(i, k) + d(k, j)$. (Nonmetric dissimilarities exist, e.g. set differences.) For any pair of points, <b>$L_1 \ge L_2 \ge L_\infty$</b> (all equal if only one coordinate differs).</p>
+
+<figure class="fig"><svg viewBox="0 0 650 245" width="650" role="img" aria-label="Left: 2D grid showing slide points x1(1,2), x2(3,5), x3(2,0), x4(4,5) with Manhattan L1 path=5, Euclidean L2 line=3.61, and Supremum L-infinity projection=3 between x1 and x2. Right: unit distance balls for L1 diamond, L2 circle, and L-infinity square">
+<!-- Left: 4 slide points -->
+<g class="s-muted" opacity=".45">
+<line x1="60" y1="30" x2="60" y2="210"/><line x1="110" y1="30" x2="110" y2="210"/><line x1="160" y1="30" x2="160" y2="210"/><line x1="210" y1="30" x2="210" y2="210"/><line x1="260" y1="30" x2="260" y2="210"/>
+<line x1="60" y1="30" x2="280" y2="30"/><line x1="60" y1="66" x2="280" y2="66"/><line x1="60" y1="102" x2="280" y2="102"/><line x1="60" y1="138" x2="280" y2="138"/><line x1="60" y1="174" x2="280" y2="174"/>
+</g>
+<line x1="60" y1="210" x2="288" y2="210" class="s-line" stroke-width="2"/><line x1="60" y1="22" x2="60" y2="210" class="s-line" stroke-width="2"/>
+<!-- x1=(1,2) -> (110,138), x2=(3,5) -> (210,30), x3=(2,0) -> (160,210), x4=(4,5) -> (260,30) -->
+<path d="M110 138 L210 138 L210 30" fill="none" class="s-warn" stroke-width="3" stroke-dasharray="6 4"/>
+<line x1="110" y1="138" x2="210" y2="30" class="s-accent" stroke-width="3"/>
+<line x1="224" y1="138" x2="224" y2="30" class="s-accent2" stroke-width="2.5"/>
+<g class="f-hot"><circle cx="110" cy="138" r="5.5"/><circle cx="210" cy="30" r="5.5"/><circle cx="160" cy="210" r="5.5"/><circle cx="260" cy="30" r="5.5"/></g>
+<g font-size="11" font-weight="700"><text x="88" y="134">x1(1,2)</text><text x="176" y="22">x2(3,5)</text><text x="168" y="203">x3(2,0)</text><text x="268" y="26">x4(4,5)</text></g>
+<text x="122" y="76" font-size="11" class="f-accent" font-weight="700">L2 = 3.61</text>
+<text x="128" y="154" font-size="11" class="f-warn" font-weight="700">L1 = 2 + 3 = 5</text>
+<text x="230" y="92" font-size="11" class="f-accent2" font-weight="700">L∞ = 3</text>
+<text x="170" y="234" font-size="11" text-anchor="middle" class="t-muted">Slide points (pp. 32, 35): L1 ≥ L2 ≥ L∞</text>
+
+<!-- Right: Unit balls for L1, L2, Linf -->
+<line x1="400" y1="118" x2="620" y2="118" class="s-line" stroke-width="1.5"/>
+<line x1="510" y1="22" x2="510" y2="212" class="s-line" stroke-width="1.5"/>
+<!-- L-inf square r=72 -->
+<rect x="438" y="46" width="144" height="144" fill="none" class="s-accent2" stroke-width="2.5"/>
+<!-- L2 circle r=72 -->
+<circle cx="510" cy="118" r="72" fill="none" class="s-accent" stroke-width="2.5"/>
+<!-- L1 diamond r=72 -->
+<polygon points="510,46 582,118 510,190 438,118" fill="none" class="s-warn" stroke-width="2.5"/>
+<circle cx="510" cy="118" r="4" class="f-hot"/>
+<text x="588" y="54" font-size="11" class="f-accent2" font-weight="700">L∞ (square)</text>
+<text x="588" y="88" font-size="11" class="f-accent" font-weight="700">L2 (circle)</text>
+<text x="588" y="152" font-size="11" class="f-warn" font-weight="700">L1 (diamond)</text>
+<text x="510" y="234" font-size="11" text-anchor="middle" class="t-muted">Points at distance 1 from origin (unit balls)</text>
+</svg><figcaption>Left: $L_1, L_2, L_\infty$ paths between $x_1(1,2)$ and $x_2(3,5)$. Right: shapes of equal-distance contours for $L_1, L_2, L_\infty$.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2 (slides pp. 32, 35): all three dissimilarity matrices</div>
+<table class="data"><thead><tr><th>Pair</th><th>$|\Delta a_1|$</th><th>$|\Delta a_2|$</th><th>$L_1$ (Manhattan)</th><th>$L_2$ (Euclidean)</th><th>$L_\infty$ (Supremum)</th></tr></thead><tbody>
+<tr><td>$x_1(1,2),\ x_2(3,5)$</td><td>2</td><td>3</td><td><b>5</b></td><td>$\sqrt{13} = \mathbf{3.61}$</td><td><b>3</b></td></tr>
+<tr><td>$x_1(1,2),\ x_3(2,0)$</td><td>1</td><td>2</td><td><b>3</b></td><td>$\sqrt{5} = \mathbf{2.24}$</td><td><b>2</b></td></tr>
+<tr><td>$x_2(3,5),\ x_3(2,0)$</td><td>1</td><td>5</td><td><b>6</b></td><td>$\sqrt{26} = \mathbf{5.10}$</td><td><b>5</b></td></tr>
+<tr><td>$x_1(1,2),\ x_4(4,5)$</td><td>3</td><td>3</td><td><b>6</b></td><td>$\sqrt{18} = \mathbf{4.24}$</td><td><b>3</b></td></tr>
+<tr><td>$x_2(3,5),\ x_4(4,5)$</td><td>1</td><td>0</td><td><b>1</b></td><td>$\sqrt{1} = \mathbf{1}$</td><td><b>1</b></td></tr>
+<tr><td>$x_3(2,0),\ x_4(4,5)$</td><td>2</td><td>5</td><td><b>7</b></td><td>$\sqrt{29} = \mathbf{5.39}$</td><td><b>5</b></td></tr>
+</tbody></table>
+<div class="verdict">In all three lower-triangular matrices, $x_2$ and $x_4$ are closest ($d = 1$), $x_3$ and $x_4$ are farthest, and every row obeys $L_1 \ge L_2 \ge L_\infty$.</div></div>
+
+<div class="lab" data-lab="minkowski"></div>
+
+<h3>Why scale matters: data transformation &amp; normalization <span class="src">pp. 57–58</span></h3>
+<p><b>Data transformation</b> maps an attribute's values onto replacement values (methods: <b>smoothing, attribute/feature construction, aggregation, normalization, discretization</b>). <b>Normalization</b> scales numeric attributes to comparable ranges so large-unit columns do not dominate Minkowski distances:</p>
+
+<table class="compare"><thead><tr><th>Method</th><th>Formula</th><th>Boundary notes &amp; slide example (p. 58)</th></tr></thead><tbody>
+<tr><td><b>Min-max</b></td><td>$v' = \dfrac{v - \min_A}{\max_A - \min_A}(\text{new\_max}_A - \text{new\_min}_A) + \text{new\_min}_A$</td><td>Maps $[\min_A, \max_A]$ linearly to $[\text{new\_min}_A, \text{new\_max}_A]$; outliers compress normal values.<br><b>Slide:</b> income $[12{,}000, 98{,}000] \to [0, 1]$: $v = 73{,}600 \Rightarrow \dfrac{73{,}600 - 12{,}000}{86{,}000} = \mathbf{0.716}$. <i>(Slide prose wrote 73,000, formula used 73,600.)</i></td></tr>
+<tr><td><b>Z-score</b></td><td>$v' = \dfrac{v - \mu_A}{\sigma_A}$</td><td>Distance from mean in $\sigma$ units; no fixed bounds; handles outliers better than min-max.<br><b>Slide:</b> $\mu = 54{,}000, \sigma = 16{,}000$: $v = 73{,}600 \Rightarrow \dfrac{19{,}600}{16{,}000} = \mathbf{1.225}$.</td></tr>
+<tr><td><b>Decimal scaling</b></td><td>$v' = \dfrac{v}{10^j}$, smallest integer $j$ with $\max(|v'|) &lt; 1$</td><td>Set $j$ by the largest <b>absolute</b> value (negatives included!). If $\max|v| = 1000$, $j = 4$ (since $1.0$ is not $&lt; 1$).<br><b>Example:</b> range $[-986, 917] \Rightarrow j = 3 \Rightarrow -0.986, 0.917$.</td></tr>
+</tbody></table>
+
+<div class="lab" data-lab="normalize"></div>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data:</b> given a few (x, y) pairs, compute the means, covariance, both standard deviations and $\rho$. A table like the one above keeps every number visible.</li>
-<li><b>Interpret:</b> sign = direction, size = strength. $\rho = -0.9$ is a <b>stronger</b> relationship than $\rho = 0.5$.</li>
-<li><b>MCQ:</b> "Range of the correlation coefficient?" → [−1, 1]. "Correlation is the covariance normalized by…" → the standard deviations of both variables.</li>
-<li>Correlation is also how <b>redundant attributes</b> are detected during data integration (2.12).</li></ul></div>
+<ul><li><b>Past exam (2020-a p.1):</b> Asymmetric binary dissimilarity $d(m,n) = \frac{b+c}{a+b+c}$ on $X, Y, Z$ → $d(Y, Z) = (2+1)/(1+2+1) = 0.75$. Always ignore both-0 ($t$/$d$) and exclude symmetric columns like Gender!</li>
+<li><b>Apply-to-data:</b> Compute $L_1, L_2, L_\infty$ pairwise distances, nominal $(p-m)/p$, and min-max / z-score / decimal scaling normalization.</li>
+<li><b>MCQ:</b> $p = 1 \to$ Manhattan (Hamming for bits); $p = 2 \to$ Euclidean; $p \to \infty \to$ Supremum; triangle inequality = $d(i,j) \le d(i,k) + d(k,j)$.</li></ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Thinking a negative $\rho$ means "weak". −0.95 is very strong (just in the opposite direction).</li>
-<li>Answering a $\rho$ above 1 or below −1: that means an arithmetic slip.</li>
-<li>Reading $\rho \approx 0$ as "no relationship at all"; it only rules out a <b>straight-line</b> one.</li></ul></div>
+<ul><li>Including negative matches ($t$) in the denominator of asymmetric binary distance — drop $t$!</li>
+<li>Putting matches ($m$) in the numerator of nominal dissimilarity instead of mismatches ($p - m$).</li>
+<li>Summing differences for supremum ($L_\infty$) instead of taking the single maximum $|\Delta|$.</li>
+<li>Forgetting $+ \text{new\_min}_A$ in min-max normalization when the target range does not start at 0 (e.g. $[-1, 1]$).</li></ul></div>

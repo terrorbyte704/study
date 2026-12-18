@@ -1,49 +1,110 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>A value is not strange on its own; it's strange <b>for its situation</b>. Wearing a heavy coat is normal in January and odd in July. <b>Contextual outlier detection</b> first fixes the situation (the <i>context</i>), then asks whether the measured value (the <i>behaviour</i>) is unusual <b>for that situation</b>.</p></div>
+<p>Every outlier detection algorithm can be classified along <b>two independent axes</b>: (1) <b>How much labelled data do we have?</b> (both normal and outliers, normal only, or none at all), and (2) <b>What makes a point suspicious?</b> (low statistical probability, being far from neighbours in sparse space, or being hard for a model to reconstruct).</p></div>
 
-<h3>Definition <span class="src">p. 12</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p>A <b>contextual</b> (or <b>conditional</b>) <b>outlier</b> is a data point that is <b>unusual within a specific context</b>. Whether it is an outlier <b>depends on the context in which it occurs</b>: the <b>same value may be normal in one context but unusual in another</b>.</p></div>
-<div class="worked"><div class="worked-title">🌡️ Slide example: temperature in Toronto</div>
-<table class="data"><thead><tr><th>Context (season)</th><th>Value</th><th>Verdict</th></tr></thead><tbody>
-<tr><td>Summer</td><td>30 °C</td><td>Normal</td></tr>
-<tr><td>Winter</td><td>30 °C</td><td><b>Highly unusual → contextual outlier</b></td></tr>
+<h3>Axis 1: Availability of labelled data <span class="src">pp. 18–19</span></h3>
+<table class="compare"><thead><tr><th></th><th>Supervised</th><th>Semi-supervised</th><th>Unsupervised</th></tr></thead><tbody>
+<tr><td><b>Labels needed</b></td><td>Labelled examples of <b>both normal data and outliers</b></td><td><b>Limited</b> labelled data, often containing <b>only normal</b> observations</td><td><b>No</b> labelled training data</td></tr>
+<tr><td><b>How it works</b></td><td>Trains a model (like classification) to separate normal from outliers</td><td>Learns <b>what normal behaviour looks like</b>, then flags observations that differ significantly from it</td><td>Detects outliers directly from <b>patterns in the data</b></td></tr>
+<tr><td><b>Core assumption / challenge</b></td><td>Outliers are <b>rare → imbalanced datasets</b>; wrong predictions cause <b>false alarms (false positives)</b></td><td>Labelled normal data must accurately represent normal behaviour</td><td>Assumes <b>most observations are normal</b></td></tr>
 </tbody></table>
-<div class="verdict">Same temperature, different verdict: only the <b>season (context)</b> changed.</div></div>
 
-<h3>Contextual vs. behavioural attributes <span class="src">p. 13</span></h3>
-<p>To detect contextual outliers we split the attributes into two types:</p>
-<table class="compare"><thead><tr><th></th><th>Contextual attributes</th><th>Behavioural attributes</th></tr></thead><tbody>
-<tr><td>Purpose</td><td><b>Define the context</b>, the conditions under which a point is observed</td><td><b>Describe what we evaluate</b> to decide whether a point is unusual</td></tr>
-<tr><td>Question</td><td><b>Under what conditions?</b></td><td><b>What value or behaviour?</b></td></tr>
-<tr><td>Examples</td><td>Date, season, location</td><td>Temperature, humidity, air pressure</td></tr>
-<tr><td>Table example</td><td>Season</td><td>Temperature</td></tr>
+<figure class="fig"><svg viewBox="0 0 680 185" width="680" role="img" aria-label="Three-panel visual comparing supervised, semi-supervised, and unsupervised outlier detection">
+<!-- Supervised -->
+<rect x="6" y="8" width="214" height="170" rx="10" class="f-card"/>
+<rect x="6" y="8" width="214" height="170" rx="10" class="s-line"/>
+<text x="20" y="30" font-size="13" font-weight="700" class="f-accent2">Supervised</text>
+<text x="20" y="45" font-size="10.5" class="t-muted">Normal + outlier labels</text>
+<g class="f-accent2"><circle cx="48" cy="116" r="4"/><circle cx="66" cy="102" r="4"/><circle cx="80" cy="122" r="4"/><circle cx="58" cy="134" r="4"/><circle cx="92" cy="108" r="4"/><circle cx="74" cy="92" r="4"/><circle cx="100" cy="128" r="4"/></g>
+<line x1="128" y1="62" x2="112" y2="152" class="s-warn" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="176" cy="88" r="5" class="f-hot"/><circle cx="188" cy="124" r="5" class="f-hot"/>
+<text x="150" y="76" font-size="10" class="f-hot">rare outliers</text>
+<text x="20" y="166" font-size="10.5" class="t-muted">Risk: imbalance &amp; false alarms</text>
+
+<!-- Semi-supervised -->
+<rect x="233" y="8" width="214" height="170" rx="10" class="f-card"/>
+<rect x="233" y="8" width="214" height="170" rx="10" class="s-line"/>
+<text x="247" y="30" font-size="13" font-weight="700" class="f-accent">Semi-supervised</text>
+<text x="247" y="45" font-size="10.5" class="t-muted">Only normal labels (usually)</text>
+<ellipse cx="322" cy="112" rx="52" ry="34" class="s-accent" stroke-width="2" stroke-dasharray="5 3"/>
+<g class="f-accent2"><circle cx="296" cy="114" r="4"/><circle cx="312" cy="100" r="4"/><circle cx="326" cy="118" r="4"/><circle cx="308" cy="126" r="4"/><circle cx="338" cy="104" r="4"/><circle cx="348" cy="118" r="4"/><circle cx="322" cy="92" r="4"/></g>
+<circle cx="410" cy="84" r="5" class="f-hot"/>
+<text x="386" y="72" font-size="10" class="f-hot">outside?</text>
+<text x="247" y="166" font-size="10.5" class="t-muted">Learns boundary of "normal"</text>
+
+<!-- Unsupervised -->
+<rect x="460" y="8" width="214" height="170" rx="10" class="f-card"/>
+<rect x="460" y="8" width="214" height="170" rx="10" class="s-line"/>
+<text x="474" y="30" font-size="13" font-weight="700" class="f-warn">Unsupervised</text>
+<text x="474" y="45" font-size="10.5" class="t-muted">No labels at all</text>
+<g class="f-muted"><circle cx="508" cy="114" r="4"/><circle cx="524" cy="100" r="4"/><circle cx="538" cy="118" r="4"/><circle cx="520" cy="126" r="4"/><circle cx="550" cy="104" r="4"/><circle cx="560" cy="118" r="4"/><circle cx="534" cy="92" r="4"/></g>
+<circle cx="634" cy="82" r="11" class="s-hot" stroke-width="1.6" stroke-dasharray="3 2"/>
+<circle cx="634" cy="82" r="4.5" class="f-hot"/>
+<text x="474" y="166" font-size="10.5" class="t-muted">Assumes most points are normal</text>
+</svg><figcaption>Label availability determines how the normal boundary is learned: supervised separates two labelled classes, semi-supervised wraps known normal points, and unsupervised relies on majority structure.</figcaption></figure>
+
+<h3>Axis 2: Detection approaches <span class="src">p. 18</span></h3>
+<table class="compare"><thead><tr><th>Approach</th><th>How it identifies outliers</th><th>Core intuition &amp; examples</th></tr></thead><tbody>
+<tr><td><b>Statistical</b></td><td>Flags points that are <b>unlikely under an assumed or estimated data distribution</b></td><td>Parametric (bell curve $\mu, \sigma$) or nonparametric (boxplot IQR, histogram score — see 11.3)</td></tr>
+<tr><td><b>Proximity-based</b></td><td>Flags points that are <b>far from other points</b> or have <b>few nearby neighbours</b></td><td>Distance-based (large distance to neighbours) and local-density / neighbour-count views (isolated relative to a nearby cluster)</td></tr>
+<tr><td><b>Reconstruction-based</b></td><td>Flags points based on <b>how poorly a model can recreate the original data</b></td><td>A model trained to compress normal patterns produces a large reconstruction error on an anomaly</td></tr>
 </tbody></table>
-<p>A contextual outlier is identified by <b>examining behavioural attributes within a specific context</b>.</p>
 
-<h3>Contextual vs. global vs. local outliers <span class="src">p. 14</span></h3>
-<dl class="defs">
-<dt>Global outliers</dt><dd>Differ significantly from the <b>entire dataset</b>.</dd>
-<dt>Local outliers</dt><dd>Differ significantly from their <b>nearby points</b> (the <b>local neighbourhood</b>).</dd>
-<dt>Contextual outliers</dt><dd>Unusual under <b>specific conditions</b> such as time or location.</dd>
-</dl>
+<figure class="fig"><svg viewBox="0 0 680 205" width="680" role="img" aria-label="Comparison of distance-based global isolation versus local density / few nearby neighbours in proximity-based outlier detection">
+<!-- Left: Distance-based / far from others -->
+<rect x="6" y="8" width="326" height="188" rx="10" class="f-card"/>
+<rect x="6" y="8" width="326" height="188" rx="10" class="s-line"/>
+<text x="22" y="30" font-size="13" font-weight="700" class="f-accent2">Distance view · far from other points</text>
+<g class="f-accent2">
+  <circle cx="74" cy="118" r="4"/><circle cx="92" cy="104" r="4"/><circle cx="106" cy="122" r="4"/>
+  <circle cx="84" cy="136" r="4"/><circle cx="114" cy="108" r="4"/><circle cx="96" cy="90" r="4"/>
+  <circle cx="64" cy="104" r="4"/><circle cx="122" cy="128" r="4"/><circle cx="104" cy="142" r="4"/>
+</g>
+<circle cx="268" cy="84" r="42" class="s-hot" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="114" y1="108" x2="268" y2="84" class="s-warn" stroke-width="1.8" stroke-dasharray="4 3"/>
+<circle cx="268" cy="84" r="5.5" class="f-hot"/>
+<text x="158" y="90" font-size="11" class="f-warn">large distance</text>
+<text x="228" y="144" font-size="11" font-weight="700" class="f-hot">0 nearby neighbours</text>
+<text x="22" y="180" font-size="11" class="t-muted">Works well when outliers sit far from all clusters</text>
+
+<!-- Right: Density / Local neighbourhood view -->
+<rect x="348" y="8" width="326" height="188" rx="10" class="f-card"/>
+<rect x="348" y="8" width="326" height="188" rx="10" class="s-line"/>
+<text x="364" y="30" font-size="13" font-weight="700" class="f-accent">Local density view · sparse vs. dense clusters</text>
+<!-- Sparse cluster -->
+<ellipse cx="430" cy="116" rx="58" ry="44" class="s-muted" stroke-width="1.4" stroke-dasharray="4 3"/>
+<g class="f-accent2">
+  <circle cx="394" cy="100" r="4"/><circle cx="426" cy="88" r="4"/><circle cx="464" cy="104" r="4"/>
+  <circle cx="404" cy="136" r="4"/><circle cx="442" cy="126" r="4"/><circle cx="468" cy="138" r="4"/>
+  <circle cx="422" cy="148" r="4"/>
+</g>
+<text x="386" y="176" font-size="10.5" class="t-muted">Sparse cluster (normal)</text>
+<!-- Dense cluster -->
+<ellipse cx="586" cy="112" rx="28" ry="24" class="s-accent" stroke-width="1.6" stroke-dasharray="4 3"/>
+<g class="f-accent">
+  <circle cx="576" cy="106" r="3.6"/><circle cx="586" cy="102" r="3.6"/><circle cx="596" cy="108" r="3.6"/>
+  <circle cx="580" cy="118" r="3.6"/><circle cx="592" cy="119" r="3.6"/><circle cx="586" cy="111" r="3.6"/>
+  <circle cx="572" cy="114" r="3.6"/><circle cx="600" cy="116" r="3.6"/>
+</g>
+<text x="546" y="152" font-size="10.5" class="f-accent">Dense cluster</text>
+<!-- Local outlier near dense cluster -->
+<circle cx="634" cy="76" r="11" class="s-hot" stroke-width="1.6" stroke-dasharray="3 2"/>
+<circle cx="634" cy="76" r="5" class="f-hot"/>
+<text x="580" y="60" font-size="11" font-weight="700" class="f-hot">Local outlier (few</text>
+<text x="580" y="72" font-size="11" font-weight="700" class="f-hot">neighbours vs. cluster)</text>
+</svg><figcaption>Proximity-based detection flags points far from all others (left) or with far fewer nearby neighbours than an adjacent dense cluster (right, connecting to local outliers in 11.2).</figcaption></figure>
+
+<h3>Key challenges in practice</h3>
 <div class="grid two">
-<div class="tile"><h4>Local ⊂ contextual</h4><p>A <b>local outlier is a type of contextual outlier</b> where the <b>context is the local neighbourhood</b>.</p></div>
-<div class="tile"><h4>Global = "no context"</h4><p><b>Global outlier detection is a special case</b> of contextual detection where <b>no specific context</b> is considered.</p></div>
+<div class="tile"><h4>⚖️ Class imbalance &amp; false alarms</h4><p>Because real outliers are rare, supervised models struggle with imbalanced training sets and risk raising costly <b>false positives</b>.</p></div>
+<div class="tile"><h4>🧭 Defining "normal" &amp; context</h4><p>Normal behaviour changes by season, location, or user (contextual outliers), and new legitimate behaviours (novelties) must not stay flagged forever.</p></div>
+<div class="tile"><h4>📏 Application-specific measures</h4><p>No single distance or deviation formula works everywhere; the right measure depends on the data type and domain.</p></div>
+<div class="tile"><h4>🔗 Group relationships</h4><p>Collective outliers hide when points are inspected individually; detecting them requires modelling relationships across points.</p></div>
 </div>
 
-<h3>Flexibility and effectiveness <span class="src">p. 15</span></h3>
-<ul>
-<li>Contextual outlier analysis gives users <b>flexibility</b>: they can identify unusual points <b>under different contexts</b>.</li>
-<li>Its <b>quality depends on</b> two things:
-  <ol><li><b>Choosing relevant contextual attributes</b>: a bad context (e.g. day of week for temperature) gives meaningless results.</li>
-  <li><b>Measuring how much the behavioural attributes differ from the expected values within that context.</b></li></ol></li>
-</ul>
-
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Classify attributes:</b> given a dataset (e.g. <i>city, month, electricity usage</i>), say which are contextual (city, month) and which is behavioural (usage). The question to ask yourself: "Is this a condition, or the value being judged?"</li>
-<li><b>T/F:</b> "A local outlier can be seen as a contextual outlier." True (the context is the neighbourhood). "Global detection is a special case of contextual detection with no context." True.</li>
-<li>"Contextual" and "conditional" outlier are the <b>same thing</b>.</li></ul></div>
+<ul><li><b>Two axes are independent:</b> Axis 1 is <b>labelled data</b> (supervised / semi-supervised / unsupervised); Axis 2 is <b>detection approach</b> (statistical / proximity-based / reconstruction-based). A statistical method like IQR or histogram can be unsupervised.</li>
+<li><b>High-frequency MCQs:</b> Main challenge of supervised detection → <b>rare outliers cause imbalanced datasets</b> (and errors cause <b>false positives</b>). Trained only on normal observations → <b>semi-supervised</b>. No labels + assumes most observations are normal → <b>unsupervised</b>.</li>
+<li><b>Match the approach:</b> low probability under distribution → <b>statistical</b>; far from others / few nearby neighbours → <b>proximity-based</b>; model recreates it poorly → <b>reconstruction-based</b>.</li></ul></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Swapping the roles: the <b>contextual</b> attribute is the <i>condition</i> (season); the <b>behavioural</b> one is the <i>measured value</i> (temperature).</li>
-<li>Thinking 30 °C is "an outlier" with no context. Without a context it can't be judged as contextual.</li></ul></div>
+<ul><li>Mixing up Axis 1 and Axis 2 (e.g. calling "reconstruction-based" a label-availability category).</li>
+<li>Thinking semi-supervised uses only labelled outliers—it usually uses <b>limited labelled normal observations</b> to learn what normal looks like.</li></ul></div>

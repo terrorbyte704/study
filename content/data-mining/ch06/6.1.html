@@ -1,96 +1,122 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>A teacher shows you 1,000 emails, each already marked "spam" or "not spam". You study them, work out a rule, and then sort tomorrow's emails on your own. That is <b>classification</b>: learn from <b>labelled</b> examples, then predict the label of <b>new</b> ones. If nobody had marked the emails and you just grouped similar ones together, that would be <b>clustering</b> (unsupervised learning).</p></div>
+<p><b>Classification</b> is like learning from an answer key: you study past examples that already have labels ("Yes" or "No"), build a decision rule, and then label brand-new cases on your own. A <b>decision tree</b> turns that rule into a game of "20 questions"—asking the single most informative question first and splitting records down branches until each group agrees on one answer.</p></div>
 
-<h3>Supervised learning (classification) <span class="src">p. 4</span></h3>
-<ul>
-<li><b>Supervision:</b> the training data (observations or measurements) come with <b>labels</b> indicating the <b>class</b> each record belongs to.</li>
-<li><b>New data is classified</b> using the model built from the training set.</li>
-</ul>
-<table class="data"><thead><tr><th>Outlook</th><th>Temp</th><th>Humidity</th><th>Windy</th><th>Play Golf <small>(class label)</small></th></tr></thead><tbody>
-<tr><td>Rainy</td><td>Hot</td><td>High</td><td>False</td><td><b>No</b></td></tr>
-<tr><td>Rainy</td><td>Hot</td><td>High</td><td>True</td><td><b>No</b></td></tr>
-<tr><td>Overcast</td><td>Hot</td><td>High</td><td>False</td><td><b>Yes</b></td></tr>
-<tr><td>Sunny</td><td>Mild</td><td>High</td><td>False</td><td><b>Yes</b></td></tr>
-<tr><td>Sunny</td><td>Cool</td><td>Normal</td><td>False</td><td><b>Yes</b></td></tr>
-<tr><td>Sunny</td><td>Cool</td><td>Normal</td><td>True</td><td><b>No</b></td></tr>
-<tr><td>Overcast</td><td>Cool</td><td>Normal</td><td>True</td><td><b>Yes</b></td></tr>
-<tr><td>Rainy</td><td>Mild</td><td>High</td><td>False</td><td><b>No</b></td></tr>
-</tbody></table>
-<p class="muted">The slide's "training data with class label" (first 8 rows of the Play Golf data used all chapter). The last column is the label the model must learn to predict.</p>
-<figure class="fig"><svg viewBox="0 0 640 210" width="640" role="img" aria-label="Training instances go into model learning, which produces a prediction model; test instances go into the prediction model, which outputs positive or negative">
-<rect x="10" y="20" width="130" height="60" rx="8" class="f-card s-accent"/><text x="75" y="55" font-size="14" text-anchor="middle">Training instances</text>
-<line x1="140" y1="50" x2="215" y2="50" class="s-line" stroke-width="2"/><polygon points="215,44 227,50 215,56" class="f-muted"/>
-<rect x="228" y="20" width="150" height="60" rx="8" class="f-card s-warn" stroke-width="2"/><text x="303" y="55" font-size="14" text-anchor="middle">Model learning</text>
-<line x1="303" y1="80" x2="303" y2="118" class="s-line" stroke-width="2"/><polygon points="297,118 303,130 309,118" class="f-muted"/>
-<rect x="10" y="130" width="130" height="60" rx="8" class="f-card s-accent2"/><text x="75" y="165" font-size="14" text-anchor="middle">Test instances</text>
-<line x1="140" y1="160" x2="215" y2="160" class="s-line" stroke-width="2"/><polygon points="215,154 227,160 215,166" class="f-muted"/>
-<rect x="228" y="130" width="150" height="60" rx="8" class="f-card s-warn" stroke-width="2"/><text x="303" y="165" font-size="14" text-anchor="middle">Prediction model</text>
-<line x1="378" y1="150" x2="455" y2="120" class="s-line" stroke-width="2"/><line x1="378" y1="170" x2="455" y2="195" class="s-line" stroke-width="2"/>
-<ellipse cx="520" cy="115" rx="62" ry="20" class="f-card s-accent" stroke-width="2"/><text x="520" y="120" font-size="14" text-anchor="middle">Positive</text>
-<ellipse cx="520" cy="192" rx="62" ry="16" class="f-card s-hot" stroke-width="2"/><text x="520" y="197" font-size="14" text-anchor="middle">Negative</text>
-</svg><figcaption>Supervised learning: labelled training instances build the model; the model then labels new (test) instances.</figcaption></figure>
+<h3>1 · Supervised vs. Unsupervised &amp; Classification vs. Numeric Prediction <span class="src">pp. 4–6</span></h3>
+<p>In <b>supervised learning (classification)</b>, training records come with known <b>class labels</b>, and the learned model predicts labels for new data. In <b>unsupervised learning (clustering)</b>, class labels are <b>unknown</b>, and the goal is to discover whether natural groups exist (e.g., grouping aerial city-photo regions by visual similarity).</p>
 
-<h3>Unsupervised learning (clustering) <span class="src">p. 5</span></h3>
-<ul>
-<li>The <b>class labels of the training data are unknown</b>.</li>
-<li>Given a set of observations or measurements, the goal is to <b>establish the possible existence of classes or clusters</b> in the data.</li>
-<li>Slide example: <b>clustering image regions</b> (e.g. in an aerial city photo) based on <b>similar visual features</b>, with no one telling the algorithm what "road" or "park" means.</li>
-</ul>
-<table class="compare"><thead><tr><th></th><th>Supervised (classification)</th><th>Unsupervised (clustering)</th></tr></thead><tbody>
-<tr><td>Labels in training data</td><td><b>Known</b> (each record has its class)</td><td><b>Unknown</b></td></tr>
-<tr><td>Goal</td><td>Learn a model that <b>predicts the class</b> of new data</td><td><b>Discover</b> whether classes/clusters exist</td></tr>
-<tr><td>Example</td><td>Predict Play Golf = Yes/No</td><td>Group image regions by visual similarity</td></tr>
+<table class="compare"><thead><tr><th>Dimension</th><th>Classification</th><th>Numeric Prediction (Regression)</th><th>Clustering (Unsupervised)</th></tr></thead><tbody>
+<tr><td>Training labels</td><td><b>Known</b> (categorical)</td><td><b>Known</b> (continuous number)</td><td><b>Unknown</b></td></tr>
+<tr><td>Predicts / goal</td><td><b>Categorical</b> (discrete / nominal) class labels</td><td>Models <b>continuous-valued</b> functions to predict a number</td><td><b>Discover</b> possible classes or clusters</td></tr>
+<tr><td>Example</td><td>Play Golf = Yes / No; Spam / Not Spam</td><td>Predict an exam mark (e.g., 70) from study hours</td><td>Group image regions by visual features</td></tr>
 </tbody></table>
 
-<h3>Prediction problems: classification vs. numeric prediction <span class="src">p. 6</span></h3>
-<table class="compare"><thead><tr><th></th><th>Classification</th><th>Numeric prediction</th></tr></thead><tbody>
-<tr><td>Predicts</td><td><b>Categorical class labels</b> (discrete or nominal)</td><td>An unknown <b>numeric</b> target: models <b>continuous-valued functions</b></td></tr>
-<tr><td>How</td><td>Builds a model from the training set and the <b>class labels</b> (the values in a <b>classifying attribute</b>), then uses it to classify new data</td><td>Learns the <b>overall relationship</b> in the training data and uses it to predict a numeric value for new data</td></tr>
-<tr><td>Example</td><td>Play golf? Yes / No</td><td>Predict an exam mark (e.g. 70) from study hours</td></tr>
-</tbody></table>
-<figure class="fig"><svg viewBox="0 0 360 200" width="360" role="img" aria-label="Scatter of points rising left to right with a fitted straight line">
-<line x1="30" y1="180" x2="340" y2="180" class="s-line"/><line x1="30" y1="10" x2="30" y2="180" class="s-line"/>
-<line x1="40" y1="165" x2="330" y2="30" class="s-hot" stroke-width="2.5"/>
-<g class="f-accent2"><circle cx="50" cy="150" r="3.5"/><circle cx="70" cy="160" r="3.5"/><circle cx="85" cy="138" r="3.5"/><circle cx="100" cy="145" r="3.5"/><circle cx="118" cy="128" r="3.5"/><circle cx="135" cy="120" r="3.5"/><circle cx="150" cy="130" r="3.5"/><circle cx="168" cy="104" r="3.5"/><circle cx="185" cy="98" r="3.5"/><circle cx="200" cy="108" r="3.5"/><circle cx="220" cy="80" r="3.5"/><circle cx="238" cy="88" r="3.5"/><circle cx="255" cy="66" r="3.5"/><circle cx="272" cy="70" r="3.5"/><circle cx="290" cy="48" r="3.5"/><circle cx="310" cy="40" r="3.5"/></g>
-<text x="185" y="197" font-size="12" class="t-muted" text-anchor="middle">input (e.g. study hours)</text>
-</svg><figcaption>Numeric prediction: the model learns the overall relationship (the line) and predicts a number for a new input.</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 660 220" width="660" role="img" aria-label="Two-step classification pipeline: Step 1 trains a model from labelled training instances; Step 2 validates and tests on independent test instances before deploying on new data">
+<text x="15" y="18" font-size="12" font-weight="700" class="f-accent">STEP 1 · MODEL CONSTRUCTION (TRAINING)</text>
+<rect x="15" y="28" width="140" height="52" rx="8" class="f-card s-accent" stroke-width="1.8"/><text x="85" y="50" font-size="13" text-anchor="middle" font-weight="700">Training Set</text><text x="85" y="67" font-size="11" class="t-muted" text-anchor="middle">known class labels</text>
+<line x1="155" y1="54" x2="218" y2="54" class="s-line" stroke-width="2"/><polygon points="218,48 230,54 218,60" class="f-muted"/>
+<rect x="230" y="28" width="160" height="52" rx="8" class="f-card s-warn" stroke-width="2"/><text x="310" y="50" font-size="13" text-anchor="middle" font-weight="700">Learning Algorithm</text><text x="310" y="67" font-size="11" class="t-muted" text-anchor="middle">tree / rules / formula</text>
+<line x1="310" y1="80" x2="310" y2="122" class="s-line" stroke-width="2"/><polygon points="304,122 310,134 316,122" class="f-muted"/>
+<rect x="440" y="28" width="205" height="52" rx="8" class="f-card s-accent2" stroke-width="1.5" stroke-dasharray="5 3"/><text x="542" y="50" font-size="12" text-anchor="middle" font-weight="700">Validation (Dev) Set</text><text x="542" y="67" font-size="11" class="t-muted" text-anchor="middle">optional: select / refine models</text>
+<line x1="440" y1="54" x2="392" y2="54" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3"/>
 
-<h3>Step 1 · Model construction and training <span class="src">p. 7</span></h3>
+<text x="15" y="122" font-size="12" font-weight="700" class="f-accent2">STEP 2 · TESTING &amp; DEPLOYMENT</text>
+<rect x="15" y="134" width="140" height="52" rx="8" class="f-card s-accent2" stroke-width="1.8"/><text x="85" y="156" font-size="13" text-anchor="middle" font-weight="700">Independent Test Set</text><text x="85" y="173" font-size="11" class="t-muted" text-anchor="middle">unseen during training</text>
+<line x1="155" y1="160" x2="218" y2="160" class="s-line" stroke-width="2"/><polygon points="218,154 230,160 218,166" class="f-muted"/>
+<rect x="230" y="134" width="160" height="52" rx="8" class="f-card s-warn" stroke-width="2"/><text x="310" y="156" font-size="13" text-anchor="middle" font-weight="700">Prediction Model</text><text x="310" y="173" font-size="11" class="t-muted" text-anchor="middle">compare predicted vs. known</text>
+<line x1="390" y1="160" x2="452" y2="160" class="s-line" stroke-width="2"/><polygon points="452,154 464,160 452,166" class="f-muted"/>
+<rect x="464" y="134" width="180" height="52" rx="8" class="f-card s-accent" stroke-width="2"/><text x="554" y="156" font-size="13" text-anchor="middle" font-weight="700">Estimate Accuracy → Deploy</text><text x="554" y="173" font-size="11" class="t-muted" text-anchor="middle">if acceptable, classify new data</text>
+</svg><figcaption>Two-step classification workflow: construct the model on the training set, refine on a validation set if needed, evaluate on an independent test set, then deploy.</figcaption></figure>
+
+<h3>2 · The Two-Step Classification Process <span class="src">pp. 7–8</span></h3>
 <dl class="defs">
-<dt>Model</dt><dd>Can be represented as <b>decision trees, rules, mathematical formulas</b>, or other forms.</dd>
-<dt>Assumption</dt><dd>Each sample belongs to a <b>predefined class</b> (its <b>class label</b>).</dd>
-<dt>Training set</dt><dd>The set of samples used for <b>model construction</b>.</dd>
+<dt>Step 1 · Model Construction (Training)</dt><dd>Each sample is assumed to belong to a <b>predefined class</b> (its class label). The <b>training set</b> is used to build a model represented as <b>decision trees, classification rules, mathematical formulas</b>, or other forms.</dd>
+<dt>Step 2 · Model Testing &amp; Validation</dt><dd>Estimate accuracy on a <b>test set independent of the training set</b> (comparing known labels against model predictions): $\text{Accuracy} = \frac{\text{correctly classified test samples}}{\text{total test samples}}$. If a test set is used to <b>select or refine models</b>, it is called a <b>validation (development) set</b>. If accuracy is acceptable, <b>deploy</b> the model on new unlabelled data.</dd>
 </dl>
 
-<h3>Step 2 · Model validation and testing, then deployment <span class="src">p. 8</span></h3>
-<ul>
-<li><b>Test:</b> estimate the <b>accuracy</b> of the model.
-  <ul><li>Compare the <b>known label</b> of each test sample with the <b>result the model gives</b>.</li>
-  <li><b>Accuracy</b> = % of test-set samples that are <b>correctly classified</b> by the model.</li>
-  <li>The test set must be <b>independent of the training set</b> (otherwise the model is graded on questions it has already seen).</li></ul></li>
-<li><b>Validation:</b> if the test set is used to <b>select or refine models</b>, it is called a <b>validation (or development) set</b>.</li>
-<li><b>Model deployment:</b> if the accuracy is <b>acceptable</b>, use the model to classify <b>new data</b>.</li>
-</ul>
-<figure class="fig"><svg viewBox="0 0 660 90" width="660" role="img" aria-label="Four stages: training set to build model, validation set to refine, test set to estimate accuracy, deploy on new data">
-<rect x="5" y="20" width="145" height="50" rx="8" class="f-card s-accent"/><text x="77" y="42" font-size="13" text-anchor="middle">1 · Construct</text><text x="77" y="60" font-size="11" class="t-muted" text-anchor="middle">training set</text>
-<rect x="175" y="20" width="145" height="50" rx="8" class="f-card s-warn"/><text x="247" y="42" font-size="13" text-anchor="middle">Validate</text><text x="247" y="60" font-size="11" class="t-muted" text-anchor="middle">select / refine models</text>
-<rect x="345" y="20" width="145" height="50" rx="8" class="f-card s-accent2"/><text x="417" y="42" font-size="13" text-anchor="middle">2 · Test</text><text x="417" y="60" font-size="11" class="t-muted" text-anchor="middle">independent test set</text>
-<rect x="515" y="20" width="140" height="50" rx="8" class="f-card s-accent"/><text x="585" y="42" font-size="13" text-anchor="middle">Deploy</text><text x="585" y="60" font-size="11" class="t-muted" text-anchor="middle">if accuracy acceptable</text>
-<g class="s-line" stroke-width="2"><line x1="150" y1="45" x2="172" y2="45"/><line x1="320" y1="45" x2="342" y2="45"/><line x1="490" y1="45" x2="512" y2="45"/></g>
-</svg><figcaption>The classification process: construct → (validate) → test → deploy.</figcaption></figure>
-<div class="worked"><div class="worked-title">🧮 Worked example: test-set accuracy</div>
-<ol class="steps"><li><b>Given:</b> a test set of 50 labelled samples (not used in training); the model's prediction matches the known label for 45 of them.</li>
-<li><b>Formula:</b> Accuracy = correctly classified ÷ total test samples</li>
-<li><b>Substitute:</b> 45 ÷ 50</li>
-<li><b>Compute:</b> 0.90</li></ol>
-<div class="verdict">Answer: accuracy = 90%. If 90% is acceptable for the application, the model is deployed.</div></div>
+<h3>3 · Decision Tree Structure &amp; the Play Golf Dataset <span class="src">p. 10</span></h3>
+<p>This 14-record dataset (<b>9 Yes, 5 No</b>) is used throughout the chapter for both Decision Trees (6.1–6.2) and Naïve Bayes (6.3).</p>
+<table class="data"><thead><tr><th>#</th><th>Outlook</th><th>Temp</th><th>Humidity</th><th>Windy</th><th>Play Golf</th><th>#</th><th>Outlook</th><th>Temp</th><th>Humidity</th><th>Windy</th><th>Play Golf</th></tr></thead><tbody>
+<tr><td>1</td><td>Rainy</td><td>Hot</td><td>High</td><td>False</td><td><b>No</b></td><td>8</td><td>Rainy</td><td>Mild</td><td>High</td><td>False</td><td><b>No</b></td></tr>
+<tr><td>2</td><td>Rainy</td><td>Hot</td><td>High</td><td>True</td><td><b>No</b></td><td>9</td><td>Rainy</td><td>Cool</td><td>Normal</td><td>False</td><td><b>Yes</b></td></tr>
+<tr><td>3</td><td>Overcast</td><td>Hot</td><td>High</td><td>False</td><td><b>Yes</b></td><td>10</td><td>Sunny</td><td>Mild</td><td>Normal</td><td>False</td><td><b>Yes</b></td></tr>
+<tr><td>4</td><td>Sunny</td><td>Mild</td><td>High</td><td>False</td><td><b>Yes</b></td><td>11</td><td>Rainy</td><td>Mild</td><td>Normal</td><td>True</td><td><b>Yes</b></td></tr>
+<tr><td>5</td><td>Sunny</td><td>Cool</td><td>Normal</td><td>False</td><td><b>Yes</b></td><td>12</td><td>Overcast</td><td>Mild</td><td>High</td><td>True</td><td><b>Yes</b></td></tr>
+<tr><td>6</td><td>Sunny</td><td>Cool</td><td>Normal</td><td>True</td><td><b>No</b></td><td>13</td><td>Overcast</td><td>Hot</td><td>Normal</td><td>False</td><td><b>Yes</b></td></tr>
+<tr><td>7</td><td>Overcast</td><td>Cool</td><td>Normal</td><td>True</td><td><b>Yes</b></td><td>14</td><td>Sunny</td><td>Mild</td><td>High</td><td>True</td><td><b>No</b></td></tr>
+</tbody></table>
+<p class="muted">Dataset source on slide p. 10: <a href="https://www.saedsayad.com/decision_tree.htm" target="_blank" rel="noopener">https://www.saedsayad.com/decision_tree.htm</a></p>
+
+<figure class="fig"><svg viewBox="0 0 600 255" width="580" role="img" aria-label="Decision tree for Play Golf: root outlook splits into Sunny to windy (False Yes, True No), Overcast to leaf Yes, and Rainy to humidity (Normal Yes, High No)">
+<g class="s-line" stroke-width="1.8"><line x1="300" y1="44" x2="130" y2="112"/><line x1="300" y1="44" x2="300" y2="112"/><line x1="300" y1="44" x2="470" y2="112"/>
+<line x1="130" y1="138" x2="65" y2="205"/><line x1="130" y1="138" x2="195" y2="205"/><line x1="470" y1="138" x2="405" y2="205"/><line x1="470" y1="138" x2="535" y2="205"/></g>
+<rect x="245" y="14" width="110" height="32" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="300" y="35" font-size="14" text-anchor="middle" font-weight="700">Outlook?</text>
+<rect x="85" y="110" width="90" height="30" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="130" y="130" font-size="14" text-anchor="middle" font-weight="700">Windy?</text>
+<rect x="415" y="110" width="110" height="30" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="470" y="130" font-size="14" text-anchor="middle" font-weight="700">Humidity?</text>
+<rect x="272" y="110" width="56" height="30" rx="6" class="f-accent" opacity=".88"/><text x="300" y="130" font-size="14" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="37" y="205" width="56" height="30" rx="6" class="f-accent" opacity=".88"/><text x="65" y="225" font-size="14" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="167" y="205" width="56" height="30" rx="6" class="f-hot" opacity=".88"/><text x="195" y="225" font-size="14" text-anchor="middle" font-weight="700">No</text>
+<rect x="377" y="205" width="56" height="30" rx="6" class="f-accent" opacity=".88"/><text x="405" y="225" font-size="14" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="507" y="205" width="56" height="30" rx="6" class="f-hot" opacity=".88"/><text x="535" y="225" font-size="14" text-anchor="middle" font-weight="700">No</text>
+<g font-size="12" class="t-muted"><text x="178" y="72">Sunny</text><text x="307" y="82">Overcast</text><text x="386" y="72">Rainy</text>
+<text x="56" y="176">False</text><text x="172" y="176">True</text><text x="382" y="176">Normal</text><text x="512" y="176">High</text></g>
+<text x="10" y="34" font-size="11" class="t-muted">Root node</text><text x="10" y="130" font-size="11" class="t-muted">Internal nodes</text><text x="10" y="224" font-size="11" class="t-muted">Leaf nodes</text>
+</svg><figcaption>Anatomy of a decision tree: root and internal nodes test an attribute, branches represent attribute values, and leaves output the predicted class. (6.2 derives this exact tree using Information Gain.)</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🌳 Worked trace: classifying a new day &amp; reading rules</div>
+<ol class="steps">
+<li><b>New record:</b> Outlook = Sunny, Temp = Hot, Humidity = High, Windy = False.</li>
+<li><b>Trace:</b> Root <b>Outlook?</b> → Sunny → internal node <b>Windy?</b> → False → leaf <b>Yes</b>.</li>
+<li><b>Note:</b> Temp and Humidity were never tested—each path uses only the attributes along it.</li>
+</ol>
+<div class="verdict">Every root-to-leaf path is an equivalent <b>IF-THEN rule</b>—for example: <code>IF Outlook = Sunny AND Windy = False THEN Play = Yes</code>.</div></div>
+
+<h3>4 · Basic Decision Tree Algorithm &amp; Stopping Conditions <span class="src">pp. 11–12</span></h3>
+<p>Decision tree induction is a <b>top-down, recursive, divide-and-conquer</b> algorithm:</p>
+<ol>
+<li>Start with <b>all training examples at the root</b>.</li>
+<li>Select the best splitting attribute using only the <b>training examples at the current node</b> and a heuristic or statistical measure (e.g., <b>information gain</b> or the <b>Gini index</b>).</li>
+<li>Partition examples recursively along one branch per value of the chosen attribute.</li>
+</ol>
+<table class="compare"><thead><tr><th>Stopping condition</th><th>What it means</th><th>Leaf prediction</th></tr></thead><tbody>
+<tr><td>All samples belong to the <b>same class</b></td><td>Node is <b>pure</b> (e.g., Overcast: 4 Yes, 0 No)</td><td>Assign that class (<b>Yes</b>)</td></tr>
+<tr><td><b>No remaining attributes</b> for further partitioning</td><td>Every attribute has been used on this path</td><td><b>Majority voting</b> among node samples</td></tr>
+<tr><td><b>No samples left</b> in a branch</td><td>A branch value never occurred in this subset</td><td>Majority class of the <b>parent</b> node</td></tr>
+</tbody></table>
+
+<h3>5 · Handling Continuous-Valued Attributes <span class="src">p. 13</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Method 1 · Discretize</h4><p>Convert continuous values into fixed ranges and treat them as categorical (e.g., age: &lt; 20, 20–30, 30–40, 40–50, &gt; 50).</p></div>
+<div class="tile"><h4>Method 2 · Best Binary Split Point</h4><p>Sort the values of $A$, test every adjacent midpoint as a candidate $P$, and pick the $P$ giving the <b>maximum information gain</b> for $A \le P$ vs. $A &gt; P$.</p></div>
+</div>
+<div class="formula">$$\text{split point}_i = \frac{a_i + a_{i+1}}{2}$$</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: candidate split points (slide values)</div>
+<ol class="steps">
+<li><b>Given (sorted):</b> $15, 18, 21, 22, 24, 25, 29, 31$ ($n = 8$ distinct values → $n - 1 = 7$ candidates).</li>
+<li><b>Midpoints:</b> $(15+18)/2 = 16.5$, $(18+21)/2 = 19.5$, $21.5$, $23$, $24.5$, $27$, $30$.</li>
+</ol>
+<div class="verdict">Compute Information Gain for each binary split $A \le P$ vs. $A &gt; P$ (worked in 6.2) and choose the highest gain. Equal adjacent values add no useful split.</div></div>
+
+<h3>6 · Strengths &amp; Weaknesses of Decision Trees <span class="src">pp. 14–15</span></h3>
+<div class="grid two">
+<div class="tile"><h4>✅ Strengths (8)</h4><ul>
+<li><b>White box</b> &amp; <b>easy to explain</b> (every path is a clear rule)</li>
+<li><b>Easy to implement</b> &amp; <b>efficient</b> (fast build &amp; classify)</li>
+<li><b>Tolerates missing data</b>; handles <b>categorical &amp; continuous</b> types</li>
+<li><b>No normalisation needed</b> (scale-invariant thresholds)</li>
+<li><b>Non-parametric</b>: no data-distribution or attribute-independence assumption</li></ul></div>
+<div class="tile"><h4>❌ Weaknesses (4)</h4><ul>
+<li><b>Unstable &amp; sensitive to noise</b>: a tiny data change can alter the whole tree</li>
+<li><b>Accuracy may not be good enough</b> on some datasets</li>
+<li><b>Optimal splitting is NP-hard</b> → relies on <b>greedy</b> local splits</li>
+<li><b>Overfitting</b>: deep trees can memorise training noise (see 6.6)</li></ul></div>
+</div>
+<figure class="fig"><img src="img/dt-instability.webp" alt="Two partitions of nearly identical 2-D data showing how shifting one point completely changes the decision tree splits" width="700"><figcaption>Decision-tree instability: shifting a single point (* on the left vs. † on the right) produces completely different splits.</figcaption></figure>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>MCQ:</b> "Training data are accompanied by class labels" → <b>supervised</b> learning / classification. "Class labels unknown, find groups" → <b>unsupervised</b> / clustering.</li>
-<li><b>Classify the task (CLO2):</b> predicting a <b>category</b> (spam/not, pass/fail) is classification; predicting a <b>number</b> (price, mark, temperature) is numeric prediction.</li>
-<li><b>T/F:</b> "The test set should overlap with the training set." False: it must be <b>independent</b>.</li>
-<li><b>T/F:</b> "A test set used to choose between models is called a validation (development) set." True.</li></ul></div>
+<ul><li><b>Past MCQ (2024-221 Q1.11):</b> Classification predicts <b>categorical</b> labels; regression (numeric prediction) predicts <b>numeric</b> values.</li>
+<li><b>Algorithm &amp; stopping:</b> Top-down, recursive, divide-and-conquer; 3 stopping conditions (same class / no attributes / no samples); leaf = <b>majority voting</b>.</li>
+<li><b>Continuous attributes:</b> Always <b>sort first</b>, then form midpoints $(a_i + a_{i+1})/2$, and pick maximum information gain.</li>
+<li><b>Pros/cons traps:</b> Trees do <b>not</b> need normalisation (unlike k-NN) and do <b>not</b> assume attribute independence (unlike Naïve Bayes).</li></ul></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Calling clustering "classification". Clustering has <b>no</b> labels to learn from.</li>
-<li>Measuring accuracy on the <b>training</b> data. Accuracy is estimated on the independent <b>test</b> set.</li>
-<li>Thinking numeric prediction is a kind of classification because both "predict". The difference is the <b>type of target</b>: discrete vs. continuous.</li></ul></div>
+<ul><li>Evaluating accuracy on the <b>training set</b> instead of an <b>independent test set</b>.</li>
+<li>Taking midpoints of an unsorted attribute list, or thinking greedy splitting guarantees a globally optimal tree.</li></ul></div>

@@ -1,181 +1,84 @@
 @4.1
-Q: What are patterns (in pattern mining)?
-A: Sets of items, subsequences, or substructures that occur frequently together (or are strongly correlated) in a data set. They represent intrinsic and important properties of the data.
+Q: What are patterns in pattern mining, and name three real-life applications?
+A: Sets of items, subsequences, or substructures occurring frequently together (or strongly correlated). Applications: market basket analysis, cross-marketing, catalog/shelf design, sale campaigns, Web log analysis, and biological sequence analysis.
 
-Q: Two example questions pattern discovery can answer?
-A: What products were often purchased together? (itemsets) and What are the subsequent purchases after buying an iPad? (sequences)
+Q: Absolute support vs. relative support of an itemset $X$?
+A: Absolute support $\text{sup}(X)$ = count of transactions containing <b>all</b> items in $X$. Relative support $s(X) = \text{sup}(X)/N = P(X)$, the fraction of transactions containing $X$.
 
-Q: Name data-mining tasks for which pattern discovery is a foundation.
-A: Association, correlation and causality analysis; sequential and structural (sub-graph) patterns; classification (discriminative pattern-based analysis); cluster analysis (pattern-based subspace clustering).
+Q: What are the two steps of association rule mining, and in what order?
+A: <b>Step 1:</b> Find all frequent itemsets satisfying $s(X) \ge \text{minsup}$. <b>Step 2:</b> Generate strong rules $X \to Y$ from frequent itemsets satisfying $c(X \to Y) \ge \text{minconf}$. Support ALWAYS comes before confidence.
+
+Q: Formula for support and confidence of rule $X \to Y$, and is confidence symmetric?
+A: $s(X \to Y) = \text{sup}(X \cup Y)/N$; $c(X \to Y) = \text{sup}(X \cup Y)/\text{sup}(X) = P(Y \mid X)$. Support is symmetric, but confidence is <b>not</b> symmetric (e.g., Beer → Diaper is 100%, Diaper → Beer is 75%).
+
+Q: Define a closed frequent pattern vs. a max-pattern, and state which is lossless vs. lossy.
+A: <b>Closed:</b> frequent with no superset having the <b>same support</b> (<b>lossless</b> — exact supports recoverable). <b>Max-pattern:</b> frequent with no <b>frequent</b> superset at all (<b>lossy</b> — exact sub-pattern supports lost).
+
+Q: What is the inclusion relationship between Frequent, Closed, and Maximal itemsets?
+A: $\text{Maximal} \subseteq \text{Closed} \subseteq \text{Frequent}$. Every maximal itemset is closed, but a closed itemset need not be maximal (e.g., $\{D\}:5$ in the slide TDB).
+
+Q: For $T_1 = \{a_1,\dots,a_{50}\}$ and $T_2 = \{a_1,\dots,a_{100}\}$ at $\text{minsup}=1$, how many frequent, closed, and max patterns exist?
+A: Frequent: $2^{100} - 1$. Closed: <b>2</b> ($\{a_1..a_{50}\}:2$ and $\{a_1..a_{100}\}:1$). Max: <b>1</b> ($\{a_1..a_{100}\}:1$).
 
 @4.2
-Q: Absolute vs relative support of an itemset X?
-A: Absolute support sup(X) = number of transactions containing X. Relative support s(X) = fraction of transactions containing X (the probability a transaction contains X).
+Q: Name the three major scalable frequent-itemset mining paradigms (Slide 22) and their representative algorithms.
+A: (1) <b>Level-wise, join-based:</b> Apriori; (2) <b>Vertical data format:</b> Eclat; (3) <b>Frequent pattern projection &amp; growth:</b> FP-Growth.
 
-Q: When is an itemset frequent?
-A: When its support is <b>no less than</b> the minsup threshold σ (support ≥ σ).
+Q: State the Downward Closure (Apriori) Property and the Apriori Pruning Principle.
+A: <b>Downward closure:</b> every subset of a frequent itemset must be frequent. <b>Pruning principle:</b> if any itemset is infrequent, its supersets should not even be generated.
 
-Q: What is a k-itemset? Give an example.
-A: An itemset containing k items. {Beer, Nuts, Diaper} is a 3-itemset.
+Q: True or False: If every subset of an itemset $S$ is frequent, then $S$ must be frequent.
+A: <b>False.</b> Example: $\{\text{Diaper}\}:4$ and $\{\text{Eggs}\}:3$ are both frequent ($\text{minsup}=3$), yet $\{\text{Diaper, Eggs}\}:2$ is infrequent. Surviving candidates still must be counted against the DB.
 
-Q: In the 5-transaction Beer/Diaper TDB, sup{Beer, Diaper} and s{Beer, Diaper}?
-A: sup = 3 (T1, T2, T3), s = 3/5 = 60%.
+Q: What are the two steps of Apriori candidate generation ($F_{k-1} \to C_k$)?
+A: <b>1. Self-join:</b> join $p, q \in F_{k-1}$ sharing their first $k-2$ items with $p.\text{item}_{k-1} &lt; q.\text{item}_{k-1}$. <b>2. Prune:</b> drop any candidate that has a $(k-1)$-subset missing from $F_{k-1}$.
 
-Q: minsup = 50% on 5 transactions: what count does an itemset need?
-A: At least 3 (50% of 5 = 2.5, and counts are whole numbers).
+Q: Why are items kept in sorted order and why does Apriori require $p.\text{item}_{k-1} &lt; q.\text{item}_{k-1}$?
+A: Sorting gives every itemset one canonical representation (so $abc, cab, bca$ aren't treated as different sets). The strict $&lt;$ condition prevents generating duplicate candidates and self-joins.
+
+Q: Given $F_3 = \{abc, abd, acd, ace, bcd\}$, what is $C_4$ after join and prune?
+A: Join produces $abcd$ ($abc+abd$) and $acde$ ($acd+ace$). Pruning removes $acde$ because $ade \notin F_3$ (and $cde \notin F_3$). Final $C_4 = \{abcd\}$.
+
+Q: In the slide Apriori trace (T10=ACD, T20=BCE, T30=ABCE, T40=BE, minsup=2), what are $F_1, F_2, F_3$ and how many scans?
+A: $F_1 = \{A,B,C,E\}$, $F_2 = \{AC, BC, BE, CE\}$, $F_3 = \{BCE\}:2$. Takes <b>3 DB scans</b> (and 2 strong rules at 80% minconf: $\{B,C\}\to\{E\}$ and $\{C,E\}\to\{B\}$ at 100%).
 
 @4.3
-Q: Formula for the confidence of X → Y?
-A: $c = \dfrac{\text{sup}(X \cup Y)}{\text{sup}(X)} = P(Y \mid X)$, the conditional probability that a transaction containing X also contains Y.
+Q: Compare Apriori vs. FP-Growth on search order, candidates, and DB scans.
+A: <b>Apriori:</b> BFS (level-wise), generates &amp; tests candidates, multiple DB scans. <b>FP-Growth:</b> DFS (pattern growth), <b>no candidate generation</b>, exactly <b>2 DB scans</b> to build the FP-Tree.
 
-Q: What is the support of a rule X → Y?
-A: The support of the itemset X ∪ Y (transactions containing <b>both</b> X and Y), e.g. s{Diaper, Beer} = 3/5 = 60%.
+Q: What is the f-list, and why are items in each transaction sorted by descending frequency before inserting into an FP-Tree?
+A: The <b>f-list</b> lists frequent 1-itemsets in descending frequency order (e.g., <code>f-c-a-b-m-p</code>). Putting the most frequent items closest to the root maximizes prefix sharing and keeps the tree compact.
 
-Q: Beer → Diaper vs Diaper → Beer in the Beer/Diaper TDB?
-A: Beer → Diaper (60%, 100%); Diaper → Beer (60%, 75%). Same support, different confidence.
+Q: What does the FP-Tree Header Table store, and what are node-links for?
+A: Each row stores a frequent item, its total frequency, and a pointer (head) to its <b>node-link</b> chain connecting every node of that item across the tree for fast conditional pattern base extraction.
 
-Q: Association rule mining: what is the task?
-A: Given minsup and minconf, find all rules X → Y (s, c) with s ≥ minsup and c ≥ minconf.
+Q: How do you build an item's conditional pattern base and conditional FP-tree?
+A: Follow the item's node-links and collect all <b>prefix paths above it</b>, each stamped with the <b>item's own node count</b>. Sum item counts across those paths and keep only items $\ge \text{min\_sup}$ to form the conditional FP-tree.
 
-Q: Is confidence symmetric?
-A: No. c(X → Y) = sup(X∪Y)/sup(X) and c(Y → X) = sup(X∪Y)/sup(Y). Only support is symmetric.
+Q: When does FP-Growth stop recursing, and how many patterns come from a single path of $n$ items?
+A: Stops when the conditional FP-tree is <b>empty</b> or a <b>single path</b>. A single path of $n$ nodes generates all $2^n - 1$ non-empty combinations in one shot (each appended with the conditioning item).
+
+Q: How does FP-Growth scale if the FP-Tree cannot fit in main memory?
+A: Do not build one giant tree; project the DB on frequent single items and mine an FP-tree per projected DB using either <b>Parallel projection</b> (space costly, parallelizable) or <b>Partition projection</b> (sequential, passes unprocessed prefixes onward).
 
 @4.4
-Q: Define a closed pattern.
-A: An itemset X that is frequent and has no super-pattern Y ⊃ X with the <b>same support</b>.
+Q: Contrast Objective vs. Subjective interestingness measures (Slide 42).
+A: <b>Objective:</b> data-driven statistics computed purely from the dataset (support, confidence, correlation). <b>Subjective:</b> user-dependent — query-based relevance or judged against a user's knowledge base (unexpectedness, freshness, timeliness).
 
-Q: Define a max-pattern.
-A: An itemset X that is frequent and has no <b>frequent</b> super-pattern Y ⊃ X.
+Q: Why did the Support–Confidence framework mislead on Basketball $\Rightarrow$ Cereal [40%, 66.7%]?
+A: Because 75% of all students eat cereal ($75\% &gt; 66.7\%$). Support–confidence ignores the consequent's baseline probability $s(C)$; playing basketball is actually <b>negatively</b> correlated with eating cereal ($\text{lift} = 0.89$).
 
-Q: Which compression is lossless and which is lossy?
-A: Closed patterns are lossless (all frequent patterns and their supports can be recovered). Max-patterns are lossy (supports of sub-patterns are lost).
+Q: Formula for Lift and how to interpret its values?
+A: $\text{lift}(B,C) = \frac{s(B\cup C)}{s(B)\,s(C)} = \frac{N \cdot n_{BC}}{n_B \cdot n_C}$. Value $= 1$: independent; $&gt; 1$: positive correlation; $&lt; 1$: negative correlation.
 
-Q: TDB1: T1 = {a1..a50}, T2 = {a1..a100}, minsup = 1. Number of frequent, closed and max patterns?
-A: Frequent: $2^{100} - 1$. Closed: 2 ({a1..a50}: 2, {a1..a100}: 1). Max: 1 ({a1..a100}: 1).
+Q: Formula for $\chi^2$ and expected cell count $E$, plus how to determine correlation direction?
+A: $\chi^2 = \sum \frac{(O-E)^2}{E}$ with $E = \frac{\text{row total} \times \text{col total}}{N}$ (2×2 critical value $3.841$ at $df=1, \alpha=0.05$). Because $\chi^2 \ge 0$, compare <b>Observed vs. Expected in the $(B,C)$ cell</b> ($O &gt; E$ positive, $O &lt; E$ negative).
 
-Q: Is every closed itemset maximal? Is every maximal itemset closed?
-A: Closed ⇏ maximal (e.g. {D}: 5 is closed, not maximal). Maximal ⇒ closed. So max ⊆ closed ⊆ frequent.
+Q: Define a null transaction ($\neg B\neg C$ / $\neg m\neg c$) and null-invariance. Which measures are NOT null-invariant?
+A: A <b>null transaction</b> contains <b>neither</b> of the two analyzed items ($\neg B\neg C$ / $\neg m\neg c$, also written $f_{00}$). A measure is <b>null-invariant</b> if changing $\neg B\neg C$ leaves its value unchanged. <b>Lift and $\chi^2$ are NOT null-invariant</b>.
 
-Q: TDB {ACD, BCD, ABCD, BD, ABCD}, minsup 3: closed and maximal itemsets?
-A: Closed (5): {D}, {B,D}, {C,D}, {A,C,D}, {B,C,D}. Maximal (2): {A,C,D}, {B,C,D}. (11 frequent in total.)
+Q: List the five null-invariant measures, their range, and their exam status on Slide 47.
+A: <b>Allconf, Jaccard, Cosine, Kulc (Kulczynski), and MaxConf</b> — all lie in $[0, 1]$ and never use $\neg B\neg C$ or $N$. <span class="tag">Read-only formulas on Slide 47</span>: focus on their conceptual meaning (min/union/geometric mean/arithmetic average/max of directional confidences) rather than memorizing formulas.
 
-@4.5
-Q: State the downward closure (Apriori) property.
-A: Any subset of a frequent itemset must be frequent. Equivalently, if any subset of S is infrequent, S cannot be frequent.
-
-Q: State the Apriori pruning principle.
-A: If any itemset is infrequent, its supersets should not even be generated.
-
-Q: T/F: If all subsets of an itemset are frequent, the itemset is frequent.
-A: False. Example: {Diaper} = 4 and {Eggs} = 3 are frequent (minsup 3) but {Diaper, Eggs} = 2 is not. Candidates still have to be counted.
-
-Q: The three major scalable frequent-pattern mining approaches?
-A: Level-wise, join-based: <b>Apriori</b>; vertical data format: <b>Eclat</b>; frequent pattern projection and growth: <b>FPgrowth</b>.
-
-@4.6
-Q: Outline the Apriori algorithm.
-A: Scan the DB once for frequent 1-itemsets; repeat: generate (k+1)-candidates from frequent k-itemsets, test them against the DB, k := k+1; until no frequent or candidate set can be generated; return all frequent itemsets.
-
-Q: C_k vs F_k in Apriori?
-A: C_k = candidate itemsets of size k (generated, not yet counted). F_k = frequent itemsets of size k (counted, support ≥ minsup).
-
-Q: Apriori example TDB {ACD, BCE, ABCE, BE}, minsup 2: F2 and F3?
-A: F2 = {AC, BC, BE, CE}; F3 = {BCE} (sup 2). D is dropped at level 1; AB and AE (sup 1) at level 2.
-
-Q: Is Apriori breadth-first or depth-first?
-A: Breadth-first (level-wise): it finds all frequent k-itemsets before moving to k+1, scanning the DB once per level.
-
-@4.7
-Q: The two steps of Apriori candidate generation?
-A: (1) Self-join F_k with itself; (2) prune candidates that have an infrequent subset.
-
-Q: F3 = {abc, abd, acd, ace, bcd}. What is C4?
-A: Join gives abcd and acde; acde is pruned because ade ∉ F3. C4 = {abcd}.
-
-Q: Join condition in the candidate-generation pseudo-code?
-A: p.item_1 = q.item_1, …, p.item_(k−2) = q.item_(k−2) and p.item_(k−1) &lt; q.item_(k−1). The "&lt;" avoids generating the same candidate twice.
-
-Q: Why must the items in each itemset be listed in an order?
-A: So every itemset has one consistent representation ({abc, cab, bca} are the same set but would otherwise be treated differently).
-
-@4.8
-Q: What motivated FP-growth?
-A: Apriori is breadth-first with candidate generation and repeated DB scans. FP-growth is depth-first: for a frequent itemset ρ, search only the transactions containing ρ, with no candidate generation.
-
-Q: What is the f-list and how is it built?
-A: The frequent single items sorted by frequency in descending order (e.g. f-c-a-b-m-p). Built in the first DB scan.
-
-Q: How is an FP-tree constructed?
-A: Second scan: for each transaction, keep only frequent items sorted in f-list order, and insert the list from the root, merging shared prefixes and accumulating counts.
-
-Q: What does the FP-tree header table contain?
-A: Each frequent item, its frequency, and the head of its node-link chain (links connecting all nodes of that item).
-
-@4.9
-Q: What is an item's conditional pattern base?
-A: Its conditional database: the transformed prefix paths of the item in the FP-tree, each with the count of the item's node (e.g. p: fcam:2, cb:1).
-
-Q: Conditional pattern base and conditional FP-tree of m in the slide example?
-A: Base: fca:2, fcab:1. Item totals f 3, c 3, a 3, b 1 → conditional FP-tree fca:3.
-
-Q: Frequent patterns containing m (min_sup 3, slide example)?
-A: m, fm, cm, am, fcm, fam, cam, fcam, all with support 3.
-
-Q: Why does b produce no patterns in the slide example?
-A: Its base fca:1, f:1, c:1 gives totals f 2, c 2, a 1, all below min_sup 3, so its conditional FP-tree is empty (ϕ).
-
-@4.10
-Q: When does FP-growth stop recursing?
-A: When the conditional FP-tree is empty, or contains a single path (then all combinations of the path's items are frequent patterns).
-
-Q: Parallel projection vs partition projection?
-A: Parallel: project the DB on each frequent item at once; space costly, partitions processed in parallel. Partition: partition the DB in order and pass unprocessed parts to later partitions.
-
-Q: What if the FP-tree cannot fit in memory?
-A: Don't build it: project the DB on frequent single items and construct and mine an FP-tree for each projected DB.
-
-@4.11
-Q: Objective vs subjective interestingness measures?
-A: Objective: computed from data (support, confidence, correlation). Subjective: depend on the user (query-based; judged against one's knowledge base: unexpected, fresh, timely).
-
-Q: Why is play-basketball ⇒ eat-cereal [40%, 66.7%] misleading?
-A: 75% of all students eat cereal, more than 66.7%, so playing basketball actually lowers the chance of eating cereal. ¬play-basketball ⇒ eat-cereal [35%, 87.5%] is more telling.
-
-@4.12
-Q: Formula for lift and how to interpret it?
-A: $\text{lift}(B,C) = \dfrac{s(B\cup C)}{s(B)\,s(C)}$. = 1 independent, &gt; 1 positively correlated, &lt; 1 negatively correlated.
-
-Q: Lift of basketball (B) and cereal (C), and of ¬B and C?
-A: lift(B, C) = 0.40/(0.60×0.75) ≈ 0.89 (negative); lift(¬B, C) = 0.35/(0.40×0.75) ≈ 1.17 (positive).
-
-Q: χ² formula and expected count?
-A: $\chi^2 = \sum \dfrac{(O - E)^2}{E}$ over all cells; $E$ = row total × column total ÷ grand total.
-
-Q: χ² for the basketball/cereal table and its conclusion?
-A: 55.56 (expected 450, 300, 150, 100). Far above 3.841 → correlated; observed 400 &lt; expected 450 → negative association.
-
-@4.13
-Q: What is a null transaction?
-A: A transaction that contains neither of the two items being analysed (¬B¬C).
-
-Q: What does null-invariant mean? Which measures are not null-invariant?
-A: The value doesn't change with the number of null transactions. Lift and χ² are <b>not</b> null-invariant; AllConf, Jaccard, Cosine, Kulczynski and MaxConf are.
-
-Q: Dataset D (BC 100, ¬BC 1000, B¬C 1000, ¬B¬C 100000): lift and χ²?
-A: Lift 8.44 and χ² ≈ 670 (expected BC = 11.85), suggesting strong positive correlation, although B and C rarely occur together. The null transactions "spoil the soup".
-
-Q: What are p and q, and how do the null-invariant measures relate to them?
-A: p = s(A∪B)/s(A) = P(B|A), q = s(A∪B)/s(B) = P(A|B). The five null-invariant measures are min, max and mean variants of p and q.
-
-@4.14
-Q: Formula for the Imbalance Ratio?
-A: $IR(A,B) = \dfrac{|s(A) - s(B)|}{s(A) + s(B) - s(A\cup B)}$. 0 = balanced; near 1 = very imbalanced.
-
-Q: D4, D5, D6 all have Kulc = 0.5. How does IR differ?
-A: D4: IR = 0 (balanced); D5: IR = 0.89 (highly imbalanced); D6: IR = 0.99 (almost completely imbalanced).
-
-Q: Which measures does the slide recommend when null transactions dominate?
-A: Null-invariant measures such as Cosine or Kulczynski; Kulczynski + IR gives the overall score and the degree of imbalance.
-
-Q: In DBLP, what suggests an advisor–advisee pair?
-A: A high Kulc with s(A∪B) = s(B) (all of B's papers are with A), i.e. very imbalanced directions: A is likely the advisor, B the advisee.
+Q: Why should Kulczynski be paired with the Imbalance Ratio ($IR$), and what is $IR$'s formula?
+A: $Kulc = 0.5$ cannot distinguish a balanced relation ($0.5, 0.5$) from a one-sided relation ($0.01, 0.99$). The active Slide 50 formula $IR(A,B) = \frac{|s(A)-s(B)|}{s(A)+s(B)-s(A\cup B)}$ measures skewness ($0$ = balanced, $\to 1$ = highly imbalanced, e.g., advisor–advisee in DBLP).

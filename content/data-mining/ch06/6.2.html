@@ -1,75 +1,112 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>A decision tree is a game of "20 questions". Ask the single most useful question first ("What's the outlook?"), split the records by the answer, and keep asking new questions inside each group until every group is (almost) all one answer. To classify a new day you simply walk from the top question down to a leaf.</p></div>
+<p>If half the students passed and half failed, your uncertainty is at its maximum (a coin flip: <b>1 bit</b>). If everyone passed, uncertainty is <b>0</b>. <b>Entropy</b> measures that impurity, and <b>Information Gain</b> measures how much uncertainty disappears after splitting on an attribute. Because raw gain unfairly favours ID-like attributes with tons of branches, <b>Gain Ratio</b> divides by a split-breadth penalty.</p></div>
 
-<h3>The Play Golf training data <span class="src">p. 10</span></h3>
-<table class="data"><thead><tr><th>#</th><th>Outlook</th><th>Temp</th><th>Humidity</th><th>Windy</th><th>Play Golf</th></tr></thead><tbody>
-<tr><td>1</td><td>Rainy</td><td>Hot</td><td>High</td><td>False</td><td>No</td></tr>
-<tr><td>2</td><td>Rainy</td><td>Hot</td><td>High</td><td>True</td><td>No</td></tr>
-<tr><td>3</td><td>Overcast</td><td>Hot</td><td>High</td><td>False</td><td>Yes</td></tr>
-<tr><td>4</td><td>Sunny</td><td>Mild</td><td>High</td><td>False</td><td>Yes</td></tr>
-<tr><td>5</td><td>Sunny</td><td>Cool</td><td>Normal</td><td>False</td><td>Yes</td></tr>
-<tr><td>6</td><td>Sunny</td><td>Cool</td><td>Normal</td><td>True</td><td>No</td></tr>
-<tr><td>7</td><td>Overcast</td><td>Cool</td><td>Normal</td><td>True</td><td>Yes</td></tr>
-<tr><td>8</td><td>Rainy</td><td>Mild</td><td>High</td><td>False</td><td>No</td></tr>
-<tr><td>9</td><td>Rainy</td><td>Cool</td><td>Normal</td><td>False</td><td>Yes</td></tr>
-<tr><td>10</td><td>Sunny</td><td>Mild</td><td>Normal</td><td>False</td><td>Yes</td></tr>
-<tr><td>11</td><td>Rainy</td><td>Mild</td><td>Normal</td><td>True</td><td>Yes</td></tr>
-<tr><td>12</td><td>Overcast</td><td>Mild</td><td>High</td><td>True</td><td>Yes</td></tr>
-<tr><td>13</td><td>Overcast</td><td>Hot</td><td>Normal</td><td>False</td><td>Yes</td></tr>
-<tr><td>14</td><td>Sunny</td><td>Mild</td><td>High</td><td>True</td><td>No</td></tr>
+<h3>1 · Entropy $H(Y)$: Measuring Node Impurity <span class="src">p. 16</span></h3>
+<p>For a node $D$ with $m$ classes and class proportions $p_i = \frac{|C_{i,D}|}{|D|}$, entropy quantifies the expected information (uncertainty) needed to classify a record:</p>
+<div class="formula">$$H(D) = -\sum_{i=1}^{m} p_i \log_2(p_i)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$H(D)$</td><td>scalar ≥ 0 (bits)</td><td>Entropy (impurity) of node $D$; higher = more uncertain</td></tr>
+<tr><td>$m$</td><td>integer</td><td>Number of classes (2 for Yes/No or Pass/Fail)</td></tr>
+<tr><td>$p_i$</td><td>[0, 1]</td><td>Fraction of records in $D$ belonging to class $i$</td></tr>
 </tbody></table>
-<p class="muted">14 records: 9 Yes, 5 No. Row numbers are added here for reference. Source of the dataset on the slide: <a href="https://www.saedsayad.com/decision_tree.htm" target="_blank" rel="noopener">https://www.saedsayad.com/decision_tree.htm</a></p>
+<figure class="fig"><svg viewBox="0 0 640 205" width="640" role="img" aria-label="Left: binary entropy curve peaking at 1 bit for p=0.5 and hitting 0 at p=0 and p=1. Right: Student Attendance split reducing entropy from H=1 to weighted H=0.689 for Gain=0.311">
+<line x1="45" y1="168" x2="275" y2="168" class="s-line" stroke-width="1.5"/><line x1="45" y1="22" x2="45" y2="168" class="s-line" stroke-width="1.5"/>
+<path d="M45 168 C 58 78, 102 32, 160 32 C 218 32, 262 78, 275 168" class="s-accent2" stroke-width="2.5" fill="none"/>
+<line x1="160" y1="32" x2="160" y2="168" class="s-muted" stroke-dasharray="4 4"/>
+<circle cx="160" cy="32" r="4.5" class="f-warn"/><circle cx="45" cy="168" r="4" class="f-accent"/><circle cx="275" cy="168" r="4" class="f-accent"/>
+<g font-size="11" class="t-muted"><text x="38" y="36" text-anchor="end">1</text><text x="38" y="172" text-anchor="end">0</text><text x="45" y="185" text-anchor="middle">0 (pure)</text><text x="160" y="185" text-anchor="middle">0.5 (max)</text><text x="275" y="185" text-anchor="middle">1 (pure)</text><text x="160" y="201" text-anchor="middle">p = share of class 1 (m = 2)</text></g>
+<text x="160" y="18" font-size="12" font-weight="700" text-anchor="middle">Binary Entropy H(p)</text>
 
-<h3>The resulting tree <span class="src">p. 10</span></h3>
-<p>Decision tree construction is a <b>top-down, recursive, divide-and-conquer</b> process. On the golf data it produces:</p>
-<figure class="fig"><svg viewBox="0 0 560 250" width="560" role="img" aria-label="Decision tree: outlook at root; sunny leads to windy (false yes, true no); overcast leads to yes; rainy leads to humidity (normal yes, high no)">
-<g class="s-line" stroke-width="1.6"><line x1="280" y1="40" x2="120" y2="110"/><line x1="280" y1="40" x2="280" y2="110"/><line x1="280" y1="40" x2="440" y2="110"/>
-<line x1="120" y1="130" x2="60" y2="205"/><line x1="120" y1="130" x2="180" y2="205"/><line x1="440" y1="130" x2="380" y2="205"/><line x1="440" y1="130" x2="500" y2="205"/></g>
-<rect x="230" y="14" width="100" height="30" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="280" y="34" font-size="14" text-anchor="middle" font-weight="700">outlook?</text>
-<rect x="75" y="108" width="90" height="28" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="120" y="127" font-size="14" text-anchor="middle" font-weight="700">windy?</text>
-<rect x="385" y="108" width="110" height="28" rx="7" class="f-card s-accent2" stroke-width="2"/><text x="440" y="127" font-size="14" text-anchor="middle" font-weight="700">humidity?</text>
-<rect x="255" y="108" width="50" height="28" rx="5" class="f-accent" opacity=".85"/><text x="280" y="127" font-size="14" text-anchor="middle">Yes</text>
-<rect x="35" y="205" width="50" height="28" rx="5" class="f-accent" opacity=".85"/><text x="60" y="224" font-size="14" text-anchor="middle">Yes</text>
-<rect x="155" y="205" width="50" height="28" rx="5" class="f-hot" opacity=".85"/><text x="180" y="224" font-size="14" text-anchor="middle">No</text>
-<rect x="355" y="205" width="50" height="28" rx="5" class="f-accent" opacity=".85"/><text x="380" y="224" font-size="14" text-anchor="middle">Yes</text>
-<rect x="475" y="205" width="50" height="28" rx="5" class="f-hot" opacity=".85"/><text x="500" y="224" font-size="14" text-anchor="middle">No</text>
-<g font-size="12" class="t-muted"><text x="165" y="70">Sunny</text><text x="286" y="80">Overcast</text><text x="365" y="70">Rainy</text>
-<text x="55" y="172">False</text><text x="160" y="172">True</text><text x="360" y="172">Normal</text><text x="480" y="172">High</text></g>
-</svg><figcaption>Internal nodes test an attribute, branches are attribute values, leaves hold the predicted class. (6.5–6.6 show how this exact tree is built with information gain.)</figcaption></figure>
-<div class="worked"><div class="worked-title">🌳 Using the tree to classify a new day</div>
-<ol class="steps"><li><b>Given:</b> Outlook = Sunny, Temp = Hot, Humidity = High, Windy = False.</li>
-<li><b>Root:</b> outlook? → Sunny branch → reach node <b>windy?</b></li>
-<li><b>windy?</b> → False branch → leaf <b>Yes</b>.</li></ol>
-<div class="verdict">Prediction: Play Golf = Yes. Temp and Humidity were never asked: a path only uses the attributes on it.</div></div>
+<text x="475" y="18" font-size="12" font-weight="700" text-anchor="middle">Splitting 8 Students by Attendance</text>
+<line x1="475" y1="84" x2="390" y2="132" class="s-line" stroke-width="1.8"/><line x1="475" y1="84" x2="560" y2="132" class="s-line" stroke-width="1.8"/>
+<rect x="412" y="28" width="126" height="56" rx="8" class="f-card s-accent2" stroke-width="2"/>
+<text x="475" y="48" font-size="12" text-anchor="middle" font-weight="700">4 Pass, 4 Fail</text><text x="475" y="66" font-size="11" text-anchor="middle" class="t-muted">H(Y) = 1.000 bit</text>
+<rect x="330" y="132" width="120" height="50" rx="8" class="f-card s-accent" stroke-width="2"/>
+<text x="390" y="152" font-size="12" text-anchor="middle" font-weight="700">2 Pass, 0 Fail</text><text x="390" y="170" font-size="11" text-anchor="middle" class="t-muted">H = 0 (pure, w=2/8)</text>
+<rect x="500" y="132" width="120" height="50" rx="8" class="f-card s-warn" stroke-width="2"/>
+<text x="560" y="152" font-size="12" text-anchor="middle" font-weight="700">2 Pass, 4 Fail</text><text x="560" y="170" font-size="11" text-anchor="middle" class="t-muted">H = 0.918 (w=6/8)</text>
+<g font-size="11" class="t-muted"><text x="416" y="108" text-anchor="end">High</text><text x="534" y="108">Low</text></g>
+<text x="475" y="201" font-size="11" text-anchor="middle" class="f-accent">H(Y|X) = (2/8)(0) + (6/8)(0.918) = 0.689 → Gain = 0.311</text>
+</svg><figcaption>Left: Two-class entropy peaks at 1 bit for 50/50 and drops to 0 for pure nodes. Right: Slide pp. 16–18 Student Attendance example.</figcaption></figure>
 
-<h3>The basic algorithm <span class="src">p. 11</span></h3>
-<ol>
-<li>The tree is constructed in a <b>top-down, recursive, divide-and-conquer</b> manner.</li>
-<li><b>At start, all the training examples are at the root.</b></li>
-<li>Examples are <b>partitioned recursively</b> based on <b>selected attributes</b> (one branch per value of the chosen attribute).</li>
-<li>At each node, the attribute is selected using the <b>training examples at that node</b> and a <b>heuristic or statistical measure</b>, e.g. <b>information gain</b> (6.4) or the <b>Gini index</b>.</li>
+<ul>
+<li><b>Boundary cases:</b> Pure node ($p_1 = 1$) → $H = 0$ (using $0\log_2 0 = 0$). Equal split across $m$ classes → $H = \log_2 m$ (1 bit for $m=2$, 1.585 bits for $m=3$). Only proportions matter, not raw totals.</li>
+<li><b>Calculator tip:</b> Most calculators lack $\log_2$; use $\log_2 x = \dfrac{\ln x}{\ln 2} = \dfrac{\log_{10} x}{\log_{10} 2}$.</li>
+</ul>
+
+<h3>2 · Conditional Entropy &amp; Information Gain (ID3 / C4.5) <span class="src">pp. 17–19, 83</span></h3>
+<p>Splitting $D$ on attribute $A$ (with $v$ branches $D_1, \dots, D_v$) leaves a <b>weighted average</b> child entropy $H(D|A)$. <b>Information Gain</b> is the uncertainty removed; ID3/C4.5 picks the attribute with the <b>highest Gain</b>:</p>
+<div class="formula">$$H(D|A) = \sum_{j=1}^{v} \frac{|D_j|}{|D|}\, H(D_j) \qquad\qquad \text{Gain}(A) = H(D) - H(D|A)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$|D_j|/|D|$</td><td>weight in [0, 1]</td><td>Fraction of parent records routed to branch $j$</td></tr>
+<tr><td>$H(D|A)$</td><td>scalar ≥ 0</td><td>Conditional entropy: remaining uncertainty <b>after</b> splitting on $A$</td></tr>
+<tr><td>$\text{Gain}(A)$</td><td>scalar in $[0, H(D)]$</td><td>Reduction in uncertainty (0 = useless split; $H(D)$ = all children pure)</td></tr>
+</tbody></table>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: best split point for continuous Age (completing 6.1)</div>
+<ol class="steps">
+<li><b>Sorted values:</b> 15 (N), 18 (N), 21 (Y), 22 (Y), 24 (Y), 25 (N) → 3 Y, 3 N → $H(D) = 1$.</li>
+<li><b>Candidates:</b> $16.5, 19.5, 21.5, 23, 24.5$.</li>
+<li><b>At $P = 19.5$:</b> left $\{N,N\}$ ($H=0$, weight $2/6$); right $\{Y,Y,Y,N\}$ ($H = -\tfrac34\log_2\tfrac34 - \tfrac14\log_2\tfrac14 = 0.811$, weight $4/6$). $H(D|A) = \tfrac46(0.811) = 0.541 \implies \text{Gain} = 1 - 0.541 = \mathbf{0.459}$.</li>
+<li><b>Other gains:</b> $P=16.5 \to 0.191$, $P=21.5 \to 0.082$, $P=23 \to 0$, $P=24.5 \to 0.191$.</li>
 </ol>
-<div class="grid">
-<div class="tile"><h4>Top-down</h4><p>Start at the root with all data; work towards the leaves.</p></div>
-<div class="tile"><h4>Recursive</h4><p>The same procedure is repeated on each child's subset.</p></div>
-<div class="tile"><h4>Divide-and-conquer</h4><p>Split the problem into smaller sub-problems (subsets) and solve each one.</p></div>
-</div>
-<p class="muted">The Gini index is only named on the slide as an alternative measure; its formula is not part of these slides.</p>
+<div class="verdict">Best binary split: <b>Age ≤ 19.5</b> vs. <b>Age &gt; 19.5</b> (highest gain, 0.459).</div></div>
 
-<h3>When to stop, and how a leaf predicts <span class="src">p. 12</span></h3>
-<table class="compare"><thead><tr><th>Stopping condition</th><th>What it means</th><th>Golf example</th></tr></thead><tbody>
-<tr><td>All samples at the node belong to the <b>same class</b></td><td>The node is <b>pure</b>; nothing left to separate</td><td>Overcast: 4 Yes, 0 No → leaf Yes</td></tr>
-<tr><td><b>No remaining attributes</b> for further partitioning</td><td>Every attribute has already been used on this path</td><td>A mixed node at the bottom with no attributes left → majority vote</td></tr>
-<tr><td><b>No samples left</b></td><td>A branch value never occurs in this node's records</td><td>Under Sunny, Temp = Hot has 0 records (see 6.6)</td></tr>
+<h3>3 · Full Worked Example: Building the Play Golf Tree <span class="src">pp. 20–29</span></h3>
+<div class="worked"><div class="worked-title">🧮 Root split: choosing among Outlook, Humidity, Windy, Temp (14 rows: 9 Yes, 5 No)</div>
+<ol class="steps">
+<li><b>Parent entropy:</b> $H(\text{Play}) = -\tfrac{9}{14}\log_2\tfrac{9}{14} - \tfrac{5}{14}\log_2\tfrac{5}{14} = 0.4098 + 0.5305 = \mathbf{0.9403}$.</li>
+<li><b>Outlook:</b> Rainy (2Y/3N, $H=0.971$), Overcast (4Y/0N, $H=0$), Sunny (3Y/2N, $H=0.971$).<br>
+$H(\text{Play}|\text{Outlook}) = \tfrac{5}{14}(0.971) + \tfrac{4}{14}(0) + \tfrac{5}{14}(0.971) = 0.694 \implies \text{Gain}(\text{Outlook}) = 0.940 - 0.694 = \mathbf{0.246}$.</li>
+<li><b>Humidity:</b> Normal (6Y/1N, $H=0.592$), High (3Y/4N, $H=0.985$).<br>
+$H(\text{Play}|\text{Humidity}) = \tfrac{7}{14}(0.592) + \tfrac{7}{14}(0.985) = 0.788 \implies \text{Gain}(\text{Humidity}) = 0.940 - 0.788 = \mathbf{0.152}$ (slide rounds to $0.151$).</li>
+<li><b>Windy:</b> True (3Y/3N, $H=1$), False (6Y/2N, $H=0.811$).<br>
+$H(\text{Play}|\text{Windy}) = \tfrac{6}{14}(1) + \tfrac{8}{14}(0.811) = 0.892 \implies \text{Gain}(\text{Windy}) = 0.940 - 0.892 = \mathbf{0.048}$.</li>
+<li><b>Temp:</b> Hot (2Y/2N, $H=1$), Mild (4Y/2N, $H=0.918$), Cool (3Y/1N, $H=0.811$).<br>
+$H(\text{Play}|\text{Temp}) = \tfrac{4}{14}(1) + \tfrac{6}{14}(0.918) + \tfrac{4}{14}(0.811) = 0.911 \implies \text{Gain}(\text{Temp}) = 0.940 - 0.911 = \mathbf{0.029}$.</li>
+</ol>
+<div class="verdict"><b>Outlook</b> has the highest gain (<b>0.246</b>) → selected as the root node.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Recursive induction: Overcast, Sunny &amp; Rainy branches</div>
+<ol class="steps">
+<li><b>Overcast (4Y, 0N):</b> pure ($H = 0$) → immediately becomes leaf <b>Yes</b>.</li>
+<li><b>Sunny subset (5 rows: 3Y, 2N):</b> subset entropy $H(\text{Play}|\text{Sunny}) = 0.971$.<br>
+• <b>Windy:</b> False (3Y/0N, $H=0$), True (0Y/2N, $H=0$) → $H=0 \implies \text{Gain} = \mathbf{0.971}$ (winner!).<br>
+• <b>Temp:</b> Hot (0/0, empty weight 0), Mild (2Y/1N, $0.918$), Cool (1Y/1N, $1$) → $H = \tfrac35(0.918)+\tfrac25(1)=0.951 \implies \text{Gain} = 0.020$.<br>
+• <b>Humidity:</b> Normal (2Y/1N), High (1Y/1N) → same weights → $\text{Gain} = 0.020$.</li>
+<li><b>Rainy subset (5 rows: 2Y, 3N):</b> subset entropy $H(\text{Play}|\text{Rainy}) = 0.971$.<br>
+• <b>Humidity:</b> Normal (2Y/0N, $H=0$), High (0Y/3N, $H=0$) → $H=0 \implies \text{Gain} = \mathbf{0.971}$ (winner!).<br>
+• <b>Temp:</b> Hot (0Y/2N, $0$), Mild (1Y/1N, $1$), Cool (1Y/0N, $0$) → $H = \tfrac25(1) = 0.400 \implies \text{Gain} = 0.571$.<br>
+• <b>Windy:</b> True (1Y/1N, $1$), False (1Y/2N, $0.918$) → $H = \tfrac25(1)+\tfrac35(0.918) = 0.951 \implies \text{Gain} = 0.020$.</li>
+</ol>
+<div class="verdict">All leaves are now pure (Sunny → Windy; Overcast → Yes; Rainy → Humidity). Temperature is never used.</div></div>
+
+<div class="lab" data-lab="infogain"></div>
+
+<h3>4 · Gain Ratio: Fixing the Multi-Valued Attribute Bias <span class="src">p. 30</span></h3>
+<p><b>Problem:</b> Raw Information Gain is biased toward attributes with <b>many distinct values</b>. Splitting on <b>Student ID</b> creates one pure 1-record leaf per student (maximum gain!), yet fails completely on unseen students.</p>
+<p><b>Solution (C4.5):</b> Normalise Gain by <b>SplitInfo</b>—the entropy of the <b>branch sizes</b> (ignoring class labels)—and select the attribute with the <b>maximum Gain Ratio</b>:</p>
+<div class="formula">$$\text{SplitInfo}(D|A) = -\sum_{j=1}^{v} \frac{|D_j|}{|D|} \log_2\!\left(\frac{|D_j|}{|D|}\right) \qquad\qquad \text{GainRatio}(A) = \frac{\text{Gain}(A)}{\text{SplitInfo}(D|A)}$$</div>
+<ul>
+<li><b>Boundary cases:</b> $v$ equal branches give $\text{SplitInfo} = \log_2 v$ (2 branches → 1; 3 → 1.585; 14 IDs → $\log_2 14 = 3.807$ huge penalty). One single branch gives $\text{SplitInfo} = 0$ (undefined; splits nothing).</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: Gain Ratio on Play Golf root attributes</div>
+<table class="data"><thead><tr><th>Attribute</th><th>Branch sizes</th><th>Gain(A)</th><th>SplitInfo(D|A)</th><th>GainRatio(A)</th></tr></thead><tbody>
+<tr><td><b>Outlook</b></td><td>5, 4, 5</td><td>0.246</td><td>$-\tfrac{5}{14}\log_2\tfrac{5}{14}-\tfrac{4}{14}\log_2\tfrac{4}{14}-\tfrac{5}{14}\log_2\tfrac{5}{14} = 1.577$</td><td><b>0.156</b></td></tr>
+<tr><td>Humidity</td><td>7, 7</td><td>0.151</td><td>$-\tfrac{7}{14}\log_2\tfrac{7}{14}-\tfrac{7}{14}\log_2\tfrac{7}{14} = 1.000$</td><td>0.151</td></tr>
+<tr><td>Windy</td><td>6, 8</td><td>0.048</td><td>$0.985$</td><td>0.049</td></tr>
+<tr><td>Temp</td><td>4, 6, 4</td><td>0.029</td><td>$1.557$</td><td>0.019</td></tr>
 </tbody></table>
-<ul><li><b>Prediction: majority voting</b> is employed for classifying the leaf: the leaf predicts the most common class among its training samples.</li></ul>
-<div class="callout note"><div class="callout-title">📝 Note (clarification)</div><p>For an empty branch (no samples left) there is nothing to vote on inside it, so the usual practice is to use the majority class of its <b>parent</b> node.</p></div>
+<div class="verdict">Outlook still wins (0.156), but its lead over Humidity narrows sharply because Outlook's 3-way split gets penalised more than Humidity's 2-way split.</div></div>
+
+<div class="lab" data-lab="gainratio"></div>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>MCQ:</b> "Decision tree induction is a ___ process" → <b>top-down, recursive, divide-and-conquer</b> (not bottom-up).</li>
-<li><b>List question:</b> "Give the three conditions for stopping partitioning" → same class / no remaining attributes / no samples left.</li>
-<li><b>MCQ:</b> "How is a leaf labelled?" → <b>majority voting</b>.</li>
-<li><b>Apply-to-data:</b> given a tree and a new record, trace the path and give the class.</li></ul></div>
+<ul><li><b>Past MCQ (2024-221 Q1.1):</b> Given gains for 4 candidate attributes, ALWAYS pick the <b>highest Gain</b> (e.g., Sunny = 0.394).</li>
+<li><b>Apply-to-data (CLO4):</b> Compute $H(D)$, child entropies, weighted $H(D|A)$, and Gain (or SplitInfo &amp; GainRatio). Remember mirrored counts (2/3 and 3/2) share the same entropy, and pure nodes contribute 0.</li>
+<li><b>Why Gain Ratio?</b> Fixes Information Gain's bias toward many-valued attributes like Student ID.</li></ul></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Thinking the tree must use every attribute on every path. A path stops as soon as its node is pure.</li>
-<li>Choosing the attribute using <b>all</b> the data at every level. Below the root, only the records <b>at that node</b> are used.</li></ul></div>
+<ul><li>Forgetting $\log_2 x = \ln x / \ln 2$ (using raw $\ln$ gives 0.693 instead of 1.0).</li>
+<li>Weighting children equally instead of by $|D_j|/|D|$, or using the root total 14 inside a 5-row sub-branch.</li>
+<li>Using class counts inside SplitInfo—SplitInfo uses <b>only branch sizes</b> $|D_j|/|D|$.</li></ul></div>

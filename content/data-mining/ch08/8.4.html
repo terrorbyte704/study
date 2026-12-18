@@ -1,59 +1,186 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>A partitioning method decides on <b>K</b> groups and gives every group a centre. To judge a grouping, measure how far every point is from its own centre, <b>square</b> those distances and <b>add them all up</b>. That total is the <b>SSE</b>. Small SSE = tight, compact groups. The algorithm keeps rearranging points to push this number down.</p></div>
+<p>Picture crowds at a festival. A crowd does not have to be round—it can snake into a long queue, a crescent moon, or a ring. Draw a circle of radius <b>$\varepsilon$ (Eps)</b> around each person: if at least <b>MinPts</b> people stand inside, that person is in the thick of a crowd (<b>core</b>); someone at the fringe next to a core person is a <b>border</b> point; someone standing alone is <b>noise</b>. That is <b>DBSCAN</b>. And if you instead overlay a multi-zoom rectangular grid and store quick summary counts per tile, that is <b>STING</b>.</p></div>
 
-<h3>Partitioning algorithms: basic concepts <span class="src">p. 13</span></h3>
-<ul>
-<li>A <b>partitioning method</b> divides a dataset of $n$ data points into $K$ clusters.</li>
-<li>It aims to create clusters by <b>minimising an objective function</b> (a measure of clustering error).</li>
-<li>It <b>iteratively improves</b> the clusters to reduce this error.</li>
-<li>A common objective function is the <b>Sum of Squared Errors (SSE)</b>.</li>
-</ul>
-<div class="formula">$$SSE(C) = \sum_{k=1}^{K} \sum_{x_i \in C_k} \lVert x_i - c_k \rVert^2$$</div>
+<h3>Density-based clustering &amp; DBSCAN fundamentals <span class="src">pp. 35–36</span></h3>
+<p><b>Density-based clustering</b> defines clusters using a <b>local density criterion</b> (connected regions of high point density). Its four major features are: (1) discovers clusters of <b>arbitrary shape</b>, (2) naturally <b>handles noise/outliers</b>, (3) requires only <b>one scan</b> (examines local regions only), and (4) uses <b>density parameters</b> as its termination condition.</p>
+<p><b>DBSCAN</b> (<i>Density-Based Spatial Clustering of Applications with Noise</i> — Ester, Kriegel, Sander &amp; Xu, KDD '96) defines a cluster as a <b>maximal set of density-connected points</b> using two parameters:</p>
+<dl class="defs">
+<dt>Eps ($\varepsilon$)</dt><dd><b>Maximum radius</b> of a point's neighbourhood.</dd>
+<dt>MinPts</dt><dd><b>Minimum number of points</b> required inside the $\varepsilon$-neighbourhood for a region to count as dense.</dd>
+</dl>
+
+<div class="formula">$$N_{Eps}(q) = \{\, p \in D \mid \text{dist}(p, q) \le Eps \,\}$$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$K$</td><td>integer ≥ 1</td><td>Number of clusters</td></tr>
-<tr><td>$C_k$</td><td>set of points</td><td>The $k$-th cluster</td></tr>
-<tr><td>$x_i$</td><td>vector (one value per attribute)</td><td>A data point belonging to cluster $C_k$</td></tr>
-<tr><td>$c_k$</td><td>vector, same shape as $x_i$</td><td>The centre of cluster $C_k$ (e.g. its <b>centroid</b> = mean point)</td></tr>
-<tr><td>$\lVert x_i - c_k \rVert^2$</td><td>scalar ≥ 0</td><td><b>Squared</b> Euclidean distance from the point to its own cluster centre</td></tr>
-<tr><td>$\sum_{x_i \in C_k}$, $\sum_{k=1}^{K}$</td><td>sums</td><td>Inner sum: over the points of one cluster. Outer sum: over all $K$ clusters</td></tr>
+<tr><td>$D$</td><td>set</td><td>The entire dataset of objects</td></tr>
+<tr><td>$q$</td><td>point</td><td>Centre point whose neighbourhood is queried</td></tr>
+<tr><td>$Eps$ ($\varepsilon$)</td><td>scalar &gt; 0</td><td>Neighbourhood radius (inclusive: uses $\le$)</td></tr>
+<tr><td>$N_{Eps}(q)$</td><td>set of points</td><td>All points within distance $Eps$ of $q$, <b>including $q$ itself</b> ($\text{dist}(q,q)=0 \le Eps$)</td></tr>
+<tr><td>$|N_{Eps}(q)|$</td><td>integer ≥ 1</td><td>Number of points in the neighbourhood, compared against $MinPts$</td></tr>
 </tbody></table>
 
-<h4>Measuring distance (clarification)</h4>
-<p class="muted">The slides use "distance" and "Euclidean distance" without writing the formulas (they come from Chapter 2). You need them to run k-means by hand:</p>
-<div class="formula">$$d_{\text{Euclid}}(p,q) = \sqrt{(p_1-q_1)^2 + (p_2-q_2)^2 + \dots} \qquad d_{\text{Manhattan}}(p,q) = |p_1-q_1| + |p_2-q_2| + \dots$$</div>
-<div class="worked"><div class="worked-title">🧮 Worked example: distance between $p = (2, 3)$ and $q = (5, 7)$</div>
-<ol class="steps">
-<li><b>Differences:</b> $5-2 = 3$ and $7-3 = 4$</li>
-<li><b>Euclidean:</b> $\sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5$</li>
-<li><b>Squared Euclidean</b> (what SSE adds): $3^2 + 4^2 = 25$</li>
-<li><b>Manhattan:</b> $|3| + |4| = 7$</li>
-</ol>
-<div class="verdict">Answer: Euclidean 5, squared Euclidean 25, Manhattan 7. Manhattan is never smaller than Euclidean.</div></div>
-<div class="lab" data-lab="dist"></div>
+<table class="compare"><thead><tr><th>Point type</th><th>Exact mathematical rule</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b>Core point</b></td><td>$|N_{Eps}(q)| \ge MinPts$</td><td>Dense neighbourhood; can seed and expand a cluster</td></tr>
+<tr><td><b>Border point</b></td><td>$|N_{Eps}(q)| &lt; MinPts$, <b>but</b> $q \in N_{Eps}(c)$ for some <b>core</b> point $c$</td><td>Belongs to a cluster, but its own neighbourhood is not dense</td></tr>
+<tr><td><b>Noise / outlier</b></td><td>Neither core nor within $Eps$ of any core point</td><td>Not part of any cluster</td></tr>
+</tbody></table>
+<p><b>Boundary cases:</b> a point at distance <i>exactly equal</i> to $Eps$ is <b>inside</b> $N_{Eps}$ (rule uses $\le$). If $MinPts = 1$, every point is core (counting itself) and there is zero noise. If $Eps$ is too small, clusters fragment into noise; if $Eps$ is too large, distinct clusters merge into one.</p>
 
-<h4>Boundary cases: what SSE does</h4>
-<ul>
-<li><b>Every point equals its centre</b> (e.g. $K = n$, each point its own cluster): SSE $= 0$, the minimum possible, but useless (no summarisation; see 8.14).</li>
-<li><b>$K = 1$</b> (one big cluster): SSE is at its <b>largest</b> for that dataset. Increasing $K$ can only lower the best achievable SSE; that's why SSE alone can't choose $K$ (elbow method, 8.14).</li>
-<li><b>Outliers:</b> distances are <b>squared</b>, so a point 10 units away adds 100 while a point 1 unit away adds 1. One outlier can dominate SSE and drag the centroid towards it (why k-medoids exists, 8.7).</li>
-<li>SSE is <b>never negative</b> (sum of squares).</li>
-</ul>
+<h3>Reachability &amp; connectivity (crucial exam distinction!) <span class="src">p. 37</span></h3>
+<dl class="defs">
+<dt>1. Directly density-reachable</dt><dd>Point $p$ is <b>directly density-reachable</b> from $q$ (w.r.t. $Eps, MinPts$) if (a) $p \in N_{Eps}(q)$ and (b) $q$ satisfies the <b>core point condition</b> $|N_{Eps}(q)| \ge MinPts$. <b>Not symmetric</b> when $p$ is a border point and $q$ is core ($q \to p$ holds, $p \to q$ fails).</dd>
+<dt>2. Density-reachable</dt><dd>Point $p$ is <b>density-reachable</b> from $q$ if there is a directed chain $p_1, p_2, \dots, p_n$ ($p_1 = q,\; p_n = p$) where every $p_{i+1}$ is directly density-reachable from $p_i$. Every point along the chain except possibly the final point $p_n$ must be a core point. <b>Asymmetric</b> in general (a core point can reach a border point, but the border point cannot reach back).</dd>
+<dt>3. Density-connected</dt><dd>Point $p$ is <b>density-connected</b> to $q$ if there exists a common point $o$ (necessarily a core point) such that <b>both $p$ and $q$ are density-reachable from $o$</b>. <b>Always symmetric!</b> This links two border points on opposite sides of the same cluster.</dd>
+</dl>
 
-<div class="worked"><div class="worked-title">🧮 Worked example: SSE of a 2-cluster partition</div>
+<figure class="fig"><svg viewBox="0 0 660 225" width="660" role="img" aria-label="Three DBSCAN relation diagrams: directly density-reachable q to p, density-reachable chain q to p2 to p, and density-connected p and q from common core o">
+  <defs>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" class="f-accent"/>
+    </marker>
+    <marker id="arr-h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" class="f-hot"/>
+    </marker>
+  </defs>
+
+  <!-- Panel 1: Directly density-reachable -->
+  <rect x="4" y="8" width="185" height="208" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="96" y="27" text-anchor="middle" font-size="11" font-weight="700">1. Directly Reachable</text>
+  <circle cx="84" cy="134" r="44" fill="none" class="s-accent" stroke-width="1.4"/>
+  <circle cx="114" cy="96" r="36" fill="none" class="s-muted" stroke-dasharray="4 3" stroke-width="1.1"/>
+  <!-- Core q + neighbours -->
+  <circle cx="84" cy="134" r="5" class="f-accent"/><text x="72" y="148" font-size="11" font-weight="700">q</text>
+  <circle cx="62" cy="126" r="3.5" class="f-muted"/><circle cx="72" cy="154" r="3.5" class="f-muted"/>
+  <circle cx="104" cy="148" r="3.5" class="f-muted"/><circle cx="68" cy="112" r="3.5" class="f-muted"/>
+  <!-- Border p -->
+  <circle cx="114" cy="96" r="5" class="f-warn"/><text x="124" y="94" font-size="11" font-weight="700">p</text>
+  <line x1="88" y1="129" x2="109" y2="102" class="s-accent" stroke-width="2" marker-end="url(#arr-a)"/>
+  <text x="96" y="196" text-anchor="middle" font-size="10" class="t-muted">q is core, p ∈ N_Eps(q)</text>
+  <text x="96" y="209" text-anchor="middle" font-size="9.5" class="f-hot">Asymmetric (q → p only)</text>
+
+  <!-- Panel 2: Density-reachable chain -->
+  <rect x="199" y="8" width="195" height="208" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="296" y="27" text-anchor="middle" font-size="11" font-weight="700">2. Density-Reachable</text>
+  <circle cx="242" cy="148" r="34" fill="none" class="s-accent" stroke-width="1.3"/>
+  <circle cx="294" cy="118" r="34" fill="none" class="s-accent" stroke-width="1.3"/>
+  <circle cx="346" cy="88" r="32" fill="none" class="s-muted" stroke-dasharray="4 3" stroke-width="1.1"/>
+  <circle cx="242" cy="148" r="5" class="f-accent"/><text x="228" y="156" font-size="11" font-weight="700">q</text>
+  <circle cx="294" cy="118" r="5" class="f-accent"/><text x="296" y="136" font-size="10.5" font-weight="700">p₂</text>
+  <circle cx="346" cy="88" r="5" class="f-warn"/><text x="357" y="86" font-size="11" font-weight="700">p</text>
+  <line x1="248" y1="144" x2="287" y2="122" class="s-accent" stroke-width="2" marker-end="url(#arr-a)"/>
+  <line x1="300" y1="114" x2="339" y2="92" class="s-accent" stroke-width="2" marker-end="url(#arr-a)"/>
+  <text x="296" y="196" text-anchor="middle" font-size="10" class="t-muted">Chain of core hops q → p₂ → p</text>
+  <text x="296" y="209" text-anchor="middle" font-size="9.5" class="f-hot">Asymmetric (directed chain)</text>
+
+  <!-- Panel 3: Density-connected (EXAM FIGURE!) -->
+  <rect x="404" y="8" width="252" height="208" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="530" y="27" text-anchor="middle" font-size="11" font-weight="700">3. Density-Connected (Exam Fig.)</text>
+  <!-- Circles along p <- c1 <- o -> c2 -> q -->
+  <circle cx="436" cy="86" r="24" fill="none" class="s-muted" stroke-dasharray="3 3" stroke-width="1"/>
+  <circle cx="476" cy="130" r="26" fill="none" class="s-accent" stroke-width="1.2"/>
+  <circle cx="530" cy="140" r="26" fill="none" class="s-accent" stroke-width="1.4"/>
+  <circle cx="584" cy="126" r="26" fill="none" class="s-accent" stroke-width="1.2"/>
+  <circle cx="624" cy="86" r="24" fill="none" class="s-muted" stroke-dasharray="3 3" stroke-width="1"/>
+  <!-- Points -->
+  <circle cx="436" cy="86" r="5" class="f-warn"/><text x="424" y="80" font-size="12" font-weight="700">p</text>
+  <circle cx="476" cy="130" r="4.5" class="f-accent"/>
+  <circle cx="530" cy="140" r="5.5" class="f-accent"/><text x="530" y="160" text-anchor="middle" font-size="12" font-weight="700">o</text>
+  <circle cx="584" cy="126" r="4.5" class="f-accent"/>
+  <circle cx="624" cy="86" r="5" class="f-warn"/><text x="635" y="80" font-size="12" font-weight="700">q</text>
+  <!-- Arrows from o left to p and right to q -->
+  <line x1="523" y1="139" x2="484" y2="132" class="s-accent" stroke-width="2" marker-end="url(#arr-a)"/>
+  <line x1="471" y1="124" x2="442" y2="93" class="s-accent" stroke-width="2" marker-end="url(#arr-a)"/>
+  <line x1="537" y1="138" x2="576" y2="128" class="s-hot" stroke-width="2" marker-end="url(#arr-h)"/>
+  <line x1="589" y1="120" x2="618" y2="92" class="s-hot" stroke-width="2" marker-end="url(#arr-h)"/>
+  <!-- Annotations -->
+  <text x="590" y="152" text-anchor="middle" font-size="9.5" font-weight="700" class="f-hot">o → q: reachable</text>
+  <path d="M446 74 Q530 42 614 74" fill="none" class="s-accent2" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="530" y="54" text-anchor="middle" font-size="10" font-weight="700" class="f-accent2">p ↔ q: density-connected</text>
+  <text x="530" y="196" text-anchor="middle" font-size="10" class="t-muted">Both p &amp; q reachable from core o</text>
+  <text x="530" y="209" text-anchor="middle" font-size="9.5" class="f-accent2">Symmetric!</text>
+</svg><figcaption>The three DBSCAN relations (slide p. 37). In Panel 3 (asked verbatim in 2024 final): $o \to q$ is <b>density-reachable</b>, while $p \leftrightarrow q$ is <b>density-connected</b>.</figcaption></figure>
+
+<h3>DBSCAN algorithm, complexity &amp; parameter sensitivity <span class="src">pp. 38–39</span></h3>
 <ol class="steps">
-<li><b>Given:</b> $C_1 = \{(2,3), (4,3), (3,6)\}$, $C_2 = \{(8,7), (10,9), (9,11)\}$</li>
-<li><b>Centroids</b> (mean of each coordinate): $c_1 = \left(\frac{2+4+3}{3}, \frac{3+3+6}{3}\right) = (3, 4)$; $c_2 = \left(\frac{8+10+9}{3}, \frac{7+9+11}{3}\right) = (9, 9)$</li>
-<li><b>Cluster 1 squared distances:</b> $(2,3)$: $(2-3)^2 + (3-4)^2 = 1 + 1 = 2$; $(4,3)$: $1 + 1 = 2$; $(3,6)$: $0 + 4 = 4$ → sum $= 8$</li>
-<li><b>Cluster 2 squared distances:</b> $(8,7)$: $(8-9)^2 + (7-9)^2 = 1 + 4 = 5$; $(10,9)$: $1 + 0 = 1$; $(9,11)$: $0 + 4 = 4$ → sum $= 10$</li>
-<li><b>Total:</b> $SSE = 8 + 10 = 18$</li>
+<li>Arbitrarily select an unvisited point $p$.</li>
+<li>Retrieve all points <b>density-reachable</b> from $p$ w.r.t. $Eps$ and $MinPts$.</li>
+<li>If $p$ is a <b>core point</b> ($|N_{Eps}(p)| \ge MinPts$), a new cluster is formed and expanded through every core point in its neighbourhood.</li>
+<li>If $p$ is a <b>border</b> (or noise) point, no points are directly density-reachable from $p$, so DBSCAN moves on to the next unvisited point (if later reached by a core point, $p$ joins that cluster as a border point; otherwise it remains noise).</li>
+<li>Repeat until every point has been processed.</li>
 </ol>
-<div class="verdict">Answer: SSE = 18. Note we add <b>squared</b> distances, so no square roots are needed.</div></div>
+<p><b>Computational complexity:</b> <b>$O(n \log n)$</b> when a spatial index speeds up range queries; <b>$O(n^2)$</b> without a spatial index.</p>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: classifying core, border &amp; noise points ($Eps = 1.5,\; MinPts = 4$, Euclidean)</div>
+<ol class="steps">
+<li><b>Given:</b> 12 points on a grid: $P_1(1,1), P_2(2,1), P_3(1,2), P_4(2,2), P_5(3,2), P_6(4,3), P_7(7,6), P_8(8,6), P_9(8,7), P_{10}(9,7), P_{11}(5,8), P_{12}(5,4)$. (Horizontal/vertical step $= 1 \le 1.5$; diagonal step $= \sqrt{2} \approx 1.41 \le 1.5$; knight/two-step $\ge 2 &gt; 1.5$.)</li>
+<li><b>Build the $N_{Eps}$ table (every point counts itself):</b>
+<table class="data"><thead><tr><th>Point</th><th>$N_{Eps}$</th><th>$|N_{Eps}|$</th><th>Role</th></tr></thead><tbody>
+<tr><td>$P_1, P_3$</td><td>$\{P_1,P_2,P_3,P_4\}$</td><td>4</td><td><b>Core</b> ($\ge 4$)</td></tr>
+<tr><td>$P_2, P_4$</td><td>$\{P_1,P_2,P_3,P_4,P_5\}$</td><td>5</td><td><b>Core</b> ($\ge 4$)</td></tr>
+<tr><td>$P_5$</td><td>$\{P_2,P_4,P_5,P_6\}$</td><td>4</td><td><b>Core</b> ($\ge 4$)</td></tr>
+<tr><td>$P_6$</td><td>$\{P_5,P_6,P_{12}\}$</td><td>3</td><td><b>Border</b> (not core, inside $N_{Eps}(P_5)$)</td></tr>
+<tr><td>$P_8, P_9$</td><td>$\{P_7,P_8,P_9,P_{10}\}$</td><td>4</td><td><b>Core</b> ($\ge 4$)</td></tr>
+<tr><td>$P_7, P_{10}$</td><td>$\{P_7,P_8,P_9\}$ / $\{P_8,P_9,P_{10}\}$</td><td>3</td><td><b>Border</b> (inside $N_{Eps}(P_8)$ / $N_{Eps}(P_9)$)</td></tr>
+<tr><td>$P_{11}$</td><td>$\{P_{11}\}$</td><td>1</td><td><b>Noise</b> (isolated)</td></tr>
+<tr><td>$P_{12}$</td><td>$\{P_6, P_{12}\}$</td><td>2</td><td><b>Noise</b> (only neighbour $P_6$ is NOT core!)</td></tr>
+</tbody></table></li>
+<li><b>Trace reachability:</b> $P_6$ is density-reachable from $P_1$ via $P_1 \to P_4 \to P_5 \to P_6$, but $P_1$ is <i>not</i> density-reachable from $P_6$. Border points $P_7$ and $P_{10}$ are <b>density-connected</b> via core $P_8$.</li>
+</ol>
+<div class="verdict">Answer: Cluster 1 $= \{P_1, P_2, P_3, P_4, P_5, P_6\}$; Cluster 2 $= \{P_7, P_8, P_9, P_{10}\}$; Noise $= \{P_{11}, P_{12}\}$.</div></div>
+<div class="lab" data-lab="dbscan"></div>
+
+<figure class="fig"><img src="img/dbscan-params.webp" alt="DBSCAN results on datasets DS1 and DS2 showing strong sensitivity to small changes in Eps at MinPts = 4" style="max-width:100%"><figcaption>Parameter sensitivity (slide p. 39, Karypis et al., 1999): lowering $Eps$ slightly from $0.5$ to $0.4$ (top) or $5.0 \to 3.5 \to 3.0$ (bottom) shatters one cluster into fragments and noise—DBSCAN's main weakness is tuning $Eps$ and $MinPts$, especially across varying densities.</figcaption></figure>
+
+<h3>Grid-based clustering &amp; STING <span class="src">pp. 40–43</span></h3>
+<p><b>Grid-based clustering</b> partitions the data space into a finite number of cells (multi-resolution grid) and forms clusters from dense cells. Because the number of cells $K \ll N$ (data points), processing is fast and independent of dataset size. Classic methods: <b>STING</b> and <b>CLIQUE</b>.</p>
+<p><b>STING (Statistical Information Grid — Wang, Yang &amp; Muntz, VLDB '97):</b> divides spatial area into rectangular cells at multiple resolution levels forming a <b>tree</b> (each higher-level cell covers several smaller child cells). For every cell, STING precomputes and stores six statistical parameters: <b>count, mean, $s$ (standard deviation), min, max, and distribution type</b> (normal, uniform, etc.). Higher-level statistics are computed directly from lower-level cells without rescanning raw points (e.g., parent count $= \sum n_i$, parent mean $= \frac{\sum n_i \bar{x}_i}{\sum n_i}$). Region queries are answered <b>top-down</b> from the root layer by using each cell's stored statistics to compute relevance, pruning irrelevant cells early, and descending only into relevant children.</p>
+
+<figure class="fig"><svg viewBox="0 0 560 220" width="560" role="img" aria-label="STING multi-resolution pyramid showing 1st layer root grid, (i-1)st layer, and i-th bottom layer with parent-child cell containment">
+  <g class="s-accent2" stroke-width="1.2" fill="none">
+    <rect x="240" y="12" width="60" height="34"/><line x1="270" y1="12" x2="270" y2="46"/><line x1="240" y1="29" x2="300" y2="29"/>
+    <rect x="180" y="68" width="180" height="48"/>
+    <line x1="225" y1="68" x2="225" y2="116"/><line x1="270" y1="68" x2="270" y2="116"/><line x1="315" y1="68" x2="315" y2="116"/>
+    <line x1="180" y1="84" x2="360" y2="84"/><line x1="180" y1="100" x2="360" y2="100"/>
+    <rect x="90" y="138" width="360" height="64"/>
+  </g>
+  <g class="s-line" stroke-width="0.9">
+    <line x1="135" y1="138" x2="135" y2="202"/><line x1="180" y1="138" x2="180" y2="202"/><line x1="225" y1="138" x2="225" y2="202"/>
+    <line x1="270" y1="138" x2="270" y2="202"/><line x1="315" y1="138" x2="315" y2="202"/><line x1="360" y1="138" x2="360" y2="202"/><line x1="405" y1="138" x2="405" y2="202"/>
+    <line x1="90" y1="154" x2="450" y2="154"/><line x1="90" y1="170" x2="450" y2="170"/><line x1="90" y1="186" x2="450" y2="186"/>
+  </g>
+  <g class="s-muted" stroke-dasharray="3 3">
+    <line x1="240" y1="46" x2="180" y2="68"/><line x1="300" y1="46" x2="360" y2="68"/>
+    <line x1="180" y1="116" x2="90" y2="138"/><line x1="360" y1="116" x2="450" y2="138"/>
+  </g>
+  <rect x="180" y="68" width="45" height="16" class="f-hot" opacity="0.35"/>
+  <rect x="90" y="138" width="90" height="16" class="f-hot" opacity="0.22"/>
+  <text x="315" y="34" font-size="11.5" font-weight="700">1st layer (root)</text>
+  <text x="372" y="96" font-size="11.5" font-weight="700">(i−1)st layer</text>
+  <text x="462" y="174" font-size="11.5" font-weight="700">i-th layer (K cells)</text>
+  <text x="14" y="98" font-size="10.5" class="t-muted">stores: count, mean,</text>
+  <text x="14" y="112" font-size="10.5" class="t-muted">s, min, max, dist.</text>
+</svg><figcaption>STING multi-resolution hierarchy: region queries descend top-down from the root, exploring only children of likely relevant cells.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>STING Advantages</th><th>STING Disadvantage &amp; Grid Challenges</th></tr></thead><tbody>
+<tr><td><ul>
+  <li><b>Query-independent</b> (precomputed cell stats)</li>
+  <li><b>Easy to parallelise</b> &amp; supports <b>incremental updates</b></li>
+  <li><b>Fast $O(K)$ complexity</b> where $K$ = bottom-level grid cells ($K \ll N$)</li>
+</ul></td><td><ul>
+  <li><b>Probabilistic accuracy loss:</b> STING estimates cell relevance from summary distributions, not exact points</li>
+  <li><b>Grid challenges (Slide 40):</b> <b>Efficiency</b> (balancing resolution vs. speed), <b>Uniformity</b> (hard for irregular distributions), <b>Locality</b> (fixed cell sizes/borders/thresholds), and <b>Curse of dimensionality</b></li>
+</ul></td></tr>
+</tbody></table>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data (CLO 4):</b> given clusters (or centroids plus assignments), compute SSE. The formula is given; the marks are for squaring correctly and summing over <b>both</b> clusters.</li>
-<li><b>MCQ:</b> "The objective that k-means minimises" → <b>SSE</b> (sum of squared distances to the assigned centroids).</li>
-<li><b>T/F:</b> "Lower SSE always means a better K." False: SSE keeps falling as K grows, down to 0 at $K = n$.</li></ul></div>
+<ul>
+<li><b>DBSCAN Diagram MCQ (asked TWICE in 2024 final — Q1.6 &amp; Q1.7!):</b> Given $p \leftarrow \dots \leftarrow o \to \dots \to q$: $o$ to $q$ is <b>density-reachable</b>; $p$ to $q$ is <b>density-connected</b>.</li>
+<li><b>DBSCAN facts:</b> Cluster = maximal set of density-connected points; complexity = $O(n \log n)$ with spatial index, $O(n^2)$ without; main weakness = sensitive to $Eps$ and $MinPts$.</li>
+<li><b>STING &amp; Grid MCQs (Slides 40–43):</b> Complexity is $O(K)$ ($K$ = lowest-level grid cells, $K \ll N$); 6 stored parameters = <b>count, mean, $s$, min, max, distribution</b>; top-down region query prunes irrelevant cells; disadvantage = probabilistic nature may lose accuracy; 4 grid challenges = <b>Efficiency, Uniformity, Locality, Curse of dimensionality</b>.</li>
+</ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Adding plain distances (5) instead of <b>squared</b> distances (25).</li>
-<li>Measuring each point to the <b>nearest</b> centroid of another cluster instead of to <b>its own</b> cluster's centre.</li>
-<li>Taking a square root at the end. SSE is the sum of squares, with no root.</li></ul></div>
+<ul>
+<li>Confusing <b>density-reachable</b> (directed chain starting from a core point, asymmetric) with <b>density-connected</b> (symmetric, linked through a common core point $o$).</li>
+<li>Labelling a point as "border" just because it has a neighbour—that neighbour MUST be a <b>core</b> point ($P_{12}$ in the worked example is <b>noise</b> even though $P_6$ is within $Eps$, because $P_6$ is not core!).</li>
+<li>Forgetting to include the point $q$ itself when counting $|N_{Eps}(q)|$ against $MinPts$.</li>
+</ul></div>

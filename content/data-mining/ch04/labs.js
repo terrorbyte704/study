@@ -434,7 +434,7 @@ labs.nullinv = function (el, u) {
     body: function (st) {
       return '<table class="data"><thead><tr><th>Data set</th><th>mc</th><th>¬mc</th><th>m¬c</th><th>¬m¬c (null)</th></tr></thead><tbody>' +
         '<tr><td>D<sub>a</sub></td><td>' + st.mc + '</td><td>' + st.nmc + '</td><td>' + st.mnc + '</td><td>' + st.n1 + '</td></tr>' +
-        '<tr><td>D<sub>b</sub></td><td>' + st.mc + '</td><td>' + st.nmc + '</td><td>' + st.mnc + '</td><td>' + st.n2 + '</td></tr></tbody></table><div>2 decimals.</div>';
+        '<tr><td>D<sub>b</sub></td><td>' + st.mc + '</td><td>' + st.nmc + '</td><td>' + st.mnc + '</td><td>' + st.n2 + '</td></tr></tbody></table><div>2 decimals. (Slide 47 read-only formula: $\\text{Kulc} = \\tfrac{1}{2}(\\frac{mc}{s(m)} + \\frac{mc}{s(c)})$.)</div>';
     },
     fields: [{ k: "a", label: "lift(m, c) in D<sub>a</sub>", num: 1 }, { k: "b", label: "lift(m, c) in D<sub>b</sub>", num: 1 }, { k: "k", label: "Kulc(m, c) (both data sets)", num: 1 }],
     check: function (st, v) { return [["Lift Da", H.near(v.a, st.l1, 0.011)], ["Lift Db", H.near(v.b, st.l2, 0.011)], ["Kulc", H.near(v.k, st.k, 0.011)]]; },
@@ -456,7 +456,7 @@ labs.kulcir = function (el, u) {
       var a = u.rand(20, 200, 1), b = u.rand(10, 200, 1), ab = u.rand(5, Math.min(a, b), 1);
       return { a: a, b: b, ab: ab, k: 0.5 * (ab / a + ab / b), ir: Math.abs(a - b) / (a + b - ab) };
     },
-    body: function (st) { return '<div>s(A) = <b>' + st.a + '</b>, s(B) = <b>' + st.b + '</b>, s(A ∪ B) = <b>' + st.ab + '</b> (counts). 2 decimals.</div>'; },
+    body: function (st) { return '<div>s(A) = <b>' + st.a + '</b>, s(B) = <b>' + st.b + '</b>, s(A ∪ B) = <b>' + st.ab + '</b> (counts). 2 decimals. (Slide 47 read-only formula: $\\text{Kulc} = \\tfrac{1}{2}(\\frac{s(A\\cup B)}{s(A)} + \\frac{s(A\\cup B)}{s(B)})$.)</div>'; },
     fields: [{ k: "k", label: "Kulc(A, B)", num: 1 }, { k: "i", label: "IR(A, B)", num: 1 }],
     check: function (st, v) { return [["Kulc", H.near(v.k, st.k, 0.011)], ["IR", H.near(v.i, st.ir, 0.011)]]; },
     steps: function (st) {

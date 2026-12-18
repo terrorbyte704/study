@@ -1,0 +1,252 @@
+=== mcq | sub=3.1 | src=gen
+Q: Because a data warehouse is <b>nonvolatile</b>, which two data-access operations does it require?
+* Initial loading and access || Correct: operational updates do not occur, so only initial loading and read access are needed.
+- Concurrent writing and rollback || Concurrency control and rollback are required by volatile OLTP systems, not nonvolatile warehouses.
+- Record deletion and recovery || Operational deletes and crash recovery mechanisms are unnecessary in a static warehouse store.
+- Row locking and live updates || Locking and live operational updates belong to OLTP transaction processing, not warehouses.
+E: Slide p. 9: a nonvolatile DW is physically separate and static, needing only initial loading of data and access of data.
+
+=== mcq | sub=3.1 | src=twin:2024-220ai Q2
+Q: Which profile accurately describes an <b>OLAP</b> system rather than an OLTP system?
+- Clerks running short transactions on current data || Clerks, short transactions, and current data all describe OLTP day-to-day operations.
+- Thousands of users reading tens of flat records || Thousands of users accessing tens of records via primary keys is classic OLTP behavior.
+* Knowledge workers scanning historical cubes || Correct: OLAP serves knowledge workers running ad-hoc scans on historical, multidimensional data.
+- Application-oriented design sized 100 MB to GB || Application-oriented design and 100 MB–GB size are OLTP traits; OLAP is subject-oriented and 100 GB–TB.
+E: Slide p. 10: OLAP targets hundreds of knowledge workers running complex ad-hoc scans over millions of historical, consolidated records.
+
+=== tf | sub=3.1 | src=gen
+Q: Every key structure in an operational (OLTP) database must contain an element of time, just like in a data warehouse.
+ANS: false
+FIX: Every key structure in a data warehouse contains an element of time (explicitly or implicitly), whereas the key of operational data may or may not contain a time element.
+E: Slide p. 8 (Time-Variant): mandatory time elements in keys distinguish data warehouses from operational databases.
+
+=== tf | sub=3.1 | src=gen
+Q: Because operational record-by-record updates do not occur in a data warehouse, it does not require transaction processing, recovery, or concurrency control mechanisms.
+ANS: true
+E: Slide p. 9 (Nonvolatile): the warehouse is a physically separate, static store requiring only initial loading and read access.
+
+=== blank | sub=3.1 | src=past:2022-218 p.6
+Q: The data warehouse property indicating a historical 5–10 year time horizon where every key structure contains an element of time is ______.
+ANS: time-variant | time variant | time-variance
+E: Slide p. 8: Time-variant contrasts the DW's 5–10 year historical perspective against operational current-value data.
+
+=== essay | sub=3.1 | src=past:2024-221 Q6 | marks=2
+Q: An organization is shifting from a traditional relational database to a data warehouse. Explain what <b>Subject-Oriented</b> and <b>Integrated</b> mean in this context, giving a concrete example for Integrated.
+R: Subject-oriented: organized around major business subjects (customer, product, sales) rather than daily transaction applications
+R: Subject-oriented: focuses on modeling/analysis for decision makers and excludes data not useful for decision support
+R: Integrated: constructed by combining multiple heterogeneous sources (relational DBs, flat files, online transaction records)
+R: Integrated: applies data cleaning and integration to ensure consistent naming, encoding, and measures (e.g., hotel prices standardized across currency, tax, breakfast, and parking)
+M: <p><b>Subject-Oriented:</b> Instead of organizing tables around daily operational applications (such as billing or payroll), the data warehouse is organized around major business subjects like <i>customer, product, and sales</i>. It focuses on modeling and analysis for decision makers and provides a concise view by excluding operational details not useful for decision support.</p><p><b>Integrated:</b> The warehouse combines data from multiple heterogeneous sources (relational databases, flat files, and online transaction records). Data cleaning and integration techniques are applied during loading to ensure consistent naming conventions, encoding structures, and attribute measures — for example, reconciling hotel prices across sources that differ in currency, tax inclusion, breakfast coverage, and parking fees.</p>
+E: Directly asked in 2024-221 Q6 (slides pp. 6–7). Always mention excluding non-decision data for Subject-Oriented and the hotel-price consistency example for Integrated.
+
+=== essay | sub=3.1 | src=past:2024-220ai Q2 | marks=2
+Q: Compare <b>OLTP</b> and <b>OLAP</b> across four key dimensions: (1) Users, (2) System Orientation / Function, (3) Data, and (4) Access Pattern.
+R: Users: OLTP = clerks / IT professionals (DBAs); OLAP = knowledge workers (managers, executives, analysts)
+R: Function / orientation: OLTP = day-to-day operations (transaction-oriented); OLAP = decision support (analysis-oriented)
+R: Data: OLTP = current, up-to-date, detailed, flat relational, isolated; OLAP = historical, summarized, multidimensional, integrated, consolidated
+R: Access: OLTP = read/write via index/hash on primary key; OLAP = mostly read with lots of scans
+M: <table class="compare"><thead><tr><th>Dimension</th><th>OLTP</th><th>OLAP</th></tr></thead><tbody><tr><td><b>Users</b></td><td>Clerks, IT professionals (DBAs)</td><td>Knowledge workers (managers, executives, analysts)</td></tr><tr><td><b>Function / Orientation</b></td><td>Day-to-day operations (transaction-oriented)</td><td>Decision support (analysis-oriented)</td></tr><tr><td><b>Data</b></td><td>Current, up-to-date, detailed, flat relational, isolated</td><td>Historical (5–10 yrs), summarized, multidimensional, integrated, consolidated</td></tr><tr><td><b>Access Pattern</b></td><td>Read/write; index or hash lookup on primary key</td><td>Mostly read; lots of table/cube scans</td></tr></tbody></table>
+E: High-yield past final table (2024-220ai Q2, 2023-220cs Essay Q6, 2020-a p.7). Slide p. 10.
+
+=== mcq | sub=3.2 | src=gen
+Q: Which multidimensional warehouse schema contains <b>multiple fact tables</b> that share common dimension tables?
+- Star schema || A star schema has only one central fact table linked to flat dimension tables.
+* Fact constellation schema || Correct: also called a galaxy schema, it links two or more fact tables to shared dimensions.
+- Snowflake schema || A snowflake schema still has only one fact table, with normalized dimension hierarchies.
+- Hierarchical schema || "Hierarchical schema" is not one of the three warehouse schema types in the slides.
+E: Slide pp. 36, 39: Fact constellations (galaxy schemas) share dimensions across fact tables, such as Sales and Shipping sharing time, item, and location.
+
+=== mcq | sub=3.2 | src=twin:2022-218 p.4
+Q: Starting from a Sales Star schema, you split <code>city, state_or_province, country</code> out of <code>location</code> into a separate <code>city</code> table linked by <code>city_key</code>. What schema results, and what changes in the fact table?
+- Galaxy schema; a second fact table is added || No new fact table is introduced; only one dimension table was normalized.
+- Star schema; city_key replaces location_key || Normalizing a dimension turns a star into a snowflake, and the fact table keeps location_key.
+- Snowflake schema; city_key is added to Sales || Sales still references location_key; city_key lives inside the location dimension table.
+* Snowflake schema; Sales stays unchanged || Correct: normalizing a dimension hierarchy creates a snowflake schema without altering the fact table.
+E: Slide p. 38: Snowflake normalization splits dimension tables (item → supplier, location → city) while leaving the fact table intact.
+
+=== mcq | sub=3.2 | src=gen
+Q: What OLAP operations are directly enabled by attaching <b>concept hierarchies</b> to warehouse dimensions?
+* Roll-up and drill-down || Correct: climbing a hierarchy performs roll-up and stepping down performs drill-down.
+- Slice and pivot rotation || Slice fixes a value and pivot rotates axes; neither requires climbing hierarchy levels.
+- Dice and slice || Dice filters multiple dimensions and slice fixes one dimension value; neither requires climbing hierarchies.
+- Hashing and concurrency || Hashing and concurrency control are OLTP storage/transaction mechanisms, not OLAP operations.
+E: Slide p. 40: Concept hierarchies map low-level values to high-level concepts, enabling roll-up and drill-down.
+
+=== tf | sub=3.2 | src=gen
+Q: A snowflake schema reduces data redundancy by normalizing the central fact table into multiple smaller fact tables.
+ANS: false
+FIX: A snowflake schema reduces data redundancy by normalizing some dimension hierarchies into smaller sub-dimension tables; the central fact table remains unchanged.
+E: Classic exam trap (slide pp. 36, 38): Snowflake normalizes dimension tables, never the fact table.
+
+=== essay | sub=3.2 | src=past:2024-220ai Q10 | marks=3
+Q: Design and describe a <b>Snowflake schema</b> for a University data warehouse covering <i>Student, Course, Semester,</i> and <i>Instructor</i>, showing the fact table, measures, dimensions, and at least one normalized sub-dimension.
+R: Central Fact Table (e.g., Enrollment_Fact) containing foreign keys to all main dimensions (student_key, course_key, semester_key, instructor_key)
+R: At least 1–2 appropriate numeric measures inside the fact table (e.g., count, avg_grade, total_credits)
+R: Four surrounding dimension tables with primary keys and descriptive attributes (Student, Course, Semester, Instructor)
+R: At least one dimension normalized into a linked sub-dimension table via foreign key (e.g., Course/Instructor → Department(dept_key, dept_name, college), or Grade → Grade_Scale)
+M: <p><b>Central Fact Table — <code>Enrollment_Fact</code>:</b></p><ul><li><b>Foreign Keys:</b> <code>student_key</code>, <code>course_key</code>, <code>semester_key</code>, <code>instructor_key</code>, <code>grade_key</code></li><li><b>Measures:</b> <code>student_count</code>, <code>avg_score</code>, <code>total_credits</code></li></ul><p><b>Dimension Tables &amp; Normalized Sub-Dimensions (making it a Snowflake):</b></p><ul><li><code>Student(student_key, student_name, major, dept_key)</code></li><li><code>Course(course_key, course_name, credits, dept_key)</code> → normalized via <code>dept_key</code> to <code>Department(dept_key, dept_name, college)</code></li><li><code>Instructor(instructor_key, instructor_name, rank, dept_key)</code> → links to <code>Department</code></li><li><code>Semester(semester_key, term, year)</code></li><li><code>Grade(grade_key, numeric_range, scale_key)</code> → normalized to <code>Grade_Scale(scale_key, letter_grade, gpa_points)</code></li></ul><p>On paper, draw the Fact Table in the center with dashed foreign-key arrows to the four main dimensions, and outer arrows from <code>Course</code>/<code>Instructor</code> to <code>Department</code> (and/or <code>Grade</code> to <code>Grade_Scale</code>).</p>
+E: Asked in both 2024-220ai Q10 and 2023-220cs Essay Q7. Examiners check: (1) FKs + numeric measures in fact table, (2) descriptive attributes in dimensions, (3) at least one outer normalized sub-dimension table.
+
+=== essay | sub=3.2 | src=past:2022-218 p.4 | marks=3
+Q: Build a <b>Star schema</b> for Sales with dimensions <code>time, item, branch, location</code>. Then normalize <code>branch → address</code> (and <code>item → supplier</code>). Name the resulting schema and explain what changed.
+R: Sales Fact Table with foreign keys (time_key, item_key, branch_key, location_key) and numeric measures (units_sold, dollars_sold, avg_sales)
+R: Star schema defines one flat table per dimension: time, item, branch, location
+R: Normalization moves repeating address fields out of branch into address(address_key, street, city, country) referenced by branch.address_key, and supplier_type out of item into supplier(supplier_key, supplier_type) referenced by item.supplier_key
+R: Correctly identifies the resulting schema as a Snowflake schema and notes the fact table is unchanged
+M: <p><b>1. Star Schema:</b></p><ul><li><b>Sales Fact Table:</b> <code>time_key, item_key, branch_key, location_key</code> + measures <code>units_sold, dollars_sold, avg_sales</code>.</li><li><b>Dimensions:</b> <code>time(time_key, day, day_of_the_week, month, quarter, year)</code>, <code>item(item_key, item_name, brand, type, supplier_type)</code>, <code>branch(branch_key, branch_name, branch_type, street, city, country)</code>, <code>location(location_key, street, city, state_or_province, country)</code>.</li></ul><p><b>2. After Normalization → Snowflake Schema:</b></p><ul><li><code>branch</code> becomes <code>branch(branch_key, branch_name, branch_type, address_key)</code> linked to a new table <code>address(address_key, street, city, country)</code>.</li><li><code>item</code> becomes <code>item(item_key, item_name, brand, type, supplier_key)</code> linked to <code>supplier(supplier_key, supplier_type)</code>.</li><li>The <b>Sales Fact Table remains unchanged</b>. Splitting dimension hierarchies into smaller linked tables reduces redundancy and turns the Star into a <b>Snowflake schema</b>.</li></ul>
+E: Past exam 2022-218 pp. 4–5 paired with slides pp. 37–38.
+
+=== calc | sub=3.3 | src=past:2024-220ai Q3 | marks=1
+Q: A data cube has <b>4 dimensions</b> (<code>time, item, location, supplier</code>). Compute: (1) the total number of cuboids (group-by's) in the lattice, and (2) the number of <b>2-D cuboids</b>.
+ANS: Total cuboids = 16
+ANS: 2-D cuboids = 6
+S: <ol class="steps"><li><b>Given:</b> $n = 4$ dimensions (<code>time, item, location, supplier</code>).</li><li><b>Formula:</b> $\text{Total cuboids} = 2^n$; number of $k$-D cuboids $= \binom{n}{k} = \frac{n!}{k!(n-k)!}$.</li><li><b>Substitute:</b> $\text{Total} = 2^4$; 2-D cuboids $= \binom{4}{2} = \frac{4 \times 3}{2 \times 1}$.</li><li><b>Compute:</b> $2^4 = 16$ ($1 + 4 + 6 + 4 + 1 = 16$); $\binom{4}{2} = 6$.</li></ol><p><b>Answer:</b> 16 total cuboids, of which 6 are 2-D.</p>
+E: Asked repeatedly (2024-220ai Q3, 2023-220cs Essay Q8, 2022-218 p.1; slide p. 35).
+
+=== calc | sub=3.3 | src=gen | marks=2
+Q: A retail data cube has <b>5 dimensions</b> (<code>product, date, country, supplier, branch</code>). Compute: (1) the total number of cuboids in the lattice, and (2) the number of <b>3-D cuboids</b>.
+ANS: Total cuboids = 32
+ANS: 3-D cuboids = 10
+S: <ol class="steps"><li><b>Given:</b> $n = 5$ dimensions; target dimensionality $k = 3$.</li><li><b>Formulas:</b> $\text{Total cuboids} = 2^n$; number of $k$-D cuboids $= \binom{n}{k} = \frac{n!}{k!\,(n-k)!}$.</li><li><b>Substitute:</b> $\text{Total} = 2^5$; 3-D cuboids $= \binom{5}{3} = \frac{5 \times 4}{2 \times 1}$.</li><li><b>Compute:</b> $2^5 = 32$ ($1 + 5 + 10 + 10 + 5 + 1 = 32$); $\binom{5}{3} = 10$.</li></ol><p><b>Answer:</b> 32 total cuboids, of which 10 are 3-D.</p>
+E: Slides pp. 35, 45: each extra dimension doubles the lattice size ($n=3 \to 8$, $n=4 \to 16$, $n=5 \to 32$), and $\binom{n}{k}$ counts the cuboids at level $k$.
+
+=== mcq | sub=3.3 | src=past:2022-218 p.3
+Q: Which set of aggregate functions consists <b>exclusively of holistic measures</b>?
+- count(), sum(), min() || All three are distributive measures whose partition results combine directly.
+- avg(), min_N(), standard_deviation() || All three are algebraic measures computable from a bounded number M of distributive values.
+* median(), mode(), rank() || Correct: none of these has a constant storage bound on sub-aggregates across partitions.
+- sum(), avg(), median() || This mixes distributive (sum), algebraic (avg), and holistic (median) measures.
+E: Slide p. 42 &amp; 2022-218 p.3: Distributive = count, sum, min, max; Algebraic = avg, min_N, std dev; Holistic = median, mode, rank.
+
+=== mcq | sub=3.3 | src=gen
+Q: Why is <code>standard_deviation()</code> classified as an <b>algebraic</b> measure rather than holistic?
+- Its sub-results combine directly via sum || Standard deviation cannot be summed across partitions; it is not distributive.
+* It uses 3 bounded distributive summaries || Correct: count (n), sum of x, and sum of x squared suffice to compute global std dev.
+- It requires sorting all raw data points || Sorting all raw values describes a holistic measure like median or rank.
+- It depends only on partition minimums || Minimum values alone cannot determine the variance or standard deviation of a dataset.
+E: Slide p. 42: $\sigma = \sqrt{\sum x^2/n - (\sum x/n)^2}$ uses $M = 3$ distributive values ($n$, $\sum x$, $\sum x^2$).
+
+=== mcq | sub=3.3 | src=gen
+Q: In the 3-D cube with dimensions <code>(product, date, country)</code>, which cuboid contains the cell <i>"Total annual sales of TVs in U.S.A."</i>?
+- The 0-D apex cuboid (all) || The apex cuboid sums over all three dimensions (All, All, All), not TVs or U.S.A.
+- The 3-D base cuboid (product, date, country) || The base cuboid breaks sales down by each individual quarter rather than annually.
+- The 1-D cuboid (country) || The (country) cuboid sums over all products too, losing the TV distinction.
+* The 2-D cuboid (product, country) || Correct: date is summed over all quarters, leaving product (TV) and country (U.S.A.).
+E: Slide p. 44: identify a cell's cuboid by listing the dimensions that are NOT summed to <code>all</code>.
+
+=== tf | sub=3.3 | src=gen
+Q: The apex cuboid is the $n$-D cuboid at the bottom of the lattice that holds the most detailed data.
+ANS: false
+FIX: The apex cuboid is the 0-D cuboid at the top of the lattice holding the highest level of summarization; the n-D cuboid at the bottom is the base cuboid.
+E: Slide pp. 34–35: Apex = top, 0-D, grand total; Base = bottom, $n$-D, finest detail.
+
+=== essay | sub=3.3 | src=past:2020-a p.8 | marks=3
+Q: Given a 3-D sales cube with dimensions <code>(city, item, year)</code>: (a) compute the total number of cuboids, (b) list all group-by's level by level from apex to base, and (c) explain what moving up vs. down the lattice means.
+R: Computes total cuboids = 2^3 = 8 using the 2^n formula (1 + 3 + 3 + 1)
+R: Lists 0-D apex cuboid: () / all (1 cuboid)
+R: Lists 1-D cuboids: (city), (item), (year) (3 cuboids) and 2-D cuboids: (city, item), (city, year), (item, year) (3 cuboids)
+R: Lists 3-D base cuboid: (city, item, year) (1 cuboid) and states moving up = higher summarization (roll-up), moving down = finer detail (drill-down)
+M: <p><b>(a) Total cuboids:</b> With $n = 3$ dimensions, total cuboids $= 2^3 = 8$ ($\binom{3}{0}+\binom{3}{1}+\binom{3}{2}+\binom{3}{3} = 1+3+3+1 = 8$).</p><p><b>(b) Complete lattice (top → bottom):</b></p><ul><li><b>0-D (apex, 1):</b> <code>all</code> / <code>()</code></li><li><b>1-D (3):</b> <code>(city)</code>, <code>(item)</code>, <code>(year)</code></li><li><b>2-D (3):</b> <code>(city, item)</code>, <code>(city, year)</code>, <code>(item, year)</code></li><li><b>3-D (base, 1):</b> <code>(city, item, year)</code></li></ul><p><b>(c) Direction:</b> Each edge connects cuboids differing by one dimension. Moving <b>up</b> drops a dimension to summarize data (fewer, aggregated totals); moving <b>down</b> adds a dimension for greater detail.</p>
+E: Classic past final question (2020-a pp. 8–9 &amp; 2019-tb Q4; slide p. 45).
+
+=== mcq | sub=3.4 | src=past:2024-220ai Q29 | marks=0.75
+Q: Which OLAP operation defines a <b>sub-cube</b> by selecting values or ranges on <b>two or more dimensions</b>?
+* Dice || Correct: dice selects specific values or ranges on two or more dimensions to form a sub-cube.
+- Slice || Slice fixes only a single value on one dimension, lowering dimensionality by one.
+- Pivot || Pivot rotates the data axes to provide an alternative visual view without filtering cells.
+- Roll-up || Roll-up summarizes data by climbing a concept hierarchy or reducing a dimension.
+E: Past final 2024-220ai Q29 / 2023-220cs MCQ15 (slides pp. 49–50).
+
+=== mcq | sub=3.4 | src=past:2022-218 p.2
+Q: A 3-D sales cube <code>(location, time, item)</code> is first reduced to a 2-D table for <code>time = "Q1"</code>, and then its rows and columns are swapped without changing any numbers. Which two OLAP operations were applied in order?
+- Roll-up, then Drill-down || Neither climbing nor descending a hierarchy occurred; the first step filtered Q1 and the second rotated axes.
+- Dice, then Roll-up || Filtering a single value on one dimension is Slice (not Dice), and swapping axes is Pivot (not Roll-up).
+* Slice, then Pivot || Correct: fixing time = "Q1" slices a 2-D sheet, and swapping rows/columns pivots it.
+- Drill-down, then Dice || The cube was neither expanded to finer detail nor filtered on multiple dimensions.
+E: Past exam 2022-218 p. 2 (slide p. 50 bottom-left transformation).
+
+=== mcq | sub=3.4 | src=gen
+Q: Why is a <b>bitmap index</b> poorly suited for an attribute like <code>dollars_sold</code> (continuous currency amounts)?
+- Bitwise AND fails on numeric fields || Bitwise logic works on any bitmap once created; the bottleneck is cardinality.
+* High cardinality creates too many bitmaps || Correct: bitmap indexes require one bit-vector per distinct value, so they only fit low-cardinality categorical data.
+- Lookup table shcount[] only counts zeros || shcount[] counts 1-bits (or 0-bits) per byte regardless of the underlying attribute.
+- Each record requires 32 words of storage || A single bitmap needs only 1 bit per record (ceil(n/32) words total), not 32 words per record.
+E: Slide p. 55: Bitmap indexes work best for categorical data with low cardinality (e.g., gender); even 50 US states naively need 50 bits per row.
+
+=== blank | sub=3.4 | src=gen
+Q: In OLAP database storage, vertical (column-based) storage is also referred to as a ______ index.
+ANS: projection | projection index
+E: Slide p. 58: "Projection index: vertical storage." It reads only the $k$ attributes referenced by an OLAP query.
+
+=== calc | sub=3.4 | src=gen | marks=2
+Q: A bitmap index is built on a binary attribute over $n = 250$ records (0-indexed). Compute: (1) the number of <b>bytes</b> needed to store the bitmap, and (2) the <b>row-id</b> of bit $j = 6$ in byte $p = 4$.
+ANS: Bytes = 32
+ANS: Row-id = 38
+S: <ol class="steps"><li><b>Given:</b> $n = 250$ records; byte $p = 4$, bit offset $j = 6$.</li><li><b>Formulas:</b> $\text{bytes} = \lceil n / 8 \rceil$; $\text{row-id} = p \times 8 + j$.</li><li><b>Substitute:</b> $\text{bytes} = \lceil 250 / 8 \rceil = \lceil 31.25 \rceil$; $\text{row-id} = 4 \times 8 + 6$.</li><li><b>Compute:</b> $\lceil 31.25 \rceil = 32$ bytes (round up!); $32 + 6 = 38$.</li></ol><p><b>Answer:</b> 32 bytes; row-id = 38.</p>
+E: Slide p. 52: always take the ceiling $\lceil n/8 \rceil$ and multiply byte index $p$ by 8 before adding $j$.
+
+=== calc | sub=3.4 | src=gen | marks=2
+Q: A fat warehouse fact table has $A = 80$ attributes and $n = 10{,}000$ tuples. For the OLAP query <code>SUM(a75) GROUP BY {a10, a20, a30}</code>, compute: (1) total values read using <b>vertical (column-based) storage</b>, and (2) vertical storage cost as a <b>percentage</b> of a full horizontal scan.
+ANS: Vertical values read = 40000
+ANS: Percentage of horizontal = 5
+S: <ol class="steps"><li><b>Given:</b> $A = 80$, $n = 10{,}000$; query touches <code>a75, a10, a20, a30</code> so $k = 4$ attributes.</li><li><b>Formulas:</b> Vertical cost $= k \cdot n$; ratio $= (k / A) \times 100\%$.</li><li><b>Substitute:</b> Vertical $= 4 \times 10{,}000$; ratio $= (4 / 80) \times 100\%$.</li><li><b>Compute:</b> $40{,}000$ values read; $4/80 = 0.05 = 5\%$.</li></ol><p><b>Answer:</b> 40,000 values read, which is 5% of horizontal storage ($800{,}000$ values).</p>
+E: Slide p. 58: remember to count BOTH the aggregated column AND every GROUP BY column when finding $k$.
+
+=== mcq | sub=3.5 | src=past:2024-220ai Q27 | marks=0.75
+Q: Which of the following components belongs in the <b>top tier</b> of a three-tier data warehouse architecture?
+- Data warehouse server || The data warehouse server (plus marts and metadata) belongs in the bottom tier.
+- OLAP server || The OLAP server forms the middle tier between warehouse storage and front-end clients.
+- ETL extraction utilities || ETL back-end utilities feed data from sources into the bottom tier.
+* Data mining tools || Correct: the top tier is the front-end client layer (query/reporting, analysis, and data mining).
+E: Past final 2024-220ai Q27 / 2023-220cs MCQ16 / 2020-a p. 8 (slide p. 12).
+
+=== mcq | sub=3.5 | src=past:2023-220cs MCQ13 | marks=0.75
+Q: What is the primary component of the <b>bottom tier</b> in a three-tier data warehouse architecture?
+* Data warehouse server || Correct: the bottom tier is the warehouse database server housing the DW, data marts, and metadata.
+- Front-end analysis tools || Query, reporting, analysis, and data mining tools belong to the top tier.
+- OLAP server || The OLAP server sits in the middle tier between the DW server and front-end client tools.
+- External flat-file sources || Operational DBs and external sources sit below the bottom tier, feeding it via ETL.
+E: Past final 2023-220cs MCQ13 (slide p. 12).
+
+=== mcq | sub=3.5 | src=gen
+Q: Which modern data platform combines the low-cost scalability and open formats of a data lake with the <b>ACID transactions</b> and governance of a data warehouse to support both BI and ML?
+- Enterprise data warehouse || A traditional data warehouse excels at governed structured BI but does not store raw unstructured data in open lake formats.
+* Data lakehouse || Correct: a lakehouse merges data lake scale and open formats with warehouse ACID transactions and governance for BI and ML.
+- Virtual data warehouse || A virtual warehouse is only a set of views over operational databases, not a unified BI and ML platform.
+- Operational database || An operational (OLTP) database handles daily transactions rather than large-scale historical BI and ML workloads.
+E: Slides pp. 27–29: Data lakehouses unite data lake flexibility, scale, and open formats with data warehouse ACID transactions and governance.
+
+=== mcq | sub=3.5 | src=gen
+Q: How does a <b>data mesh</b> differ fundamentally from a <b>data fabric</b>?
+- It enforces a single centralized point of access across all cloud sources || A unified single point of access to all data describes a data fabric, not a data mesh.
+- It requires batch ETL pipelines to copy every operational table first || Traditional batch ETL describes a classic warehouse; data fabric uses virtualization (no ETL) and mesh organizes by domain.
+* It builds multiple decentralized, domain-specific data systems || Correct: a data mesh decentralizes management into multiple domain-specific systems specialized by use and closer to consumers.
+- It replaces multidimensional cubes with flat transactional database tables || Neither data fabric nor data mesh replaces analytical architectures with flat OLTP transactional tables.
+E: Slides pp. 30 &amp; 32: Data fabric provides a holistic, unified single point of access, whereas data mesh creates multiple domain-specific systems.
+
+=== mcq | sub=3.5 | src=gen
+Q: Which modern data technology enables a <b>data fabric</b> by connecting to heterogeneous sources <b>without physically moving data (no ETL)</b>?
+- Enterprise data warehouse || A warehouse physically extracts, cleans, transforms, and loads data via ETL into a separate store.
+- Data lakehouse engine || A lakehouse physically stores open-format files with ACID governance, rather than avoiding data movement.
+- Data mesh pattern || A data mesh organizes multiple domain-specific systems rather than creating a single virtual metadata layer.
+* Data virtualization || Correct: it integrates only required metadata across sources to build a virtual data layer without ETL.
+E: Slides pp. 30–32: Data virtualization enables a data fabric without standard ETL; Data mesh creates multiple domain-specific systems.
+
+=== tf | sub=3.5 | src=twin:2022-218 p.5
+Q: A dependent data mart pulls its data directly from operational databases rather than from the enterprise data warehouse.
+ANS: false
+FIX: A dependent data mart sources its data directly from the enterprise data warehouse; an independent data mart sources directly from operational or external sources.
+E: Slide p. 15 &amp; 2022-218 p. 5: "Independent vs. dependent (directly from warehouse) data mart."
+
+=== blank | sub=3.5 | src=gen
+Q: In a Data Lake's five storage layers, data enters as-is in the <b>Raw</b> layer and progresses through Standardized, Cleansed, and Application before reaching the top ______ layer for data science enrichment.
+ANS: Sandbox | sandbox | Sandbox layer | sandbox layer
+E: Slide p. 17: The 5 Data Lake storage layers are Raw → Standardized → Cleansed → Application → Sandbox (slides pp. 20–21 also highlight metadata management as the core task and data cleaning as the No. 1 cited task).
+
+=== essay | sub=3.5 | src=gen | marks=2
+Q: List the <b>five back-end ETL steps</b> used to populate a data warehouse in order, and explain any <b>two categories of information</b> stored in the <b>metadata repository</b>.
+R: Lists all 5 ETL steps in order: Data Extraction, Data Cleaning, Data Transformation, Load, and Refresh
+R: Briefly explains each ETL step (gathering heterogeneous sources, rectifying errors, converting formats, sorting/summarizing/indexing on load, propagating updates on refresh)
+R: Defines metadata as data defining warehouse objects and accurately describes at least two slide categories (e.g., DW structure, operational metadata/lineage/currency, summarization algorithms, source-to-DW mapping, system performance, or business data)
+M: <p><b>1. Five Back-End ETL Steps (p. 14):</b></p><ol><li><b>Data Extraction:</b> gather data from multiple, heterogeneous, and external sources.</li><li><b>Data Cleaning:</b> detect errors in the data and rectify them when possible.</li><li><b>Data Transformation:</b> convert data from legacy or host formats into warehouse format.</li><li><b>Load:</b> sort, summarize, consolidate, compute views, check integrity, and build indices and partitions.</li><li><b>Refresh:</b> propagate ongoing updates from data sources to the warehouse.</li></ol><p><b>2. Metadata Repository Categories (p. 13 — any two):</b></p><ul><li><b>Description of DW structure:</b> schema, views, dimensions, hierarchies, derived data, and data mart locations/contents.</li><li><b>Operational metadata:</b> data lineage (migration/transformation history), currency (active, archived, purged), and monitoring info (usage stats, error reports, audit trails).</li><li><i>(Also accepted: summarization algorithms, operational-to-DW mapping, system performance data, or business terms, ownership, and charging policies.)</i></li></ul>
+E: Slides pp. 13–14: Know all 5 ETL stages in sequence and at least 2–3 metadata repository categories (especially DW structure and operational data lineage).

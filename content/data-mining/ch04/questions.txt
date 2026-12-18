@@ -1,0 +1,301 @@
+=== mcq | sub=4.1 | src=past:2024-221 Q1.10 | marks=0.75
+Q: <p>Consider the following 5-transaction database:</p><table class="data"><thead><tr><th>TID</th><th>Items bought</th></tr></thead><tbody><tr><td>T1</td><td>Beer, Nuts, Diaper</td></tr><tr><td>T2</td><td>Beer, Coffee, Diaper</td></tr><tr><td>T3</td><td>Beer, Diaper, Eggs</td></tr><tr><td>T4</td><td>Nuts, Eggs, Milk</td></tr><tr><td>T5</td><td>Nuts, Coffee, Diaper, Eggs, Milk</td></tr></tbody></table><p>Which 2-itemset satisfies an absolute minimum support threshold of $\text{minsup} = 3$?</p>
+- {Nuts, Eggs} || Appears only in T4 and T5 (support count = 2, below 3).
+* {Beer, Diaper} || Appears in T1, T2, and T3 (support count = 3, meets minsup = 3).
+- {Diaper, Eggs} || Appears only in T3 and T5 (support count = 2, below 3).
+- {Coffee, Milk} || Appears only in T5 (support count = 1, well below 3).
+E: Count transactions containing ALL items in the itemset; only {Beer, Diaper} occurs in 3 of the 5 baskets (60%).
+
+=== mcq | sub=4.1 | src=past:2024-220ai Q23 | marks=0.75
+Q: Which statement accurately defines a <b>closed frequent pattern</b> $X$?
+- $X$ is frequent and has no frequent superset at all || That defines a maximal frequent pattern (max-pattern), not a closed pattern.
+- $X$ is frequent and has a subset with equal support || Closure tests supersets above $X$, never subsets below $X$.
+* $X$ is frequent with no same-support superset || Correct: every proper superset $Y \supset X$ must have strictly lower support than $X$.
+- $X$ is frequent and occurs in every transaction || A frequent itemset can be closed with support below $N$ (e.g., support 3 of 5).
+E: Closed = frequent + no super-pattern with the SAME support; Maximal = frequent + no FREQUENT super-pattern at all.
+
+=== tf | sub=4.1 | src=past:2023-220cs MCQ17 | marks=0.75
+Q: In the two-step association rule mining framework, candidate rules are first filtered by minimum confidence and then checked against minimum support.
+ANS: false
+FIX: In association rule mining, Step 1 finds all frequent itemsets using minimum support (minsup), and Step 2 generates strong rules from those frequent itemsets using minimum confidence (minconf).
+E: Support filtering ALWAYS comes first because finding frequent itemsets is the core search step; confidence is computed afterward from already-known supports.
+
+=== calc | sub=4.1 | src=past:2020-a p.5 | marks=2
+Q: <p>Given the 5-transaction database below, compute the support (%) and confidence (%) of the listed rules (round to 2 decimals where needed):</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>T1</td><td>Bread, Jelly, Peanut-Butter</td></tr><tr><td>T2</td><td>Bread, Peanut-Butter</td></tr><tr><td>T3</td><td>Bread, Milk, Peanut-Butter</td></tr><tr><td>T4</td><td>Beer, Bread</td></tr><tr><td>T5</td><td>Beer, Milk</td></tr></tbody></table>
+ANS: Support of Bread => Peanut-Butter (%) = 60
+ANS: Confidence of Bread => Peanut-Butter (%) = 75
+ANS: Confidence of Peanut-Butter => Bread (%) = 100
+ANS: Confidence of Peanut-Butter => Jelly (%) = 33.33 ; tol=0.1
+S: <ol class="steps"><li><b>Given ($N = 5$):</b> Single counts: Bread = 4 (T1,T2,T3,T4), PB = 3 (T1,T2,T3), Jelly = 1 (T1), Beer = 2 (T4,T5), Milk = 2 (T3,T5).</li><li><b>Co-occurrence counts:</b> $\text{sup}\{\text{Bread, PB}\} = 3$ (T1,T2,T3); $\text{sup}\{\text{PB, Jelly}\} = 1$ (T1).</li><li><b>Support of Bread ⇒ PB:</b> $s = 3/5 = 0.60 = \mathbf{60\%}$.</li><li><b>Confidence of Bread ⇒ PB:</b> $c = \text{sup}\{\text{Bread, PB}\}/\text{sup}\{\text{Bread}\} = 3/4 = \mathbf{75\%}$.</li><li><b>Confidence of PB ⇒ Bread:</b> $c = \text{sup}\{\text{Bread, PB}\}/\text{sup}\{\text{PB}\} = 3/3 = \mathbf{100\%}$.</li><li><b>Confidence of PB ⇒ Jelly:</b> $c = \text{sup}\{\text{PB, Jelly}\}/\text{sup}\{\text{PB}\} = 1/3 \approx \mathbf{33.33\%}$.</li></ol>
+E: Rule support divides by $N$; rule confidence ALWAYS divides by the support of the left-hand side (antecedent), making confidence asymmetric.
+
+=== mcq | sub=4.1 | src=twin:2024-220ai Q23
+Q: Why is mining <b>closed</b> frequent patterns often preferred over mining <b>maximal</b> frequent patterns?
+* Closed patterns preserve exact sub-pattern supports || Correct: closed compression is lossless, so every frequent pattern's exact support can be recovered.
+- Closed patterns always produce fewer total patterns || Maximal patterns are a subset of closed patterns, so maximal produces fewer (or equal) patterns.
+- Maximal patterns cannot identify frequent subsets || Every subset of a max-pattern is known to be frequent; only its exact support count is lost.
+- Maximal patterns require scanning the DB twice || Lossy vs. lossless compression is a representation property, not a DB scan count rule.
+E: Closed patterns provide lossless compression (needed for confidence calculations), whereas max-patterns provide lossy compression.
+
+=== tf | sub=4.1 | src=gen
+Q: Every closed frequent itemset is also a maximal frequent itemset.
+ANS: false
+FIX: Every maximal frequent itemset is closed ($\text{Maximal} \subseteq \text{Closed}$), but a closed frequent itemset is not necessarily maximal (e.g., $\{D\}:5$ is closed because no superset has support 5, yet it has frequent supersets like $\{B,D\}:4$).
+E: Remember the strict nesting order: $\text{Maximal} \subseteq \text{Closed} \subseteq \text{Frequent}$.
+
+=== tf | sub=4.1 | src=gen
+Q: Every maximal frequent itemset is automatically a closed frequent itemset.
+ANS: true
+E: If an itemset has no frequent superset at all, it certainly has no frequent superset with the same support, so Maximal $\implies$ Closed.
+
+=== blank | sub=4.1 | src=gen
+Q: A frequent itemset $X$ that has no proper superset with the exact same support — offering lossless compression of frequent patterns — is called a ______.
+ANS: closed pattern | closed frequent pattern | closed itemset | closed frequent itemset
+E: Closed patterns keep every pattern whose support drops as soon as any extra item is added, preserving all support information losslessly.
+
+=== calc | sub=4.1 | src=twin:2020-a p.5 | marks=2
+Q: <p>A café logs $N = 5$ customer orders with $\text{minsup} = 60\%$:</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>1</td><td>Coffee, Muffin, Tea</td></tr><tr><td>2</td><td>Coffee, Muffin</td></tr><tr><td>3</td><td>Coffee, Muffin, Juice</td></tr><tr><td>4</td><td>Coffee, Juice</td></tr><tr><td>5</td><td>Tea, Juice</td></tr></tbody></table><p>Compute the minimum support count required for 60%, the support (%) of $\{\text{Coffee, Muffin}\}$, and the confidences (%) of both rule directions.</p>
+ANS: Minimum support count = 3
+ANS: Support of {Coffee, Muffin} (%) = 60
+ANS: Confidence of Coffee => Muffin (%) = 75
+ANS: Confidence of Muffin => Coffee (%) = 100
+S: <ol class="steps"><li><b>Convert minsup % to count:</b> $0.60 \times 5 = \mathbf{3}$ transactions.</li><li><b>Counts:</b> $\text{sup}\{\text{Coffee}\} = 4$ (TIDs 1–4), $\text{sup}\{\text{Muffin}\} = 3$ (TIDs 1–3), $\text{sup}\{\text{Coffee, Muffin}\} = 3$ (TIDs 1–3).</li><li><b>Support:</b> $s\{\text{Coffee, Muffin}\} = 3/5 = \mathbf{60\%}$.</li><li><b>Confidence (Coffee ⇒ Muffin):</b> $3/4 = \mathbf{75\%}$.</li><li><b>Confidence (Muffin ⇒ Coffee):</b> $3/3 = \mathbf{100\%}$.</li></ol>
+E: Always check the integer count $\lceil \sigma \cdot N \rceil$ and divide confidence by the antecedent's support count.
+
+=== calc | sub=4.1 | src=gen | marks=2
+Q: <p>Consider the 3-transaction database below with absolute minimum support $\text{minsup} = 2$:</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>T1</td><td>A, B, C</td></tr><tr><td>T2</td><td>A, B, D</td></tr><tr><td>T3</td><td>A, C</td></tr></tbody></table><p>Count the total number of <b>frequent</b>, <b>closed frequent</b>, and <b>maximal frequent</b> itemsets.</p>
+ANS: Number of frequent itemsets = 5
+ANS: Number of closed frequent itemsets = 3
+ANS: Number of maximal frequent itemsets = 2
+S: <ol class="steps"><li><b>Frequent itemsets ($\text{sup} \ge 2$):</b> $\{A\}:3$, $\{B\}:2$, $\{C\}:2$, $\{A, B\}:2$, $\{A, C\}:2$ (all other itemsets such as $\{D\}:1$, $\{B,C\}:1$, $\{A,B,C\}:1$ have $\text{sup} &lt; 2$) → <b>5 frequent itemsets</b>.</li><li><b>Closed frequent itemsets (no superset with the same support):</b>
+  <ul><li>$\{A\}:3$ ✓ (no superset has support 3)</li><li>$\{B\}:2$ ✗ (superset $\{A, B\}$ also has support 2)</li><li>$\{C\}:2$ ✗ (superset $\{A, C\}$ also has support 2)</li><li>$\{A, B\}:2$ ✓ and $\{A, C\}:2$ ✓ (all supersets have support $\le 1$)</li></ul>
+  Total: <b>3 closed frequent itemsets</b> ($\{A\}, \{A, B\}, \{A, C\}$).</li><li><b>Maximal frequent itemsets (no frequent superset at all):</b> $\{A\}:3$ fails because $\{A, B\}$ and $\{A, C\}$ are frequent supersets. Only $\{A, B\}:2$ and $\{A, C\}:2$ have no frequent supersets → <b>2 maximal frequent itemsets</b>.</li></ol>
+E: Check $\text{Maximal} (2) \subseteq \text{Closed} (3) \subseteq \text{Frequent} (5)$: $\{A\}:3$ is closed (losslessly preserving its support of 3) without being maximal.
+
+=== calc | sub=4.2 | src=past:2024-220ai Q6 | marks=3
+Q: <p>Apply the <b>Apriori</b> algorithm with $\text{minsup} = 2$ and $\text{minconf} = 80\%$ to the database below:</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>T100</td><td>1, 3, 4</td></tr><tr><td>T200</td><td>2, 3, 5</td></tr><tr><td>T300</td><td>1, 2, 3, 5</td></tr><tr><td>T400</td><td>2, 5</td></tr></tbody></table><p>Find the support count of the 3-itemset in $L_3$, the confidences (%) of the three 2-to-1 rules from $L_3$, and the total count of strong rules from $L_3$ meeting $\text{minconf} = 80\%$.</p>
+ANS: Support count of {2, 3, 5} = 2
+ANS: Confidence of {2, 3} => {5} (%) = 100
+ANS: Confidence of {3, 5} => {2} (%) = 100
+ANS: Confidence of {2, 5} => {3} (%) = 66.7 ; tol=0.1
+ANS: Number of strong rules from L3 at 80% = 2
+S: <ol class="steps"><li><b>Scan 1 ($L_1$):</b> $\{1\}:2, \{2\}:3, \{3\}:3, \{4\}:1\text{ (drop)}, \{5\}:3 \implies L_1 = \{1, 2, 3, 5\}$.</li><li><b>Scan 2 ($L_2$):</b> Pairs from $L_1$: $\{1,2\}:1$ (drop), $\{1,3\}:2$, $\{1,5\}:1$ (drop), $\{2,3\}:2$, $\{2,5\}:3$, $\{3,5\}:2 \implies L_2 = \{\{1,3\}:2, \{2,3\}:2, \{2,5\}:3, \{3,5\}:2\}$.</li><li><b>Join + Prune ($C_3$) &amp; Scan 3 ($L_3$):</b> Joining $\{2,3\}$ and $\{2,5\}$ gives $\{2,3,5\}$ (all 2-subsets in $L_2$). Appears in T200 and T300 → $\text{sup}\{2,3,5\} = \mathbf{2} \implies L_3 = \{\{2,3,5\}:2\}$.</li><li><b>Rule confidences from $\{2,3,5\}$:</b>
+  <ul><li>$\{2,3\} \Rightarrow \{5\}$: $2/2 = \mathbf{100\%}$ ✓</li><li>$\{3,5\} \Rightarrow \{2\}$: $2/2 = \mathbf{100\%}$ ✓</li><li>$\{2,5\} \Rightarrow \{3\}$: $2/3 = \mathbf{66.7\%}$ ✗</li><li>1-to-2 rules ($\{2\}\Rightarrow\{3,5\}$, $\{3\}\Rightarrow\{2,5\}$, $\{5\}\Rightarrow\{2,3\}$): all $2/3 = 66.7\%$ ✗</li></ul></li><li><b>Total strong rules from $L_3$:</b> <b>2</b> rules ($\{2,3\} \Rightarrow \{5\}$ and $\{3,5\} \Rightarrow \{2\}$).</li></ol>
+E: Apriori drops item 4 after Scan 1, drops {1,2} and {1,5} after Scan 2, leaving only {2,3,5} in $L_3$; always check all 6 non-empty splits of a 3-itemset.
+
+=== essay | sub=4.2 | src=past:2024-221 Q7 | marks=4
+Q: <p><b>Part A:</b> Apply the Apriori algorithm with $\text{minsup} = 2$ to the transactional database: T10 = {A, C, D}, T20 = {B, C, E}, T30 = {A, B, C, E}, T40 = {B, E}. Show $C_1, L_1, C_2, L_2, C_3, L_3$ with support counts.</p><p><b>Part B:</b> Mention at least four real-life applications of pattern mining.</p>
+R: Correct C1 counts and L1 = {A:2, B:3, C:3, E:3} with D:1 pruned
+R: Correct C2 (6 pairs from L1, no D) and L2 = {AC:2, BC:2, BE:3, CE:2} with AB:1 and AE:1 pruned
+R: Correct C3 = {BCE} via join+prune and L3 = {BCE:2}, terminating with C4 empty (3 scans)
+R: Lists at least 4 valid real-life applications (e.g., market basket analysis, cross-marketing, catalog/shelf design, sales campaign analysis, inventory management, Web log analysis, biological sequence analysis, recommendations)
+M: <p><b>Part A — Apriori Trace ($\text{minsup} = 2$):</b></p><ul><li><b>Scan 1 ($C_1 \to L_1$):</b> A:2, B:3, C:3, D:1 (✗), E:3 $\implies L_1 = \{\{A\}:2,\; \{B\}:3,\; \{C\}:3,\; \{E\}:3\}$.</li><li><b>Generate $C_2$ &amp; Scan 2 ($C_2 \to L_2$):</b> $C_2 = \{AB, AC, AE, BC, BE, CE\}$ (no pair with D). Counts: AB:1 (✗), AC:2, AE:1 (✗), BC:2, BE:3, CE:2 $\implies L_2 = \{\{A,C\}:2,\; \{B,C\}:2,\; \{B,E\}:3,\; \{C,E\}:2\}$.</li><li><b>Generate $C_3$ &amp; Scan 3 ($C_3 \to L_3$):</b> Self-join pairs sharing prefix B: $\{B,C\} \bowtie \{B,E\} \to \{B,C,E\}$. Subset check: BC, BE, CE are all in $L_2$ → keep. Count in TDB (T20, T30): $\text{sup}\{B,C,E\} = 2 \implies L_3 = \{\{B,C,E\}:2\}$.</li><li><b>Stop:</b> Only one itemset in $L_3$, so $C_4 = \emptyset$.</li></ul><p><b>Part B — Real-Life Applications:</b> (1) Market basket analysis &amp; store shelf placement, (2) cross-marketing and bundle promotions, (3) catalog design and targeted product recommendations, (4) inventory &amp; sale campaign analysis, (5) Web clickstream/log analysis, and (6) biological DNA/protein sequence analysis.</p>
+E: This exact two-part question appeared on the 2024-221 final exam; showing every $C_k$ and $L_k$ table clearly secures full marks.
+
+=== mcq | sub=4.2 | src=gen
+Q: According to the three major scalable frequent-itemset mining paradigms (Slide 22), which pairing correctly matches each algorithm to its approach?
+- Apriori: vertical format; Eclat: pattern growth; FP-Growth: level-wise join || All three labels are scrambled: Apriori is level-wise join-based, Eclat uses vertical data format, and FP-Growth uses pattern growth.
+* Apriori: level-wise join; Eclat: vertical format; FP-Growth: pattern growth || Correct: these are the three scalable frequent-itemset mining paradigms introduced on Slide 22.
+- Apriori: pattern growth; Eclat: level-wise join; FP-Growth: vertical format || Apriori does not use pattern growth, and FP-Growth uses a compressed prefix tree rather than vertical format.
+- Apriori: vertical format; Eclat: level-wise join; FP-Growth: candidate joining || Both Apriori and Eclat are swapped, and FP-Growth specifically avoids candidate generation and joining.
+E: Remember the three scalable paradigms (Slide 22): Apriori = level-wise join-based, Eclat = vertical data format, FP-Growth = frequent pattern projection and growth.
+
+=== mcq | sub=4.2 | src=twin:2024-221 Q7
+Q: In Apriori candidate generation from $F_3 = \{abc, abd, acd, ace, bcd\}$, self-joining produces $abcd$ and $acde$. Why is $acde$ pruned before scanning the database?
+- Because its support count in the database is below minsup || Pruning happens in memory using $F_3$ alone, BEFORE scanning the database.
+- Because $acd$ and $ace$ do not share their first two items || They do share prefix $ac$ with $d &lt; e$, which is why the self-join created $acde$.
+- Because $abcd$ already contains three of the same items || Overlapping items do not cause pruning; $abcd$ and $acde$ are distinct candidates.
+* Because its 3-subset $ade$ is not present in $F_3$ || Correct: by downward closure, since $ade \notin F_3$ (and $cde \notin F_3$), $acde$ cannot be frequent.
+E: Apriori pruning checks every $(k-1)$-subset of each joined candidate against $F_{k-1}$ in memory — zero DB scans required.
+
+=== mcq | sub=4.2 | src=gen
+Q: In Apriori's self-join condition ($p.\text{item}_1 = q.\text{item}_1, \dots, p.\text{item}_{k-2} = q.\text{item}_{k-2},\; p.\text{item}_{k-1} &lt; q.\text{item}_{k-1}$), what is the specific purpose of the strict inequality $p.\text{item}_{k-1} &lt; q.\text{item}_{k-1}$?
+* It prevents duplicate candidates and self-joins || Correct: it allows join(abc, abd) while rejecting join(abd, abc) and join(abc, abc).
+- It guarantees every joined candidate is globally frequent || Joined candidates still must pass subset pruning and database support counting.
+- It removes infrequent single items before the first scan || Single items are pruned by scanning the DB for $F_1$, not by the self-join inequality.
+- It sorts items by descending frequency like an f-list || Sorting by descending frequency is FP-Growth's f-list; Apriori uses any fixed canonical order.
+E: Lexicographic ordering gives each itemset one representation, and the strict $&lt;$ join condition ensures every candidate is generated at most once.
+
+=== tf | sub=4.2 | src=gen
+Q: By the Apriori property, if every proper subset of a candidate itemset $S$ is frequent, then $S$ itself is guaranteed to be frequent.
+ANS: false
+FIX: Downward closure only works in one direction (frequent $\implies$ all subsets frequent). Having all subsets frequent makes $S$ a valid candidate, NOT guaranteed frequent — $S$ must still be counted against the DB (e.g., {Diaper}:4 and {Eggs}:3 are frequent at minsup=3, yet {Diaper, Eggs}:2 is infrequent).
+E: Never invert the Apriori property: frequent $\implies$ subsets frequent (TRUE), subsets frequent $\implies$ frequent (FALSE).
+
+=== tf | sub=4.2 | src=gen
+Q: Apriori explores the itemset search space in a breadth-first (level-wise) order, performing one database scan for each non-empty candidate level $C_k$.
+ANS: true
+E: Apriori finds all frequent 1-itemsets, then all 2-itemsets, then all 3-itemsets, scanning the DB once per level — which is why long patterns make it slow.
+
+=== blank | sub=4.2 | src=gen
+Q: The fundamental principle stating that every non-empty subset of a frequent itemset must also be frequent is called the ______ property.
+ANS: downward closure | downward closure property | apriori | apriori property | anti-monotone
+E: The downward closure (Apriori) property is the theoretical engine behind Apriori candidate pruning.
+
+=== calc | sub=4.2 | src=twin:2024-220ai Q6 | marks=2
+Q: <p>Run Apriori with $\text{minsup} = 3$ on this 5-transaction database:</p><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>1</td><td>A, B, C, E</td></tr><tr><td>2</td><td>A, B, D</td></tr><tr><td>3</td><td>A, B, C</td></tr><tr><td>4</td><td>A, C, E</td></tr><tr><td>5</td><td>B, C, D</td></tr></tbody></table><p>Enter the size of $F_1$, the number of candidates in $C_2$, the size of $F_2$, and the total number of full DB scans Apriori executes before terminating.</p>
+ANS: Size of F1 = 3
+ANS: Number of candidates in C2 = 3
+ANS: Size of F2 = 3
+ANS: Total DB scans = 3
+S: <ol class="steps"><li><b>Scan 1 ($C_1 \to F_1$):</b> A:4, B:4, C:4, D:2 (drop), E:2 (drop) $\implies F_1 = \{A, B, C\}$, size = <b>3</b>.</li><li><b>Generate $C_2$:</b> $\binom{3}{2} = \mathbf{3}$ pairs: $\{A,B\}, \{A,C\}, \{B,C\}$.</li><li><b>Scan 2 ($C_2 \to F_2$):</b> AB:3 (T1,T2,T3), AC:3 (T1,T3,T4), BC:3 (T1,T3,T5) $\implies F_2 = \{AB, AC, BC\}$, size = <b>3</b>.</li><li><b>Generate $C_3$ &amp; Scan 3:</b> $C_3 = \{ABC\}$ (all 2-subsets in $F_2$). Counting gives ABC:2 (T1, T3) $&lt; 3 \implies F_3 = \emptyset$, stop!</li><li><b>Total DB scans:</b> <b>3</b> (one each for $C_1, C_2, C_3$).</li></ol>
+E: Even when $F_3$ turns out empty, Apriori still spends Scan 3 verifying the non-empty candidate set $C_3 = \{ABC\}$.
+
+=== essay | sub=4.3 | src=past:2024-220ai Q7 | marks=3
+Q: <p>Using <b>FP-Growth</b> with $\text{minsup} = 2$, construct and draw <b>ONLY the FP-Tree</b> (show the item frequencies, f-list, ordered frequent itemlists, and final FP-Tree with node counts) for the 9-transaction database below:</p><table class="data"><thead><tr><th>TID</th><th>Items</th><th>TID</th><th>Items</th><th>TID</th><th>Items</th></tr></thead><tbody><tr><td>T100</td><td>I1, I2, I5</td><td>T400</td><td>I1, I2, I4</td><td>T700</td><td>I1, I3</td></tr><tr><td>T200</td><td>I2, I4</td><td>T500</td><td>I1, I3</td><td>T800</td><td>I1, I2, I3, I5</td></tr><tr><td>T300</td><td>I2, I3</td><td>T600</td><td>I2, I3</td><td>T900</td><td>I1, I2, I3</td></tr></tbody></table>
+R: Scan 1 counts all 5 items correctly: I2:7, I1:6, I3:6, I4:2, I5:2 (all ≥ 2) and forms f-list I2-I1-I3-I4-I5
+R: Scan 2 reorders all 9 transactions in descending f-list order (e.g., T100 → I2,I1,I5; T800 → I2,I1,I3,I5)
+R: Draws root {} with two main top-level children I2:7 and I1:2 (from T500, T700)
+R: Draws all sub-branches with exact counts under I2:7 (I1:4 branching into I5:1, I4:1, I3:2→I5:1; I4:1; I3:2) and I1:2→I3:2, with node sums matching Header Table frequencies
+M: <p><b>1. Scan 1 (Counts &amp; f-list):</b> I2:7, I1:6, I3:6, I4:2, I5:2 (all ≥ 2). Descending order: <b>I2 – I1 – I3 – I4 – I5</b>.</p><p><b>2. Scan 2 (Ordered itemlists):</b> T100:(I2,I1,I5) · T200:(I2,I4) · T300:(I2,I3) · T400:(I2,I1,I4) · T500:(I1,I3) · T600:(I2,I3) · T700:(I1,I3) · T800:(I2,I1,I3,I5) · T900:(I2,I1,I3).</p><p><b>3. Final FP-Tree:</b></p><figure class="fig"><svg viewBox="0 0 580 250" width="580" role="img" aria-label="Final FP-tree for the 9-transaction exam dataset with root splitting to I2:7 and I1:2"><line x1="290" y1="34" x2="210" y2="62" class="s-muted" stroke-width="1.5"/><line x1="290" y1="34" x2="470" y2="62" class="s-muted" stroke-width="1.5"/><line x1="210" y1="86" x2="120" y2="114" class="s-muted" stroke-width="1.5"/><line x1="210" y1="86" x2="245" y2="114" class="s-muted" stroke-width="1.5"/><line x1="210" y1="86" x2="325" y2="114" class="s-muted" stroke-width="1.5"/><line x1="120" y1="138" x2="48" y2="166" class="s-muted" stroke-width="1.5"/><line x1="120" y1="138" x2="120" y2="166" class="s-muted" stroke-width="1.5"/><line x1="120" y1="138" x2="192" y2="166" class="s-muted" stroke-width="1.5"/><line x1="192" y1="190" x2="192" y2="214" class="s-muted" stroke-width="1.5"/><line x1="470" y1="86" x2="470" y2="114" class="s-muted" stroke-width="1.5"/><rect x="266" y="10" width="48" height="24" rx="5" class="s-accent2 f-card"/><text x="290" y="27" font-size="12" text-anchor="middle">{}</text><rect x="186" y="62" width="48" height="24" rx="5" class="s-accent f-card" stroke-width="2"/><text x="210" y="79" font-size="12" text-anchor="middle">I2:7</text><rect x="446" y="62" width="48" height="24" rx="5" class="s-warn f-card" stroke-width="1.8"/><text x="470" y="79" font-size="12" text-anchor="middle">I1:2</text><rect x="96" y="114" width="48" height="24" rx="5" class="s-accent f-card" stroke-width="1.8"/><text x="120" y="131" font-size="12" text-anchor="middle">I1:4</text><rect x="221" y="114" width="48" height="24" rx="5" class="s-accent2 f-card"/><text x="245" y="131" font-size="12" text-anchor="middle">I4:1</text><rect x="301" y="114" width="48" height="24" rx="5" class="s-accent2 f-card"/><text x="325" y="131" font-size="12" text-anchor="middle">I3:2</text><rect x="446" y="114" width="48" height="24" rx="5" class="s-warn f-card" stroke-width="1.8"/><text x="470" y="131" font-size="12" text-anchor="middle">I3:2</text><rect x="24" y="166" width="48" height="24" rx="5" class="s-accent2 f-card"/><text x="48" y="183" font-size="12" text-anchor="middle">I5:1</text><rect x="96" y="166" width="48" height="24" rx="5" class="s-accent2 f-card"/><text x="120" y="183" font-size="12" text-anchor="middle">I4:1</text><rect x="168" y="166" width="48" height="24" rx="5" class="s-accent2 f-card"/><text x="192" y="183" font-size="12" text-anchor="middle">I3:2</text><rect x="168" y="214" width="48" height="24" rx="5" class="s-hot f-card" stroke-width="1.8"/><text x="192" y="231" font-size="12" text-anchor="middle">I5:1</text></svg><figcaption>Check sums: I2=7, I1=4+2=6, I3=2+2+2=6, I4=1+1=2, I5=1+1=2.</figcaption></figure>
+E: Always verify your drawn FP-Tree by adding up all node counts for each item — they MUST match the Scan 1 frequencies!
+
+=== mcq | sub=4.3 | src=twin:2024-220ai Q7
+Q: How many full database scans does FP-Growth require to build the complete FP-Tree?
+* Exactly 2 scans || Correct: Scan 1 counts frequent 1-itemsets (f-list); Scan 2 inserts ordered frequent itemlists into the FP-Tree.
+- Exactly 1 scan || One scan cannot know which items are frequent or their descending frequency order beforehand.
+- One scan per level $k$ || Scanning once per level is Apriori's bottleneck, which FP-Growth eliminates.
+- One scan per frequent item || Mining conditional pattern bases happens in memory on the tree without rescanning the DB.
+E: FP-Growth compresses the entire transactional database into an FP-Tree in exactly 2 scans, then mines the tree with zero candidate generation.
+
+=== mcq | sub=4.3 | src=gen
+Q: Before inserting a transaction into an FP-Tree during Scan 2, in what order must its frequent items be sorted?
+- Alphabetical (lexicographic) order || Alphabetical order is used in Apriori candidate generation, not FP-Growth.
+* Descending frequency (f-list) || Correct: placing the most frequent items nearest the root maximizes prefix sharing and compression.
+- Ascending frequency order || Putting rare items near the root would split branches immediately and bloat the tree.
+- Original transaction arrival order || Original order prevents identical itemsets from sharing common prefixes.
+E: Sorting by descending global frequency (the f-list) packs the highest-support items at the top of the tree for maximum prefix merging.
+
+=== mcq | sub=4.3 | src=gen
+Q: In the slide FP-Tree example ($\text{f-list} = \text{f-c-a-b-m-p}$, $\text{min\_sup} = 3$), item <code>p</code> appears at node <code>p:2</code> under path <code>f-c-a-m</code> and at node <code>p:1</code> under path <code>c-b</code>. What is <code>p</code>'s conditional pattern base?
+- <code>fcamp:2, cbp:1</code> || Never include the conditioning item <code>p</code> itself inside its own conditional pattern base.
+- <code>fcam:4, cb:1</code> || Do not use the root ancestor's count (f:4); stamp the path with <code>p</code>'s own node count (2).
+* <code>fcam:2, cb:1</code> || Correct: collect each prefix path above <code>p</code> and assign it the count of that <code>p</code> node.
+- <code>c:3</code> || <code>c:3</code> is <code>p</code>'s conditional FP-tree (after summing and filtering ≥ 3), not its pattern base.
+E: Conditional pattern base = transformed prefix paths excluding the item itself, stamped with the item's own node counts.
+
+=== mcq | sub=4.3 | src=gen
+Q: When does FP-Growth stop recursing on a conditional FP-Tree?
+- When the header table has fewer than five items || Small trees with branches still require recursive mining until a base case is reached.
+- When all candidate pairs have been joined || FP-Growth never generates or joins candidates.
+- When the database has been scanned three times || FP-Growth does not rescan the database during recursive tree mining.
+* When the tree is empty or has a single path || Correct: an empty tree ends the branch, and a single path yields all $2^n - 1$ combinations in one shot.
+E: Recursion terminates cleanly at two base cases: empty conditional FP-tree ($\phi$) or single-path conditional FP-tree.
+
+=== mcq | sub=4.3 | src=gen
+Q: When an FP-Tree is too large to fit in main memory (Slide 40), how does <b>Partition Projection</b> differ from <b>Parallel Projection</b>?
+- Partition projection projects all frequent items simultaneously using extra memory || That describes Parallel Projection, which is space costly because it projects every frequent item at once.
+- Partition projection builds one global disk-resident FP-tree without projecting || Both projection methods avoid building one giant FP-tree by projecting the database onto frequent items.
+* Partition projection processes partitions sequentially and uses less space || Correct: it assigns each transaction to its last item's partition and passes unprocessed prefixes onward.
+- Partition projection requires rescanning the full database at every tree level || Partition projection avoids repeated full-DB scans by forwarding only the unprocessed prefixes of each partition.
+E: Slide 40 contrasts Parallel projection (space costly, parallelizable) with Partition projection (sequential, less space, passes unprocessed prefixes onward).
+
+=== tf | sub=4.3 | src=gen
+Q: When extracting an item's conditional pattern base from an FP-Tree, each prefix path is given the count of the topmost (root-most) node on that path.
+ANS: false
+FIX: Each prefix path in an item's conditional pattern base is given the count of the conditioning item's own node (e.g., node p:2 under f:4-c:3-a:3-m:2 yields fcam:2, NOT fcam:4).
+E: Ancestor nodes include transactions that never reached the conditioning item; only the item's own count reflects co-occurrence with that item.
+
+=== tf | sub=4.3 | src=gen
+Q: When an FP-Tree contains a single prefix path $P$ above a branching subtree $Q$, FP-Growth can mine $P$ and $Q$ separately and concatenate the resulting frequent patterns.
+ANS: true
+E: Slide 38 (Single Prefix Path Property): decompose the tree into its single prefix path $P$ (all combinations) and branching part $Q$, then concatenate their patterns.
+
+=== blank | sub=4.3 | src=gen
+Q: The ordered list of frequent single items sorted in descending frequency order that guides FP-Tree construction is called the ______.
+ANS: f-list | F-list | flist
+E: The f-list (built during Scan 1) determines both the Header Table order and how every transaction is reordered during Scan 2.
+
+=== calc | sub=4.3 | src=gen | marks=2
+Q: <p>In an FP-Tree built with $\text{min\_sup} = 3$ and f-list <code>a – b – c – d</code>, item <code>d</code> appears at three nodes along the following root-to-node paths:</p><ul><li><code>a:5 → b:4 → c:3 → d:2</code></li><li><code>a:5 → b:4 → d:1</code></li><li><code>b:1 → d:1</code></li></ul><p>Extract <code>d</code>'s conditional pattern base, sum each prefix item's count, and determine how many items survive in <code>d</code>'s conditional FP-tree at $\text{min\_sup} = 3$.</p>
+ANS: Support of a in d's conditional pattern base = 3
+ANS: Support of b in d's conditional pattern base = 4
+ANS: Support of c in d's conditional pattern base = 2
+ANS: Number of items kept in d's conditional FP-tree = 2
+S: <ol class="steps"><li><b>Extract conditional pattern base for <code>d</code> (stamp each prefix with <code>d</code>'s own count):</b>
+  <ul><li>From <code>d:2</code> under <code>a-b-c</code> → <code>abc:2</code></li><li>From <code>d:1</code> under <code>a-b</code> → <code>ab:1</code></li><li>From <code>d:1</code> under <code>b</code> → <code>b:1</code></li></ul></li><li><b>Sum each item's count across the pattern base:</b> <code>a</code> $= 2 + 1 = \mathbf{3}$; <code>b</code> $= 2 + 1 + 1 = \mathbf{4}$; <code>c</code> $= \mathbf{2}$.</li><li><b>Filter by $\text{min\_sup} = 3$:</b> Keep <code>a:3</code> and <code>b:4</code>; prune <code>c:2</code> ($&lt; 3$). Thus <b>2</b> items survive in <code>d</code>'s conditional FP-tree.</li></ol>
+E: Always stamp each prefix path with the conditioning item's OWN count (2, 1, 1), never the ancestor node counts (5, 4, 3).
+
+=== calc | sub=4.3 | src=twin:2020-a p.5 | marks=2
+Q: <p>Consider two single-path conditional FP-Trees at $\text{min\_sup} = 3$:</p><ol><li>Item <code>m</code>'s conditional FP-Tree is <code>f:3 → c:3 → a:3</code> (3 nodes).</li><li>Item <code>q</code>'s conditional FP-Tree is <code>x:4 → y:4 → z:3 → w:3</code> (4 nodes).</li></ol><p>Compute: (a) how many multi-item patterns are generated from <code>m</code>'s conditional tree, (b) total frequent patterns containing <code>m</code> (including <code>m:3</code> itself), (c) how many multi-item patterns are generated from <code>q</code>'s conditional tree, and (d) the support count of pattern <code>{x, z, w, q}</code>.</p>
+ANS: Multi-item patterns from m's tree = 7
+ANS: Total frequent patterns containing m = 8
+ANS: Multi-item patterns from q's tree = 15
+ANS: Support of {x, z, w, q} = 3
+S: <ol class="steps"><li><b>Single-path formula:</b> A single path of $n$ nodes generates $2^n - 1$ non-empty combinations, each appended with the conditioning item.</li><li><b>For <code>m</code> ($n=3$):</b> $2^3 - 1 = \mathbf{7}$ grown patterns (fm, cm, am, fcm, fam, cam, fcam). Adding <code>m:3</code> itself gives $7 + 1 = \mathbf{8}$ patterns containing <code>m</code>.</li><li><b>For <code>q</code> ($n=4$):</b> $2^4 - 1 = 16 - 1 = \mathbf{15}$ grown patterns.</li><li><b>Support of <code>{x, z, w, q}</code>:</b> On a single path with decreasing counts, a combination's support equals the minimum count among its chosen nodes: $\min(4, 3, 3) = \mathbf{3}$.</li></ol>
+E: Single-branch trees skip recursion completely via $2^n - 1$, and any subset's support equals its lowest chosen node's count.
+
+=== mcq | sub=4.4 | src=past:2024-221 Q1.9 | marks=0.75
+Q: _______ is a transaction that contains neither item $B$ nor item $C$.
+- Zero transaction || Not the standard data mining term for cell $\neg B\neg C$.
+* Null transaction || Correct: cell $\neg B\neg C$ (also denoted $f_{00}$) counts null transactions with respect to $B$ and $C$.
+- Neutral transaction || Not the terminology used in pattern evaluation.
+- Empty transaction || An empty transaction has zero items at all; a null transaction simply lacks $B$ and $C$ (it may hold many other items).
+E: In a retail DB, almost every basket lacks both milk and coffee — these are null transactions ($\neg B\neg C$ / $\neg m\neg c$), NOT empty baskets.
+
+=== essay | sub=4.4 | src=past:2024-221 Q5 | marks=2
+Q: Explain what <b>null transactions</b> ($\neg B\neg C$ / $\neg m\neg c$) and <b>null-invariance</b> mean in pattern evaluation, why Lift and $\chi^2$ are problematic when null transactions dominate, and which measures should be used instead.
+R: Defines null transaction (cell ¬B¬C / ¬m¬c, also f_00) as a transaction containing neither of the two analyzed items
+R: Defines null-invariance as the property that a measure's value does not change when the number of null transactions changes
+R: Explains that Lift and χ² are NOT null-invariant because both depend on total transactions N (so huge ¬B¬C artificially inflates them, e.g., D1 vs D2 or dataset D)
+R: Names null-invariant alternatives (Allconf, Jaccard, Cosine, Kulc, MaxConf) and recommends Kulczynski + Imbalance Ratio (IR)
+M: <p>A <b>null transaction</b> (cell $\neg B\neg C$ or $\neg m\neg c$ in a $2\times 2$ contingency table, also denoted $f_{00}$) is any transaction that contains <b>neither</b> item $B$ nor item $C$. A pattern evaluation measure is <b>null-invariant</b> if its value remains completely unchanged regardless of how many null transactions exist in the database.</p><p>In large real-world databases (such as supermarket receipts or DBLP papers), null transactions overwhelmingly dominate because most baskets contain neither milk nor coffee. <b>Lift</b> and <b>$\chi^2$</b> are <b>not null-invariant</b> because both formulas depend on the grand total $N$ (which includes $\neg B\neg C$). Adding many null transactions dramatically inflates Lift and $\chi^2$ — making weakly related items look strongly correlated (e.g., dataset $D$ has Lift = 8.44 and $\chi^2 = 670$ even though $BC=100$ is tiny compared to $B\neg C=1000$ and $\neg BC=1000$).</p><p>Instead, analysts should use <b>null-invariant measures</b> — Allconf, Jaccard, Cosine, Kulczynski (Kulc), or MaxConf — which rely only on $s(A), s(B), s(A\cup B)$ and never use $\neg B\neg C$. Specifically, <b>Kulczynski + Imbalance Ratio (IR)</b> is recommended because Kulc gives a balanced overall score while IR reveals any one-sided directional skew.</p>
+E: This is a direct past-final descriptive question (2024-221 Q5); always define $\neg B\neg C$, explain why $N$ breaks Lift/$\chi^2$, and recommend Kulc + IR.
+
+=== mcq | sub=4.4 | src=gen
+Q: Which of the following is classified as a <b>subjective</b> interestingness measure in pattern evaluation (rather than an objective statistical measure)?
+- Support and confidence thresholds computed from counts || Support and confidence are data-driven objective measures computed purely from transaction counts.
+- Lift ratio comparing joint and marginal probabilities || Lift is a data-driven objective correlation measure independent of user beliefs.
+- Chi-square statistic from a 2×2 contingency table || Chi-square ($\chi^2$) is an objective statistical test calculated solely from observed and expected counts.
+* Unexpectedness relative to a user's knowledge base || Correct: subjective measures depend on the user, including query-based relevance, unexpectedness, freshness, and timeliness.
+E: Slide 42 splits interestingness into Objective (support, confidence, correlation) and Subjective (query-based, unexpectedness, freshness, timeliness).
+
+=== mcq | sub=4.4 | src=twin:2024-221 Q5
+Q: Which pair of interestingness measures is <b>NOT</b> null-invariant?
+* Lift and $\chi^2$ || Correct: both depend on the total transaction count $N$ (and $\neg B\neg C$), so adding null transactions changes their values.
+- Cosine and Kulczynski || Both Cosine and Kulczynski are null-invariant and lie in $[0, 1]$.
+- Allconf and MaxConf || Both Allconf and MaxConf are null-invariant measures in $[0, 1]$.
+- Jaccard and Kulczynski || Both Jaccard and Kulczynski depend only on $s(A), s(B), s(A\cup B)$, never $\neg B\neg C$.
+E: Memorize the split: NOT null-invariant = {Lift, $\chi^2$}; Null-invariant = {Allconf, Jaccard, Cosine, Kulc, MaxConf}.
+
+=== mcq | sub=4.4 | src=gen
+Q: In the Basketball ($B$) and Cereal ($C$) dataset, $\text{lift}(B, C) = 0.89$ even though rule $B \Rightarrow C$ has 40% support and 66.7% confidence. What does $\text{lift}(B, C) = 0.89$ indicate?
+- $B$ and $C$ are statistically independent || Independence corresponds to $\text{lift} = 1$, not $0.89$.
+- $B$ and $C$ are positively correlated || Positive correlation requires $\text{lift} &gt; 1$.
+* $B$ and $C$ are negatively correlated || Correct: $\text{lift} &lt; 1$ means $B$ and $C$ occur together less often than expected by chance ($66.7\% &lt; 75\%$ baseline).
+- Null transactions inflated the lift value || Here $N = 1000$ with only 50 null transactions; lift fell below 1 because cereal's baseline is 75%.
+E: Lift benchmarks confidence against the consequent's baseline: $\text{lift} = 1$ independent, $&gt; 1$ positive, $&lt; 1$ negative.
+
+=== mcq | sub=4.4 | src=gen
+Q: When null transactions dominate a massive database and relationships may be one-sided (such as advisor–advisee pairs in DBLP), which pair of measures is recommended?
+- Support and Confidence measures || Support–confidence ignores consequent baseline rates and can flag negatively correlated rules.
+- Lift and Chi-Square ($\chi^2$) || Neither Lift nor $\chi^2$ is null-invariant; huge null counts distort both.
+- Jaccard and All-Confidence || Both drop sharply toward 0 on highly imbalanced pairs (like $D_5$ and $D_6$), hiding strong one-way implications.
+* Kulczynski and Imbalance Ratio || Correct: Kulc gives a null-invariant average score while IR explicitly measures directional skewness.
+E: Kulc + IR is the slide's final recommendation (p. 52): immune to null transactions AND transparent about directional imbalance.
+
+=== tf | sub=4.4 | src=gen
+Q: In a $2 \times 2$ contingency table, obtaining a $\chi^2$ statistic much larger than the critical value $3.841$ ($\alpha = 0.05$) always proves a <b>positive</b> correlation between $B$ and $C$.
+ANS: false
+FIX: A $\chi^2$ value above $3.841$ only proves that $B$ and $C$ are significantly correlated (not independent). Because $\chi^2$ sums squared terms ($\ge 0$), you must compare Observed vs. Expected in the $(B, C)$ cell ($O &gt; E$ positive, $O &lt; E$ negative) to find the direction.
+E: In the Basketball/Cereal example, $\chi^2 = 55.56 \gg 3.841$, yet $O(B,C)=400 &lt; E(B,C)=450$, proving a NEGATIVE correlation!
+
+=== tf | sub=4.4 | src=gen
+Q: An Imbalance Ratio of $IR(A, B) = 0$ indicates that $s(A) = s(B)$, meaning the two directional implications $A \to B$ and $B \to A$ are perfectly balanced.
+ANS: true
+E: $IR(A,B) = \frac{|s(A)-s(B)|}{s(A)+s(B)-s(A\cup B)}$ equals 0 if and only if $|s(A)-s(B)| = 0$, i.e., $s(A)=s(B)$.
+
+=== calc | sub=4.4 | src=twin:2024-221 Q5 | marks=3
+Q: <p>Given the $2 \times 2$ contingency table below ($N = 500$), compute $\text{lift}(B, C)$, the expected count $E(B, C)$, and the $\chi^2$ statistic (round to 2 decimals):</p><table class="data"><thead><tr><th></th><th>$B$</th><th>$\neg B$</th><th>$\Sigma_{\text{row}}$</th></tr></thead><tbody><tr><td>$C$</td><td>150</td><td>150</td><td>300</td></tr><tr><td>$\neg C$</td><td>50</td><td>150</td><td>200</td></tr><tr><td>$\Sigma_{\text{col}}$</td><td>200</td><td>300</td><td>500</td></tr></tbody></table>
+ANS: lift(B, C) = 1.25 ; tol=0.01
+ANS: Expected count E(B, C) = 120
+ANS: Chi-square = 31.25 ; tol=0.02
+S: <ol class="steps"><li><b>Given:</b> $N = 500$, $n_{BC}=150$, $n_B=200$, $n_C=300$.</li><li><b>Lift:</b> $\text{lift}(B, C) = \dfrac{N \cdot n_{BC}}{n_B \cdot n_C} = \dfrac{500 \times 150}{200 \times 300} = \dfrac{75{,}000}{60{,}000} = \mathbf{1.25}$ ($&gt; 1 \implies$ positive correlation).</li><li><b>Expected counts ($E = \text{row} \times \text{col} / 500$):</b> $E(B,C) = 300 \times 200 / 500 = \mathbf{120}$; $E(\neg B, C) = 300 \times 300 / 500 = 180$; $E(B, \neg C) = 200 \times 200 / 500 = 80$; $E(\neg B, \neg C) = 200 \times 300 / 500 = 120$.</li><li><b>$\chi^2$:</b> $\dfrac{(150-120)^2}{120} + \dfrac{(150-180)^2}{180} + \dfrac{(50-80)^2}{80} + \dfrac{(150-120)^2}{120} = \dfrac{900}{120} + \dfrac{900}{180} + \dfrac{900}{80} + \dfrac{900}{120} = 7.5 + 5.0 + 11.25 + 7.5 = \mathbf{31.25}$.</li><li><b>Conclusion:</b> $31.25 &gt; 3.841$ and $O(B,C)=150 &gt; E(B,C)=120 \implies$ significant positive correlation.</li></ol>
+E: Always check all four inner cells for $\chi^2$ (never the row/col total cells) and verify direction with $O$ vs. $E$ in cell $(B,C)$.
+
+=== calc | sub=4.4 | src=gen | marks=2
+Q: <p>In a bibliographic database, Professor $A$ has $s(A) = 800$ papers, Student $B$ has $s(B) = 200$ papers, and they coauthored $s(A \cup B) = 200$ papers together. Given the Kulczynski formula $\text{Kulc}(A, B) = \frac{1}{2}\!\left(\frac{s(A\cup B)}{s(A)} + \frac{s(A\cup B)}{s(B)}\right)$, compute $\text{Kulc}(A, B)$ and the Imbalance Ratio $IR(A, B)$ (to 3 or 2 decimals).</p>
+ANS: Kulc(A, B) = 0.625 ; tol=0.01
+ANS: IR(A, B) = 0.75 ; tol=0.01
+S: <ol class="steps"><li><b>Directional probabilities:</b> $P(B \mid A) = \frac{200}{800} = 0.25$; $P(A \mid B) = \frac{200}{200} = 1.00$.</li><li><b>Kulczynski (given formula):</b> $\text{Kulc}(A, B) = \frac{1}{2}(0.25 + 1.00) = \mathbf{0.625}$.</li><li><b>Imbalance Ratio:</b> $IR(A, B) = \dfrac{|s(A) - s(B)|}{s(A) + s(B) - s(A \cup B)} = \dfrac{|800 - 200|}{800 + 200 - 200} = \dfrac{600}{800} = \mathbf{0.75}$.</li></ol>
+E: High Kulc ($0.625$) paired with high IR ($0.75$) and $s(A \cup B) = s(B)$ flags a classic one-sided advisor ($A$) – advisee ($B$) relationship.

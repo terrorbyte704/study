@@ -1,93 +1,157 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Think of a pile of receipts. An <b>itemset</b> is any group of products you might look for (e.g. {Beer, Diaper}). Its <b>support</b> is simply <b>how many receipts contain all of those products</b> (or what fraction of receipts do). If that number is high enough, above a threshold you choose, the itemset is <b>frequent</b>.</p></div>
+<p>Brute-forcing all $2^m - 1$ itemsets is hopeless. <b>Apriori</b> slashes the search space using one ironclad rule: if $\{\text{Milk}\}$ itself isn't frequent, no basket containing Milk (like $\{\text{Milk, Bread}\}$ or $\{\text{Milk, Bread, Eggs}\}$) can ever be frequent — so don't even generate them! Apriori climbs level by level (1-itemsets → 2-itemsets → 3-itemsets), <b>joining</b> frequent sets into candidates, <b>pruning</b> any candidate with an infrequent subset, and scanning the DB once per level.</p></div>
 
-<h3>Transactional database (TDB) <span class="src">p. 6</span></h3>
-<ul>
-<li>Each <b>transaction</b> (e.g. one shopping basket) has an identifier called a <b>TID</b>.</li>
-<li>A TDB may also store <b>counts</b> for each item sold (how many of each); in this chapter we only care whether an item is present.</li>
-</ul>
-<table class="data"><thead><tr><th>Tid</th><th>Items bought</th></tr></thead><tbody>
-<tr><td>1</td><td>Beer, Nuts, Diaper</td></tr>
-<tr><td>2</td><td>Beer, Coffee, Diaper</td></tr>
-<tr><td>3</td><td>Beer, Diaper, Eggs</td></tr>
-<tr><td>4</td><td>Nuts, Eggs, Milk</td></tr>
-<tr><td>5</td><td>Nuts, Coffee, Diaper, Eggs, Milk</td></tr>
-</tbody></table>
-<p class="muted">This 5-transaction table is used throughout 4.2 and 4.3.</p>
+<div class="callout key"><div class="callout-title">🔑 Three Scalable Frequent-Itemset Mining Paradigms <span class="src">p. 22</span></div>
+<p>Scalable frequent-itemset mining rests on three major paradigms (only <b>Apriori</b> and <b>FP-Growth</b> are hand-traced in this course):</p>
+<table class="compare"><thead><tr><th>Paradigm</th><th>Representative Algorithm</th><th>Core Strategy</th></tr></thead><tbody>
+<tr><td><b>1. Level-wise, join-based</b></td><td><b>Apriori</b> (this lesson, 4.2)</td><td>Breadth-first candidate generation (self-join + subset pruning) and level-by-level DB scans</td></tr>
+<tr><td><b>2. Vertical data format</b></td><td><b>Eclat</b> (Slide 22 overview)</td><td>Represents the database vertically (item → transaction IDs) instead of horizontally</td></tr>
+<tr><td><b>3. Frequent pattern projection &amp; growth</b></td><td><b>FP-Growth</b> (next lesson, 4.3)</td><td>Depth-first pattern growth from a compressed prefix tree with <b>no candidate generation</b></td></tr>
+</tbody></table></div>
 
-<h3>Itemsets and k-itemsets <span class="src">p. 7</span></h3>
-<dl class="defs">
-<dt>Items</dt><dd>All possible items: $I = \{I_1, I_2, \dots, I_m\}$ (here Beer, Coffee, Diaper, Eggs, Milk, Nuts).</dd>
-<dt>Itemset</dt><dd>A set of <b>one or more</b> items.</dd>
-<dt>k-itemset</dt><dd>An itemset containing <b>k</b> items: $X = \{x_1, \dots, x_k\}$. Example: {Beer, Nuts, Diaper} is a <b>3-itemset</b>.</dd>
-</dl>
+<h3>1. The Downward Closure (Apriori) Property <span class="src">p. 21</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Apriori Property &amp; Pruning Principle</div>
+<p><b>Downward Closure (Apriori) Property:</b> <em>Any subset of a frequent itemset must be frequent.</em> (Every transaction containing $\{\text{Beer, Diaper, Nuts}\}$ automatically contains $\{\text{Beer, Diaper}\}$, so $\text{sup}(S) \ge \text{sup}(T)$ whenever $S \subseteq T$.)</p>
+<p><b>Apriori Pruning Principle (contrapositive):</b> <em>If any itemset is infrequent, its supersets should not even be generated!</em></p></div>
+<p><b>Watch the converse trap!</b> "All subsets of $S$ are frequent" does <b>NOT</b> guarantee that $S$ is frequent. In the Beer/Diaper TDB ($\text{minsup}=3$), $\{\text{Diaper}\}:4$ and $\{\text{Eggs}\}:3$ are both frequent, yet $\{\text{Diaper, Eggs}\}$ has support only 2 (infrequent). That is why every surviving candidate still must be counted against the database.</p>
 
-<h3>Absolute and relative support <span class="src">p. 7</span></h3>
-<div class="formula">$$\text{sup}(X) = \text{number of transactions that contain } X \qquad s(X) = \frac{\text{sup}(X)}{N}$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$X$</td><td>itemset</td><td>The pattern we are counting, e.g. {Beer, Diaper}</td></tr>
-<tr><td>$\text{sup}(X)$</td><td>integer ≥ 0</td><td><b>Absolute support</b> (support <b>count</b>): occurrences of $X$, i.e. transactions containing <b>all</b> items of $X$</td></tr>
-<tr><td>$N$</td><td>integer</td><td>Total number of transactions in the TDB (here 5)</td></tr>
-<tr><td>$s(X)$</td><td>fraction in [0, 1]</td><td><b>Relative support</b>: fraction of transactions that contain $X$, i.e. the <b>probability</b> that a transaction contains $X$</td></tr>
-</tbody></table>
-<table class="compare"><thead><tr><th></th><th>Absolute support (count)</th><th>Relative support</th></tr></thead><tbody>
-<tr><td>Beer</td><td>sup{Beer} = 3</td><td>s{Beer} = 3/5 = 60%</td></tr>
-<tr><td>Diaper</td><td>sup{Diaper} = 4</td><td>s{Diaper} = 4/5 = 80%</td></tr>
-<tr><td>{Beer, Diaper}</td><td>sup{Beer, Diaper} = 3</td><td>s{Beer, Diaper} = 3/5 = 60%</td></tr>
-<tr><td>{Beer, Eggs}</td><td>sup{Beer, Eggs} = 1</td><td>s{Beer, Eggs} = 1/5 = 20%</td></tr>
-</tbody></table>
+<h3>2. Apriori Algorithm: Level-Wise (BFS) Outline &amp; Pseudo-Code <span class="src">pp. 23–24</span></h3>
+<p>Apriori is a <b>breadth-first (level-wise), candidate-generation-and-test</b> algorithm. Notation: $C_k$ = <b>candidate</b> $k$-itemsets (generated, not yet counted); $F_k$ (also written $L_k$ in textbooks/exams) = <b>frequent</b> $k$-itemsets (counted and $\ge \text{minsup}$).</p>
+<pre><code class="language-plaintext">k := 1;
+F_1 := {frequent 1-itemsets};                   // Scan 1 of TDB
+while (F_k != ∅) do {
+    C_(k+1) := candidates generated from F_k;   // Step 1: Self-join + Step 2: Prune
+    Derive F_(k+1) by scanning TDB and counting candidates in C_(k+1) at minsup;
+    k := k + 1;
+}
+return ∪_k F_k;                                 // All frequent itemsets across all levels</code></pre>
 
-<h4>Boundary cases</h4>
-<ul>
-<li>$s(X) = 0$: no transaction contains $X$ (e.g. {Beer, Milk}). $s(X) = 1$: <b>every</b> transaction contains $X$.</li>
-<li>Adding items to an itemset can only <b>keep or lower</b> its support, never raise it: sup{Beer, Diaper} = 3 ≤ sup{Diaper} = 4. (This is the key to Apriori, see 4.5.)</li>
-<li>A transaction must contain <b>all</b> items of $X$ to count. T5 has Diaper but no Beer, so it does <b>not</b> count for {Beer, Diaper}.</li>
-</ul>
+<figure class="fig"><svg viewBox="0 0 700 100" width="700" role="img" aria-label="Apriori level-wise pipeline from TDB through C1, F1, C2, F2, C3, F3 to C4 empty and returning union of F_k">
+<g font-size="12" text-anchor="middle">
+<rect x="4" y="34" width="52" height="30" rx="6" class="s-line f-card"/><text x="30" y="54" font-weight="700">TDB</text>
+<rect x="82" y="34" width="42" height="30" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="103" y="54">C₁</text>
+<rect x="150" y="34" width="42" height="30" rx="6" class="s-accent f-card" stroke-width="2.2"/><text x="171" y="54" font-weight="700">F₁</text>
+<rect x="224" y="34" width="42" height="30" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="245" y="54">C₂</text>
+<rect x="292" y="34" width="42" height="30" rx="6" class="s-accent f-card" stroke-width="2.2"/><text x="313" y="54" font-weight="700">F₂</text>
+<rect x="366" y="34" width="42" height="30" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="387" y="54">C₃</text>
+<rect x="434" y="34" width="42" height="30" rx="6" class="s-accent f-card" stroke-width="2.2"/><text x="455" y="54" font-weight="700">F₃</text>
+<rect x="504" y="34" width="62" height="30" rx="6" class="s-hot f-card" stroke-width="2"/><text x="535" y="54" class="f-hot">C₄ = ∅</text>
+<rect x="594" y="34" width="102" height="30" rx="6" class="s-accent f-card" stroke-width="2"/><text x="645" y="54" font-weight="700">return ∪ F_k</text>
+<line x1="56" y1="49" x2="80" y2="49" class="s-muted" stroke-width="1.6"/>
+<line x1="124" y1="49" x2="148" y2="49" class="s-muted" stroke-width="1.6"/>
+<line x1="192" y1="49" x2="222" y2="49" class="s-muted" stroke-width="1.6"/>
+<line x1="266" y1="49" x2="290" y2="49" class="s-muted" stroke-width="1.6"/>
+<line x1="334" y1="49" x2="364" y2="49" class="s-muted" stroke-width="1.6"/>
+<line x1="408" y1="49" x2="432" y2="49" class="s-muted" stroke-width="1.6"/>
+<line x1="476" y1="49" x2="502" y2="49" class="s-muted" stroke-width="1.6"/>
+<line x1="566" y1="49" x2="592" y2="49" class="s-muted" stroke-width="1.6"/>
+<text x="69" y="24" class="t-muted" font-size="11">Scan 1</text>
+<text x="137" y="84" class="t-muted" font-size="11">≥ minsup</text>
+<text x="207" y="24" class="f-accent2" font-size="10">join+prune</text>
+<text x="279" y="84" class="t-muted" font-size="11">Scan 2</text>
+<text x="349" y="24" class="f-accent2" font-size="10">join+prune</text>
+<text x="421" y="84" class="t-muted" font-size="11">Scan 3</text>
+<text x="490" y="24" class="t-muted" font-size="11">join</text>
+<text x="580" y="84" class="f-hot" font-size="11">stop</text>
+</g>
+</svg><figcaption>Apriori alternates between in-memory candidate generation ($F_k \to C_{k+1}$) and a full DB scan ($C_{k+1} \to F_{k+1}$).</figcaption></figure>
 
-<div class="worked"><div class="worked-title">🧮 Worked example: support of {Beer, Diaper}</div>
+<h3>3. Candidate Generation: Self-Join &amp; Subset Pruning <span class="src">pp. 26–28</span></h3>
+<p>Items inside every itemset are stored in a fixed <b>lexicographic (sorted) order</b> (e.g., alphabetical) so that $\{a,b,c\}$, $\{c,a,b\}$, and $\{b,c,a\}$ have one unique representation. To generate $C_k$ from $F_{k-1}$:</p>
+<div class="grid two">
+<div class="tile"><h4>Step 1 · Self-join ($F_{k-1} \bowtie F_{k-1}$)</h4>
+<p>Join two frequent itemsets $p, q \in F_{k-1}$ iff their <b>first $k-2$ items match</b> and <b>$p.\text{item}_{k-1} &lt; q.\text{item}_{k-1}$</b>. The strict inequality $&lt;$ prevents duplicate candidates (allows <code>join(abc, abd)</code>, rejects <code>join(abd, abc)</code> and self-pairing).</p></div>
+<div class="tile"><h4>Step 2 · Prune (<code>has_infrequent_subset</code>)</h4>
+<p>For each joined candidate $c$ of size $k$, check all its $(k-1)$-subsets. If <b>any</b> $(k-1)$-subset is missing from $F_{k-1}$, immediately <b>prune $c$</b> before touching the database!</p></div>
+</div>
+<pre><code class="language-plaintext">// Generating C_k from F_(k-1) (items sorted in each itemset)
+for each p in F_(k-1)
+  for each q in F_(k-1)
+    if (p.item_1 = q.item_1, ..., p.item_(k-2) = q.item_(k-2) AND p.item_(k-1) &lt; q.item_(k-1)) {
+        c = join(p, q);
+        if has_infrequent_subset(c, F_(k-1))
+            continue;           // prune c without scanning DB
+        else
+            add c to C_k;
+    }</code></pre>
+
+<figure class="fig"><svg viewBox="0 0 600 212" width="600" role="img" aria-label="Self-join of F3={abc,abd,acd,ace,bcd}: abc+abd forms abcd which is kept; acd+ace forms acde which is pruned because ade is not in F3">
+<g font-size="15" text-anchor="middle" font-weight="700">
+<rect x="20" y="38" width="84" height="34" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="62" y="60">abc</text>
+<rect x="116" y="38" width="84" height="34" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="158" y="60">abd</text>
+<rect x="242" y="38" width="84" height="34" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="284" y="60">acd</text>
+<rect x="338" y="38" width="84" height="34" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="380" y="60">ace</text>
+<rect x="466" y="38" width="84" height="34" rx="6" class="s-accent2 f-card" stroke-width="1.6"/><text x="508" y="60">bcd</text>
+<rect x="65" y="130" width="92" height="36" rx="6" class="s-accent f-card" stroke-width="2.6"/><text x="111" y="154">abcd</text>
+<rect x="286" y="130" width="92" height="36" rx="6" class="s-hot f-card" stroke-width="2.4" stroke-dasharray="5 4"/><text x="332" y="154" class="t-muted">acde</text>
+</g>
+<text x="110" y="24" font-size="12" text-anchor="middle" class="t-muted">share prefix "ab", c &lt; d</text>
+<text x="332" y="24" font-size="12" text-anchor="middle" class="t-muted">share prefix "ac", d &lt; e</text>
+<text x="508" y="24" font-size="11" text-anchor="middle" class="t-muted">no "bc" partner</text>
+<line x1="62" y1="72" x2="100" y2="128" class="s-muted" stroke-width="1.6"/>
+<line x1="158" y1="72" x2="122" y2="128" class="s-muted" stroke-width="1.6"/>
+<line x1="284" y1="72" x2="320" y2="128" class="s-muted" stroke-width="1.6"/>
+<line x1="380" y1="72" x2="344" y2="128" class="s-muted" stroke-width="1.6"/>
+<line x1="305" y1="126" x2="359" y2="170" class="s-hot" stroke-width="3"/>
+<line x1="359" y1="126" x2="305" y2="170" class="s-hot" stroke-width="3"/>
+<text x="111" y="192" font-size="12" text-anchor="middle" class="f-accent">KEPT: abc, abd, acd, bcd ∈ F₃</text>
+<text x="332" y="192" font-size="12" text-anchor="middle" class="f-hot">PRUNED: ade ∉ F₃ (and cde ∉ F₃)</text>
+</svg><figcaption>Slide example (p. 26): $F_3 = \{abc, abd, acd, ace, bcd\} \implies C_4 = \{abcd\}$.</figcaption></figure>
+
+<div class="lab" data-lab="candgen"></div>
+
+<h3>4. Full Worked Trace: Apriori + Strong Rule Generation <span class="src">p. 25</span></h3>
+<div class="worked"><div class="worked-title">🧮 Complete Apriori run on the Slide / Past-Exam Dataset (minsup = 2, minconf = 80%)</div>
+<div class="grid">
+<div class="tile"><h4>TDB ($N = 4$)</h4><table class="data"><thead><tr><th>TID</th><th>Items</th></tr></thead><tbody>
+<tr><td>10</td><td>A, C, D</td></tr>
+<tr><td>20</td><td>B, C, E</td></tr>
+<tr><td>30</td><td>A, B, C, E</td></tr>
+<tr><td>40</td><td>B, E</td></tr>
+</tbody></table></div>
+<div class="tile"><h4>Scan 1 → $C_1$ &amp; $F_1$</h4><table class="data"><thead><tr><th>Itemset</th><th>sup</th><th>Keep?</th></tr></thead><tbody>
+<tr><td>{A}</td><td>2</td><td>✓</td></tr>
+<tr><td>{B}</td><td>3</td><td>✓</td></tr>
+<tr><td>{C}</td><td>3</td><td>✓</td></tr>
+<tr><td>{D}</td><td>1</td><td>✗ drop</td></tr>
+<tr><td>{E}</td><td>3</td><td>✓</td></tr>
+</tbody></table></div>
+<div class="tile"><h4>Scan 2 → $C_2$ &amp; $F_2$</h4><table class="data"><thead><tr><th>Pair</th><th>sup</th><th>Keep?</th></tr></thead><tbody>
+<tr><td>{A, B}</td><td>1</td><td>✗ drop</td></tr>
+<tr><td>{A, C}</td><td>2</td><td>✓</td></tr>
+<tr><td>{A, E}</td><td>1</td><td>✗ drop</td></tr>
+<tr><td>{B, C}</td><td>2</td><td>✓</td></tr>
+<tr><td>{B, E}</td><td>3</td><td>✓</td></tr>
+<tr><td>{C, E}</td><td>2</td><td>✓</td></tr>
+</tbody></table></div>
+</div>
 <ol class="steps">
-<li><b>Given:</b> the 5-transaction TDB above, $X$ = {Beer, Diaper}.</li>
-<li><b>Check each transaction:</b> T1 (Beer ✓, Diaper ✓) yes · T2 yes · T3 yes · T4 (no Beer, no Diaper) no · T5 (Diaper ✓ but no Beer) no.</li>
-<li><b>Absolute support:</b> sup{Beer, Diaper} = 3.</li>
-<li><b>Relative support:</b> $s = 3/5 = 0.6 = 60\%$.</li>
+<li><b>Scan 1 ($F_1$):</b> Count all 5 items. $\{D\}:1 &lt; 2$ is pruned. $F_1 = \{\{A\}:2,\; \{B\}:3,\; \{C\}:3,\; \{E\}:3\}$.</li>
+<li><b>Generate $C_2$ &amp; Scan 2 ($F_2$):</b> Pairwise join of $F_1$ gives $\binom{4}{2}=6$ pairs (no pair with D is ever generated!). Counting yields $F_2 = \{\{A,C\}:2,\; \{B,C\}:2,\; \{B,E\}:3,\; \{C,E\}:2\}$.</li>
+<li><b>Generate $C_3$ (Join + Prune):</b> Join pairs in $F_2$ sharing their first item: only $\{B,C\}$ and $\{B,E\}$ share prefix $B \implies \{B,C,E\}$. Prune check: 2-subsets $\{B,C\}$, $\{B,E\}$, $\{C,E\}$ are ALL in $F_2$ → <b>keep</b>. So $C_3 = \{\{B,C,E\}\}$.</li>
+<li><b>Scan 3 ($F_3$):</b> $\{B,C,E\}$ appears in TIDs 20 and 30 → $\text{sup} = 2 \ge 2 \implies F_3 = \{\{B,C,E\}:2\}$.</li>
+<li><b>Generate $C_4$:</b> Only 1 itemset in $F_3$, so no join is possible → $C_4 = \emptyset$ → <b>STOP!</b> (Total: 3 DB scans, 9 frequent itemsets).</li>
+<li><b>Strong Rules from $F_3 = \{B,C,E\}$ at $\text{minconf} = 80\%$:</b> Every non-empty split has support $2/4 = 50\%$. Compute confidence $= 2 / \text{sup}(\text{LHS})$:
+<table class="data"><thead><tr><th>Rule</th><th>Confidence</th><th>Strong ($\ge 80\%$)?</th><th>Rule</th><th>Confidence</th><th>Strong ($\ge 80\%$)?</th></tr></thead><tbody>
+<tr><td>$\{B,C\} \to \{E\}$</td><td>$2/2 = \mathbf{100\%}$</td><td><b>✓ YES</b></td><td>$\{B\} \to \{C,E\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td></tr>
+<tr><td>$\{C,E\} \to \{B\}$</td><td>$2/2 = \mathbf{100\%}$</td><td><b>✓ YES</b></td><td>$\{C\} \to \{B,E\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td></tr>
+<tr><td>$\{B,E\} \to \{C\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td><td>$\{E\} \to \{B,C\}$</td><td>$2/3 = 66.7\%$</td><td>✗ No</td></tr>
+</tbody></table></li>
 </ol>
-<div class="verdict">Answer: sup = 3, s = 60%.</div></div>
+<div class="verdict">Final $F_3 = \{\{B,C,E\}:2\}$; strong rules from $F_3$ at 80% confidence are <b>$\{B,C\} \to \{E\}$ (100%)</b> and <b>$\{C,E\} \to \{B\}$ (100%)</b>. (Note: replacing A,B,C,D,E with 1,2,3,4,5 gives the exact 2024-220ai Q6 exam problem!)</div></div>
 
-<h3>Frequent itemsets (patterns) <span class="src">p. 8</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p>An itemset (pattern) $X$ is <b>frequent</b> if its support is <b>no less than</b> a <b>minsup threshold σ</b>, i.e. $s(X) \ge \sigma$.</p></div>
-<div class="worked"><div class="worked-title">🧮 Slide example: σ = 50% on the 5-transaction TDB</div>
-<ol class="steps">
-<li><b>Threshold as a count:</b> 50% of 5 = 2.5, so an itemset needs a count of <b>at least 3</b> (counts are whole numbers).</li>
-<li><b>1-itemsets:</b> Beer 3, Nuts 3, Diaper 4, Eggs 3, Coffee 2, Milk 2 → frequent: <b>Beer 3/5 (60%), Nuts 3/5 (60%), Diaper 4/5 (80%), Eggs 3/5 (60%)</b>. Coffee and Milk (40%) are not.</li>
-<li><b>All 2-itemsets</b> (count from the table):
-<table class="data"><thead><tr><th>Pair</th><th>sup</th><th>Pair</th><th>sup</th><th>Pair</th><th>sup</th></tr></thead><tbody>
-<tr><td>Beer, Coffee</td><td>1</td><td>Coffee, Diaper</td><td>2</td><td>Diaper, Milk</td><td>1</td></tr>
-<tr><td><b>Beer, Diaper</b></td><td><b>3</b></td><td>Coffee, Eggs</td><td>1</td><td>Diaper, Nuts</td><td>2</td></tr>
-<tr><td>Beer, Eggs</td><td>1</td><td>Coffee, Milk</td><td>1</td><td>Eggs, Milk</td><td>2</td></tr>
-<tr><td>Beer, Milk</td><td>0</td><td>Coffee, Nuts</td><td>1</td><td>Eggs, Nuts</td><td>2</td></tr>
-<tr><td>Beer, Nuts</td><td>1</td><td>Diaper, Eggs</td><td>2</td><td>Milk, Nuts</td><td>2</td></tr>
-</tbody></table>
-Only <b>{Beer, Diaper}: 3/5 (60%)</b> reaches 3.</li>
-<li><b>3-itemsets:</b> <b>none</b> (the best one, {Eggs, Milk, Nuts}, has count 2).</li>
-</ol>
-<div class="verdict">Frequent itemsets: {Beer}, {Nuts}, {Diaper}, {Eggs}, {Beer, Diaper}.</div></div>
+<div class="lab" data-lab="apriori"></div>
 
-<details class="reveal"><summary>Slide question: why is this the complete set of frequent k-itemsets for any k? (solved)</summary><div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (GUARANTEED BIG-MARK QUESTION!)</div>
 <ul>
-<li>Every 1-itemset and every 2-itemset was counted, so nothing is missed at k = 1, 2.</li>
-<li>Any transaction that contains a 3-itemset also contains <b>each</b> of its three 2-item subsets, so a 3-itemset's support can never exceed the support of any of its 2-subsets.</li>
-<li>For a 3-itemset to reach 3, <b>all three</b> of its 2-subsets would need support ≥ 3. Only <b>one</b> 2-itemset is frequent, so no 3-itemset can be frequent.</li>
-<li>The same argument applies to k = 4, 5: each would need frequent 3-subsets, and there are none.</li>
-</ul>
-<p>This "subsets must be frequent" reasoning is exactly the <b>downward-closure (Apriori) property</b> of 4.5.</p></div></details>
-<p><b>Observation (slide):</b> checking every possible itemset by hand does not scale, so we need an <b>efficient method</b> to mine the <b>complete</b> set of frequent patterns (Apriori, FP-growth).</p>
-
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data (CLO4):</b> given a small TDB, compute sup/s of an itemset and list all frequent 1- and 2-itemsets for a given minsup.</li>
-<li><b>MCQ:</b> "Relative support of X is…" → the fraction (probability) of transactions that contain X.</li>
-<li><b>Definition:</b> frequent means support ≥ minsup ("no less than", so <b>equal counts as frequent</b>).</li></ul></div>
+<li><b>Past-exam Calc (2024-221 Q7 &amp; 2024-220ai Q6):</b> Run Apriori step by step on a 4-transaction TDB ($\text{minsup}=2$), showing $C_1 \to L_1 \to C_2 \to L_2 \to C_3 \to L_3$ with counts, then generate all strong rules from $L_3$ meeting $\text{minconf}=80\%$. Show EVERY table!</li>
+<li><b>Candidate generation:</b> Given $F_3$, find $C_4$ by explicitly showing (a) self-join results and (b) which candidate gets pruned and which missing 3-subset caused the pruning.</li>
+<li><b>MCQ traps:</b> Match the 3 scalable paradigms (Slide 22): <b>Apriori</b> = level-wise join-based, <b>Eclat</b> = vertical data format, <b>FP-Growth</b> = frequent pattern projection &amp; growth. Also know: Why sort items? (Consistent unique representation.) Why $p.\text{item}_{k-1} &lt; q.\text{item}_{k-1}$? (Avoids duplicate candidates.) How many DB scans? (One per level with non-empty $C_k$.)</li>
+</ul></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Counting a transaction that has <b>only some</b> of the items. It must contain all of them.</li>
-<li>Using &gt; instead of ≥: an itemset exactly at minsup <b>is</b> frequent.</li>
-<li>Forgetting to convert a percentage minsup into a count (50% of 5 → need ≥ 3, not ≥ 2).</li></ul></div>
+<ul>
+<li>Including pruned items (like D) when forming $C_2$. Only items in $F_1$ enter $C_2$.</li>
+<li>Joining itemsets that differ in an earlier position (e.g., joining <code>abc</code> with <code>acd</code>). Only the <b>last</b> item may differ.</li>
+<li>Forgetting to check ALL $k$-subsets during pruning — or scanning the DB during pruning (pruning uses ONLY $F_{k-1}$ in memory!).</li>
+<li>Forgetting to test both 2-to-1 rules (like $\{B,C\}\to\{E\}$) AND 1-to-2 rules (like $\{B\}\to\{C,E\}$) when generating rules from a 3-itemset.</li>
+</ul></div>

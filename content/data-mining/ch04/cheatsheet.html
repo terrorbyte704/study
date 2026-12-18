@@ -1,36 +1,47 @@
 <div class="grid two">
-<div class="tile"><h4>Support, confidence, frequent</h4>
-<p>$\text{sup}(X)$ = # transactions containing <b>all</b> of X; $s(X) = \text{sup}(X)/N$</p>
-<p>Frequent ⇔ $s(X) \ge$ minsup (equal counts). Convert % to a count: 50% of 5 → ≥ 3.</p>
-<p>Rule $X \to Y$: $s = s(X\cup Y)$, $c = \dfrac{\text{sup}(X\cup Y)}{\text{sup}(X)} = P(Y|X)$. Strong = s ≥ minsup and c ≥ minconf.</p>
-<p>Beer → Diaper (60%, 100%); Diaper → Beer (60%, 75%).</p></div>
-<div class="tile"><h4>Interestingness formulas</h4>
-<p>$\text{lift}(B,C) = \dfrac{s(B\cup C)}{s(B)\,s(C)} = \dfrac{N\,n_{BC}}{n_B\,n_C}$: 1 indep., &gt; 1 positive, &lt; 1 negative</p>
-<p>$\chi^2 = \sum \dfrac{(O-E)^2}{E}$, $E = \dfrac{\text{row}\times\text{col}}{N}$; 2×2 → 1 df, critical 3.841 (α = .05). Direction: O vs E in the BC cell.</p>
-<p>$Kulc = \tfrac12\left(\tfrac{s(A\cup B)}{s(A)} + \tfrac{s(A\cup B)}{s(B)}\right)$, $IR = \dfrac{|s(A)-s(B)|}{s(A)+s(B)-s(A\cup B)}$</p></div>
+<div class="tile"><h4>1. Support, Confidence &amp; Two-Step Mining (4.1)</h4>
+<p>$\text{sup}(X)$ = count containing <b>all</b> of $X$; $s(X) = \text{sup}(X)/N$. Frequent $\iff s(X) \ge \text{minsup}$ (50% of 5 $\implies \ge 3$).</p>
+<p>Rule $X \to Y$: $s = s(X\cup Y)$ (symmetric), $c = \frac{\text{sup}(X\cup Y)}{\text{sup}(X)} = P(Y\mid X)$ (<b>asymmetric</b>).</p>
+<p><b>Two steps (strict order):</b> (1) Frequent itemsets via <code>minsup</code> → (2) Strong rules via <code>minconf</code>.</p>
+<p>Slide: Beer → Diaper (60%, 100%); Diaper → Beer (60%, 75%).</p></div>
+<div class="tile"><h4>2. Evaluation &amp; Null-Invariant Measures (4.4)</h4>
+<p>$\text{lift}(B,C) = \frac{s(B\cup C)}{s(B)\,s(C)} = \frac{N\,n_{BC}}{n_B\,n_C}$ ($=1$ indep., $&gt;1$ pos., $&lt;1$ neg.).</p>
+<p>$\chi^2 = \sum\frac{(O-E)^2}{E}$, $E = \frac{\text{row}\times\text{col}}{N}$; $df=1$, crit. $3.841$ ($\alpha=.05$). Direction: $O$ vs $E$ in $(B,C)$.</p>
+<p><b>Active Slide 50 formula:</b> $IR(A,B) = \frac{|s(A)-s(B)|}{s(A)+s(B)-s(A\cup B)} \in [0,1]$ ($0$ = balanced, $\to 1$ = skewed).</p>
+<p><b>Null tx ($\neg B\neg C$ / $\neg m\neg c$):</b> contains neither item. Lift &amp; $\chi^2$ are <b>NOT</b> null-invariant. <span class="tag">Read-only formulas on Slide 47</span>: Allconf, Jaccard, Cosine, Kulc, MaxConf.</p></div>
 </div>
-<table class="compare"><thead><tr><th></th><th>Closed pattern</th><th>Max-pattern</th></tr></thead><tbody>
-<tr><td>Condition</td><td>Frequent; no superset with the <b>same</b> support</td><td>Frequent; no <b>frequent</b> superset</td></tr>
-<tr><td>Compression</td><td>Lossless (supports kept)</td><td>Lossy (supports lost)</td></tr>
-<tr><td>TDB<sub>1</sub>, minsup 1</td><td>2</td><td>1 (frequent: $2^{100}-1$)</td></tr>
+
+<table class="compare"><thead><tr><th></th><th>Closed Frequent Pattern</th><th>Max-Pattern (Maximal)</th></tr></thead><tbody>
+<tr><td>Condition</td><td>Frequent; no superset with the <b>same support</b></td><td>Frequent; no <b>frequent</b> superset at all</td></tr>
+<tr><td>Compression</td><td><b>Lossless</b> (recovers all supports: max of closed supersets)</td><td><b>Lossy</b> (knows frequent status only; supports lost)</td></tr>
+<tr><td>Examples</td><td>TDB₁ (minsup=1): <b>2</b> closed · {A..D} (minsup=3): <b>5</b> closed</td><td>TDB₁ (minsup=1): <b>1</b> max (of $2^{100}-1$) · {A..D}: <b>2</b> max</td></tr>
 </tbody></table>
-<p class="muted">max ⊆ closed ⊆ frequent. Example {ACD, BCD, ABCD, BD, ABCD}, minsup 3 → 11 frequent, 5 closed ({D}, BD, CD, ACD, BCD), 2 max (ACD, BCD).</p>
-<table class="compare"><thead><tr><th></th><th>Apriori</th><th>FP-growth</th></tr></thead><tbody>
-<tr><td>Search</td><td>Breadth-first, level-wise</td><td>Depth-first, pattern growth</td></tr>
-<tr><td>Key idea</td><td>Downward closure: subsets of frequent are frequent → prune supersets of infrequent</td><td>Compress DB into FP-tree; mine conditional pattern bases recursively</td></tr>
-<tr><td>Candidates</td><td>Yes: self-join F<sub>k</sub> (same first k−1 items, last p &lt; q) + prune (all k-subsets in F<sub>k</sub>)</td><td>None</td></tr>
-<tr><td>Scans</td><td>One per level</td><td>2 (f-list, then tree)</td></tr>
-<tr><td>Stop</td><td>No frequent / candidate set</td><td>Conditional tree empty or a single path (all combinations)</td></tr>
+<p class="muted">Inclusion hierarchy: <b>Maximal $\subseteq$ Closed $\subseteq$ Frequent</b>. Every maximal itemset is closed; closed does NOT imply maximal.</p>
+
+<table class="compare"><thead><tr><th>Feature</th><th>Apriori (4.2)</th><th>Eclat (Slide 22)</th><th>FP-Growth (4.3)</th></tr></thead><tbody>
+<tr><td>Paradigm (Slide 22)</td><td>Level-wise, join-based</td><td>Vertical data format</td><td>Frequent pattern projection &amp; growth</td></tr>
+<tr><td>Search &amp; method</td><td>BFS level-wise; Self-Join + Prune</td><td>Vertical format (overview only)</td><td>DFS pattern growth; <b>no candidates</b></td></tr>
+<tr><td>DB scans / Structure</td><td>One full scan per level $k$; $C_k / F_k$ tables</td><td>Item → TID representation</td><td><b>Exactly 2 scans</b>; FP-Tree + Header Table</td></tr>
+<tr><td>Scaling beyond RAM</td><td>Level-wise scans over disk TDB</td><td>—</td><td><b>Parallel</b> (more space, parallel) vs. <b>Partition</b> (sequential, less space) projection</td></tr>
 </tbody></table>
+
 <div class="grid two">
-<div class="tile"><h4>Apriori by hand</h4><ol><li>Count C<sub>1</sub>, keep F<sub>1</sub>.</li><li>Join F<sub>k</sub> → prune → C<sub>k+1</sub>.</li><li>Scan, keep ≥ minsup → F<sub>k+1</sub>.</li><li>Repeat; return ∪F<sub>k</sub>.</li></ol>
-<p>Slide: {ACD, BCE, ABCE, BE}, minsup 2 → F<sub>1</sub> A B C E; F<sub>2</sub> AC BC BE CE; F<sub>3</sub> BCE:2. F<sub>3</sub> {abc, abd, acd, ace, bcd} → C<sub>4</sub> {abcd} (acde pruned: ade).</p></div>
-<div class="tile"><h4>FP-growth by hand</h4><ol><li>Scan 1: counts → f-list (descending).</li><li>Scan 2: drop infrequent, sort by f-list, insert (share prefixes, +1).</li><li>Bottom item up: prefix paths with the item's count = conditional pattern base.</li><li>Sum item counts in the base; keep ≥ min_sup → conditional FP-tree; append the item; recurse.</li></ol>
-<p>Slide: f-c-a-b-m-p; p: fcam:2, cb:1 → c:3 → cp; m: fca:2, fcab:1 → fca:3 → 7 patterns; 18 frequent in total.</p></div>
+<div class="tile"><h4>Apriori Hand-Trace Recipe (4.2)</h4>
+<ol><li>Scan 1: count $C_1$, keep $\ge \text{minsup} \to F_1$.</li>
+<li>Self-join $F_k$ (same first $k-1$ items, $p_k &lt; q_k$); prune any candidate with a $k$-subset $\notin F_k \to C_{k+1}$.</li>
+<li>Scan DB to count $C_{k+1} \to F_{k+1}$; stop when $C_{k+1} = \emptyset$.</li>
+<li>Strong rules: test all non-empty splits of $F_k$ against <code>minconf</code>.</li></ol>
+<p class="muted">Slide {ACD, BCE, ABCE, BE}, minsup=2 → $F_1$: A,B,C,E · $F_2$: AC,BC,BE,CE · $F_3$: BCE:2. $F_3$={abc,abd,acd,ace,bcd} → $C_4$={abcd} (acde pruned: ade).</p></div>
+<div class="tile"><h4>FP-Growth Hand-Trace Recipe (4.3)</h4>
+<ol><li>Scan 1: count items $\ge \text{minsup}$ → sort descending = <b>f-list</b>.</li>
+<li>Scan 2: filter &amp; reorder each tx by f-list; insert from <code>{}</code>, merge prefixes (+1). Check: node sums = Header Table freq!</li>
+<li>Mine bottom-up: prefix paths stamped with <b>item's own count</b> = Cond. Pattern Base.</li>
+<li>Sum base counts $\ge \text{minsup}$ → Cond. FP-Tree; single path of $n$ nodes $\implies 2^n - 1$ patterns. Single prefix path $P$ + branch $Q$: mine separately &amp; concatenate.</li></ol>
+<p class="muted">Slide (min_sup=3): f-c-a-b-m-p → p: c:3 (1 pat), m: fca:3 (7 pats), b: ϕ, a: fc:3 (3), c: f:3 (1) + 6 singles = 18 total.</p></div>
 </div>
-<table class="compare"><thead><tr><th>Measure</th><th>Range</th><th>Null-invariant?</th><th>Note</th></tr></thead><tbody>
-<tr><td>χ², Lift</td><td>[0, ∞]</td><td><b>No</b></td><td>Inflated by many null transactions (D: lift 8.44, χ² 670)</td></tr>
-<tr><td>AllConf, Jaccard, Cosine, Kulc, MaxConf</td><td>[0, 1]</td><td>Yes</td><td>min / max / mean variants of $p = P(B|A)$, $q = P(A|B)$</td></tr>
-<tr><td>Kulc + IR</td><td>[0, 1]</td><td>Yes</td><td>Recommended: overall score + degree of imbalance (D4–D6: Kulc 0.5, IR 0 / 0.89 / 0.99)</td></tr>
+
+<table class="compare"><thead><tr><th>Measure</th><th>Range</th><th>Null-Inv?</th><th>Decision Guide</th></tr></thead><tbody>
+<tr><td>Lift, $\chi^2$ (active on Slide 47)</td><td>$[0, \infty]$</td><td><b>No</b></td><td>Great for small balanced tables (Basketball/Cereal: lift 0.89, $\chi^2$ 55.56); <b>fails</b> when $\neg B\neg C$ dominates ($D$: lift 8.44, $\chi^2$ 670).</td></tr>
+<tr><td>Allconf, Jaccard, Cosine, MaxConf <span class="tag">Read-only formulas on Slide 47</span></td><td>$[0, 1]$</td><td><b>Yes</b></td><td>Ignore $\neg B\neg C$ / $\neg m\neg c$; conceptual variants of directional confidences $P(B\mid A), P(A\mid B)$, but disagree on skewed $D_4$–$D_6$.</td></tr>
+<tr><td><b>Kulc + IR</b> (<span class="tag">Read-only formulas on Slide 47</span> for Kulc; active $IR$ on Slide 50)</td><td>$[0, 1]$</td><td><b>Yes</b></td><td><b>Recommended pair (Slides 48–52):</b> Kulc gives a null-invariant average score; $IR$ exposes one-sidedness ($D_4$:0, $D_5$:0.89, $D_6$:0.99; DBLP advisor–advisee).</td></tr>
 </tbody></table>
-<p class="muted">Support–confidence trap: basketball ⇒ cereal [40%, 66.7%] but baseline cereal = 75% → lift 0.89, χ² 55.56 (negative). Objective measures: support, confidence, correlation. Subjective: query-based, unexpected, fresh, timely.</p>

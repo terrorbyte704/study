@@ -1,25 +1,34 @@
 <div class="grid two">
-<div class="tile"><h4>Definitions</h4><ul>
-<li><b>Outlier:</b> significantly different from most points. Causes: unusual events · measurement/entry errors · changes in the data-generating process.</li>
-<li><b>Noise:</b> small, random, unimportant variation. <b>Outlier:</b> significant, may need investigation.</li>
-<li><b>Novelty:</b> a <i>new</i> pattern that may become normal once confirmed.</li>
-<li><b>Outlier detection vs. clustering:</b> unusual points vs. groups of similar points.</li></ul></div>
-<div class="tile"><h4>Formulas (given in the exam: know how to apply them)</h4>
+<div class="tile"><h4>11.1 · Core Definitions &amp; Contrasts</h4><ul>
+<li><b>Outlier:</b> significantly different from most points. <b>3 causes:</b> unusual events/behaviours · measurement/entry errors · unexpected changes in the data-generating process.</li>
+<li><b>Clustering vs. outlier detection:</b> groups of similar points (common patterns) vs. unusually different points (exceptional patterns).</li>
+<li><b>Noise vs. outlier:</b> small, random, unimportant jitter (2–3 cups) vs. significant jump needing investigation (15 cups).</li>
+<li><b>Novelty:</b> a <i>new</i> pattern not previously seen that, once confirmed, <b>may become part of normal behaviour</b>.</li>
+<li><b>Applications:</b> fraud detection, healthcare, cybersecurity, equipment monitoring, surveillance.</li></ul></div>
+<div class="tile"><h4>11.3 · Statistical Formulas (Given in Exam — Know How to Apply)</h4>
+<p><b>Boxplot / IQR rule (middle 50% spread):</b></p>
 <p>$IQR = Q_3 - Q_1$</p>
-<p>Lower $= Q_1 - 1.5\,IQR$, upper $= Q_3 + 1.5\,IQR$. Outside means a potential outlier.</p>
-<p>$\text{Outlier Score} = \dfrac{1}{P(\text{bin})}$. Higher means more unusual (0.2% → 500, 60% → 1.67).</p></div>
+<p>$\text{Lower} = Q_1 - 1.5 \times IQR \qquad \text{Upper} = Q_3 + 1.5 \times IQR$</p>
+<p>Outside $[\text{Lower}, \text{Upper}]$ = potential outlier; whiskers stop at min/max <b>non-outliers</b>. (Never add/subtract from the median or max!)</p>
+<p><b>Histogram outlier score (nonparametric):</b></p>
+<p>$\text{Outlier Score} = \dfrac{1}{P(\text{bin})}$ (convert % to decimal first; higher = more unusual: $0.2\% \to 500$, $60\% \to 1.67$).</p></div>
 </div>
-<table class="compare"><thead><tr><th>Type</th><th>Unusual relative to</th><th>Example</th></tr></thead><tbody>
-<tr><td>Global</td><td>The whole dataset (simplest, most common)</td><td>A huge transaction</td></tr>
-<tr><td>Contextual</td><td>Its context: contextual attrs (date, season, location) vs. behavioural attrs (temperature…)</td><td>30 °C in winter</td></tr>
-<tr><td>Collective</td><td>As a group of related points (individuals may look normal)</td><td>DoS attack; mass absence; market manipulation</td></tr>
+
+<table class="compare"><thead><tr><th>11.2 · Outlier Type</th><th>Unusual Relative To</th><th>Key Attributes / Requirement</th><th>Examples</th></tr></thead><tbody>
+<tr><td><b>Global</b></td><td>The <b>entire dataset</b> (simplest &amp; most common)</td><td>Application-dependent deviation measure</td><td>Huge transaction; traffic / login spike</td></tr>
+<tr><td><b>Contextual (conditional)</b></td><td>Points in the <b>same context</b></td><td><b>Contextual</b> attrs (date, season, location) vs. <b>behavioural</b> attrs (temp, humidity, pressure)</td><td>30 °C in winter; C+/B student gets one A+</td></tr>
+<tr><td><b>Collective</b></td><td>Normal behaviour as a <b>group</b> (individuals look normal)</td><td>Relationships among points (distance / similarity)</td><td>Mass absences; DoS attack; market manipulation</td></tr>
 </tbody></table>
-<table class="compare"><thead><tr><th>Labels</th><th>Supervised</th><th>Semi-supervised</th><th>Unsupervised</th></tr></thead><tbody>
-<tr><td>Uses</td><td>Labelled normal + outliers (imbalanced, false positives)</td><td>Limited labels, usually normal only; learns "normal"</td><td>No labels; assumes most data is normal</td></tr>
+<p class="muted">Relationships: <b>Local outlier</b> = contextual outlier whose context is the local neighbourhood · <b>Global detection</b> = contextual detection with <b>no context</b>.</p>
+
+<table class="compare"><thead><tr><th>11.4 · Axis 1 (Labels)</th><th>Labels Needed</th><th>How It Works</th><th>Assumption / Key Challenge</th></tr></thead><tbody>
+<tr><td><b>Supervised</b></td><td>Normal + outlier examples</td><td>Trains a classifier separating normal vs. outlier</td><td>Outliers are rare → <b>imbalanced data</b>; errors cause <b>false positives</b></td></tr>
+<tr><td><b>Semi-supervised</b></td><td>Limited, often <b>normal only</b></td><td>Learns normal behaviour; flags points differing significantly</td><td>Labelled normal data represents normal well</td></tr>
+<tr><td><b>Unsupervised</b></td><td>None</td><td>Finds outliers from patterns in the data</td><td>Assumes <b>most observations are normal</b></td></tr>
 </tbody></table>
-<table class="compare"><thead><tr><th>Approach</th><th>Flags a point when…</th></tr></thead><tbody>
-<tr><td>Statistical</td><td>It is unlikely under an assumed/estimated distribution. <b>Parametric</b> (assume e.g. normal, estimate mean/std) vs. <b>nonparametric</b> (no assumption, e.g. histogram)</td></tr>
-<tr><td>Proximity-based</td><td>It is far from others or has few neighbours</td></tr>
-<tr><td>Reconstruction-based</td><td>A model recreates it poorly</td></tr>
+
+<table class="compare"><thead><tr><th>11.4 · Axis 2 (Approach)</th><th>Flags a Point When…</th><th>Subtypes / Notes</th></tr></thead><tbody>
+<tr><td><b>Statistical</b></td><td>Unlikely (low probability) under a distribution</td><td><b>Parametric</b> (assume e.g. normal, estimate $\mu, \sigma$) vs. <b>Nonparametric</b> (no assumed shape, e.g. histogram)</td></tr>
+<tr><td><b>Proximity-based</b></td><td>Far from other points or has <b>few nearby neighbours</b></td><td>Global distance vs. local neighbourhood density</td></tr>
+<tr><td><b>Reconstruction-based</b></td><td>A model <b>recreates the original data poorly</b></td><td>Large reconstruction error flags anomaly</td></tr>
 </tbody></table>
-<p class="muted">Local outlier = contextual outlier whose context is the neighbourhood · global detection = contextual detection with no context.</p>

@@ -137,7 +137,8 @@
         <div class="ld-head"><span class="num">${l.n}</span><span>${esc(l.title)}</span><span class="meta">${subsDone}/${l.subs.length}</span></div>
         <div class="ld-subs">${l.subs.map((x) => `<a class="ld-sub ${isCur && r.b === x.id ? "cur" : ""}" href="#/learn/${l.id}/${x.id}">
           <span class="ok">${done[l.id + "/" + x.id] ? "✓" : ""}</span><span class="tdot ${x.tier}" title="Tier ${x.tier}"></span><span>${esc(x.id)} ${esc(x.title)}</span></a>`).join("")}
-          <a class="ld-sub" href="#/learn/${l.id}/all"><span class="ok"></span><span>📜 Whole lecture on one page</span></a></div></div>`;
+          <a class="ld-sub" href="#/learn/${l.id}/all"><span class="ok"></span><span>📜 Whole lecture on one page</span></a>
+          ${l.qs ? `<a class="ld-sub" href="#/practice/${l.id}"><span class="ok"></span><span>🎯 Lecture ${l.n} Final Quiz (${l.qs} Qs)</span></a>` : ""}</div></div>`;
     }).join("") + `<div class="faint" style="font-size:.75rem;padding:.5rem .6rem 0"><span class="tdot A"></span> A = high-yield · <span class="tdot B"></span> B = core · <span class="tdot C"></span> C = know briefly</div>`;
     $$(".ld-lec[data-lec] .ld-head", lecDrawer).forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
     $$(".ld-sub", lecDrawer).forEach((a) => a.addEventListener("click", () => closeDrawers()));
@@ -190,6 +191,7 @@
     view.innerHTML = `
       <div class="hero"><div><div class="crumb">${esc(S.code || "")}</div><h1>${esc(S.name)}</h1></div>
         <div class="row">${BUILT.length ? `<a class="btn primary" href="${learnHref()}">▶ ${SH.store.get(K("last")) ? "Continue" : "Start"} lessons</a>` : ""}
+        ${BUILT.some((l) => l.qs) ? `<a class="btn" href="#/practice">🔥 Practice bank</a><a class="btn" href="#/sim">🎯 Final exam simulator</a>` : ""}
         ${c.total ? `<a class="btn" href="#/cards">🔁 ${c.due} flashcards due</a>` : ""}<a class="btn" href="#/cheat">📋 Cheat sheet</a></div></div>
       <div class="exam-box">
         <div class="panel"><div class="muted" style="font-size:.82rem;margin-bottom:.35rem">FINAL EXAM</div>
@@ -246,9 +248,8 @@
     const lecHasQs = (D.questions || []).length > 0;
     const nextLabel = lastSub ? (lecHasQs ? `Mark complete & take the Lecture ${lec.n} mastery exam →` : nextLec ? `Mark complete & start Lecture ${nextLec.n} →` : "Mark complete & finish →") : "Mark complete & next lesson →";
     const hideComp = SH.store.get("hideCompanion", false);
-    const cards = D.cards || [];
-    const myCards = sub ? cards.filter((c) => c.sub === sub.id) : [];
     const myQs = sub ? (D.questions || []).filter((q) => q.sub === sub.id).sort((a, b) => qRank(a) - qRank(b)) : [];
+    const hasComp = !whole && myQs.length > 0;
     const isDone = sub && done[lec.id + "/" + sub.id];
 
     const subHtml = (s) => `<div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="tier ${s.tier}"><span class="tdot ${s.tier}"></span>Tier ${s.tier}</span>
@@ -258,11 +259,12 @@
     view.innerHTML = `
       <div class="lesson-head"><div><div class="crumb">Lecture ${lec.n} · ${esc(D.sources.join(" + "))}</div>
         <h1 style="margin:.1em 0 0">${esc(D.title)}</h1></div><span class="spacer"></span>
-        ${!whole ? `<button class="btn small hide-sm" id="btnComp">${hideComp ? "◧ Show side panel" : "◨ Hide side panel"}</button>` : ""}
+        ${hasComp ? `<button class="btn small hide-sm" id="btnComp">${hideComp ? "◧ Show side panel" : "◨ Hide side panel"}</button>` : ""}
         ${D.inExam === false ? '<span class="badge hot">Not in the final</span>' : ""}</div>
       <nav class="sub-chips">${subs.map((s) => `<a class="chip ${sub && s.id === sub.id ? "cur" : ""} ${done[lec.id + "/" + s.id] ? "done" : ""}" href="#/learn/${lec.id}/${s.id}"><span class="tdot ${s.tier}"></span>${esc(s.id)} ${esc(s.title)}</a>`).join("")}
-        <a class="chip ${whole ? "cur" : ""}" href="#/learn/${lec.id}/all">📜 Whole lecture</a></nav>
-      <div class="learn-grid ${whole || hideComp ? "wide" : ""}">
+        <a class="chip ${whole ? "cur" : ""}" href="#/learn/${lec.id}/all">📜 Whole lecture</a>
+        ${lecHasQs ? `<a class="chip" href="#/practice/${lec.id}">🎯 Lecture ${lec.n} Final Quiz (${D.questions.length} Qs)</a>` : ""}</nav>
+      <div class="learn-grid ${!hasComp || hideComp ? "wide" : ""}">
         <article class="article" id="article">
           ${whole ? (D.summary ? `<div class="callout note"><div class="callout-title">📝 Lecture summary</div><p>${D.summary}</p></div>` : "") + subs.map((s, k) => `<section class="${k ? "whole-sub" : ""}">${subHtml(s)}</section>`).join("") : subHtml(sub)}
           ${sub ? `<div class="lesson-nav">
@@ -270,18 +272,14 @@
             <button class="btn ${isDone ? "on" : ""}" id="btnDone">${isDone ? "✓ Completed (undo)" : "✓ Mark complete only"}</button>
             <a class="btn primary" href="${next}" id="btnNext" data-dir="next">✅ ${nextLabel}</a></div>` : ""}
         </article>
-        ${!whole && !hideComp ? `<aside class="companion">
-          ${myCards.length ? `<div class="panel"><h3>🔑 Key facts — test yourself</h3>${myCards.map((c) => `<div class="fact"><div class="fq">${c.q}</div><div class="fa">${c.a}</div></div>`).join("")}
-            <div class="faint" style="font-size:.78rem">Click a fact to reveal the answer.</div></div>` : ""}
-          ${myQs.length ? `<div class="panel"><h3>🧪 Concept check · ${myQs.length} question${myQs.length > 1 ? "s" : ""}</h3><div class="qlist">${myQs.slice(0, 4).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div>
-            ${myQs.length > 4 ? `<a class="btn small" style="margin-top:.8rem" href="#/practice/${lec.id}/${sub.id}">All ${myQs.length} questions for ${esc(sub.id)} →</a>` : ""}</div>` : ""}
-          <div class="panel outline"><h3>🗂 Lecture ${lec.n} outline</h3>${subs.map((s) => `<a class="${s.id === sub.id ? "cur" : ""}" href="#/learn/${lec.id}/${s.id}"><span class="ok">${done[lec.id + "/" + s.id] ? "✓" : ""}</span><span class="tdot ${s.tier}"></span><span>${esc(s.id)} ${esc(s.title)}</span></a>`).join("")}</div>
+        ${hasComp && !hideComp ? `<aside class="companion">
+          <div class="panel"><h3>🧪 Concept check · ${myQs.length} question${myQs.length > 1 ? "s" : ""}</h3><div class="qlist">${myQs.slice(0, 4).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div>
+            ${myQs.length > 4 ? `<a class="btn small" style="margin-top:.8rem" href="#/practice/${lec.id}/${sub.id}">All ${myQs.length} questions for ${esc(sub.id)} →</a>` : ""}</div>
         </aside>` : ""}
       </div>`;
 
     enhance($("#article"), D);
     const comp = $(".companion"); if (comp) typeset(comp);
-    $$(".fact").forEach((f) => (f.onclick = () => f.classList.toggle("open")));
     $$("[data-dir]").forEach((a) => a.addEventListener("click", () => (navDir = a.dataset.dir)));
     const bc = $("#btnComp"); if (bc) bc.onclick = () => { SH.store.set("hideCompanion", !hideComp); route(); };
     if (sub) {

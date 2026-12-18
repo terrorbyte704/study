@@ -228,28 +228,7 @@
     });
   };
 
-  // ---------- 2.8 mixed types (nominal + ordinal + numeric) ----------
-  labs.mixed = function (el, u) {
-    var scales = [["low", "medium", "high"], ["poor", "fair", "good", "excellent"], ["freshman", "sophomore", "junior", "senior"], ["very low", "low", "medium", "high", "very high"]];
-    mk(el, u, "mixed-type dissimilarity", function () {
-      var cols = ["red", "blue", "green"], sc = pick(scales), M = sc.length;
-      var c1 = pick(cols), c2 = pick(cols), r1 = ri(1, M), r2 = ri(1, M);
-      var mn = ri(10, 30), mx = mn + pick([20, 40, 50, 80]), v1 = ri(mn, mx), v2 = ri(mn, mx);
-      var dn = c1 === c2 ? 0 : 1, z1 = (r1 - 1) / (M - 1), z2 = (r2 - 1) / (M - 1), dO = Math.abs(z1 - z2), dN = Math.abs(v1 - v2) / (mx - mn);
-      var d = (dn + dO + dN) / 3;
-      return {
-        q: 'Object $i$ = (colour <b>' + c1 + '</b>, level <b>' + sc[r1 - 1] + '</b>, value <b>' + v1 + '</b>); object $j$ = (colour <b>' + c2 + '</b>, level <b>' + sc[r2 - 1] + '</b>, value <b>' + v2 + '</b>).<br>' +
-          'Colour is nominal; level is ordinal {' + sc.join(" &lt; ") + '}; value is numeric with range ' + mn + ' to ' + mx + ' in the dataset. All weights = 1. Answers to 2 d.p.',
-        fields: [{ k: "dn", label: "d(colour)", ans: dn }, { k: "do", label: "d(level)", ans: dO }, { k: "dv", label: "d(value)", ans: dN }, { k: "d", label: "d(i, j)", ans: d }],
-        steps: ol(['Nominal: ' + c1 + (dn ? ' ≠ ' : ' = ') + c2 + ' → ' + dn,
-          'Ordinal ($M_f = ' + M + '$): $z_i = (' + r1 + '-1)/(' + M + '-1) = ' + R(z1, 4) + '$, $z_j = (' + r2 + '-1)/(' + M + '-1) = ' + R(z2, 4) + '$ → $|z_i - z_j| = ' + R(dO, 4) + '$',
-          'Numeric: $|' + v1 + ' - ' + v2 + '| / (' + mx + ' - ' + mn + ') = ' + Math.abs(v1 - v2) + '/' + (mx - mn) + ' = ' + R(dN, 4) + '$',
-          '$d(i,j) = (' + dn + ' + ' + R(dO, 4) + ' + ' + R(dN, 4) + ')/3 = ' + R(d, 4) + '$'])
-      };
-    });
-  };
-
-  // ---------- 2.9 cosine ----------
+  // ---------- 2.5 cosine ----------
   labs.cosine = function (el, u) {
     mk(el, u, "cosine similarity of two term-frequency vectors", function () {
       var l = ri(6, 8), a, b;

@@ -5,12 +5,10 @@ You only write content files. A finished example lives in `content/data-mining/c
 start and match its structure, depth and style.**
 
 ## Goal
-Teach every slide from **0 to 100**, simply and completely, so the student can answer any exam question
-(MCQ, True/False, short/long descriptive, calculations) on this lecture **from your lessons alone**. Never
-compress a slide into a vague sentence. Never add material that isn't in the slides, apart from short
-clarifications needed to understand them, and label those clarifications as such.
-
-**Do NOT write exam/practice questions** (no MCQ/T-F banks). Flashcards (key facts) are fine and required.
+Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow review!), so the student can learn the material deeply and answer any exam question (MCQ, True/False, fill-in-the-blank, descriptive/essay, calculations) **from these lessons alone**.
+- **Complete depth, zero copy-paste bloat:** Never drop a concept, formula, worked example, or edge case — **and** never parrot slide bullets verbatim three times across bullets + tiles + summary boxes. Teach each concept **once** in the clearest, highest-signal format (comparison table, visual diagram, decision rule, worked calculation, or crisp explanation). Keep prose tight (≤ 2–3 lines per paragraph) and cut filler intro sentences.
+- **Per-subsection questions are required:** Every lecture MUST include `questions.txt` with questions mapped to every sub-lesson (`sub=<id>`) so each sub-lesson has a Concept Check and the lecture has a full Mastery Exam + Final Exam Simulator pool.
+- **Visual-first teaching:** Include **at least 1 purposeful visual per sub-lesson** (inline dark-mode `<svg>` diagrams, algorithm traces, decision trees, plots, schemas, or cropped figures from slides) — and 2+ for algorithm/architecture sub-lessons.
 
 ## Workflow
 1. **Inventory first.** Your inventory folder has `pages.md` (text of every page, image count, URLs) and `png/p###.png`
@@ -18,10 +16,7 @@ clarifications needed to understand them, and label those clarifications as such
    plus every page whose text looks incomplete (tables, formulas, worked examples, diagrams). Text extraction mangles
    tables and formulas, so the PNG is the truth. Look for handwritten notes, stars, highlights and "important" marks:
    those make a topic **tier A**.
-2. **Plan sub-lessons.** Group consecutive slides into sub-lessons of a teachable size (usually 2–8 slides each;
-   typically 5–12 sub-lessons per lecture). IDs are `<chapter>.<k>`, e.g. `4.1`, `4.2`. Every page goes into
-   `coverage` (`lecture.json`): mapped to a sub-lesson, or `"skip"` with a reason (title, outline/agenda, "thank you",
-   duplicate, references-only).
+2. **Plan sub-lessons (HARD CAP: 4–6 sub-lessons per lecture).** Group slides into **4–6 cohesive learning units** per lecture (3–4 for short decks ≤ 30 slides; max 6–7 even for 70–85 slide decks). **Never create a separate sub-lesson for 1–2 slides** — merge closely related topics and use `<h3>` headings inside one well-structured sub-lesson instead. IDs are `<chapter>.<k>`, e.g. `4.1`–`4.6`. Every page goes into `coverage` (`lecture.json`): mapped to a sub-lesson, or `"skip"` with a reason (title, outline/agenda, "thank you", duplicate, references-only).
 3. **Write** the files below.
 4. **Verify**: `cd /home/claude/site && NODE_PATH=/home/claude/tooling/node_modules python3 tools/verify.py --sources /home/claude/src <sid>/<lec>`.
    Fix **every** ERROR and re-run until it prints OK. Then run `python3 tools/build.py` once to be sure it builds.
@@ -79,10 +74,7 @@ exams yet, so tier from the blueprint and from slide emphasis (worked examples, 
 <span class="tag">…</span> <span class="src">p. 12</span> <kbd>…</kbd> <code>…</code>
 <div class="lab" data-lab="name"></div>                                    <!-- mounts labs.name -->
 ```
-- **Figures:** draw simple diagrams as inline SVG using the theme classes `s-accent f-accent s-accent2 f-accent2 s-hot f-hot
-  s-warn f-warn s-muted f-muted f-card s-line` and `<text>` (inherits theme colors, works in dark/light). Give the `svg` a `viewBox`
-  and a `width` (≤ 720). Only crop a real image (PyMuPDF `page.get_pixmap(clip=rect, dpi=…)`, then PIL → WebP q80 ≤900px) when the
-  figure is too complex to redraw (photos, screenshots, dense charts). **Never** use an image of a text, bullet, code or table slide.
+- **Figures (≥ 1 per sub-lesson):** Draw crisp, information-rich inline SVGs using the theme classes `s-accent f-accent s-accent2 f-accent2 s-hot f-hot s-warn f-warn s-muted f-muted f-card s-line` and `<text>` (inherits theme colors, works in dark/light). Prefer real conceptual diagrams (trees, plots, pipelines, tables-to-cubes, step-by-step algorithm snapshots, memory/distance visuals) over generic 3-box text flowcharts. Give the `svg` a `viewBox` and a `width` (≤ 720). Only crop a real image (`img/name.webp` or `.png`, ≤900px) when the figure is too complex to redraw (photos, dense plots). **Never** screenshot text, bullet, code or table slides.
 - **Math:** KaTeX. Inline `$…$`, display `$$…$$` (inside `.formula`). **Never write a currency dollar sign**: auto-render would treat it as math. Write `USD 7,500` (or `7,500 dollars`), even inside math (`\text{USD}`).
   Don't put math inside `<code>`.
 - **Escaping:** text `<` must be `&lt;` (e.g. `x &lt; 3`, `&lt;stdio.h&gt;`); `&` in text should be `&amp;`. Only the tags above are allowed

@@ -1,41 +1,45 @@
 <div class="grid two">
-<div class="tile"><h4>Decision trees (formulas given in the exam: practise applying them)</h4>
-<p>$H(D) = -\sum_i p_i\log_2 p_i$ (0 = pure, 1 = 50/50 for 2 classes). $\log_2 x = \ln x/\ln 2$.</p>
-<p>$H(D|A) = \sum_j \frac{|D_j|}{|D|}H(D_j)$ (weighted by branch size)</p>
-<p>$\text{Gain}(A) = H(D) - H(D|A)$ → pick the <b>max</b> (ID3/C4.5)</p>
-<p>$\text{SplitInfo} = -\sum_j \frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}$, $\text{GainRatio} = \text{Gain}/\text{SplitInfo}$ → max. Fixes the bias towards many-valued attributes (ID).</p>
-<p>Continuous: sort, candidates $(a_i+a_{i+1})/2$, choose max gain, split A ≤ P / A &gt; P.</p>
-<p>Golf: H = 0.940; gains Outlook 0.246, Humidity 0.151, Windy 0.048, Temp 0.029. Sunny → Windy, Rainy → Humidity, Overcast → Yes.</p></div>
-<div class="tile"><h4>Bayes &amp; naive Bayes</h4>
-<p>$P(C|X) = \dfrac{P(X|C)P(C)}{P(X)}$: posterior = likelihood × prior ÷ evidence. Picnic: $0.5 \times 0.1/0.4 = 12.5\%$.</p>
-<p>$P(C|X) \propto P(C)\prod_i P(x_i|C)$; $P(x_i|C)$ = count ÷ <b>class</b> count. Pick the max score; normalise by the total score if probabilities are needed.</p>
-<p>Golf new day (Rainy, Cool, High, True): Yes 0.00529, No 0.02057 → <b>No</b> (≈ 20% / 80%).</p>
-<p>Laplace: $(\text{count}+1)/(n + q)$, q = number of values (1/1003, 991/1003, 11/1003).</p></div>
-<div class="tile"><h4>k-NN &amp; linear classifiers</h4>
-<p>$d(x,q) = \sqrt{\sum (x_i - q_i)^2}$; normalise features first. Vote (class) or average (number) of the k nearest.</p>
-<p>Weighted k-NN: $w = 1/d^2$.</p>
-<p>Linear regression: $\hat{y} = b + wx$ (40 + 5·6 = 70). Least squares: $L = \sum (y_i - wx_i - b)^2$.</p>
-<p>Logistic: $z = b + \sum w_ix_i$ → sigmoid → probability; ≥ 0.5 → class 1 (Pass).</p></div>
-<div class="tile"><h4>Evaluation (rows = actual, columns = predicted)</h4>
-<p>Accuracy $= \frac{TP+TN}{All}$ · Error $= \frac{FP+FN}{All}$</p>
-<p>Sensitivity = recall = TPR $= \frac{TP}{P}$ · Specificity $= \frac{TN}{N}$ · FPR $= \frac{FP}{N}$</p>
-<p>Precision $= \frac{TP}{TP+FP}$ · $F_1 = \frac{2PR}{P+R}$ (harmonic mean)</p>
-<p>Cancer example: sens 30%, spec 98.56%, acc 96.50%, err 3.50%, prec 39.13%, rec 30%, F1 33.96%.</p>
-<p>ROC: y = TPR, x = FPR, one point per threshold; AUC 1.0 perfect, 0.5 = diagonal.</p></div>
+<div class="tile"><h4>6.1–6.2 · Decision Trees (Entropy, Gain &amp; Gain Ratio)</h4>
+<p>$H(D) = -\sum_i p_i\log_2 p_i$ (0 = pure, 1 = 50/50 for 2 classes; $\log_2 x = \ln x / \ln 2$).</p>
+<p>$H(D|A) = \sum_j \frac{|D_j|}{|D|} H(D_j)$ · $\text{Gain}(A) = H(D) - H(D|A)$ → pick <b>max</b> (ID3/C4.5).</p>
+<p>$\text{SplitInfo}(D|A) = -\sum_j \frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}$ · $\text{GainRatio}(A) = \frac{\text{Gain}(A)}{\text{SplitInfo}(D|A)}$ → fixes multi-valued (ID) bias.</p>
+<p>Continuous: sort values, midpoints $(a_i+a_{i+1})/2$, pick max gain ($A \le P$ vs. $A &gt; P$).</p>
+<p>Stopping: pure node / no remaining attributes / no samples left → leaf = <b>majority voting</b>. Golf root gains: Outlook 0.246, Humidity 0.151, Windy 0.048, Temp 0.029.</p></div>
+
+<div class="tile"><h4>6.3 · Bayes &amp; Naïve Bayes</h4>
+<p>$P(C\mid \mathbf{X}) = \dfrac{P(\mathbf{X}\mid C)P(C)}{P(\mathbf{X})}$ (Posterior = Likelihood × Prior ÷ Evidence).</p>
+<p>Picnic trap: $P(\text{Rain}\mid\text{Cloud}) = \frac{0.5\times 0.1}{0.4} = 12.5\%$ (posterior) ≠ $P(\text{Cloud}\mid\text{Rain}) = 50\%$ (likelihood).</p>
+<p>Naïve Bayes: $P(C\mid \mathbf{X}) \propto P(C)\prod_i P(x_i\mid C)$; divide likelihoods by <b>class</b> total; pick max score.</p>
+<p>Golf `(Rainy, Cool, High, True)`: Yes 0.00529, No 0.02057 → <b>No</b> (≈ 20% / 80%).</p>
+<p>Laplacian correction (fixes zero-prob): $\frac{\text{count}+1}{n+q}$ ($q$ = distinct values; e.g., $1/1003, 991/1003, 11/1003$).</p></div>
+
+<div class="tile"><h4>6.4–6.5 · Lazy Learners &amp; Linear Classifiers</h4>
+<p>k-NN: $d(x,q) = \sqrt{\sum (x_i - q_i)^2}$ (normalise features first!); majority vote (class) or average (numeric); weighted k-NN uses $w = 1/d^2$.</p>
+<p>CBR 4 R's: <b>Retrieve → Reuse → Revise → Retain</b> (richer cases, adapts solutions; challenge = similarity).</p>
+<p>Linear regression (numeric): $\hat{y} = b + wx$; least-squares loss $L(w,b) = \sum (y_i - wx_i - b)^2$.</p>
+<p>Logistic regression (<b>classification</b>): Stage 1 linear score $z = b + \sum w_i x_i \to$ Stage 2 S-shaped sigmoid probability in $[0,1]$; $\ge 0.5 \to$ Class 1, $&lt; 0.5 \to$ Class 0.</p>
+<p>Gradient descent: step downhill on loss; learning rate too low = slow, too high = overshoots / diverges.</p></div>
+
+<div class="tile"><h4>6.6 · Model Evaluation, Overfitting, CV &amp; ROC</h4>
+<p>Confusion matrix (rows = actual, cols = predicted): TP, FN (row $P$); FP, TN (row $N$).</p>
+<p>$\text{Accuracy} = \frac{TP+TN}{\text{All}}$ · $\text{Error} = \frac{FP+FN}{\text{All}}$ · $\text{Sensitivity (Recall / TPR)} = \frac{TP}{P}$ · $\text{Specificity} = \frac{TN}{N}$.</p>
+<p>$\text{Precision} = \frac{TP}{TP+FP}$ · $F_1 = \frac{2PR}{P+R}$ (harmonic mean) · $\text{FPR} = \frac{FP}{N}$.</p>
+<p>Class imbalance: accuracy misleads → use <b>Sensitivity &amp; Specificity</b> (Cancer TP=90, FN=210, FP=140, TN=9560 → Acc 96.5%, Rec 30%, Spec 98.56%, Prec 39.13%, F1 33.96%).</p>
+<p>ROC: y = TPR, x = FPR; AUC 1.0 = perfect, 0.5 = diagonal (random). CV: $k=10$ popular, LOO $k=|D|$, stratified preserves class ratios.</p></div>
 </div>
-<table class="compare"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>
-<tr><td>Supervised vs. unsupervised</td><td>Labels known (classification)</td><td>Labels unknown, find clusters</td></tr>
-<tr><td>Classification vs. numeric prediction</td><td>Categorical labels</td><td>Continuous values</td></tr>
-<tr><td>Eager vs. lazy</td><td>Build model; slow train, fast predict (trees, naive Bayes)</td><td>Store records; fast train, slow predict (k-NN, CBR)</td></tr>
-<tr><td>Small k vs. large k</td><td>Noise-sensitive, overfit, complex boundary</td><td>Ignores local patterns, underfit, smooth boundary</td></tr>
-<tr><td>k-NN vs. CBR</td><td>Mathematical distance</td><td>Richer cases, adapts solutions (Retrieve, Reuse, Revise, Retain)</td></tr>
-<tr><td>Linear vs. logistic regression</td><td>Number; use it directly; reduce prediction error</td><td>Probability; apply threshold; reduce loss on probabilities</td></tr>
-<tr><td>Underfit vs. overfit</td><td>Train and validation error both high</td><td>Train error low, validation error rising</td></tr>
-<tr><td>Learning rate low vs. high</td><td>Many tiny updates (slow)</td><td>Drastic updates, divergence</td></tr>
+
+<table class="compare"><thead><tr><th>Comparison</th><th>Left Side</th><th>Right Side</th></tr></thead><tbody>
+<tr><td>Supervised vs. Unsupervised</td><td>Known class labels (classification)</td><td>Unknown labels (clustering)</td></tr>
+<tr><td>Classification vs. Regression</td><td>Categorical (discrete/nominal) labels</td><td>Continuous numeric values</td></tr>
+<tr><td>Eager vs. Lazy learners</td><td>Build model first: slow train, fast predict (Trees, NB)</td><td>Store records: fast train, slow predict (k-NN, CBR)</td></tr>
+<tr><td>Small $k$ vs. Large $k$ (k-NN)</td><td>Noise-sensitive, overfits, complex boundary</td><td>Ignores local patterns, underfits, smooth boundary</td></tr>
+<tr><td>Linear vs. Logistic regression</td><td>Numeric output directly; squared error loss</td><td>Probability + threshold → class; probability loss</td></tr>
+<tr><td>Underfitting vs. Overfitting</td><td>Too simple: train &amp; validation error both high</td><td>Too complex: train error low, validation error rises</td></tr>
 </tbody></table>
-<table class="compare"><thead><tr><th>Method</th><th>Strengths</th><th>Weaknesses</th></tr></thead><tbody>
-<tr><td>Decision tree</td><td>White box, easy to explain/implement, efficient, tolerates missing data, no normalisation, many attribute types, non-parametric</td><td>Unstable/noise-sensitive, accuracy may be low, optimal split NP → greedy, overfitting</td></tr>
-<tr><td>Naive Bayes</td><td>Fast, simple counting; often as accurate as trees; updates incrementally</td><td>Assumes independent clues (fever &amp; cough) → Bayesian belief networks; zero probabilities → Laplace</td></tr>
-<tr><td>k-NN</td><td>Simple; classification and numeric prediction; no shape assumption; several neighbours reduce noise</td><td>Slow prediction; depends on distance and scaling; irrelevant features; high dimensions</td></tr>
+
+<table class="compare"><thead><tr><th>Classifier</th><th>Strengths</th><th>Weaknesses</th></tr></thead><tbody>
+<tr><td><b>Decision Tree</b></td><td>White box, easy to explain/implement, fast, handles missing data &amp; mixed types, no normalisation, non-parametric</td><td>Unstable / noise-sensitive, NP-hard optimal split → greedy, overfitting, accuracy may vary</td></tr>
+<tr><td><b>Naïve Bayes</b></td><td>Fast simple counting, often rivals trees, incremental updates</td><td>Assumes conditional independence (fever &amp; cough → Bayesian Belief Networks); zero-probability → Laplace</td></tr>
+<tr><td><b>k-NN</b></td><td>Simple, classification &amp; regression, no shape assumption, multiple neighbours smooth noise</td><td>Slow prediction on big data, depends on distance/scaling, misled by irrelevant features &amp; high dimensions</td></tr>
 </tbody></table>
-<p class="muted">Accuracy estimation: holdout (2/3 train, 1/3 test; repeated sub-sampling = average of k runs) · k-fold CV (k = 10 popular; each fold tests once) · leave-one-out (k = number of tuples) · stratified CV (keep class ratios) · bootstrap (not covered). Tree stopping: pure node / no attributes left / no samples left; leaves use majority vote.</p>
+<p class="muted">Remember: no single classification method is superior over all others for all datasets. Always evaluate on an independent test set.</p>

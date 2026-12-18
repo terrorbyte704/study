@@ -1,98 +1,90 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Drop $K$ flags on a map. Every house joins its <b>nearest</b> flag. Then move each flag to the <b>middle (average position)</b> of the houses that joined it. Houses look again and maybe switch to a flag that is now closer. Repeat until nobody switches. That is k-means: <b>assign → update → repeat</b>.</p></div>
+<p>Any clustering algorithm will happily chop pure random noise into $K$ colourful blobs if you tell it to. So evaluating clustering follows three sensible questions in order: <b>(1) Should we even cluster this data?</b> (<i>clustering tendency</i>), <b>(2) How many clusters belong here?</b> (<i>determining $k$</i>), and <b>(3) How good are the resulting clusters?</b> (<i>extrinsic</i> if experts gave us an answer key, or <i>intrinsic</i> like the Silhouette score if they did not).</p></div>
 
-<h3>The k-means clustering method <span class="src">p. 14</span></h3>
+<h3>The clustering evaluation roadmap <span class="src">pp. 44–45</span></h3>
+<p>Clustering evaluation both assesses the <b>feasibility</b> of clustering before running an algorithm and measures the <b>quality</b> of its output afterward. It breaks into four core tasks:</p>
+<div class="grid two">
+  <div class="tile"><h4>1. Assessing Clustering Tendency</h4><p>First step: verify whether the dataset contains non-random <b>inherent grouping structure</b> (clusterability) rather than uniform noise.</p></div>
+  <div class="tile"><h4>2. Determining Number of Clusters ($k$)</h4><p>Balance data <b>compressibility</b> against <b>accuracy</b> using the empirical $\sqrt{n/2}$ rule or the <b>Elbow method</b>.</p></div>
+  <div class="tile"><h4>3. Extrinsic Quality (Supervised)</h4><p>Compare clustering output against an expert-built <b>ground truth</b> (external criteria).</p></div>
+  <div class="tile"><h4>4. Intrinsic Quality (Unsupervised)</h4><p>Judge clusters from the data alone by measuring <b>compactness</b> and <b>separation</b> (e.g., <b>Silhouette coefficient</b>).</p></div>
+</div>
+
+<h3>Task 1: Assessing clustering tendency (clusterability) <span class="src">p. 46</span></h3>
+<p><b>Clustering tendency</b> is the <b>first step</b> before running any clustering algorithm: it tests whether the dataset has meaningful, non-random grouping structure. It is challenging because different algorithms define clusters differently (partitioning, hierarchical, density-based, graph-based), making a single null model hard to define. Three standard assessment methods:</p>
+<dl class="defs">
+<dt>Spatial histogram</dt><dd>Contrast the spatial bin histogram of the real dataset against histograms generated from uniformly random samples.</dd>
+<dt>Distance distribution</dt><dd>Compare the distribution of pairwise point distances in the dataset against pairwise distances from random samples.</dd>
+<dt>Hopkins statistic</dt><dd>A <b>sparse sampling test for spatial randomness</b> that evaluates whether sampled points exhibit meaningful clustering tendency rather than uniform randomness.</dd>
+</dl>
+
+<h3>Task 2: Determining the number of clusters ($k$) <span class="src">pp. 47–49</span></h3>
+<p>Choosing $k$ controls clustering granularity—balancing <b>compressibility</b> and <b>accuracy</b>. Avoid the <b>two undesirable extremes</b>:</p>
 <ul>
-<li><b>K-Means</b> (MacQueen '67, Lloyd '57/'82) is a <b>partitioning</b> algorithm that divides <b>numerical</b> data into $K$ clusters, each represented by a <b>centroid</b> (the <b>mean</b> of its data points).</li>
+<li><b>$k = 1$ (whole dataset as one cluster):</b> <b>no value of clustering</b> (nothing is separated).</li>
+<li><b>$k = n$ (every point as its own cluster):</b> <b>no data summarisation</b> (zero compression, even though $SSE = 0$).</li>
 </ul>
-<ol class="steps">
-<li><b>Initialise:</b> choose $K$ initial centroids.</li>
-<li><b>Assign:</b> assign each data point to the cluster with the <b>nearest centroid</b>.</li>
-<li><b>Update:</b> recalculate each centroid as the <b>mean</b> of the points assigned to its cluster.</li>
-<li><b>Repeat:</b> repeat steps 2–3 until the clusters <b>stop changing</b> (or the changes become very small).</li>
-</ol>
-<p><b>Goal:</b> minimise the sum of squared distances between data points and their assigned centroids, the <b>SSE</b> (8.4).</p>
-<div class="formula">$$c_k = \frac{1}{|C_k|}\sum_{x_i \in C_k} x_i \qquad\text{(update step: mean of each coordinate)}$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$c_k$</td><td>vector</td><td>New centroid of cluster $k$</td></tr>
-<tr><td>$|C_k|$</td><td>integer ≥ 1</td><td>Number of points currently assigned to cluster $k$</td></tr>
-<tr><td>$\sum x_i$</td><td>vector</td><td>Coordinate-wise sum of those points (add all x-values, add all y-values)</td></tr>
+
+<h4>1. Empirical rule of thumb <span class="src">p. 48</span></h4>
+<div class="formula">$$k \approx \sqrt{\frac{n}{2}} \qquad\text{and}\qquad \text{expected cluster size} \approx \sqrt{2n}$$</div>
+<p>For $n = 200$ points: $k \approx \sqrt{200/2} = \sqrt{100} = \mathbf{10}$ clusters, each containing roughly $\sqrt{2 \times 200} = \mathbf{20}$ points ($10 \times 20 = 200$). Note this is only a rough starting estimate—the true $k$ depends on data shape, scale, and desired resolution.</p>
+<div class="lab" data-lab="kest"></div>
+
+<h4>2. The Elbow method <span class="src">p. 49</span></h4>
+<p>Run clustering (e.g., k-Means) for $k = 1, 2, 3, \dots$ and plot the <b>sum of within-cluster variance (SSE)</b> against $k$. Adding clusters always drops SSE steeply at first—until real clusters are separated. Once you start splitting already-cohesive clusters, SSE drops only slightly. The sharp <b>turning point ("elbow")</b> identifies the optimal $k$.</p>
+
+<figure class="fig"><svg viewBox="0 0 560 225" width="560" role="img" aria-label="Elbow method curve plotting within-cluster SSE against number of clusters k with sharp turning point at k = 3">
+  <!-- Axes -->
+  <line x1="72" y1="184" x2="520" y2="184" class="s-muted" stroke-width="1.4"/>
+  <line x1="72" y1="184" x2="72" y2="20" class="s-muted" stroke-width="1.4"/>
+  <text x="296" y="216" text-anchor="middle" font-size="11.5" class="t-muted">Number of clusters (k)</text>
+  <text x="22" y="102" text-anchor="middle" font-size="11.5" class="t-muted" transform="rotate(-90 22 102)">Within-cluster SSE</text>
+  <!-- Gridlines -->
+  <g class="s-line" stroke-width="0.6">
+    <line x1="72" y1="148" x2="520" y2="148"/><line x1="72" y1="112" x2="520" y2="112"/>
+    <line x1="72" y1="76" x2="520" y2="76"/><line x1="72" y1="40" x2="520" y2="40"/>
+  </g>
+  <!-- X labels k=1..8 (spacing 58px starting at 96) -->
+  <g font-size="10.5" text-anchor="middle" class="t-muted">
+    <text x="96" y="199">1</text><text x="154" y="199">2</text><text x="212" y="199" font-weight="700" class="f-hot">3</text>
+    <text x="270" y="199">4</text><text x="328" y="199">5</text><text x="386" y="199">6</text>
+    <text x="444" y="199">7</text><text x="502" y="199">8</text>
+  </g>
+  <!-- Curve: (1,34) (2,102) (3,134) (4,146) (5,154) (6,160) (7,164) (8,167) -->
+  <polyline points="96,34 154,102 212,134 270,146 328,154 386,160 444,164 502,167" fill="none" class="s-accent" stroke-width="2.5"/>
+  <circle cx="96" cy="34" r="4" class="f-accent"/><circle cx="154" cy="102" r="4" class="f-accent"/>
+  <circle cx="212" cy="134" r="6" class="f-hot"/><circle cx="212" cy="134" r="12" fill="none" class="s-hot" stroke-width="2"/>
+  <circle cx="270" cy="146" r="4" class="f-accent"/><circle cx="328" cy="154" r="4" class="f-accent"/>
+  <circle cx="386" cy="160" r="4" class="f-accent"/><circle cx="444" cy="164" r="4" class="f-accent"/><circle cx="502" cy="167" r="4" class="f-accent"/>
+  <!-- Annotations -->
+  <line x1="212" y1="146" x2="212" y2="184" class="s-hot" stroke-dasharray="4 3" stroke-width="1.3"/>
+  <text x="234" y="106" font-size="11.5" font-weight="700" class="f-hot">Elbow at k = 3</text>
+  <text x="234" y="121" font-size="10" class="t-muted">Turning point: after k = 3, splitting cohesive</text>
+  <text x="234" y="133" font-size="10" class="t-muted">clusters yields only tiny SSE reductions</text>
+  <text x="112" y="64" font-size="10" font-weight="700" class="f-accent">Steep drop</text>
+</svg><figcaption>The Elbow method (slide p. 49): pick $k$ at the bend where the sharp SSE decline flattens out.</figcaption></figure>
+
+<h3>Tasks 3 &amp; 4: Extrinsic vs. intrinsic quality evaluation <span class="src">p. 50</span></h3>
+<p>There is no single universally best clustering quality metric; methods split into two categories depending on whether an expert-labelled <b>ground truth</b> is available:</p>
+<table class="compare"><thead><tr><th>Property</th><th>Extrinsic methods</th><th>Intrinsic methods</th></tr></thead><tbody>
+<tr><td><b>Supervision</b></td><td><b>Supervised</b> — uses criteria external to the raw dataset</td><td><b>Unsupervised</b> — criteria derived purely from the data itself</td></tr>
+<tr><td><b>Requires ground truth?</b></td><td><b>Yes</b> (compares clusters against ideal expert-built labels)</td><td><b>No</b> (no ground truth needed)</td></tr>
+<tr><td><b>What it checks</b></td><td>Agreement between clustering output and expert-built <b>ground truth</b></td><td>How <b>compact</b> (cohesive) and <b>well-separated</b> clusters are</td></tr>
+<tr><td><b>Key example / basis</b></td><td>Comparison against ground truth built by human experts</td><td><b>Silhouette coefficient</b> (named example on Slide 50)</td></tr>
 </tbody></table>
-<h4>Boundary cases</h4>
-<ul>
-<li><b>A cluster with 1 point:</b> its centroid is that point itself (e.g. cluster 1 after iteration 1 below).</li>
-<li><b>A point equally close to two centroids (a tie):</b> the slides don't say; the usual convention is to keep it in its current cluster or pick the lower-numbered one. Say which rule you used.</li>
-<li><b>No point changes cluster:</b> the centroids won't change either, so the algorithm has <b>converged</b>, and SSE can't decrease further from here.</li>
-<li><b>An outlier joins a cluster:</b> the mean is pulled towards it, because every coordinate is averaged in (see 8.7).</li>
-</ul>
-
-<h3>The slide's example: execution of k-means <span class="src">p. 15</span></h3>
-<p>The slide shows a run with <b>K = 2</b> on about 20 points in 2-D:</p>
-<ol class="steps">
-<li><b>Original data points &amp; randomly select K = 2 centroids</b> (two star markers).</li>
-<li><b>Assign points to clusters:</b> each point takes the colour of its closest centre (iteration 1, total distance = 34.296).</li>
-<li><b>Recompute cluster centers:</b> each centre moves to the <b>mean point</b> of its cluster.</li>
-<li><b>Redo point assignment</b> and keep looping: by iteration 6 the total distance is down to 23.1876 and the two groups (left vs. right) are stable.</li>
-</ol>
-<div class="callout note"><div class="callout-title">📝 Pseudocode on the slide</div>
-<p><b>Select</b> $K$ points as initial centroids. <b>Repeat:</b> form $K$ clusters by assigning each point to its closest centroid; re-compute the centroids (i.e. the <i>mean point</i>) of each cluster. <b>Until</b> the convergence criterion is satisfied.</p></div>
-<p>The slide plots have no number table, so here is a complete run you can do with a calculator. It is the classic textbook exercise and exactly the kind of apply-to-data question the exam can ask.</p>
-
-<div class="worked"><div class="worked-title">🧮 Worked example: k-means with K = 3, Euclidean distance</div>
-<ol class="steps">
-<li><b>Given:</b> A1(2,10), A2(2,5), A3(8,4), B1(5,8), B2(7,5), B3(6,4), C1(1,2), C2(4,9). Initial centroids: $c_1$ = A1 (2,10), $c_2$ = B1 (5,8), $c_3$ = C1 (1,2).</li>
-<li><b>Iteration 1, assign</b> (distance to each centroid; smallest wins). Example: A2 to $c_2$ $= \sqrt{(2-5)^2 + (5-8)^2} = \sqrt{9+9} = \sqrt{18} = 4.24$.
-<table class="data"><thead><tr><th>Point</th><th>to $c_1$ (2,10)</th><th>to $c_2$ (5,8)</th><th>to $c_3$ (1,2)</th><th>Cluster</th></tr></thead><tbody>
-<tr><td>A1 (2,10)</td><td><b>0</b></td><td>3.61</td><td>8.06</td><td>1</td></tr>
-<tr><td>A2 (2,5)</td><td>5.00</td><td>4.24</td><td><b>3.16</b></td><td>3</td></tr>
-<tr><td>A3 (8,4)</td><td>8.49</td><td><b>5.00</b></td><td>7.28</td><td>2</td></tr>
-<tr><td>B1 (5,8)</td><td>3.61</td><td><b>0</b></td><td>7.21</td><td>2</td></tr>
-<tr><td>B2 (7,5)</td><td>7.07</td><td><b>3.61</b></td><td>6.71</td><td>2</td></tr>
-<tr><td>B3 (6,4)</td><td>7.21</td><td><b>4.12</b></td><td>5.39</td><td>2</td></tr>
-<tr><td>C1 (1,2)</td><td>8.06</td><td>7.21</td><td><b>0</b></td><td>3</td></tr>
-<tr><td>C2 (4,9)</td><td>2.24</td><td><b>1.41</b></td><td>7.62</td><td>2</td></tr>
-</tbody></table></li>
-<li><b>Iteration 1, update:</b> cluster 1 = {A1} → $c_1 = (2, 10)$. Cluster 2 = {A3, B1, B2, B3, C2} → $c_2 = \left(\frac{8+5+7+6+4}{5}, \frac{4+8+5+4+9}{5}\right) = \left(\frac{30}{5}, \frac{30}{5}\right) = (6, 6)$. Cluster 3 = {A2, C1} → $c_3 = \left(\frac{2+1}{2}, \frac{5+2}{2}\right) = (1.5, 3.5)$.</li>
-<li><b>Iteration 2, assign</b> with centroids (2,10), (6,6), (1.5,3.5):
-<table class="data"><thead><tr><th>Point</th><th>to $c_1$ (2,10)</th><th>to $c_2$ (6,6)</th><th>to $c_3$ (1.5,3.5)</th><th>Cluster</th></tr></thead><tbody>
-<tr><td>A1</td><td><b>0</b></td><td>5.66</td><td>6.52</td><td>1</td></tr>
-<tr><td>A2</td><td>5.00</td><td>4.12</td><td><b>1.58</b></td><td>3</td></tr>
-<tr><td>A3</td><td>8.49</td><td><b>2.83</b></td><td>6.52</td><td>2</td></tr>
-<tr><td>B1</td><td>3.61</td><td><b>2.24</b></td><td>5.70</td><td>2</td></tr>
-<tr><td>B2</td><td>7.07</td><td><b>1.41</b></td><td>5.70</td><td>2</td></tr>
-<tr><td>B3</td><td>7.21</td><td><b>2.00</b></td><td>4.53</td><td>2</td></tr>
-<tr><td>C1</td><td>8.06</td><td>6.40</td><td><b>1.58</b></td><td>3</td></tr>
-<tr><td>C2</td><td><b>2.24</b></td><td>3.61</td><td>6.04</td><td><b>1 (moved)</b></td></tr>
-</tbody></table></li>
-<li><b>Iteration 2, update:</b> cluster 1 = {A1, C2} → $c_1 = \left(\frac{2+4}{2}, \frac{10+9}{2}\right) = (3, 9.5)$. Cluster 2 = {A3, B1, B2, B3} → $c_2 = \left(\frac{26}{4}, \frac{21}{4}\right) = (6.5, 5.25)$. Cluster 3 unchanged → $(1.5, 3.5)$.</li>
-<li><b>Iteration 3, assign</b> with centroids (3,9.5), (6.5,5.25), (1.5,3.5):
-<table class="data"><thead><tr><th>Point</th><th>to $c_1$ (3,9.5)</th><th>to $c_2$ (6.5,5.25)</th><th>to $c_3$ (1.5,3.5)</th><th>Cluster</th></tr></thead><tbody>
-<tr><td>A1</td><td><b>1.12</b></td><td>6.54</td><td>6.52</td><td>1</td></tr>
-<tr><td>A2</td><td>4.61</td><td>4.51</td><td><b>1.58</b></td><td>3</td></tr>
-<tr><td>A3</td><td>7.43</td><td><b>1.95</b></td><td>6.52</td><td>2</td></tr>
-<tr><td>B1</td><td><b>2.50</b></td><td>3.13</td><td>5.70</td><td><b>1 (moved)</b></td></tr>
-<tr><td>B2</td><td>6.02</td><td><b>0.56</b></td><td>5.70</td><td>2</td></tr>
-<tr><td>B3</td><td>6.26</td><td><b>1.35</b></td><td>4.53</td><td>2</td></tr>
-<tr><td>C1</td><td>7.76</td><td>6.39</td><td><b>1.58</b></td><td>3</td></tr>
-<tr><td>C2</td><td><b>1.12</b></td><td>4.51</td><td>6.04</td><td>1</td></tr>
-</tbody></table></li>
-<li><b>Iteration 3, update:</b> cluster 1 = {A1, B1, C2} → $c_1 = \left(\frac{2+5+4}{3}, \frac{10+8+9}{3}\right) = (3.67, 9)$. Cluster 2 = {A3, B2, B3} → $c_2 = \left(\frac{21}{3}, \frac{13}{3}\right) = (7, 4.33)$. Cluster 3 → $(1.5, 3.5)$.</li>
-<li><b>Iteration 4, assign:</b> with these centroids every point keeps its cluster (e.g. B1: 1.67 to $c_1$ vs. 4.18 to $c_2$; A2: 1.58 to $c_3$ vs. 4.33 to $c_1$). <b>No change → converged.</b></li>
-<li><b>Final SSE</b> (squared distances to own centroid): cluster 1: $3.78 + 2.78 + 0.11 = 6.67$; cluster 2: $1.11 + 0.44 + 1.11 = 2.67$; cluster 3: $2.5 + 2.5 = 5$. Total $= 14.33$ (it was 37 after the first update and 23.25 after the second).</li>
-</ol>
-<div class="verdict">Answer: clusters {A1, B1, C2}, {A3, B2, B3}, {A2, C1} with centroids (3.67, 9), (7, 4.33), (1.5, 3.5); SSE ≈ 14.33.</div></div>
-<figure class="fig"><svg viewBox="0 0 680 345" width="680" role="img" aria-label="Scatter of 8 points after iteration 1 and at convergence, with centroids marked as crosses"><g transform="translate(0,0)"><text x="10" y="16" font-size="13" font-weight="700">After iteration 1</text><line x1="30" y1="320" x2="300" y2="320" class="s-line"/><line x1="30" y1="320" x2="30" y2="23" class="s-line"/><text x="27" y="334" font-size="10" class="t-muted">0</text><text x="14" y="324" font-size="10" class="t-muted">0</text><text x="81" y="334" font-size="10" class="t-muted">2</text><text x="14" y="270" font-size="10" class="t-muted">2</text><text x="135" y="334" font-size="10" class="t-muted">4</text><text x="14" y="216" font-size="10" class="t-muted">4</text><text x="189" y="334" font-size="10" class="t-muted">6</text><text x="14" y="162" font-size="10" class="t-muted">6</text><text x="243" y="334" font-size="10" class="t-muted">8</text><text x="14" y="108" font-size="10" class="t-muted">8</text><text x="297" y="334" font-size="10" class="t-muted">10</text><text x="14" y="54" font-size="10" class="t-muted">10</text><circle cx="84" cy="50" r="5" class="f-hot"/><text x="91" y="44" font-size="11">A1</text><circle cx="84" cy="185" r="5" class="f-accent"/><text x="91" y="179" font-size="11">A2</text><circle cx="246" cy="212" r="5" class="f-accent2"/><text x="253" y="206" font-size="11">A3</text><circle cx="165" cy="104" r="5" class="f-accent2"/><text x="172" y="98" font-size="11">B1</text><circle cx="219" cy="185" r="5" class="f-accent2"/><text x="226" y="179" font-size="11">B2</text><circle cx="192" cy="212" r="5" class="f-accent2"/><text x="199" y="206" font-size="11">B3</text><circle cx="57" cy="266" r="5" class="f-accent"/><text x="64" y="260" font-size="11">C1</text><circle cx="138" cy="77" r="5" class="f-accent2"/><text x="145" y="71" font-size="11">C2</text><path d="M77.0 43.0 L91.0 57.0 M91.0 43.0 L77.0 57.0" class="s-hot" stroke-width="3"/><path d="M185.0 151.0 L199.0 165.0 M199.0 151.0 L185.0 165.0" class="s-accent2" stroke-width="3"/><path d="M63.5 218.5 L77.5 232.5 M77.5 218.5 L63.5 232.5" class="s-accent" stroke-width="3"/></g><g transform="translate(345,0)"><text x="10" y="16" font-size="13" font-weight="700">Converged (iteration 3)</text><line x1="30" y1="320" x2="300" y2="320" class="s-line"/><line x1="30" y1="320" x2="30" y2="23" class="s-line"/><text x="27" y="334" font-size="10" class="t-muted">0</text><text x="14" y="324" font-size="10" class="t-muted">0</text><text x="81" y="334" font-size="10" class="t-muted">2</text><text x="14" y="270" font-size="10" class="t-muted">2</text><text x="135" y="334" font-size="10" class="t-muted">4</text><text x="14" y="216" font-size="10" class="t-muted">4</text><text x="189" y="334" font-size="10" class="t-muted">6</text><text x="14" y="162" font-size="10" class="t-muted">6</text><text x="243" y="334" font-size="10" class="t-muted">8</text><text x="14" y="108" font-size="10" class="t-muted">8</text><text x="297" y="334" font-size="10" class="t-muted">10</text><text x="14" y="54" font-size="10" class="t-muted">10</text><circle cx="84" cy="50" r="5" class="f-hot"/><text x="91" y="44" font-size="11">A1</text><circle cx="84" cy="185" r="5" class="f-accent"/><text x="91" y="179" font-size="11">A2</text><circle cx="246" cy="212" r="5" class="f-accent2"/><text x="253" y="206" font-size="11">A3</text><circle cx="165" cy="104" r="5" class="f-hot"/><text x="172" y="98" font-size="11">B1</text><circle cx="219" cy="185" r="5" class="f-accent2"/><text x="226" y="179" font-size="11">B2</text><circle cx="192" cy="212" r="5" class="f-accent2"/><text x="199" y="206" font-size="11">B3</text><circle cx="57" cy="266" r="5" class="f-accent"/><text x="64" y="260" font-size="11">C1</text><circle cx="138" cy="77" r="5" class="f-hot"/><text x="145" y="71" font-size="11">C2</text><path d="M122.0 70.0 L136.0 84.0 M136.0 70.0 L122.0 84.0" class="s-hot" stroke-width="3"/><path d="M212.0 196.0 L226.0 210.0 M226.0 196.0 L212.0 210.0" class="s-accent2" stroke-width="3"/><path d="M63.5 218.5 L77.5 232.5 M77.5 218.5 L63.5 232.5" class="s-accent" stroke-width="3"/></g></svg><figcaption>Colours = clusters, × = centroids (red: cluster 1, cyan: cluster 2, green: cluster 3). Between the two panels C2 and then B1 move to cluster 1 as the centroids shift.</figcaption></figure>
-<div class="callout note"><div class="callout-title">📝 Exam shortcut</div>
-<p>To decide the <b>nearest</b> centroid you may compare <b>squared</b> distances (no square roots): the smallest squared distance is also the smallest distance. E.g. A2 in iteration 1: 25, 18, <b>10</b> → cluster 3. Use real distances only if the question asks for them.</p></div>
-
-<div class="lab" data-lab="kmeans"></div>
+<p>When no expert ground truth is available, <b>intrinsic methods</b> evaluate clusters directly from the data by measuring intra-cluster compactness and inter-cluster separation—for example, the <b>Silhouette coefficient</b>.</p>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data (CLO 4, very likely):</b> "Given these points and initial centroids, show the clusters and new centroids after one (or two) iterations." Write a distance table, the assignment, then the mean of each cluster.</li>
-<li><b>MCQ:</b> "In k-means each cluster is represented by…" → the <b>centroid (mean)</b>, which need not be an actual data point.</li>
-<li><b>MCQ:</b> "When does k-means stop?" → when the clusters (assignments) <b>stop changing</b> or change very little.</li>
-<li><b>T/F:</b> "K-means works directly on categorical data." False: it needs <b>numerical</b> data to compute means (use k-modes, 8.7).</li></ul></div>
+<ul>
+<li><b>Verbatim MCQ (2024 final Q1.12):</b> "Which task evaluates the suitability of data for clustering (the first step)?" → <b>Clustering Tendency</b> (clusterability), checked via <b>spatial histogram</b>, <b>distance distribution</b>, and <b>Hopkins statistic</b>.</li>
+<li><b>Extrinsic vs. Intrinsic trap:</b> Extrinsic = <b>supervised</b> (needs ground truth built by human experts); Intrinsic = <b>unsupervised</b> (compactness + separation, e.g., <b>Silhouette coefficient</b>).</li>
+<li><b>Quick calculation (Slide 48):</b> Empirical rule $k \approx \sqrt{n/2}$ and expected cluster size $\approx \sqrt{2n}$ (e.g., $n = 200 \Rightarrow k = 10$, cluster size $= 20$).</li>
+<li><b>Elbow method &amp; extremes (Slides 47, 49):</b> Avoid $k=1$ (no value of clustering) and $k=n$ (no data summarisation); pick $k$ at the <b>turning point</b> where SSE flattens out.</li>
+</ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Updating a centroid as soon as one point moves. Assign <b>all</b> points first, then update all centroids.</li>
-<li>Averaging the distances instead of the <b>coordinates</b>. The new centroid is the mean x and the mean y of the members.</li>
-<li>Stopping after one iteration when a point changed cluster. You must re-assign with the new centroids until nothing moves.</li></ul></div>
+<ul>
+<li>Swapping <b>extrinsic</b> and <b>intrinsic</b>: remember <b>EX</b>trinsic = <b>EX</b>ternal ground truth (expert labels, supervised); <b>IN</b>trinsic = <b>IN</b>ternal data only (unsupervised, e.g., Silhouette coefficient).</li>
+<li>Confusing the two undesirable extremes of $k$: $k = 1$ gives <b>no value of clustering</b>, whereas $k = n$ gives <b>no data summarisation</b>.</li>
+<li>Picking the <i>lowest</i> SSE on an Elbow plot instead of the <b>turning point</b> (lowest SSE always happens at $k = n$, where every point is its own cluster).</li>
+</ul></div>

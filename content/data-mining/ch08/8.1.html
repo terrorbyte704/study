@@ -1,58 +1,179 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Look down at a city from an aeroplane. Nobody tells you which patches are fields, forests, shops or houses, yet you can still group them just by how they <b>look alike</b>. <b>Clustering</b> asks a computer to do the same: put similar things together and keep different things apart, <b>without being told the groups in advance</b>.</p></div>
+<p>When you fly over an unfamiliar city, nobody hands you a labelled map—yet your eyes instantly group green patches as <b>forests</b>, neat grids as <b>residential areas</b>, and dense blocks as <b>commercial zones</b> just by looking at how similar nearby features are. <b>Cluster analysis</b> does the exact same thing to data: it discovers natural groups automatically with <b>no predefined class labels</b>.</p></div>
 
-<h3>A quick overview <span class="src">p. 4</span></h3>
-<ul>
-<li>When flying over a city, one can identify <b>fields, forests, commercial areas and residential areas</b> based on their features and <b>similarities</b>, <b>without being told how to group them</b>. This is the power of cluster analysis.</li>
-<li>The chapter answers four questions, and each has its own part of this lecture:</li>
-</ul>
-<table class="compare"><thead><tr><th>Question from the slide</th><th>Where it is answered</th></tr></thead><tbody>
-<tr><td>How do we <b>measure similarity</b> between data points?</td><td>Distances in 8.4; linkage measures in 8.9</td></tr>
-<tr><td>Can we <b>efficiently cluster large datasets</b>?</td><td>Scalability (8.2), complexities of each method (8.10, 8.12, 8.13)</td></tr>
-<tr><td>Can we find clusters of <b>different shapes and sizes</b>?</td><td>Density-based DBSCAN (8.11–8.12) vs. k-means</td></tr>
-<tr><td>How can we <b>evaluate the quality</b> of the clusters?</td><td>Evaluation (8.14)</td></tr>
+<h3>What is cluster analysis? <span class="src">pp. 4–7</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>A <b>cluster</b> is a collection of data objects that are <b>similar (related)</b> to one another within the same group and <b>dissimilar (unrelated)</b> to objects in other groups. Good clustering achieves <b>high intra-class similarity</b> (tight, cohesive clusters) and <b>low inter-class similarity</b> (well-separated clusters).</p></div>
+
+<table class="compare"><thead><tr><th>Dimension</th><th>Cluster analysis (Clustering)</th><th>Classification</th></tr></thead><tbody>
+<tr><td><b>Learning type</b></td><td><b>Unsupervised learning</b> — no predefined class labels</td><td><b>Supervised learning</b> — trained on labelled examples</td></tr>
+<tr><td><b>Goal</b></td><td>Partition objects into natural groups so within-group similarity is maximised</td><td>Learn a model to predict the known class label of unseen objects</td></tr>
+<tr><td><b>Role in data mining</b></td><td>Organise data, discover hidden patterns, or preprocess for classification &amp; outlier detection</td><td>Direct prediction of categorical labels (e.g., spam vs. ham)</td></tr>
 </tbody></table>
 
-<h3>The value of cluster analysis <span class="src">p. 5</span></h3>
+<figure class="fig"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="Good clustering with high intra-class and low inter-class similarity versus poor overlapping clustering">
+  <!-- Left panel: Good clustering -->
+  <rect x="10" y="10" width="295" height="210" rx="10" class="f-card s-line" stroke-width="1"/>
+  <text x="157" y="32" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">Good Clustering</text>
+  <text x="157" y="48" text-anchor="middle" font-size="11" class="t-muted">High intra-class · Low inter-class similarity</text>
+  <!-- Cluster A -->
+  <circle cx="88" cy="115" r="42" fill="none" class="s-accent" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="75" cy="105" r="5" class="f-accent"/><circle cx="92" cy="98" r="5" class="f-accent"/>
+  <circle cx="82" cy="122" r="5" class="f-accent"/><circle cx="102" cy="116" r="5" class="f-accent"/>
+  <circle cx="94" cy="134" r="5" class="f-accent"/>
+  <text x="88" y="172" text-anchor="middle" font-size="11" font-weight="700">C1 (compact)</text>
+  <!-- Cluster B -->
+  <circle cx="228" cy="115" r="42" fill="none" class="s-accent2" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="215" cy="104" r="5" class="f-accent2"/><circle cx="234" cy="100" r="5" class="f-accent2"/>
+  <circle cx="225" cy="118" r="5" class="f-accent2"/><circle cx="244" cy="114" r="5" class="f-accent2"/>
+  <circle cx="232" cy="133" r="5" class="f-accent2"/>
+  <text x="228" y="172" text-anchor="middle" font-size="11" font-weight="700">C2 (compact)</text>
+  <!-- Separation arrow -->
+  <line x1="133" y1="115" x2="183" y2="115" class="s-warn" stroke-width="2"/>
+  <polygon points="133,115 140,111 140,119" class="f-warn"/>
+  <polygon points="183,115 176,111 176,119" class="f-warn"/>
+  <text x="158" y="106" text-anchor="middle" font-size="10" font-weight="700">large gap</text>
+  <text x="158" y="198" text-anchor="middle" font-size="10" class="t-muted">Small within-cluster distances, large between-cluster gap</text>
+
+  <!-- Right panel: Poor clustering -->
+  <rect x="335" y="10" width="295" height="210" rx="10" class="f-card s-line" stroke-width="1"/>
+  <text x="482" y="32" text-anchor="middle" font-size="13" font-weight="700" class="f-hot">Poor Clustering</text>
+  <text x="482" y="48" text-anchor="middle" font-size="11" class="t-muted">Low intra-class · High inter-class overlap</text>
+  <!-- Overlapping ovals -->
+  <ellipse cx="450" cy="118" rx="72" ry="52" fill="none" class="s-hot" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <ellipse cx="515" cy="118" rx="72" ry="52" fill="none" class="s-warn" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="400" cy="95" r="5" class="f-hot"/><circle cx="435" cy="145" r="5" class="f-hot"/>
+  <circle cx="475" cy="110" r="5" class="f-hot"/><circle cx="495" cy="135" r="5" class="f-hot"/>
+  <circle cx="465" cy="90" r="5" class="f-warn"/><circle cx="510" cy="100" r="5" class="f-warn"/>
+  <circle cx="555" cy="142" r="5" class="f-warn"/><circle cx="545" cy="92" r="5" class="f-warn"/>
+  <text x="482" y="198" text-anchor="middle" font-size="10" class="t-muted">Scattered members inside clusters, heavy overlap across them</text>
+</svg><figcaption>The core quality goal of clustering: maximise intra-class similarity (cohesion) and minimise inter-class similarity (separation).</figcaption></figure>
+
+<p><b>Why clustering is valuable &amp; broad applications:</b></p>
 <div class="grid">
-<div class="tile"><h4>🗂️ Organise data</h4><p>Group similar points so a <b>large dataset is easier to understand</b>.</p></div>
-<div class="tile"><h4>🔍 Discover hidden patterns</h4><p>Find groups and relationships that <b>may not be obvious</b>.</p></div>
-<div class="tile"><h4>🤝 Support other mining tasks</h4><p>Helps with <b>classification, pattern discovery and outlier detection</b>.</p></div>
+  <div class="tile"><h4>📦 Summarisation &amp; compression</h4><p>Group similar records to simplify huge datasets and cut storage (e.g., image compression).</p></div>
+  <div class="tile"><h4>🛍️ Recommendations &amp; segmentation</h4><p>Group customers or products by shopping habits and interests for targeted marketing.</p></div>
+  <div class="tile"><h4>📈 Dynamic trend detection</h4><p>Cluster streaming data to detect emerging patterns and shifts over time.</p></div>
+  <div class="tile"><h4>🧬 Multimedia, bio &amp; networks</h4><p>Group similar images, audio clips, genes, or social-network communities.</p></div>
+  <div class="tile"><h4>🧩 Supporting other tasks</h4><p>Simplify raw data before classification or pattern discovery.</p></div>
+  <div class="tile"><h4>🚨 Outlier detection</h4><p>Flag data points that sit far away from every discovered cluster.</p></div>
 </div>
 
-<h3>Broad applications <span class="src">p. 6</span></h3>
-<table class="compare"><thead><tr><th>Application</th><th>What clustering does there</th></tr></thead><tbody>
-<tr><td>Data summarisation, compression and reduction</td><td>Group similar data to simplify datasets and reduce storage (e.g. <b>image compression</b>)</td></tr>
-<tr><td>Recommendation systems &amp; customer segmentation</td><td>Group users or products by similarities (e.g. <b>shopping habits or interests</b>)</td></tr>
-<tr><td>Dynamic trend detection</td><td>Cluster <b>stream data</b> and detect trends and patterns</td></tr>
-<tr><td>Multimedia, biological and social network analysis</td><td>Group similar <b>images, audio clips, genes, or social network users</b></td></tr>
-<tr><td>Supporting other data mining tasks</td><td>Simplify data <b>before classification or pattern discovery</b></td></tr>
-<tr><td>Outlier detection</td><td>Find points very different from others, i.e. <b>far from existing clusters</b></td></tr>
+<h3>Design considerations, requirements &amp; data types <span class="src">pp. 8–9, 11</span></h3>
+<p>Before running any algorithm, four <b>design considerations</b> shape what kind of clusters you get:</p>
+<table class="compare"><thead><tr><th>Consideration</th><th>Option A</th><th>Option B</th></tr></thead><tbody>
+<tr><td><b>1. Clustering structure</b></td><td><b>Single-level (flat):</b> divide data into groups at one level (e.g., k-Means)</td><td><b>Hierarchical:</b> organise groups into nested sub-groups at multiple levels (dendrogram)</td></tr>
+<tr><td><b>2. Cluster membership</b></td><td><b>Exclusive (hard):</b> each object belongs to strictly one cluster</td><td><b>Non-exclusive (fuzzy):</b> an object can belong to multiple clusters with weights (e.g., 0.6 / 0.3 / 0.1)</td></tr>
+<tr><td><b>3. Similarity measure</b></td><td><b>Distance-based:</b> group points by spatial closeness (e.g., Euclidean distance)</td><td><b>Connectivity-based:</b> group points linked through dense regions (captures curved shapes)</td></tr>
+<tr><td><b>4. Clustering space</b></td><td><b>Full space:</b> use all attributes simultaneously</td><td><b>Subspaces:</b> use only selected subsets of features to reveal hidden groups in high dimensions</td></tr>
 </tbody></table>
 
-<h3>What is a cluster? What is cluster analysis? <span class="src">p. 7</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p>A <b>cluster</b> is a collection of data objects that are <b>similar (related)</b> to one another <b>within the same group</b> and <b>dissimilar (unrelated)</b> to the objects <b>in other groups</b>.</p>
-<p><b>Cluster analysis</b> (clustering): given a set of data points, <b>partition them into a set of groups (clusters)</b> that are as similar as possible.</p></div>
-<figure class="fig"><svg viewBox="0 0 420 190" width="420" role="img" aria-label="Three groups of points; short distances inside each group, long distances between groups">
-<g class="f-accent"><circle cx="70" cy="60" r="5"/><circle cx="90" cy="50" r="5"/><circle cx="82" cy="78" r="5"/><circle cx="60" cy="85" r="5"/><circle cx="100" cy="72" r="5"/></g>
-<g class="f-accent2"><circle cx="300" cy="55" r="5"/><circle cx="322" cy="48" r="5"/><circle cx="315" cy="75" r="5"/><circle cx="336" cy="66" r="5"/><circle cx="296" cy="80" r="5"/></g>
-<g class="f-warn"><circle cx="180" cy="140" r="5"/><circle cx="200" cy="150" r="5"/><circle cx="190" cy="165" r="5"/><circle cx="212" cy="135" r="5"/><circle cx="170" cy="160" r="5"/></g>
-<line x1="100" y1="72" x2="296" y2="80" class="s-hot" stroke-dasharray="5 4" stroke-width="1.5"/>
-<text x="150" y="104" font-size="12" class="t-muted">far apart = dissimilar</text>
-<text x="20" y="118" font-size="12" class="t-muted">close together = similar</text>
-</svg><figcaption>Good clusters: small distances <b>inside</b> each group, large distances <b>between</b> groups.</figcaption></figure>
+<p><b>Requirements &amp; challenges (criteria for a good clustering method):</b></p>
+<div class="grid two">
+  <div class="tile"><h4>🎯 Quality</h4><p>Handle diverse &amp; mixed <b>data types</b> (numerical, categorical, text, multimedia, time-series, network), discover clusters of <b>arbitrary shapes and sizes</b>, and resist <b>noise &amp; outliers</b>.</p></div>
+  <div class="tile"><h4>⚡ Scalability</h4><p>Scale efficiently to <b>large datasets</b>, <b>high-dimensional data</b> (many features), and <b>streaming / arriving data</b>.</p></div>
+  <div class="tile"><h4>🚧 Constraint-based clustering</h4><p>Let users specify domain rules or constraints on how objects must or must not be grouped.</p></div>
+  <div class="tile"><h4>🔍 Interpretability &amp; usability</h4><p>Produce clusters that are clear, easy to interpret, and actionable in practice.</p></div>
+</div>
 
-<table class="compare"><thead><tr><th></th><th>Cluster analysis</th><th>Classification</th></tr></thead><tbody>
-<tr><td>Type of learning</td><td><b>Unsupervised</b></td><td><b>Supervised</b></td></tr>
-<tr><td>Classes</td><td><b>No predefined classes</b>: groups are discovered from the data</td><td>Classes (labels) are known in advance from training data</td></tr>
-<tr><td>Output</td><td>Groups of similar points</td><td>A model that predicts the label of new points</td></tr>
+<table class="compare"><thead><tr><th>Data type</th><th>How clustering groups similar objects <span class="src">p. 11</span></th></tr></thead><tbody>
+<tr><td><b>Numerical</b></td><td>Students with similar grades and attendance rates</td></tr>
+<tr><td><b>Categorical</b></td><td>Customers with similar payment methods and product categories</td></tr>
+<tr><td><b>Text</b></td><td>Documents or news articles discussing similar topics</td></tr>
+<tr><td><b>Multimedia</b></td><td>Images with similar visual features or audio clips with similar sounds</td></tr>
+<tr><td><b>Time-series &amp; sequence</b></td><td>Stock price trends or DNA sequences with similar value/order patterns</td></tr>
+<tr><td><b>Network</b></td><td>Users who share similar connection patterns in a social network</td></tr>
 </tbody></table>
+
+<h3>The 4 major clustering approaches <span class="src">p. 10</span></h3>
+<p>Clustering algorithms fall into <b>four classic families</b> (Partitioning and Hierarchical are both <b>distance-based</b>, while Density-based and Grid-based form the other two families):</p>
+<table class="compare"><thead><tr><th>Approach</th><th>Core mechanism</th><th>Typical methods</th><th>Shapes &amp; noise</th><th>Main trade-off</th></tr></thead><tbody>
+<tr><td><b>1. Partitioning</b><br><span class="tag">distance-based</span></td><td>Divide $n$ objects into a fixed $K$ clusters by iteratively minimising an error objective (e.g., SSE)</td><td><b>k-Means</b>, <b>k-Medians</b>, <b>k-Medoids (PAM)</b>, <b>k-Modes</b></td><td>Spherical / convex clusters; k-Means sensitive to outliers</td><td>Fast &amp; simple, but must specify $K$ upfront</td></tr>
+<tr><td><b>2. Hierarchical</b><br><span class="tag">distance-based</span></td><td>Build a nested tree (dendrogram) by repeatedly merging (bottom-up) or splitting (top-down)</td><td><b>AGNES</b>, <b>DIANA</b></td><td>Single-link captures non-elliptical shapes; complete-link finds compact blobs</td><td>No $K$ needed upfront; cannot undo past merges/splits; ≥ $O(n^2)$</td></tr>
+<tr><td><b>3. Density-based</b></td><td>Grow clusters by connecting nearby regions whose local point density exceeds a threshold</td><td><b>DBSCAN</b></td><td><b>Arbitrary shapes</b> (moons, rings); explicitly labels <b>noise/outliers</b></td><td>No $K$ needed; sensitive to $\varepsilon$ and MinPts parameters</td></tr>
+<tr><td><b>4. Grid-based</b></td><td>Quantise the space into a finite multi-resolution grid of cells and group dense cells</td><td><b>STING</b>, <b>CLIQUE</b></td><td>Axis-aligned cell regions; fast independent of $N$</td><td>Very fast $O(K_{\text{cells}})$; limited by fixed grid borders &amp; high dimensions</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 680 185" width="680" role="img" aria-label="Visual comparison of the four clustering families: partitioning, hierarchical, density-based, and grid-based">
+  <!-- 1. Partitioning -->
+  <rect x="6" y="8" width="158" height="168" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="85" y="27" text-anchor="middle" font-size="12" font-weight="700">1. Partitioning</text>
+  <circle cx="54" cy="76" r="24" fill="none" class="s-accent" stroke-width="1.3"/>
+  <circle cx="48" cy="70" r="3.5" class="f-accent"/><circle cx="60" cy="72" r="3.5" class="f-accent"/><circle cx="52" cy="84" r="3.5" class="f-accent"/>
+  <text x="54" y="79" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">×</text>
+  <circle cx="116" cy="108" r="24" fill="none" class="s-accent2" stroke-width="1.3"/>
+  <circle cx="110" cy="102" r="3.5" class="f-accent2"/><circle cx="124" cy="106" r="3.5" class="f-accent2"/><circle cx="114" cy="118" r="3.5" class="f-accent2"/>
+  <text x="116" y="111" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">×</text>
+  <text x="85" y="156" text-anchor="middle" font-size="10" class="t-muted">Fixed K · Centroids</text>
+  <text x="85" y="169" text-anchor="middle" font-size="9.5" class="t-muted">k-Means, k-Medoids</text>
+
+  <!-- 2. Hierarchical -->
+  <rect x="176" y="8" width="158" height="168" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="255" y="27" text-anchor="middle" font-size="12" font-weight="700">2. Hierarchical</text>
+  <g fill="none" stroke-width="1.6">
+    <path d="M204 128 V100 H232 V128" class="s-accent"/>
+    <path d="M266 128 V86 H302 V128" class="s-accent2"/>
+    <path d="M218 100 V62 H284 V86" class="s-muted"/>
+    <line x1="251" y1="62" x2="251" y2="48" class="s-muted"/>
+  </g>
+  <line x1="190" y1="76" x2="320" y2="76" class="s-warn" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <circle cx="204" cy="128" r="3.5" class="f-accent"/><circle cx="232" cy="128" r="3.5" class="f-accent"/>
+  <circle cx="266" cy="128" r="3.5" class="f-accent2"/><circle cx="302" cy="128" r="3.5" class="f-accent2"/>
+  <text x="255" y="156" text-anchor="middle" font-size="10" class="t-muted">Nested tree (Dendrogram)</text>
+  <text x="255" y="169" text-anchor="middle" font-size="9.5" class="t-muted">AGNES, DIANA</text>
+
+  <!-- 3. Density-Based -->
+  <rect x="346" y="8" width="158" height="168" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="425" y="27" text-anchor="middle" font-size="12" font-weight="700">3. Density-Based</text>
+  <!-- Upper moon -->
+  <circle cx="372" cy="94" r="4" class="f-accent"/><circle cx="380" cy="78" r="4" class="f-accent"/>
+  <circle cx="394" cy="68" r="4" class="f-accent"/><circle cx="412" cy="68" r="4" class="f-accent"/>
+  <circle cx="426" cy="78" r="4" class="f-accent"/><circle cx="432" cy="92" r="4" class="f-accent"/>
+  <!-- Lower moon -->
+  <circle cx="414" cy="106" r="4" class="f-accent2"/><circle cx="424" cy="120" r="4" class="f-accent2"/>
+  <circle cx="440" cy="126" r="4" class="f-accent2"/><circle cx="458" cy="122" r="4" class="f-accent2"/>
+  <circle cx="472" cy="108" r="4" class="f-accent2"/><circle cx="478" cy="92" r="4" class="f-accent2"/>
+  <!-- Noise -->
+  <text x="374" y="54" font-size="12" font-weight="700" class="f-hot">×</text>
+  <text x="478" y="60" font-size="12" font-weight="700" class="f-hot">×</text>
+  <text x="380" y="132" font-size="12" font-weight="700" class="f-hot">×</text>
+  <text x="425" y="156" text-anchor="middle" font-size="10" class="t-muted">Arbitrary shapes + Noise</text>
+  <text x="425" y="169" text-anchor="middle" font-size="9.5" class="t-muted">DBSCAN</text>
+
+  <!-- 4. Grid-Based -->
+  <rect x="516" y="8" width="158" height="168" rx="8" class="f-card s-line" stroke-width="1"/>
+  <text x="595" y="27" text-anchor="middle" font-size="12" font-weight="700">4. Grid-Based</text>
+  <!-- Highlighted dense cells -->
+  <rect x="545" y="48" width="44" height="44" class="f-accent" opacity="0.25"/>
+  <rect x="611" y="92" width="44" height="44" class="f-accent2" opacity="0.25"/>
+  <!-- Grid lines -->
+  <g class="s-line" stroke-width="1">
+    <rect x="545" y="48" width="110" height="88" fill="none"/>
+    <line x1="567" y1="48" x2="567" y2="136"/><line x1="589" y1="48" x2="589" y2="136"/>
+    <line x1="611" y1="48" x2="611" y2="136"/><line x1="633" y1="48" x2="633" y2="136"/>
+    <line x1="545" y1="70" x2="655" y2="70"/><line x1="545" y1="92" x2="655" y2="92"/>
+    <line x1="545" y1="114" x2="655" y2="114"/>
+  </g>
+  <!-- Points inside dense cells -->
+  <circle cx="556" cy="59" r="3" class="f-accent"/><circle cx="576" cy="61" r="3" class="f-accent"/>
+  <circle cx="559" cy="80" r="3" class="f-accent"/><circle cx="578" cy="82" r="3" class="f-accent"/>
+  <circle cx="622" cy="103" r="3" class="f-accent2"/><circle cx="642" cy="105" r="3" class="f-accent2"/>
+  <circle cx="625" cy="124" r="3" class="f-accent2"/><circle cx="644" cy="125" r="3" class="f-accent2"/>
+  <text x="595" y="156" text-anchor="middle" font-size="10" class="t-muted">Quantised space cells</text>
+  <text x="595" y="169" text-anchor="middle" font-size="9.5" class="t-muted">STING, CLIQUE</text>
+</svg><figcaption>Overview of the four major clustering approaches and the structure each produces.</figcaption></figure>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>MCQ / T-F:</b> "Clustering is supervised learning." False: it is <b>unsupervised</b> (no predefined classes); classification is supervised.</li>
-<li><b>Definition question:</b> a good cluster has <b>high similarity within</b> the group and <b>low similarity to other</b> groups. Write both halves.</li>
-<li><b>Scenario MCQ:</b> "Group customers by shopping habits" → customer segmentation (clustering); "find points far from all clusters" → outlier detection.</li></ul></div>
+<ul>
+<li><b>Classic MCQ (asked verbatim in 2024 &amp; 2023 finals):</b> Good clustering produces <b>high intra-class similarity</b> and <b>low inter-class similarity</b>. Watch for swapped words ("low intra / high inter").</li>
+<li><b>Matching / Table question (past exam 2022):</b> Know all 4 major approaches and their typical methods: Partitioning (k-Means, k-Medians, k-Medoids/PAM, k-Modes), Hierarchical (AGNES, DIANA), Density-based (DBSCAN), Grid-based (STING, CLIQUE).</li>
+<li><b>Short answer (past exam 2019):</b> Criteria for evaluating clustering quality/requirements — ability to handle different data types, arbitrary shapes, noise/outliers, scalability, high dimensionality, interpretability, and high intra- / low inter-class similarity.</li>
+<li><b>Unsupervised vs. supervised trap:</b> Clustering = unsupervised (no predefined classes); Classification = supervised.</li>
+</ul></div>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Saying a cluster only needs its members to be similar. It also needs them to be <b>dissimilar to other clusters</b>.</li>
-<li>Confusing "classes" with "clusters": classes are given beforehand; clusters are found.</li></ul></div>
+<ul>
+<li>Confusing <b>intra-class</b> (<i>within</i> the same cluster → want HIGH similarity / LOW distance) with <b>inter-class</b> (<i>between</i> different clusters → want LOW similarity / HIGH distance).</li>
+<li>Mixing up <b>distance-based</b> (partitioning + hierarchical) with <b>density-based</b> (DBSCAN): only density-based methods naturally find arbitrary curved shapes while marking noise.</li>
+<li>Forgetting that <b>non-exclusive (fuzzy)</b> clustering allows one point to hold partial membership in multiple clusters, whereas <b>exclusive (hard)</b> assigns strictly one cluster per point.</li>
+</ul></div>

@@ -1,168 +1,166 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>If a long itemset is frequent, <b>every</b> piece of it is frequent too, so one long pattern explodes into astronomically many sub-patterns. Instead of listing them all, keep only the "summary" patterns. <b>Closed</b> patterns keep every pattern whose support would <b>drop</b> if you added any item: you can rebuild every frequent pattern <b>with its exact support</b> (lossless). <b>Max-patterns</b> keep only the <b>biggest</b> frequent patterns: you know which patterns are frequent, but not their supports (lossy).</p></div>
+<p>A rule can pass both <code>minsup</code> and <code>minconf</code> and still be dead wrong! If 75% of all students eat cereal, then "basketball players eat cereal (66.7%)" actually means basketball players eat <em>less</em> cereal than average. <b>Lift</b> and <b>$\chi^2$</b> fix this by testing independence — but on giant supermarket databases where 99% of baskets contain <em>neither</em> item (<b>null transactions</b> $\neg B\neg C$), Lift and $\chi^2$ get wildly inflated. That is why we need <b>null-invariant measures</b> — especially <b>Kulczynski + Imbalance Ratio (IR)</b>.</p></div>
 
-<h3>Challenge: there are too many frequent patterns <span class="src">p. 12</span></h3>
-<ul>
-<li>A <b>long pattern contains a combinatorial number of sub-patterns</b>.</li>
-<li>Example: TDB<sub>1</sub> has two transactions, T<sub>1</sub> = {a<sub>1</sub>, …, a<sub>50</sub>} and T<sub>2</sub> = {a<sub>1</sub>, …, a<sub>100</sub>}, with <b>minsup = 1</b> (absolute count). How many frequent itemsets?</li>
-</ul>
-<table class="compare"><thead><tr><th>Size</th><th>Frequent itemsets (support)</th></tr></thead><tbody>
-<tr><td>1-itemsets</td><td>{a<sub>1</sub>}: 2, {a<sub>2</sub>}: 2, …, {a<sub>50</sub>}: 2, {a<sub>51</sub>}: 1, …, {a<sub>100</sub>}: 1</td></tr>
-<tr><td>2-itemsets</td><td>{a<sub>1</sub>, a<sub>2</sub>}: 2, …, {a<sub>1</sub>, a<sub>50</sub>}: 2, {a<sub>1</sub>, a<sub>51</sub>}: 1, …, {a<sub>99</sub>, a<sub>100</sub>}: 1</td></tr>
-<tr><td>…</td><td>…</td></tr>
-<tr><td>99-itemsets</td><td>{a<sub>1</sub>, …, a<sub>99</sub>}: 1, …, {a<sub>2</sub>, …, a<sub>100</sub>}: 1</td></tr>
-<tr><td>100-itemset</td><td>{a<sub>1</sub>, …, a<sub>100</sub>}: 1</td></tr>
-</tbody></table>
-<p>Every non-empty subset of {a<sub>1</sub>, …, a<sub>100</sub>} appears at least once (in T<sub>2</sub>), so all of them are frequent:</p>
-<div class="formula">$$\binom{100}{1} + \binom{100}{2} + \binom{100}{3} + \cdots + \binom{100}{100} = 2^{100} - 1$$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$\binom{100}{k}$</td><td>integer</td><td>Number of ways to choose k items out of 100 = number of k-itemsets</td></tr>
-<tr><td>$2^{100} - 1$</td><td>integer</td><td>All subsets of 100 items ($2^{100}$) minus the empty set</td></tr>
-</tbody></table>
-<ul><li><b>Boundary cases:</b> with n items the count is $2^n - 1$: n = 1 → 1, n = 3 → 7, n = 10 → 1,023, n = 100 → about $1.27 \times 10^{30}$. It doubles with every extra item.</li></ul>
-<p>That is <b>a too huge set for anyone to compute or store!</b> Two solutions follow.</p>
-
-<h3>Solution 1: closed patterns <span class="src">p. 13</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p>A pattern (itemset) X is <b>closed</b> if X is <b>frequent</b>, and there exists <b>no super-pattern</b> Y ⊃ X <b>with the same support</b> as X.</p></div>
-<div class="worked"><div class="worked-title">🧮 TDB<sub>1</sub>, minsup = 1: how many closed patterns?</div>
-<ol class="steps">
-<li>Any subset of {a<sub>1</sub>, …, a<sub>50</sub>} has support 2. If it is smaller than {a<sub>1</sub>, …, a<sub>50</sub>}, that superset has the <b>same</b> support 2 → not closed. Only {a<sub>1</sub>, …, a<sub>50</sub>} itself is closed (adding any a<sub>51+</sub> drops support to 1).</li>
-<li>Any itemset containing some of a<sub>51</sub>…a<sub>100</sub> has support 1. Its superset {a<sub>1</sub>, …, a<sub>100</sub>} also has support 1 → not closed, except {a<sub>1</sub>, …, a<sub>100</sub>} itself (no superset exists).</li>
-</ol>
-<div class="verdict">Answer: <b>two</b> closed patterns: P<sub>1</sub>: "{a<sub>1</sub>, …, a<sub>50</sub>}: 2" and P<sub>2</sub>: "{a<sub>1</sub>, …, a<sub>100</sub>}: 1".</div></div>
-<ul>
-<li><b>Closed pattern is a lossless compression</b> of frequent patterns: it <b>reduces the number of patterns</b> but <b>does not lose the support information</b>.</li>
-<li>You will still be able to say "{a<sub>2</sub>, …, a<sub>40</sub>}: 2" and "{a<sub>5</sub>, a<sub>51</sub>}: 1". <span class="muted">(Clarification of how: a pattern's support = the largest support among the closed patterns that contain it. {a<sub>2</sub>, …, a<sub>40</sub>} is inside P<sub>1</sub> (2) and P<sub>2</sub> (1) → 2. {a<sub>5</sub>, a<sub>51</sub>} is only inside P<sub>2</sub> → 1.)</span></li>
-</ul>
-
-<h3>Solution 2: max-patterns <span class="src">p. 14</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div>
-<p>A pattern X is a <b>max-pattern</b> (maximal frequent pattern) if X is <b>frequent</b> and there exists <b>no frequent super-pattern</b> Y ⊃ X.</p></div>
-<ul>
-<li><b>Difference from closed patterns:</b> we do <b>not</b> retain the exact support of the sub-patterns of a max-pattern.</li>
-<li>TDB<sub>1</sub>, minsup = 1: <b>one</b> max-pattern, P: "{a<sub>1</sub>, …, a<sub>100</sub>}: 1" (every other frequent itemset sits inside it).</li>
-<li><b>Max-pattern is a lossy compression!</b> We only know {a<sub>1</sub>, …, a<sub>40</sub>} is frequent (it's inside P), but we <b>no longer know its real support</b> (which is 2).</li>
-<li>Thus in many applications, <b>mining closed patterns is more desirable</b> than mining max-patterns.</li>
-</ul>
-<table class="compare"><thead><tr><th></th><th>Closed pattern</th><th>Max-pattern</th></tr></thead><tbody>
-<tr><td>Condition</td><td>Frequent, and no superset with the <b>same support</b></td><td>Frequent, and no superset that is <b>frequent</b> at all</td></tr>
-<tr><td>TDB<sub>1</sub> (minsup = 1)</td><td>2 patterns</td><td>1 pattern</td></tr>
-<tr><td>Compression</td><td><b>Lossless</b>: all frequent patterns and their supports recoverable</td><td><b>Lossy</b>: which patterns are frequent is known, their supports are lost</td></tr>
-<tr><td>Size</td><td>More patterns</td><td>Fewer patterns</td></tr>
-<tr><td>Preferred?</td><td>Yes, in many applications</td><td>Only when supports aren't needed</td></tr>
-</tbody></table>
-<div class="callout note"><div class="callout-title">📝 Note (follows from the definitions)</div>
-<p>Every max-pattern is also closed (if no superset is frequent, no superset can have the same support). So <b>max-patterns ⊆ closed patterns ⊆ frequent patterns</b>. The example below shows 2 ⊆ 5 ⊆ 11.</p></div>
-
-<h3>Worked example: find frequent, closed and max patterns <span class="src">pp. 15–18</span></h3>
+<h3>1. Objective vs. Subjective Measures &amp; Why Support–Confidence Misleads <span class="src">pp. 42–43</span></h3>
+<p>Pattern mining generates huge numbers of rules, not all interesting. We judge interestingness via two families:</p>
 <div class="grid two">
-<div class="tile"><h4>TDB (minsup = 3)</h4>
-<table class="data"><thead><tr><th>TID</th><th>List of items</th></tr></thead><tbody>
-<tr><td>1</td><td>A, C, D</td></tr><tr><td>2</td><td>B, C, D</td></tr><tr><td>3</td><td>A, B, C, D</td></tr><tr><td>4</td><td>B, D</td></tr><tr><td>5</td><td>A, B, C, D</td></tr>
-</tbody></table></div>
-<div class="tile"><h4>Method for each itemset</h4><ol>
-<li>Count its support. If &lt; 3 → <b>not frequent</b>, ignore.</li>
-<li>Look at its <b>frequent</b> supersets. Any with the <b>same</b> count → <b>not closed</b>.</li>
-<li>Any frequent superset at all → <b>not maximal</b>.</li></ol></div>
+<div class="tile"><h4>Objective measures</h4><p>Data-driven statistics computed purely from the dataset: <b>support, confidence, correlation (lift, $\chi^2$, Kulc, …)</b>.</p></div>
+<div class="tile"><h4>Subjective measures</h4><p>User-dependent: <b>query-based</b> (relevant to a user's request) or judged against a user's knowledge base (<b>unexpectedness, freshness, timeliness</b>).</p></div>
 </div>
-<table class="data"><thead><tr><th>Itemset</th><th>sup</th><th>Frequent?</th><th>Closed?</th><th>Maximal?</th><th>Reason (slide)</th></tr></thead><tbody>
-<tr><td>{A}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {A, C}, {A, D} with the same count 3</td></tr>
-<tr><td>{B}</td><td>4</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {B, D} (4)</td></tr>
-<tr><td>{C}</td><td>4</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {C, D} (4)</td></tr>
-<tr><td>{D}</td><td>5</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset has count 5; but it has frequent supersets</td></tr>
-<tr><td>{A, B}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>support &lt; 3 → ignore</td></tr>
-<tr><td>{A, C}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {A, C, D} (3)</td></tr>
-<tr><td>{A, D}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {A, C, D} (3)</td></tr>
-<tr><td>{B, C}</td><td>3</td><td>✓</td><td>✗</td><td>✗</td><td>subset of {B, C, D} (3)</td></tr>
-<tr><td>{B, D}</td><td>4</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset with support 4; {B, C, D} is frequent</td></tr>
-<tr><td>{C, D}</td><td>4</td><td>✓</td><td><b>✓</b></td><td>✗</td><td>no superset with support 4; {A, C, D} is frequent</td></tr>
-<tr><td>{A, B, C}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>not frequent → ignore</td></tr>
-<tr><td>{A, B, D}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>not frequent → ignore</td></tr>
-<tr><td>{A, C, D}</td><td>3</td><td>✓</td><td><b>✓</b></td><td><b>✓</b></td><td>only superset {A, B, C, D} has 2 → not frequent</td></tr>
-<tr><td>{B, C, D}</td><td>3</td><td>✓</td><td><b>✓</b></td><td><b>✓</b></td><td>only superset {A, B, C, D} has 2 → not frequent</td></tr>
-<tr><td>{A, B, C, D}</td><td>2</td><td>✗</td><td>–</td><td>–</td><td>not frequent → ignore</td></tr>
+
+<div class="worked"><div class="worked-title">🧮 The Support–Confidence Trap: Basketball vs. Cereal ($N = 1000$, $\text{minsup}=30\%, \text{minconf}=60\%$) <span class="src">p. 43</span></div>
+<table class="data"><thead><tr><th></th><th>play-basketball ($B$)</th><th>not play-basketball ($\neg B$)</th><th>$\Sigma_{\text{row}}$</th></tr></thead><tbody>
+<tr><td><b>eat-cereal ($C$)</b></td><td>400</td><td>350</td><td><b>750</b></td></tr>
+<tr><td><b>not eat-cereal ($\neg C$)</b></td><td>200</td><td>50</td><td>250</td></tr>
+<tr><td><b>$\Sigma_{\text{col}}$</b></td><td><b>600</b></td><td>400</td><td><b>1000</b></td></tr>
 </tbody></table>
-<figure class="fig"><svg viewBox="0 0 700 296" width="700" role="img" aria-label="Itemset lattice for the five-transaction example: infrequent sets dashed, frequent sets outlined, closed sets green, maximal sets red">
-<line x1="140" y1="52" x2="100" y2="94" class="s-line" stroke-width="1"/>
-<line x1="280" y1="52" x2="100" y2="94" class="s-line" stroke-width="1"/>
-<line x1="140" y1="52" x2="200" y2="94" class="s-line" stroke-width="1"/>
-<line x1="420" y1="52" x2="200" y2="94" class="s-line" stroke-width="1"/>
-<line x1="140" y1="52" x2="300" y2="94" class="s-line" stroke-width="1"/>
-<line x1="560" y1="52" x2="300" y2="94" class="s-line" stroke-width="1"/>
-<line x1="280" y1="52" x2="400" y2="94" class="s-line" stroke-width="1"/>
-<line x1="420" y1="52" x2="400" y2="94" class="s-line" stroke-width="1"/>
-<line x1="280" y1="52" x2="500" y2="94" class="s-line" stroke-width="1"/>
-<line x1="560" y1="52" x2="500" y2="94" class="s-line" stroke-width="1"/>
-<line x1="420" y1="52" x2="600" y2="94" class="s-line" stroke-width="1"/>
-<line x1="560" y1="52" x2="600" y2="94" class="s-line" stroke-width="1"/>
-<line x1="100" y1="122" x2="140" y2="164" class="s-line" stroke-width="1"/>
-<line x1="200" y1="122" x2="140" y2="164" class="s-line" stroke-width="1"/>
-<line x1="400" y1="122" x2="140" y2="164" class="s-line" stroke-width="1"/>
-<line x1="100" y1="122" x2="280" y2="164" class="s-line" stroke-width="1"/>
-<line x1="300" y1="122" x2="280" y2="164" class="s-line" stroke-width="1"/>
-<line x1="500" y1="122" x2="280" y2="164" class="s-line" stroke-width="1"/>
-<line x1="200" y1="122" x2="420" y2="164" class="s-line" stroke-width="1"/>
-<line x1="300" y1="122" x2="420" y2="164" class="s-line" stroke-width="1"/>
-<line x1="600" y1="122" x2="420" y2="164" class="s-line" stroke-width="1"/>
-<line x1="400" y1="122" x2="560" y2="164" class="s-line" stroke-width="1"/>
-<line x1="500" y1="122" x2="560" y2="164" class="s-line" stroke-width="1"/>
-<line x1="600" y1="122" x2="560" y2="164" class="s-line" stroke-width="1"/>
-<line x1="140" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
-<line x1="280" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
-<line x1="420" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
-<line x1="560" y1="192" x2="350" y2="234" class="s-line" stroke-width="1"/>
-<rect x="105" y="24" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
-<text x="140" y="43" font-size="13" text-anchor="middle">A:3</text>
-<rect x="245" y="24" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
-<text x="280" y="43" font-size="13" text-anchor="middle">B:4</text>
-<rect x="385" y="24" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
-<text x="420" y="43" font-size="13" text-anchor="middle">C:4</text>
-<rect x="525" y="24" width="70" height="28" rx="7" class="s-accent f-card" stroke-width="2.6"/>
-<text x="560" y="43" font-size="13" text-anchor="middle">D:5</text>
-<rect x="65" y="94" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="100" y="113" font-size="13" text-anchor="middle" class="t-muted">AB:2</text>
-<rect x="165" y="94" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
-<text x="200" y="113" font-size="13" text-anchor="middle">AC:3</text>
-<rect x="265" y="94" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
-<text x="300" y="113" font-size="13" text-anchor="middle">AD:3</text>
-<rect x="365" y="94" width="70" height="28" rx="7" class="s-accent2 f-card" stroke-width="1.4"/>
-<text x="400" y="113" font-size="13" text-anchor="middle">BC:3</text>
-<rect x="465" y="94" width="70" height="28" rx="7" class="s-accent f-card" stroke-width="2.6"/>
-<text x="500" y="113" font-size="13" text-anchor="middle">BD:4</text>
-<rect x="565" y="94" width="70" height="28" rx="7" class="s-accent f-card" stroke-width="2.6"/>
-<text x="600" y="113" font-size="13" text-anchor="middle">CD:4</text>
-<rect x="105" y="164" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="140" y="183" font-size="13" text-anchor="middle" class="t-muted">ABC:2</text>
-<rect x="245" y="164" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="280" y="183" font-size="13" text-anchor="middle" class="t-muted">ABD:2</text>
-<rect x="385" y="164" width="70" height="28" rx="7" class="s-hot f-card" stroke-width="3"/>
-<text x="420" y="183" font-size="13" text-anchor="middle">ACD:3</text>
-<rect x="525" y="164" width="70" height="28" rx="7" class="s-hot f-card" stroke-width="3"/>
-<text x="560" y="183" font-size="13" text-anchor="middle">BCD:3</text>
-<rect x="315" y="234" width="70" height="28" rx="7" class="s-line f-card" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="350" y="253" font-size="13" text-anchor="middle" class="t-muted">ABCD:2</text>
-<g transform="translate(10,272)"><rect x="0" y="0" width="22" height="14" rx="3" class="s-line f-card" stroke-dasharray="4 3"/><text x="28" y="12" font-size="12" class="t-muted">infrequent (sup &lt; 3)</text>
-<rect x="170" y="0" width="22" height="14" rx="3" class="s-accent2 f-card" stroke-width="1.4"/><text x="198" y="12" font-size="12">frequent only</text>
-<rect x="310" y="0" width="22" height="14" rx="3" class="s-accent f-card" stroke-width="2.6"/><text x="338" y="12" font-size="12">closed (not maximal)</text>
-<rect x="490" y="0" width="22" height="14" rx="3" class="s-hot f-card" stroke-width="3"/><text x="518" y="12" font-size="12">maximal (and closed)</text></g>
-</svg><figcaption>The itemset lattice of the example. Lines join each itemset to its supersets one level down.</figcaption></figure>
-<div class="worked"><div class="worked-title">✅ Final answer (p. 18)</div>
+<ol class="steps">
+<li><b>Rule $B \Rightarrow C$:</b> $s = 400/1000 = 40\% \ge 30\%$, $c = 400/600 = 66.7\% \ge 60\%$ → <b>looks like a strong rule!</b></li>
+<li><b>Why it misleads:</b> The overall baseline rate of eating cereal is $s(C) = 750/1000 = \mathbf{75\%} &gt; 66.7\%$. Playing basketball actually <em>decreases</em> the probability of eating cereal!</li>
+<li><b>The more telling rule ($\neg B \Rightarrow C$):</b> $s = 350/1000 = 35\% \ge 30\%$, $c = 350/400 = \mathbf{87.5\%} &gt; 60\%$ (well above the 75% baseline).</li>
+</ol>
+<div class="verdict">Support and confidence ignore the baseline support $s(C)$ of the consequent, so they can flag negatively correlated events as "strong rules."</div></div>
+
+<h3>2. Correlation Measures: Lift and Chi-Square ($\chi^2$) <span class="src">pp. 44–45</span></h3>
+<div class="formula">$$\text{lift}(B, C) = \frac{c(B \to C)}{s(C)} = \frac{s(B \cup C)}{s(B) \times s(C)} = \frac{N \cdot n_{BC}}{n_B \cdot n_C} \qquad \chi^2 = \sum \frac{(O - E)^2}{E}, \quad E = \frac{(\text{row total})(\text{col total})}{N}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Range</th><th>Interpretation &amp; Boundary Cases</th></tr></thead><tbody>
+<tr><td>$\text{lift}(B,C)$</td><td>$[0, \infty]$</td><td><b>$= 1$</b>: independent · <b>$&gt; 1$</b>: positively correlated · <b>$&lt; 1$</b>: negatively correlated · <b>$= 0$</b>: never co-occur. Symmetric: $\text{lift}(B,C)=\text{lift}(C,B)$.</td></tr>
+<tr><td>$\chi^2$</td><td>$[0, \infty]$</td><td><b>$= 0$</b>: perfectly independent ($O = E$ in all cells). For a $2\times 2$ table, $df = (2-1)(2-1) = 1$, critical value $= \mathbf{3.841}$ at $\alpha = 0.05$. Always $\ge 0$, so check <b>$O$ vs $E$ in cell $(B,C)$</b> for direction!</td></tr>
+</tbody></table>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: Lift &amp; $\chi^2$ on Basketball ($B$) vs. Cereal ($C$) <span class="src">pp. 44–45</span></div>
+<ol class="steps">
+<li><b>Lift:</b> $\text{lift}(B,C) = \dfrac{400/1000}{(600/1000)(750/1000)} = \dfrac{0.40}{0.45} \approx \mathbf{0.89} &lt; 1$ (<b>negative</b> correlation). By contrast, $\text{lift}(\neg B, C) = \dfrac{0.35}{0.40 \times 0.75} \approx \mathbf{1.17} &gt; 1$ (<b>positive</b>).</li>
+<li><b>Expected counts ($E = \text{row} \times \text{col} / 1000$):</b> $(B,C) = 750 \times 600 / 1000 = \mathbf{450}$; $(\neg B, C) = 750 \times 400 / 1000 = \mathbf{300}$; $(B, \neg C) = 250 \times 600 / 1000 = \mathbf{150}$; $(\neg B, \neg C) = 250 \times 400 / 1000 = \mathbf{100}$.</li>
+<li><b>Compute $\chi^2$:</b> $\chi^2 = \dfrac{(400-450)^2}{450} + \dfrac{(350-300)^2}{300} + \dfrac{(200-150)^2}{150} + \dfrac{(50-100)^2}{100} = 5.56 + 8.33 + 16.67 + 25.00 = \mathbf{55.56}$.</li>
+<li><b>Conclude:</b> $55.56 \gg 3.841$ ($df=1, \alpha=0.05$) → strongly correlated. Because Observed $(B,C) = 400 &lt;$ Expected $450$, the association is <b>negative</b>.</li>
+</ol>
+<div class="verdict">Both Lift ($0.89 &lt; 1$) and $\chi^2$ ($55.56$, $O &lt; E$) expose the negative association that support–confidence missed.</div></div>
+
+<div class="lab" data-lab="liftchi"></div>
+<div class="lab" data-lab="rulelift"></div>
+
+<h3>3. Null Transactions ($\neg B\neg C$ / $\neg m\neg c$) &amp; Null-Invariance <span class="src">pp. 46–48</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Null Transaction &amp; Null-Invariance</div>
+<p>A <b>null transaction</b> (cell $\neg B\neg C$ or $\neg m\neg c$, also written $f_{00}$ in textbooks) is a transaction that contains <b>neither</b> of the two items being analyzed. A measure is <b>null-invariant</b> if its value is <b>completely unaffected</b> by the number of null transactions.</p></div>
+<p>In massive retail databases, most baskets contain neither Milk ($m$) nor Coffee ($c$) — so $\neg m\neg c$ is gigantic. Because the total $N = mc + \neg mc + m\neg c + \neg m\neg c$ sits directly inside Lift and $\chi^2$, <b>neither Lift nor $\chi^2$ is null-invariant</b> — too many null transactions "<b>spoil the soup</b>":</p>
 <ul>
-<li><b>Frequent itemsets (11):</b> {A}, {B}, {C}, {D}, {A, C}, {A, D}, {B, C}, {B, D}, {C, D}, {A, C, D}, {B, C, D}</li>
-<li><b>Closed frequent itemsets (5):</b> {D}, {B, D}, {C, D}, {A, C, D}, {B, C, D}</li>
-<li><b>Maximal frequent itemsets (2):</b> {A, C, D}, {B, C, D}</li>
+<li><b>Dataset $D$ (p. 46):</b> $BC = 100$, $B\neg C = 1000$, $\neg BC = 1000$, and $\neg B\neg C = \mathbf{100{,}000}$ ($N = 102{,}100$). Clearly $B$ and $C$ rarely co-occur ($100$ vs $1000$), yet $\text{lift}(B,C) = \frac{102100 \times 100}{1100 \times 1100} = \mathbf{8.44 \gg 1}$ and $\chi^2 = \mathbf{670}$ ($O=100 \gg E=11.85$), falsely screaming strong positive correlation!</li>
+<li><b>Milk ($m$) vs. Coffee ($c$) — $D_1$ vs. $D_2$ (p. 48):</b> Both have the exact same $mc=10{,}000$, $\neg mc=1{,}000$, $m\neg c=1{,}000$. Only the null cell $\neg m\neg c$ changes ($100{,}000 \to 100$). Lift plummets from <b>9.26 to 1.00</b> and $\chi^2$ plummets from <b>90,557 to 0</b> — while every null-invariant measure stays rock-steady!</li>
 </ul>
-<div class="verdict">Check losslessness: sup{A} = max over closed supersets {A, C, D}: 3 → 3 ✓. sup{B} = max({B, D}: 4, {B, C, D}: 3) = 4 ✓.</div></div>
 
-<div class="lab" data-lab="closedmax"></div>
+<figure class="fig"><svg viewBox="0 0 700 220" width="700" role="img" aria-label="Left: 2x2 contingency table highlighting the null-transaction cell not-m not-c; Right: D1 versus D2 comparison showing Lift collapsing from 9.26 to 1.00 when null transactions drop while Kulczynski stays constant at 0.91">
+<text x="155" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent2">2×2 Contingency Table</text>
+<rect x="20" y="30" width="270" height="156" rx="7" class="s-line f-card"/>
+<line x1="20" y1="64" x2="290" y2="64" class="s-line"/><line x1="20" y1="108" x2="290" y2="108" class="s-line"/><line x1="20" y1="150" x2="290" y2="150" class="s-line"/>
+<line x1="88" y1="30" x2="88" y2="186" class="s-line"/><line x1="164" y1="30" x2="164" y2="186" class="s-line"/><line x1="238" y1="30" x2="238" y2="186" class="s-line"/>
+<text x="126" y="51" font-size="11" font-weight="700" text-anchor="middle">Milk (m)</text>
+<text x="201" y="51" font-size="11" font-weight="700" text-anchor="middle">¬m</text>
+<text x="264" y="51" font-size="11" font-weight="700" text-anchor="middle">Σ</text>
+<text x="54" y="90" font-size="11" font-weight="700" text-anchor="middle">Coffee (c)</text>
+<text x="126" y="90" font-size="12" text-anchor="middle" class="f-accent">mc</text>
+<text x="201" y="90" font-size="12" text-anchor="middle">¬mc</text>
+<text x="264" y="90" font-size="11" text-anchor="middle">c</text>
+<text x="54" y="133" font-size="11" font-weight="700" text-anchor="middle">¬c</text>
+<text x="126" y="133" font-size="12" text-anchor="middle">m¬c</text>
+<rect x="166" y="110" width="70" height="38" rx="4" class="s-hot f-card" stroke-width="2.4"/>
+<text x="201" y="128" font-size="12" font-weight="700" text-anchor="middle" class="f-hot">¬m¬c</text>
+<text x="201" y="142" font-size="10" font-weight="700" text-anchor="middle" class="f-hot">(NULL)</text>
+<text x="264" y="133" font-size="11" text-anchor="middle">¬c</text>
+<text x="54" y="172" font-size="11" font-weight="700" text-anchor="middle">Σ</text>
+<text x="126" y="172" font-size="11" text-anchor="middle">m</text>
+<text x="201" y="172" font-size="11" text-anchor="middle">¬m</text>
+<text x="264" y="172" font-size="11" font-weight="700" text-anchor="middle">N</text>
+<text x="155" y="206" font-size="11" text-anchor="middle" class="f-hot">Null-invariant measures NEVER use ¬m¬c or N</text>
 
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<ul><li><b>Apply-to-data:</b> "Given this TDB and minsup, list the frequent, closed and maximal itemsets" is a classic descriptive question. Build the table above, level by level.</li>
-<li><b>MCQ:</b> "Which compression is lossless?" → <b>closed</b>. "Which is lossy?" → <b>max-patterns</b>.</li>
-<li><b>T/F:</b> "Every closed itemset is maximal." <b>False</b> ({D} is closed, not maximal). "Every maximal itemset is closed." <b>True</b>.</li>
-<li><b>Calculation:</b> number of non-empty itemsets from n items = $2^n - 1$.</li></ul></div>
+<line x1="316" y1="14" x2="316" y2="208" class="s-line" stroke-dasharray="4 4"/>
+<text x="510" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent">D₁ (100k nulls) vs D₂ (100 nulls)</text>
+<text x="510" y="34" font-size="11" text-anchor="middle" class="t-muted">Identical mc=10k, ¬mc=1k, m¬c=1k</text>
+<text x="342" y="68" font-size="11" font-weight="700" class="f-hot">Lift (NOT null-invariant)</text>
+<text x="342" y="88" font-size="11">D₁:</text><rect x="372" y="76" width="240" height="16" rx="3" class="s-hot f-hot"/><text x="620" y="88" font-size="11" font-weight="700" class="f-hot">9.26</text>
+<text x="342" y="110" font-size="11">D₂:</text><rect x="372" y="98" width="26" height="16" rx="3" class="s-hot f-hot"/><text x="406" y="110" font-size="11" font-weight="700" class="f-hot">1.00 (flips to indep.!)</text>
+<text x="342" y="146" font-size="11" font-weight="700" class="f-accent">Kulczynski (Null-invariant)</text>
+<text x="342" y="166" font-size="11">D₁:</text><rect x="372" y="154" width="218" height="16" rx="3" class="s-accent f-accent"/><text x="598" y="166" font-size="11" font-weight="700" class="f-accent">0.91</text>
+<text x="342" y="188" font-size="11">D₂:</text><rect x="372" y="176" width="218" height="16" rx="3" class="s-accent f-accent"/><text x="598" y="188" font-size="11" font-weight="700" class="f-accent">0.91 (unchanged!)</text>
+</svg><figcaption>Changing ONLY the null-transaction cell $\neg m\neg c$ destroys Lift and $\chi^2$, whereas null-invariant measures ignore $\neg m\neg c$ completely.</figcaption></figure>
+
+<div class="lab" data-lab="nullinv"></div>
+
+<h3>4. The Five Null-Invariant Measures &amp; Kulczynski + Imbalance Ratio <span class="src">pp. 47, 49–52</span></h3>
+<p>On Slide 47, <b>$\chi^2$ and Lift</b> are active (un-dimmed) formulas, while the <b>five null-invariant formulas</b> (<code>Allconf</code>, <code>Jaccard</code>, <code>Cosine</code>, <code>Kulc</code>, <code>MaxConf</code>) carry an explicit <span class="tag">Read-only formulas on Slide 47</span> stamp — focus on their <b>conceptual meaning</b>, range $[0,1]$, why they ignore $\neg B\neg C$ / $\neg m\neg c$, and why <b>Kulc + IR</b> are recommended together (Slides 48–52).</p>
+<table class="compare"><thead><tr><th>Measure</th><th>Formula</th><th>Conceptual Meaning</th><th>Range</th><th>Null-Invariant?</th></tr></thead><tbody>
+<tr><td>$\chi^2(A,B)$</td><td>$\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$</td><td>Tests independence using all 4 cells (depends on $\neg B\neg C$ &amp; $N$)</td><td>$[0,\infty]$</td><td><b>No</b></td></tr>
+<tr><td>$\text{Lift}(A,B)$</td><td>$\frac{s(A\cup B)}{s(A)\,s(B)}$</td><td>Joint support vs. independent expectation (depends on $N$)</td><td>$[0,\infty]$</td><td><b>No</b></td></tr>
+<tr><td><b>Allconf</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{s(A\cup B)}{\max\{s(A),\, s(B)\}}$</td><td>Minimum of $P(B\mid A)$ and $P(A\mid B)$ (strictest direction)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>Jaccard</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{s(A\cup B)}{s(A)+s(B)-s(A\cup B)}$</td><td>Co-occurrence divided by transactions containing $A$ or $B$</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>Cosine</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{s(A\cup B)}{\sqrt{s(A)\,s(B)}}$</td><td>Geometric mean $\sqrt{P(B\mid A)\cdot P(A\mid B)}$ (null-invariant lift)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>Kulc</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\frac{1}{2}\left(\frac{s(A\cup B)}{s(A)} + \frac{s(A\cup B)}{s(B)}\right)$</td><td>Arithmetic average of the two directional confidences $P(B\mid A)$ and $P(A\mid B)$</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+<tr><td><b>MaxConf</b>$(A,B)$ <span class="tag">Read-only formulas on Slide 47</span></td><td>$\max\left\{\frac{s(A\cup B)}{s(A)},\, \frac{s(A\cup B)}{s(B)}\right\}$</td><td>Maximum of $P(B\mid A)$ and $P(A\mid B)$ (strongest direction)</td><td>$[0,1]$</td><td><b>Yes</b></td></tr>
+</tbody></table>
+
+<h4>Why Kulczynski + Imbalance Ratio ($IR$) is the Recommended Pair (pp. 48–52)</h4>
+<p>Even among null-invariant measures, datasets $D_4$–$D_6$ below show a crucial subtlety: <b>Allconf, Jaccard, Cosine, and MaxConf disagree wildly</b> when one item is far more frequent than the other, whereas <b>Kulc holds steady at 0.50</b>. To see whether Kulc = 0.50 came from a balanced relation ($0.5$ &amp; $0.5$) or a lopsided one ($0.01$ &amp; $0.99$), pair it with the <b>Imbalance Ratio ($IR$)</b> (active full-black formula on Slide 50):</p>
+<div class="formula">$$IR(A, B) = \frac{|s(A) - s(B)|}{s(A) + s(B) - s(A \cup B)} \in [0, 1]$$</div>
+<table class="symbols"><thead><tr><th>Symbol / Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$IR = 0$</td><td><b>Perfectly balanced:</b> $s(A) = s(B)$, so $P(B\mid A) = P(A\mid B)$.</td></tr>
+<tr><td>$IR \to 1$</td><td><b>Highly imbalanced / one-sided:</b> one item is far more common than the other (e.g. advisor vs. advisee!).</td></tr>
+</tbody></table>
+
+<table class="data"><thead><tr><th>Data set</th><th>$mc$</th><th>$\neg mc$</th><th>$m\neg c$</th><th>$\neg m\neg c$</th><th>$\chi^2$</th><th>Lift</th><th>Allconf</th><th>Jaccard</th><th>Cosine</th><th><b>Kulc</b></th><th><b>IR</b></th></tr></thead><tbody>
+<tr><td>$D_1$</td><td>10,000</td><td>1,000</td><td>1,000</td><td>100,000</td><td>90,557</td><td>9.26</td><td>0.91</td><td>0.83</td><td>0.91</td><td><b>0.91</b></td><td><b>0</b></td></tr>
+<tr><td>$D_2$</td><td>10,000</td><td>1,000</td><td>1,000</td><td>100</td><td>0</td><td>1.00</td><td>0.91</td><td>0.83</td><td>0.91</td><td><b>0.91</b></td><td><b>0</b></td></tr>
+<tr><td>$D_3$</td><td>100</td><td>1,000</td><td>1,000</td><td>100,000</td><td>670</td><td>8.44</td><td>0.09</td><td>0.05</td><td>0.09</td><td><b>0.09</b></td><td><b>0</b></td></tr>
+<tr><td>$D_4$</td><td>1,000</td><td>1,000</td><td>1,000</td><td>100,000</td><td>24,740</td><td>25.75</td><td>0.50</td><td>0.33</td><td>0.50</td><td><b>0.50</b></td><td><b>0</b></td></tr>
+<tr><td>$D_5$</td><td>1,000</td><td>100</td><td>10,000</td><td>100,000</td><td>8,173</td><td>9.18</td><td>0.09</td><td>0.09</td><td>0.29</td><td><b>0.50</b></td><td><b>0.89</b></td></tr>
+<tr><td>$D_6$</td><td>1,000</td><td>10</td><td>100,000</td><td>100,000</td><td>965</td><td>1.97</td><td>0.01</td><td>0.01</td><td>0.10</td><td><b>0.50</b></td><td><b>0.99</b></td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 700 182" width="700" role="img" aria-label="Comparing D4, D5, and D6: all three have Kulczynski equal to 0.50, while their directional probabilities P(c|m) and P(m|c) diverge sharply and Imbalance Ratio rises from 0 to 0.89 to 0.99">
+<text x="350" y="18" font-size="13" font-weight="700" text-anchor="middle" class="f-accent2">Same Kulc = 0.50, Totally Different Stories — Why IR Is Essential</text>
+<rect x="14" y="34" width="214" height="136" rx="7" class="s-accent f-card" stroke-width="1.6"/>
+<text x="121" y="54" font-size="12" font-weight="700" text-anchor="middle" class="f-accent">D₄ · Balanced (IR = 0)</text>
+<text x="121" y="72" font-size="11" text-anchor="middle">s(m)=2000, s(c)=2000, mc=1000</text>
+<text x="28" y="100" font-size="11">P(c|m) = 0.50</text><rect x="116" y="89" width="50" height="13" rx="2" class="s-accent2 f-accent2"/>
+<text x="28" y="122" font-size="11">P(m|c) = 0.50</text><rect x="116" y="111" width="50" height="13" rx="2" class="s-accent f-accent"/>
+<text x="121" y="152" font-size="11" font-weight="700" text-anchor="middle">Kulc = 0.50 · Symmetric</text>
+
+<rect x="243" y="34" width="214" height="136" rx="7" class="s-warn f-card" stroke-width="1.6"/>
+<text x="350" y="54" font-size="12" font-weight="700" text-anchor="middle" class="f-warn">D₅ · Skewed (IR = 0.89)</text>
+<text x="350" y="72" font-size="11" text-anchor="middle">s(m)=11,000, s(c)=1,100, mc=1000</text>
+<text x="257" y="100" font-size="11">P(c|m) = 0.09</text><rect x="345" y="89" width="9" height="13" rx="2" class="s-accent2 f-accent2"/>
+<text x="257" y="122" font-size="11">P(m|c) = 0.91</text><rect x="345" y="111" width="91" height="13" rx="2" class="s-warn f-warn"/>
+<text x="350" y="152" font-size="11" font-weight="700" text-anchor="middle">Kulc = 0.50 · Coffee → Milk!</text>
+
+<rect x="472" y="34" width="214" height="136" rx="7" class="s-hot f-card" stroke-width="1.6"/>
+<text x="579" y="54" font-size="12" font-weight="700" text-anchor="middle" class="f-hot">D₆ · Extreme (IR = 0.99)</text>
+<text x="579" y="72" font-size="11" text-anchor="middle">s(m)=101k, s(c)=1,010, mc=1000</text>
+<text x="486" y="100" font-size="11">P(c|m) = 0.01</text><rect x="574" y="89" width="2" height="13" rx="1" class="s-accent2 f-accent2"/>
+<text x="486" y="122" font-size="11">P(m|c) = 0.99</text><rect x="574" y="111" width="99" height="13" rx="2" class="s-hot f-hot"/>
+<text x="579" y="152" font-size="11" font-weight="700" text-anchor="middle">Kulc = 0.50 · Almost 1-way!</text>
+</svg><figcaption>D₄, D₅, and D₆ all score Kulc = 0.50, yet IR cleanly separates symmetric co-occurrence (0) from one-way implication (0.89, 0.99).</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: D₅ (Milk/Coffee) &amp; DBLP Advisor–Advisee (Kriegel &amp; Pfeifle) <span class="src">pp. 50–51</span></div>
+<ol class="steps">
+<li><b>Milk/Coffee $D_5$ ($mc=1000, \neg mc=100, m\neg c=10000$):</b> $s(m) = 1000+10000 = 11{,}000$; $s(c) = 1000+100 = 1{,}100$.
+  $Kulc = \frac{1}{2}(\frac{1000}{11000} + \frac{1000}{1100}) = \frac{1}{2}(0.091 + 0.909) = \mathbf{0.50}$.
+  $IR = \dfrac{|11000 - 1100|}{11000 + 1100 - 1000} = \dfrac{9900}{11100} = \mathbf{0.89}$ (highly imbalanced!).</li>
+<li><b>DBLP Coauthors (p. 51):</b> Hans-Peter Kriegel ($s(A)=146$) &amp; Martin Pfeifle ($s(B)=18$) share $s(A\cup B)=18$ papers.
+  $Kulc = \frac{1}{2}(\frac{18}{146} + \frac{18}{18}) = \frac{1}{2}(0.123 + 1.0) = \mathbf{0.562}$ (Rank 2 in DBLP!). $IR = \frac{|146-18|}{146+18-18} = \frac{128}{146} = \mathbf{0.88}$.</li>
+</ol>
+<div class="verdict">Because every one of Pfeifle's 18 papers is with Kriegel ($s(A\cup B)=s(B)$, high Kulc + high IR), Kriegel ($A$) is likely the <b>advisor</b> and Pfeifle ($B$) the <b>advisee</b>. (Same for Agrawal–Hsiung rank 1 and Agrawal–Po rank 3!)</div></div>
+
+<div class="lab" data-lab="kulcir"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (PAST EXAM FAVORITES!)</div>
+<ul>
+<li><b>Past-exam MCQ (2024-221 Q1.9):</b> "_______ is a transaction that contains neither B nor C." → <b>Null transaction</b> (not Zero / Neutral / Empty).</li>
+<li><b>Past-exam Essay (2024-221 Q5):</b> Explain <b>null transactions ($\neg B\neg C$ / $\neg m\neg c$)</b> and <b>null-invariance</b>: define $\neg B\neg C$, state why Lift and $\chi^2$ fail when null transactions dominate (they depend on $N$), and name null-invariant alternatives (Allconf, Jaccard, Cosine, Kulc, MaxConf; recommend <b>Kulc + IR</b>).</li>
+<li><b>Calculations:</b> Given a $2\times 2$ table, compute <b>Lift</b>, Expected counts, <b>$\chi^2$</b>, and <b>$IR(A,B)$</b> (plus Kulc when its formula is given) — and state positive/negative/independent correlation and balanced/imbalanced direction. Know <b>Objective vs. Subjective</b> measures (p. 42).</li>
+</ul></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
-<ul><li>Calling an itemset "not closed" because it has a superset at all. It must be a superset with the <b>same</b> support.</li>
-<li>Comparing with <b>infrequent</b> supersets for maximality. Only <b>frequent</b> supersets block maximality ({A, C, D} is maximal even though {A, B, C, D} exists).</li>
-<li>Forgetting that closed and maximal itemsets must be <b>frequent</b> first.</li></ul></div>
+<ul>
+<li>Using raw counts in $\text{lift} = \frac{s(B\cup C)}{s(B)s(C)}$ without dividing by $N$ (remember: $s$ is a fraction, or use $\frac{N \cdot n_{BC}}{n_B \cdot n_C}$).</li>
+<li>Saying a large $\chi^2$ means <b>positive</b> correlation! $\chi^2$ only tests significance; compare $O$ vs $E$ in cell $(B,C)$ for positive vs negative.</li>
+<li>Including $\neg m\neg c$ (null count) inside $s(m)$ or $s(c)$: $s(m) = mc + m\neg c$ ONLY.</li>
+<li>Assuming $Kulc = 0.5$ means symmetric moderate association — ALWAYS check $IR$!</li>
+</ul></div>

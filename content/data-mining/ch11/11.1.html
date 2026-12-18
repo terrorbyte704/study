@@ -1,33 +1,131 @@
 <div class="callout intuition"><div class="callout-title">💡 Plain-English intuition</div>
-<p>Your bank sees millions of ordinary card payments a day. It doesn't care about the ordinary ones; it cares about the <b>handful that don't fit</b>: a huge purchase you'd never make, or two payments ten minutes apart in cities hundreds of kilometres away. <b>Outlier detection</b> is the data-mining task of automatically finding those "doesn't fit" points.</p></div>
+<p>A bank sees millions of ordinary card payments every day. It ignores the routine ones and hunts for the <b>handful that don't fit</b>—like a massive purchase you would never make, or two swipes ten minutes apart in cities hundreds of kilometres apart. <b>Outlier detection</b> automatically finds those rare observations, while separating them from harmless <b>noise</b> and emerging <b>novelties</b>.</p></div>
 
-<h3>Motivation: the credit-card example <span class="src">p. 3</span></h3>
-<ul>
-<li>Most credit-card transactions follow <b>normal spending patterns</b>, but some may be unusual. For example:
-  <ul><li>a transaction with an <b>unusually large amount</b>;</li>
-  <li><b>two transactions within 10 minutes</b> at locations <b>hundreds of kilometres apart</b> (physically impossible for one card holder → likely a stolen or cloned card).</li></ul></li>
-<li><b>Outlier detection</b> (also called <b>anomaly detection</b>) identifies data points that <b>behave very differently from what is expected</b>.</li>
-</ul>
+<h3>Motivation &amp; real-world applications <span class="src">p. 3</span></h3>
+<p><b>Outlier detection</b> (also called <b>anomaly detection</b>) identifies data points that <b>behave very differently from what is expected</b>. For example, in credit-card monitoring, most transactions follow normal spending patterns, whereas an <b>unusually large amount</b> or <b>two transactions within 10 minutes at locations hundreds of kilometres apart</b> signals a likely stolen or cloned card.</p>
 <div class="grid">
-<div class="tile"><h4>💳 Fraud detection</h4><p>Unusual purchases or locations on a card.</p></div>
-<div class="tile"><h4>🏥 Healthcare</h4><p>Abnormal readings or test results in a patient.</p></div>
-<div class="tile"><h4>🛡️ Cybersecurity</h4><p>Strange network traffic or login behaviour.</p></div>
-<div class="tile"><h4>⚙️ Equipment monitoring</h4><p>A sensor reading that signals a failing machine.</p></div>
-<div class="tile"><h4>📹 Surveillance</h4><p>Unusual activity in monitored areas.</p></div>
+<div class="tile"><h4>💳 Fraud detection</h4><p>Unusual purchase amounts or impossible transaction locations.</p></div>
+<div class="tile"><h4>🏥 Healthcare</h4><p>Abnormal vital signs or lab results in a patient.</p></div>
+<div class="tile"><h4>🛡️ Cybersecurity</h4><p>Strange network traffic spikes or suspicious login activity.</p></div>
+<div class="tile"><h4>⚙️ Equipment monitoring</h4><p>Sensor readings signalling a failing machine.</p></div>
+<div class="tile"><h4>📹 Surveillance</h4><p>Unusual movement or activity in monitored areas.</p></div>
 </div>
 
 <h3>Outlier detection vs. clustering <span class="src">p. 4</span></h3>
-<p>The two tasks are <b>highly related but different</b>: both analyse patterns in data, but they have <b>different goals</b>.</p>
+<p>Both tasks analyse patterns in the <b>same dataset</b>, so they are highly related, but they have <b>opposite goals</b>:</p>
 <table class="compare"><thead><tr><th></th><th>Clustering</th><th>Outlier detection</th></tr></thead><tbody>
-<tr><td>Purpose</td><td>Finds <b>groups of similar</b> data points</td><td>Finds data points that are <b>unusually different</b></td></tr>
-<tr><td>Focus</td><td><b>Common</b> patterns in the data</td><td><b>Unusual or exceptional</b> patterns</td></tr>
+<tr><td><b>Purpose</b></td><td>Finds <b>groups of similar</b> data points</td><td>Finds data points that are <b>unusually different</b></td></tr>
+<tr><td><b>Focus</b></td><td><b>Common</b> patterns in the data</td><td><b>Unusual or exceptional</b> patterns</td></tr>
+<tr><td><b>Study-hours example</b></td><td>Groups students with similar study habits &amp; scores (e.g. low/low, high/high)</td><td>Flags a student who <b>studies very little yet scores exceptionally high</b></td></tr>
 </tbody></table>
-<div class="worked"><div class="worked-title">🎓 Slide example: students' study hours vs. exam scores</div>
-<ul>
-<li><b>Clustering</b> groups students with <b>similar study habits and exam performance</b> (e.g. "studies a lot, scores high", "studies little, scores low").</li>
-<li><b>Outlier detection</b> flags a student whose performance is <b>very unusual</b>, such as someone who <b>studies very little but scores exceptionally high</b>.</li>
-<li>So the <b>same dataset</b> can be analysed for <b>two different purposes</b>.</li>
-</ul></div>
+
+<figure class="fig"><svg viewBox="0 0 660 225" width="660" role="img" aria-label="Side-by-side scatter plots of study hours versus exam scores comparing clustering groups with outlier detection">
+<!-- Left panel: Clustering -->
+<rect x="8" y="8" width="310" height="208" rx="10" class="f-card"/>
+<rect x="8" y="8" width="310" height="208" rx="10" class="s-line"/>
+<text x="24" y="30" font-size="13" font-weight="700" class="f-accent2">Clustering · common patterns</text>
+<line x1="42" y1="184" x2="296" y2="184" class="s-line" stroke-width="1.5"/>
+<line x1="42" y1="44" x2="42" y2="184" class="s-line" stroke-width="1.5"/>
+<text x="130" y="204" font-size="11" class="t-muted">Study hours →</text>
+<text x="16" y="122" font-size="11" class="t-muted" transform="rotate(-90 24 122)">Exam score</text>
+<ellipse cx="105" cy="148" rx="48" ry="26" class="s-accent2" stroke-width="1.8" stroke-dasharray="5 3"/>
+<ellipse cx="230" cy="82" rx="50" ry="28" class="s-accent" stroke-width="1.8" stroke-dasharray="5 3"/>
+<g class="f-accent2">
+  <circle cx="78" cy="158" r="4"/><circle cx="94" cy="146" r="4"/><circle cx="108" cy="154" r="4"/>
+  <circle cx="122" cy="140" r="4"/><circle cx="134" cy="150" r="4"/><circle cx="100" cy="136" r="4"/>
+</g>
+<g class="f-accent">
+  <circle cx="200" cy="92" r="4"/><circle cx="218" cy="84" r="4"/><circle cx="234" cy="76" r="4"/>
+  <circle cx="250" cy="86" r="4"/><circle cx="262" cy="72" r="4"/><circle cx="226" cy="68" r="4"/>
+</g>
+<circle cx="80" cy="66" r="4" class="f-muted"/>
+<text x="66" y="116" font-size="11" class="t-muted">Cluster 1</text>
+<text x="196" y="48" font-size="11" class="t-muted">Cluster 2</text>
+
+<!-- Right panel: Outlier Detection -->
+<rect x="342" y="8" width="310" height="208" rx="10" class="f-card"/>
+<rect x="342" y="8" width="310" height="208" rx="10" class="s-line"/>
+<text x="358" y="30" font-size="13" font-weight="700" class="f-hot">Outlier detection · unusual points</text>
+<line x1="376" y1="184" x2="630" y2="184" class="s-line" stroke-width="1.5"/>
+<line x1="376" y1="44" x2="376" y2="184" class="s-line" stroke-width="1.5"/>
+<text x="464" y="204" font-size="11" class="t-muted">Study hours →</text>
+<text x="350" y="122" font-size="11" class="t-muted" transform="rotate(-90 358 122)">Exam score</text>
+<g class="f-muted">
+  <circle cx="412" cy="158" r="4"/><circle cx="428" cy="146" r="4"/><circle cx="442" cy="154" r="4"/>
+  <circle cx="456" cy="140" r="4"/><circle cx="468" cy="150" r="4"/><circle cx="434" cy="136" r="4"/>
+  <circle cx="534" cy="92" r="4"/><circle cx="552" cy="84" r="4"/><circle cx="568" cy="76" r="4"/>
+  <circle cx="584" cy="86" r="4"/><circle cx="596" cy="72" r="4"/><circle cx="560" cy="68" r="4"/>
+</g>
+<circle cx="414" cy="66" r="16" class="s-hot" stroke-width="1.8" stroke-dasharray="4 3"/>
+<circle cx="414" cy="66" r="5.5" class="f-hot"/>
+<text x="436" y="62" font-size="11" font-weight="700" class="f-hot">Outlier (low study,</text>
+<text x="436" y="76" font-size="11" font-weight="700" class="f-hot">very high score)</text>
+<text x="488" y="152" font-size="11" class="t-muted">Normal data points</text>
+</svg><figcaption>Same study-hours vs. exam-scores dataset: clustering groups the two typical student profiles, while outlier detection isolates the single exceptional student.</figcaption></figure>
+
+<h3>What are outliers &amp; why do they occur? <span class="src">p. 6</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p>An <b>outlier</b> is a data point that is <b>significantly different from most other points</b> in a dataset and does <b>not follow the usual patterns or behaviour</b> observed in the data.</p></div>
+<p>Outliers arise from <b>three distinct causes</b>—only one of which is an error:</p>
+<div class="grid">
+<div class="tile"><h4>1 · Unusual events or behaviours</h4><p>A genuine rare event occurred (e.g. credit-card fraud, a machine breakdown, an exceptional exam score).</p></div>
+<div class="tile"><h4>2 · Measurement or data-entry errors</h4><p>Human typos (e.g. recording age as 250) or a faulty sensor producing corrupted numbers.</p></div>
+<div class="tile"><h4>3 · Changes in the data-generating process</h4><p>The underlying system generating the data shifted unexpectedly (e.g. a software update changes how logs are recorded).</p></div>
+</div>
+
+<h3>Outliers vs. noise vs. novelty <span class="src">pp. 7–8</span></h3>
+<p>Three concepts look similar at first glance but lead to completely different actions:</p>
+<table class="compare"><thead><tr><th></th><th>Noise <span class="src">p. 7</span></th><th>Outlier <span class="src">pp. 7–8</span></th><th>Novelty <span class="src">p. 8</span></th></tr></thead><tbody>
+<tr><td><b>Definition</b></td><td><b>Small, random</b> variations or errors with <b>no meaningful pattern</b></td><td>Points differing <b>significantly</b> from normal patterns</td><td><b>New</b> patterns or behaviours <b>not previously observed</b></td></tr>
+<tr><td><b>Slide example</b></td><td>Daily coffee varies slightly between <b>2 and 3 cups</b></td><td>Someone who normally drinks 2 cups suddenly drinks <b>15 cups</b>; an unusually large card transaction</td><td>A <b>new topic</b> becoming popular on social media</td></tr>
+<tr><td><b>What happens next</b></td><td>Usually <b>random and unimportant</b> (ignore / smooth out)</td><td>Treated as an <b>unusual observation</b> that may reveal events, errors, or changes needing <b>investigation</b></td><td>Once confirmed, <b>may become part of normal behaviour</b></td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 680 205" width="680" role="img" aria-label="Three-panel comparison of noise, outlier, and novelty over time">
+<!-- Panel 1: Noise -->
+<rect x="6" y="8" width="214" height="188" rx="10" class="f-card"/>
+<rect x="6" y="8" width="214" height="188" rx="10" class="s-line"/>
+<text x="20" y="30" font-size="13" font-weight="700" class="f-accent2">1 · Noise</text>
+<text x="20" y="46" font-size="11" class="t-muted">Small random jitter (ignore)</text>
+<line x1="26" y1="158" x2="204" y2="158" class="s-line"/>
+<line x1="26" y1="120" x2="204" y2="120" class="s-muted" stroke-dasharray="4 3"/>
+<polyline points="34,124 58,114 82,126 106,116 130,122 154,115 178,125 198,118" class="s-accent2" stroke-width="2.2"/>
+<g class="f-accent2"><circle cx="34" cy="124" r="3"/><circle cx="58" cy="114" r="3"/><circle cx="82" cy="126" r="3"/><circle cx="106" cy="116" r="3"/><circle cx="130" cy="122" r="3"/><circle cx="154" cy="115" r="3"/><circle cx="178" cy="125" r="3"/><circle cx="198" cy="118" r="3"/></g>
+<text x="28" y="178" font-size="11" class="t-muted">e.g. 2–3 cups of coffee/day</text>
+
+<!-- Panel 2: Outlier -->
+<rect x="233" y="8" width="214" height="188" rx="10" class="f-card"/>
+<rect x="233" y="8" width="214" height="188" rx="10" class="s-line"/>
+<text x="247" y="30" font-size="13" font-weight="700" class="f-hot">2 · Outlier</text>
+<text x="247" y="46" font-size="11" class="t-muted">Significant spike (investigate)</text>
+<line x1="253" y1="158" x2="431" y2="158" class="s-line"/>
+<line x1="253" y1="134" x2="431" y2="134" class="s-muted" stroke-dasharray="4 3"/>
+<polyline points="261,136 285,130 309,138 333,70 357,135 381,132 405,137 425,133" class="s-accent2" stroke-width="2.2"/>
+<g class="f-accent2"><circle cx="261" cy="136" r="3"/><circle cx="285" cy="130" r="3"/><circle cx="309" cy="138" r="3"/><circle cx="357" cy="135" r="3"/><circle cx="381" cy="132" r="3"/><circle cx="405" cy="137" r="3"/><circle cx="425" cy="133" r="3"/></g>
+<circle cx="333" cy="70" r="11" class="s-hot" stroke-width="1.6" stroke-dasharray="3 2"/>
+<circle cx="333" cy="70" r="4.5" class="f-hot"/>
+<text x="348" y="74" font-size="11" font-weight="700" class="f-hot">15 cups!</text>
+<text x="255" y="178" font-size="11" class="t-muted">Isolated jump; stays unusual</text>
+
+<!-- Panel 3: Novelty -->
+<rect x="460" y="8" width="214" height="188" rx="10" class="f-card"/>
+<rect x="460" y="8" width="214" height="188" rx="10" class="s-line"/>
+<text x="474" y="30" font-size="13" font-weight="700" class="f-accent">3 · Novelty</text>
+<text x="474" y="46" font-size="11" class="t-muted">New pattern → becomes normal</text>
+<line x1="480" y1="158" x2="658" y2="158" class="s-line"/>
+<line x1="480" y1="136" x2="554" y2="136" class="s-muted" stroke-dasharray="4 3"/>
+<line x1="564" y1="84" x2="658" y2="84" class="s-accent" stroke-dasharray="4 3"/>
+<polyline points="488,138 512,134 536,139 560,86 584,82 608,88 632,81 652,85" class="s-accent" stroke-width="2.2"/>
+<g class="f-accent2"><circle cx="488" cy="138" r="3"/><circle cx="512" cy="134" r="3"/><circle cx="536" cy="139" r="3"/></g>
+<g class="f-accent"><circle cx="560" cy="86" r="4"/><circle cx="584" cy="82" r="4"/><circle cx="608" cy="88" r="4"/><circle cx="632" cy="81" r="4"/><circle cx="652" cy="85" r="4"/></g>
+<text x="564" y="72" font-size="11" font-weight="700" class="f-accent">New normal</text>
+<text x="482" y="178" font-size="11" class="t-muted">e.g. new trending topic</text>
+</svg><figcaption>Noise stays small around the baseline; an outlier spikes away once; a novelty introduces a new pattern that persists and joins normal behaviour.</figcaption></figure>
 
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
-<p>Typical MCQ: "Which task aims to find data points that are unusually different?" → outlier detection (not clustering). Remember the two rows of the table, <b>Purpose</b> and <b>Focus</b>; a descriptive question can ask you to compare the two using exactly those words.</p></div>
+<ul><li><b>Clustering vs. outlier detection:</b> Memorise both table rows—<b>Purpose</b> (groups of similar points vs. unusually different points) and <b>Focus</b> (common patterns vs. unusual/exceptional patterns)—plus the study-hours vs. exam-scores example.</li>
+<li><b>Novelty vs. outlier trap:</b> If the stem says a <b>new pattern persists and becomes normal behaviour</b> (e.g. a trending topic, or a customer switching permanently to daily orders), pick <b>novelty detection</b>. A single unusual event to investigate is an <b>outlier</b>.</li>
+<li><b>Three causes (descriptive/TF):</b> Unusual events/behaviours, measurement/data-entry errors, and unexpected changes in the data-generating process.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Assuming every outlier is a data error—only one of the three causes is an error; fraud and equipment faults are <b>real, high-value</b> events.</li>
+<li>Calling small random variation (2 → 3 cups of coffee) an outlier—that is <b>noise</b>.</li></ul></div>
