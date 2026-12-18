@@ -171,8 +171,19 @@ def main():
                 m.update({"built": False, "subs": [], "cards": [], "qs": 0})
             ms["lectures"].append(m)
         man["subjects"].append(ms)
+    asset_sig = "".join(hashlib.sha1(read(os.path.join(ROOT, p)).encode()).hexdigest()[:8]
+                        for p in ("assets/styles.css", "assets/core.js", "assets/app.js", "assets/quiz.js", "assets/home.js")
+                        if os.path.exists(os.path.join(ROOT, p)))
+    build_v = hashlib.sha1((json.dumps(man, ensure_ascii=False) + asset_sig).encode()).hexdigest()[:8]
+    man["v"] = build_v
     atomic_write(os.path.join(ROOT, "subjects", "manifest.js"), "window.SH_MANIFEST=" + json.dumps(man, ensure_ascii=False, indent=1) + ";\n")
-    print("manifest written")
+    atomic_write(os.path.join(ROOT, "subjects", "version.json"), json.dumps({"v": build_v, "built": man["built"]}) + "\n")
+    for hf in ("index.html", "subject.html"):
+        hp = os.path.join(ROOT, hf)
+        if os.path.exists(hp):
+            h = re.sub(r'((?:href|src)="(?:assets|subjects)/[^"?]+)(?:\?v=[^"]*)?"', rf'\1?v={build_v}"', read(hp))
+            atomic_write(hp, h)
+    print(f"manifest & version.json written (v={build_v})")
 
 
 if __name__ == "__main__":

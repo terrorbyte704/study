@@ -64,4 +64,53 @@
   };
   SH.fmtDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : "—";
   SH.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* Live update checker for GitHub Pages (polls subjects/version.json without affecting localStorage progress) */
+  (function initUpdateNotifier() {
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    const curV = SH.manifest && (SH.manifest.v || SH.manifest.built);
+    if (!curV) return;
+    let dismissedV = null, lastCheck = 0;
+
+    function showToast(newV) {
+      if (dismissedV === newV || document.getElementById("updateToast")) return;
+      const el = document.createElement("div");
+      el.id = "updateToast";
+      el.className = "update-toast no-print";
+      el.setAttribute("role", "status");
+      el.innerHTML = `<span class="ut-msg"><b>✨ Study Hub updated</b><small>New content or fixes are ready. Your progress is safe.</small></span>` +
+        `<button class="btn small primary" id="utRefresh">↻ Refresh</button>` +
+        `<button class="btn small ghost" id="utDismiss" title="Dismiss" aria-label="Dismiss">✕</button>`;
+      document.body.appendChild(el);
+      el.querySelector("#utRefresh").onclick = () => {
+        const u = new URL(location.href);
+        u.searchParams.set("_u", newV);
+        location.replace(u.toString());
+      };
+      el.querySelector("#utDismiss").onclick = () => { dismissedV = newV; el.remove(); };
+    }
+
+    async function check() {
+      const now = Date.now();
+      if (now - lastCheck < 15000) return;
+      lastCheck = now;
+      try {
+        const res = await fetch("subjects/version.json?t=" + now, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const remoteV = data && (data.v || data.built);
+        if (remoteV && remoteV !== curV) showToast(remoteV);
+      } catch (e) {}
+    }
+
+    // Strip temporary cache-busting query param after reload so URLs stay clean
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has("_u")) { u.searchParams.delete("_u"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+    } catch (e) {}
+
+    setInterval(() => { if (!document.hidden) check(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+    window.addEventListener("DOMContentLoaded", () => setTimeout(check, 8000));
+  })();
 })();

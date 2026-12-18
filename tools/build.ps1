@@ -358,9 +358,29 @@ foreach ($s in $cfg.subjects) {
 }
 
 if (!$VerifyOnly) {
+  # Compute a combined build version hash from manifest + core assets so CSS/JS/lesson updates all trigger the live update toast
+  $assetSig = ""
+  foreach ($af in @("assets\styles.css", "assets\core.js", "assets\app.js", "assets\quiz.js", "assets\home.js")) {
+    $ap = Join-Path $ROOT $af
+    if (Test-Path $ap) { $assetSig += Get-Sha1Hex (Read-Utf8 $ap) 8 }
+  }
+  $preMan = $man | ConvertTo-Json -Depth 12 -Compress
+  $buildV = Get-Sha1Hex ($preMan + $assetSig) 8
+  $man["v"] = $buildV
   $manJson = $man | ConvertTo-Json -Depth 12
   Write-Utf8 (Join-Path (Join-Path $ROOT "subjects") "manifest.js") ("window.SH_MANIFEST=" + $manJson + ";`n")
-  Write-Host "`nBuilt subjects and wrote subjects/manifest.js"
+  $verJson = ([ordered]@{ v = $buildV; built = $man["built"] }) | ConvertTo-Json -Compress
+  Write-Utf8 (Join-Path (Join-Path $ROOT "subjects") "version.json") ($verJson + "`n")
+  # Stamp ?v=<buildV> onto local CSS/JS links in index.html and subject.html to bust browser caches on refresh
+  foreach ($hf in @("index.html", "subject.html")) {
+    $hp = Join-Path $ROOT $hf
+    if (Test-Path $hp) {
+      $html = Read-Utf8 $hp
+      $html = [regex]::Replace($html, '((?:href|src)="(?:assets|subjects)/[^"?]+)(?:\?v=[^"]*)?"', "`$1?v=$buildV`"")
+      Write-Utf8 $hp $html
+    }
+  }
+  Write-Host "`nBuilt subjects, subjects/manifest.js & subjects/version.json (v=$buildV)"
 }
 
 if ($totalErrors -gt 0) {
