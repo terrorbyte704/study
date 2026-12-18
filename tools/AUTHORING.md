@@ -115,3 +115,67 @@ Plain browser JS (ES2017+), no libraries, self-contained, no global variables ex
 ok-msg bad-msg btn small primary`. In JS strings, LaTeX backslashes must be doubled (`"\\frac{a}{b}"`) or use `String.raw`.
 Each lab must work: "New numbers" generates a fresh problem, the student types an answer, "Check" says correct/incorrect,
 and "Show steps" reveals the full working.
+
+---
+
+# Question bank (`questions.txt`)
+
+Questions live in `content/<sid>/<lec>/questions.txt`. Every question belongs to ONE sub-lesson (`sub=`). The engine shows
+them as the sub-lesson's **Concept check**, in the **Practice bank** (= the lecture's mastery exam when filtered), and in the
+**Exam simulator** (weighted by the blueprint). There are five formats, mirroring the real exam:
+
+```
+=== mcq | sub=6.17 | src=past:2023-220ai Q21 | marks=0.75
+Q: A COVID-19 patient tests <b>negative</b>. What is this outcome called?
+- True negative || A true negative needs the patient to really be healthy.
+* False negative || The patient is positive but the test says negative.
+- False positive || That is a healthy person testing positive.
+- True positive || The test would have to say positive.
+E: "False/True" = was the test right; "positive/negative" = what the test said.
+
+=== tf | sub=3.11 | src=past:2023-220ai Q30
+Q: Drill-across executes queries involving more than one fact table.
+ANS: true
+E: …                                   (for false statements add  FIX: <the corrected statement>)
+
+=== blank | sub=2.5 | src=twin:2024-221 Q1.8
+Q: The ______ displays the five-number summary.
+ANS: box plot | boxplot | box-plot      (first = official term, rest = accepted spellings)
+E: …
+
+=== calc | sub=11.8 | src=past:2024-221 Q9 | marks=3
+Q: <p>Five-number summary …</p><table class="data">…</table>
+ANS: IQR = 5.1
+ANS: Lower boundary = 2.85 ; tol=0.01   (one ANS per numeric answer; optional tolerance; percentages as numbers, e.g. 30)
+S: <ol class="steps"><li><b>Formula:</b> …</li><li><b>Substitute:</b> …</li><li><b>Compute:</b> …</li></ol>
+   (S: continues over following lines until the next key; full worked solution)
+E: …
+
+=== essay | sub=8.6 | src=past:2024-221 Q8 | marks=2
+Q: Explain why k-means is sensitive to outliers and how k-medoids helps.
+R: k-means minimises squared distances to a mean (centroid)
+R: one outlier drags the mean / squared error is dominated by it
+R: k-medoids uses an actual data point (medoid) as centre and absolute-error cost
+R: so outliers have far less influence → more robust
+M: <p>Model answer as a student should write it…</p>   (multi-line; for drawing questions: the drawing as SVG/table + what examiners look for)
+E: …
+```
+**Header:** `=== <type> | sub=<id> | src=<source> | marks=<n>` (marks optional). Sources:
+- `past:<exam> Q<n>`: a real past-final question, kept as close to verbatim as possible (fix typos only). Recollected questions
+  with missing options/numbers: reconstruct faithfully and say so in E:.
+- `twin:<exam> Q<n>`: a NEW question modelled on that past question (same concept/skill, new numbers or scenario, same difficulty).
+- `old:<exam> Q<n>`: a past-final question on material that is NOT in this term's slides. Answer it fully and say in E:
+  "Not in this term's slides; asked in <exam>." (Shown with an "Older syllabus" badge and excluded from the simulator.)
+- `gen`: a new practice question written from the lesson.
+
+**Rules**
+- Questions may only test what the lesson teaches (or, for `old:`, what the E:/M: itself explains).
+- Every MCQ: 4 options, exactly one `*`, and EVERY option has `|| why` (why right / why wrong, specific). Options are parallel
+  and similar in length; no "all of the above" unless the past exam used it; never put explanations in option text.
+  Across the file, spread correct letters evenly over A–D (~25% each) and make the correct option the longest ≤25% of the time.
+- True/False: about half false; every false one has FIX:. Blanks: the key term only; list accepted spellings.
+- Calculations: verify every number in Python; the S: solution shows Given → Formula → Substitute → Compute → Answer.
+- Descriptive: 3–6 R: marking points, as an examiner would tick them; M: is a complete, exam-length model answer.
+- Tables/data go in the stem as HTML tables (`<table class="data">`). Figures: inline SVG, or an image in img/.
+- Same HTML/KaTeX/escaping rules as lessons (`&lt;`, no currency `$`).
+- Run verify: it checks structure, MCQ letter balance and longest-option rate, and renders all math.

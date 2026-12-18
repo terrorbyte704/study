@@ -53,6 +53,73 @@ def atomic_write(path, text):
     os.replace(tmp, path)
 
 
+QTYPES = ("mcq", "tf", "blank", "essay", "calc")
+
+
+def parse_questions(path):
+    """questions.txt -> list of dicts. Block format (see tools/AUTHORING.md):
+    === mcq | sub=6.5 | src=past:2024-221 Q1.1 | marks=1
+    Q: stem (HTML, may continue on following lines)
+    - wrong option || why it is wrong
+    * correct option || why it is right
+    ANS: value            (tf: true/false · blank: term | alt | alt · calc: Label = 2.85 ; tol=0.01)
+    FIX: corrected statement (tf false)   R: rubric point (essay)   M: model answer (essay, multi-line)
+    S: worked solution (calc/any, multi-line)   E: core takeaway (all)"""
+    qs, cur, field = [], None, None
+    def flush():
+        if cur is not None:
+            for k in ("q", "model", "steps", "e", "fix"):
+                if isinstance(cur.get(k), str): cur[k] = cur[k].strip()
+            cur["id"] = hashlib.sha1((cur["type"] + cur.get("q", "")).encode()).hexdigest()[:10]
+            qs.append(cur)
+    for raw in read(path).splitlines():
+        line = raw.rstrip()
+        if line.startswith("==="):
+            flush()
+            parts = [x.strip() for x in line[3:].split("|")]
+            cur = {"type": parts[0].lower(), "options": [], "rubric": [], "parts": [], "q": ""}
+            for kv in parts[1:]:
+                if "=" in kv:
+                    k, v = kv.split("=", 1); cur[k.strip()] = v.strip()
+            field = None
+            continue
+        if cur is None or (not line.strip() and field not in ("q", "model", "steps", "e")):
+            continue
+        m = re.match(r"^(Q|ANS|FIX|R|M|S|E):\s?(.*)$", line)
+        if m:
+            k, v = m.group(1), m.group(2)
+            if k == "Q": cur["q"] = v; field = "q"
+            elif k == "E": cur["e"] = v; field = "e"
+            elif k == "FIX": cur["fix"] = v; field = "fix"
+            elif k == "M": cur["model"] = v; field = "model"
+            elif k == "S": cur["steps"] = v; field = "steps"
+            elif k == "R": cur["rubric"].append(v); field = None
+            elif k == "ANS":
+                field = None
+                if cur["type"] == "calc":
+                    val, tol = v, None
+                    if ";" in v:
+                        val, t = v.split(";", 1); t = t.strip()
+                        tol = float(t.split("=", 1)[1]) if t.startswith("tol") else None
+                    label, num = val.rsplit("=", 1) if "=" in val else ("Answer", val)
+                    cur["parts"].append({"label": label.strip(), "value": float(num.strip().rstrip("%")), "tol": tol})
+                elif cur["type"] == "tf":
+                    cur["ans"] = v.strip().lower().startswith("t")
+                else:
+                    cur["ans"] = [a.strip() for a in v.split("|") if a.strip()]
+            continue
+        om = re.match(r"^([-*])\s+(.*)$", line)
+        if om and cur["type"] == "mcq" and field != "model" and field != "steps":
+            t, _, why = om.group(2).partition("||")
+            cur["options"].append({"t": t.strip(), "why": why.strip(), "ok": om.group(1) == "*"})
+            field = None
+            continue
+        if field:
+            cur[field] = (cur.get(field) or "") + "\n" + line
+    flush()
+    return qs
+
+
 def build_lecture(sid, lec):
     d = os.path.join(C, sid, lec["id"])
     L = json.loads(read(os.path.join(d, "lecture.json")))
@@ -65,8 +132,13 @@ def build_lecture(sid, lec):
     cards = parse_cards(os.path.join(d, "cards.txt")) if os.path.exists(os.path.join(d, "cards.txt")) else []
     cheat = read(os.path.join(d, "cheatsheet.html")).strip() if os.path.exists(os.path.join(d, "cheatsheet.html")) else ""
     cheat = re.sub(r'src="img/', f'src="{img_base}', cheat)
+    qp = os.path.join(d, "questions.txt")
+    questions = parse_questions(qp) if os.path.exists(qp) else []
+    for q in questions:
+        for k in ("q", "model", "steps", "e", "fix"):
+            if q.get(k): q[k] = re.sub(r'src="img/', f'src="{img_base}', q[k])
     data = {"id": lec["id"], "n": lec["n"], "title": L.get("title", lec["title"]), "sources": lec["sources"],
-            "inExam": lec.get("inExam", True), "summary": L.get("summary", ""), "sublessons": subs, "cards": cards, "cheatsheet": cheat}
+            "inExam": lec.get("inExam", True), "summary": L.get("summary", ""), "sublessons": subs, "cards": cards, "cheatsheet": cheat, "questions": questions}
     key = json.dumps(f"{sid}/{lec['id']}")
     js = f"(window.SH_DATA=window.SH_DATA||{{}})[{key}]={json.dumps(data, ensure_ascii=False)};\n"
     lp = os.path.join(d, "labs.js")
@@ -77,7 +149,7 @@ def build_lecture(sid, lec):
     atomic_write(os.path.join(out, lec["id"] + ".js"), js)
     return {"built": True, "v": hashlib.sha1(js.encode()).hexdigest()[:8], "title": data["title"],
             "subs": [{"id": s["id"], "title": s["title"], "tier": s["tier"]} for s in subs],
-            "cards": [c["id"] for c in cards]}
+            "cards": [c["id"] for c in cards], "qs": len(questions)}
 
 
 def main():
@@ -96,7 +168,7 @@ def main():
                 except Exception as e:  # another lecture may be half-written; skip it, keep going
                     print(f"  SKIPPED {s['id']}/{lec['id']}: {type(e).__name__}: {e}")
             if not built:
-                m.update({"built": False, "subs": [], "cards": []})
+                m.update({"built": False, "subs": [], "cards": [], "qs": 0})
             ms["lectures"].append(m)
         man["subjects"].append(ms)
     atomic_write(os.path.join(ROOT, "subjects", "manifest.js"), "window.SH_MANIFEST=" + json.dumps(man, ensure_ascii=False, indent=1) + ";\n")

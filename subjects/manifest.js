@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-18T00:29",
+ "built": "2026-12-18T09:54",
  "subjects": [
   {
    "id": "data-mining",
@@ -8,32 +8,53 @@ window.SH_MANIFEST={
    "accent": "accent",
    "examDate": "2026-12-20",
    "exam": {
-    "format": "MCQ (OMR sheet) + descriptive questions · 35 marks",
+    "format": "MCQ (OMR) + descriptive questions · 35 marks",
     "scope": "All theory chapters except Chapter 1 (Introduction)",
     "notes": [
      "Formulas are given in the exam: understand them and practise applying them to data.",
      "Bring your own calculator.",
      "The OMR sheet answers are final, and two answers to one question score zero.",
-     "Leave time for the descriptive questions."
+     "Leave time for the descriptive questions.",
+     "Past finals had 13–25 MCQs plus ~8–10 descriptive questions (Apriori, FP-tree, k-means, divisive clustering, confusion-matrix metrics, IQR outliers, schemas, explain/compare)."
     ],
     "blueprint": [
      [
-      "CLO 1: Describe the main concepts in data mining and data warehousing",
-      9
+      "Data (Ch 2)",
+      5
      ],
      [
-      "CLO 2: Classify data based on the different data mining concepts and their applicability to different contexts",
-      12
+      "Association rules (Ch 4)",
+      4
      ],
      [
-      "CLO 3: Evaluate the use, delivery and management of data mining and warehousing approaches",
+      "Cluster analysis (Ch 8)",
+      6
+     ],
+     [
+      "Classification (Ch 6)",
       7
      ],
      [
-      "CLO 4: Apply different data management and analysis concepts to datasets to unearth new patterns of knowledge",
-      7
+      "Data warehousing & OLAP (Ch 3)",
+      2
+     ],
+     [
+      "Outlier analysis (Ch 11)",
+      3
+     ],
+     [
+      "Pattern mining (Ch 4)",
+      8
      ]
-    ]
+    ],
+    "simWeights": {
+     "ch02": 5,
+     "ch03": 2,
+     "ch04": 12,
+     "ch06": 7,
+     "ch08": 6,
+     "ch11": 3
+    }
    },
    "lectures": [
     {
@@ -43,7 +64,8 @@ window.SH_MANIFEST={
      "inExam": false,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "ch02",
@@ -51,7 +73,7 @@ window.SH_MANIFEST={
      "title": "Getting to Know Your Data",
      "inExam": true,
      "built": true,
-     "v": "6bb8c3e4",
+     "v": "7c3f79ca",
      "subs": [
       {
        "id": "2.1",
@@ -196,7 +218,8 @@ window.SH_MANIFEST={
       "400a6c43",
       "fa210b66",
       "93e4b873"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "ch03",
@@ -204,7 +227,7 @@ window.SH_MANIFEST={
      "title": "Data Warehousing and OLAP",
      "inExam": true,
      "built": true,
-     "v": "fcb1f0dd",
+     "v": "b88e874e",
      "subs": [
       {
        "id": "3.1",
@@ -320,7 +343,8 @@ window.SH_MANIFEST={
       "a822ef44",
       "e7632e42",
       "106d5fc6"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "ch04",
@@ -328,7 +352,7 @@ window.SH_MANIFEST={
      "title": "Pattern Mining: Basic Concepts and Methods",
      "inExam": true,
      "built": true,
-     "v": "71487fd8",
+     "v": "a134b8e6",
      "subs": [
       {
        "id": "4.1",
@@ -458,7 +482,8 @@ window.SH_MANIFEST={
       "c0e2ab03",
       "fd27c210",
       "0415ddb4"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "ch06",
@@ -466,7 +491,7 @@ window.SH_MANIFEST={
      "title": "Classification: Basic Concepts",
      "inExam": true,
      "built": true,
-     "v": "9af5bd30",
+     "v": "9477803b",
      "subs": [
       {
        "id": "6.1",
@@ -567,6 +592,11 @@ window.SH_MANIFEST={
        "id": "6.20",
        "title": "ROC curves, AUC & chapter summary",
        "tier": "A"
+      },
+      {
+       "id": "6.21",
+       "title": "Rule-based classification: coverage & accuracy (from past finals)",
+       "tier": "B"
       }
      ],
      "cards": [
@@ -639,8 +669,12 @@ window.SH_MANIFEST={
       "d9354a0f",
       "0fab5e53",
       "755253cb",
-      "576bccc9"
-     ]
+      "576bccc9",
+      "9a915c38",
+      "39d81dab",
+      "abedfc1e"
+     ],
+     "qs": 0
     },
     {
      "id": "ch08",
@@ -648,7 +682,7 @@ window.SH_MANIFEST={
      "title": "Cluster Analysis: Basic Concepts and Methods",
      "inExam": true,
      "built": true,
-     "v": "5b5412a2",
+     "v": "e0d13a0d",
      "subs": [
       {
        "id": "8.1",
@@ -719,6 +753,11 @@ window.SH_MANIFEST={
        "id": "8.14",
        "title": "Evaluating clustering: tendency, number of clusters, quality",
        "tier": "A"
+      },
+      {
+       "id": "8.15",
+       "title": "Divisive clustering with a minimum spanning tree (from past finals)",
+       "tier": "A"
       }
      ],
      "cards": [
@@ -779,8 +818,13 @@ window.SH_MANIFEST={
       "113f52f5",
       "66edf164",
       "529a4fbf",
-      "3daba9d7"
-     ]
+      "3daba9d7",
+      "67c24a1e",
+      "2de81bef",
+      "96dabad4",
+      "02784902"
+     ],
+     "qs": 0
     },
     {
      "id": "ch11",
@@ -788,7 +832,7 @@ window.SH_MANIFEST={
      "title": "Outlier Detection",
      "inExam": true,
      "built": true,
-     "v": "67ba4efd",
+     "v": "f9e6ad6d",
      "subs": [
       {
        "id": "11.1",
@@ -868,7 +912,8 @@ window.SH_MANIFEST={
       "99416632",
       "cc886bbf",
       "b7a6b95b"
-     ]
+     ],
+     "qs": 47
     }
    ]
   },
@@ -909,7 +954,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l02",
@@ -918,7 +964,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l03",
@@ -926,7 +973,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "8c1568c5",
+     "v": "94d73239",
      "subs": [
       {
        "id": "3.1",
@@ -1034,7 +1081,8 @@ window.SH_MANIFEST={
       "c12a0cbe",
       "16623d53",
       "8602b324"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "l04",
@@ -1042,7 +1090,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 2)",
      "inExam": true,
      "built": true,
-     "v": "6d4d3f5a",
+     "v": "4405f8e8",
      "subs": [
       {
        "id": "4.1",
@@ -1141,7 +1189,8 @@ window.SH_MANIFEST={
       "933e018f",
       "2f5870f9",
       "d994cf99"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "l05",
@@ -1149,7 +1198,7 @@ window.SH_MANIFEST={
      "title": "Informed Search Algorithms",
      "inExam": true,
      "built": true,
-     "v": "cfdd648e",
+     "v": "d777b55a",
      "subs": [
       {
        "id": "5.1",
@@ -1233,7 +1282,8 @@ window.SH_MANIFEST={
       "3b0b6583",
       "963f6d8e",
       "ebcc2fcc"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "l06",
@@ -1242,7 +1292,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l07",
@@ -1250,7 +1301,7 @@ window.SH_MANIFEST={
      "title": "Logical Agents",
      "inExam": true,
      "built": true,
-     "v": "cd980bf2",
+     "v": "e9b6b84c",
      "subs": [
       {
        "id": "7.1",
@@ -1366,7 +1417,8 @@ window.SH_MANIFEST={
       "6f94dd40",
       "a513b495",
       "b4eefa58"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "l08",
@@ -1374,7 +1426,7 @@ window.SH_MANIFEST={
      "title": "Expert Systems",
      "inExam": true,
      "built": true,
-     "v": "b1e0e745",
+     "v": "736355cc",
      "subs": [
       {
        "id": "8.1",
@@ -1548,7 +1600,8 @@ window.SH_MANIFEST={
       "2a5fecfe",
       "d2ae7a25",
       "2572640c"
-     ]
+     ],
+     "qs": 0
     },
     {
      "id": "l09",
@@ -1557,7 +1610,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l10",
@@ -1566,7 +1620,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l11",
@@ -1575,7 +1630,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l12",
@@ -1584,7 +1640,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     }
    ]
   },
@@ -1610,7 +1667,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l02",
@@ -1619,7 +1677,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l03",
@@ -1628,7 +1687,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l04",
@@ -1637,7 +1697,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l05",
@@ -1646,7 +1707,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l06",
@@ -1655,7 +1717,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l07",
@@ -1664,7 +1727,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l08",
@@ -1673,7 +1737,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l09",
@@ -1682,7 +1747,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l10",
@@ -1691,7 +1757,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l13",
@@ -1700,7 +1767,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l14",
@@ -1709,7 +1777,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l15",
@@ -1718,7 +1787,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     }
    ]
   },
@@ -1751,7 +1821,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l02",
@@ -1760,7 +1831,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l03",
@@ -1769,7 +1841,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l04",
@@ -1778,7 +1851,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l05",
@@ -1787,7 +1861,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l06",
@@ -1796,7 +1871,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l07",
@@ -1805,7 +1881,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l08",
@@ -1814,7 +1891,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l09",
@@ -1823,7 +1901,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l10",
@@ -1832,7 +1911,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l11",
@@ -1841,7 +1921,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l12",
@@ -1850,7 +1931,8 @@ window.SH_MANIFEST={
      "inExam": true,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l13",
@@ -1859,7 +1941,8 @@ window.SH_MANIFEST={
      "inExam": false,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     },
     {
      "id": "l14",
@@ -1868,7 +1951,8 @@ window.SH_MANIFEST={
      "inExam": false,
      "built": false,
      "subs": [],
-     "cards": []
+     "cards": [],
+     "qs": 0
     }
    ]
   }

@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, "content")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build import parse_cards, read  # noqa
+from build import parse_cards, parse_questions, read  # noqa
 
 VOID = {"br", "hr", "img", "input", "wbr", "col", "source", "area", "meta", "link"}
 HTML_TAGS = set("""a abbr b blockquote br caption code col colgroup dd del details dfn div dl dt em figcaption figure h2 h3 h4 h5 h6 hr i img
@@ -159,6 +159,53 @@ def verify_lecture(sid, lec, src_dir, katex_jobs):
     for i, c in enumerate(cards):
         if c["sub"] not in ids: E.append(f"card {i + 1} '{c['q'][:40]}': @sub '{c['sub']}' is not a sublesson id")
         frags.append((f"card{i + 1}", c["q"] + "\n" + c["a"]))
+    # questions
+    qp = os.path.join(d, "questions.txt")
+    qs = parse_questions(qp) if os.path.exists(qp) else []
+    idx_count, longest_ok, n_mcq = [0] * 6, 0, 0
+    seen = set()
+    for i, q in enumerate(qs, 1):
+        tag = f"Q{i}({q['type']} {q.get('sub')})"
+        if q["id"] in seen: E.append(f"{tag}: duplicate question stem")
+        seen.add(q["id"])
+        if q["type"] not in ("mcq", "tf", "blank", "essay", "calc"): E.append(f"{tag}: unknown type"); continue
+        if q.get("sub") not in ids: E.append(f"{tag}: sub '{q.get('sub')}' is not a sublesson id")
+        src = q.get("src", "")
+        if not re.match(r"^(past|twin|old):\S|^gen$", src): E.append(f"{tag}: src must be past:<exam> …, twin:<exam> …, old:<exam> … or gen (got '{src}')")
+        if not q.get("q"): E.append(f"{tag}: empty stem")
+        if not q.get("e"): W.append(f"{tag}: no E: core takeaway")
+        if q["type"] == "mcq":
+            ok = [k for k, o in enumerate(q["options"]) if o["ok"]]
+            if len(q["options"]) < 3: E.append(f"{tag}: needs ≥3 options")
+            if len(ok) != 1: E.append(f"{tag}: needs exactly one correct option (*), has {len(ok)}")
+            for k, o in enumerate(q["options"]):
+                if not o["why"]: E.append(f"{tag}: option {'ABCDEF'[k]} has no '|| why' explanation")
+            if len(ok) == 1 and len(q["options"]) == 4:
+                n_mcq += 1; idx_count[ok[0]] += 1
+                L = [len(re.sub(r"<[^>]+>|\$", "", o["t"])) for o in q["options"]]
+                if L[ok[0]] == max(L) and L.count(max(L)) == 1: longest_ok += 1
+                if min(L) and max(L) > 2.2 * min(L) + 12: W.append(f"{tag}: option lengths very uneven {L}")
+        elif q["type"] == "tf":
+            if "ans" not in q: E.append(f"{tag}: missing ANS: true/false")
+            elif q["ans"] is False and not q.get("fix"): E.append(f"{tag}: false statement needs FIX: corrected statement")
+        elif q["type"] == "blank":
+            if not q.get("ans"): E.append(f"{tag}: missing ANS")
+            if "__" not in q["q"]: W.append(f"{tag}: stem has no ____ blank")
+        elif q["type"] == "essay":
+            if len(q["rubric"]) < 2: E.append(f"{tag}: needs ≥2 R: marking points")
+            if not q.get("model"): E.append(f"{tag}: needs M: model answer")
+        elif q["type"] == "calc":
+            if not q["parts"]: E.append(f"{tag}: needs ANS: Label = number")
+            if not q.get("steps"): E.append(f"{tag}: needs S: step-by-step solution")
+        body = q["q"] + "\n" + "\n".join(o["t"] + " " + o["why"] for o in q["options"]) + "\n" + "\n".join(q["rubric"])
+        for k in ("model", "steps", "e", "fix"):
+            if q.get(k): body += "\n" + q[k]
+        frags.append((tag, body))
+    if n_mcq >= 8:
+        share = [round(c / n_mcq, 2) for c in idx_count[:4]]
+        if max(share) > 0.38 or min(share) < 0.12: W.append(f"MCQ correct-letter distribution unbalanced A-D = {share}")
+        if longest_ok / n_mcq > 0.35: W.append(f"correct option is the longest in {longest_ok}/{n_mcq} MCQs (aim ≤25%)")
+    if qs: print(f"   {sid}/{lec['id']}: {len(qs)} questions ({n_mcq} 4-option MCQs, A-D {idx_count[:4]}, longest-correct {longest_ok})")
     for name, h in frags:
         ch = Checker(); ch.feed(h); ch.finish()
         E += [f"{name}: {e}" for e in ch.errors]

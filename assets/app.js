@@ -83,8 +83,8 @@
     { id: "learn", icon: "📖", label: "Lessons", desc: "0-to-100 lessons, lecture by lecture", href: () => learnHref() },
     { id: "cards", icon: "🔁", label: "Flashcards", desc: "Key facts with spaced repetition" , href: "#/cards" },
     { id: "cheat", icon: "📋", label: "Cheat Sheet", desc: "Formulas, tables, must-know facts", href: "#/cheat" },
-    { id: "practice", icon: "🔥", label: "Practice Bank", desc: "Past exams + twins (coming)", href: "#/practice", soon: true },
-    { id: "sim", icon: "🎯", label: "Exam Simulator", desc: "Timed, blueprint-matched (coming)", href: "#/sim", soon: true },
+    { id: "practice", icon: "🔥", label: "Practice Bank", desc: "Past finals, exam twins & practice — every format", href: "#/practice", soon: !BUILT.some((l) => l.qs) },
+    { id: "sim", icon: "🎯", label: "Exam Simulator", desc: "Timed mock final, weighted by the blueprint", href: "#/sim", soon: !BUILT.some((l) => l.qs) },
   ];
   function learnHref() {
     const last = SH.store.get(K("last"), null);
@@ -157,6 +157,8 @@
   async function route() {
     closeDrawers();
     const r = parse();
+    if (window.SH.quiz && r.mode !== "sim") SH.quiz.useStore(SID + ":qa", false);
+    if (simTimer && r.mode !== "sim") { clearInterval(simTimer); simTimer = null; }
     const m = MODES.find((x) => x.id === r.mode) || MODES[0];
     $("#modeLabel").textContent = m.label;
     renderModeMenu(m.id); applyPin(); updateProgress();
@@ -166,7 +168,9 @@
       if (r.mode === "learn") await viewLearn(r.a, r.b, cls);
       else if (r.mode === "cards") await viewCards(cls);
       else if (r.mode === "cheat") await viewCheat(cls);
-      else if (r.mode === "practice" || r.mode === "sim") viewSoon(m, cls);
+      else if ((r.mode === "practice" || r.mode === "sim") && m.soon) viewSoon(m, cls);
+      else if (r.mode === "practice") await viewPractice(r.a, r.b, cls);
+      else if (r.mode === "sim") await viewSim(cls);
       else viewOverview(cls);
     } catch (e) {
       console.error(e);
@@ -204,7 +208,7 @@
         <div class="kpi"><b>${p.pct}%</b><span>Sub-lessons complete (${p.n}/${p.total})</span></div>
         <div class="kpi"><b>${BUILT.length}/${LECS.filter((l) => l.inExam).length}</b><span>Exam lectures ready</span></div>
         <div class="kpi"><b>${c.due}</b><span>Flashcards due (${c.total} total)</span></div>
-        <div class="kpi"><b>${hy.length}</b><span>High-yield (tier A) sub-lessons</span></div>
+        <div class="kpi"><b>${BUILT.reduce((a, l) => a + (l.qs || 0), 0)}</b><span>Practice questions (past finals, twins, practice)</span></div>
       </div>
       <h2>Lectures</h2>
       <div class="lec-grid">${LECS.map((l) => {
@@ -217,7 +221,7 @@
           <div class="row" style="font-size:.78rem;gap:.8rem"><span><span class="tdot A"></span> ${t.A} A</span><span><span class="tdot B"></span> ${t.B} B</span><span><span class="tdot C"></span> ${t.C} C</span><span class="faint">${l.subs.length} sub-lessons · ${(l.cards || []).length} cards</span></div>
           <div class="bar"><i style="width:${pc}%"></i></div>
           <div class="lc-foot"><a class="btn small primary" href="#/learn/${l.id}/${(l.subs.find((x) => !done[l.id + "/" + x.id]) || l.subs[0]).id}">${dn ? (dn === l.subs.length ? "Review" : "Continue") : "Start"}</a>
-            <a class="btn small" href="#/learn/${l.id}/all">Whole lecture</a><span class="spacer"></span><span class="faint" style="font-size:.8rem">${dn}/${l.subs.length}</span></div></div>`;
+            <a class="btn small" href="#/learn/${l.id}/all">Whole lecture</a>${l.qs ? `<a class="btn small" href="#/practice/${l.id}">🎯 ${l.qs} Qs</a>` : ""}<span class="spacer"></span><span class="faint" style="font-size:.8rem">${dn}/${l.subs.length}</span></div></div>`;
       }).join("")}</div>
       ${hy.length ? `<h2>🔥 High-yield sub-lessons (tier A)</h2><div class="panel"><ol class="hy-list">${hy.map(({ l, x }) =>
         `<li><a href="#/learn/${l.id}/${x.id}">${esc(x.id)} ${esc(x.title)}</a> ${done[l.id + "/" + x.id] ? "✓" : ""}</li>`).join("")}</ol></div>` : ""}`;
@@ -237,11 +241,14 @@
     const i = sub ? subs.indexOf(sub) : -1;
     const prev = sub ? (i > 0 ? `#/learn/${lec.id}/${subs[i - 1].id}` : lecIdx > 0 ? `#/learn/${BUILT[lecIdx - 1].id}/${BUILT[lecIdx - 1].subs[BUILT[lecIdx - 1].subs.length - 1].id}` : null) : null;
     const nextLec = BUILT[lecIdx + 1];
-    const next = sub ? (i < subs.length - 1 ? `#/learn/${lec.id}/${subs[i + 1].id}` : nextLec ? `#/learn/${nextLec.id}/${nextLec.subs[0].id}` : "#/") : null;
-    const nextLabel = sub && i === subs.length - 1 ? (nextLec ? `Mark complete & start Lecture ${nextLec.n} →` : "Mark complete & finish →") : "Mark complete & next lesson →";
+    const next = sub ? (i < subs.length - 1 ? `#/learn/${lec.id}/${subs[i + 1].id}` : (D.questions || []).length ? `#/practice/${lec.id}` : nextLec ? `#/learn/${nextLec.id}/${nextLec.subs[0].id}` : "#/") : null;
+    const lastSub = sub && i === subs.length - 1;
+    const lecHasQs = (D.questions || []).length > 0;
+    const nextLabel = lastSub ? (lecHasQs ? `Mark complete & take the Lecture ${lec.n} mastery exam →` : nextLec ? `Mark complete & start Lecture ${nextLec.n} →` : "Mark complete & finish →") : "Mark complete & next lesson →";
     const hideComp = SH.store.get("hideCompanion", false);
     const cards = D.cards || [];
     const myCards = sub ? cards.filter((c) => c.sub === sub.id) : [];
+    const myQs = sub ? (D.questions || []).filter((q) => q.sub === sub.id).sort((a, b) => qRank(a) - qRank(b)) : [];
     const isDone = sub && done[lec.id + "/" + sub.id];
 
     const subHtml = (s) => `<div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="tier ${s.tier}"><span class="tdot ${s.tier}"></span>Tier ${s.tier}</span>
@@ -266,7 +273,8 @@
         ${!whole && !hideComp ? `<aside class="companion">
           ${myCards.length ? `<div class="panel"><h3>🔑 Key facts — test yourself</h3>${myCards.map((c) => `<div class="fact"><div class="fq">${c.q}</div><div class="fa">${c.a}</div></div>`).join("")}
             <div class="faint" style="font-size:.78rem">Click a fact to reveal the answer.</div></div>` : ""}
-          <div class="panel" style="opacity:.92"><h3>🧪 Concept check</h3><div class="muted" style="font-size:.88rem">Practice questions will appear here once the question bank is generated (after past exams are added).</div></div>
+          ${myQs.length ? `<div class="panel"><h3>🧪 Concept check · ${myQs.length} question${myQs.length > 1 ? "s" : ""}</h3><div class="qlist">${myQs.slice(0, 4).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div>
+            ${myQs.length > 4 ? `<a class="btn small" style="margin-top:.8rem" href="#/practice/${lec.id}/${sub.id}">All ${myQs.length} questions for ${esc(sub.id)} →</a>` : ""}</div>` : ""}
           <div class="panel outline"><h3>🗂 Lecture ${lec.n} outline</h3>${subs.map((s) => `<a class="${s.id === sub.id ? "cur" : ""}" href="#/learn/${lec.id}/${s.id}"><span class="ok">${done[lec.id + "/" + s.id] ? "✓" : ""}</span><span class="tdot ${s.tier}"></span><span>${esc(s.id)} ${esc(s.title)}</span></a>`).join("")}</div>
         </aside>` : ""}
       </div>`;
@@ -354,6 +362,149 @@
     enhance(view, null);
   }
 
+  /* ---------------- questions: practice bank & simulator ---------------- */
+  const qRank = (q) => { const s = q.src || "gen"; return s.startsWith("past:") ? 0 : s.startsWith("twin:") ? 1 : s.startsWith("old:") ? 3 : 2; };
+  const QTYPES = { mcq: "MCQ", tf: "True / False", blank: "Fill in the blank", essay: "Descriptive", calc: "Calculation" };
+  function allQuestions() {
+    const out = [];
+    BUILT.forEach((l) => { const D = SH.data[SID + "/" + l.id]; (D.questions || []).forEach((q) => out.push({ q, l, D })); });
+    return out;
+  }
+  const whereOf = ({ l, D, q }) => { const s = D.sublessons.find((x) => x.id === q.sub); return `Lecture ${l.n} · <a href="#/learn/${l.id}/${q.sub}">${esc(q.sub)} ${s ? esc(s.title) : ""}</a>`; };
+  SH.quiz && SH.quiz.bind(view, SID, () => { if (parse().mode === "sim" && sim && sim.done) paintSimResults(); else updateQStats(); });
+  function updateQStats() { const el = $("#qstats"); if (el && el._calc) el.innerHTML = el._calc(); }
+
+  async function viewPractice(lecId, subId, cls) {
+    view.className = cls; view.innerHTML = '<div class="empty">Loading questions…</div>';
+    await loadAll();
+    const f = Object.assign({ lec: "all", type: "all", src: "all", status: "all" }, SH.store.get(K("pf"), {}));
+    if (lecId) f.lec = lecId;
+    const sub = subId || null;
+    let shown = 20;
+    const lec = BUILT.find((l) => l.id === f.lec);
+    function list() {
+      const A = SH.quiz.answers(), F = SH.quiz.flags();
+      return allQuestions().filter(({ q, l }) =>
+        (f.lec === "all" || l.id === f.lec) && (!sub || q.sub === sub) && (f.type === "all" || q.type === f.type) &&
+        (f.src === "all" || (q.src || "gen").startsWith(f.src)) &&
+        (f.status === "all" || (f.status === "new" && !A[q.id]) || (f.status === "wrong" && A[q.id] && A[q.id].ok === false) || (f.status === "flag" && F[q.id]))
+      ).sort((a, b) => (a.l.n - b.l.n) || a.q.sub.localeCompare(b.q.sub, undefined, { numeric: true }) || (qRank(a.q) - qRank(b.q)));
+    }
+    function paint() {
+      const items = list();
+      const opt = (k, v, t) => `<option value="${v}" ${f[k] === v ? "selected" : ""}>${t}</option>`;
+      view.innerHTML = `<div class="hero"><div><div class="crumb">${lec ? "Lecture " + lec.n + " · " + esc(lec.title) : esc(S.name)}</div>
+          <h1>${lec ? `🎯 Lecture ${lec.n} mastery exam${sub ? " · " + esc(sub) : ""}` : "🔥 Practice bank"}</h1></div>
+          <div class="row"><span class="muted" id="qstats"></span>
+          <button class="btn small" id="qReset">↺ Reset answers in this list</button></div></div>
+        <div class="filters no-print">
+          <select id="fLec">${opt("lec", "all", "All lectures")}${BUILT.filter((l) => l.qs).map((l) => opt("lec", l.id, `Lecture ${l.n}: ${esc(l.title)} (${l.qs})`)).join("")}</select>
+          <select id="fType">${opt("type", "all", "All formats")}${Object.entries(QTYPES).map(([k, v]) => opt("type", k, v)).join("")}</select>
+          <select id="fSrc">${opt("src", "all", "All sources")}${opt("src", "past", "📜 Past finals only")}${opt("src", "twin", "🔁 Exam twins only")}${opt("src", "gen", "✏️ Practice only")}${opt("src", "old", "⚠️ Older-syllabus only")}</select>
+          <select id="fStatus">${opt("status", "all", "Any status")}${opt("status", "new", "Unanswered")}${opt("status", "wrong", "Got wrong")}${opt("status", "flag", "🚩 Flagged")}</select>
+          ${sub ? `<a class="btn small" href="#/practice/${f.lec}">✕ Only ${esc(sub)} — show whole lecture</a>` : ""}
+          <span class="faint" style="font-size:.85rem">${items.length} question${items.length === 1 ? "" : "s"} · click an option again to undo</span></div>
+        ${items.length ? `<div class="qlist">${items.slice(0, shown).map((it, k) => SH.quiz.html(it.q, k + 1, { showWhere: whereOf(it) })).join("")}</div>
+          ${items.length > shown ? `<div style="text-align:center;margin-top:1.2rem"><button class="btn" id="qMore">Show ${Math.min(20, items.length - shown)} more (${items.length - shown} left)</button></div>` : ""}`
+          : '<div class="empty"><div class="big">🎉</div>No questions match these filters.</div>'}`;
+      const stats = $("#qstats");
+      stats._calc = () => { const A = SH.quiz.answers(); const done = items.filter((it) => A[it.q.id]); const ok = done.filter((it) => A[it.q.id].ok === true).length; return `${done.length}/${items.length} answered · ${ok} correct`; };
+      updateQStats();
+      const save = () => SH.store.set(K("pf"), { type: f.type, src: f.src, status: f.status });
+      $("#fLec").onchange = (e) => { location.hash = e.target.value === "all" ? "#/practice" : "#/practice/" + e.target.value; };
+      $("#fType").onchange = (e) => { f.type = e.target.value; save(); shown = 20; paint(); };
+      $("#fSrc").onchange = (e) => { f.src = e.target.value; save(); shown = 20; paint(); };
+      $("#fStatus").onchange = (e) => { f.status = e.target.value; save(); shown = 20; paint(); };
+      $("#qReset").onclick = () => { if (confirm("Clear your answers for the " + items.length + " questions in this list?")) { SH.quiz.clear(items.map((it) => it.q.id)); paint(); } };
+      const more = $("#qMore"); if (more) more.onclick = () => { shown += 20; paint(); };
+      enhance(view, null);
+    }
+    paint();
+  }
+
+  /* exam simulator */
+  let sim = null, simTimer = null;
+  async function viewSim(cls) {
+    view.className = cls; view.innerHTML = '<div class="empty">Loading…</div>';
+    await loadAll();
+    if (sim && !sim.done && sim.endAt > Date.now()) return paintSim();
+    if (sim && sim.done) return paintSim();
+    const cfg = Object.assign({ obj: 15, desc: 6, min: 75, prefer: true }, SH.store.get(K("simcfg"), {}));
+    const pool = allQuestions().filter((it) => it.l.inExam !== false && !(it.q.src || "").startsWith("old:"));
+    const W = (S.exam && S.exam.simWeights) || {};
+    view.innerHTML = `<div class="hero"><div><h1>🎯 Exam simulator</h1><div class="muted">A fresh mock final drawn from ${pool.length} questions, weighted by the blueprint marks per chapter. Answers stay hidden until you submit.</div></div></div>
+      <div class="panel"><div class="sim-form">
+        <label>Objective questions (MCQ / T-F / blank)<input type="number" id="sObj" min="0" max="60" value="${cfg.obj}"></label>
+        <label>Descriptive & calculation questions<input type="number" id="sDesc" min="0" max="20" value="${cfg.desc}"></label>
+        <label>Time limit (minutes)<input type="number" id="sMin" min="5" max="240" value="${cfg.min}"></label>
+        <label>Question sources<select id="sPref"><option value="1" ${cfg.prefer ? "selected" : ""}>Prefer past finals & exam twins</option><option value="0" ${cfg.prefer ? "" : "selected"}>Mix everything evenly</option></select></label>
+      </div>
+      ${Object.keys(W).length ? `<div class="faint" style="font-size:.85rem">Chapter weights (blueprint marks): ${BUILT.filter((l) => W[l.id]).map((l) => `Lecture ${l.n} = ${W[l.id]}`).join(" · ")}</div>` : ""}
+      <div style="margin-top:1rem"><button class="btn primary" id="sStart">▶ Start the exam</button></div></div>`;
+    $("#sStart").onclick = () => {
+      const c = { obj: +$("#sObj").value || 0, desc: +$("#sDesc").value || 0, min: +$("#sMin").value || 60, prefer: $("#sPref").value === "1" };
+      SH.store.set(K("simcfg"), c);
+      const pick = (types, n) => {
+        const cand = pool.filter((it) => types.includes(it.q.type));
+        const byLec = {}; cand.forEach((it) => (byLec[it.l.id] = byLec[it.l.id] || []).push(it));
+        const lecs = Object.keys(byLec); if (!lecs.length || !n) return [];
+        const w = lecs.map((id) => W[id] || 1), tot = w.reduce((a, b) => a + b, 0);
+        let alloc = lecs.map((id, k) => ({ id, exact: (n * w[k]) / tot }));
+        alloc.forEach((a) => (a.n = Math.min(Math.floor(a.exact), byLec[a.id].length)));
+        let left = n - alloc.reduce((a, b) => a + b.n, 0);
+        alloc.sort((a, b) => (b.exact - Math.floor(b.exact)) - (a.exact - Math.floor(a.exact)));
+        for (let guard = 0; left > 0 && guard < 500; guard++) { const a = alloc[guard % alloc.length]; if (a.n < byLec[a.id].length) { a.n++; left--; } }
+        const out = [];
+        alloc.forEach((a) => {
+          const arr = labUtil.shuffle(byLec[a.id]).sort((x, y) => c.prefer ? (qRank(x.q) > 1 ? 1 : 0) - (qRank(y.q) > 1 ? 1 : 0) : 0);
+          out.push(...arr.slice(0, a.n));
+        });
+        return out.sort((x, y) => x.l.n - y.l.n);
+      };
+      const items = [...pick(["mcq", "tf", "blank"], c.obj), ...pick(["essay", "calc"], c.desc)];
+      SH.store.del(SID + ":sim");
+      sim = { items, endAt: Date.now() + c.min * 60000, min: c.min, done: false };
+      paintSim();
+    };
+  }
+  function fmtT(ms) { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
+  function paintSim() {
+    SH.quiz.useStore(SID + ":sim", !sim.done);
+    view.innerHTML = `<div class="sim-bar no-print">${sim.done ? `<b>📊 Results</b>` : `<span class="sim-timer" id="sTime">${fmtT(sim.endAt - Date.now())}</span><span class="muted" id="sProg"></span>`}
+        <span class="spacer"></span>${sim.done ? `<button class="btn" id="sNew">↺ New exam</button>` : `<button class="btn" id="sQuit">✕ Abandon</button><button class="btn primary" id="sSubmit">Submit exam</button>`}</div>
+      <div id="sRes"></div>
+      <div class="qlist">${sim.items.map((it, k) => SH.quiz.html(it.q, k + 1, { showWhere: sim.done ? whereOf(it) : `Lecture ${it.l.n}` })).join("")}</div>`;
+    enhance(view, null);
+    const prog = () => { const A = SH.quiz.answers(); const el = $("#sProg"); if (el) el.textContent = `${sim.items.filter((it) => A[it.q.id]).length}/${sim.items.length} answered`; };
+    if (!sim.done) {
+      prog(); view.addEventListener("click", prog); view.addEventListener("input", prog);
+      clearInterval(simTimer);
+      simTimer = setInterval(() => { const el = $("#sTime"); const left = sim.endAt - Date.now(); if (el) { el.textContent = fmtT(left); el.classList.toggle("low", left < 5 * 60000); } if (left <= 0) submitSim(); }, 1000);
+      $("#sSubmit").onclick = () => { const A = SH.quiz.answers(); const n = sim.items.filter((it) => !A[it.q.id] && it.q.type !== "essay").length; if (!n || confirm(n + " objective question(s) unanswered. Submit anyway?")) submitSim(); };
+      $("#sQuit").onclick = () => { if (confirm("Abandon this exam?")) { sim = null; clearInterval(simTimer); route(); } };
+    } else {
+      $("#sNew").onclick = () => { sim = null; route(); };
+      paintSimResults();
+    }
+  }
+  function submitSim() {
+    clearInterval(simTimer); simTimer = null;
+    const A = SH.quiz.answers();
+    sim.items.forEach((it) => { if (it.q.type === "essay" && !A[it.q.id]) A[it.q.id] = { ok: null, got: [], score: 0, t: Date.now() }; });
+    SH.store.set(SID + ":sim", A);
+    sim.done = true; window.scrollTo({ top: 0 }); paintSim();
+  }
+  function paintSimResults() {
+    const el = $("#sRes"); if (!el || !sim) return;
+    const by = {}; let got = 0, max = 0;
+    sim.items.forEach((it) => { const s = SH.quiz.score(it.q); got += s.got; max += s.max; const b = (by[it.l.id] = by[it.l.id] || { l: it.l, got: 0, max: 0 }); b.got += s.got; b.max += s.max; });
+    const pct = max ? Math.round((100 * got) / max) : 0;
+    const essays = sim.items.filter((it) => it.q.type === "essay").length;
+    el.innerHTML = `<div class="panel" style="margin-bottom:1.4rem"><div class="row" style="align-items:baseline;gap:1rem"><div class="countdown">${pct}%</div><div class="muted">${+got.toFixed(2)} / ${max} marks${essays ? ` · tick the marking points on the ${essays} descriptive answer${essays > 1 ? "s" : ""} below to update your score` : ""}</div></div>
+      <div style="margin-top:.8rem">${Object.values(by).sort((a, b) => a.l.n - b.l.n).map((b) => { const p = b.max ? Math.round((100 * b.got) / b.max) : 0;
+        return `<div class="res-row"><span>Lecture ${b.l.n}: ${esc(b.l.title)}</span><div class="bar"><i style="width:${p}%;${p < 60 ? "background:var(--hot)" : ""}"></i></div><span>${p}% ${p < 60 ? `<a href="#/practice/${b.l.id}" title="Practise this lecture">→</a>` : ""}</span></div>`; }).join("")}</div></div>`;
+  }
+
   function viewSoon(m, cls) {
     view.className = cls;
     view.innerHTML = `<div class="empty"><div class="big">${m.icon}</div><h2>${m.label}</h2>
@@ -370,6 +521,7 @@
     BUILT.forEach((l) => {
       const D = SH.data[SID + "/" + l.id];
       D.sublessons.forEach((s) => index.push({ title: `${s.id} ${s.title}`, sub: `Lecture ${l.n} · ${D.title}`, text: strip(s.html), href: `#/learn/${l.id}/${s.id}` }));
+      (D.questions || []).forEach((q) => index.push({ title: "❓ " + strip(q.q).slice(0, 110), sub: `Question · Lecture ${l.n} · ${q.sub}`, text: strip((q.options || []).map((o) => o.t).join(" ") + " " + (q.e || "")), href: `#/practice/${l.id}/${q.sub}` }));
       (D.cards || []).forEach((c) => index.push({ title: "🔑 " + strip(c.q), sub: `Key fact · Lecture ${l.n}`, text: strip(c.a), href: `#/learn/${l.id}/${c.sub}` }));
     });
     index.forEach((e) => { e.lt = e.title.toLowerCase(); e.lx = e.text.toLowerCase(); });
