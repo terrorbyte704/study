@@ -259,6 +259,7 @@
     view.innerHTML = `
       <div class="lesson-head"><div><div class="crumb">Lecture ${lec.n} · ${esc(D.sources.join(" + "))}</div>
         <h1 style="margin:.1em 0 0">${esc(D.title)}</h1></div><span class="spacer"></span>
+        <button class="btn small" id="btnExplain" title="Open or close every ➕ explanation on this page">➕ Expand all explanations</button>
         ${hasComp ? `<button class="btn small hide-sm" id="btnComp">${hideComp ? "◧ Show side panel" : "◨ Hide side panel"}</button>` : ""}
         ${D.inExam === false ? '<span class="badge hot">Not in the final</span>' : ""}</div>
       <nav class="sub-chips">${subs.map((s) => `<a class="chip ${sub && s.id === sub.id ? "cur" : ""} ${done[lec.id + "/" + s.id] ? "done" : ""}" href="#/learn/${lec.id}/${s.id}"><span class="tdot ${s.tier}"></span>${esc(s.id)} ${esc(s.title)}</a>`).join("")}
@@ -282,6 +283,11 @@
     const comp = $(".companion"); if (comp) typeset(comp);
     $$("[data-dir]").forEach((a) => a.addEventListener("click", () => (navDir = a.dataset.dir)));
     const bc = $("#btnComp"); if (bc) bc.onclick = () => { SH.store.set("hideCompanion", !hideComp); route(); };
+    const be = $("#btnExplain"), exps = $$("details.explain", $("#article"));
+    if (be) {
+      if (!exps.length) be.remove();
+      else be.onclick = () => { const open = !exps.every((d) => d.open); exps.forEach((d) => (d.open = open)); be.textContent = open ? "➖ Collapse all explanations" : "➕ Expand all explanations"; };
+    }
     if (sub) {
       $("#btnDone").onclick = () => { const k = lec.id + "/" + sub.id; if (done[k]) delete done[k]; else done[k] = true; SH.store.set(K("done"), done); route(); };
       $("#btnNext").addEventListener("click", () => { done[lec.id + "/" + sub.id] = true; SH.store.set(K("done"), done); });
