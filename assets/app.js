@@ -98,14 +98,24 @@
   }
   const modeMenu = $("#modeMenu"), lecDrawer = $("#lecDrawer");
   let pinned = SH.store.get("pinModes", false);
+  let hideProg = SH.store.get("hideProg", false);
+  function applyHideProg() {
+    const pw = $("#progWrap"); if (pw) pw.classList.toggle("hidden", hideProg);
+    const cb = $("#hideProg"); if (cb) cb.checked = hideProg;
+  }
+  const progWrap = $("#progWrap");
+  if (progWrap) progWrap.onclick = () => { hideProg = true; SH.store.set("hideProg", true); applyHideProg(); };
+  applyHideProg();
   function renderModeMenu(cur) {
     modeMenu.innerHTML = `<div class="mode-grid">${MODES.map((m) => {
       const href = typeof m.href === "function" ? m.href() : m.href;
       return `<a class="mode-item ${m.id === cur ? "cur" : ""} ${m.soon ? "soon" : ""}" href="${href}"><span style="font-size:1.35rem">${m.icon}</span><span><b>${m.label}</b><small>${m.desc}</small></span></a>`;
     }).join("")}</div>
     <div class="mode-foot"><label><input type="checkbox" id="pinModes" ${pinned ? "checked" : ""}> Keep toolbar pinned</label>
+    <label><input type="checkbox" id="hideProg" ${hideProg ? "checked" : ""}> Hide top progress</label>
     <span class="spacer"></span><button class="btn small ghost" id="btnReset">↺ Reset this subject's progress</button></div>`;
     $("#pinModes").onchange = (e) => { pinned = e.target.checked; SH.store.set("pinModes", pinned); applyPin(); };
+    $("#hideProg").onchange = (e) => { hideProg = e.target.checked; SH.store.set("hideProg", hideProg); applyHideProg(); };
     $("#btnReset").onclick = () => {
       if (!confirm("Reset lesson progress and flashcard history for " + S.name + "?")) return;
       ["done", "cards", "last"].forEach((k) => SH.store.del(K(k)));
