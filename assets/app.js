@@ -99,12 +99,21 @@
   const modeMenu = $("#modeMenu"), lecDrawer = $("#lecDrawer");
   let pinned = SH.store.get("pinModes", false);
   let hideProg = SH.store.get("hideProg", false);
+  const EYE_ON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const EYE_OFF = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
   function applyHideProg() {
     const pw = $("#progWrap"); if (pw) pw.classList.toggle("hidden", hideProg);
+    const btn = $("#btnProgToggle");
+    if (btn) {
+      btn.innerHTML = hideProg ? EYE_OFF : EYE_ON;
+      btn.title = hideProg ? "Show progress" : "Hide progress";
+      btn.setAttribute("aria-label", btn.title);
+      btn.classList.toggle("on", hideProg);
+    }
     const cb = $("#hideProg"); if (cb) cb.checked = hideProg;
   }
-  const progWrap = $("#progWrap");
-  if (progWrap) progWrap.onclick = () => { hideProg = true; SH.store.set("hideProg", true); applyHideProg(); };
+  const btnProgToggle = $("#btnProgToggle");
+  if (btnProgToggle) btnProgToggle.onclick = () => { hideProg = !hideProg; SH.store.set("hideProg", hideProg); applyHideProg(); };
   applyHideProg();
   function renderModeMenu(cur) {
     modeMenu.innerHTML = `<div class="mode-grid">${MODES.map((m) => {
