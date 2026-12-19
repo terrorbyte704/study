@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
-    "built":  "2026-12-19T13:23",
+    "built":  "2026-12-19T16:45",
     "subjects":  [
                      {
                          "id":  "data-mining",
@@ -207,7 +207,7 @@ window.SH_MANIFEST={
                                               "title":  "Pattern Mining: Basic Concepts and Methods",
                                               "inExam":  true,
                                               "built":  true,
-                                              "v":  "e9790487",
+                                              "v":  "979af43f",
                                               "subs":  [
                                                            {
                                                                "id":  "4.1",
@@ -1098,5 +1098,5 @@ window.SH_MANIFEST={
                                       ]
                      }
                  ],
-    "v":  "89249f9c"
+    "v":  "3052c996"
 };

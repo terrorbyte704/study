@@ -356,7 +356,7 @@ labs.fpmine = function (el, u) {
     },
     body: function (st) {
       return H.dbTable(st.db, [100, 200, 300, 400, 500]) + '<div>min_support = 3, f-list = <b>' + st.fp.flist.join("-") + '</b>. The FP-tree:</div><figure class="fig">' + H.fpSvg(st.fp.root, st.it) + '</figure>' +
-        '<div>For item <b>' + st.it + '</b> (red): write the conditional pattern base as <code>path:count</code> pairs (e.g. <code>fca:2, cb:1</code>, paths in f-list order), and all frequent patterns containing ' + st.it + ' (letters, comma-separated, e.g. <code>' + st.it + ', c' + st.it + '</code>).</div>';
+        '<div>For item <b>' + st.it + '</b> (red): write the conditional pattern base as <code>path:count</code> pairs (e.g. <code>fca:2, cb:1</code>, paths in f-list order), and all frequent patterns containing ' + st.it + ' (e.g. <code>' + st.it + ', c' + st.it + '</code> or with counts <code>' + st.it + ':3, c' + st.it + ':3</code>).</div>';
     },
     fields: [{ k: "b", label: "Conditional pattern base", w: "16em" }, { k: "p", label: "Frequent patterns with " + "the item", w: "16em" }],
     check: function (st, v) {
@@ -368,7 +368,19 @@ labs.fpmine = function (el, u) {
         got[m[1]] = (got[m[1]] || 0) + parseInt(m[2], 10);
       });
       var okB = okFmt && v.b !== "" && JSON.stringify(Object.keys(got).sort().map(function (k) { return k + got[k]; })) === JSON.stringify(Object.keys(want).sort().map(function (k) { return k + want[k]; }));
-      return [["Pattern base", okB], ["Patterns", H.sameSets(H.parseSets(v.p, true), st.pats.map(function (x) { return x.k.split("").sort().join(""); }))]];
+      // Accept either bare patterns ("f, bf, cf, bcf") or pattern:count ("f:3, bf:3, cf:3, bcf:3")
+      var wantP = {}; st.pats.forEach(function (x) { wantP[x.k.split("").sort().join("")] = x.s; });
+      var gotP = [], okP = (v.p || "").trim() !== "";
+      (v.p || "").toLowerCase().replace(/[{}()]/g, " ").split(/[,;]+/).forEach(function (x) {
+        x = x.replace(/\s+/g, ""); if (!x) return;
+        var m = x.match(/^([a-z]+)(?::(\d+))?$/);
+        if (!m) { okP = false; return; }
+        var key = m[1].split("").sort().join("");
+        if (m[2] !== undefined && wantP[key] !== parseInt(m[2], 10)) okP = false;
+        gotP.push(key);
+      });
+      okP = okP && H.sameSets(gotP, Object.keys(wantP));
+      return [["Pattern base", okB], ["Patterns", okP]];
     },
     steps: function (st) {
       return '<ol class="steps"><li><b>Follow ' + st.it + '\'s nodes:</b> ' + st.fp.nodes[st.it].map(function (n) {
