@@ -175,6 +175,7 @@
     const r = parse();
     if (window.SH.quiz && r.mode !== "sim") SH.quiz.useStore(SID + ":qa", false);
     if (simTimer && r.mode !== "sim") { clearInterval(simTimer); simTimer = null; }
+    if (ovTimer && r.mode !== "overview") { clearInterval(ovTimer); ovTimer = null; }
     const m = MODES.find((x) => x.id === r.mode) || MODES[0];
     $("#modeLabel").textContent = m.label;
     renderModeMenu(m.id); applyPin(); updateProgress();
@@ -196,8 +197,14 @@
   window.addEventListener("hashchange", route);
 
   /* ---------------- overview ---------------- */
+  let ovTimer = null;
   function viewOverview(cls) {
+    if (ovTimer) { clearInterval(ovTimer); ovTimer = null; }
     const p = SH.progress(S), c = SH.cardsDue(S), days = SH.daysUntil(S.examDate), ex = S.exam || {};
+    const examAt = SH.examAt(S), ms = examAt ? examAt.getTime() - Date.now() : null;
+    const isPast = ms != null ? ms <= 0 : (days != null && days < 0);
+    const isLive = ms != null && ms > 0 && ms < 36 * 3600000;
+    const timeStr = SH.fmtTime(S);
     const hy = [];
     BUILT.forEach((l) => l.subs.forEach((x) => { if (x.tier === "A") hy.push({ l, x }); }));
     const bp = ex.blueprint || [];
@@ -210,8 +217,9 @@
         ${c.total ? `<a class="btn" href="#/cards">🔁 ${c.due} flashcards due</a>` : ""}<a class="btn" href="#/cheat">📋 Cheat sheet</a></div></div>
       <div class="exam-box">
         <div class="panel"><div class="muted" style="font-size:.82rem;margin-bottom:.35rem">FINAL EXAM</div>
-          <div class="countdown">${days == null ? "—" : days < 0 ? "Done" : days}<small>${days != null && days >= 0 ? (days === 1 ? "day left" : "days left") : ""}</small></div>
-          <div class="muted" style="margin-top:.3rem">${esc(SH.fmtDate(S.examDate))}</div>
+          ${isLive ? `<div class="countdown live" id="ovCd">${SH.fmtCountdown(ms)}<small>left</small></div>`
+            : `<div class="countdown">${days == null ? "—" : isPast ? "Done" : days}<small>${days != null && !isPast ? (days === 1 ? "day left" : "days left") : ""}</small></div>`}
+          <div class="muted" style="margin-top:.3rem">${esc(SH.fmtDate(S.examDate))}${timeStr ? " · " + esc(timeStr) : ""}</div>
           <div style="margin-top:.7rem"><b>Format:</b> ${esc(ex.format || "Not given yet")}</div>
           ${ex.scope ? `<div><b>Scope:</b> ${esc(ex.scope)}</div>` : ""}
           ${(ex.notes || []).length ? `<ul style="margin:.6rem 0 0;padding-left:1.2rem">${ex.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
@@ -242,6 +250,14 @@
       }).join("")}</div>
       ${hy.length ? `<h2>🔥 High-yield sub-lessons (tier A)</h2><div class="panel"><ol class="hy-list">${hy.map(({ l, x }) =>
         `<li><a href="#/learn/${l.id}/${x.id}">${esc(x.id)} ${esc(x.title)}</a> ${done[l.id + "/" + x.id] ? "✓" : ""}</li>`).join("")}</ol></div>` : ""}`;
+    if (isLive) {
+      ovTimer = setInterval(() => {
+        const el = $("#ovCd"); if (!el) { clearInterval(ovTimer); ovTimer = null; return; }
+        const left = examAt.getTime() - Date.now();
+        if (left <= 0) { el.classList.remove("live"); el.innerHTML = "Done"; clearInterval(ovTimer); ovTimer = null; }
+        else el.innerHTML = `${SH.fmtCountdown(left)}<small>left</small>`;
+      }, 1000);
+    }
   }
 
   /* ---------------- learn ---------------- */

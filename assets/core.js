@@ -54,6 +54,25 @@
     const now = new Date(); now.setHours(0, 0, 0, 0);
     return Math.round((t - now) / 86400000);
   };
+  SH.examAt = function (s) {
+    if (!s || !s.examDate) return null;
+    const time = s.examTime || "09:00";
+    const tz = s.examTz || "+03:00";
+    return new Date(`${s.examDate}T${time}:00${tz}`);
+  };
+  SH.msUntil = (s) => { const d = SH.examAt(s); return d ? d.getTime() - Date.now() : null; };
+  SH.fmtTime = function (s) {
+    if (!s || !s.examTime) return "";
+    const [hh, mm] = s.examTime.split(":").map(Number);
+    const ap = hh >= 12 ? "PM" : "AM";
+    const h12 = hh % 12 || 12;
+    return `${h12}:${String(mm || 0).padStart(2, "0")} ${ap} KSA`;
+  };
+  SH.fmtCountdown = function (ms) {
+    const sec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
   SH.whenText = function (d) {
     const n = SH.daysUntil(d);
     if (n == null) return "Date not set";

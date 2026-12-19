@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
-    "built":  "2026-12-19T13:15",
+    "built":  "2026-12-19T13:17",
     "subjects":  [
                      {
                          "id":  "data-mining",
@@ -7,6 +7,8 @@ window.SH_MANIFEST={
                          "name":  "Data Mining \u0026 Warehousing",
                          "accent":  "accent",
                          "examDate":  "2026-12-20",
+                         "examTime":  "12:00",
+                         "examTz":  "+03:00",
                          "exam":  {
                                       "format":  "MCQ (OMR) + descriptive questions · 35 marks",
                                       "scope":  "All theory chapters except Chapter 1 (Introduction)",
@@ -470,6 +472,8 @@ window.SH_MANIFEST={
                          "name":  "Artificial Intelligence Principles",
                          "accent":  "info",
                          "examDate":  "2026-12-24",
+                         "examTime":  "09:00",
+                         "examTz":  "+03:00",
                          "exam":  {
                                       "format":  "35 marks (question types not announced yet)",
                                       "scope":  "All listed topics",
@@ -672,6 +676,8 @@ window.SH_MANIFEST={
                          "name":  "Mobile Application Programming",
                          "accent":  "violet",
                          "examDate":  "2026-12-28",
+                         "examTime":  "09:00",
+                         "examTz":  "+03:00",
                          "exam":  {
                                       "format":  "",
                                       "scope":  "",
@@ -873,6 +879,8 @@ window.SH_MANIFEST={
                          "name":  "Parallel Computing",
                          "accent":  "warn",
                          "examDate":  "2026-12-31",
+                         "examTime":  "09:00",
+                         "examTz":  "+03:00",
                          "exam":  {
                                       "format":  "MCQ / True-False (30 marks) + Essay (10 marks) = 40 marks",
                                       "scope":  "Lectures 1–12. Lectures 13 (CUDA) and 14 (Quantum) are not examined.",
@@ -1090,5 +1098,5 @@ window.SH_MANIFEST={
                                       ]
                      }
                  ],
-    "v":  "f212a2b5"
+    "v":  "3e5dbf1a"
 };

@@ -3,26 +3,55 @@
   const SH = window.SH, esc = SH.esc;
   const root = document.getElementById("subjects");
   const subjects = SH.manifest.subjects.slice().sort((a, b) => {
-    const da = SH.daysUntil(a.examDate), db = SH.daysUntil(b.examDate);
-    const ka = da == null ? 9999 : da < 0 ? 10000 - da : da;
-    const kb = db == null ? 9999 : db < 0 ? 10000 - db : db;
+    const ma = SH.msUntil(a), mb = SH.msUntil(b);
+    const ka = ma == null ? 1e15 : ma < 0 ? 1e16 - ma : ma;
+    const kb = mb == null ? 1e15 : mb < 0 ? 1e16 - mb : mb;
     return ka - kb;
   });
 
+  const LIVE_LIMIT = 36 * 3600000;
+  let tickTimer = null;
+
+  function tickCountdowns() {
+    document.querySelectorAll("[data-exam-at]").forEach((el) => {
+      const ms = +el.dataset.examAt - Date.now();
+      if (ms <= 0) {
+        el.classList.remove("live");
+        el.innerHTML = `✓<small></small>`;
+        const sub = el.parentElement && el.parentElement.querySelector(".when-sub");
+        if (sub) sub.textContent = "Exam started · " + (el.dataset.examLabel || "");
+      } else {
+        el.innerHTML = `${SH.fmtCountdown(ms)}<small>left</small>`;
+      }
+    });
+  }
+
   function render() {
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
     if (!subjects.length) { root.innerHTML = '<div class="empty"><div class="big">📭</div>No subjects yet.</div>'; return; }
+    let hasLive = false;
     root.innerHTML = subjects.map((s, i) => {
       const p = SH.progress(s), c = SH.cardsDue(s), days = SH.daysUntil(s.examDate);
+      const examAt = SH.examAt(s), ms = examAt ? examAt.getTime() - Date.now() : null;
+      const isPast = ms != null ? ms <= 0 : (days != null && days < 0);
+      const isLive = ms != null && ms > 0 && ms < LIVE_LIMIT;
+      if (isLive) hasLive = true;
       const built = s.lectures.filter((l) => l.built).length;
       const examLecs = s.lectures.filter((l) => l.inExam).length;
       const last = SH.store.get(s.id + ":last", null);
       const href = "subject.html?s=" + encodeURIComponent(s.id);
       const cont = last ? `${href}#/learn/${last.lec}/${last.sub}` : href + "#/";
-      return `<article class="subj-card ${days != null && days < 0 ? "past" : ""}" style="--sc:var(--${s.accent || "accent"});animation-delay:${i * 60}ms">
+      const timeStr = SH.fmtTime(s);
+      const dateLabel = SH.fmtDate(s.examDate) + (timeStr ? " · " + timeStr : "");
+      const cdHtml = isLive
+        ? `<div class="countdown live" data-exam-at="${examAt.getTime()}" data-exam-label="${esc(dateLabel)}">${SH.fmtCountdown(ms)}<small>left</small></div>`
+        : `<div class="countdown">${days == null ? "—" : isPast ? "✓" : days}<small>${days != null && !isPast ? (days === 1 ? "day" : "days") : ""}</small></div>`;
+      const whenSub = isPast ? "Exam done" : isLive ? "⏱ Live countdown" : SH.whenText(s.examDate);
+      return `<article class="subj-card ${isPast ? "past" : ""}" style="--sc:var(--${s.accent || "accent"});animation-delay:${i * 60}ms">
         <div class="code">${esc(s.code || "")}</div>
         <h2>${esc(s.name)}</h2>
-        <div class="when"><div class="countdown">${days == null ? "—" : days < 0 ? "✓" : days}<small>${days != null && days >= 0 ? (days === 1 ? "day" : "days") : ""}</small></div>
-          <div class="muted">${esc(SH.whenText(s.examDate))} · ${esc(SH.fmtDate(s.examDate))}</div></div>
+        <div class="when">${cdHtml}
+          <div class="muted when-sub">${esc(whenSub)} · ${esc(dateLabel)}</div></div>
         <div class="muted" style="font-size:.88rem">${esc((s.exam && s.exam.format) || "Exam format not given yet")}</div>
         <div><div class="row" style="justify-content:space-between;font-size:.82rem" ><span class="muted">Lessons read</span><span>${p.n}/${p.total} · ${p.pct}%</span></div>
           <div class="bar" style="margin-top:.3rem"><i style="width:${p.pct}%"></i></div></div>
@@ -36,6 +65,7 @@
         </div>
       </article>`;
     }).join("");
+    if (hasLive) tickTimer = setInterval(tickCountdowns, 1000);
   }
   render();
 
