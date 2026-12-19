@@ -115,6 +115,45 @@
   const btnProgToggle = $("#btnProgToggle");
   if (btnProgToggle) btnProgToggle.onclick = () => { hideProg = !hideProg; SH.store.set("hideProg", hideProg); applyHideProg(); };
   applyHideProg();
+
+  /* Top-right live exam countdown (shown only when < 36h until this subject's exam; 1-click hide/unhide) */
+  let hideCd = SH.store.get("hideCd", false);
+  const topExamAt = SH.examAt ? SH.examAt(S) : null;
+  const CD_LIMIT = 36 * 3600000;
+  let topCdTimer = null;
+  function isTopCdActive() {
+    if (!topExamAt) return false;
+    const ms = topExamAt.getTime() - Date.now();
+    return ms > 0 && ms < CD_LIMIT;
+  }
+  function paintTopCd() {
+    const btn = $("#btnTopCd");
+    if (!btn) return;
+    if (!isTopCdActive()) {
+      btn.hidden = true;
+      if (topCdTimer) { clearInterval(topCdTimer); topCdTimer = null; }
+      return;
+    }
+    btn.hidden = false;
+    btn.classList.toggle("is-hidden", hideCd);
+    if (hideCd) {
+      btn.innerHTML = `<span class="cd-ico">⏱</span>${EYE_OFF}`;
+      btn.title = "Show exam countdown";
+    } else {
+      const ms = topExamAt.getTime() - Date.now();
+      btn.innerHTML = `<span class="cd-ico">⏱</span><span class="cd-val">${SH.fmtCountdown(ms)}</span>${EYE_ON}`;
+      btn.title = "Click to hide exam countdown";
+    }
+    btn.setAttribute("aria-label", btn.title);
+    const cb = $("#hideCd"); if (cb) cb.checked = hideCd;
+  }
+  const btnTopCd = $("#btnTopCd");
+  if (btnTopCd) {
+    btnTopCd.onclick = () => { hideCd = !hideCd; SH.store.set("hideCd", hideCd); paintTopCd(); };
+    paintTopCd();
+    if (isTopCdActive()) topCdTimer = setInterval(paintTopCd, 1000);
+  }
+
   function renderModeMenu(cur) {
     modeMenu.innerHTML = `<div class="mode-grid">${MODES.map((m) => {
       const href = typeof m.href === "function" ? m.href() : m.href;
@@ -122,9 +161,11 @@
     }).join("")}</div>
     <div class="mode-foot"><label><input type="checkbox" id="pinModes" ${pinned ? "checked" : ""}> Keep toolbar pinned</label>
     <label><input type="checkbox" id="hideProg" ${hideProg ? "checked" : ""}> Hide top progress</label>
+    ${isTopCdActive() ? `<label><input type="checkbox" id="hideCd" ${hideCd ? "checked" : ""}> Hide exam countdown</label>` : ""}
     <span class="spacer"></span><button class="btn small ghost" id="btnReset">↺ Reset this subject's progress</button></div>`;
     $("#pinModes").onchange = (e) => { pinned = e.target.checked; SH.store.set("pinModes", pinned); applyPin(); };
     $("#hideProg").onchange = (e) => { hideProg = e.target.checked; SH.store.set("hideProg", hideProg); applyHideProg(); };
+    const hcb = $("#hideCd"); if (hcb) hcb.onchange = (e) => { hideCd = e.target.checked; SH.store.set("hideCd", hideCd); paintTopCd(); };
     $("#btnReset").onclick = () => {
       if (!confirm("Reset lesson progress and flashcard history for " + S.name + "?")) return;
       ["done", "cards", "last"].forEach((k) => SH.store.del(K(k)));
