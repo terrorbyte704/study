@@ -1,0 +1,235 @@
+<h3>IF–THEN production rules &amp; the six kinds of rules <span class="src">pp. 34–35</span></h3>
+<p>Most rule-based expert systems represent knowledge as <b>IF–THEN production rules</b>. Multiple conditions can be joined by <b>AND</b>, <b>OR</b>, or both. The <b>ELSE</b> branch is optional and executes <b>only if the IF conditions are false</b>.</p>
+
+<div class="grid two">
+<div class="tile"><h4>Conjunctive (AND) rule</h4><pre><code>IF &lt;Condition 1&gt; AND &lt;Condition 2&gt; ...
+   AND &lt;Condition n&gt;
+THEN &lt;Action 1&gt;
+ELSE &lt;Action 2&gt;</code></pre></div>
+<div class="tile"><h4>Disjunctive (OR) rule</h4><pre><code>IF &lt;Condition 1&gt; OR &lt;Condition 2&gt; ...
+   OR &lt;Condition n&gt;
+THEN &lt;Action 1&gt;
+ELSE &lt;Action 2&gt;</code></pre></div>
+</div>
+
+<table class="compare"><thead><tr><th>Kind of Rule (p. 35)</th><th>What It Expresses</th><th>Slide Example</th></tr></thead><tbody>
+<tr><td><b>Relation</b></td><td>Cause-and-effect or factual link between conditions and a state</td><td><code>IF the fuel tank is empty THEN the car won't start</code></td></tr>
+<tr><td><b>Recommendation</b></td><td>Suggested advice or helpful action (not mandatory)</td><td><code>IF autumn AND cloudy AND light rain forecast THEN take an umbrella</code></td></tr>
+<tr><td><b>Directive</b></td><td>Direct command / concrete corrective action to execute</td><td><code>IF the car won't start AND the tank is empty THEN refuel</code></td></tr>
+<tr><td><b>Strategy</b></td><td>Ordered multi-step plan or sequence of troubleshooting actions</td><td><code>IF the car won't start THEN check the tank (step 1); then the battery (step 2)</code></td></tr>
+<tr><td><b>Heuristic</b></td><td>Expert rule-of-thumb combining practical clues / sensory observations</td><td><code>IF liquid AND pH &lt; 6 AND vinegar smell THEN acetic acid</code></td></tr>
+<tr><td><b>Numeric</b></td><td>Rule driven by explicit numerical thresholds / comparisons</td><td><code>IF age &lt; 18 AND withdrawal &gt; 1000 THEN parent's signature required</code></td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: how to tell the 6 kinds of rules apart on an exam</summary><div>
+<p>Look at the <b>THEN part</b> (what the rule concludes) and the <b>conditions</b>:</p>
+<ul>
+<li><b>Relation:</b> Just states a fact or cause → effect (<i>"IF winter THEN weather is cold"</i> or <i>"IF tank is empty THEN car won't start"</i>). Nobody is told what to do.</li>
+<li><b>Recommendation vs. Directive:</b> A <b>Recommendation</b> is gentle advice (<i>"take an umbrella"</i>), whereas a <b>Directive</b> is a direct fix/order for a fault (<i>"refuel"</i>).</li>
+<li><b>Strategy:</b> Gives a <b>step-by-step sequence</b> (step 1, then step 2).</li>
+<li><b>Heuristic:</b> A practical lab or field <b>shortcut / rule of thumb</b> (e.g. spotting acetic acid from pH and a vinegar smell).</li>
+<li><b>Numeric:</b> Driven by <b>number cutoffs</b> like <code>age &lt; 18</code> and <code>withdrawal &gt; 1000</code>.</li>
+</ul></div></details>
+
+<h3>Tree-structured rules: converting a decision tree to IF–THEN rules <span class="src">pp. 36–37</span></h3>
+<p>Knowledge can be organized as a <b>decision tree</b> where <b>each internal node is a question</b>, <b>each branch is an answer</b>, and <b>each path from the root to a leaf becomes one IF–THEN rule</b> (combining all branch answers along the path with <code>AND</code>).</p>
+
+<figure class="fig"><svg viewBox="0 0 680 230" width="680" role="img" aria-label="Decision tree: Makes noise? branches yes to Color? (black to Telephone, white to Computer) and no to Color? (black to Floppy disk, yellow plus rectangular to Legal paper, white plus cylindrical to Pencil)">
+<rect x="6" y="6" width="668" height="218" rx="10" class="f-card"/>
+<rect x="6" y="6" width="668" height="218" rx="10" class="s-line"/>
+<text x="20" y="26" font-size="13" font-weight="700" class="f-accent">Tree-Structured Rules (pp. 36–37)</text>
+
+<!-- Root -->
+<rect x="276" y="34" width="128" height="32" rx="7" class="f-accent" opacity=".28"/>
+<rect x="276" y="34" width="128" height="32" rx="7" class="s-accent" stroke-width="1.8" fill="none"/>
+<text x="340" y="54" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">Makes noise?</text>
+
+<!-- Root branches -->
+<line x1="306" y1="66" x2="170" y2="100" class="s-line" stroke-width="1.8"/>
+<line x1="374" y1="66" x2="500" y2="100" class="s-line" stroke-width="1.8"/>
+<text x="225" y="82" font-size="11" font-style="italic" class="f-accent2">yes</text>
+<text x="448" y="82" font-size="11" font-style="italic" class="f-accent2">no</text>
+
+<!-- Level 2 nodes -->
+<rect x="122" y="100" width="96" height="30" rx="7" class="f-accent2" opacity=".24"/>
+<rect x="122" y="100" width="96" height="30" rx="7" class="s-accent2" stroke-width="1.8" fill="none"/>
+<text x="170" y="119" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">Color?</text>
+
+<rect x="452" y="100" width="96" height="30" rx="7" class="f-accent2" opacity=".24"/>
+<rect x="452" y="100" width="96" height="30" rx="7" class="s-accent2" stroke-width="1.8" fill="none"/>
+<text x="500" y="119" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">Color?</text>
+
+<!-- Leaf lines -->
+<line x1="150" y1="130" x2="82" y2="168" class="s-line" stroke-width="1.6"/>
+<line x1="190" y1="130" x2="222" y2="168" class="s-line" stroke-width="1.6"/>
+<line x1="472" y1="130" x2="366" y2="168" class="s-line" stroke-width="1.6"/>
+<line x1="500" y1="130" x2="496" y2="168" class="s-line" stroke-width="1.6"/>
+<line x1="528" y1="130" x2="616" y2="168" class="s-line" stroke-width="1.6"/>
+
+<text x="95" y="152" font-size="10" font-style="italic" class="t-muted">black</text>
+<text x="208" y="152" font-size="10" font-style="italic" class="t-muted">white</text>
+<text x="394" y="152" font-size="10" font-style="italic" class="t-muted">black</text>
+<text x="504" y="152" font-size="10" font-style="italic" class="t-muted">yellow</text>
+<text x="578" y="152" font-size="10" font-style="italic" class="t-muted">white</text>
+
+<!-- Leaves -->
+<rect x="26" y="168" width="112" height="28" rx="6" class="f-warn" opacity=".24"/>
+<rect x="26" y="168" width="112" height="28" rx="6" class="s-warn" stroke-width="1.6" fill="none"/>
+<text x="82" y="186" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">Telephone</text>
+
+<rect x="166" y="168" width="112" height="28" rx="6" class="f-warn" opacity=".24"/>
+<rect x="166" y="168" width="112" height="28" rx="6" class="s-warn" stroke-width="1.6" fill="none"/>
+<text x="222" y="186" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">Computer</text>
+
+<rect x="310" y="168" width="112" height="28" rx="6" class="f-warn" opacity=".24"/>
+<rect x="310" y="168" width="112" height="28" rx="6" class="s-warn" stroke-width="1.6" fill="none"/>
+<text x="366" y="186" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">Floppy disk</text>
+
+<rect x="440" y="168" width="112" height="28" rx="6" class="f-warn" opacity=".24"/>
+<rect x="440" y="168" width="112" height="28" rx="6" class="s-warn" stroke-width="1.6" fill="none"/>
+<text x="496" y="186" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">Legal paper</text>
+<text x="496" y="211" text-anchor="middle" font-size="10" font-style="italic" class="t-muted">+ rectangular</text>
+
+<rect x="564" y="168" width="98" height="28" rx="6" class="f-warn" opacity=".24"/>
+<rect x="564" y="168" width="98" height="28" rx="6" class="s-warn" stroke-width="1.6" fill="none"/>
+<text x="613" y="186" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">Pencil</text>
+<text x="613" y="211" text-anchor="middle" font-size="10" font-style="italic" class="t-muted">+ cylindrical</text>
+</svg><figcaption>Each root-to-leaf path yields one IF–THEN rule (5 leaves = 5 rules).</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Rule</th><th>IF (Path Conditions)</th><th>THEN (Leaf)</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>makes noise <b>AND</b> black</td><td>telephone</td></tr>
+<tr><td><b>2</b></td><td>makes noise <b>AND</b> white</td><td>computer</td></tr>
+<tr><td><b>3</b></td><td>no noise <b>AND</b> black</td><td>floppy disk</td></tr>
+<tr><td><b>4</b></td><td>no noise <b>AND</b> yellow <b>AND</b> rectangular</td><td>legal paper</td></tr>
+<tr><td><b>5</b></td><td>no noise <b>AND</b> white <b>AND</b> cylindrical</td><td>pencil</td></tr>
+</tbody></table>
+
+<h3>Case-based reasoning (CBR) vs. rule-based reasoning (RBR) <span class="src">pp. 38–40</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div>
+<p><b>Case-Based Reasoning (CBR)</b> solves new problems by <b>analogy</b> rather than IF–THEN rules: <i>"If a new problem looks like one I have seen, reuse the old solution, perhaps adapted."</i> It stores past cases (e.g. symptoms + diagnosis + treatment) in an indexed <b>case base</b>.</p></div>
+
+<figure class="fig"><svg viewBox="0 0 680 170" width="680" role="img" aria-label="Five-stage Case-Based Reasoning cycle: Retrieve, Adapt, Refine, Execute, Evaluate, looping back to update the Case Base">
+<rect x="6" y="6" width="668" height="158" rx="10" class="f-card"/>
+<rect x="6" y="6" width="668" height="158" rx="10" class="s-line"/>
+<text x="20" y="28" font-size="13" font-weight="700" class="f-accent2">Case-Based Reasoning (CBR) 5-Step Cycle (pp. 38–39)</text>
+
+<rect x="20" y="48" width="106" height="44" rx="7" class="f-accent" opacity=".24"/>
+<rect x="20" y="48" width="106" height="44" rx="7" class="s-accent" stroke-width="1.8" fill="none"/>
+<text x="73" y="74" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">1. Retrieve</text>
+<line x1="126" y1="70" x2="146" y2="70" class="s-warn" stroke-width="2.2"/>
+<polygon points="145,65 154,70 145,75" class="f-warn"/>
+
+<rect x="155" y="48" width="106" height="44" rx="7" class="f-accent2" opacity=".24"/>
+<rect x="155" y="48" width="106" height="44" rx="7" class="s-accent2" stroke-width="1.8" fill="none"/>
+<text x="208" y="74" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">2. Adapt</text>
+<line x1="261" y1="70" x2="281" y2="70" class="s-warn" stroke-width="2.2"/>
+<polygon points="280,65 289,70 280,75" class="f-warn"/>
+
+<rect x="290" y="48" width="106" height="44" rx="7" class="f-warn" opacity=".24"/>
+<rect x="290" y="48" width="106" height="44" rx="7" class="s-warn" stroke-width="1.8" fill="none"/>
+<text x="343" y="74" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">3. Refine</text>
+<line x1="396" y1="70" x2="416" y2="70" class="s-warn" stroke-width="2.2"/>
+<polygon points="415,65 424,70 415,75" class="f-warn"/>
+
+<rect x="425" y="48" width="106" height="44" rx="7" class="f-accent" opacity=".24"/>
+<rect x="425" y="48" width="106" height="44" rx="7" class="s-accent" stroke-width="1.8" fill="none"/>
+<text x="478" y="74" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">4. Execute</text>
+<line x1="531" y1="70" x2="551" y2="70" class="s-warn" stroke-width="2.2"/>
+<polygon points="550,65 559,70 550,75" class="f-warn"/>
+
+<rect x="560" y="48" width="100" height="44" rx="7" class="f-hot" opacity=".24"/>
+<rect x="560" y="48" width="100" height="44" rx="7" class="s-hot" stroke-width="1.8" fill="none"/>
+<text x="610" y="74" text-anchor="middle" font-size="12" font-weight="700" class="f-hot">5. Evaluate</text>
+
+<!-- Feedback loop to Case Base -->
+<path d="M 610 92 L 610 132 L 73 132 L 73 98" class="s-hot" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+<polygon points="68,101 73,92 78,101" class="f-hot"/>
+<rect x="234" y="117" width="212" height="28" rx="6" class="f-card"/>
+<rect x="234" y="117" width="212" height="28" rx="6" class="s-hot" stroke-width="1.4" fill="none"/>
+<text x="340" y="135" text-anchor="middle" font-size="10" font-weight="700" class="f-hot">Case Base: store success · repair failure</text>
+</svg><figcaption>CBR reuses prior cases, critiques and applies the adapted solution, and learns by storing successful new cases or repairing failed ones.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>CBR Component (p. 39)</th><th>Role</th><th>Medical Example</th></tr></thead><tbody>
+<tr><td><b>Case base</b></td><td>Indexed store of past problems and solutions</td><td>Symptoms, diagnosis, treatment</td></tr>
+<tr><td><b>Retriever</b></td><td>Finds the most similar stored cases</td><td>Patient record with similar symptoms</td></tr>
+<tr><td><b>Adapter</b></td><td>Modifies the old solution using similarity rules</td><td>Adjust dosage for the new weight</td></tr>
+<tr><td><b>Refiner</b></td><td>Critiques the adapted solution against prior outcomes</td><td>Check the treatment is safe</td></tr>
+<tr><td><b>Executer</b></td><td>Applies the refined solution</td><td>Give the treatment</td></tr>
+<tr><td><b>Evaluator</b></td><td>Stores a success; repairs a failure</td><td>Record the outcome</td></tr>
+</tbody></table>
+
+<table class="compare"><thead><tr><th>When to Choose (p. 40)</th><th>Rule-Based Reasoning (RBR)</th><th>Case-Based Reasoning (CBR)</th></tr></thead><tbody>
+<tr><td><b>Best fit</b></td><td>Lots of specific expert knowledge solved <b>sequentially</b>; an <b>explanation or audit trail</b> is needed</td><td><b>Many typical past cases</b> exist; users want to browse similar ones</td></tr>
+<tr><td><b>Examples</b></td><td><b>MYCIN</b>, <b>DENDRAL</b></td><td><b>CASEY</b> (1980s cardiology diagnosis), <b>tech support</b> ("printer not working" tickets)</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: Rule-Based Reasoning vs. Case-Based Reasoning</summary><div>
+<p>Think of two ways a help-desk technician fixes a broken printer:</p>
+<ul>
+<li><b>Rule-Based (RBR):</b> Follow an official troubleshooting flowchart of IF–THEN rules step by step so every decision has a clear audit trail.</li>
+<li><b>Case-Based (CBR):</b> Search old support tickets for "someone had this exact HP printer jam last month," tweak what worked to fit today's printer model (<b>Adapt</b>), double-check it won't break anything (<b>Refine</b>), try it (<b>Execute</b>), and save the new ticket if it succeeds (<b>Evaluate</b>).</li>
+</ul></div></details>
+
+<h3>Handling uncertainty: confidence modes &amp; MYCIN certainty factors <span class="src">pp. 42–43</span></h3>
+<p>Real-world rules are often probable rather than 100% certain, so each rule can carry a <b>confidence value</b> — for example: <code>IF fever AND cough THEN pneumonia [CF = 0.8]</code>. The slides identify <b>four confidence modes</b>:</p>
+
+<div class="grid two">
+<div class="tile"><h4>1. 0 to 10 scale</h4><p>A confidence of <b>7</b> means <b>70% sure</b>.</p></div>
+<div class="tile"><h4>2. &minus;100 to +100</h4><p><b>+100</b> = certain, <b>&minus;100</b> = definitely false, <b>+60</b> = moderately sure.</p></div>
+<div class="tile"><h4>3. Increments</h4><p>Additive points: two rules each adding <b>+20</b> combine to <b>+40</b>.</p></div>
+<div class="tile"><h4>4. Custom formula (MYCIN)</h4><p>Combines two positive certainty factors without exceeding 1: $CF_1 + CF_2 \times (1 - CF_1)$.</p></div>
+</div>
+
+<div class="formula">$$CF_{\text{combined}} = CF_1 + CF_2 \times (1 - CF_1)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$CF_1$</td><td>scalar in $[0, 1]$</td><td>Certainty factor of the first rule supporting the conclusion</td></tr>
+<tr><td>$CF_2$</td><td>scalar in $[0, 1]$</td><td>Certainty factor of the second rule supporting the <b>same</b> conclusion</td></tr>
+<tr><td>$1 - CF_1$</td><td>scalar in $[0, 1]$</td><td>Remaining uncertainty left after applying the first rule</td></tr>
+<tr><td>$CF_{\text{combined}}$</td><td>scalar in $[0, 1]$</td><td>Combined confidence (always $\ge \max(CF_1, CF_2)$ and $\le 1$)</td></tr>
+</tbody></table>
+
+<h4>Boundary &amp; extreme cases</h4>
+<ul>
+<li><b>Order independence (commutative):</b> $CF_1 + CF_2(1 - CF_1) = CF_1 + CF_2 - CF_1 CF_2 = CF_2 + CF_1(1 - CF_2)$ — swapping $CF_1$ and $CF_2$ gives the exact same answer.</li>
+<li><b>Already certain ($CF_1 = 1$):</b> $1 + CF_2 \times (1 - 1) = 1$; certainty can never exceed $1$ (100%), unlike raw addition ($0.7 + 0.5 = 1.2$, which is invalid).</li>
+<li><b>Zero extra evidence ($CF_2 = 0$):</b> $CF_1 + 0 \times (1 - CF_1) = CF_1$; confidence stays unchanged.</li>
+<li><b>Three rules:</b> Combine the first two to get $CF_{12}$, then combine $CF_{12}$ with $CF_3$ using the same formula.</li>
+</ul>
+
+<details class="explain"><summary>Explain simply: why MYCIN multiplies the second rule by the leftover uncertainty</summary><div>
+<p>Suppose Rule 1 already makes you <b>70% sure</b> ($0.7$) a patient has flu. That leaves only <b>30% doubt</b> ($1 - 0.7 = 0.3$) left to fill. Now Rule 2 fires with <b>50% confidence</b> ($0.5$). If you naively added $0.7 + 0.5$, you would get $1.2$ (120%!), which is impossible. Instead, MYCIN lets Rule 2 claim <b>50% of the remaining 30% doubt</b>:</p>
+<div class="math-line">$$\text{Extra confidence} = 0.5 \times 0.3 = 0.15$$</div>
+<div class="math-line">$$CF_{\text{combined}} = 0.7 + 0.15 = 0.85 \text{ (85\% sure)}$$</div>
+<p>Each new supporting rule shrinks the remaining doubt, pushing confidence closer and closer to $1$ without ever crossing it.</p></div></details>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (Slide p. 43): Combining two flu rules</div>
+<ol class="steps">
+<li><b>Given:</b> Rule 1: <code>IF fever THEN flu [CF = 0.7]</code>; Rule 2: <code>IF sore throat THEN flu [CF = 0.5]</code>. Both fever and sore throat are true.</li>
+<li><b>Formula:</b>
+<div class="math-line">$$CF_{\text{combined}} = CF_1 + CF_2 \times (1 - CF_1)$$</div></li>
+<li><b>Substitute:</b>
+<div class="math-line">$$CF_{\text{combined}} = 0.7 + 0.5 \times (1 - 0.7)$$</div></li>
+<li><b>Compute:</b>
+<div class="math-line">$$CF_{\text{combined}} = 0.7 + 0.5 \times 0.3 = 0.7 + 0.15 = \mathbf{0.85}$$</div></li>
+</ol>
+<div class="verdict">Answer: $CF = 0.85$ — with both conditions true, the system is <b>85% confident</b> the disease is flu.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2 (Past final 223 Q32 &amp; Slide p. 70 Review Q6)</div>
+<ol class="steps">
+<li><b>Past 223 Q32 ($CF_1 = 0.8$, $CF_2 = 0.6$):</b>
+<div class="math-line">$$CF_{\text{combined}} = 0.8 + 0.6 \times (1 - 0.8) = 0.8 + 0.6 \times 0.2 = 0.8 + 0.12 = \mathbf{0.92}\text{ (92\%)}$$</div></li>
+<li><b>Slide p. 70 Review Q6 ($CF_1 = 0.6$, $CF_2 = 0.4$):</b>
+<div class="math-line">$$CF_{\text{combined}} = 0.6 + 0.4 \times (1 - 0.6) = 0.6 + 0.4 \times 0.4 = 0.6 + 0.16 = \mathbf{0.76}\text{ (76\%)}$$</div></li>
+</ol>
+<div class="verdict">Answer: $0.92$ (Past 223 Q32, using Rule-Based Reasoning) and $0.76$ (Review Q6).</div></div>
+
+<div class="lab" data-lab="cf"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Memorize the MYCIN CF formula!</b> Remember ARTI 401 does <b>not</b> give formulas on the exam. Expect a 2–3 mark calculation exactly like Past 223 Q32 ($0.8, 0.6 \to 0.92$) or Review Q6 ($0.6, 0.4 \to 0.76$), often paired with "Which reasoning type is used?" → <b>Rule-Based Reasoning</b>.</li>
+<li><b>Rule kinds MCQ (Q&amp;A p. 3):</b> <code>IF season is winter THEN weather is cold</code> is a <b>Relation</b> rule (states a factual relationship, not advice/directive/strategy).</li>
+<li><b>CBR cycle order:</b> <b>Retrieve → Adapt → Refine → Execute → Evaluate</b> (and know CASEY = CBR cardiology, tech support = CBR).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Adding CFs directly ($0.8 + 0.6 = 1.4$) instead of multiplying $CF_2$ by $(1 - CF_1)$ — a valid CF can never exceed $1$.</li>
+<li>Doing $(CF_1 + CF_2) \times (1 - CF_1)$ — respect order of operations: multiply $CF_2 \times (1 - CF_1)$ <b>first</b>, then add $CF_1$.</li>
+<li>Forgetting that the <b>ELSE</b> part of a production rule runs <i>only when the IF conditions are false</i>.</li></ul></div>

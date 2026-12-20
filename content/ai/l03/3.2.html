@@ -1,0 +1,170 @@
+<h3>The five components of problem formulation <span class="src">p. 7</span></h3>
+<p><b>Problem formulation</b> is the process of precisely defining a problem so an AI agent can solve it systematically. Every well-defined problem specifies <b>five core components</b>:</p>
+
+<table class="compare"><thead><tr><th>Component</th><th>Description</th></tr></thead><tbody>
+<tr><td><b>1. Initial State</b></td><td>The state where the agent <b>starts</b>.</td></tr>
+<tr><td><b>2. Actions / Operators</b></td><td>The possible actions the agent can take at each state.</td></tr>
+<tr><td><b>3. Transition Model</b></td><td>A description of <b>what state results</b> from performing an action on a given state.</td></tr>
+<tr><td><b>4. Goal Test</b></td><td>A way to check whether the current state is a <b>goal state</b>.</td></tr>
+<tr><td><b>5. Path Cost</b></td><td>A <b>numerical cost</b> associated with a sequence of actions; used to evaluate and compare solutions.</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: why all five parts are needed to define a problem</summary><div>
+<p>Imagine explaining a board game to a computer that knows nothing about the world. You must tell it five things:</p>
+<ol>
+<li><b>Initial State:</b> Where do the pieces start?</li>
+<li><b>Actions:</b> What legal moves are allowed from any square?</li>
+<li><b>Transition Model:</b> If I make move X from square A, which square do I land on?</li>
+<li><b>Goal Test:</b> How do I know I have won?</li>
+<li><b>Path Cost:</b> How do I score two winning routes to know which one is cheaper (fewer steps, shorter distance, or less time)?</li>
+</ol>
+<p>Leave out even one of those five parts and the computer either does not know where to start, what moves exist, where a move leads, when to stop, or which solution is better.</p></div></details>
+
+<h3>State representation, state space &amp; the five-tuple <span class="src">pp. 8–10</span></h3>
+<p>During problem formulation, the agent first chooses a <b>state representation</b>: it decides how to represent the world internally so that every state includes <b>enough information for the agent to make decisions</b>—while leaving out irrelevant real-world noise (abstraction).</p>
+
+<div class="callout key"><div class="callout-title">🔑 Key Definitions: State Space &amp; State Space Search</div>
+<p><b>State space:</b> The set of <b>all possible states</b> the agent can reach from the initial state by applying available actions.<br/>
+<b>State space search:</b> The process of navigating through those states (problem configurations) via transitions (actions) to find a sequence of actions from the initial state to the goal state.</p></div>
+
+<p>A state space forms a <b>graph or tree</b> and is formally defined as a <b>five-tuple</b>:</p>
+
+<div class="formula">$$\text{Problem} = \{\, s,\; A,\; \text{Action}(s),\; \text{Result}(s, a),\; \text{Goal}(s) \,\}$$</div>
+<p class="muted"><i>Note: Slide pp. 9–10 write the tuple header as $\text{Goal}(s, a)$ and define item 5 as $\text{Goal}(s)$—a test checking whether state $s$ is a goal state.</i></p>
+
+<table class="symbols"><thead><tr><th>Component</th><th>Role in the five-tuple</th><th>Plain meaning</th></tr></thead><tbody>
+<tr><td>$s$</td><td><b>Initial state</b> (also denotes start, intermediate, or goal states)</td><td>Where the search begins</td></tr>
+<tr><td>$A$</td><td><b>Actions</b> (general set)</td><td>All possible moves in the problem domain</td></tr>
+<tr><td>$\text{Action}(s)$</td><td><b>Applicable actions</b> at state $s$</td><td>Which moves are specifically valid at the current state $s$</td></tr>
+<tr><td>$\text{Result}(s, a)$</td><td><b>Transition model</b> (successor result)</td><td>The new state produced after applying action $a$ in state $s$</td></tr>
+<tr><td>$\text{Goal}(s)$</td><td><b>Goal test</b></td><td>Checks whether state $s$ is a goal state (solution reached)</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 225" width="660" role="img" aria-label="State space graph showing root initial state, edges as actions, intermediate states, Result(s,a) transition, and goal node">
+<defs>
+  <marker id="arr32" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" class="f-accent2"/>
+  </marker>
+  <marker id="arr32g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" class="f-accent"/>
+  </marker>
+</defs>
+<!-- Left: Graph visualization -->
+<rect x="8" y="8" width="414" height="209" rx="10" class="f-card"/>
+<rect x="8" y="8" width="414" height="209" rx="10" class="s-line" stroke-width="1.5"/>
+<text x="24" y="30" font-size="12" font-weight="700" class="f-accent2">State Space as a Graph / Tree</text>
+
+<!-- Edges -->
+<line x1="94" y1="108" x2="178" y2="70" class="s-accent" stroke-width="2.4" marker-end="url(#arr32g)"/>
+<line x1="94" y1="120" x2="178" y2="158" class="s-muted" stroke-width="1.8" marker-end="url(#arr32)"/>
+<line x1="226" y1="68" x2="322" y2="104" class="s-accent" stroke-width="2.4" marker-end="url(#arr32g)"/>
+<line x1="226" y1="162" x2="322" y2="122" class="s-muted" stroke-width="1.8" marker-end="url(#arr32)"/>
+<line x1="204" y1="92" x2="204" y2="136" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr32)"/>
+
+<!-- Nodes -->
+<circle cx="68" cy="114" r="26" class="f-card"/>
+<circle cx="68" cy="114" r="26" class="s-accent" stroke-width="2.6"/>
+<text x="68" y="111" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Root</text>
+<text x="68" y="125" text-anchor="middle" font-size="10">Initial s</text>
+
+<circle cx="204" cy="64" r="24" class="f-card"/>
+<circle cx="204" cy="64" r="24" class="s-accent2" stroke-width="2"/>
+<text x="204" y="61" text-anchor="middle" font-size="11" font-weight="700">State s1</text>
+<text x="204" y="74" text-anchor="middle" font-size="9" class="t-muted">Result(s,a1)</text>
+
+<circle cx="204" cy="166" r="24" class="f-card"/>
+<circle cx="204" cy="166" r="24" class="s-line" stroke-width="1.8"/>
+<text x="204" y="163" text-anchor="middle" font-size="11" font-weight="700">State s2</text>
+<text x="204" y="176" text-anchor="middle" font-size="9" class="t-muted">Result(s,a2)</text>
+
+<circle cx="354" cy="114" r="28" class="f-card"/>
+<circle cx="354" cy="114" r="28" class="s-hot" stroke-width="2.6"/>
+<text x="354" y="110" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">Goal Node</text>
+<text x="354" y="124" text-anchor="middle" font-size="10" class="f-hot">Goal(s)=True</text>
+
+<!-- Edge labels -->
+<text x="128" y="78" font-size="10" font-weight="700" class="f-accent">action a1</text>
+<text x="126" y="156" font-size="10" class="t-muted">action a2</text>
+<text x="278" y="76" font-size="10" font-weight="700" class="f-accent">action a3</text>
+<text x="276" y="158" font-size="10" class="t-muted">action a4</text>
+<text x="24" y="206" font-size="10" class="f-accent">Highlighted path = solution sequence [a1, a3]</text>
+
+<!-- Right: Graph-to-Problem Legend -->
+<rect x="436" y="8" width="216" height="209" rx="10" class="f-card"/>
+<rect x="436" y="8" width="216" height="209" rx="10" class="s-line" stroke-width="1.5"/>
+<text x="452" y="30" font-size="12" font-weight="700" class="f-warn">Graph Mapping (p. 9)</text>
+<text x="452" y="60" font-size="12" font-weight="700" class="f-accent2">Nodes</text>
+<text x="518" y="60" font-size="12">= States</text>
+<text x="452" y="92" font-size="12" font-weight="700" class="f-accent2">Edges</text>
+<text x="518" y="92" font-size="12">= Actions</text>
+<text x="452" y="124" font-size="12" font-weight="700" class="f-accent">Root Node</text>
+<text x="518" y="124" font-size="12">= Initial State</text>
+<text x="452" y="156" font-size="12" font-weight="700" class="f-hot">Goal Node</text>
+<text x="518" y="156" font-size="12">= Goal State</text>
+<line x1="452" y1="176" x2="636" y2="176" class="s-line"/>
+<text x="452" y="196" font-size="10" class="t-muted">Edges transition one state</text>
+<text x="452" y="209" font-size="10" class="t-muted">configuration to the next.</text>
+</svg><figcaption>Anatomy of a state space graph: nodes represent states, edges represent actions, the root is the initial state, and any node passing Goal(s) is a goal node.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: the difference between general actions and valid actions at a state</summary><div>
+<p>Students often wonder why the five-tuple lists both <b>$A$</b> and <b>$\text{Action}(s)$</b>. Picture a sliding tile puzzle:</p>
+<ul>
+<li><b>$A$ (all actions in general):</b> Across the whole game, the four possible moves are <code>Up, Down, Left, Right</code>.</li>
+<li><b>$\text{Action}(s)$ (valid moves right now):</b> If the blank space is stuck in the top-left corner, you cannot slide it Up or Left—only <code>Right</code> and <code>Down</code> are legal right now!</li>
+<li><b>$\text{Result}(s, a)$ (the transition):</b> Tells you the exact new board you get after sliding <code>Right</code>.</li>
+</ul>
+<p>And why must we <b>simplify (abstract)</b> our state representation? If you are routing a car between cities, recording every pothole, bird, or song on the radio would create infinitely many useless states. A good state representation strips away irrelevant real-world detail while keeping just enough information (like your current city) so any solution found in the model still works in reality.</p></div></details>
+
+<h3>Problem Formulation vs. State Space <span class="src">p. 11</span></h3>
+<p><b>Problem formulation</b> and <b>state space</b> are closely linked but play different roles: problem formulation is the compact specification (blueprint), while state space is the full network of configurations generated by that specification.</p>
+
+<table class="compare"><thead><tr><th>Aspect</th><th>Problem Formulation</th><th>State Space</th></tr></thead><tbody>
+<tr><td><b>Definition</b></td><td>The <b>precise description</b> of a problem for the agent to solve</td><td><b>All possible configurations</b> of the problem domain</td></tr>
+<tr><td><b>Purpose</b></td><td>To provide <b>input</b> for search algorithms</td><td>To represent how the search process <b>navigates</b> possible states</td></tr>
+<tr><td><b>Representation</b></td><td>Initial state, actions, transition model, goal test, path cost</td><td><b>Graph / tree</b> with nodes (states) and edges (actions)</td></tr>
+<tr><td><b>Example</b></td><td><b>8-puzzle definition</b> (board rules &amp; start/goal)</td><td><b>181,440 possible board configurations</b></td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 640 148" width="640" role="img" aria-label="Problem Formulation blueprint of 5 rules generating the State Space graph of 181,440 8-puzzle configurations">
+<defs>
+  <marker id="arr32c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" class="f-warn"/>
+  </marker>
+</defs>
+<rect x="10" y="14" width="254" height="120" rx="10" class="f-card"/>
+<rect x="10" y="14" width="254" height="120" rx="10" class="s-accent" stroke-width="2"/>
+<text x="26" y="38" font-size="13" font-weight="700" class="f-accent">Problem Formulation (Input)</text>
+<text x="26" y="60" font-size="11">1. Initial state &nbsp;·&nbsp; 2. Actions</text>
+<text x="26" y="78" font-size="11">3. Transition model &nbsp;·&nbsp; 4. Goal test</text>
+<text x="26" y="96" font-size="11">5. Path cost</text>
+<text x="26" y="120" font-size="11" class="t-muted">e.g. 5 compact rules of the 8-puzzle</text>
+
+<line x1="264" y1="74" x2="348" y2="74" class="s-warn" stroke-width="2.4" marker-end="url(#arr32c)"/>
+<text x="306" y="64" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">generates</text>
+
+<rect x="352" y="14" width="278" height="120" rx="10" class="f-card"/>
+<rect x="352" y="14" width="278" height="120" rx="10" class="s-accent2" stroke-width="2"/>
+<text x="368" y="38" font-size="13" font-weight="700" class="f-accent2">State Space (Navigable Graph)</text>
+<text x="368" y="62" font-size="11">Every configuration reachable by</text>
+<text x="368" y="80" font-size="11">applying valid actions from initial state</text>
+<text x="368" y="104" font-size="12" font-weight="700" class="f-warn">8-puzzle: 181,440 board states</text>
+<text x="368" y="122" font-size="10" class="t-muted">Nodes = states &nbsp;|&nbsp; Edges = actions</text>
+</svg><figcaption>A tiny five-part problem formulation can define a huge state space—the 8-puzzle's simple rules generate 181,440 reachable board configurations.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: problem formulation vs. state space in everyday life</summary><div>
+<p>Think of <b>Problem Formulation</b> as the <i>rulebook</i> of chess (starting board, how each piece moves, what checkmate means)—it fits on two pages. The <b>State Space</b> is the giant web of <i>every possible chess board position</i> you could ever reach by playing legal moves—trillions of boards!</p>
+<p>You hand the compact <b>problem formulation</b> to the search algorithm as input, and the algorithm explores the <b>state space</b> graph to find a winning sequence of moves.</p></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Must-know descriptive skill (Past 2023 D3):</b> Expect an exam question asking you to <b>formulate a problem</b> (such as Rubik's Cube, 8-puzzle, Vacuum World, or Route Finding) by explicitly writing its <b>Initial State</b>, <b>Actions / Successor Function (Transition Model)</b>, <b>Goal Test</b>, and <b>Path Cost</b>.</li>
+<li><b>Must-know comparison (p. 11):</b> Problem Formulation vs. State Space (definition, purpose, representation, 8-puzzle example with 181,440 states).</li>
+<li><b>State-space graph mapping (p. 9):</b> Nodes = States, Edges = Actions, Root = Initial State, Goal Node = Goal State.</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Mixing up <b>Goal Test</b> with <b>Path Cost</b>: Goal Test only returns true/false ("are we at the goal?"), whereas Path Cost assigns a number to judge which solution is cheaper.</li>
+<li>Confusing <b>Problem Formulation</b> (the 5-part input description) with <b>State Space</b> (the set/graph of all reachable configurations).</li>
+<li>Forgetting why states are simplified: including irrelevant real-world details bloats the state space without helping decisions.</li>
+</ul></div>

@@ -1,0 +1,199 @@
+<h3>Greedy best-first search: definition &amp; evaluation function <span class="src">p. 8</span></h3>
+<p><b>Greedy best-first search</b> always tries to expand the node that appears <b>closest to the goal</b>, on the grounds that doing so is likely to reach a solution quickly. It is called <i>"greedy"</i> because at each step it tries to get as close to the goal as possible while completely ignoring the cost already spent to reach $n$.</p>
+
+<div class="formula">$$f(n) = h(n)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$f(n)$</td><td>scalar $\ge 0$</td><td>Evaluation score used to rank node $n$ in the priority queue (lowest popped first)</td></tr>
+<tr><td>$h(n)$</td><td>scalar $\ge 0$</td><td>Heuristic estimate of the cost of the cheapest path from node $n$ to a goal (e.g., $h_{\text{SLD}}(n)$)</td></tr>
+</tbody></table>
+
+<h4>Boundary &amp; extreme cases</h4>
+<ul>
+<li><b>Goal node ($h(G) = 0$):</b> When the goal enters the frontier with $h(G) = 0$, it jumps to the front of the priority queue (assuming all non-goal nodes have $h(n) \gt 0$).</li>
+<li><b>Misleading heuristic (low $h$ on a dead end):</b> Because $g(n)$ is ignored, a dead-end branch with a small $h$ lures Greedy away from the real route, or even traps it in an infinite loop in tree search.</li>
+<li><b>High edge weights ignored:</b> Even if an edge costs 1,000 miles, Greedy still takes it as long as its destination has a smaller $h(n)$ than the alternatives.</li>
+</ul>
+
+<details class="explain"><summary>Explain simply: why Greedy search is fast on easy maps but gets fooled on tricky ones</summary><div>
+<p>Imagine walking toward a tall tower you can see in the distance, and at every street corner you simply pick whichever street points most directly at the tower — without checking how long the road is or whether it hits a dead-end wall.</p>
+<ul>
+<li>When the road is open, you arrive fast with very few wasted turns.</li>
+<li>When a shorter-looking path actually forces a huge detour (or runs into a cul-de-sac), Greedy takes the bait first because $f(n) = h(n)$ never checks the road distance already walked ($g(n)$).</li>
+</ul></div></details>
+
+<h3>Worked Example 1 (Romania: Arad to Bucharest) <span class="src">p. 9–12, 14</span></h3>
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (Slide pp. 9–12, 14): Greedy best-first search from Arad to Bucharest</div>
+<ol class="steps">
+<li><b>(a) Initial state:</b> Priority queue = <code>[Arad (366)]</code>. Expand <b>Arad</b>.</li>
+<li><b>(b) After expanding Arad:</b> Generate Sibiu (253), Timisoara (329), Zerind (374). Lowest $h$ is <b>Sibiu (253)</b> → expand Sibiu.</li>
+<li><b>(c) After expanding Sibiu:</b> Generate Arad (366), Fagaras (176), Oradea (380), Rimnicu Vilcea (193). Frontier min is <b>Fagaras (176)</b> (beats Rimnicu Vilcea's 193) → expand Fagaras.</li>
+<li><b>(d) After expanding Fagaras:</b> Generate Sibiu (253) and <b>Bucharest (0)</b>. Lowest $h$ is <b>Bucharest (0)</b> → expand Bucharest and <b>halt (Goal reached!)</b>.</li>
+<li><b>Compute total road cost of the path found:</b>
+<div class="math-line">$$\text{Path: Arad} \to \text{Sibiu} \to \text{Fagaras} \to \text{Bucharest}$$</div>
+<div class="math-line">$$\text{Total cost} = 140 + 99 + 211 = \mathbf{450\text{ miles}}$$</div></li>
+<li><b>Compare with the true shortest path (via Rimnicu Vilcea &amp; Pitesti):</b>
+<div class="math-line">$$\text{Optimal cost} = 140 + 80 + 97 + 101 = \mathbf{418\text{ miles}}$$</div>
+<div class="math-line">$$\text{Extra cost paid by Greedy} = 450 - 418 = \mathbf{32}\quad (\text{slide p. 15 states ``32 kilometers longer''})$$</div></li>
+</ol>
+<div class="verdict">Answer: Greedy finds Arad → Sibiu → Fagaras → Bucharest (cost 450) in just 3 expansions, which is <b>not optimal</b> (32 units longer than the 418-unit route via Rimnicu Vilcea and Pitesti).</div></div>
+
+<figure class="fig"><svg viewBox="0 0 660 225" width="660" role="img" aria-label="Greedy best-first search tree for Arad to Bucharest showing Arad 366, Sibiu 253, Fagaras 176, and Bucharest 0 expanded">
+<rect x="4" y="4" width="652" height="217" rx="10" class="f-card"/>
+<rect x="4" y="4" width="652" height="217" rx="10" class="s-line"/>
+<!-- Level 0 -> 1 -->
+<line x1="340" y1="34" x2="175" y2="82" class="s-warn" stroke-width="2.2"/>
+<line x1="340" y1="34" x2="395" y2="82" class="s-line" stroke-width="1.6"/>
+<line x1="340" y1="34" x2="555" y2="82" class="s-line" stroke-width="1.6"/>
+<!-- Level 1 -> 2 -->
+<line x1="175" y1="98" x2="65" y2="144" class="s-line" stroke-width="1.5"/>
+<line x1="175" y1="98" x2="165" y2="144" class="s-warn" stroke-width="2.2"/>
+<line x1="175" y1="98" x2="265" y2="144" class="s-line" stroke-width="1.5"/>
+<line x1="175" y1="98" x2="375" y2="144" class="s-line" stroke-width="1.5"/>
+<!-- Level 2 -> 3 -->
+<line x1="165" y1="160" x2="115" y2="196" class="s-line" stroke-width="1.5"/>
+<line x1="165" y1="160" x2="225" y2="196" class="s-warn" stroke-width="2.2"/>
+
+<!-- Nodes -->
+<ellipse cx="340" cy="26" rx="46" ry="14" class="f-warn" opacity=".25"/><ellipse cx="340" cy="26" rx="46" ry="14" class="s-warn" stroke-width="2"/>
+<text x="324" y="30" font-size="11" font-weight="700">Arad</text><text x="392" y="30" font-size="10" class="f-warn">h=366</text>
+
+<ellipse cx="175" cy="88" rx="46" ry="14" class="f-warn" opacity=".25"/><ellipse cx="175" cy="88" rx="46" ry="14" class="s-warn" stroke-width="2"/>
+<text x="160" y="92" font-size="11" font-weight="700">Sibiu</text><text x="106" y="92" font-size="10" class="f-warn">253 ★</text>
+
+<ellipse cx="395" cy="88" rx="52" ry="14" class="f-card"/><ellipse cx="395" cy="88" rx="52" ry="14" class="s-line"/>
+<text x="364" y="92" font-size="11" class="t-muted">Timisoara</text><text x="382" y="114" font-size="10" class="t-muted">329</text>
+
+<ellipse cx="555" cy="88" rx="46" ry="14" class="f-card"/><ellipse cx="555" cy="88" rx="46" ry="14" class="s-line"/>
+<text x="536" y="92" font-size="11" class="t-muted">Zerind</text><text x="544" y="114" font-size="10" class="t-muted">374</text>
+
+<ellipse cx="65" cy="150" rx="38" ry="13" class="f-card"/><ellipse cx="65" cy="150" rx="38" ry="13" class="s-line"/>
+<text x="50" y="154" font-size="10" class="t-muted">Arad</text><text x="54" y="175" font-size="10" class="t-muted">366</text>
+
+<ellipse cx="165" cy="150" rx="44" ry="13" class="f-warn" opacity=".25"/><ellipse cx="165" cy="150" rx="44" ry="13" class="s-warn" stroke-width="2"/>
+<text x="142" y="154" font-size="11" font-weight="700">Fagaras</text><text x="100" y="138" font-size="10" class="f-warn">176 ★</text>
+
+<ellipse cx="265" cy="150" rx="40" ry="13" class="f-card"/><ellipse cx="265" cy="150" rx="40" ry="13" class="s-line"/>
+<text x="244" y="154" font-size="10" class="t-muted">Oradea</text><text x="254" y="175" font-size="10" class="t-muted">380</text>
+
+<ellipse cx="385" cy="150" rx="64" ry="13" class="f-card"/><ellipse cx="385" cy="150" rx="64" ry="13" class="s-accent" stroke-width="1.6"/>
+<text x="342" y="154" font-size="10" class="f-accent">Rimnicu Vilcea</text><text x="372" y="175" font-size="10" class="f-accent">193 (skipped!)</text>
+
+<ellipse cx="115" cy="200" rx="38" ry="13" class="f-card"/><ellipse cx="115" cy="200" rx="38" ry="13" class="s-line"/>
+<text x="100" y="204" font-size="10" class="t-muted">Sibiu (253)</text>
+
+<ellipse cx="235" cy="200" rx="58" ry="13" class="f-hot" opacity=".25"/><ellipse cx="235" cy="200" rx="58" ry="13" class="s-hot" stroke-width="2"/>
+<text x="195" y="204" font-size="11" font-weight="700" class="f-hot">Bucharest (0) ✓</text>
+
+<text x="455" y="192" font-size="11" font-weight="700" class="f-warn">Greedy cost = 450</text>
+<text x="455" y="208" font-size="10" class="t-muted">Fagaras(176) &lt; RV(193)</text>
+</svg><figcaption>Greedy search tree (Slide pp. 10–12): Rimnicu Vilcea ($h=193$) is skipped because Fagaras ($h=176$) looks closer straight-line, even though Fagaras→Bucharest is a 211-mile road.</figcaption></figure>
+
+<h3>Worked Example 2: Greedy trace on Tree S → L <span class="src">p. 16–23</span></h3>
+<p>In tree/graph tracing questions, remember that Greedy keeps <b>all unexpanded frontier nodes</b> in the priority queue. When a promising branch turns into a dead end with high $h$ values, the priority queue automatically pulls the next smallest node from elsewhere in the tree.</p>
+
+<figure class="fig"><svg viewBox="0 0 660 220" width="660" role="img" aria-label="Slide pp 16 to 23 Greedy search tree from S to goal L with heuristic values and highlighted expanded nodes S, A, C, B, H, I, L">
+<rect x="4" y="4" width="652" height="212" rx="10" class="f-card"/>
+<rect x="4" y="4" width="652" height="212" rx="10" class="s-line"/>
+<!-- Edges -->
+<line x1="48" y1="110" x2="130" y2="54" class="s-warn" stroke-width="2"/>
+<line x1="48" y1="110" x2="130" y2="110" class="s-warn" stroke-width="2"/>
+<line x1="48" y1="110" x2="130" y2="176" class="s-accent" stroke-width="2.4"/>
+<line x1="130" y1="54" x2="235" y2="30" class="s-line" stroke-width="1.6"/>
+<line x1="130" y1="54" x2="235" y2="74" class="s-line" stroke-width="1.6"/>
+<line x1="130" y1="110" x2="235" y2="108" class="s-line" stroke-width="1.6"/>
+<line x1="130" y1="110" x2="235" y2="144" class="s-line" stroke-width="1.6"/>
+<line x1="130" y1="176" x2="255" y2="180" class="s-accent" stroke-width="2.4"/>
+<line x1="255" y1="180" x2="435" y2="134" class="s-accent" stroke-width="2.4"/>
+<line x1="255" y1="180" x2="435" y2="192" class="s-line" stroke-width="1.6"/>
+<line x1="435" y1="134" x2="575" y2="62" class="s-line" stroke-width="1.6"/>
+<line x1="435" y1="134" x2="575" y2="122" class="s-accent" stroke-width="2.6"/>
+<line x1="435" y1="134" x2="575" y2="178" class="s-line" stroke-width="1.6"/>
+
+<!-- Expanded nodes -->
+<circle cx="48" cy="110" r="18" class="f-warn" opacity=".3"/><circle cx="48" cy="110" r="18" class="s-warn" stroke-width="2"/><text x="43" y="115" font-size="13" font-weight="700">S</text>
+<circle cx="130" cy="54" r="17" class="f-warn" opacity=".3"/><circle cx="130" cy="54" r="17" class="s-warn" stroke-width="2"/><text x="125" y="59" font-size="13" font-weight="700">A</text><text x="122" y="31" font-size="10" class="f-warn">h=2</text>
+<circle cx="130" cy="110" r="17" class="f-warn" opacity=".3"/><circle cx="130" cy="110" r="17" class="s-warn" stroke-width="2"/><text x="125" y="115" font-size="13" font-weight="700">B</text><text x="122" y="88" font-size="10" class="f-warn">h=6</text>
+<circle cx="130" cy="176" r="17" class="f-accent" opacity=".3"/><circle cx="130" cy="176" r="17" class="s-accent" stroke-width="2.2"/><text x="125" y="181" font-size="13" font-weight="700">C</text><text x="122" y="154" font-size="10" class="f-accent">h=5</text>
+
+<!-- Unexpanded leaves -->
+<circle cx="235" cy="30" r="15" class="f-card"/><circle cx="235" cy="30" r="15" class="s-line"/><text x="230" y="34" font-size="11">D</text><text x="255" y="34" font-size="10" class="t-muted">10</text>
+<circle cx="235" cy="74" r="15" class="f-card"/><circle cx="235" cy="74" r="15" class="s-line"/><text x="231" y="78" font-size="11">E</text><text x="255" y="78" font-size="10" class="t-muted">8</text>
+<circle cx="235" cy="108" r="15" class="f-card"/><circle cx="235" cy="108" r="15" class="s-line"/><text x="231" y="112" font-size="11">F</text><text x="255" y="112" font-size="10" class="t-muted">13</text>
+<circle cx="235" cy="144" r="15" class="f-card"/><circle cx="235" cy="144" r="15" class="s-line"/><text x="230" y="148" font-size="11">G</text><text x="255" y="148" font-size="10" class="t-muted">14</text>
+
+<!-- Right side -->
+<circle cx="255" cy="180" r="17" class="f-accent" opacity=".3"/><circle cx="255" cy="180" r="17" class="s-accent" stroke-width="2.2"/><text x="250" y="185" font-size="13" font-weight="700">H</text><text x="250" y="158" font-size="10" class="f-accent">h=7</text>
+<circle cx="435" cy="134" r="17" class="f-accent" opacity=".3"/><circle cx="435" cy="134" r="17" class="s-accent" stroke-width="2.2"/><text x="433" y="139" font-size="13" font-weight="700">I</text><text x="424" y="111" font-size="10" class="f-accent">h=5</text>
+<circle cx="435" cy="192" r="15" class="f-card"/><circle cx="435" cy="192" r="15" class="s-line"/><text x="432" y="196" font-size="11">J</text><text x="455" y="196" font-size="10" class="t-muted">6</text>
+
+<circle cx="575" cy="62" r="15" class="f-card"/><circle cx="575" cy="62" r="15" class="s-line"/><text x="570" y="66" font-size="11">K</text><text x="596" y="66" font-size="10" class="t-muted">1</text>
+<circle cx="575" cy="122" r="18" class="f-hot" opacity=".3"/><circle cx="575" cy="122" r="18" class="s-hot" stroke-width="2.4"/><text x="571" y="127" font-size="13" font-weight="700" class="f-hot">L</text><text x="598" y="126" font-size="11" font-weight="700" class="f-hot">0 (Goal)</text>
+<circle cx="575" cy="178" r="15" class="f-card"/><circle cx="575" cy="178" r="15" class="s-line"/><text x="569" y="182" font-size="11">M</text><text x="596" y="182" font-size="10" class="t-muted">2</text>
+
+<text x="305" y="28" font-size="11" font-weight="700" class="f-accent2">Expansion order: (S, A, C, B, H, I, L)</text>
+<text x="305" y="46" font-size="10" class="t-muted">Solution path: S → C → H → I → L</text>
+</svg><figcaption>Slide pp. 16–23 trace: Greedy expands dead ends A ($h=2$) and B ($h=6$) before H ($h=7$), because it always pops the global minimum $h(n)$ from the priority queue.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2 (Slide pp. 16–23): step-by-step priority queue trace (S → L)</div>
+<table class="data">
+<thead><tr><th>Step</th><th>Popped (min $h$)</th><th>Added children</th><th>Priority queue after expansion (sorted by $h$)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>S</b></td><td>A(2), B(6), C(5)</td><td>A(2), C(5), B(6)</td></tr>
+<tr><td>2</td><td><b>A</b> (2)</td><td>D(10), E(8)</td><td>C(5), B(6), E(8), D(10)</td></tr>
+<tr><td>3</td><td><b>C</b> (5)</td><td>H(7)</td><td>B(6), H(7), E(8), D(10)</td></tr>
+<tr><td>4</td><td><b>B</b> (6)</td><td>F(13), G(14)</td><td>H(7), E(8), D(10), F(13), G(14)</td></tr>
+<tr><td>5</td><td><b>H</b> (7)</td><td>I(5), J(6)</td><td>I(5), J(6), E(8), D(10), F(13), G(14)</td></tr>
+<tr><td>6</td><td><b>I</b> (5)</td><td>K(1), L(0), M(2)</td><td>L(0), K(1), M(2), J(6), E(8), D(10), F(13), G(14)</td></tr>
+<tr><td>7</td><td><b>L</b> (0)</td><td>— (Goal!)</td><td>Halt!</td></tr>
+</tbody></table>
+<div class="verdict">Answer: Expansion order = <b>(S, A, C, B, H, I, L)</b> · Solution path = <b>S → C → H → I → L</b>.</div></div>
+
+<details class="explain"><summary>Explain simply: why Greedy jumped from C back to B before visiting H</summary><div>
+<p>After expanding <b>C</b>, C's child <b>H</b> enters the priority queue with $h(H) = 7$. Meanwhile, <b>B</b> is still sitting in the queue from Step 1 with $h(B) = 6$.</p>
+<p>Because $6 \lt 7$, the priority queue picks <b>B</b> next — even though B is on a completely different branch! Only after B produces bad children F(13) and G(14) does H(7) finally become the smallest remaining score and lead straight to the goal L(0).</p></div></details>
+
+<h3>Worked Example 3: Greedy trace with tie-breaking (Tree A → N) <span class="src">p. 24–25</span></h3>
+<div class="worked"><div class="worked-title">🧮 Worked example 3 (Slide pp. 24–25): Greedy trace from A to Goal N</div>
+<p><b>Tree &amp; heuristics:</b> A → B(5), C(6) · B → D(4), E(4) · D → I(3), J(5) · E → K(6), L(8), M(6) · C → F(5), G(6), H(4) · F → <b>N(1, Goal)</b> · H → O(4), P(7). Ties broken left-to-right / alphabetically.</p>
+<ol class="steps">
+<li>Expand <b>A</b> → Queue: <code>[B(5), C(6)]</code>.</li>
+<li>Expand <b>B(5)</b> → Queue: <code>[D(4), E(4), C(6)]</code>.</li>
+<li>Tie D(4) vs E(4): pick <b>D(4)</b> → Queue: <code>[I(3), E(4), J(5), C(6)]</code>.</li>
+<li>Expand <b>I(3)</b> (leaf) → Queue: <code>[E(4), J(5), C(6)]</code>.</li>
+<li>Expand <b>E(4)</b> → Queue: <code>[J(5), C(6), K(6), M(6), L(8)]</code>.</li>
+<li>Expand <b>J(5)</b> (leaf) → Queue: <code>[C(6), K(6), M(6), L(8)]</code>.</li>
+<li>Tie C(6), K(6), M(6): pick <b>C(6)</b> → Queue: <code>[H(4), F(5), G(6), K(6), M(6), L(8)]</code>.</li>
+<li>Expand <b>H(4)</b> → Queue: <code>[O(4), F(5), G(6), K(6), M(6), P(7), L(8)]</code>.</li>
+<li>Expand <b>O(4)</b> (leaf) → Queue: <code>[F(5), G(6), K(6), M(6), P(7), L(8)]</code>.</li>
+<li>Expand <b>F(5)</b> → Queue: <code>[N(1), G(6), K(6), M(6), P(7), L(8)]</code>.</li>
+<li>Expand <b>N(1)</b> → <b>Goal state reached!</b></li>
+</ol>
+<div class="verdict">Answer: Expansion order = <b>(A, B, D, I, E, J, C, H, O, F, N)</b> · Solution path = <b>A → C → F → N</b>.</div></div>
+
+<div class="lab" data-lab="greedyTraceLab"></div>
+
+<h3>Properties of Greedy best-first search <span class="src">p. 15</span></h3>
+<table class="compare"><thead><tr><th>Property</th><th>Greedy Best-First Search</th><th>Why?</th></tr></thead><tbody>
+<tr><td><b>Complete?</b></td><td><b>No</b></td><td>Can get stuck in infinite loops in tree search, e.g., <b>Iasi → Neamt → Iasi → Neamt → …</b></td></tr>
+<tr><td><b>Time</b></td><td><b>$O(b^m)$</b></td><td>Worst case explores to maximum depth $m$; however, a good heuristic can give dramatic improvement</td></tr>
+<tr><td><b>Space</b></td><td><b>$O(b^m)$</b></td><td>Keeps <b>all generated nodes in memory</b> inside the priority queue</td></tr>
+<tr><td><b>Optimal?</b></td><td><b>No</b></td><td>Ignores path cost $g(n)$ already paid (Romania route via Fagaras is 450 vs. 418 via Pitesti — 32 longer)</td></tr>
+</tbody></table>
+<p class="muted">Parameters (Slide p. 15): <b>$b$</b> = maximum branching factor of the search tree, <b>$d$</b> = depth of the least-cost solution, <b>$m$</b> = maximum depth of the state space (may be $\infty$).</p>
+
+<details class="explain"><summary>Explain simply: why Greedy can loop forever and uses exponential memory</summary><div>
+<ul>
+<li><b>Why it is NOT complete (loops):</b> Without remembering visited states, Greedy can bounce back and forth between two cities if each step looks locally better than turning away from the goal (like <code>Iasi → Neamt → Iasi → Neamt</code> when trying to reach a city beyond Iasi).</li>
+<li><b>Why Time &amp; Space are both $O(b^m)$:</b> With a poor heuristic, Greedy can wander all the way down to the deepest depth $m$ (which can be huge or infinite) while storing <i>every</i> unexpanded frontier node in memory so it can backtrack if needed.</li>
+</ul></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Trace distinction:</b> Always check whether a question asks for the <b>order of expanded nodes</b> (e.g. <code>S, A, C, B, H, I, L</code>) or the <b>final solution path</b> (<code>S → C → H → I → L</code>). They are NOT the same when Greedy backtracks!</li>
+<li><b>Memorise all four properties:</b> Complete = <b>No</b> · Optimal = <b>No</b> · Time = <b>$O(b^m)$</b> · Space = <b>$O(b^m)$</b>.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Forgetting older frontier nodes when moving down a branch (e.g., forgetting <code>B(6)</code> when expanding <code>C(5) → H(7)</code>). Greedy is a <b>global</b> priority queue over the entire frontier, not just the current node's children!</li>
+<li>Writing $O(b^d)$ for Greedy — Greedy depends on maximum depth <b>$m$</b> ($O(b^m)$), NOT solution depth $d$.</li>
+</ul></div>

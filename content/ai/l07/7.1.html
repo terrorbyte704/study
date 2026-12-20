@@ -1,0 +1,193 @@
+<h3>Why logical agents? Knowledge &amp; reasoning <span class="src">pp. 4–6</span></h3>
+<p>Search-based problem-solving agents struggle in complex, partially observable worlds because search is almost always <b>exponential</b> in the number of states and cannot infer unobserved facts. <b>Knowledge-based (KB) agents</b> solve this by maintaining an <b>explicit representation of knowledge</b> that can be reasoned with.</p>
+<table class="compare"><thead><tr><th></th><th>Problem-solving agents</th><th>Logic-based / KB agents</th></tr></thead><tbody>
+<tr><td><b>Core approach</b></td><td>Search-based over atomic states</td><td><b>Knowledge-driven</b>; stores explicit sentences</td></tr>
+<tr><td><b>Reasoning</b></td><td>Limited reasoning; cannot infer unobserved info</td><td>Uses <b>inference</b> to derive hidden facts and actions</td></tr>
+<tr><td><b>Best suited for</b></td><td>Well-defined static puzzles</td><td><b>Partially observable</b> and <b>dynamic</b> environments</td></tr>
+</tbody></table>
+
+<dl class="defs">
+<dt>Knowledge</dt><dd>Information an agent uses to understand the world and act intelligently: <b>facts, rules, and relationships</b> about the environment.</dd>
+<dt>Reasoning (Inference)</dt><dd>Thinking logically to <b>draw conclusions</b> from existing knowledge—inferring new facts and deciding actions. Essential in partially observable environments (e.g. a physician combining textbook rules with symptom patterns to diagnose an illness).</dd>
+<dt>Knowledge Base (KB)</dt><dd>A set of representations of facts and rules about the world, expressed as formal <b>sentences</b>.</dd>
+</dl>
+
+<h3>Architecture levels &amp; the TELL / ASK loop <span class="src">pp. 7–11</span></h3>
+<p>A knowledge-based agent can be described at <b>three levels of abstraction</b>, and operates continuously through two core components: a domain-specific <b>knowledge base</b> and a domain-independent <b>inference engine</b>.</p>
+<table class="compare"><thead><tr><th>Architecture level</th><th>What it describes</th><th>Slide example (Automated taxi)</th></tr></thead><tbody>
+<tr><td><b>Knowledge level</b></td><td>Most abstract: simply says <b>what the agent knows</b></td><td>Knows that the King Fahd Causeway connects Saudi Arabia with Bahrain</td></tr>
+<tr><td><b>Logical level</b></td><td>How knowledge is <b>encoded into formal sentences</b></td><td><code>Links(King Fahd Causeway, Saudi Arabia, Bahrain)</code></td></tr>
+<tr><td><b>Implementation level</b></td><td><b>Physical representation</b> and execution of those sentences</td><td>The automated taxi physically executes its logic to reach the destination</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 680 250" width="680" role="img" aria-label="Knowledge-based agent TELL and ASK loop connecting Environment, KB-AGENT program, Knowledge Base, and Inference Engine, with the three abstraction levels alongside">
+<rect x="8" y="8" width="440" height="234" rx="10" class="f-card"/>
+<rect x="8" y="8" width="440" height="234" rx="10" class="s-line"/>
+<text x="24" y="30" font-size="13" font-weight="700" class="f-accent">KB-AGENT Continuous Cycle (TELL / ASK)</text>
+
+<!-- Environment -->
+<rect x="24" y="54" width="110" height="58" rx="8" class="f-card"/>
+<rect x="24" y="54" width="110" height="58" rx="8" class="s-accent2" stroke-width="2"/>
+<text x="79" y="79" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">Environment</text>
+<text x="79" y="96" text-anchor="middle" font-size="10" class="t-muted">percepts &amp; actions</text>
+
+<!-- Agent Program -->
+<rect x="174" y="54" width="120" height="58" rx="8" class="f-card"/>
+<rect x="174" y="54" width="120" height="58" rx="8" class="s-accent" stroke-width="2"/>
+<text x="234" y="79" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">KB-AGENT(p)</text>
+<text x="234" y="96" text-anchor="middle" font-size="10" class="t-muted">time counter t</text>
+
+<!-- KB -->
+<rect x="174" y="160" width="120" height="62" rx="8" class="f-card"/>
+<rect x="174" y="160" width="120" height="62" rx="8" class="s-warn" stroke-width="2"/>
+<text x="234" y="185" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">Knowledge Base</text>
+<text x="234" y="203" text-anchor="middle" font-size="10" class="t-muted">domain-specific</text>
+<text x="234" y="215" text-anchor="middle" font-size="10" class="t-muted">facts &amp; rules</text>
+
+<!-- Inference Engine -->
+<rect x="322" y="160" width="114" height="62" rx="8" class="f-card"/>
+<rect x="322" y="160" width="114" height="62" rx="8" class="s-hot" stroke-width="2"/>
+<text x="379" y="185" text-anchor="middle" font-size="12" font-weight="700" class="f-hot">Inference Engine</text>
+<text x="379" y="203" text-anchor="middle" font-size="10" class="t-muted">domain-independent</text>
+<text x="379" y="215" text-anchor="middle" font-size="10" class="t-muted">reasoning algorithms</text>
+
+<!-- Arrows -->
+<line x1="134" y1="72" x2="172" y2="72" class="s-accent2" stroke-width="2"/>
+<polygon points="172,72 164,67 164,77" class="f-accent2"/>
+<text x="153" y="65" text-anchor="middle" font-size="9" class="f-accent2">percept</text>
+
+<line x1="174" y1="96" x2="136" y2="96" class="s-accent" stroke-width="2"/>
+<polygon points="136,96 144,91 144,101" class="f-accent"/>
+<text x="155" y="110" text-anchor="middle" font-size="9" class="f-accent">action</text>
+
+<line x1="208" y1="112" x2="208" y2="158" class="s-warn" stroke-width="2"/>
+<polygon points="208,158 203,150 213,150" class="f-warn"/>
+<text x="164" y="138" font-size="10" font-weight="700" class="f-warn">1 &amp; 3. TELL</text>
+
+<line x1="262" y1="158" x2="262" y2="112" class="s-hot" stroke-width="2"/>
+<polygon points="262,112 257,120 267,120" class="f-hot"/>
+<text x="270" y="138" font-size="10" font-weight="700" class="f-hot">2. ASK</text>
+
+<line x1="294" y1="191" x2="320" y2="191" class="s-muted" stroke-width="2"/>
+<polygon points="320,191 313,187 313,195" class="f-muted"/>
+<polygon points="294,191 301,187 301,195" class="f-muted"/>
+
+<text x="24" y="160" font-size="10" class="t-muted">1. TELL percept(t)</text>
+<text x="24" y="176" font-size="10" class="t-muted">2. ASK action(t)</text>
+<text x="24" y="192" font-size="10" class="t-muted">3. TELL action(t)</text>
+<text x="24" y="208" font-size="10" class="t-muted">4. t ← t + 1; act</text>
+
+<!-- Right panel: 3 Levels -->
+<rect x="462" y="8" width="210" height="234" rx="10" class="f-card"/>
+<rect x="462" y="8" width="210" height="234" rx="10" class="s-line"/>
+<text x="478" y="30" font-size="13" font-weight="700" class="f-accent2">3 Abstraction Levels</text>
+
+<rect x="478" y="48" width="178" height="48" rx="7" class="f-card"/>
+<rect x="478" y="48" width="178" height="48" rx="7" class="s-accent" stroke-width="1.8"/>
+<text x="567" y="68" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">1. Knowledge Level</text>
+<text x="567" y="84" text-anchor="middle" font-size="10" class="t-muted">What the agent knows</text>
+
+<line x1="567" y1="96" x2="567" y2="112" class="s-muted" stroke-width="1.6"/>
+<polygon points="567,114 563,107 571,107" class="f-muted"/>
+
+<rect x="478" y="114" width="178" height="48" rx="7" class="f-card"/>
+<rect x="478" y="114" width="178" height="48" rx="7" class="s-accent2" stroke-width="1.8"/>
+<text x="567" y="134" text-anchor="middle" font-size="11" font-weight="700" class="f-accent2">2. Logical Level</text>
+<text x="567" y="150" text-anchor="middle" font-size="10" class="t-muted">Encoded formal sentences</text>
+
+<line x1="567" y1="162" x2="567" y2="178" class="s-muted" stroke-width="1.6"/>
+<polygon points="567,180 563,173 571,173" class="f-muted"/>
+
+<rect x="478" y="180" width="178" height="48" rx="7" class="f-card"/>
+<rect x="478" y="180" width="178" height="48" rx="7" class="s-warn" stroke-width="1.8"/>
+<text x="567" y="200" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">3. Implementation Level</text>
+<text x="567" y="216" text-anchor="middle" font-size="10" class="t-muted">Physical data &amp; execution</text>
+</svg><figcaption>A knowledge-based agent separates domain-specific knowledge (KB) from domain-independent reasoning (Inference Engine) and runs a continuous TELL → ASK → TELL loop.</figcaption></figure>
+
+<pre><code>function KB-AGENT(percept) returns an action
+  static: KB, a knowledge base
+          t, a counter, initially 0, indicating time
+
+  TELL(KB, MAKE-PERCEPT-SENTENCE(percept, t))
+  action &lt;- ASK(KB, MAKE-ACTION-QUERY(t))
+  TELL(KB, MAKE-ACTION-SENTENCE(action, t))
+  t &lt;- t + 1
+  return action</code></pre>
+
+<ol class="steps">
+<li><b>Step 1 — TELL percepts</b> (<code>MAKE-PERCEPT-SENTENCE</code>): updates the KB with what the sensors just perceived at time $t$ (e.g., <i>"There is a wall ahead at position $(x, y)$."</i>).</li>
+<li><b>Step 2 — ASK for action</b> (<code>MAKE-ACTION-QUERY</code>): the inference engine uses the KB's facts and rules to choose the best next action (e.g., ASK <i>"What should I do if there is a wall ahead?"</i> → <i>"Turn left."</i>).</li>
+<li><b>Step 3 — TELL executed action</b> (<code>MAKE-ACTION-SENTENCE</code>): records the chosen action in the KB so a history is kept for future reasoning, then increments $t$ and executes the action.</li>
+</ol>
+<p><b>Key advantages of KB agents:</b> they accept new tasks as explicitly described goals, gain competence quickly by being told or learning new knowledge, and adapt to changes simply by updating the relevant knowledge in the KB.</p>
+
+<details class="explain"><summary>Explain simply: how the TELL and ASK loop works like a pilot's logbook</summary><div>
+<p>Think of a knowledge-based agent as having two separate parts: a <b>notebook of facts and rules</b> (the <b>Knowledge Base</b>, specific to the job) and a <b>logical brain</b> (the <b>Inference Engine</b>, which works for any job—medical diagnosis, driving, or games).</p>
+<p>Every time a new sensor reading arrives, the agent runs the same three-step habit:</p>
+<ol class="steps">
+<li><b>TELL (write down what you saw):</b> "At step $t = 0$, my front sensor sees a wall."</li>
+<li><b>ASK (think before acting):</b> "Given my rules and everything in my notebook, what is the best move now?" The inference engine checks the rules and answers: "Turn left."</li>
+<li><b>TELL (write down what you did):</b> "At step $t = 0$, I turned left." Writing down its own move is crucial so the agent remembers where it has been on the next turn!</li>
+</ol>
+<p>Separating the notebook from the brain is what makes the agent flexible: to teach it a new traffic rule, you just add one sentence to the notebook—you never rewrite the reasoning engine.</p></div></details>
+
+<h3>Logical agent vs. Knowledge-based agent <span class="src">p. 12</span></h3>
+<table class="compare"><thead><tr><th></th><th>Logical agent</th><th>Knowledge-based agent</th></tr></thead><tbody>
+<tr><td><b>How it thinks</b></td><td>Strict <b>rule-based reasoning machine</b> using <b>only logic rules</b></td><td>Thinks like an <b>expert</b> using a <b>broader KB</b>: logic, probability, rules, heuristics, even ML</td></tr>
+<tr><td><b>Slide example</b></td><td><b>Smart home security:</b> Rule: <i>motion detected AND door locked → trigger alarm</i>. Facts: both true → triggers alarm.</td><td><b>Medical diagnosis (MYCIN):</b> fever + cough → flu (70%) or pneumonia (30%) → suggests tests or treatment.</td></tr>
+</tbody></table>
+
+<h3>Declarative vs. Procedural knowledge <span class="src">pp. 13–15</span></h3>
+<p>There are two fundamental ways to build knowledge into an agent: <b>what</b> the system knows (<b>declarative</b>) versus <b>how</b> it directly performs a task (<b>procedural</b>). Both are essential for intelligence in humans and artificial agents.</p>
+
+<figure class="fig"><svg viewBox="0 0 640 165" width="640" role="img" aria-label="Comparison of Declarative Approach (TELL facts and rules into Knowledge Base) versus Procedural Approach (directly code behavior as Program Code)">
+<rect x="10" y="8" width="298" height="148" rx="10" class="f-card"/>
+<rect x="10" y="8" width="298" height="148" rx="10" class="s-accent" stroke-width="2"/>
+<text x="159" y="30" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">Declarative ("Knowing That")</text>
+<rect x="44" y="44" width="230" height="32" rx="6" class="f-card"/>
+<rect x="44" y="44" width="230" height="32" rx="6" class="s-line"/>
+<text x="159" y="64" text-anchor="middle" font-size="11">TELL facts &amp; rules one by one</text>
+<line x1="159" y1="76" x2="159" y2="96" class="s-accent" stroke-width="2"/>
+<polygon points="159,98 154,91 164,91" class="f-accent"/>
+<rect x="44" y="98" width="230" height="44" rx="6" class="f-card"/>
+<rect x="44" y="98" width="230" height="44" rx="6" class="s-accent" stroke-width="1.5"/>
+<text x="159" y="117" text-anchor="middle" font-size="11" font-weight="700">Knowledge Base + ASK</text>
+<text x="159" y="133" text-anchor="middle" font-size="10" class="t-muted">Easy to edit &amp; read · slower inference</text>
+
+<rect x="332" y="8" width="298" height="148" rx="10" class="f-card"/>
+<rect x="332" y="8" width="298" height="148" rx="10" class="s-warn" stroke-width="2"/>
+<text x="481" y="30" text-anchor="middle" font-size="13" font-weight="700" class="f-warn">Procedural ("Knowing How")</text>
+<rect x="366" y="44" width="230" height="32" rx="6" class="f-card"/>
+<rect x="366" y="44" width="230" height="32" rx="6" class="s-line"/>
+<text x="481" y="64" text-anchor="middle" font-size="11">Hard-code behavior directly</text>
+<line x1="481" y1="76" x2="481" y2="96" class="s-warn" stroke-width="2"/>
+<polygon points="481,98 476,91 486,91" class="f-warn"/>
+<rect x="366" y="98" width="230" height="44" rx="6" class="f-card"/>
+<rect x="366" y="98" width="230" height="44" rx="6" class="s-warn" stroke-width="1.5"/>
+<text x="481" y="117" text-anchor="middle" font-size="11" font-weight="700">Program Code</text>
+<text x="481" y="133" text-anchor="middle" font-size="10" class="t-muted">Very fast · hard to modify or explain</text>
+</svg><figcaption>Declarative agents store readable facts and rules in a KB; procedural agents bake actions directly into fast executable code.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Dimension</th><th>Declarative ("knowing that")</th><th>Procedural ("knowing how")</th></tr></thead><tbody>
+<tr><td><b>How it is built</b></td><td>Start with empty KB, <b>TELL</b> facts/rules, then <b>ASK</b> queries</td><td>Encode desired behaviors <b>directly as program code</b></td></tr>
+<tr><td><b>Examples</b></td><td>"Washington D.C. is the capital of America"; "Water is liquid"; rule: <i>"If there is a wall ahead, turn left."</i></td><td>How to drive a car; hard-coded <code>if wall_detected(): turn_left()</code></td></tr>
+<tr><td><b>Advantages</b></td><td>Suits independent facts; <b>higher abstraction</b>; <b>good modifiability</b> (easy to add/remove a rule); <b>good readability</b>; <b>good cognitive matching</b> (domain experts like doctors can read/add rules)</td><td><b>High efficiency</b> and <b>fast computation</b></td></tr>
+<tr><td><b>Disadvantages</b></td><td><b>Low computational efficiency</b> (inferring across thousands of rules is slower than direct code)</td><td><b>Low modifiability</b> (new features require rewriting code); <b>low cognitive adequacy</b> (suited to knowledge engineers); <b>harder to explain</b> (buried in algorithms)</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: declarative vs. procedural knowledge using cooking</summary><div>
+<p>Imagine teaching someone to deal with a spicy dish:</p>
+<ul>
+<li><b>Declarative ("knowing that")</b> is like keeping a neat list of facts on index cards: <i>"Chili peppers are spicy." "Yogurt cools down spice."</i> Any cook can read a card, cross one out, or add a new card in seconds (high readability &amp; modifiability). The catch is that if you have 10,000 cards, searching through them to figure out what to do takes time (lower efficiency).</li>
+<li><b>Procedural ("knowing how")</b> is muscle memory—like automatically riding a bike or running a hard-coded program <code>if wall_detected(): turn_left()</code>. It executes at lightning speed (high efficiency), but changing how it works means rewriting the code, and non-programmers cannot easily inspect or explain what is hidden inside the algorithm.</li>
+</ul></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Primary role of inference (Past 223 Q27):</b> to <b>derive conclusions</b> (infer new facts / choose actions) from existing knowledge in the KB.</li>
+<li><b>Domain-specific vs. domain-independent:</b> the <b>Knowledge Base</b> is domain-specific; the <b>Inference Engine</b> is domain-independent.</li>
+<li><b>Three architecture levels:</b> Knowledge (what it knows) → Logical (formal sentences) → Implementation (physical execution).</li>
+<li><b>Declarative vs. Procedural:</b> expect MCQs or a short compare question on trade-offs (modifiability &amp; cognitive matching vs. speed &amp; efficiency).</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Forgetting Step 3 of <code>KB-AGENT</code>: the agent does <b>TELL → ASK → TELL</b> (it must tell the KB which action it executed so it remembers its history).</li>
+<li>Confusing <b>logical agent</b> (strictly logic rules only) with <b>knowledge-based agent</b> (broader: logic, probability, heuristics, ML).</li>
+<li>Mixing up which component is domain-independent: the <b>inference engine</b> is domain-independent, NOT the KB.</li></ul></div>

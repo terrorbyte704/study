@@ -1,0 +1,48 @@
+<div class="grid two">
+<div class="tile"><h4>9.1 · NLP Core &amp; the 5 General Steps</h4><ul>
+  <li><b>NLP:</b> AI branch for computer analysis of human (natural) language and conversion into a useful representation. I/O: <b>written text</b> (course focus) or <b>speech</b>.</li>
+  <li><b>Turing loop:</b> Speaker (goal → plans language → acts) ↔ Listener (perceives → infers intended meaning).</li>
+  <li><b>1. Lexical (Morphological):</b> word structure + split text into paragraphs, sentences, words/<b>tokens</b>.</li>
+  <li><b>2. Syntactic (Parsing):</b> grammar &amp; word roles (✓ <i>"The cat sat on the mat"</i> vs. ✗ <i>"sat the mat cat on the"</i>).</li>
+  <li><b>3. Semantic:</b> meaningfulness &amp; literal logic (✗ <i>"hot ice-cream"</i>; <code>give(Alice, Bob, book)</code>).</li>
+  <li><b>4. Discourse Integration:</b> connects sentence to prior/next sentence (<code>he</code> → Bob, <code>it</code> → book).</li>
+  <li><b>5. Pragmatic (Context):</b> actual/intended meaning via tone, situation, world knowledge (<i>"Can you open the window?"</i> = polite request).</li>
+</ul></div>
+<div class="tile"><h4>9.2 · 6-Stage NLU Chatbot ("I can't log in") &amp; POS</h4><ul>
+  <li><b>1. Morphological:</b> Tokenizer + Lemmatizer → <code>[I, can, not, log, in]</code> (<code>spaCy, NLTK, Stanza</code>).</li>
+  <li><b>2. POS Tagging:</b> POS model → <code>PRON, AUX, PART, VERB, ADP</code> (<code>spaCy, Stanford CoreNLP, UDPipe</code>).</li>
+  <li><b>3. Structure:</b> Dependency parser → <code>subject=I, verb=log in</code>.</li>
+  <li><b>4. Semantics:</b> SRL / embeddings → <code>NEGATE(can(log_in(I)))</code> (context-independent; <code>AllenNLP, bert-srl</code>).</li>
+  <li><b>5. Discourse:</b> Dialogue manager / coreference → links prior <i>"password issue"</i> &amp; pronouns (<code>neuralcoref, Rasa, Dialogflow, Botpress</code>).</li>
+  <li><b>6. Final Meaning:</b> Intent classifier → <code>Intent: login_problem</code>, <code>Entities: {system:"account", action:"login"}</code> (<code>scikit-learn, BERT, Rasa NLU</code>).</li>
+  <li><b>9 POS tags:</b> Noun, Pronoun, Verb, Adjective (modifies noun), Adverb (modifies verb/adj/adv), Article (<i>the/a/an</i>), Preposition, Conjunction, Interjection.</li>
+</ul></div>
+</div>
+
+<table class="compare"><thead><tr><th>9.3 · Linguistic Knowledge Level</th><th>What It Concerns</th><th>Key Example / Exam Hook</th></tr></thead><tbody>
+<tr><td><b>Phonology</b></td><td>How <b>words relate to the sounds</b> that realize them</td><td>Q&amp;A p. 14 exact answer: <i>sounds → Phonology</i></td></tr>
+<tr><td><b>Morphology</b></td><td>How words are built from <b>morphemes</b> (primitive units of meaning)</td><td><i>Unhappiness</i> = <code>Un</code> + <code>happy</code> + <code>ness</code></td></tr>
+<tr><td><b>Syntax</b></td><td>Putting words into correct sentences, <b>structural roles</b> &amp; phrase subparts</td><td>Q&amp;A p. 15 exact answer: <i>structural roles → Syntax</i></td></tr>
+<tr><td><b>Semantics</b></td><td>What words mean &amp; how meanings combine (<b>context-independent</b> meaning)</td><td>Literal meaning before dialogue/situation context</td></tr>
+</tbody></table>
+
+<table class="compare"><thead><tr><th>9.3 · Ambiguity Type</th><th>Cause</th><th>Slide Example</th><th>Computer Solver</th></tr></thead><tbody>
+<tr><td><b>1. Lexical</b></td><td>One word has multiple senses (grammar is clear)</td><td><i>"He went to the <b>bank</b>."</i> (money vs. river)</td><td><b>Word Sense Disambiguation (WSD)</b> (context + ML)</td></tr>
+<tr><td><b>2. Syntactic</b> <span class="tag">Structural</span></td><td>Multiple valid grammatical tree structures</td><td><i>"I saw the man <b>with a telescope</b>."</i></td><td><b>Parser</b> (multiple parse trees + probabilities/context)</td></tr>
+<tr><td><b>3. Semantic</b></td><td>Same structure, different overall meaning</td><td><i>"<b>Visiting relatives</b> can be boring."</i></td><td><b>Semantic Role Labeling (SRL)</b> + context/statistics</td></tr>
+<tr><td><b>4. Pragmatic</b></td><td>Intended meaning depends on situation/tone/intent</td><td><i>"Can you open the window?"</i></td><td><b>Intent classification</b> + conversation context</td></tr>
+<tr><td><b>5. Referential</b> <span class="tag">Anaphoric</span></td><td>Unclear which noun a pronoun refers to</td><td><i>"John told Tom that <b>he</b> won the prize."</i></td><td><b>Coreference resolution</b> models</td></tr>
+</tbody></table>
+<p class="muted">Multi-ambiguity case study: <i>"I made him duck."</i> (5 readings: cooked duck for him / his duck / toy duck / cricket zero / magic turn into duck; <code>duck</code> = noun/verb, <code>make</code> = cook/create/did job).</p>
+
+<div class="grid two">
+<div class="tile"><h4>9.4 · CS Taxonomy &amp; 6 Disciplines</h4><ul>
+  <li><b>Taxonomy:</b> Computers → <b>AI</b> (Robotics, <b>NLP</b>, Search) → NLP (Info. Retrieval, Machine Translation, <b>Language Analysis</b> → <b>Semantics</b> + <b>Parsing</b>).</li>
+  <li><b>6 Disciplines:</b> <b>Linguistics</b> (phrases &amp; meaning constraints) · <b>Comp. Linguistics</b> (structure &amp; modeling reasoning) · <b>CS</b> (automatons, parsers) · <b>Philosophy</b> (what meaning is) · <b>Psychology</b> (how humans learn/understand/produce language &amp; thought) · <b>Engineering</b> (build QA, IR, call centers).</li>
+</ul></div>
+<div class="tile"><h4>9.4 · Challenges &amp; 9 Applications</h4><ul>
+  <li><b>Why hard:</b> inherent ambiguity · huge data (200M words: Bank of English) · huge resources (grammar, dictionary, corpora) · computational complexity.</li>
+  <li><b>Knowledge gap (Q&amp;A p. 16!):</b> Humans have common sense, reasoning, experience. Computers have <b>NO common sense knowledge</b> and <b>NO reasoning capacity — unless we teach them!</b></li>
+  <li><b>9 Applications:</b> text classification · index &amp; search · automatic translation · speech understanding (phone calls) · info extraction (resumes) · automatic summarization (condense with same meaning) · question answering · knowledge acquisition · text generation / dialogs.</li>
+</ul></div>
+</div>

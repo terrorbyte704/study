@@ -1,0 +1,130 @@
+<h3>Expert systems in Prolog <span class="src">pp. 64–65</span></h3>
+<p><b>Prolog</b> is a natural language for building simple rule-based expert systems because of three built-in strengths:</p>
+<div class="grid">
+<div class="tile"><h4>1. Built-in inference engine</h4><p>Prolog is itself a <b>simple theorem prover</b> that automatically derives conclusions from facts and rules (via backward chaining).</p></div>
+<div class="tile"><h4>2. Search &amp; backtracking</h4><p>Very simple expert systems can rely directly on Prolog's built-in <b>search and backtracking</b> without writing a custom inference loop.</p></div>
+<div class="tile"><h4>3. Flexible data structures</h4><p>Easy to extend basic rule systems — for example, adding <b>probabilistic reasoning</b> or certainty factors.</p></div>
+</div>
+
+<h4>Animal identification trace in Prolog <span class="src">p. 65</span></h4>
+<p>Suppose our rules are: (1) <i>Fur and says woof → dog</i>; (2) <i>Fur and says meow → cat</i>; (3) <i>Feathers and says quack → duck</i>. When the user runs <code>?- animal(A).</code>, Prolog tests rules top-to-bottom and <b>backtracks</b> when a condition fails:</p>
+
+<figure class="fig"><svg viewBox="0 0 680 200" width="680" role="img" aria-label="Prolog animal(A) execution trace: tries dog first (has fur yes, says woof no -> fails and backtracks), then tries cat (has fur yes, says meow yes -> succeeds with A = cat)">
+<rect x="6" y="6" width="668" height="188" rx="10" class="f-card"/>
+<rect x="6" y="6" width="668" height="188" rx="10" class="s-line"/>
+<text x="20" y="28" font-size="13" font-weight="700" class="f-accent">Prolog Backward-Chaining &amp; Backtracking Trace: ?- animal(A). (p. 65)</text>
+
+<!-- Query root -->
+<rect x="260" y="38" width="160" height="32" rx="7" class="f-accent2" opacity=".24"/>
+<rect x="260" y="38" width="160" height="32" rx="7" class="s-accent2" stroke-width="1.8" fill="none"/>
+<text x="340" y="58" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">Query: ?- animal(A).</text>
+
+<!-- Branches -->
+<line x1="300" y1="70" x2="145" y2="104" class="s-hot" stroke-width="1.8"/>
+<line x1="340" y1="70" x2="380" y2="104" class="s-accent" stroke-width="2"/>
+<line x1="380" y1="70" x2="575" y2="104" class="s-muted" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+<!-- Branch 1: dog -->
+<rect x="22" y="104" width="236" height="72" rx="8" class="f-hot" opacity=".16"/>
+<rect x="22" y="104" width="236" height="72" rx="8" class="s-hot" stroke-width="1.6" fill="none"/>
+<text x="140" y="124" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">Try 1: A = dog (FAILS ✗)</text>
+<text x="140" y="143" text-anchor="middle" font-size="10" class="t-muted">has fur? → yes ✓</text>
+<text x="140" y="160" text-anchor="middle" font-size="10" class="f-hot">says woof? → no ✗ (backtrack!)</text>
+
+<!-- Backtrack arrow -->
+<path d="M 258 140 L 284 140" class="s-warn" stroke-width="2.2"/>
+<polygon points="282,135 291,140 282,145" class="f-warn"/>
+
+<!-- Branch 2: cat -->
+<rect x="292" y="104" width="212" height="72" rx="8" class="f-accent" opacity=".24"/>
+<rect x="292" y="104" width="212" height="72" rx="8" class="s-accent" stroke-width="2" fill="none"/>
+<text x="398" y="124" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Try 2: A = cat (SUCCEEDS ✓)</text>
+<text x="398" y="143" text-anchor="middle" font-size="10" class="t-muted">has fur? → yes ✓</text>
+<text x="398" y="160" text-anchor="middle" font-size="10" class="f-accent">says meow? → yes ✓ ⇒ A = cat.</text>
+
+<!-- Branch 3: duck -->
+<rect x="522" y="104" width="136" height="72" rx="8" class="f-muted" opacity=".12"/>
+<rect x="522" y="104" width="136" height="72" rx="8" class="s-muted" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+<text x="590" y="132" text-anchor="middle" font-size="11" class="t-muted">Try 3: A = duck</text>
+<text x="590" y="150" text-anchor="middle" font-size="10" class="t-muted">(not needed)</text>
+</svg><figcaption>Prolog tries dog first, fails on "says woof? no", automatically backtracks to cat, and returns A = cat.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: why Prolog asked "has fur?" twice in the slide trace</summary><div>
+<p>Look closely at the slide console output on p. 65: Prolog asks <code>has fur?</code> twice! Why? Because in a basic Prolog rule base without remembering (caching) past answers, once the <code>dog</code> rule fails on <code>says woof? no</code>, Prolog backtracks cleanly and starts testing the <code>cat</code> rule from scratch — asking <code>has fur?</code> again, then <code>says meow? yes</code>, and finally concluding <code>A = cat</code>.</p></div></details>
+
+<h3>Expert system (ES) vs. decision support system (DSS) <span class="src">p. 67</span></h3>
+<p>A frequent exam distinction is between an <b>Expert System</b> and a <b>Decision Support System (DSS)</b>:</p>
+
+<table class="compare"><thead><tr><th>Dimension</th><th>Expert System (ES)</th><th>Decision Support System (DSS)</th></tr></thead><tbody>
+<tr><td><b>Exact slide definition</b></td><td>A decision-making or problem-solving package <b>reaching, or exceeding, human-expert performance</b> in a <b>specialized, narrow area</b>.</td><td>Computer-based support that <b>helps decision makers use data and models</b> to solve <b>semi-structured or unstructured problems</b>.</td></tr>
+<tr><td><b>Core mechanism</b></td><td>Knowledge base (IF–THEN rules / cases) + Inference engine</td><td>Data + analytical models supporting human judgment</td></tr>
+<tr><td><b>Who decides?</b></td><td>System emulates the expert and outputs a recommendation/diagnosis</td><td>System assists human decision makers rather than replicating one narrow expert</td></tr>
+<tr><td><b>Problem scope</b></td><td><b>Specialized, narrow</b> domain</td><td>Broader <b>semi-structured or unstructured</b> business/management problems</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 680 150" width="680" role="img" aria-label="Side-by-side contrast between Expert System (narrow specialized domain, KB rules plus inference engine, emulates expert performance) and Decision Support System (semi-structured or unstructured problems, data plus models, assists human decision makers)">
+<rect x="6" y="6" width="326" height="138" rx="10" class="f-card"/>
+<rect x="6" y="6" width="326" height="138" rx="10" class="s-accent" stroke-width="1.8"/>
+<text x="22" y="30" font-size="13" font-weight="700" class="f-accent">Expert System (ES)</text>
+<text x="22" y="54" font-size="11" class="t-muted">• Scope: specialized, narrow area</text>
+<text x="22" y="74" font-size="11" class="t-muted">• Engine: KB (rules/cases) + Inference</text>
+<text x="22" y="94" font-size="11" class="t-muted">• Goal: reach/exceed human-expert</text>
+<text x="32" y="110" font-size="11" class="t-muted">performance in that domain</text>
+<text x="22" y="132" font-size="10" font-weight="700" class="f-accent">e.g. MYCIN diagnosing infections</text>
+
+<rect x="348" y="6" width="326" height="138" rx="10" class="f-card"/>
+<rect x="348" y="6" width="326" height="138" rx="10" class="s-accent2" stroke-width="1.8"/>
+<text x="364" y="30" font-size="13" font-weight="700" class="f-accent2">Decision Support System (DSS)</text>
+<text x="364" y="54" font-size="11" class="t-muted">• Scope: semi-structured or unstructured</text>
+<text x="364" y="74" font-size="11" class="t-muted">• Engine: data + analytical models</text>
+<text x="364" y="94" font-size="11" class="t-muted">• Goal: help human decision makers</text>
+<text x="374" y="110" font-size="11" class="t-muted">explore options &amp; make decisions</text>
+<text x="364" y="132" font-size="10" font-weight="700" class="f-accent2">Keyword cue: "data &amp; models · semi/unstructured"</text>
+</svg><figcaption>Spot the exam cue instantly: "data and models for semi-structured or unstructured problems" = DSS, not ES.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: how to avoid confusing an ES with a DSS</summary><div>
+<p>A <b>DSS</b> is like a CEO's interactive financial dashboard — it pulls sales data and forecasting models so the human executive can weigh messy ("semi-structured or unstructured") strategic decisions. An <b>Expert System</b> is like a virtual blood-infection specialist — it uses encoded specialist rules in one narrow field to match or exceed a human expert's diagnosis.</p></div></details>
+
+<h3>Strengths, limitations &amp; modern expert systems <span class="src">pp. 68–69</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Overall Strengths (p. 68)</h4><ul>
+<li><b>Corporate knowledge is retained</b> permanently (even if experts leave)</li>
+<li><b>Knowledge can be incomplete and expanded</b> incrementally</li>
+<li>Acts as a <b>consultant, instructor, or colleague</b></li>
+</ul></div>
+<div class="tile"><h4>Overall Limitations (p. 68)</h4><ul>
+<li><b>Domain must often be narrow</b></li>
+<li><b>Expertise is hard to verify</b></li>
+<li><b>Some knowledge does not fit</b> rules or cases</li>
+<li><b>Expensive:</b> the problem must justify the cost</li>
+</ul></div>
+</div>
+
+<h4>Modern expert systems &amp; intelligent agents <span class="src">p. 69</span></h4>
+<p>While traditional expert systems relied only on rules, <b>modern expert systems</b> — especially in <b>multi-agent systems</b> — combine <b>rules with ontologies</b> that give <b>semantic meaning</b> to the knowledge they reason about.</p>
+<div class="callout note"><div class="callout-title">📝 ES vs. Intelligent Agent Relationship (p. 69)</div>
+<p><b>Every expert system can be seen as an intelligent agent, but NOT every intelligent agent is an expert system:</b> an ES is specialized in specific narrow tasks, whereas a general intelligent agent adapts to a wide range of changing conditions.</p></div>
+
+<details class="explain"><summary>Explain simply: why every ES is an intelligent agent, but not vice versa</summary><div>
+<p>An ES perceives user answers (inputs) and takes rational advisory actions (outputs), so it qualifies as a specialized kind of intelligent agent. However, an autonomous self-driving car or vacuum robot is an intelligent agent that senses and adapts to a huge range of changing physical environments — it is <i>not</i> an expert system because an ES is locked to specialized domain reasoning.</p></div></details>
+
+<h3>Slide review questions self-check <span class="src">p. 70</span></h3>
+<details class="reveal"><summary>Show answers to all 8 slide review questions (p. 70)</summary><div>
+<ol>
+<li><b>Problem domain vs. knowledge domain:</b> Problem domain = broad field (e.g. medicine); knowledge domain = expert's specialized knowledge for solving particular problems inside it (problem domain is always a superset).</li>
+<li><b>Criteria making a problem suit an ES:</b> A human expert can solve it, solutions are definable, scope is narrow and depth manageable, and the technique is documented.</li>
+<li><b>Four development phases:</b> Analysis → Specification → Development → Deployment.</li>
+<li><b>What each ES component does:</b> KB stores facts/rules; IE matches &amp; fires rules; UI handles Q&amp;A and output; Explanation facility explains how/why; Working memory holds current case facts.</li>
+<li><b>Rule-based vs. case-based (when?):</b> Rule-based when specific expert knowledge is solved sequentially and an explanation/audit trail is needed (MYCIN, DENDRAL); Case-based when many typical past cases exist to browse/adapt (CASEY, tech support).</li>
+<li><b>Combine CF 0.6 and 0.4:</b> $CF = 0.6 + 0.4 \times (1 - 0.6) = 0.6 + 0.16 = \mathbf{0.76}$ (76%).</li>
+<li><b>Forward vs. backward chaining:</b> Forward = data-driven (known facts → all outcomes, breadth-first); Backward = goal-driven (hypothesis → proof, focused, best for diagnosis).</li>
+<li><b>Three conflict resolution methods:</b> Highest priority (order/explicit priority), Most specific (longest matching / most conditions), Most recent data (newest time-tagged fact).</li>
+</ol></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Famous student trap (Q&amp;A p. 24):</b> "Computer-based support that helps decision makers use data and models to solve semi-structured or unstructured problems" → <b>Decision Support System (DSS)</b>, NOT Expert System!</li>
+<li><b>Modern ES &amp; Agents (p. 69):</b> Modern ES combine <b>rules + ontologies</b> (for semantic meaning); <b>Every ES is an intelligent agent, NOT every agent is an ES</b>.</li>
+<li><b>Why Prolog (p. 64):</b> Built-in inference engine (theorem prover), search &amp; backtracking, flexible data structures.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Picking "Expert System" whenever a question mentions "decision makers" — read carefully for the DSS trigger words: <b>data and models</b> + <b>semi-structured or unstructured problems</b>.</li>
+<li>Reversing the agent statement to "every intelligent agent is an ES" — false; only the reverse ("every ES can be seen as an intelligent agent") holds.</li></ul></div>

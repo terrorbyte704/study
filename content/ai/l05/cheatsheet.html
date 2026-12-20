@@ -1,0 +1,40 @@
+<div class="grid two">
+<div class="tile"><h4>5.1 · Informed &amp; Best-First Search</h4><ul>
+<li><b>Informed (heuristic) search:</b> uses problem-specific knowledge beyond the problem definition to find solutions faster; structurally <b>very similar</b> to uninformed search.</li>
+<li><b>Heuristic function $h(n)$:</b> estimated cost of the cheapest path from node $n$ to a goal (rates how good/bad $n$ is).</li>
+<li><b>Best-first search:</b> `TREE-SEARCH` / `GRAPH-SEARCH` using a <b>priority queue</b>; expands the node with the <b>lowest</b> evaluation function $f(n)$ first.</li>
+<li><b>Two special cases:</b> 1) <b>Greedy</b> ($f=h$), 2) <b>A*</b> ($f=g+h$).</li></ul></div>
+<div class="tile"><h4>5.3 · Core Formulas (Memorise — Not Given in Exam!)</h4>
+<p><b>Greedy Best-First:</b> $f(n) = h(n)$</p>
+<p><b>A* Search:</b> $f(n) = g(n) + h(n)$</p>
+<ul>
+<li>$g(n)$ = actual path cost from start to $n$</li>
+<li>$h(n)$ = estimated cheapest cost from $n$ to goal</li>
+<li>$f(n)$ = estimated cost of cheapest solution through $n$</li>
+</ul>
+<p><b>Admissible heuristic:</b> $0 \le h(n) \le h^*(n)$ for every node $n$ (never overestimates true cost $h^*(n)$; implies $h(G) = 0$). Straight-line distance $h_{\text{SLD}}$ is admissible because a straight line is the shortest Euclidean path.</p></div>
+</div>
+
+<table class="compare">
+<thead><tr><th>5.4 · Master Table (Slide p. 37)</th><th>BFS</th><th>DFS</th><th>IDS</th><th>Greedy</th><th>A*</th></tr></thead>
+<tbody>
+<tr><td><b>Category</b></td><td>Uninformed</td><td>Uninformed</td><td>Uninformed</td><td>Informed</td><td>Informed</td></tr>
+<tr><td><b>Complete?</b></td><td><b>YES</b></td><td>NO</td><td><b>YES</b></td><td>NO (loops: Iasi↔Neamt)</td><td><b>YES</b>*</td></tr>
+<tr><td><b>Time</b></td><td>$O(b^d)$</td><td>$O(b^m)$</td><td>$O(b^d)$</td><td>$O(b^m)$</td><td>$O(b^d)$</td></tr>
+<tr><td><b>Space</b></td><td>$O(b^d)$</td><td><b>$O(bm)$</b></td><td><b>$O(bd)$</b></td><td>$O(b^m)$</td><td>$O(b^d)$</td></tr>
+<tr><td><b>Optimal?</b></td><td><b>YES</b></td><td>NO</td><td><b>YES</b></td><td>NO</td><td><b>YES</b>†</td></tr>
+</tbody>
+</table>
+<p class="muted">*A* is complete unless infinitely many nodes have $f \lt f(G)$. †A* is optimal if using an <b>admissible heuristic</b>. $b$ = max branching factor, $d$ = depth of least-cost solution, $m$ = max depth of state space (may be $\infty$).</p>
+
+<div class="grid two">
+<div class="tile"><h4>5.2 &amp; 5.3 · Romania Benchmark (Arad → Bucharest)</h4><ul>
+<li><b>Greedy ($f = h_{\text{SLD}}$):</b> Arad(366) → Sibiu(253) → Fagaras(176) → Bucharest(0). Cost = $140+99+211 = \mathbf{450}$ (<b>not optimal</b>, 32 longer).</li>
+<li><b>A* ($f = g + h_{\text{SLD}}$):</b> Arad(366) → Sibiu(393) → Rimnicu Vilcea(413) → Fagaras(415, generates Bucharest 450 — <i>waits!</i>) → Pitesti(417) → <b>Bucharest(418)</b>.</li>
+<li><b>A* optimal path:</b> Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest ($140+80+97+101 = \mathbf{418}$).</li></ul></div>
+<div class="tile"><h4>Exam Traps &amp; Rules to Remember</h4><ul>
+<li><b>Goal test timing in A*:</b> Stop ONLY when a goal is <b>popped for expansion</b>, NEVER when it is merely generated!</li>
+<li><b>Inadmissible $h(n) \gt h^*(n)$:</b> Breaks A* optimality (inflates optimal path so a suboptimal goal pops first).</li>
+<li><b>Admissibility algebra:</b> If $h_1, h_2$ are admissible, $\frac{h_1+h_2}{2}$ is admissible.</li>
+<li><b>Greedy priority queue:</b> Always pick min $h$ across the <b>entire</b> frontier (e.g., Tree S→L expands <code>S, A, C, B, H, I, L</code>).</li></ul></div>
+</div>

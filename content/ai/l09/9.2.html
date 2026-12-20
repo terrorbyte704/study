@@ -1,0 +1,184 @@
+<h3>Layered Natural Language Understanding (NLU) <span class="src">pp. 9–11</span></h3>
+<p>When a computer "understands" a user's message, it never leaps directly from raw text to final action. It passes the input through layered stages of linguistic analysis — moving from <b>words</b> → <b>morphologically analyzed words + POS tags</b> → <b>syntactic structure</b> → <b>context-independent meaning representation</b> → <b>discourse-integrated final meaning</b>.</p>
+
+<div class="worked"><div class="worked-title">🧮 Chatbot Walkthrough (Slides pp. 10–12): Processing "I can't log in"</div>
+<ol class="steps">
+  <li><b>Morphological Analysis (Tokenizer + Lemmatizer):</b> Break words into their smallest meaningful parts (<b>morphemes</b>) and find each word's root or <b>lemma</b>. The contraction <code>"can't"</code> is normalized to <code>[I, can, not, log, in]</code>, and the system recognizes <code>"log in"</code> as a verb phrase (not a noun like <i>"tree log"</i>).</li>
+  <li><b>Part-of-Speech (POS) Tagging:</b> Label every token with its grammatical role: <code>I</code> → <b>PRON</b>, <code>can</code> → <b>AUX</b>, <code>not</code> → <b>PART</b>, <code>log</code> → <b>VERB</b>, <code>in</code> → <b>ADP</b>. Knowing what each word does is essential before parsing.</li>
+  <li><b>Discover Sentence Structure (Dependency Parser):</b> Identify who did what to whom: <code>subject = I</code>, <code>verb = log in</code> (modified by negation <code>can not</code>). This tells the bot the user is reporting a <b>failure of an action</b>, not making a request like <i>"Please log me in"</i>.</li>
+  <li><b>Semantic Analysis (SRL / Embedding Model):</b> Convert grammatical structure into a context-independent meaning representation capturing actors, actions, and modifiers (time, negation):
+    <code>NEGATE( can(log_in(I)) )</code> → <i>"User cannot perform login action"</i>.</li>
+  <li><b>Discourse Integration (Dialogue Manager):</b> Connect this utterance to earlier turns. If the user earlier said <i>"I forgot my password"</i> and now says <i>"I can't log in"</i>, the bot realizes both belong to the same login issue. If the user later says <i>"It keeps saying invalid credentials"</i>, the bot links <code>"it"</code> to the login page/system.</li>
+  <li><b>Final Meaning / Action (Intent Classifier):</b> Combine meaning + dialogue context into structured intent and entities:
+    <code>Intent: login_problem</code> · <code>Entities: { system: "account", action: "login" }</code> → triggers reset flow and replies: <i>"Looks like you're having trouble logging in. Would you like to reset your password?"</i></li>
+</ol>
+<div class="verdict">Result: Raw text "I can't log in" becomes actionable intent <code>login_problem</code> with an automated password-reset response.</div></div>
+
+<figure class="fig"><svg viewBox="0 0 680 286" width="680" role="img" aria-label="Six-stage NLU chatbot pipeline tracing I can't log in from tokenization to intent classification and reply">
+  <defs>
+    <marker id="arr92" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="f-accent"/>
+    </marker>
+  </defs>
+  <!-- Input pill -->
+  <rect x="200" y="6" width="280" height="30" rx="15" class="f-card"/>
+  <rect x="200" y="6" width="280" height="30" rx="15" class="s-warn" stroke-width="2"/>
+  <text x="340" y="25" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">User Input: "I can't log in"</text>
+  <line x1="340" y1="36" x2="340" y2="50" class="s-accent" stroke-width="1.8" marker-end="url(#arr92)"/>
+
+  <!-- Row 1: Stages 1, 2, 3 -->
+  <rect x="12" y="54" width="204" height="74" rx="8" class="f-card"/>
+  <rect x="12" y="54" width="204" height="74" rx="8" class="s-accent" stroke-width="1.8"/>
+  <text x="24" y="73" font-size="11.5" font-weight="700" class="f-accent">1. Morphological</text>
+  <text x="24" y="90" font-size="10.5" class="t-muted">Tokenizer + Lemmatizer</text>
+  <text x="24" y="108" font-size="10.5" font-weight="700">[I, can, not, log, in]</text>
+
+  <line x1="216" y1="91" x2="234" y2="91" class="s-accent" stroke-width="1.8" marker-end="url(#arr92)"/>
+
+  <rect x="238" y="54" width="204" height="74" rx="8" class="f-card"/>
+  <rect x="238" y="54" width="204" height="74" rx="8" class="s-accent2" stroke-width="1.8"/>
+  <text x="250" y="73" font-size="11.5" font-weight="700" class="f-accent2">2. POS Tagging</text>
+  <text x="250" y="90" font-size="10.5" class="t-muted">POS Model</text>
+  <text x="250" y="108" font-size="10" font-weight="700">PRON · AUX · PART · VERB · ADP</text>
+
+  <line x1="442" y1="91" x2="460" y2="91" class="s-accent" stroke-width="1.8" marker-end="url(#arr92)"/>
+
+  <rect x="464" y="54" width="204" height="74" rx="8" class="f-card"/>
+  <rect x="464" y="54" width="204" height="74" rx="8" class="s-accent2" stroke-width="1.8"/>
+  <text x="476" y="73" font-size="11.5" font-weight="700" class="f-accent2">3. Sentence Structure</text>
+  <text x="476" y="90" font-size="10.5" class="t-muted">Dependency Parser</text>
+  <text x="476" y="108" font-size="10.5" font-weight="700">subject = I, verb = log in</text>
+
+  <!-- Connector down from Stage 3 to Stage 4 (right-to-left snake or straight drop) -->
+  <path d="M 566 128 L 566 144 L 114 144 L 114 156" fill="none" class="s-accent" stroke-width="1.8" marker-end="url(#arr92)"/>
+
+  <!-- Row 2: Stages 4, 5, 6 -->
+  <rect x="12" y="160" width="204" height="74" rx="8" class="f-card"/>
+  <rect x="12" y="160" width="204" height="74" rx="8" class="s-warn" stroke-width="1.8"/>
+  <text x="24" y="179" font-size="11.5" font-weight="700" class="f-warn">4. Semantics</text>
+  <text x="24" y="196" font-size="10.5" class="t-muted">SRL / Embedding Model</text>
+  <text x="24" y="214" font-size="10.5" font-weight="700">NEGATE(can(log_in(I)))</text>
+
+  <line x1="216" y1="197" x2="234" y2="197" class="s-accent" stroke-width="1.8" marker-end="url(#arr92)"/>
+
+  <rect x="238" y="160" width="204" height="74" rx="8" class="f-card"/>
+  <rect x="238" y="160" width="204" height="74" rx="8" class="s-accent" stroke-width="1.8"/>
+  <text x="250" y="179" font-size="11.5" font-weight="700" class="f-accent">5. Discourse</text>
+  <text x="250" y="196" font-size="10.5" class="t-muted">Dialogue Manager</text>
+  <text x="250" y="214" font-size="10.5" font-weight="700">Links prior "password issue"</text>
+
+  <line x1="442" y1="197" x2="460" y2="197" class="s-accent" stroke-width="1.8" marker-end="url(#arr92)"/>
+
+  <rect x="464" y="160" width="204" height="74" rx="8" class="f-card"/>
+  <rect x="464" y="160" width="204" height="74" rx="8" class="s-hot" stroke-width="1.8"/>
+  <text x="476" y="179" font-size="11.5" font-weight="700" class="f-hot">6. Final Meaning / Action</text>
+  <text x="476" y="196" font-size="10.5" class="t-muted">Intent Classifier</text>
+  <text x="476" y="214" font-size="10.5" font-weight="700">login_problem → reset flow</text>
+
+  <!-- Output pill -->
+  <line x1="566" y1="234" x2="566" y2="248" class="s-accent" stroke-width="1.8" marker-end="url(#arr92)"/>
+  <rect x="70" y="250" width="540" height="30" rx="8" class="f-card"/>
+  <rect x="70" y="250" width="540" height="30" rx="8" class="s-hot" stroke-width="1.5"/>
+  <text x="340" y="269" text-anchor="middle" font-size="11">Bot Reply: <tspan font-weight="700">"Looks like you're having trouble logging in. Would you like to reset your password?"</tspan></text>
+</svg><figcaption>End-to-end 6-stage NLU chatbot pipeline converting a raw customer support message into structured intent and action.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: why a chatbot needs 6 separate steps just to answer "I can't log in"</summary><div>
+<p>Think of a customer-support chatbot like a <b>relay race with 6 specialists</b>, where each runner hands a cleaner note to the next:</p>
+<ul>
+  <li><b>Step 1 (Morphology / Normalization):</b> Expands shortcuts like <i>"can't"</i> into <i>"can" + "not"</i> so the bot sees the hidden negation word.</li>
+  <li><b>Step 2 (POS Tagging):</b> Labels every word's job (pronoun, verb, negation particle) so the bot knows <i>"log"</i> is an action here, not a wooden tree log.</li>
+  <li><b>Step 3 (Parsing):</b> Draws the grammar map showing <i>who</i> is doing <i>what</i> (<i>I</i> cannot <i>log in</i>).</li>
+  <li><b>Step 4 (Semantics):</b> Translates the grammar map into pure meaning: <i>user is unable to perform login</i> — even without knowing earlier messages.</li>
+  <li><b>Step 5 (Discourse):</b> Checks chat history — remembering the user just said <i>"I forgot my password"</i> and knowing what <i>"it"</i> means in follow-ups.</li>
+  <li><b>Step 6 (Intent &amp; Action):</b> Picks the exact help-desk ticket label (<code>login_problem</code>) and triggers the password-reset reply.</li>
+</ul></div></details>
+
+<h3>NLU Pipeline Summary &amp; Python Tools <span class="src">p. 12</span></h3>
+<p>Each stage of the NLU pipeline takes a specific input, transforms it with a dedicated component, and is commonly implemented using standard Python libraries or models:</p>
+
+<table class="compare"><thead><tr><th>Stage</th><th>Input → Output</th><th>What Computer Does</th><th>Example Output</th><th>Typical Python Tools / Models</th></tr></thead><tbody>
+<tr><td><b>1. Morphological</b></td><td>Raw text → tokens + lemmas</td><td>Tokenizer + Lemmatizer</td><td><code>[I, can, not, log, in]</code></td><td><code>spaCy</code>, <code>NLTK</code>, <code>Stanza</code></td></tr>
+<tr><td><b>2. POS Tagging &amp; Parsing</b></td><td>Tokens → POS labels</td><td>POS model</td><td><code>PRON, AUX, PART, VERB, ADP</code></td><td><code>spaCy</code>, <code>Stanford CoreNLP</code>, <code>UDPipe</code></td></tr>
+<tr><td><b>3. Discover Structure</b></td><td>POS → structure</td><td>Dependency parser</td><td><code>subject=I, verb=log in</code></td><td><code>spaCy</code>, <code>Stanford CoreNLP</code>, <code>UDPipe</code></td></tr>
+<tr><td><b>4. Semantics</b></td><td>Structure → meaning</td><td>SRL / embedding model</td><td>"User cannot perform login action"</td><td><code>AllenNLP</code>, <code>Hugging Face (bert-srl)</code></td></tr>
+<tr><td><b>5. Discourse</b></td><td>Meaning + context</td><td>Dialogue manager / Coreference</td><td>Relates to previous "password issue"</td><td><code>neuralcoref</code>, <code>AllenNLP coref</code>; <code>Rasa</code>, <code>Dialogflow</code>, <code>Botpress</code></td></tr>
+<tr><td><b>6. Final Meaning</b></td><td>Combined info → intent</td><td>Intent classifier</td><td><code>login_issue</code> → trigger reset flow</td><td><code>scikit-learn</code>, <code>transformers</code> (fine-tuned BERT), <code>Rasa NLU</code></td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: what tokens, lemmas, dependency parsers, and SRL mean</summary><div>
+<ul>
+  <li><b>Tokenization:</b> Splitting text into individual pieces (words and punctuation marks).</li>
+  <li><b>Lemmatization (Lemma):</b> Converting a word back to its dictionary base form — for instance, turning <i>"running"</i>, <i>"ran"</i>, and <i>"runs"</i> all back to <code>run</code>.</li>
+  <li><b>Dependency Parser:</b> Draws arrows showing which word modifies or depends on which other word (such as pointing the subject <i>I</i> to the verb <i>log in</i>).</li>
+  <li><b>Semantic Role Labeling (SRL):</b> Answers <i>"who did what to whom?"</i> — assigning roles like Agent (doer), Action, and Target.</li>
+  <li><b>Coreference Resolution:</b> Figuring out which noun a pronoun like <i>"it"</i> or <i>"he"</i> refers back to across the conversation.</li>
+</ul></div></details>
+
+<h3>Part-of-Speech (POS) Tagging &amp; Annotation <span class="src">p. 28</span></h3>
+<p><b>Part-of-Speech (POS) tagging</b> (or annotation) labels each word in a sentence with its grammatical category. Knowing the 9 core parts of speech (reference: <a href="http://parts-of-speech.info/">parts-of-speech.info</a>) is foundational for both syntactic parsing and resolving word-role ambiguity:</p>
+
+<figure class="fig"><svg viewBox="0 0 680 120" width="680" role="img" aria-label="POS tagging annotation strip showing tokens labeled with Interjection, Article, Adjective, Noun, Verb, Adverb, Preposition, and Pronoun">
+  <text x="340" y="20" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">POS Tagging Example: Assigning a Grammatical Role to Every Token</text>
+  <!-- 8 token boxes -->
+  <rect x="10" y="34" width="74" height="44" rx="6" class="f-card"/><rect x="10" y="34" width="74" height="44" rx="6" class="s-hot" stroke-width="1.6"/>
+  <text x="47" y="54" text-anchor="middle" font-size="12" font-weight="700">Oops!</text>
+  <text x="47" y="70" text-anchor="middle" font-size="9.5" class="f-hot">Interjection</text>
+
+  <rect x="92" y="34" width="60" height="44" rx="6" class="f-card"/><rect x="92" y="34" width="60" height="44" rx="6" class="s-muted" stroke-width="1.6"/>
+  <text x="122" y="54" text-anchor="middle" font-size="12" font-weight="700">The</text>
+  <text x="122" y="70" text-anchor="middle" font-size="9.5" class="t-muted">Article</text>
+
+  <rect x="160" y="34" width="74" height="44" rx="6" class="f-card"/><rect x="160" y="34" width="74" height="44" rx="6" class="s-accent" stroke-width="1.6"/>
+  <text x="197" y="54" text-anchor="middle" font-size="12" font-weight="700">brown</text>
+  <text x="197" y="70" text-anchor="middle" font-size="9.5" class="f-accent">Adjective</text>
+
+  <rect x="242" y="34" width="64" height="44" rx="6" class="f-card"/><rect x="242" y="34" width="64" height="44" rx="6" class="s-accent2" stroke-width="1.6"/>
+  <text x="274" y="54" text-anchor="middle" font-size="12" font-weight="700">dog</text>
+  <text x="274" y="70" text-anchor="middle" font-size="9.5" class="f-accent2">Noun</text>
+
+  <rect x="314" y="34" width="64" height="44" rx="6" class="f-card"/><rect x="314" y="34" width="64" height="44" rx="6" class="s-hot" stroke-width="1.6"/>
+  <text x="346" y="54" text-anchor="middle" font-size="12" font-weight="700">runs</text>
+  <text x="346" y="70" text-anchor="middle" font-size="9.5" class="f-hot">Verb</text>
+
+  <rect x="386" y="34" width="74" height="44" rx="6" class="f-card"/><rect x="386" y="34" width="74" height="44" rx="6" class="s-warn" stroke-width="1.6"/>
+  <text x="423" y="54" text-anchor="middle" font-size="12" font-weight="700">quickly</text>
+  <text x="423" y="70" text-anchor="middle" font-size="9.5" class="f-warn">Adverb</text>
+
+  <rect x="468" y="34" width="76" height="44" rx="6" class="f-card"/><rect x="468" y="34" width="76" height="44" rx="6" class="s-accent" stroke-width="1.6"/>
+  <text x="506" y="54" text-anchor="middle" font-size="12" font-weight="700">to</text>
+  <text x="506" y="70" text-anchor="middle" font-size="9.5" class="f-accent">Preposition</text>
+
+  <rect x="552" y="34" width="118" height="44" rx="6" class="f-card"/><rect x="552" y="34" width="118" height="44" rx="6" class="s-accent2" stroke-width="1.6"/>
+  <text x="611" y="54" text-anchor="middle" font-size="12" font-weight="700">my garden</text>
+  <text x="611" y="70" text-anchor="middle" font-size="9.5" class="f-accent2">Pronoun + Noun</text>
+
+  <!-- Dependency hints -->
+  <text x="197" y="100" text-anchor="middle" font-size="10" class="t-muted">describes "dog"</text>
+  <text x="423" y="100" text-anchor="middle" font-size="10" class="t-muted">describes "runs"</text>
+  <text x="565" y="100" text-anchor="middle" font-size="10" class="t-muted">shows relationship to destination</text>
+</svg><figcaption>POS tagging labels each word with its grammatical role so downstream parsers know which words modify which.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Part of Speech</th><th>Definition</th><th>Slide Examples</th><th>Sentence Example</th></tr></thead><tbody>
+<tr><td><b>Nouns</b></td><td>People, places, things (and animals)</td><td>dog, cat, garden, work, music, town, Manila, teacher, Bob</td><td>The <b>sun</b> shines. <b>Anna</b> goes to <b>school</b>.</td></tr>
+<tr><td><b>Pronouns</b></td><td>Replace nouns</td><td>he, I, its, me, my, she, that, this, those, us, who, whom, you</td><td>John is hungry. <b>He</b> wants to eat.</td></tr>
+<tr><td><b>Verbs</b></td><td>Show action or being</td><td>run, go, have, invite, laughed, listen, playing, singing, walk</td><td>The dog and cat <b>are running</b>.</td></tr>
+<tr><td><b>Adjectives</b></td><td>Describe nouns</td><td>angry, brave, healthy, little, old, red, smart, two, some, good, big, interesting</td><td><b>Brown</b> dog, <b>Fat</b> cat, <b>Big</b> garden</td></tr>
+<tr><td><b>Adverbs</b></td><td>Describe verbs, adjectives, or other adverbs</td><td>badly, fully, hardly, nearly, never, quickly, silently, well, very, really, almost</td><td>Runs <b>quickly</b>; Eats <b>very</b> slowly</td></tr>
+<tr><td><b>Articles</b></td><td>Signal that a noun is going to follow</td><td>the, a, an</td><td><b>The</b> dog, <b>The</b> cat</td></tr>
+<tr><td><b>Prepositions</b></td><td>Show relationship between words in a sentence</td><td>above, before, except, from, in, near, of, since, between, upon, with, to, at, after, on</td><td>I am going <b>to</b> my garden</td></tr>
+<tr><td><b>Conjunctions</b></td><td>Connect words, phrases, clauses, or sentences</td><td>and, or, but, so, after, before, unless, either, neither, because, since</td><td>I was tired <b>so</b> I went to sleep.</td></tr>
+<tr><td><b>Interjections</b></td><td>Exclamations that express strong feelings</td><td>aha!, gosh!, great!, hey!, hi!, hooray!, oh!, oops!, phew!, ouch!, well</td><td><b>Oops!</b> I spilled the milk.</td></tr>
+</tbody></table>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+  <li><b>Know the exact Input → Output chain</b> of the 6 NLU stages: raw text → tokens + lemmas → POS tags → dependency structure → semantic representation (<code>NEGATE(can(log_in(I)))</code>) → discourse-linked meaning → intent + entities.</li>
+  <li><b>Semantic Analysis produces context-independent meaning</b> (single-sentence logic), whereas <b>Discourse Processing</b> adds dialogue context to produce the <b>final meaning representation</b>.</li>
+  <li><b>POS tagging role:</b> Know all 9 POS categories and how adjectives (modify nouns) differ from adverbs (modify verbs, adjectives, or other adverbs).</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+  <li>Confusing <b>POS tagging</b> (labeling each word's grammatical category) with <b>Syntactic parsing</b> (building the structural relationship / tree among words).</li>
+  <li>Mixing up <b>Adjectives</b> (describe <i>nouns</i>, e.g., <i>brown</i> dog) with <b>Adverbs</b> (describe <i>verbs, adjectives, or other adverbs</i>, e.g., runs <i>quickly</i>, eats <i>very</i> slowly).</li>
+</ul></div>

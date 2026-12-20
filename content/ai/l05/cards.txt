@@ -1,0 +1,63 @@
+@5.1
+Q: What distinguishes an informed (heuristic) search strategy from an uninformed search strategy?
+A: Informed search uses <b>problem-specific knowledge beyond the definition of the problem itself</b> (a heuristic) to expand promising nodes first and find solutions more efficiently.
+
+Q: What is the definition of a heuristic function $h(n)$?
+A: A function that assigns a number indicating how good or bad a node is — specifically, the <b>estimated cost of the cheapest path from node $n$ to the goal</b>.
+
+Q: How does best-first search select which node to expand next, and what data structure implements it?
+A: It selects the node with the <b>lowest evaluation function $f(n)$</b> (construed as a cost estimate) using a <b>priority queue</b>.
+
+Q: What are the two special cases of best-first search covered in Lecture 5?
+A: 1) <b>Greedy best-first search</b> ($f(n) = h(n)$) and 2) <b>A* search</b> ($f(n) = g(n) + h(n)$).
+
+Q: Structurally, how does informed search compare to uninformed search?
+A: They are <b>very similar</b> — both use the same general `TREE-SEARCH` / `GRAPH-SEARCH` loop, differing only in using a heuristic to order node expansion.
+
+@5.2
+Q: What is the evaluation function of Greedy best-first search, and why is it called "greedy"?
+A: $f(n) = h(n)$. It is called greedy because at each step it expands the node that appears <b>closest to the goal</b>, ignoring the path cost $g(n)$ already paid.
+
+Q: On the Romania map (Arad → Bucharest), what path and total cost does Greedy best-first search find?
+A: <b>Arad → Sibiu → Fagaras → Bucharest</b> with total cost $140 + 99 + 211 = \mathbf{450}$ miles — <b>32 units longer</b> than the optimal 418-mile route via Rimnicu Vilcea and Pitesti.
+
+Q: Is Greedy best-first search complete? Give the slide's counterexample.
+A: <b>No.</b> In tree search it can get stuck in infinite loops, such as <b>Iasi → Neamt → Iasi → Neamt → …</b>
+
+Q: What are the time and space complexities of Greedy best-first search?
+A: Time = <b>$O(b^m)$</b> (though a good heuristic can give dramatic improvement) and Space = <b>$O(b^m)$</b> (keeps all nodes in memory).
+
+Q: Is Greedy best-first search optimal? Why or why not?
+A: <b>No</b> — it completely ignores the path cost $g(n)$ already accumulated, so it can pick a locally close-looking branch with a much more expensive total route.
+
+@5.3
+Q: Write the A* evaluation function and define each of its three terms.
+A: $f(n) = g(n) + h(n)$, where $g(n)$ = actual path cost from start to $n$, $h(n)$ = estimated cost of cheapest path from $n$ to goal, and $f(n)$ = estimated cost of cheapest solution passing through $n$.
+
+Q: When is a heuristic $h(n)$ admissible?
+A: When for every node $n$, it <b>never overestimates</b> the actual minimum cost $h^*(n)$ to reach the goal: $0 \le h(n) \le h^*(n)$ (which implies $h(G) = 0$ for any goal $G$).
+
+Q: Why is straight-line distance $h_{\text{SLD}}(n)$ guaranteed to be an admissible heuristic for road maps?
+A: Because the straight-line distance between two points $n$ and the goal is the <b>shortest possible path in Euclidean space</b>, so real road distance can never be shorter.
+
+Q: In the Romania A* trace, why does A* NOT stop when expanding Fagaras generates Bucharest ($f = 450$)?
+A: Because A* only stops when a goal is <b>selected for expansion (popped from the queue)</b>, not when it is generated. Pitesti ($f = 417 \lt 450$) is popped first and leads to the cheaper optimal Bucharest ($f = 418$).
+
+Q: State all four properties of A* search (Complete, Time, Space, Optimal).
+A: <b>Complete:</b> Yes (unless infinitely many nodes have $f \lt f(G)$) · <b>Time:</b> $O(b^d)$ · <b>Space:</b> $O(b^d)$ (keeps all nodes in memory) · <b>Optimal:</b> Yes, if an <b>admissible heuristic</b> is used.
+
+Q: What happens to A* if its heuristic $h(n)$ is inadmissible ($h(n) \gt h^*(n)$)?
+A: A* can overestimate nodes along the true shortest path and pop a <b>suboptimal goal first</b>, losing its guarantee of optimality.
+
+@5.4
+Q: Which of the five search algorithms (BFS, DFS, IDS, Greedy, A*) are Complete and Optimal?
+A: <b>BFS, IDS, and A*</b> are Complete and Optimal (A* requires an admissible heuristic; BFS/IDS require equal step costs). <b>DFS and Greedy</b> are neither complete nor optimal.
+
+Q: Which two search algorithms have worst-case time complexity $O(b^m)$ instead of $O(b^d)$?
+A: <b>DFS</b> and <b>Greedy best-first search</b> (both can explore down to maximum depth $m$, which may be $\infty$).
+
+Q: Compare the space complexity of IDS, DFS, BFS, Greedy, and A*.
+A: Linear space: <b>IDS = $O(bd)$</b>, <b>DFS = $O(bm)$</b>. Exponential space (keeps all nodes in memory): <b>BFS = $O(b^d)$</b>, <b>A* = $O(b^d)$</b>, <b>Greedy = $O(b^m)$</b>.
+
+Q: What are the key differences between Greedy best-first search and A* search?
+A: Greedy uses $f(n)=h(n)$ (ignores $g$), is <b>not complete</b>, <b>not optimal</b>, and runs in $O(b^m)$ time/space. A* uses $f(n)=g(n)+h(n)$, is <b>complete</b>, <b>optimal</b> (with admissible $h$), and runs in $O(b^d)$ time/space.

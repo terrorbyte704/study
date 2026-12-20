@@ -1,0 +1,86 @@
+@8.1
+Q: What is an expert system (ES)?
+A: A computer system that simulates (emulates) the decision-making ability of a human expert by reasoning through a body of knowledge — mostly written as <b>IF–THEN rules</b> — instead of procedural code.
+
+Q: What is the relationship between the problem domain and the knowledge domain?
+A: The <b>problem domain</b> is the broad field (e.g. medicine, banking); the <b>knowledge domain</b> is the expert's specialized knowledge for solving particular problems inside it. The problem domain is always a <b>superset</b> of the knowledge domain.
+
+Q: Put the 4 levels of the data-to-decisions pyramid in order from bottom to top.
+A: <b>Raw data</b> (high temperature) → <b>Information</b> (interpreted as fever: data in context) → <b>Knowledge</b> (IF fever AND cough THEN flu) → <b>Decisions</b> (conclude flu and recommend treatment).
+
+Q: Match these famous ES to their domain: MYCIN, DENDRAL, CADUCEUS, EXSYS, FICO.
+A: <b>MYCIN</b> = medicine (infections/antibiotics, backward chaining); <b>DENDRAL</b> = chemistry (mass spectrometry); <b>CADUCEUS</b> = medicine (blood-borne bacteria); <b>EXSYS</b> = ES development tool; <b>FICO</b> = finance (credit risk scoring).
+
+Q: What are the four criteria for deciding whether to build an ES?
+A: (1) Can a human solve it? (2) Is there a definable solution? (3) Is the scope right (narrow breadth, manageable depth)? (4) Is the technique documented (tree, manual, written steps)?
+
+Q: What are the three core disadvantages of an expert system?
+A: (1) <b>Brittleness</b> (only domain-specific knowledge, no general fallback — e.g. MYCIN cannot diagnose a broken bone); (2) <b>No meta-knowledge</b> (cannot reason about its own scope and limitations); (3) <b>Knowledge bottleneck</b> (acquiring knowledge is slow; validation is hard). Note: <b>fatigue</b> is NOT a limitation of an ES!
+
+Q: Compare ES vs. conventional programs on Control, Input, Expansion, Representation, and Answers.
+A: ES: knowledge <b>separate</b> from control, input can be <b>incomplete</b>, <b>incremental</b> expansion, <b>symbolic</b> representation, <b>acceptable</b> solution (recommendation). Conventional: integrated control, complete input, major jumps, numeric, optimal solution.
+
+@8.2
+Q: What are the 5 roles in an ES development team?
+A: (1) <b>Domain expert</b> (deep facts/rules), (2) <b>Knowledge engineer</b> (designs, builds, tests ES; interviews expert), (3) <b>Programmer</b> (encodes in LISP/Prolog/OPS5/shells/C++/Java), (4) <b>Project manager</b> (leads team, keeps deliverables &amp; milestones on track), (5) <b>End-user</b> (uses ES, shapes interface).
+
+Q: What are the four phases of ES development, and what happens in Specification?
+A: <b>Analysis → Specification → Development → Deployment</b>. In <b>Specification</b>, user, expert, and KE define objectives, <b>inputs, outputs, and methodology (inference approach)</b>.
+
+Q: Verify vs. Validate in ES development?
+A: <b>Verify:</b> "Am I building the product right?" (accuracy, correctness, consistency). <b>Validate:</b> "Am I building the right product?" (usefulness, relevance, goal alignment).
+
+Q: What are the core components of an expert system architecture?
+A: Core pair: <b>Knowledge base</b> (stores domain facts &amp; rules) + <b>Inference engine</b> ("the brain" — applies rules to facts). Plus <b>User interface</b> (Q&amp;A &amp; results), <b>Explanation facility</b> (justifies how/why), <b>Working memory</b> (short-term current case facts), and <b>Knowledge acquisition</b> (Domain expert / KE feeding KB).
+
+Q: How do the four main ES components map to MYCIN?
+A: <b>KB</b> = contains medical rules; <b>IE</b> = decides which rule applies; <b>UI</b> = asks the doctor questions; <b>Explanation facility</b> = says why an antibiotic is recommended.
+
+@8.3
+Q: Name the 6 kinds of IF–THEN rules with an example cue for each.
+A: <b>Relation</b> (cause-effect: winter → cold / empty tank → won't start), <b>Recommendation</b> (advice: take umbrella), <b>Directive</b> (command: refuel), <b>Strategy</b> (step 1 then step 2), <b>Heuristic</b> (rule-of-thumb: pH &lt; 6 &amp; vinegar smell → acetic acid), <b>Numeric</b> (age &lt; 18 &amp; withdrawal &gt; 1000).
+
+Q: In tree-structured rules, what do nodes, branches, and root-to-leaf paths represent?
+A: Each node = a <b>question</b>; each branch = an <b>answer</b>; each path from root to leaf = <b>one IF–THEN rule</b> (conditions joined by AND).
+
+Q: What are the 5 steps of Case-Based Reasoning (CBR) in order?
+A: <b>Retrieve → Adapt → Refine → Execute → Evaluate</b> (storing successful new cases in the indexed case base and repairing failed solutions).
+
+Q: When should you choose Rule-Based Reasoning (RBR) vs. Case-Based Reasoning (CBR)?
+A: <b>RBR:</b> lots of specific expert knowledge solved sequentially and an explanation/audit trail is needed (MYCIN, DENDRAL). <b>CBR:</b> many typical past cases exist and users want to browse similar ones (CASEY cardiology, tech support).
+
+Q: Name the four confidence modes for handling uncertainty.
+A: (1) <b>0 to 10 scale</b> (7 = 70%), (2) <b>&minus;100 to +100</b> (+100 certain, &minus;100 definitely false), (3) <b>Increments</b> (+20 and +20 give +40), (4) <b>Custom formula (MYCIN)</b>: $CF_1 + CF_2 \times (1 - CF_1)$.
+
+Q: Formula for combining two positive MYCIN certainty factors, and compute it for 0.8 and 0.6.
+A: $CF_{\text{combined}} = CF_1 + CF_2 \times (1 - CF_1)$. For $0.8$ and $0.6$: $0.8 + 0.6 \times (1 - 0.8) = 0.8 + 0.12 = \mathbf{0.92}$ (92%).
+
+@8.4
+Q: What are the four steps of the inference cycle?
+A: <b>Match</b> (compare KB rules with working memory) → <b>Select / fire</b> → <b>Execute</b> (add new facts to working memory) → <b>Repeat</b> until no rule matches.
+
+Q: Forward chaining vs. Backward chaining: direction, starting point, and best use?
+A: <b>Forward (data-driven / bottom-up):</b> known facts → all possible outcomes; breadth-first; may explore unneeded paths. <b>Backward (goal-driven / hypothesis-driven):</b> desired conclusion → seeks proof; focused on relevant rules; best for <b>diagnostic</b> problems (e.g. MYCIN).
+
+Q: What is a conflict set, and what are the three conflict resolution strategies?
+A: A <b>conflict set</b> is multiple rules ready to fire in the same cycle. Strategies: (1) <b>Highest priority</b> (rule order or explicit priority), (2) <b>Most specific</b> (longest matching — more conditions), (3) <b>Most recent data</b> (newest time-tagged fact).
+
+Q: Define Meta-Knowledge and Meta-Rule.
+A: <b>Meta-knowledge:</b> knowledge about the use and control of domain knowledge (and awareness of the ES's own operation, scope, and limitations). <b>Meta-rule:</b> a rule about rules (strategy for choosing which task-specific rule to prefer, e.g. expert over novice, life over equipment).
+
+@8.5
+Q: In backward chaining, what happens if a subgoal is neither a known fact nor the THEN part of any rule?
+A: That subgoal <b>cannot be proved</b>, so the current rule fails and the engine <b>backtracks</b> to try any alternative rule concluding the parent goal (e.g. R4 fails at G, backtrack to R6 in Exercise 1).
+
+Q: In forward chaining, when does the inference cycle stop?
+A: It stops when a scan of the knowledge base finds <b>no unfired rule whose premises all match</b> the current working memory (even if the target goal was never reached, as in Exercise 2).
+
+@8.6
+Q: Give three reasons why Prolog is well suited for building simple expert systems.
+A: (1) <b>Built-in inference engine</b> (simple theorem prover), (2) built-in <b>search and backtracking</b>, (3) <b>flexible data structures</b> (easy to extend with probabilistic reasoning).
+
+Q: Expert System (ES) vs. Decision Support System (DSS)?
+A: <b>ES:</b> reaches or exceeds human-expert performance in a <b>specialized, narrow area</b>. <b>DSS:</b> computer-based support helping decision makers use <b>data and models</b> to solve <b>semi-structured or unstructured problems</b>.
+
+Q: How do modern expert systems differ from traditional ones, and how do ES relate to intelligent agents?
+A: Modern ES (especially in multi-agent systems) combine <b>rules with ontologies</b> (giving semantic meaning). <b>Every ES can be seen as an intelligent agent, but NOT every intelligent agent is an ES</b> (an ES is specialized in specific tasks; an agent adapts to wide changing conditions).

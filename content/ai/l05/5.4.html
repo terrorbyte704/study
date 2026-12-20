@@ -1,0 +1,105 @@
+<h3>Master comparison: uninformed vs. informed search <span class="src">p. 37</span></h3>
+<p>Slide p. 37 summarizes all five search strategies covered in Lectures 4 and 5 — three <b>uninformed</b> strategies (BFS, DFS, IDS) and two <b>informed</b> strategies (Greedy best-first search and A* search):</p>
+
+<table class="compare">
+<thead>
+<tr><th>Criterion</th><th>BFS (Uninformed)</th><th>DFS (Uninformed)</th><th>IDS (Uninformed)</th><th>Greedy (Informed)</th><th>A* (Informed)</th></tr>
+</thead>
+<tbody>
+<tr><td><b>Complete?</b></td><td><b>YES</b></td><td>NO</td><td><b>YES</b></td><td>NO</td><td><b>YES</b></td></tr>
+<tr><td><b>Time</b></td><td>$O(b^d)$</td><td>$O(b^m)$</td><td>$O(b^d)$</td><td>$O(b^m)$</td><td>$O(b^d)$</td></tr>
+<tr><td><b>Space</b></td><td>$O(b^d)$</td><td><b>$O(bm)$</b></td><td><b>$O(bd)$</b></td><td>$O(b^m)$</td><td>$O(b^d)$</td></tr>
+<tr><td><b>Optimal?</b></td><td><b>YES</b>*</td><td>NO</td><td><b>YES</b>*</td><td>NO</td><td><b>YES</b>†</td></tr>
+</tbody>
+</table>
+<p class="muted">*BFS and IDS are optimal when step costs are equal (as in Lecture 4). †A* is optimal for arbitrary positive step costs whenever its heuristic $h(n)$ is <b>admissible</b> ($0 \le h(n) \le h^*(n)$). Parameters: $b$ = max branching factor, $d$ = depth of least-cost solution, $m$ = max depth of state space (may be $\infty$).</p>
+
+<details class="explain"><summary>Explain simply: how to read the 5-algorithm table in 10 seconds during an exam</summary><div>
+<p>Notice a super clean pattern across all five columns:</p>
+<ul>
+<li><b>Three algorithms are YES / YES (Complete &amp; Optimal):</b> <b>BFS</b>, <b>IDS</b>, and <b>A*</b> — and all three have time complexity <b>$O(b^d)$</b> (tied to solution depth $d$).</li>
+<li><b>Two algorithms are NO / NO (Neither Complete nor Optimal):</b> <b>DFS</b> and <b>Greedy</b> — and both have worst-case time <b>$O(b^m)$</b> (tied to maximum depth $m$, which can be $\infty$!).</li>
+<li><b>Memory winners vs. memory hogs:</b> Only <b>DFS ($O(bm)$)</b> and <b>IDS ($O(bd)$)</b> use linear space. BFS, Greedy, and A* all keep all generated nodes in memory (exponential space: $O(b^d)$ or $O(b^m)$).</li>
+</ul></div></details>
+
+<h3>Greedy best-first search vs. A* search (head-to-head) <span class="src">p. 8, 15, 27, 36–37</span></h3>
+<p>Comparing <b>Greedy best-first search</b> and <b>A* search</b> is a classic final-exam essay and MCQ target. Both are special cases of <b>best-first search</b> implemented with a <b>priority queue</b>, yet their behavior differs sharply because of $g(n)$:</p>
+
+<table class="compare">
+<thead><tr><th>Dimension</th><th>Greedy Best-First Search</th><th>A* Search</th></tr></thead>
+<tbody>
+<tr><td><b>Evaluation function</b></td><td>$f(n) = h(n)$ (future estimate only)</td><td>$f(n) = g(n) + h(n)$ (cost so far + future estimate)</td></tr>
+<tr><td><b>Core strategy</b></td><td>Expands the node that looks closest to the goal right now</td><td>Avoids expanding paths that are already expensive; estimates total solution cost</td></tr>
+<tr><td><b>Completeness</b></td><td><b>No</b> (can loop infinitely, e.g. Iasi ↔ Neamt)</td><td><b>Yes</b> (unless infinitely many nodes have $f \lt f(G)$)</td></tr>
+<tr><td><b>Optimality</b></td><td><b>No</b> (ignores $g(n)$; Romania = 450 miles)</td><td><b>Yes</b>, if $h(n)$ is <b>admissible</b> (Romania = 418 miles)</td></tr>
+<tr><td><b>Time complexity</b></td><td>$O(b^m)$ (good heuristic improves it dramatically)</td><td>$O(b^d)$ (good heuristic improves it dramatically)</td></tr>
+<tr><td><b>Space complexity</b></td><td>$O(b^m)$ (keeps all nodes in memory)</td><td>$O(b^d)$ (keeps all nodes in memory)</td></tr>
+</tbody>
+</table>
+
+<figure class="fig"><svg viewBox="0 0 660 205" width="660" role="img" aria-label="Visual comparison of Greedy best-first search versus A-star search on Romania routes and worst-case space/time complexities">
+<!-- Left card: Romania Path Comparison -->
+<rect x="6" y="6" width="318" height="193" rx="10" class="f-card"/>
+<rect x="6" y="6" width="318" height="193" rx="10" class="s-line"/>
+<text x="20" y="30" font-size="13" font-weight="700" class="f-accent2">Romania Route: Greedy vs. A*</text>
+
+<text x="20" y="58" font-size="11" font-weight="700" class="f-warn">Greedy: f(n) = h(n)</text>
+<rect x="20" y="66" width="270" height="22" rx="5" class="f-warn" opacity=".28"/>
+<rect x="20" y="66" width="270" height="22" rx="5" class="s-warn" stroke-width="1.6"/>
+<text x="28" y="81" font-size="10" font-weight="700">Arad → Sibiu → Fagaras → Bucharest (450)</text>
+<text x="20" y="102" font-size="10" class="t-muted">140 + 99 + 211 = 450 · Fast (3 expansions), NOT optimal</text>
+
+<text x="20" y="130" font-size="11" font-weight="700" class="f-accent">A*: f(n) = g(n) + h(n)</text>
+<rect x="20" y="138" width="250" height="22" rx="5" class="f-accent" opacity=".28"/>
+<rect x="20" y="138" width="250" height="22" rx="5" class="s-accent" stroke-width="1.6"/>
+<text x="28" y="153" font-size="10" font-weight="700">Arad → Sibiu → R.Vilcea → Pitesti → Buch. (418)</text>
+<text x="20" y="174" font-size="10" class="f-accent">140 + 80 + 97 + 101 = 418 · Saves 32 miles (Optimal!)</text>
+
+<!-- Right card: Complexity Comparison -->
+<rect x="336" y="6" width="318" height="193" rx="10" class="f-card"/>
+<rect x="336" y="6" width="318" height="193" rx="10" class="s-line"/>
+<text x="350" y="30" font-size="13" font-weight="700" class="f-accent2">Space Complexity Comparison</text>
+
+<text x="350" y="60" font-size="11" font-weight="700" class="f-accent">IDS · O(bd)</text>
+<rect x="445" y="48" width="42" height="16" rx="4" class="f-accent" opacity=".8"/>
+<text x="494" y="60" font-size="10" class="t-muted">Linear (best)</text>
+
+<text x="350" y="92" font-size="11" font-weight="700" class="f-accent2">DFS · O(bm)</text>
+<rect x="445" y="80" width="66" height="16" rx="4" class="f-accent2" opacity=".8"/>
+<text x="518" y="92" font-size="10" class="t-muted">Linear (in m)</text>
+
+<text x="350" y="124" font-size="11" font-weight="700" class="f-warn">BFS / A* · O(b^d)</text>
+<rect x="445" y="112" width="136" height="16" rx="4" class="f-warn" opacity=".8"/>
+<text x="586" y="124" font-size="10" class="t-muted">Exp. in d</text>
+
+<text x="350" y="156" font-size="11" font-weight="700" class="f-hot">Greedy · O(b^m)</text>
+<rect x="445" y="144" width="188" height="16" rx="4" class="f-hot" opacity=".8"/>
+<text x="350" y="182" font-size="10" class="t-muted">Exp. in max depth m (keeps all nodes in memory)</text>
+</svg><figcaption>Left: A* saves 32 miles over Greedy on the Romania map by including $g(n)$. Right: memory footprint across all five strategies from Slide p. 37.</figcaption></figure>
+
+<h3>Structural relationship: uninformed vs. informed search <span class="src">p. 2, 5, 37</span></h3>
+<div class="grid two">
+<div class="tile"><h4>What stays the SAME (structurally)</h4><p>Both uninformed and informed algorithms share the <b>exact same general search structure</b> (<code>TREE-SEARCH</code> / <code>GRAPH-SEARCH</code>: maintain a frontier, pop one node, test goal, expand children, repeat). Thus structurally, informed and uninformed search are <b>very similar</b>.</p></div>
+<div class="tile"><h4>What CHANGES (the heuristic advantage)</h4><p>Informed search adds <b>domain-specific knowledge</b> via a heuristic $h(n)$ inside a priority queue ordered by $f(n)$. Instead of expanding blindly level-by-level (BFS) or branch-by-branch (DFS), it focuses expansion toward the goal for dramatically faster practical performance.</p></div>
+</div>
+
+<details class="explain"><summary>Explain simply: when to pick each of the 5 algorithms</summary><div>
+<ul>
+<li><b>Have a good admissible heuristic and need the guaranteed cheapest path?</b> Pick <b>A*</b> ($f = g + h$).</li>
+<li><b>Have a heuristic, care only about speed, and can tolerate a suboptimal path (and loop checks)?</b> Pick <b>Greedy</b> ($f = h$).</li>
+<li><b>Have NO heuristic, equal step costs, and tight RAM?</b> Pick <b>IDS</b> (complete, optimal for uniform costs, and only $O(bd)$ linear memory!).</li>
+<li><b>Have NO heuristic, shallow goal, and plenty of RAM?</b> Pick <b>BFS</b> ($O(b^d)$ time &amp; space).</li>
+<li><b>Have NO heuristic, very tight memory, and any solution will do (no loops)?</b> Pick <b>DFS</b> ($O(bm)$ space, not complete/optimal).</li>
+</ul></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Past Final AI Essay:</b> <i>"Compare Greedy Best-First Search and A* Search."</i> Hit all 6 points: evaluation function ($h$ vs $g+h$), goal-seeking strategy, completeness (No vs Yes), optimality (No vs Yes with admissible $h$), time ($O(b^m)$ vs $O(b^d)$), and space ($O(b^m)$ vs $O(b^d)$).</li>
+<li><b>Past 2024 Q13:</b> Structurally, informed search and uninformed search are <b>very similar</b> (differing only in the heuristic-guided order of node expansion).</li>
+<li><b>Quick comparison MCQs:</b> Which informed search is NOT complete? → <b>Greedy</b>. Which informed search is optimal? → <b>A*</b> (with admissible $h$). Which strategies share $O(b^d)$ space? → <b>BFS and A*</b>.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Writing that A* has linear space $O(bd)$ — <b>false!</b> A* keeps all generated nodes in memory, so its space is exponential <b>$O(b^d)$</b> (only IDS has $O(bd)$ space).</li>
+<li>Claiming informed search is "completely different structurally" from uninformed search — both are instances of the same general search algorithm; only the priority ordering via $h(n)$ differs.</li>
+</ul></div>

@@ -1,0 +1,180 @@
+<h3>Limitations of POS tagging &amp; simple parsing <span class="src">pp. 29–30</span></h3>
+<p>While POS tagging and basic parsing are essential tools, each has clear limits:</p>
+<ul>
+  <li><b>POS Tagging limitation:</b> Assigns grammatical labels to individual words (noun, verb, adjective) but <b>does not identify deeper relationships</b> between words.</li>
+  <li><b>Simple Parsing limitation:</b> Builds a syntactic tree but struggles with <b>complex sentences, idioms, and ambiguous structures</b>.</li>
+</ul>
+<p>For example, tagging <i>"I saw the man with the telescope."</i> produces <code>I/PRP saw/VBD the/DT man/NN with/IN the/DT telescope/NN</code>—which cannot resolve whether <b>I used the telescope</b> or <b>the man had the telescope</b>. To understand grammatical structure, word formation, and functional relationships, NLP uses three additional techniques:</p>
+<div class="grid">
+  <div class="tile"><h4>Chunking</h4><p>Groups <b>consecutive words</b> into meaningful phrases, such as Noun Phrases (NP) and Verb Phrases (VP).</p></div>
+  <div class="tile"><h4>Sequence Labeling</h4><p>Assigns labels to each word in a sequence to identify <b>grammatical patterns and phrase boundaries</b>.</p></div>
+  <div class="tile"><h4>Morphological Analysis</h4><p>Examines the <b>internal structure of words</b>, including roots, stems, prefixes, and suffixes.</p></div>
+</div>
+<p>Techniques like <b>chunking, dependency labeling, and semantic role labeling</b> help resolve the ambiguity that POS tags and a simple parser leave behind <span class="src">p. 30</span>.</p>
+
+<details class="explain"><summary>Explain simply: why tagging every word still leaves sentences ambiguous</summary><div>
+<p>Knowing that <i>"with"</i> is a preposition and <i>"telescope"</i> is a noun tells you the ingredients of the sentence, not how they connect. Think of reading a list of grocery items without the recipe: you need deeper tools like <b>chunking</b> (grouping nearby words into chunks), <b>morphological analysis</b> (peeking inside words like <i>un-believe-able</i>), and <b>functional / semantic role labeling</b> (deciding who does what to whom) to capture the real meaning.</p></div></details>
+
+<h3>Two ways to divide a string: sequential vs. hierarchical <span class="src">pp. 31–36, 41</span></h3>
+<p>Grammatical analysis combines two independent choices <span class="src">p. 31</span>: <b>how to break up a string</b> (<b>Sequential</b> or <b>Hierarchical</b>) and <b>how to label the constituents</b> (<b>Morphological</b>, <b>Categorical</b>, or <b>Functional</b>).</p>
+
+<table class="compare"><thead><tr><th>Dimension</th><th>1. Sequential Breaking Up</th><th>2. Hierarchical Breaking Up</th></tr></thead><tbody>
+<tr><td><b>How it divides text</b></td><td>Straight through, <b>left to right</b>, into linear units (sentences, words, tokens) preserving order; <b>no grammar or phrase grouping</b></td><td>Breaks the sentence into <b>phrases first, then into words</b> (<code>S = NP VP</code>)</td></tr>
+<tr><td><b>Structure shown</b></td><td><b>Linear &amp; flat</b> — only structural boundaries (where units <b>begin and end</b>); no deeper structure</td><td><b>Tree-based</b> — shows nested grouping and how units relate; <b>PSG parse trees</b> come from hierarchical breakdown</td></tr>
+<tr><td><b>Slide Examples</b></td><td><i>Mary | ate | the | apple</i> (p. 34)<br><i>that + student + solved + the + problems</i> (p. 36)</td><td><i>S = NP VP</i> (p. 34)<br><i>"Old men and women"</i> grouped two ways (p. 41)</td></tr>
+<tr><td><b>Focus</b></td><td>Focuses on <b>individual units</b></td><td>Focuses on <b>how units are grouped and related</b> to form sentences</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 235" width="660" role="img" aria-label="Left: Sequential linear breaking of Mary ate the apple. Right: Hierarchical breaking showing the two nested groupings of Old men and women">
+  <!-- Left panel: Sequential -->
+  <rect x="6" y="6" width="236" height="223" rx="10" class="f-card"/>
+  <rect x="6" y="6" width="236" height="223" rx="10" class="s-line"/>
+  <text x="124" y="28" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">Sequential Breaking (Flat)</text>
+  <text x="124" y="46" text-anchor="middle" font-size="10" class="t-muted">Left-to-right tokens, no phrase tree</text>
+  <rect x="20" y="74" width="46" height="28" rx="5" class="f-accent" opacity=".2"/><rect x="20" y="74" width="46" height="28" rx="5" class="s-accent"/>
+  <text x="43" y="93" text-anchor="middle" font-size="11" font-weight="700">Mary</text>
+  <text x="72" y="93" text-anchor="middle" font-size="12" class="f-warn">|</text>
+  <rect x="78" y="74" width="38" height="28" rx="5" class="f-accent" opacity=".2"/><rect x="78" y="74" width="38" height="28" rx="5" class="s-accent"/>
+  <text x="97" y="93" text-anchor="middle" font-size="11" font-weight="700">ate</text>
+  <text x="122" y="93" text-anchor="middle" font-size="12" class="f-warn">|</text>
+  <rect x="128" y="74" width="38" height="28" rx="5" class="f-accent" opacity=".2"/><rect x="128" y="74" width="38" height="28" rx="5" class="s-accent"/>
+  <text x="147" y="93" text-anchor="middle" font-size="11" font-weight="700">the</text>
+  <text x="172" y="93" text-anchor="middle" font-size="12" class="f-warn">|</text>
+  <rect x="178" y="74" width="50" height="28" rx="5" class="f-accent" opacity=".2"/><rect x="178" y="74" width="50" height="28" rx="5" class="s-accent"/>
+  <text x="203" y="93" text-anchor="middle" font-size="11" font-weight="700">apple</text>
+  <text x="124" y="138" text-anchor="middle" font-size="11" class="t-muted">Only finds start &amp; end boundaries.</text>
+  <text x="124" y="156" text-anchor="middle" font-size="11" class="t-muted">Cannot show which words modify</text>
+  <text x="124" y="172" text-anchor="middle" font-size="11" class="t-muted">which in ambiguous phrases.</text>
+
+  <!-- Right panel: Hierarchical on "Old men and women" -->
+  <rect x="252" y="6" width="402" height="223" rx="10" class="f-card"/>
+  <rect x="252" y="6" width="402" height="223" rx="10" class="s-line"/>
+  <text x="453" y="28" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">Hierarchical Breaking: "Old men and women" (p. 41)</text>
+  <!-- Tree A: [Old [men and women]] -->
+  <text x="352" y="48" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">Grouping A: BOTH are old</text>
+  <rect x="294" y="56" width="116" height="22" rx="4" class="f-accent2" opacity=".2"/><rect x="294" y="56" width="116" height="22" rx="4" class="s-accent2"/>
+  <text x="352" y="71" text-anchor="middle" font-size="10" font-weight="700">Old men and women</text>
+  <line x1="352" y1="78" x2="288" y2="108" class="s-accent2" stroke-width="1.6"/>
+  <line x1="352" y1="78" x2="386" y2="108" class="s-accent2" stroke-width="1.6"/>
+  <rect x="268" y="108" width="40" height="22" rx="4" class="f-warn" opacity=".2"/><rect x="268" y="108" width="40" height="22" rx="4" class="s-warn"/>
+  <text x="288" y="123" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">Old</text>
+  <rect x="332" y="108" width="108" height="22" rx="4" class="f-accent" opacity=".2"/><rect x="332" y="108" width="108" height="22" rx="4" class="s-accent"/>
+  <text x="386" y="123" text-anchor="middle" font-size="10" font-weight="700">men and women</text>
+  <line x1="386" y1="130" x2="344" y2="162" class="s-accent" stroke-width="1.5"/>
+  <line x1="386" y1="130" x2="386" y2="162" class="s-accent" stroke-width="1.5"/>
+  <line x1="386" y1="130" x2="428" y2="162" class="s-accent" stroke-width="1.5"/>
+  <text x="344" y="176" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">men</text>
+  <text x="386" y="176" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">and</text>
+  <text x="428" y="176" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">women</text>
+  <text x="352" y="206" text-anchor="middle" font-size="10" class="t-muted">[Old [men and women]]</text>
+
+  <!-- Divider -->
+  <line x1="456" y1="42" x2="456" y2="216" class="s-line" stroke-dasharray="3 3"/>
+
+  <!-- Tree B: [[Old men] and women] -->
+  <text x="554" y="48" text-anchor="middle" font-size="10" font-weight="700" class="f-hot">Grouping B: ONLY men are old</text>
+  <rect x="496" y="56" width="116" height="22" rx="4" class="f-accent2" opacity=".2"/><rect x="496" y="56" width="116" height="22" rx="4" class="s-accent2"/>
+  <text x="554" y="71" text-anchor="middle" font-size="10" font-weight="700">Old men and women</text>
+  <line x1="554" y1="78" x2="504" y2="108" class="s-hot" stroke-width="1.6"/>
+  <line x1="554" y1="78" x2="562" y2="108" class="s-accent2" stroke-width="1.6"/>
+  <line x1="554" y1="78" x2="616" y2="108" class="s-accent2" stroke-width="1.6"/>
+  <rect x="472" y="108" width="64" height="22" rx="4" class="f-hot" opacity=".2"/><rect x="472" y="108" width="64" height="22" rx="4" class="s-hot"/>
+  <text x="504" y="123" text-anchor="middle" font-size="10" font-weight="700">Old men</text>
+  <rect x="546" y="108" width="32" height="22" rx="4" class="f-warn" opacity=".2"/><rect x="546" y="108" width="32" height="22" rx="4" class="s-warn"/>
+  <text x="562" y="123" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">and</text>
+  <rect x="588" y="108" width="56" height="22" rx="4" class="f-warn" opacity=".2"/><rect x="588" y="108" width="56" height="22" rx="4" class="s-warn"/>
+  <text x="616" y="123" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">women</text>
+  <line x1="504" y1="130" x2="484" y2="162" class="s-hot" stroke-width="1.5"/>
+  <line x1="504" y1="130" x2="524" y2="162" class="s-hot" stroke-width="1.5"/>
+  <text x="484" y="176" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">Old</text>
+  <text x="524" y="176" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">men</text>
+  <text x="554" y="206" text-anchor="middle" font-size="10" class="t-muted">[[Old men] and women]</text>
+</svg><figcaption>Sequential breaking splits flat left-to-right tokens (p. 34); hierarchical breaking builds nested trees that separate the two meanings of "Old men and women" (p. 41).</figcaption></figure>
+
+<h4>Which ambiguities can sequential breaking solve? <span class="src">pp. 32–33</span></h4>
+<p>Because sequential breaking (sentence segmentation, tokenization, word segmentation) only finds <b>begin/end structural boundaries</b>, it cannot determine word or sentence meaning in context:</p>
+<table class="compare"><thead><tr><th>Type of Ambiguity</th><th>Can Sequential Breaking Solve It?</th><th>Slide Explanation / Example (p. 33)</th></tr></thead><tbody>
+<tr><td><b>Whitespace / punctuation issues</b></td><td><b>Yes</b></td><td>Splits cleanly on spaces, commas, periods: <i>"Hello, world!"</i> → <code>["Hello", ",", "world", "!"]</code></td></tr>
+<tr><td><b>Compound words / word boundaries</b></td><td><b>Partially</b></td><td>Segments known patterns (<i>"notebook"</i> → <i>"note" + "book"</i>) if rules/statistics support it, but may fail on rare words</td></tr>
+<tr><td><b>Sentence boundaries</b></td><td><b>Yes (mostly)</b></td><td>Splits <i>"Dr. Smith is here. He is happy."</i> into sentences (handling abbreviations like <i>Dr.</i>)</td></tr>
+<tr><td><b>Lexical / word meaning (semantic)</b></td><td><b>No</b></td><td><i>"I saw the bat."</i> — cannot tell animal vs. sports bat</td></tr>
+<tr><td><b>Syntactic / structural (context needed)</b></td><td><b>No</b></td><td><i>"Visiting relatives can be annoying."</i> — tokenization alone cannot decide meaning</td></tr>
+<tr><td><b>Pragmatic / contextual</b></td><td><b>No</b></td><td><i>"Can you pass the salt?"</i> — cannot infer polite request vs. literal question</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: the boundary test for sequential breaking</summary><div>
+<p>Think of sequential breaking as running a pair of scissors along a strip of paper to cut out individual words and sentences. Scissors are great at finding <b>edges</b> (spaces, commas, periods, and sometimes splitting <i>"notebook"</i> into <i>"note" + "book"</i>). But scissors have no brain—they cannot tell if <i>"bat"</i> flies in a cave or hits a baseball, nor whether <i>"Can you pass the salt?"</i> is a polite request!</p></div></details>
+
+<h3>Five combinations of breaking up &amp; constituent labeling <span class="src">pp. 35–43</span></h3>
+<p>Slides pp. 35–43 present <b>five specific combinations</b> (3 sequential + 2 hierarchical):</p>
+<table class="compare"><thead><tr><th>Combination</th><th>What It Assigns</th><th>Slide Example(s)</th><th>Solves Ambiguity?</th></tr></thead><tbody>
+<tr><td><b>1.1 Sequential + Morphological</b> <span class="src">p. 37</span></td><td>Breaks words into <b>root/stem + affixes</b>. A <b>stem</b> is the part of a word responsible for its lexical meaning. Does <i>not</i> assign POS tags.</td><td><i>unbelievable → un + believe + able</i><br><i>that(word) student(word) solve(stem) ed(affix) the(word) problem(stem) s(affix)</i></td><td>Shows word formation only—not POS or sentence meaning</td></tr>
+<tr><td><b>1.2 Sequential + Categorical</b> <span class="src">p. 38</span></td><td>Assigns <b>POS tags</b> (word category, not function) linearly.</td><td><i>This(Det) boy(N) can(Aux) solve(V) the(Det) problem(N)</i><br><i>They(Pron) called(V) her(Pron) a(Det) taxi(N)</i></td><td>No — both meanings of <i>"They called her a taxi"</i> share identical POS tags</td></tr>
+<tr><td><b>1.3 Sequential + Functional</b> <span class="src">pp. 39–40</span></td><td>Assigns <b>grammatical roles</b> (Subject, Verb/verbal, Direct Object, Indirect Object, Instrument/Modifier) — identifies <b>who does what</b>.</td><td><i>"They called her a taxi."</i> (see two distinct functional labelings below!)</td><td><b>Yes!</b> Meaning becomes clear when functional roles are assigned</td></tr>
+<tr><td><b>2.1 Hierarchical + Categorical</b> <span class="src">p. 42</span></td><td>Tree grouping + phrasal/POS category labels (<code>S, NP, VP, Adj, N, V, Adv</code>).</td><td><i>Poor John ran away.</i> → <code>S → NP(Adj:Poor, N:John) VP(V:ran, Adv:away)</code></td><td>Shows phrase grouping &amp; categories</td></tr>
+<tr><td><b>2.2 Hierarchical + Functional</b> <span class="src">p. 43</span></td><td>Tree grouping + grammatical/semantic roles (<code>Sub</code>, <code>Verb</code>, <code>D-Object</code>). Coupled with categorical labeling, it is a <b>very powerful device</b>.</td><td><i>Alex likes swimming</i>:<br>Categorical: <code>NP(Alex) + VP(V:likes, N:swimming)</code><br>Functional: <code>Sub(Alex) + Verb(likes) + D-Object(swimming)</code></td><td><b>Most powerful</b> — resolves both constituent grouping and role ambiguity</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 220" width="660" role="img" aria-label="Functional labeling resolves the two meanings of They called her a taxi by swapping Direct object and Indirect object">
+  <rect x="6" y="6" width="648" height="208" rx="10" class="f-card"/>
+  <rect x="6" y="6" width="648" height="208" rx="10" class="s-line"/>
+  <text x="330" y="28" text-anchor="middle" font-size="13" font-weight="700" class="f-accent2">Sequential + Functional Labeling: "They called her a taxi." (p. 40)</text>
+
+  <!-- Reading 1 -->
+  <text x="20" y="54" font-size="11" font-weight="700" class="f-hot">Meaning 1: They gave her the name / label "a taxi"</text>
+  <rect x="20" y="62" width="110" height="24" rx="4" class="f-accent2" opacity=".2"/><rect x="20" y="62" width="110" height="24" rx="4" class="s-accent2"/>
+  <text x="75" y="78" text-anchor="middle" font-size="11" font-weight="700">They</text>
+  <text x="75" y="106" text-anchor="middle" font-size="10" class="t-muted">Subject</text>
+
+  <rect x="144" y="62" width="110" height="24" rx="4" class="f-accent2" opacity=".2"/><rect x="144" y="62" width="110" height="24" rx="4" class="s-accent2"/>
+  <text x="199" y="78" text-anchor="middle" font-size="11" font-weight="700">called</text>
+  <text x="199" y="106" text-anchor="middle" font-size="10" class="t-muted">verbal</text>
+
+  <rect x="268" y="62" width="170" height="24" rx="4" class="f-hot" opacity=".22"/><rect x="268" y="62" width="170" height="24" rx="4" class="s-hot" stroke-width="1.6"/>
+  <text x="353" y="78" text-anchor="middle" font-size="11" font-weight="700">her</text>
+  <text x="353" y="106" text-anchor="middle" font-size="10" font-weight="700" class="f-hot">Direct object</text>
+
+  <rect x="452" y="62" width="186" height="24" rx="4" class="f-warn" opacity=".22"/><rect x="452" y="62" width="186" height="24" rx="4" class="s-warn" stroke-width="1.6"/>
+  <text x="545" y="78" text-anchor="middle" font-size="11" font-weight="700">a taxi</text>
+  <text x="545" y="106" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">Indirect object</text>
+
+  <line x1="20" y1="120" x2="640" y2="120" class="s-line" stroke-dasharray="4 4"/>
+
+  <!-- Reading 2 -->
+  <text x="20" y="142" font-size="11" font-weight="700" class="f-accent">Meaning 2: They arranged or requested a taxi for her</text>
+  <rect x="20" y="150" width="110" height="24" rx="4" class="f-accent2" opacity=".2"/><rect x="20" y="150" width="110" height="24" rx="4" class="s-accent2"/>
+  <text x="75" y="166" text-anchor="middle" font-size="11" font-weight="700">They</text>
+  <text x="75" y="194" text-anchor="middle" font-size="10" class="t-muted">Subject</text>
+
+  <rect x="144" y="150" width="110" height="24" rx="4" class="f-accent2" opacity=".2"/><rect x="144" y="150" width="110" height="24" rx="4" class="s-accent2"/>
+  <text x="199" y="166" text-anchor="middle" font-size="11" font-weight="700">called</text>
+  <text x="199" y="194" text-anchor="middle" font-size="10" class="t-muted">verbal</text>
+
+  <rect x="268" y="150" width="170" height="24" rx="4" class="f-warn" opacity=".22"/><rect x="268" y="150" width="170" height="24" rx="4" class="s-warn" stroke-width="1.6"/>
+  <text x="353" y="166" text-anchor="middle" font-size="11" font-weight="700">her</text>
+  <text x="353" y="194" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">Indirect object</text>
+
+  <rect x="452" y="150" width="186" height="24" rx="4" class="f-accent" opacity=".22"/><rect x="452" y="150" width="186" height="24" rx="4" class="s-accent" stroke-width="1.6"/>
+  <text x="545" y="166" text-anchor="middle" font-size="11" font-weight="700">a taxi</text>
+  <text x="545" y="194" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">Direct object</text>
+</svg><figcaption>Slide p. 40: Swapping Direct object and Indirect object on "her" and "a taxi" cleanly distinguishes the two meanings of "They called her a taxi."</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: Morphological vs. Categorical vs. Functional labeling</summary><div>
+<p>Imagine inspecting a team of players on a football pitch:</p>
+<ul>
+  <li><b>Morphological labeling</b> zooms <i>inside</i> a single word to see its parts: <i>solved</i> = stem <b>solve</b> + affix <b>-ed</b>; <i>unbelievable</i> = <b>un- + believe + -able</b>. It never tells you if the word is a noun or verb.</li>
+  <li><b>Categorical labeling</b> assigns each word its <b>grammar type (POS tag)</b>: <i>They</i> = Pronoun, <i>called</i> = Verb, <i>taxi</i> = Noun. Both meanings of <i>"They called her a taxi"</i> look identical here!</li>
+  <li><b>Functional labeling</b> assigns each phrase its <b>job in the action (who does what)</b>: is <i>"a taxi"</i> the <b>Direct object</b> being summoned <i>for</i> her, or the nickname pinned <i>onto</i> her? Assigning functional roles is where the ambiguity finally clicks into focus.</li>
+</ul></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+  <li><b>Past 2024 Essay 2:</b> <i>"What are the two ways to divide a string in grammatical analysis?"</i> → <b>Sequential</b> (flat, left-to-right linear units without deeper phrase structure) and <b>Hierarchical</b> (nested phrases first, then words, forming parse trees).</li>
+  <li><b>Ambiguity resolution:</b> Know which ambiguities sequential breaking <i>can</i> solve (whitespace/punctuation = Yes; sentence boundaries = Yes mostly; compound words = Partially) vs. <i>cannot</i> solve (lexical, syntactic, pragmatic = No).</li>
+  <li><b>Labeling types:</b> Know all three constituent labeling types (Morphological, Categorical, Functional) and how Functional labeling disambiguates <i>"They called her a taxi."</i></li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+  <li>Claiming Morphological analysis identifies parts of speech—slide p. 37 explicitly states morphology <b>does NOT</b> tell whether a word is a verb, noun, or adjective (that is POS/categorical tagging).</li>
+  <li>Forgetting the exact definition of <b>stem</b> (p. 37): <i>"the part of a word responsible for its lexical meaning."</i></li>
+</ul></div>

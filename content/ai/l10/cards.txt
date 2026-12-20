@@ -1,0 +1,87 @@
+@10.1
+Q: What does <b>syntactic analysis</b> focus on, and what does a <b>parser</b> output?
+A: Syntactic analysis examines the <b>grammatical structure (syntax)</b> of sentences and checks whether they obey grammar rules. A <b>parser</b> takes a sentence as input, verifies it against the grammar, and outputs a <b>parse tree</b> showing how words group into phrases.
+
+@10.1
+Q: Distinguish <b>Non-terminals</b>, <b>Pre-terminals</b>, and <b>Terminals</b> in a parse tree.
+A: <b>Non-terminals</b> (<code>S, NP, VP</code>) build phrase structure and never appear in the final sentence; <b>Pre-terminals</b> (lexical non-terminals) are <b>POS tags</b> sitting between non-terminals and words; <b>Terminals</b> are the <b>actual words</b> in the sentence and cannot be broken down further.
+
+@10.1
+Q: What do the Penn Treebank tags <code>DT</code>, <code>NN</code>, <code>VBD</code>, and <code>IN</code> mean (slide p. 3)?
+A: <code>DT</code> = Determiner (<i>the</i>), <code>NN</code> = Noun (<i>cat, mat</i>), <code>VBD</code> = Past-tense verb (<i>sat</i>), <code>IN</code> = Preposition (<i>on</i>).
+
+@10.1
+Q: What is the core purpose of <b>Part-of-Speech (POS) tagging</b>? Give a slide example.
+A: <b>Disambiguation</b> — determining the correct grammatical role of a word based on surrounding context. Examples: <i>"books"</i> = Noun (<i>many books</i>) vs. Verb (<i>She books flights</i>); <i>"light"</i> = Noun (<i>the light</i>), Adjective (<i>light color</i>), or Verb (<i>Light a candle</i>).
+
+@10.2
+Q: What are the four main phrase types in Phrase Structure Grammar (PSG) and their basic rule patterns?
+A: <b>NP</b> (<code>DET + ADJ + N</code>), <b>VP</b> (<code>[Aux] V [NP] [PP/AP]</code>), <b>PP</b> (<code>P + NP</code>), and <b>ADJP / AP</b> (<code>[ADV] ADJ [PP/CP]</code>), where <code>CP → C S</code>.
+
+@10.2
+Q: What is a modal <b>auxiliary (<code>Aux</code>)</b> in a Verb Phrase?
+A: An auxiliary that expresses <b>necessity or possibility</b>: <i>must, shall, will, should, would, can, could, may, might</i> (e.g., <i>"May make John the chairman"</i> → <code>VP → Aux V N NP</code>).
+
+@10.2
+Q: How do we interpret a Phrase Structure Rule $X \rightarrow Y$?
+A: As the instruction: <b>"rewrite $X$ as $Y$."</b> Applying rules step by step from <code>S</code> produces a <b>derivation</b> and a <b>PSG parse tree</b>.
+
+@10.2
+Q: What are the 5 stages of the end-to-end parsing example (<i>"The tall boy hit the red ball in the yard."</i>)?
+A: (1) <b>Tokenization</b> (lexer splits text into words &amp; punctuation), (2) <b>POS tagging</b>, (3) <b>PSG Derivation</b>, (4) <b>Parse Tree</b>, and (5) <b>Semantics Mapping</b> (WHO = Subject, DOES = Action, WHAT = Object, WHERE = Location).
+
+@10.3
+Q: What are the <b>two ways to divide a string</b> in grammatical analysis (Past 2024 Essay 2)?
+A: <b>Sequential breaking</b> (flat, left-to-right linear units/tokens with no phrase grouping) and <b>Hierarchical breaking</b> (nested phrases first, then words, forming tree structures such as PSG parse trees).
+
+@10.3
+Q: Which types of ambiguity can <b>sequential breaking</b> solve vs. NOT solve (p. 33)?
+A: <b>Can solve:</b> Whitespace/punctuation (Yes), Sentence boundaries (Yes, mostly), Compound words (Partially). <b>Cannot solve (No):</b> Lexical/word meaning (<i>"I saw the bat"</i>), Syntactic/structural (<i>"Visiting relatives can be annoying"</i>), and Pragmatic/contextual (<i>"Can you pass the salt?"</i>).
+
+@10.3
+Q: What is a <b>stem</b> in morphological analysis, and what can morphology NOT tell you?
+A: A <b>stem</b> is the part of a word responsible for its <b>lexical meaning</b> (e.g., <i>solve + ed</i>, <i>un + believe + able</i>). Morphology <b>does NOT</b> tell whether a word is a noun, verb, or adjective—that is what POS (categorical) tagging does.
+
+@10.3
+Q: Compare <b>Morphological</b>, <b>Categorical</b>, and <b>Functional</b> constituent labeling.
+A: <b>Morphological</b> labels word-internal roots/stems + affixes; <b>Categorical</b> assigns POS/phrase categories (<code>N, V, NP, VP</code>); <b>Functional</b> assigns grammatical roles (Subject, Verb, Direct Object, Indirect Object, Instrument)—<b>where ambiguity gets solved</b>.
+
+@10.3
+Q: How does <b>Functional Labeling</b> disambiguate <i>"They called her a taxi."</i>?
+A: <b>Meaning 1 (nickname/label):</b> <i>her</i> = Direct object, <i>a taxi</i> = Indirect object. <b>Meaning 2 (arranged a cab):</b> <i>her</i> = Indirect object, <i>a taxi</i> = Direct object.
+
+@10.3
+Q: How does <b>Hierarchical Breaking</b> disambiguate <i>"Old men and women"</i>?
+A: Two distinct nested trees: <code>[Old [men and women]]</code> (both men and women are old) vs. <code>[[Old men] and women]</code> (only the men are old).
+
+@10.4
+Q: What are the two parse-tree interpretations of <i>"I saw a man with a telescope."</i>?
+A: <b>Interpretation 1 (VP attachment — Instrument):</b> <code>PP(with a telescope)</code> attaches to <b>VP</b> (I used the telescope; default reading). <b>Interpretation 2 (NP attachment — Modifier):</b> <code>PP(with a telescope)</code> attaches inside <b>NP</b> (the man had the telescope). Both are grammatically correct.
+
+@10.4
+Q: What is the functional attachment rule that resolves PP-attachment ambiguity (slide p. 47)?
+A: An <b>Instrument</b> role can logically attach <b>only to a verb (action / VP)</b>—not to a noun. Using Hierarchical Breaking + Functional Labeling (<code>NP-Agent</code>, <code>V</code>, <code>NP-Patient</code>, <code>PP-Instrument</code>) attaches <code>PP-Instrument</code> to <b>VP</b>.
+
+@10.4
+Q: Give the two context sentences (p. 46) that steer <i>"I saw the man with a telescope"</i> toward Meaning 1 vs. Meaning 2.
+A: <i>"I saw the man with a telescope <b>last night</b>."</i> → Meaning 1 (I used the telescope). <i>"I saw the man with a telescope <b>and the woman with binoculars</b>."</i> → Meaning 2 (the man had the telescope).
+
+@10.5
+Q: What is the <b>first step</b> in any semantic processing system, and what are two possible meaning representations (p. 48)?
+A: First step: look up individual words in a <b>dictionary (lexicon)</b> to extract their meanings. Meaning representations: <b>SQL Mapping</b> (NL → SQL query) and <b>Predicate Logic</b>.
+
+@10.5
+Q: What is <b>Word Sense Disambiguation (WSD) / lexical disambiguation</b>? Give the slide example.
+A: Determining the correct meaning of an individual multi-sense word using the <b>contexts</b> of surrounding words. Example: in <i>"Joan saw Susan's diamond shimmering..."</i>, process of elimination rules out geometric shape and baseball field, leaving <b>gemstone</b>.
+
+@10.5
+Q: Define <b>Discourse</b> and <b>Anaphora (anaphoric reference)</b> with the two slide examples (p. 51).
+A: <b>Discourse</b> is language in connected sentences/conversations. <b>Anaphora</b> is using an expression whose interpretation depends on another expression in context. In <i>"Mary bought a book for Kelly. She didn't like it"</i>, <i>it</i> = the book; in <i>"Mary had to lie for Kelly. She didn't like it"</i>, <i>it</i> = <b>the act of lying</b>.
+
+@10.5
+Q: What does <b>Pragmatic Analysis (Pragmatics)</b> focus on (Past 223 Q25)?
+A: The <b>practical use and intended meaning of language in context</b>—what speakers mean beyond the literal meaning of individual words in real-life texts and dialogues (e.g., identical entities: <i>"Bill had a red balloon. John wanted it."</i>).
+
+@10.5
+Q: Translate $\forall x\,(\text{Person}(x) \land \text{Likes}(x, \text{IceCream}) \rightarrow \text{Happy}(x))$ into natural language (p. 53 / Past 223 Q34).
+A: <b>"Every person who likes ice cream is happy."</b> ($\forall x$ = every individual; condition = $x$ is a person AND likes ice cream; $\rightarrow$ = implies $x$ is happy.)

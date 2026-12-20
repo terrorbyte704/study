@@ -1,0 +1,36 @@
+<div class="grid two">
+<div class="tile"><h4>3.1 · Problem-Solving Agents &amp; 4 Phases</h4><ul>
+<li><b>Problem-solving agent:</b> a <b>goal-based agent</b> that uses planning &amp; deliberation to find a <b>sequence of actions</b> reaching a goal (unlike simple reactive agents that react only to immediate stimuli).</li>
+<li><b>4-Phase Pipeline:</b> <b>1. Goal Formulation</b> (what target state, not how; clear, measurable, achievable; chosen via priorities/constraints) → <b>2. Problem Formulation</b> (structured state-space model) → <b>3. Search</b> (navigator exploring states, avoiding loops, using blind/heuristic strategies) → <b>4. Execution</b> (run planned actions sequentially in the real world).</li>
+<li><b>Key role split:</b> State space = <b>environment</b>; search algorithm = <b>intelligence / navigator</b>.</li>
+</ul></div>
+<div class="tile"><h4>3.2 · Problem Formulation &amp; State Space</h4><ul>
+<li><b>5 Formulation Components:</b> <b>Initial State</b> · <b>Actions / Operators</b> · <b>Transition Model</b> (<code>Result(s, a)</code>) · <b>Goal Test</b> · <b>Path Cost</b> (numerical cost to evaluate solutions).</li>
+<li><b>Five-Tuple:</b> $\text{Problem} = \{s,\; A,\; \text{Action}(s),\; \text{Result}(s, a),\; \text{Goal}(s)\}$.</li>
+<li><b>Graph Mapping:</b> Nodes = <b>States</b> · Edges = <b>Actions</b> · Root = <b>Initial State</b> · Goal Node = <b>Goal State</b>.</li>
+<li><b>Formulation vs. State Space:</b> Formulation = compact 5-part <b>input description</b> (e.g. 8-puzzle rules); State Space = <b>all reachable configurations</b> as a graph/tree (e.g. <b>181,440</b> 8-puzzle boards).</li>
+<li><b>State Abstraction:</b> Strip irrelevant real-world detail (traffic, weather) while keeping enough info for valid decisions.</li>
+</ul></div>
+</div>
+
+<table class="compare"><thead><tr><th>3.3 · Example Problem</th><th>Category</th><th>States / Size</th><th>Actions &amp; Key Rules</th><th>Goal Test &amp; Path Cost</th></tr></thead><tbody>
+<tr><td><b>Route Finding (Romania)</b></td><td>Real-world</td><td>Cities (e.g. <code>In(Oradea)</code>); simplified map</td><td><code>Go(city)</code> via connected roads; <code>RESULT(In(Oradea), Go(Zerind)) = In(Zerind)</code></td><td><code>In(Drobeta)</code> / <code>In(Bucharest)</code>; shortest/fastest distance</td></tr>
+<tr><td><b>Vacuum World</b></td><td>Toy</td><td>$n$ locations $\implies n \cdot 2^n$ states ($n=2 \implies \mathbf{8}$ states)</td><td><code>Left, Right, Suck</code> (p. 27 also lists <code>noOp</code>); Left at leftmost, Right at rightmost, Suck on clean = <b>no effect</b></td><td>All squares clean: <code>{S7, S8}</code>; cost = <b>1 per step</b></td></tr>
+<tr><td><b>8-Puzzle</b></td><td>Toy</td><td>$3 \times 3$ board (8 tiles + blank); <b>181,440</b> states</td><td>Move blank <code>Left, Right, Up, Down</code> (2 corner / 3 edge / 4 center moves)</td><td>Match goal board; cost = <b>1 per step</b> (p. 33 trace = 3 steps)</td></tr>
+</tbody></table>
+<p class="muted"><b>Other slide examples (p. 13):</b> Toy = <b>8-queens</b> · Real-world = <b>Touring</b>, <b>Travelling Salesman (TSP)</b>, <b>Robot Navigation</b>. <b>Route Finding 6 properties (p. 26):</b> Fully Observable (Partially if map unknown), Single-agent, Deterministic, Sequential, Static, Discrete.</p>
+
+<div class="grid two">
+<div class="tile"><h4>3.4 · Tree Search vs. Graph Search</h4><ul>
+<li><b>Search strategies differ by:</b> the <b>order of node expansion</b> (p. 19: Arad → Sibiu → Timisoara → Zerind).</li>
+<li><b>Tree Search:</b> No memory of visited states → re-expands duplicates (e.g. <b>Arad again!</b>); simpler to implement; can explode in size; for small/simple problems.</li>
+<li><b>State Space (Graph) Search:</b> Uses a <b>closed list (visited set)</b>; each state is a unique node; handles loops/cycles safely; uses extra memory; for complex real-world problems.</li>
+</ul></div>
+<div class="tile"><h4>3.4 · Four Search Properties &amp; Taxonomy</h4><ul>
+<li><b>Completeness:</b> Guaranteed to find a solution if one exists.</li>
+<li><b>Optimality:</b> Guaranteed to find the lowest-path-cost solution.</li>
+<li><b>Time Complexity:</b> Time needed to finish · <b>Space Complexity:</b> Max memory needed at any point.</li>
+<li><b>Uninformed / Blind (6, no extra info, slow):</b> BFS, Uniform-Cost Search, DFS, Depth-Limited Search, Iterative Deepening DFS, Bidirectional Search.</li>
+<li><b>Informed (2, uses heuristics/hints, faster):</b> Best-First Search, A* Search.</li>
+</ul></div>
+</div>

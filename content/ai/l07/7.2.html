@@ -1,0 +1,219 @@
+<h3>The Wumpus World: rules &amp; PEAS description <span class="src">pp. 16–20</span></h3>
+<p>The <b>Wumpus World</b> is a classic <b>4×4 (16-room)</b> cave game used to illustrate how a knowledge-based agent represents knowledge, reasons logically, and plans safely when it cannot see the whole board. The agent starts at <b>Room[1, 1]</b> facing right, trying to find the <b>gold</b> and return safely without falling into a <b>bottomless pit</b> or being eaten by the <b>Wumpus</b>.</p>
+
+<table class="compare"><thead><tr><th>PEAS Component</th><th>Exact Wumpus World Specification</th></tr></thead><tbody>
+<tr><td><b>P — Performance measure</b></td><td><ul><li>Get gold and return safe: <b>+1000</b></li><li>Agent dies (pit or Wumpus): <b>−1000</b></li><li>Each move / action: <b>−1</b></li><li>Using the arrow (Shoot): <b>−10</b></li></ul></td></tr>
+<tr><td><b>E — Environment</b></td><td><ul><li>16-room (4×4) cave connected by passageways</li><li>Rooms <b>adjacent (NOT diagonally)</b> to the Wumpus have a <b>Stench</b></li><li>Rooms <b>adjacent (NOT diagonally)</b> to a pit have a <b>Breeze</b></li><li>Room containing the gold has a <b>Glitter</b></li><li>Agent starts at <b>Room[1, 1]</b> facing right; Wumpus, gold, and <b>3 pits</b> can be anywhere <b>except Room[1, 1]</b></li></ul></td></tr>
+<tr><td><b>A — Actuators (6 actions)</b></td><td><b>Move forward</b>, <b>Turn right</b>, <b>Turn left</b>, <b>Shoot</b>, <b>Grab</b>, <b>Release</b></td></tr>
+<tr><td><b>S — Sensors (5 percepts)</b></td><td><b>Breeze</b> (near pit), <b>Stench</b> (near Wumpus), <b>Glitter</b> (gold in same room), <b>Scream</b> (Wumpus killed by arrow), <b>Bump</b> (hit a wall)</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 250" width="660" role="img" aria-label="Typical 4x4 Wumpus World cave on the left showing pits, Wumpus, gold, breezes, and stenches, and adjacency rule diagram on the right">
+<!-- Left: 4x4 grid -->
+<text x="150" y="20" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">A Typical Wumpus World (pp. 16–22)</text>
+<!-- Grid lines: origin (46,32), cell 50x48 -->
+<rect x="46" y="32" width="200" height="192" class="f-card"/>
+<rect x="46" y="32" width="200" height="192" class="s-line" stroke-width="1.8"/>
+<line x1="96" y1="32" x2="96" y2="224" class="s-line"/>
+<line x1="146" y1="32" x2="146" y2="224" class="s-line"/>
+<line x1="196" y1="32" x2="196" y2="224" class="s-line"/>
+<line x1="46" y1="80" x2="246" y2="80" class="s-line"/>
+<line x1="46" y1="128" x2="246" y2="128" class="s-line"/>
+<line x1="46" y1="176" x2="246" y2="176" class="s-line"/>
+
+<!-- Row labels 4,3,2,1 -->
+<text x="34" y="60" text-anchor="middle" font-size="11" class="t-muted">4</text>
+<text x="34" y="108" text-anchor="middle" font-size="11" class="t-muted">3</text>
+<text x="34" y="156" text-anchor="middle" font-size="11" class="t-muted">2</text>
+<text x="34" y="204" text-anchor="middle" font-size="11" class="t-muted">1</text>
+<!-- Col labels 1,2,3,4 -->
+<text x="71" y="241" text-anchor="middle" font-size="11" class="t-muted">1</text>
+<text x="121" y="241" text-anchor="middle" font-size="11" class="t-muted">2</text>
+<text x="171" y="241" text-anchor="middle" font-size="11" class="t-muted">3</text>
+<text x="221" y="241" text-anchor="middle" font-size="11" class="t-muted">4</text>
+
+<!-- Row 4: [1,4]=S, [3,4]=B, [4,4]=PIT -->
+<text x="71" y="60" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">S</text>
+<text x="171" y="60" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">B</text>
+<circle cx="221" cy="56" r="13" class="f-hot" opacity=".85"/>
+<text x="221" y="60" text-anchor="middle" font-size="9" font-weight="700">PIT</text>
+
+<!-- Row 3: [1,3]=W, [2,3]=S,B,G, [3,3]=PIT, [4,3]=B -->
+<rect x="52" y="88" width="38" height="32" rx="6" class="f-warn" opacity=".25"/>
+<text x="71" y="109" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">W</text>
+<text x="121" y="100" text-anchor="middle" font-size="10" font-weight="700" class="f-accent2">S, B</text>
+<text x="121" y="116" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">GOLD</text>
+<circle cx="171" cy="104" r="13" class="f-hot" opacity=".85"/>
+<text x="171" y="108" text-anchor="middle" font-size="9" font-weight="700">PIT</text>
+<text x="221" y="108" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">B</text>
+
+<!-- Row 2: [1,2]=S, [3,2]=B -->
+<text x="71" y="156" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">S</text>
+<text x="171" y="156" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">B</text>
+
+<!-- Row 1: [1,1]=Agent, [2,1]=B, [3,1]=PIT, [4,1]=B -->
+<rect x="53" y="185" width="36" height="30" rx="5" class="f-accent" opacity=".22"/>
+<text x="71" y="204" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">A →</text>
+<text x="121" y="204" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">B</text>
+<circle cx="171" cy="200" r="13" class="f-hot" opacity=".85"/>
+<text x="171" y="204" text-anchor="middle" font-size="9" font-weight="700">PIT</text>
+<text x="221" y="204" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">B</text>
+
+<!-- Right: Adjacency & Legend box -->
+<rect x="284" y="32" width="364" height="192" rx="10" class="f-card"/>
+<rect x="284" y="32" width="364" height="192" rx="10" class="s-line"/>
+<text x="302" y="56" font-size="13" font-weight="700" class="f-accent2">Sensor Rules (4-way adjacent ONLY)</text>
+
+<!-- Plus cross diagram -->
+<rect x="348" y="108" width="44" height="36" rx="5" class="f-hot" opacity=".28"/>
+<rect x="348" y="108" width="44" height="36" rx="5" class="s-hot" stroke-width="1.6"/>
+<text x="370" y="130" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">PIT</text>
+<rect x="348" y="68" width="44" height="34" rx="5" class="s-accent2"/>
+<text x="370" y="89" text-anchor="middle" font-size="11" class="f-accent2">B</text>
+<rect x="348" y="150" width="44" height="34" rx="5" class="s-accent2"/>
+<text x="370" y="171" text-anchor="middle" font-size="11" class="f-accent2">B</text>
+<rect x="298" y="108" width="44" height="36" rx="5" class="s-accent2"/>
+<text x="320" y="130" text-anchor="middle" font-size="11" class="f-accent2">B</text>
+<rect x="398" y="108" width="44" height="36" rx="5" class="s-accent2"/>
+<text x="420" y="130" text-anchor="middle" font-size="11" class="f-accent2">B</text>
+<text x="314" y="88" text-anchor="middle" font-size="10" class="t-muted">✗ diag</text>
+<text x="424" y="88" text-anchor="middle" font-size="10" class="t-muted">✗ diag</text>
+<text x="370" y="204" text-anchor="middle" font-size="10" class="t-muted">Same rule for Wumpus → Stench</text>
+
+<!-- Legend bullets -->
+<text x="472" y="86" font-size="11" font-weight="700" class="f-accent">A →</text><text x="502" y="86" font-size="11">Agent starts [1,1] facing right</text>
+<text x="472" y="110" font-size="11" font-weight="700" class="f-accent2">B</text><text x="502" y="110" font-size="11">Breeze (next to Pit)</text>
+<text x="472" y="134" font-size="11" font-weight="700" class="f-warn">S</text><text x="502" y="134" font-size="11">Stench (next to Wumpus)</text>
+<text x="472" y="158" font-size="11" font-weight="700" class="f-accent">G</text><text x="502" y="158" font-size="11">Glitter (Gold in same cell)</text>
+<text x="472" y="182" font-size="11" font-weight="700" class="f-hot">OK</text><text x="502" y="182" font-size="11">Proven safe square</text>
+</svg><figcaption>Wumpus World layout and adjacency rule: Breeze and Stench spread only up, down, left, and right—never diagonally—while Glitter appears only inside the gold's own room.</figcaption></figure>
+
+<h3>Wumpus World environment characterization <span class="src">pp. 21–22</span></h3>
+<table class="compare"><thead><tr><th>Property</th><th>Wumpus World value</th><th>Reason from the slides</th></tr></thead><tbody>
+<tr><td><b>Observability</b></td><td><b>Partially observable</b></td><td>Agent knows only its <b>local percepts</b>; it is initially ignorant of the cave layout</td></tr>
+<tr><td><b>Determinism</b></td><td><b>Deterministic</b></td><td>The outcome of every action is <b>precisely specified</b></td></tr>
+<tr><td><b>Episodic vs. Sequential</b></td><td><b>Sequential</b></td><td>Subsequent levels of actions are performed; earlier moves affect future decisions</td></tr>
+<tr><td><b>Static vs. Dynamic</b></td><td><b>Static</b></td><td>The Wumpus and pits are <b>immobile</b> (environment does not change while thinking)</td></tr>
+<tr><td><b>Discrete vs. Continuous</b></td><td><b>Discrete</b></td><td>A <b>finite number of states</b> (4×4 grid) and a <b>finite number of actions</b></td></tr>
+<tr><td><b>Agents</b></td><td><b>Single-agent</b></td><td>The KB agent is the only agent; the Wumpus is treated as an <b>environment feature</b></td></tr>
+</tbody></table>
+<p><b>Principle difficulty:</b> the agent starts completely ignorant of the cave's configuration and must <b>reason logically</b> from local percepts over time to locate the gold without getting killed.</p>
+
+<details class="explain"><summary>Explain simply: why the Wumpus World is single-agent and partially observable</summary><div>
+<p>Two environment properties trip students up on exams:</p>
+<ul>
+<li><b>Why "single-agent" when there is a Wumpus?</b> Because the Wumpus never moves, plans, or optimizes anything—it just sits in one square like a wall or a pit. So it counts as a fixed <b>feature of the environment</b>, not a second intelligent agent.</li>
+<li><b>Why "partially observable"?</b> Standing in Room $[1,1]$, the agent cannot see the rest of the 4×4 map. It only feels what is in its <i>current</i> room (for example, no breeze and no stench), so it must act like a detective piecing together clues from every square it visits.</li>
+</ul></div></details>
+
+<h3>Step-by-step logical deduction walkthrough <span class="src">pp. 23–28</span></h3>
+<p>Watch how the KB agent combines <b>present percepts</b> with the <b>absence of percepts</b> across multiple rooms to prove which squares are deadly and which are 100% safe (using the exact cave from slides pp. 23–28):</p>
+
+<figure class="fig"><svg viewBox="0 0 680 210" width="680" role="img" aria-label="Four-stage Wumpus World deduction sequence matching slides 23 to 28: start at 1,1; move up to 1,2 with breeze; move to 2,1 with stench and no breeze; deduce Pit at 1,3, Wumpus at 3,1, OK at 2,2, then reach Gold at 3,2">
+<!-- 4 mini 3x3 corners of the 4x4 grid (cols 1-3, rows 1-3 shown clearly) -->
+<!-- Panel 1: Step 1 (p.23) -->
+<g transform="translate(8,8)">
+<rect x="0" y="0" width="156" height="194" rx="8" class="f-card"/>
+<rect x="0" y="0" width="156" height="194" rx="8" class="s-line"/>
+<text x="78" y="20" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">1. Start [1,1] (none)</text>
+<rect x="18" y="32" width="120" height="120" class="s-line"/>
+<line x1="58" y1="32" x2="58" y2="152" class="s-line"/><line x1="98" y1="32" x2="98" y2="152" class="s-line"/>
+<line x1="18" y1="72" x2="138" y2="72" class="s-line"/><line x1="18" y1="112" x2="138" y2="112" class="s-line"/>
+<!-- [1,1] -->
+<text x="38" y="130" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">A</text>
+<text x="38" y="145" text-anchor="middle" font-size="10" class="f-accent">OK</text>
+<!-- [1,2] and [2,1] -->
+<text x="38" y="96" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">OK</text>
+<text x="78" y="136" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">OK</text>
+<text x="78" y="170" text-anchor="middle" font-size="9.5" class="t-muted">No B, no S →</text>
+<text x="78" y="183" text-anchor="middle" font-size="9.5" class="t-muted">[1,2] &amp; [2,1] are OK</text>
+</g>
+
+<!-- Panel 2: Step 2 (pp.24-25) -->
+<g transform="translate(176,8)">
+<rect x="0" y="0" width="156" height="194" rx="8" class="f-card"/>
+<rect x="0" y="0" width="156" height="194" rx="8" class="s-line"/>
+<text x="78" y="20" text-anchor="middle" font-size="11" font-weight="700" class="f-accent2">2. Move [1,2] (B)</text>
+<rect x="18" y="32" width="120" height="120" class="s-line"/>
+<line x1="58" y1="32" x2="58" y2="152" class="s-line"/><line x1="98" y1="32" x2="98" y2="152" class="s-line"/>
+<line x1="18" y1="72" x2="138" y2="72" class="s-line"/><line x1="18" y1="112" x2="138" y2="112" class="s-line"/>
+<text x="38" y="136" text-anchor="middle" font-size="10" class="t-muted">OK</text>
+<text x="78" y="136" text-anchor="middle" font-size="10" class="f-accent">OK</text>
+<text x="29" y="87" font-size="10" font-weight="700" class="f-accent2">B</text>
+<text x="38" y="104" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">A</text>
+<!-- P? at [1,3] and [2,2] -->
+<text x="38" y="56" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">P?</text>
+<text x="78" y="96" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">P?</text>
+<line x1="46" y1="60" x2="68" y2="85" class="s-hot" stroke-dasharray="3 2"/>
+<text x="78" y="170" text-anchor="middle" font-size="9.5" class="t-muted">Pit in [1,3] or [2,2]</text>
+<text x="78" y="183" text-anchor="middle" font-size="9.5" class="t-muted">→ back up to [1,1]</text>
+</g>
+
+<!-- Panel 3: Step 3 (pp.26-27) -->
+<g transform="translate(344,8)">
+<rect x="0" y="0" width="156" height="194" rx="8" class="f-card"/>
+<rect x="0" y="0" width="156" height="194" rx="8" class="s-line"/>
+<text x="78" y="20" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">3. Move [2,1] (S, ¬B)</text>
+<rect x="18" y="32" width="120" height="120" class="s-line"/>
+<line x1="58" y1="32" x2="58" y2="152" class="s-line"/><line x1="98" y1="32" x2="98" y2="152" class="s-line"/>
+<line x1="18" y1="72" x2="138" y2="72" class="s-line"/><line x1="18" y1="112" x2="138" y2="112" class="s-line"/>
+<text x="38" y="57" text-anchor="middle" font-size="13" font-weight="700" class="f-hot">P</text>
+<text x="38" y="96" text-anchor="middle" font-size="10" class="f-accent2">B OK</text>
+<text x="78" y="96" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">OK</text>
+<text x="38" y="136" text-anchor="middle" font-size="10" class="t-muted">OK</text>
+<text x="69" y="126" font-size="10" font-weight="700" class="f-warn">S</text>
+<text x="78" y="143" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">A</text>
+<text x="118" y="138" text-anchor="middle" font-size="13" font-weight="700" class="f-warn">W</text>
+<text x="78" y="170" text-anchor="middle" font-size="9.5" class="t-muted">No B at [2,1] ⇒ [2,2] OK</text>
+<text x="78" y="183" text-anchor="middle" font-size="9.5" class="t-muted">⇒ P=[1,3], W=[3,1]</text>
+</g>
+
+<!-- Panel 4: Step 4 (p.28) -->
+<g transform="translate(512,8)">
+<rect x="0" y="0" width="160" height="194" rx="8" class="f-card"/>
+<rect x="0" y="0" width="160" height="194" rx="8" class="s-accent" stroke-width="1.8"/>
+<text x="80" y="20" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">4. [2,2] → [3,2] Wins!</text>
+<rect x="20" y="32" width="120" height="120" class="s-line"/>
+<line x1="60" y1="32" x2="60" y2="152" class="s-line"/><line x1="100" y1="32" x2="100" y2="152" class="s-line"/>
+<line x1="20" y1="72" x2="140" y2="72" class="s-line"/><line x1="20" y1="112" x2="140" y2="112" class="s-line"/>
+<text x="40" y="57" text-anchor="middle" font-size="13" font-weight="700" class="f-hot">P</text>
+<text x="80" y="56" text-anchor="middle" font-size="10" class="f-accent">OK</text>
+<text x="40" y="96" text-anchor="middle" font-size="10" class="t-muted">B</text>
+<text x="80" y="96" text-anchor="middle" font-size="10" class="f-accent">OK</text>
+<text x="120" y="88" text-anchor="middle" font-size="9" font-weight="700" class="f-accent">B G S</text>
+<text x="120" y="104" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">A★</text>
+<text x="40" y="136" text-anchor="middle" font-size="10" class="t-muted">OK</text>
+<text x="80" y="136" text-anchor="middle" font-size="10" class="f-warn">S</text>
+<text x="120" y="138" text-anchor="middle" font-size="13" font-weight="700" class="f-warn">W</text>
+<text x="80" y="170" text-anchor="middle" font-size="9.5" class="t-muted">No B/S at [2,2] → [3,2] OK</text>
+<text x="80" y="183" text-anchor="middle" font-size="9.5" class="f-accent">Glitter at [3,2] → Grab!</text>
+</g>
+</svg><figcaption>Exact 4-step logical deduction from slides pp. 23–28: combining a missing percept (no Breeze in [2,1]) with an earlier percept (Breeze in [1,2]) pins down both the Pit and Wumpus safely.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked walkthrough (Slides pp. 23–28): proving safe squares without guessing</div>
+<ol class="steps">
+<li><b>At $[1,1]$:</b> Percept sequence is <code>[none, none, none, none, none]</code> (no Stench, no Breeze, no Glitter, no Bump, no Scream). Because neither a pit nor the Wumpus can be adjacent to a percept-free room, both <b>$[1,2]$ and $[2,1]$ are inferred OK</b>.</li>
+<li><b>Move up to $[1,2]$:</b> Agent feels a <b>Breeze</b> (no Stench). Thus there is a pit in $[1,3]$ or $[2,2]$ (marked <code>P?</code>). Rather than gamble, the agent backs up to $[1,1]$ because $[2,1]$ is already proven safe.</li>
+<li><b>Move to $[2,1]$:</b> Agent senses a <b>Stench</b> and <b>no Breeze</b>.
+  <ul>
+  <li><b>Lack of Breeze at $[2,1]$:</b> neither $[2,2]$ nor $[3,1]$ can hold a pit. Cross out <code>P?</code> on $[2,2]$ → <b>$[1,3]$ MUST contain the Pit</b>!</li>
+  <li><b>Stench at $[2,1]$ + no Stench at $[1,2]$:</b> the Wumpus cannot be in $[2,2]$ (otherwise $[1,2]$ would stink) and cannot be in $[1,1]$ → <b>$[3,1]$ MUST contain the Wumpus</b>!</li>
+  <li>Therefore <b>$[2,2]$ has no pit and no Wumpus → proven OK</b>.</li>
+  </ul></li>
+<li><b>Move up to $[2,2]$:</b> No Breeze and no Stench → both <b>$[2,3]$ and $[3,2]$ are OK</b>.</li>
+<li><b>Move right to $[3,2]$:</b> Agent senses <code>B, G, S</code> (Breeze, <b>Glitter</b>, Stench) → grabs the gold and <b>wins</b>!</li>
+</ol>
+<div class="verdict">Fundamental property of logical reasoning (p. 28): whenever the agent draws a logical conclusion from available information, that conclusion is guaranteed to be correct if the available information is correct.</div></div>
+
+<details class="explain"><summary>Explain simply: how "feeling nothing" is just as powerful as feeling a breeze</summary><div>
+<p>Notice the clever turning point in Step 3: when the agent stood in $[1,2]$ and felt a breeze, it had two suspects for the pit—room $[1,3]$ or room $[2,2]$. It refused to guess.</p>
+<p>When it walked to $[2,1]$ and felt <b>no breeze at all</b>, that silence instantly cleared room $[2,2]$ of having a pit! Eliminating one of two suspects automatically convicted the other one ($[1,3]$). That is why a KB agent records <b>both</b> what it senses and what it does <i>not</i> sense over time.</p></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>PEAS memorization:</b> Gold + return = <b>+1000</b>; Death = <b>−1000</b>; Move = <b>−1</b>; Arrow = <b>−10</b>. Exactly <b>5 sensors</b> (Breeze, Stench, Glitter, Scream, Bump) and <b>6 actuators</b> (Forward, Turn left, Turn right, Shoot, Grab, Release).</li>
+<li><b>Environment 6-tuple:</b> Partially observable, Deterministic, Sequential, Static, Discrete, Single-agent.</li>
+<li><b>Deduction check:</b> Given a small 4×4 state with <code>B</code> and <code>S</code> clues, you may be asked which unvisited room is guaranteed <code>OK</code>, or where the Pit/Wumpus must be. Remember: clues spread <b>horizontally/vertically only, never diagonally</b>!</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Assuming Breeze or Stench affects <b>diagonal</b> neighbors—they only appear in directly adjacent (up/down/left/right) rooms.</li>
+<li>Calling Wumpus World <b>multi-agent</b> or <b>dynamic</b>—the Wumpus does not move or act autonomously, so the environment is <b>single-agent</b> and <b>static</b>.</li>
+<li>Confusing <b>Glitter</b> with Breeze/Stench: Glitter is sensed only <b>inside the gold's room</b>, NOT in adjacent rooms.</li></ul></div>

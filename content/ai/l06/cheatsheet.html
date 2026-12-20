@@ -1,0 +1,46 @@
+<div class="grid two">
+<div class="tile"><h4>6.1 · Types of Logic &amp; Why FOL</h4>
+<ul>
+<li><b>Propositional Logic (PL):</b> World = <b>facts</b> · States = <b>true / false</b>. Very limited expressiveness: no variables, cannot represent groups or general rules.</li>
+<li><b>First-Order Logic (FOL / Predicate Logic):</b> World = <b>facts, objects, relations</b> · States = <b>true / false / unknown</b>. Most expressive classical logic in this lecture.</li>
+<li><b>Other logics (p. 4):</b> <b>Temporal</b> (facts, objects, relations, times; T/F/U) · <b>Probability</b> (facts; belief $0..1$) · <b>Fuzzy</b> (degree of truth; belief $0..1$).</li>
+<li><b>Trade-off (p. 8):</b> FOL adds variables, properties &amp; relations — but <b>inferencing in FOL is more complex</b> than in PL.</li>
+</ul></div>
+<div class="tile"><h4>6.2 · FOL Syntax &amp; Variables</h4>
+<ul>
+<li><b>Constant:</b> names an object ($\text{Ahmad}, 3, \text{Green}$). <b>Variable:</b> placeholder ($X, Y$).</li>
+<li><b>Function vs. Predicate (p. 10):</b> Function returns a <b>value/object</b> ($\text{Multiplybytwo}(x)$, $\text{color-of}(\text{Sky})$); Predicate returns <b>True/False</b> ($\text{even}(x)$, $\text{color}(\text{Grass}, \text{Green})$). Unary = property; binary/$n$-ary = relation.</li>
+<li><b>Term vs. Ground Term:</b> Term = constant, variable, or function(terms) (denotes an object). <b>Ground term</b> = contains <b>no variables</b> ($\text{succ}(1, 2)$).</li>
+<li><b>Atomic vs. Complex:</b> Atomic = $\text{Pred}(t_1,\dots)$ or $t_1 = t_2$. Complex uses $\neg, \land, \lor, \Rightarrow, \Leftrightarrow, \forall, \exists$.</li>
+<li><b>Free vs. Bound &amp; wff:</b> Free = outside any matching quantifier's scope. Slide <b>wff</b> = sentence with <b>no free variables</b> (all bound).</li>
+</ul></div>
+</div>
+
+<table class="compare">
+<thead><tr><th>6.3 · Quantifier</th><th>Meaning &amp; Expansion</th><th>True When (Domain size $N$, $k$ satisfy)</th><th>Main Connective</th><th>Classic Mistake to Avoid!</th></tr></thead>
+<tbody>
+<tr><td><b>Universal ($\forall x$)</b></td><td>"For every $x$"<br>Expands as <b>conjunction ($\land$)</b></td><td><b>True iff ALL satisfy ($k = N$)</b><br>1 counterexample → False</td><td><b>$\Rightarrow$ (Implication)</b><br>$\forall x\, (A(x) \Rightarrow B(x))$</td><td><b>$\forall$ with $\land$:</b> $\forall x\, (\text{At}(x,\text{IAU}) \land \text{Smart}(x))$ falsely claims everyone in the universe is at IAU and smart!</td></tr>
+<tr><td><b>Existential ($\exists x$)</b></td><td>"There exists at least one $x$"<br>Expands as <b>disjunction ($\lor$)</b></td><td><b>True iff AT LEAST ONE ($k \ge 1$)</b><br>Only $k = 0$ → False</td><td><b>$\land$ (Conjunction)</b><br>$\exists x\, (A(x) \land B(x))$</td><td><b>$\exists$ with $\Rightarrow$:</b> $\exists x\, (\text{At}(x,\text{IAU}) \Rightarrow \text{Smart}(x))$ is vacuously True via anyone not at IAU (False $\Rightarrow$ anything = True)!</td></tr>
+</tbody>
+</table>
+<p class="muted"><b>Validity (Q&amp;A p. 22):</b> An FOL sentence is <b>valid</b> iff it is True under <b>all possible interpretations</b>. &nbsp;|&nbsp; <b>Past 223 Q29 pattern:</b> 18/30 smart → $\forall x\, \text{Smart}(x) = \text{False}$, $\exists x\, \text{Smart}(x) = \text{True}$, $\neg\exists x\, \text{Smart}(x) = \text{False}$.</p>
+
+<div class="grid two">
+<div class="tile"><h4>6.4 · Quantifier Order &amp; Duality</h4>
+<ul>
+<li><b>Same quantifiers commute:</b> $\forall x \forall y \equiv \forall y \forall x$ ($\forall x, y$); $\exists x \exists y \equiv \exists y \exists x$ ($\exists x, y$).</li>
+<li><b>Mixed quantifiers DO NOT commute:</b><br>$\forall x \exists y\, \text{collects}(x, y)$ ("everyone collects something" — $y$ varies per $x$) $\not\equiv \exists y \forall x\, \text{collects}(x, y)$ ("one single thing is collected by everybody").</li>
+<li><b>Negation (push $\neg$ past quantifier → flip $\forall \leftrightarrow \exists$):</b>
+<div class="math-line">$$\neg(\forall x\, P(x)) \equiv \exists x\, \neg P(x) \qquad \neg(\exists x\, P(x)) \equiv \forall x\, \neg P(x)$$</div></li>
+<li><b>Quantifier Duality (pp. 38–39):</b>
+<div class="math-line">$$\forall x\, P(x) \equiv \neg\exists x\, \neg P(x) \qquad \exists x\, P(x) \equiv \neg\forall x\, \neg P(x)$$</div></li>
+</ul></div>
+<div class="tile"><h4>6.4 · English ↔ FOL Translation Templates</h4>
+<ul>
+<li><b>Nouns/noun phrases</b> → Objects · <b>Verbs/verb phrases</b> → Relations (predicates).</li>
+<li><b>All $A$ are $B$:</b> $\forall x\, (A(x) \Rightarrow B(x))$ (multiple conditions on left joined with $\land$: $\forall x\, ((A(x) \land C(x)) \Rightarrow B(x))$).</li>
+<li><b>Some $A$ is $B$:</b> $\exists x\, (A(x) \land B(x))$.</li>
+<li><b>No $A$ is $B$ / Nobody:</b><br>With $\exists$: $\neg\exists x\, (A(x) \land B(x))$ (e.g., $\neg\exists x\, \text{Likes}(x, \text{exams})$).<br>With $\forall$: $\forall x\, (A(x) \Rightarrow \neg B(x))$ (e.g., $\forall x\, \neg\text{Likes}(x, \text{Brussels\_sprouts})$).</li>
+<li><b>Not everyone:</b> $\neg\forall x\, P(x) \equiv \exists x\, \neg P(x)$ (do NOT confuse with "nobody"!).</li>
+</ul></div>
+</div>

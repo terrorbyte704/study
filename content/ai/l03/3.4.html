@@ -1,0 +1,232 @@
+<h3>Expanding a search tree: Arad → Bucharest walkthrough <span class="src">pp. 17–21</span></h3>
+<p>To find a solution path on the Romania map from <b>Start: Arad</b> to <b>Goal: Bucharest</b>, a search algorithm builds a <b>search tree</b> by repeatedly choosing an unexpanded node and generating its successors (<b>expanding</b> the node). Different search strategies are distinguished by the <b>order in which nodes are expanded</b>.</p>
+
+<ol class="steps">
+<li><b>(a) Initial state:</b> Only the root node <code>Arad</code> exists.</li>
+<li><b>(b) After expanding Arad:</b> Generating Arad's neighbors adds three level-1 nodes: <code>Sibiu</code>, <code>Timisoara</code>, and <code>Zerind</code>.</li>
+<li><b>(c) After expanding Sibiu:</b> Sibiu's neighbors appear at level 2: <code>Arad</code>, <code>Fagaras</code>, <code>Oradea</code>, and <code>Rimnicu Vilcea</code>. <i>Slide p. 19 asks: "What is the next to be expanded?"</i> In Breadth-First Search (level by level), the next node is <b>Timisoara</b>, followed by <b>Zerind</b>.</li>
+<li><b>(d) After expanding Timisoara and Zerind:</b> Timisoara generates <code>Arad</code> and <code>Lugoj</code>; Zerind generates <code>Arad</code> and <code>Oradea</code>.</li>
+<li><b>(e) After expanding Arad again!!</b> At level 2, the first child under Sibiu is <code>Arad</code>—so pure <b>Tree Search expands Arad a second time</b>, creating an endless redundant loop (<code>Arad → Sibiu → Arad → Sibiu → …</code>)!</li>
+</ol>
+
+<figure class="fig"><svg viewBox="0 0 680 250" width="680" role="img" aria-label="Search tree expansion from Arad showing Sibiu, Timisoara, Zerind at level 1 and repeated Arad nodes highlighted in red at level 2">
+<rect x="6" y="6" width="668" height="238" rx="10" class="f-card"/>
+<rect x="6" y="6" width="668" height="238" rx="10" class="s-line" stroke-width="1.4"/>
+<text x="20" y="26" font-size="12" font-weight="700" class="f-accent2">Tree Search Expansion: Start = Arad, Goal = Bucharest (pp. 17–21)</text>
+<text x="458" y="26" font-size="10" class="f-hot">Red = repeated state expanded again!</text>
+
+<!-- Level 0 -> Level 1 edges -->
+<line x1="340" y1="62" x2="156" y2="104" class="s-accent2" stroke-width="1.8"/>
+<line x1="340" y1="62" x2="396" y2="104" class="s-accent2" stroke-width="1.8"/>
+<line x1="340" y1="62" x2="564" y2="104" class="s-accent2" stroke-width="1.8"/>
+
+<!-- Level 1 -> Level 2 edges -->
+<line x1="156" y1="132" x2="54" y2="174" class="s-hot" stroke-width="2"/>
+<line x1="156" y1="132" x2="124" y2="174" class="s-line" stroke-width="1.6"/>
+<line x1="156" y1="132" x2="196" y2="174" class="s-line" stroke-width="1.6"/>
+<line x1="156" y1="132" x2="276" y2="174" class="s-line" stroke-width="1.6"/>
+
+<line x1="396" y1="132" x2="362" y2="174" class="s-hot" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="396" y1="132" x2="434" y2="174" class="s-line" stroke-width="1.6"/>
+
+<line x1="564" y1="132" x2="528" y2="174" class="s-hot" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="564" y1="132" x2="608" y2="174" class="s-line" stroke-width="1.6"/>
+
+<!-- Dashed re-expansion stub under repeated Arad -->
+<line x1="54" y1="202" x2="32" y2="226" class="s-hot" stroke-width="1.4" stroke-dasharray="3 3"/>
+<line x1="54" y1="202" x2="54" y2="226" class="s-hot" stroke-width="1.4" stroke-dasharray="3 3"/>
+<line x1="54" y1="202" x2="76" y2="226" class="s-hot" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+<!-- Root: Arad -->
+<ellipse cx="340" cy="48" rx="42" ry="15" class="f-card"/>
+<ellipse cx="340" cy="48" rx="42" ry="15" class="s-accent" stroke-width="2.2"/>
+<text x="340" y="52" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">1. Arad</text>
+
+<!-- Level 1 nodes -->
+<ellipse cx="156" cy="118" rx="44" ry="15" class="f-card"/>
+<ellipse cx="156" cy="118" rx="44" ry="15" class="s-warn" stroke-width="2"/>
+<text x="156" y="122" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">2. Sibiu</text>
+
+<ellipse cx="396" cy="118" rx="52" ry="15" class="f-card"/>
+<ellipse cx="396" cy="118" rx="52" ry="15" class="s-warn" stroke-width="2"/>
+<text x="396" y="122" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">3. Timisoara</text>
+
+<ellipse cx="564" cy="118" rx="46" ry="15" class="f-card"/>
+<ellipse cx="564" cy="118" rx="46" ry="15" class="s-warn" stroke-width="2"/>
+<text x="564" y="122" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">4. Zerind</text>
+
+<!-- Level 2 nodes -->
+<ellipse cx="54" cy="188" rx="34" ry="14" class="f-card"/>
+<ellipse cx="54" cy="188" rx="34" ry="14" class="s-hot" stroke-width="2.4"/>
+<text x="54" y="192" text-anchor="middle" font-size="10" font-weight="700" class="f-hot">5. Arad!</text>
+
+<ellipse cx="124" cy="188" rx="32" ry="14" class="f-card"/>
+<ellipse cx="124" cy="188" rx="32" ry="14" class="s-line" stroke-width="1.6"/>
+<text x="124" y="192" text-anchor="middle" font-size="10">Fagaras</text>
+
+<ellipse cx="196" cy="188" rx="32" ry="14" class="f-card"/>
+<ellipse cx="196" cy="188" rx="32" ry="14" class="s-line" stroke-width="1.6"/>
+<text x="196" y="192" text-anchor="middle" font-size="10">Oradea</text>
+
+<ellipse cx="276" cy="188" rx="44" ry="14" class="f-card"/>
+<ellipse cx="276" cy="188" rx="44" ry="14" class="s-line" stroke-width="1.6"/>
+<text x="276" y="192" text-anchor="middle" font-size="10">Rimnicu V.</text>
+
+<ellipse cx="362" cy="188" rx="32" ry="14" class="f-card"/>
+<ellipse cx="362" cy="188" rx="32" ry="14" class="s-hot" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="362" y="192" text-anchor="middle" font-size="10" class="f-hot">Arad</text>
+
+<ellipse cx="434" cy="188" rx="32" ry="14" class="f-card"/>
+<ellipse cx="434" cy="188" rx="32" ry="14" class="s-line" stroke-width="1.6"/>
+<text x="434" y="192" text-anchor="middle" font-size="10">Lugoj</text>
+
+<ellipse cx="528" cy="188" rx="32" ry="14" class="f-card"/>
+<ellipse cx="528" cy="188" rx="32" ry="14" class="s-hot" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="528" y="192" text-anchor="middle" font-size="10" class="f-hot">Arad</text>
+
+<ellipse cx="608" cy="188" rx="34" ry="14" class="f-card"/>
+<ellipse cx="608" cy="188" rx="34" ry="14" class="s-line" stroke-width="1.6"/>
+<text x="608" y="192" text-anchor="middle" font-size="10">Oradea</text>
+
+<text x="340" y="236" text-anchor="middle" font-size="10" class="t-muted">Expansion order: 1. Arad → 2. Sibiu → 3. Timisoara → 4. Zerind → 5. Arad again (blocked if Graph Search uses a closed list)</text>
+</svg><figcaption>Level-by-level expansion of Arad → Bucharest: without a visited set, Tree Search re-expands Arad at step 5 (and also duplicates Oradea).</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: why Arad shows up four times in the search tree</summary><div>
+<p>Roads on a map go both ways: if you drive from Arad to Sibiu, you can also drive right back from Sibiu to Arad! Because basic <b>Tree Search</b> does not keep a checklist of cities it already visited, every neighbor of Arad (Sibiu, Timisoara, Zerind) lists Arad right back as a child—so the search wastes time expanding Arad all over again.</p></div></details>
+
+<h3>Tree Search vs. State Space Search (Graph Search) <span class="src">pp. 22–23</span></h3>
+<p>The repeated-state problem motivates the distinction between <b>Tree Search</b> and <b>State Space Search (Graph Search)</b>:</p>
+
+<table class="compare"><thead><tr><th>Feature</th><th>1. Tree Search <span class="src">p. 22</span></th><th>2. State Space Search (Graph Search) <span class="src">p. 23</span></th></tr></thead><tbody>
+<tr><td><b>Structure</b></td><td>Treats the problem as a <b>search tree</b> (nodes = states, edges = actions)</td><td>Treats the problem as a <b>graph</b> where <b>each state is a unique node</b></td></tr>
+<tr><td><b>Repeated states</b></td><td><b>Does NOT check</b> for repeated states; the same state can appear multiple times in different branches</td><td><b>Tracks visited states</b> using a <b>closed list (visited set)</b> to prevent exploring the same state again</td></tr>
+<tr><td><b>Loops &amp; cycles</b></td><td>Re-explores duplicates; can <b>explode in size</b> → inefficiency</td><td><b>Handles loops and cycles safely</b>; no redundant exploration</td></tr>
+<tr><td><b>Memory &amp; implementation</b></td><td><b>Simpler to implement</b>; no memory spent tracking visited states</td><td>Requires <b>extra memory</b> to store the closed list of visited states</td></tr>
+<tr><td><b>Best suited for</b></td><td><b>Small or simple</b> problems</td><td><b>Complex, real-world</b> problems</td></tr>
+<tr><td><b>Maze example</b></td><td>Moving up/down/left/right can revisit the same corridor repeatedly</td><td>Once a location is visited, it is marked visited and <b>never explored again</b></td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: the closed list (visited set) in a maze</summary><div>
+<p>Imagine walking through a maze with chalk in your pocket:</p>
+<ul>
+<li><b>Tree Search (no chalk):</b> You keep no record of intersections you already passed. You might walk around the same square block ten times without realizing it.</li>
+<li><b>Graph Search (chalk = closed list):</b> Every time you finish checking an intersection, you draw an X on the floor (add it to the <b>closed list / visited set</b>). If another hallway leads back to an X, you skip it immediately. It takes a little extra memory to remember your X marks, but it prevents infinite loops and saves huge amounts of time.</li>
+</ul></div></details>
+
+<h3>Search algorithms &amp; their four evaluation properties <span class="src">pp. 34–35</span></h3>
+<p>Search techniques are universal problem-solving methods used by rational / goal-based agents. A <b>search algorithm</b> is a step-by-step procedure to locate a target state or specific data among a collection—and in computer science, the difference between a <b>fast application and a slower one</b> often lies in choosing the proper search algorithm.</p>
+<p>We compare the efficiency and guarantees of search algorithms using <b>four essential properties</b>:</p>
+
+<div class="grid two">
+<div class="tile"><h4>1. Completeness</h4><p>Guaranteed to <b>return a solution</b> if at least one solution exists for any random input.</p></div>
+<div class="tile"><h4>2. Optimality</h4><p>Guaranteed that the solution found is the <b>best solution (lowest path cost)</b> among all possible solutions.</p></div>
+<div class="tile"><h4>3. Time Complexity</h4><p>A measure of <b>how long (time)</b> the algorithm takes to complete its task.</p></div>
+<div class="tile"><h4>4. Space Complexity</h4><p>The <b>maximum storage space (memory)</b> required at any point during the search.</p></div>
+</div>
+
+<details class="explain"><summary>Explain simply: completeness vs. optimality and time vs. space</summary><div>
+<p>Think of hiring a courier to deliver a package to a house:</p>
+<ul>
+<li><b>Completeness ("will it definitely succeed?"):</b> If a road to the house exists, is the courier guaranteed to find <i>some</i> route (rather than getting stuck in a loop forever)?</li>
+<li><b>Optimality ("will it find the cheapest route?"):</b> Not just <i>any</i> route—is it guaranteed to find the shortest / lowest-cost route? Note that an algorithm can be complete (always finds a path) without being optimal (finds a long detour instead of the shortest path).</li>
+<li><b>Time complexity ("how fast?"):</b> How many steps or seconds it spends thinking before answering.</li>
+<li><b>Space complexity ("how much memory?"):</b> The peak size of the notebook (RAM) needed to store nodes during the search.</li>
+</ul></div></details>
+
+<h3>Uninformed (Blind) vs. Informed (Heuristic) Search &amp; Taxonomy <span class="src">pp. 36–38</span></h3>
+<p>Search algorithms divide into two major families based on whether they use extra problem-specific hints (<b>heuristics</b>) beyond the problem definition:</p>
+
+<table class="compare"><thead><tr><th>Feature</th><th>Uninformed (Blind) Search</th><th>Informed (Heuristic) Search</th></tr></thead><tbody>
+<tr><td><b>Extra Info Used?</b></td><td><b>No</b> (only the problem definition)</td><td><b>Yes</b> (extra info like hints or estimates — <b>heuristics</b>)</td></tr>
+<tr><td><b>Speed</b></td><td><b>Slow</b></td><td><b>Faster</b></td></tr>
+<tr><td><b>Efficiency</b></td><td><b>Tries many paths</b></td><td><b>Tries fewer, better paths</b></td></tr>
+<tr><td><b>Real-life Example (finding a classroom)</b></td><td><b>Checking all rooms randomly</b> (opening every door)</td><td><b>Checking the signs next to the doors</b> (using signs as a heuristic)</td></tr>
+<tr><td><b>When to use</b></td><td>When <b>no extra info</b> is available</td><td>When <b>helpful info (heuristics)</b> is available</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 285" width="660" role="img" aria-label="Search algorithm taxonomy tree dividing into Uninformed/Blind search (6 algorithms) and Informed search (2 algorithms)">
+<defs>
+  <marker id="arrTax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" class="f-accent2"/>
+  </marker>
+</defs>
+<rect x="6" y="6" width="648" height="273" rx="10" class="f-card"/>
+<rect x="6" y="6" width="648" height="273" rx="10" class="s-line" stroke-width="1.4"/>
+
+<!-- Root box -->
+<rect x="220" y="18" width="220" height="34" rx="17" class="s-hot" stroke-width="2"/>
+<text x="330" y="39" text-anchor="middle" font-size="13" font-weight="700" class="f-hot">Search Algorithms (p. 38)</text>
+
+<!-- Split lines -->
+<path d="M 330 52 L 330 68 L 164 68 L 164 84" class="s-accent2" stroke-width="1.8" marker-end="url(#arrTax)"/>
+<path d="M 330 68 L 496 68 L 496 84" class="s-accent2" stroke-width="1.8" marker-end="url(#arrTax)"/>
+
+<!-- Branch 1: Uninformed -->
+<rect x="64" y="88" width="200" height="30" rx="6" class="s-accent" stroke-width="2"/>
+<text x="164" y="108" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">Uninformed / Blind Search</text>
+
+<!-- Vertical spine for 6 uninformed algorithms -->
+<line x1="78" y1="118" x2="78" y2="256" class="s-accent" stroke-width="1.6"/>
+<!-- 6 items -->
+<line x1="78" y1="136" x2="102" y2="136" class="s-accent" stroke-width="1.5"/>
+<rect x="104" y="124" width="218" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="114" y="139" font-size="11">1. Breadth-First Search (BFS)</text>
+
+<line x1="78" y1="160" x2="102" y2="160" class="s-accent" stroke-width="1.5"/>
+<rect x="104" y="148" width="218" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="114" y="163" font-size="11">2. Uniform-Cost Search (UCS)</text>
+
+<line x1="78" y1="184" x2="102" y2="184" class="s-accent" stroke-width="1.5"/>
+<rect x="104" y="172" width="218" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="114" y="187" font-size="11">3. Depth-First Search (DFS)</text>
+
+<line x1="78" y1="208" x2="102" y2="208" class="s-accent" stroke-width="1.5"/>
+<rect x="104" y="196" width="218" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="114" y="211" font-size="11">4. Depth-Limited Search (DLS)</text>
+
+<line x1="78" y1="232" x2="102" y2="232" class="s-accent" stroke-width="1.5"/>
+<rect x="104" y="220" width="218" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="114" y="235" font-size="11">5. Iterative Deepening DFS (IDDFS)</text>
+
+<line x1="78" y1="256" x2="102" y2="256" class="s-accent" stroke-width="1.5"/>
+<rect x="104" y="244" width="218" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="114" y="259" font-size="11">6. Bidirectional Search</text>
+
+<!-- Branch 2: Informed -->
+<rect x="396" y="88" width="200" height="30" rx="6" class="s-warn" stroke-width="2"/>
+<text x="496" y="108" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">Informed Search</text>
+
+<line x1="410" y1="118" x2="410" y2="160" class="s-warn" stroke-width="1.6"/>
+<line x1="410" y1="136" x2="434" y2="136" class="s-warn" stroke-width="1.5"/>
+<rect x="436" y="124" width="194" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="446" y="139" font-size="11">1. Best-First Search</text>
+
+<line x1="410" y1="160" x2="434" y2="160" class="s-warn" stroke-width="1.5"/>
+<rect x="436" y="148" width="194" height="22" rx="4" class="s-line" stroke-width="1.3"/>
+<text x="446" y="163" font-size="11">2. A* Search</text>
+
+<!-- Note card under Informed -->
+<rect x="410" y="190" width="220" height="72" rx="8" class="s-line" stroke-dasharray="4 3"/>
+<text x="424" y="210" font-size="11" font-weight="700" class="f-warn">Quick rule (p. 37):</text>
+<text x="424" y="228" font-size="10" class="t-muted">• No extra info → Uninformed</text>
+<text x="424" y="245" font-size="10" class="t-muted">• Helpful hints / heuristics → Informed</text>
+</svg><figcaption>Taxonomy of search algorithms introduced on slide p. 38: six Uninformed/Blind algorithms and two Informed (heuristic) algorithms.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: why heuristics make informed search faster</summary><div>
+<p>Suppose you are in a new university building looking for Room 305. An <b>uninformed (blind) search</b> has no clue where Room 305 is, so it walks floor by floor opening every single door (Room 101, 102, 103…) until it bumps into 305.</p>
+<p>An <b>informed search</b> reads the hallway sign saying "Rooms 300–399 → 3rd Floor". That sign is a <b>heuristic</b> (a helpful hint or estimate of which direction is closer to the goal). It skips floors 1 and 2 completely, trying far fewer paths and reaching the goal much faster.</p></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Past-exam favourite (Past 2024 Q24):</b> Search strategies are distinguished by the <b>order of node expansion</b> (illustrated by slide p. 19 asking "What is the next to be expanded?").</li>
+<li><b>Tree Search vs. Graph Search (pp. 22–23):</b> Graph search uses a <b>closed list (visited set)</b> to prevent repeated states and loops, trading extra memory for higher efficiency.</li>
+<li><b>Four properties (p. 35):</b> Be able to define and distinguish <b>Completeness</b>, <b>Optimality</b>, <b>Time Complexity</b>, and <b>Space Complexity</b>.</li>
+<li><b>Taxonomy classification (p. 38):</b> Know which algorithms are <b>Uninformed/Blind</b> (BFS, UCS, DFS, DLS, IDDFS, Bidirectional) vs. <b>Informed</b> (Best-First Search, A* Search).</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Confusing <b>Completeness</b> with <b>Optimality</b>: Completeness guarantees finding <i>a</i> solution if one exists; Optimality guarantees finding the <i>lowest-cost</i> solution.</li>
+<li>Thinking <b>Uniform-Cost Search (UCS)</b> is an Informed search—it uses path costs already in the problem definition, not heuristics, so it is <b>Uninformed / Blind</b>!</li>
+<li>Thinking Tree Search prevents cycles—only <b>Graph Search</b> (with a closed list / visited set) detects and blocks repeated states.</li>
+</ul></div>

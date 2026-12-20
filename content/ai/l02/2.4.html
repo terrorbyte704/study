@@ -1,0 +1,235 @@
+<h3>Goal-Based Agents <span class="src">pp. 30–32</span></h3>
+<p>Knowing the current state of the world is often not enough — an agent also needs to know <b>where it wants to go</b> (e.g. a taxi's destination). A <b>goal-based agent</b> searches for <b>action sequences</b> to achieve a <b>goal</b> or set of goals and <b>plans</b> those actions before executing them.</p>
+<ul>
+<li><b>Search and planning:</b> Uses percept history, internal memory, and future lookahead — asking <i>"What will happen if I do...?"</i> before acting.</li>
+<li><b>Why it outperforms reflex agents:</b> Reflex agents trigger an automated response for a fixed situation; goal-based agents <b>review many possible actions</b> and choose the one that comes closest to achieving their goals.</li>
+<li><b>Slide examples (p. 31):</b> <b>Autonomous driving</b> (plans routes, adapts to traffic, ensures safe travel) and <b>Amazon's Kiva Robots</b> (plan optimal paths to retrieve and deliver warehouse inventory efficiently).</li>
+</ul>
+
+<details class="explain"><summary>Explain simply: how a goal-based agent differs from a model-based reflex agent</summary><div>
+<p>A <b>model-based reflex agent</b> only looks at <i>right now</i> ("there is a red brake light ahead → press the brake"). A <b>goal-based agent</b> looks <i>into the future</i>: it imagines multiple possible sequences of turns ("If I turn left at this intersection, will I reach the airport? What if I go straight?") and picks the sequence that reaches its destination. Thinking ahead through <b>search and planning</b> makes it far more flexible — if the destination changes, you just give it a new goal instead of rewriting all its rules.</p></div></details>
+
+<h3>Utility-Based Agents <span class="src">pp. 33–35</span></h3>
+<p><b>Goals alone are not always enough:</b> many different action sequences can get a taxi to the same destination, yet some are faster, safer, or cheaper. A <b>utility-based agent</b> selects the action sequence that reaches the goal and <b>maximizes utility (or reward)</b>.</p>
+
+<div class="callout key"><div class="callout-title">🔑 Goal vs. Utility (Slide p. 33)</div>
+<p>A <b>utility function</b> assigns a numerical <b>utility value</b> to each scenario based on fixed criteria, measuring the agent's degree of <b>"happiness"</b>, <b>"goodness"</b>, or <b>"success"</b> (asking: <i>"How happy will I be in this state?"</i>).</p>
+<p><b>Rule to remember:</b> If <b>goal</b> means <i>success</i> (binary: reached or not), then <b>utility</b> means the <b>degree of success</b> (<i>how successful</i> it is).</p></div>
+
+<ul>
+<li><b>Slide example (p. 34):</b> A <b>navigation system</b> that recommends the route optimizing <b>fuel efficiency</b> while minimizing <b>time spent in traffic</b> and <b>cost of tolls</b> — evaluating utility across these criteria to choose the most favorable route.</li>
+</ul>
+
+<details class="explain"><summary>Explain simply: why goals alone are not enough (and what "utility" means)</summary><div>
+<p>Suppose your goal is simply "arrive at the university." Three routes all achieve that goal: Route 1 takes 15 minutes with no tolls; Route 2 takes 50 minutes in heavy traffic; Route 3 takes 18 minutes and costs 10 USD in tolls. A plain <b>goal-based agent</b> says "all three reach the goal — mission accomplished!" A <b>utility-based agent</b> scores each route on a happiness/quality scale (speed + fuel savings − toll cost) and picks the <b>best-scoring</b> route.</p></div></details>
+
+<figure class="fig"><svg viewBox="0 0 676 196" width="676" role="img" aria-label="Five-step AI agent architecture progression from Simple Reflex to Model-Based Reflex to Goal-Based to Utility-Based to Learning Agent">
+<defs>
+  <marker id="l2prog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 1 L10 5 L0 9 z" class="f-muted"/>
+  </marker>
+</defs>
+<text x="338" y="20" text-anchor="middle" font-size="13" font-weight="700" class="f-accent2">AI Agent Architecture Progression (Slides pp. 22–38)</text>
+
+<!-- Step 1 -->
+<rect x="8" y="36" width="118" height="148" rx="10" class="f-card"/>
+<rect x="8" y="36" width="118" height="148" rx="10" class="s-line" stroke-width="1.6"/>
+<text x="67" y="57" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent2">1. Simple</text>
+<text x="67" y="72" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent2">Reflex</text>
+<line x1="18" y1="82" x2="116" y2="82" class="s-line"/>
+<text x="67" y="100" text-anchor="middle" font-size="10">Current percept</text>
+<text x="67" y="114" text-anchor="middle" font-size="10">If–Then rules</text>
+<text x="67" y="132" text-anchor="middle" font-size="9.5" class="f-hot">No memory</text>
+<text x="67" y="156" text-anchor="middle" font-size="9" class="t-muted">Thermostat, Frog</text>
+
+<!-- Arrow 1->2 -->
+<line x1="126" y1="110" x2="140" y2="110" class="s-muted" stroke-width="1.8" marker-end="url(#l2prog)"/>
+
+<!-- Step 2 -->
+<rect x="144" y="36" width="118" height="148" rx="10" class="f-card"/>
+<rect x="144" y="36" width="118" height="148" rx="10" class="s-accent2" stroke-width="1.7"/>
+<text x="203" y="57" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent2">2. Model-Based</text>
+<text x="203" y="72" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent2">Reflex</text>
+<line x1="154" y1="82" x2="252" y2="82" class="s-line"/>
+<text x="203" y="100" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">+ Internal State</text>
+<text x="203" y="114" text-anchor="middle" font-size="10">World model &amp;</text>
+<text x="203" y="128" text-anchor="middle" font-size="10">percept memory</text>
+<text x="203" y="156" text-anchor="middle" font-size="9" class="t-muted">Robot Vac, Tesla</text>
+
+<!-- Arrow 2->3 -->
+<line x1="262" y1="110" x2="276" y2="110" class="s-muted" stroke-width="1.8" marker-end="url(#l2prog)"/>
+
+<!-- Step 3 -->
+<rect x="280" y="36" width="118" height="148" rx="10" class="f-card"/>
+<rect x="280" y="36" width="118" height="148" rx="10" class="s-warn" stroke-width="1.8"/>
+<text x="339" y="57" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">3. Goal-</text>
+<text x="339" y="72" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">Based</text>
+<line x1="290" y1="82" x2="388" y2="82" class="s-line"/>
+<text x="339" y="100" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">+ Search &amp; Plan</text>
+<text x="339" y="114" text-anchor="middle" font-size="10">"What happens</text>
+<text x="339" y="128" text-anchor="middle" font-size="10">if I do action?"</text>
+<text x="339" y="156" text-anchor="middle" font-size="9" class="t-muted">Amazon Kiva</text>
+
+<!-- Arrow 3->4 -->
+<line x1="398" y1="110" x2="412" y2="110" class="s-muted" stroke-width="1.8" marker-end="url(#l2prog)"/>
+
+<!-- Step 4 -->
+<rect x="416" y="36" width="118" height="148" rx="10" class="f-card"/>
+<rect x="416" y="36" width="118" height="148" rx="10" class="s-accent" stroke-width="1.8"/>
+<text x="475" y="57" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent">4. Utility-</text>
+<text x="475" y="72" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent">Based</text>
+<line x1="426" y1="82" x2="524" y2="82" class="s-line"/>
+<text x="475" y="100" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">+ Utility Function</text>
+<text x="475" y="114" text-anchor="middle" font-size="10">Degree of success</text>
+<text x="475" y="128" text-anchor="middle" font-size="10">("How happy?")</text>
+<text x="475" y="156" text-anchor="middle" font-size="9" class="t-muted">Fuel/Toll GPS</text>
+
+<!-- Arrow 4->5 -->
+<line x1="534" y1="110" x2="548" y2="110" class="s-muted" stroke-width="1.8" marker-end="url(#l2prog)"/>
+
+<!-- Step 5 -->
+<rect x="552" y="36" width="118" height="148" rx="10" class="f-card"/>
+<rect x="552" y="36" width="118" height="148" rx="10" class="s-hot" stroke-width="2"/>
+<text x="611" y="57" text-anchor="middle" font-size="11.5" font-weight="700" class="f-hot">5. Learning</text>
+<text x="611" y="72" text-anchor="middle" font-size="11.5" font-weight="700" class="f-hot">Agent</text>
+<line x1="562" y1="82" x2="660" y2="82" class="s-line"/>
+<text x="611" y="100" text-anchor="middle" font-size="10" font-weight="700" class="f-hot">+ Self-Improve</text>
+<text x="611" y="114" text-anchor="middle" font-size="10">Critic, Learner,</text>
+<text x="611" y="128" text-anchor="middle" font-size="10">Perf, Prob. Gen.</text>
+<text x="611" y="156" text-anchor="middle" font-size="9" class="t-muted">E-commerce Recs</text>
+</svg><figcaption>Each architecture builds on the previous capability: adding memory (Model-Based), future planning (Goal-Based), ranked trade-offs (Utility-Based), and autonomous improvement (Learning Agent).</figcaption></figure>
+
+<h3>Learning Agents &amp; Their Four Main Elements <span class="src">pp. 36–38</span></h3>
+<p>A <b>learning agent</b> holds the same capabilities as the other agent types but is unique in its <b>ability to learn</b>: new experiences are autonomously added to its initial knowledge base. Learning enables the agent to operate in <b>initially unfamiliar environments</b> and become more competent than its initial knowledge alone would allow.</p>
+<ul>
+<li><b>Slide example (p. 36):</b> <b>Personalized recommendations on e-commerce sites</b> — track user activity and preferences in memory, recommend products/services, continuously store new user activity, and improve accuracy over time.</li>
+</ul>
+
+<figure class="fig"><svg viewBox="0 0 660 258" width="660" role="img" aria-label="Learning Agent architecture showing Performance Standard, Critic, Learning Element, Problem Generator, Performance Element, Sensors, Effectors, and Environment">
+<defs>
+  <marker id="l2la1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 1 L10 5 L0 9 z" class="f-accent2"/>
+  </marker>
+  <marker id="l2la2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 1 L10 5 L0 9 z" class="f-accent"/>
+  </marker>
+  <marker id="l2la3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 1 L10 5 L0 9 z" class="f-warn"/>
+  </marker>
+</defs>
+
+<!-- Agent box -->
+<rect x="12" y="12" width="522" height="234" rx="16" class="f-card"/>
+<rect x="12" y="12" width="522" height="234" rx="16" class="s-accent2" stroke-width="2"/>
+<text x="28" y="34" font-size="13" font-weight="700" class="f-accent2">Learning Agent (p. 37)</text>
+
+<!-- Performance Standard -->
+<text x="155" y="30" text-anchor="middle" font-size="10.5" font-weight="700" class="f-warn">Performance Standard</text>
+<line x1="155" y1="36" x2="155" y2="55" class="s-warn" stroke-width="1.6" marker-end="url(#l2la3)"/>
+
+<!-- Critic -->
+<rect x="92" y="58" width="126" height="38" rx="8" class="f-warn" opacity=".16"/>
+<rect x="92" y="58" width="126" height="38" rx="8" class="s-warn" stroke-width="1.7"/>
+<text x="155" y="81" text-anchor="middle" font-size="12" font-weight="700" class="f-warn">Critic</text>
+
+<!-- Sensors -->
+<rect x="366" y="58" width="102" height="34" rx="8" class="f-accent2" opacity=".16"/>
+<rect x="366" y="58" width="102" height="34" rx="8" class="s-accent2" stroke-width="1.6"/>
+<text x="417" y="79" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent2">Sensors</text>
+<line x1="578" y1="75" x2="472" y2="75" class="s-accent2" stroke-width="2" marker-end="url(#l2la1)"/>
+<text x="546" y="67" text-anchor="middle" font-size="10" class="f-accent2">Percepts</text>
+<!-- Sensors -> Critic -->
+<line x1="366" y1="75" x2="222" y2="75" class="s-accent2" stroke-width="1.6" marker-end="url(#l2la1)"/>
+
+<!-- Feedback: Critic -> Learning Element -->
+<line x1="155" y1="96" x2="155" y2="122" class="s-warn" stroke-width="1.7" marker-end="url(#l2la3)"/>
+<text x="122" y="113" font-size="10" font-weight="700" class="f-warn">Feedback</text>
+
+<!-- Learning Element -->
+<rect x="92" y="126" width="126" height="42" rx="8" class="f-hot" opacity=".16"/>
+<rect x="92" y="126" width="126" height="42" rx="8" class="s-hot" stroke-width="1.8"/>
+<text x="155" y="144" text-anchor="middle" font-size="11.5" font-weight="700" class="f-hot">Learning</text>
+<text x="155" y="159" text-anchor="middle" font-size="11.5" font-weight="700" class="f-hot">Element</text>
+
+<!-- Performance Element -->
+<rect x="342" y="126" width="150" height="42" rx="8" class="f-accent" opacity=".16"/>
+<rect x="342" y="126" width="150" height="42" rx="8" class="s-accent" stroke-width="1.8"/>
+<text x="417" y="144" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent">Performance</text>
+<text x="417" y="159" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent">Element</text>
+
+<!-- Changes & Knowledge between Learning & Performance -->
+<line x1="218" y1="138" x2="338" y2="138" class="s-accent" stroke-width="1.6" marker-end="url(#l2la2)"/>
+<text x="278" y="133" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">Changes</text>
+<line x1="342" y1="156" x2="222" y2="156" class="s-accent2" stroke-width="1.6" marker-end="url(#l2la1)"/>
+<text x="278" y="170" text-anchor="middle" font-size="10" class="t-muted">Knowledge</text>
+
+<!-- Learning Goals -> Problem Generator -->
+<line x1="155" y1="168" x2="155" y2="192" class="s-accent2" stroke-width="1.6" marker-end="url(#l2la1)"/>
+<text x="108" y="185" font-size="9.5" class="t-muted">Learning Goals</text>
+
+<!-- Problem Generator -->
+<rect x="92" y="196" width="126" height="38" rx="8" class="f-accent2" opacity=".14"/>
+<rect x="92" y="196" width="126" height="38" rx="8" class="s-accent2" stroke-width="1.6"/>
+<text x="155" y="213" text-anchor="middle" font-size="11" font-weight="700" class="f-accent2">Problem</text>
+<text x="155" y="227" text-anchor="middle" font-size="11" font-weight="700" class="f-accent2">Generator</text>
+
+<!-- Experiments -> Performance Element -->
+<path d="M218 215 L368 215 L368 172" fill="none" class="s-accent2" stroke-width="1.6" marker-end="url(#l2la1)"/>
+<text x="292" y="209" text-anchor="middle" font-size="10" font-weight="700" class="f-accent2">Experiments</text>
+
+<!-- Performance Element -> Effectors -> Environment -->
+<rect x="392" y="200" width="96" height="32" rx="8" class="f-accent" opacity=".16"/>
+<rect x="392" y="200" width="96" height="32" rx="8" class="s-accent" stroke-width="1.6"/>
+<text x="440" y="220" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent">Effectors</text>
+<line x1="440" y1="168" x2="440" y2="197" class="s-accent" stroke-width="1.7" marker-end="url(#l2la2)"/>
+<line x1="488" y1="216" x2="574" y2="216" class="s-accent" stroke-width="2" marker-end="url(#l2la2)"/>
+<text x="546" y="208" text-anchor="middle" font-size="10" class="f-accent">Actions</text>
+
+<!-- Environment bar -->
+<rect x="580" y="24" width="64" height="214" rx="10" class="f-accent" opacity=".18"/>
+<rect x="580" y="24" width="64" height="214" rx="10" class="s-accent" stroke-width="2"/>
+<text x="612" y="136" text-anchor="middle" font-size="13" font-weight="700" class="f-accent" transform="rotate(90 612 136)">Environment</text>
+</svg><figcaption>Learning Agent architecture (p. 37): the Critic scores percepts against a Performance Standard, the Learning Element updates the Performance Element, and the Problem Generator suggests informative experiments.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Learning Agent Element <span class="src">p. 38</span></th><th>Role &amp; Signal Flow</th></tr></thead><tbody>
+<tr><td><b>1. Learning Element</b></td><td>Improves the agent's knowledge from the environment (via percepts/sensors); uses <b>feedback from the critic</b> to decide how to <b>modify the performance element</b> so it does better in the future.</td></tr>
+<tr><td><b>2. Performance Element</b></td><td>Responsible for <b>selecting external actions</b> upon learning (the "acting" half of the agent).</td></tr>
+<tr><td><b>3. Critic</b></td><td>Evaluates how well the agent is doing against a <b>performance standard</b> and sends <b>feedback</b> to the learning element.</td></tr>
+<tr><td><b>4. Problem Generator</b></td><td>Suggests actions (<b>experiments</b>) that lead to <b>new and informative experiences</b>, preventing the agent from only repeating safe old habits.</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: the four Learning Agent elements as a trainee chef</summary><div>
+<p>Imagine a trainee chef learning to cook a new dish:</p>
+<ul>
+<li><b>Performance Element (the chef's hands):</b> Actually cooks and serves the dish (selects actions).</li>
+<li><b>Critic (the taste tester):</b> Tastes the food against a recipe standard and gives <b>feedback</b> ("too salty!").</li>
+<li><b>Learning Element (the chef's brain updating the recipe):</b> Takes the feedback and tweaks the recipe ("use half a teaspoon of salt next time") so the hands do better next time.</li>
+<li><b>Problem Generator (the curious side of the chef):</b> Suggests trying a brand-new spice or technique (an <b>experiment</b>) that might fail once, or might uncover an even tastier dish the chef would never have discovered otherwise!</li>
+</ul></div></details>
+
+<h3>Master Comparison: All Five AI Agent Types <span class="src">pp. 22–38</span></h3>
+<table class="compare"><thead><tr><th>Agent Type</th><th>How It Chooses Actions</th><th>Memory / Model?</th><th>Future Lookahead?</th><th>Slide Examples</th></tr></thead><tbody>
+<tr><td><b>Simple Reflex</b></td><td>Condition–action rules on current percept only</td><td>No</td><td>No</td><td>8 PM thermostat; frog in nature; basic vacuum</td></tr>
+<tr><td><b>Model-Based Reflex</b></td><td>Condition–action rules on updated internal world model</td><td>Yes</td><td>No</td><td>Room-mapping robot vacuum; Tesla's Autopilot</td></tr>
+<tr><td><b>Goal-Based</b></td><td>Search &amp; planning toward goal states ("what if I do...?")</td><td>Yes</td><td>Yes (goal reachability)</td><td>Autonomous driving route planner; Amazon's Kiva Robots</td></tr>
+<tr><td><b>Utility-Based</b></td><td>Utility function maximizes degree of happiness/success</td><td>Yes</td><td>Yes (ranked outcomes)</td><td>Navigation optimizing fuel, traffic time, and tolls</td></tr>
+<tr><td><b>Learning Agent</b></td><td>Any of the above + autonomous improvement via 4 elements</td><td>Yes (growing KB)</td><td>Depends on inner agent</td><td>E-commerce personalized recommendation systems</td></tr>
+</tbody></table>
+
+<h3>Real-World Applications of Intelligent Agents <span class="src">p. 39</span></h3>
+<div class="grid">
+<div class="tile"><h4>Alexa &amp; Siri</h4><p>Use sensors to perceive a user's voice request and automatically collect data from the internet without the user's help, gathering info about observable environments (e.g. weather and time).</p></div>
+<div class="tile"><h4>Google Assistant</h4><p>Uses <b>machine learning (ML)</b> and <b>natural language processing (NLP)</b> to answer users' questions and perform tasks such as calling contacts from voice commands.</p></div>
+<div class="tile"><h4>GPS Navigation &amp; Cameras</h4><p>Combine GPS navigation with cameras for reactive real-world decision-making to maneuver safely through traffic.</p></div>
+</div>
+
+<div class="lab" data-lab="agentArchLab"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Goal vs. Utility distinction (p. 33):</b> <b>Goal</b> = success (reached or not); <b>Utility</b> = <b>degree of success</b> ("happiness", "goodness").</li>
+<li><b>Learning Agent 4 elements (pp. 37–38):</b> Know every element's exact job — especially <b>Problem Generator</b> (suggests actions for <i>new and informative experiences</i>) vs. <b>Critic</b> (gives <i>feedback</i> vs. performance standard) vs. <b>Performance Element</b> (<i>selects actions</i>) vs. <b>Learning Element</b> (<i>improves knowledge / modifies performance element</i>).</li>
+<li><b>Example matching:</b> Thermostat / Frog = Simple Reflex · Robot Vacuum / Tesla Autopilot = Model-Based Reflex · Amazon's Kiva Robots = Goal-Based · Fuel/Traffic/Toll Navigation = Utility-Based · E-commerce Recommendations = Learning Agent.</li></ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Confusing <b>Learning Element</b> with <b>Performance Element</b>: the Performance Element selects external actions; the Learning Element modifies the Performance Element using Critic feedback.</li>
+<li>Thinking the <b>Problem Generator</b> evaluates performance or fixes bugs — evaluation is the <b>Critic's</b> job; the Problem Generator suggests exploratory actions (experiments) for new informative experiences.</li></ul></div>

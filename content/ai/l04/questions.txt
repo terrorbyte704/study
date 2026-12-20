@@ -1,0 +1,245 @@
+=== mcq | sub=4.1 | src=past:2024 Q24 | marks=1
+Q: What fundamentally distinguishes one search strategy from another?
+- The number of goal states in the problem || Different strategies can solve the exact same problem with the same goal states.
+* The order in which nodes are expanded || Correct: slide p. 3 states that all search strategies are distinguished by the order in which nodes are expanded.
+- The size of the initial state representation || State representation belongs to problem formulation, not the search strategy.
+- The programming language of the agent || Implementation language does not define a search strategy.
+E: Slide p. 3 & Past 2024 Q24: every search strategy uses the same tree-search loop and differs solely in node expansion order.
+
+=== mcq | sub=4.1 | src=past:2024 Q8 | marks=1
+Q: In search strategy evaluation, how is <b>Total Cost</b> defined?
+* Search cost plus path cost || Correct: slide p. 10 defines total cost as combining search cost (time and memory) and path cost of the solution found.
+- Time complexity plus branching factor || Branching factor is a tree parameter, not a cost term added to time complexity.
+- Space complexity plus goal depth || Goal depth is a structural property of the solution, not the path cost.
+- Path cost minus search cost || Total cost sums both costs rather than subtracting one from the other.
+E: Slide p. 10 & Past 2024 Q8: Total Cost = Search Cost + Path Cost.
+
+=== mcq | sub=4.1 | src=gen | marks=1
+Q: Which of the following is <b>NOT</b> one of the four components stored inside a search-tree node $n$?
+- The state in the state space (<code>n.STATE</code>) || <code>n.STATE</code> is one of the four required components on slide p. 5.
+- The parent node pointer (<code>n.PARENT</code>) || <code>n.PARENT</code> links back to the generating node so the solution path can be reconstructed.
+* The heuristic estimate (<code>n.HEURISTIC</code>) || Correct: the four node components on slide p. 5 are STATE, PARENT, ACTION, and PATH-COST $g(n)$; uninformed nodes do not store a heuristic.
+- The cumulative path cost (<code>n.PATH-COST</code>) || <code>n.PATH-COST</code>, denoted $g(n)$, records the cost from the start state to node $n$.
+E: Slide p. 5 lists exactly four components for node $n$: <code>n.STATE</code>, <code>n.PARENT</code>, <code>n.ACTION</code>, and <code>n.PATH-COST</code> ($g(n)$).
+
+=== mcq | sub=4.1 | src=gen | marks=1
+Q: Which statement best describes an <b>uninformed (blind)</b> search strategy?
+- It uses a heuristic function to rank states || Ranking non-goal states with a heuristic defines informed search, not uninformed search.
+- It skips generating successor states altogether || Every search strategy must generate successors to explore the state space.
+- It always guarantees the minimum-cost solution || DFS and DLS are uninformed strategies yet are neither complete nor optimal.
+* It uses only problem-definition information || Correct: uninformed strategies have no extra state hints beyond generating successors and testing goals.
+E: Slides pp. 3–4: uninformed search uses only the problem definition; informed search adds problem-specific knowledge to judge which non-goal state is more promising.
+
+=== tf | sub=4.1 | src=gen
+Q: Uninformed search strategies cannot distinguish a goal state from a non-goal state.
+ANS: false
+FIX: Uninformed search strategies can generate successors and distinguish a goal state from a non-goal state; they simply cannot judge whether one non-goal state is more promising than another.
+E: Slide p. 3 explicitly states that all uninformed strategies can do is generate successors and distinguish a goal state from a non-goal state.
+
+=== blank | sub=4.1 | src=gen
+Q: The set of all discovered nodes currently available for expansion at any point in a search is called the ______.
+ANS: frontier | fringe
+E: Slide p. 6 defines the frontier (also called the fringe on pp. 11 and 34) as the set of all nodes available for expansion, implemented with a queue.
+
+=== mcq | sub=4.2 | src=past:223 Q7 | marks=1
+Q: What is the time complexity of Breadth-First Search (BFS), where $b$ is the branching factor and $d$ is the depth of the shallowest solution?
+- $O(bm)$ || $O(bm)$ is the linear space complexity of DFS, not BFS time complexity.
+- $O(b^m)$ || $O(b^m)$ is DFS time complexity, which depends on maximum state-space depth $m$ rather than $d$.
+* $O(b^d)$ || Correct: BFS expands $1 + b + b^2 + \dots + b^d = O(b^d)$ nodes up to solution depth $d$.
+- $O(bd)$ || $O(bd)$ is the linear space complexity of IDS, not BFS time complexity.
+E: Slide p. 22 & Past 223 Q7: BFS time and space complexities are both $O(b^d)$.
+
+=== mcq | sub=4.2 | src=gen | marks=1
+Q: Under what condition is Breadth-First Search (BFS) guaranteed to be <b>optimal</b>?
+* Every action has the same step cost || Correct: BFS minimizes the number of steps (depth), so it is optimal when all step costs are equal (e.g. cost = 1).
+- Edge weights can take any positive value || With varying positive weights, a deeper path can have lower total cost than a shallower path, so BFS is not optimal.
+- The state space has infinite branching || Infinite branching breaks even completeness because BFS never finishes level 1.
+- The frontier uses a LIFO stack order || Switching to a LIFO stack turns the algorithm into DFS, which is not optimal.
+E: Slides pp. 22–23: BFS is optimal if cost = 1 per step (all steps cost the same).
+
+=== mcq | sub=4.2 | src=gen | marks=1
+Q: In the slide BFS tree (root <code>A</code> with children <code>B, C</code>; <code>B</code> has <code>D, E, F</code>; <code>C</code> has <code>G</code>; <code>F</code> has <code>H</code>; <code>G</code> has <code>I</code>; Goal = <code>H</code>), which node is popped immediately <b>before</b> goal <code>H</code>?
+- Node <code>F</code> || <code>F</code> generates <code>H</code> at the back of the FIFO queue, but <code>G</code> is still ahead of <code>H</code>.
+- Node <code>I</code> || <code>I</code> is added after <code>H</code> when <code>G</code> is expanded, so <code>I</code> stays unexpanded in the frontier.
+- Node <code>E</code> || <code>E</code> is expanded earlier at depth 2 before both <code>F</code> and <code>G</code>.
+* Node <code>G</code> || Correct: <code>G</code> is at depth 2 and sits ahead of depth-3 node <code>H</code> in the FIFO queue, so <code>G</code> pops right before <code>H</code>.
+E: Slides pp. 19–21: Visited Set = `(A, B, C, D, E, F, G, H)` — every depth-2 node finishes before depth-3 goal `H` is popped.
+
+=== tf | sub=4.2 | src=gen
+Q: Breadth-First Search implements its frontier as a FIFO queue, placing newly generated successors at the end of the queue.
+ANS: true
+E: Slide p. 11: BFS uses a First-In, First-Out (FIFO) queue so shallowest (oldest) unexpanded nodes are always popped first.
+
+=== calc | sub=4.2 | src=twin:223 Q7 | marks=2
+Q: A uniform search tree has maximum branching factor $b = 3$, and the shallowest goal lies at depth $d = 3$. Using the slide BFS formula $1 + b + b^2 + \dots + b^d$, compute the number of nodes at depth $3$ alone and the total number of nodes up to depth $3$.
+ANS: Nodes at depth 3 ($b^3$) = 27
+ANS: Total nodes up to depth 3 = 40
+S: <ol class="steps"><li><b>Given:</b> $b = 3$, $d = 3$.</li><li><b>Nodes at depth 3:</b> $b^3 = 3^3 = \mathbf{27}$.</li><li><b>Total nodes up to depth 3:</b> $1 + b + b^2 + b^3 = 1 + 3 + 9 + 27 = \mathbf{40}$.</li></ol>
+E: Slide p. 22: each level multiplies the count by $b$, so the deepest level $b^d = 27$ dominates the sum $40$, yielding $O(b^d)$.
+
+=== mcq | sub=4.3 | src=past:223 Q6 | marks=1
+Q: How does Uniform Cost Search (UCS) differ from Breadth-First Search (BFS)?
+- UCS always expands the deepest frontier node || Expanding the deepest node describes DFS, not UCS.
+* UCS expands the lowest path-cost node || Correct: UCS orders nodes by cumulative path cost $g(n)$ rather than depth, always expanding the cheapest node first.
+- UCS ignores edge weights to minimize hops || Ignoring weights to minimize hops is what BFS does, not UCS.
+- UCS limits search depth to a fixed bound $L$ || Limiting depth to a fixed bound $L$ describes Depth-Limited Search (DLS).
+E: Slides pp. 25–26 & Past 223 Q6: UCS is guided by cumulative path cost $g(n)$ rather than depth.
+
+=== mcq | sub=4.3 | src=past:2024 Q15 | marks=1
+Q: Which data structure is used to implement the frontier in Uniform Cost Search (UCS)?
+* Priority queue || Correct: UCS stores frontier nodes in a priority queue ordered by lowest cumulative path cost $g(n)$.
+- Circular buffer || A circular buffer is a fixed-capacity ring array, not a cost-ordered frontier.
+- LIFO stack || A LIFO stack pops the newest node and implements DFS/DLS, not UCS.
+- FIFO queue || A FIFO queue pops the oldest node and implements unweighted BFS, not UCS.
+E: Slides pp. 7, 25–26 & Past 2024 Q15: UCS pops the node with minimum $g(n)$ using a Priority Queue.
+
+=== mcq | sub=4.3 | src=gen | marks=1
+Q: When is Uniform Cost Search (UCS) guaranteed to return an <b>optimal</b> solution?
+- When the search tree has depth at most 3 || Optimality does not depend on any fixed depth limit.
+- When all edge weights are negative numbers || Negative step costs break the nondecreasing cost property and can make UCS return a suboptimal path.
+- When the goal is tested upon generation || Testing at generation can return an expensive path before a cheaper route is explored.
+* When step costs are non-negative values || Correct: slide p. 25–26 guarantees UCS optimality whenever step costs are non-negative (path cost is nondecreasing with depth).
+E: Slides pp. 25–26: UCS guarantees an optimal solution if step costs are non-negative (nondecreasing $g(n)$) and is complete when every action costs at least $\epsilon &gt; 0$.
+
+=== tf | sub=4.3 | src=gen
+Q: Uniform Cost Search should stop and return a solution the very moment the goal node is first generated as a successor.
+ANS: false
+FIX: Uniform Cost Search must test for the goal when a node is popped for expansion from the priority queue, because an unexpanded lower-cost node may still yield a cheaper path to the goal.
+E: As shown in Past 2023 D5 (`D(5)` generates `G(10)` before `C(6)` generates `G(8)`), stopping at generation would return a suboptimal path!
+
+=== calc | sub=4.3 | src=gen | marks=2
+Q: A weighted search problem has branching factor $b = 2$, optimal solution cost $C^* = 10$, and minimum step cost $\epsilon = 2$. Using the UCS complexity expression $b^{1 + \lfloor C^*/\epsilon \rfloor}$, compute the exponent and the resulting node bound.
+ANS: Exponent ($1 + \lfloor C^*/\epsilon \rfloor$) = 6
+ANS: Node bound ($b^{1 + \lfloor C^*/\epsilon \rfloor}$) = 64
+S: <ol class="steps"><li><b>Given:</b> $b = 2$, $C^* = 10$, $\epsilon = 2$.</li><li><b>Compute floor ratio and exponent:</b> $\lfloor 10 / 2 \rfloor = 5 \implies 1 + 5 = \mathbf{6}$.</li><li><b>Compute power:</b> $2^6 = \mathbf{64}$.</li></ol>
+E: Slide p. 26: UCS time and space complexity are both $O(b^{1 + \lfloor C^*/\epsilon \rfloor})$.
+
+=== calc | sub=4.3 | src=twin:2023 D5 | marks=3
+Q: <p>Consider the directed weighted graph below from start <b>S</b> to goal <b>G</b> (alphabetical tie-breaking). Compute the total path cost returned by <b>BFS</b> and the optimal total path cost returned by <b>UCS</b>.</p><figure class="fig"><svg viewBox="0 0 560 205" width="560" role="img" aria-label="Directed weighted graph S to G with edges S-A 2, S-B 1, S-G 9, A-C 2, A-D 3, B-D 2, B-E 4, C-G 4, D-G 4"><defs><marker id="qarr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs><line x1="76" y1="95" x2="188" y2="42" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="76" y1="108" x2="188" y2="155" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="78" y1="100" x2="478" y2="100" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="222" y1="36" x2="342" y2="36" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="220" y1="46" x2="346" y2="132" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="222" y1="158" x2="342" y2="146" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="222" y1="168" x2="342" y2="184" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="378" y1="42" x2="482" y2="92" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><line x1="378" y1="138" x2="482" y2="108" class="s-line" stroke-width="1.8" marker-end="url(#qarr1)"/><text x="128" y="58" font-size="11.5" font-weight="700" class="f-warn">2</text><text x="128" y="146" font-size="11.5" font-weight="700" class="f-warn">1</text><text x="280" y="92" font-size="11.5" font-weight="700" class="f-hot">9</text><text x="280" y="28" font-size="11.5" font-weight="700" class="f-warn">2</text><text x="292" y="80" font-size="11.5" font-weight="700" class="f-warn">3</text><text x="280" y="144" font-size="11.5" font-weight="700" class="f-warn">2</text><text x="280" y="190" font-size="11.5" font-weight="700" class="f-warn">4</text><text x="436" y="58" font-size="11.5" font-weight="700" class="f-warn">4</text><text x="436" y="136" font-size="11.5" font-weight="700" class="f-warn">4</text><circle cx="60" cy="100" r="16" class="f-card"/><circle cx="60" cy="100" r="16" class="s-accent2" stroke-width="2"/><text x="60" y="105" text-anchor="middle" font-size="12" font-weight="700">S</text><circle cx="205" cy="36" r="16" class="f-card"/><circle cx="205" cy="36" r="16" class="s-line" stroke-width="2"/><text x="205" y="41" text-anchor="middle" font-size="12" font-weight="700">A</text><circle cx="205" cy="162" r="16" class="f-card"/><circle cx="205" cy="162" r="16" class="s-line" stroke-width="2"/><text x="205" y="167" text-anchor="middle" font-size="12" font-weight="700">B</text><circle cx="360" cy="36" r="16" class="f-card"/><circle cx="360" cy="36" r="16" class="s-line" stroke-width="2"/><text x="360" y="41" text-anchor="middle" font-size="12" font-weight="700">C</text><circle cx="360" cy="142" r="16" class="f-card"/><circle cx="360" cy="142" r="16" class="s-line" stroke-width="2"/><text x="360" y="147" text-anchor="middle" font-size="12" font-weight="700">D</text><circle cx="360" cy="186" r="15" class="f-card"/><circle cx="360" cy="186" r="15" class="s-line" stroke-width="1.8"/><text x="360" y="191" text-anchor="middle" font-size="11.5" font-weight="700">E</text><circle cx="498" cy="100" r="16" class="f-accent" opacity=".24"/><circle cx="498" cy="100" r="16" class="s-accent" stroke-width="2.4"/><text x="498" y="105" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">G</text></svg></figure>
+ANS: BFS path cost = 9
+ANS: UCS optimal path cost = 7
+S: <ol class="steps"><li><b>BFS (depth-first-by-level, FIFO):</b> Expanding <code>S</code> enqueues <code>A, B, G</code> at depth 1. Popping <code>A</code>, then <code>B</code>, then <code>G</code> reaches the goal via the direct 1-hop edge <code>S → G</code> with cost <b>9</b> (not optimal).</li><li><b>UCS (priority queue by $g(n)$):</b> Expand <code>S(0)</code> → <code>B(1), A(2), G(9)</code>; expand <code>B(1)</code> → <code>D(3), E(5)</code>; expand <code>A(2)</code> → <code>C(4), D(5)</code>; expand <code>D(3)</code> → <code>G(7)</code>; expand <code>C(4)</code> → <code>G(8)</code>; expand <code>E(5)</code>; pop <code>G(7)</code> — Goal!</li><li><b>Optimal path:</b> <code>S → B → D → G</code> with total cost $1 + 2 + 4 = \mathbf{7}$.</li></ol>
+E: Classic BFS vs. UCS contrast: BFS grabs the 1-hop direct edge (cost 9), whereas UCS finds the cheaper 3-hop path (cost 7).
+
+=== essay | sub=4.3 | src=past:2023 D5 | marks=4
+Q: <p>Trace <b>BFS</b> and <b>UCS</b> on the undirected weighted graph below from Start <b>S</b> to Goal <b>G</b> (use alphabetical tie-breaking). For each algorithm, state the <b>expanded order</b>, the <b>solution path</b>, the <b>total path cost</b>, and whether the path is <b>optimal</b>.</p><figure class="fig"><svg viewBox="0 0 560 205" width="560" role="img" aria-label="Past Final 2023 D5 undirected graph with edges S-A 2, S-B 3, S-D 5, B-D 2, A-C 4, D-C 3, C-G 2, D-G 5"><line x1="75" y1="102" x2="205" y2="36" class="s-line" stroke-width="2"/><line x1="75" y1="102" x2="205" y2="102" class="s-line" stroke-width="2"/><line x1="75" y1="102" x2="205" y2="170" class="s-line" stroke-width="2"/><line x1="205" y1="102" x2="205" y2="170" class="s-line" stroke-width="2"/><line x1="205" y1="36" x2="365" y2="36" class="s-line" stroke-width="2"/><line x1="205" y1="170" x2="365" y2="36" class="s-line" stroke-width="2"/><line x1="365" y1="36" x2="490" y2="102" class="s-line" stroke-width="2"/><line x1="205" y1="170" x2="490" y2="102" class="s-line" stroke-width="2"/><text x="132" y="60" font-size="11.5" font-weight="700" class="f-warn">2</text><text x="140" y="96" font-size="11.5" font-weight="700" class="f-warn">3</text><text x="132" y="150" font-size="11.5" font-weight="700" class="f-warn">5</text><text x="192" y="140" font-size="11.5" font-weight="700" class="f-warn">2</text><text x="285" y="28" font-size="11.5" font-weight="700" class="f-warn">4</text><text x="296" y="102" font-size="11.5" font-weight="700" class="f-warn">3</text><text x="434" y="60" font-size="11.5" font-weight="700" class="f-warn">2</text><text x="362" y="150" font-size="11.5" font-weight="700" class="f-warn">5</text><circle cx="75" cy="102" r="17" class="f-card"/><circle cx="75" cy="102" r="17" class="s-accent2" stroke-width="2.2"/><text x="75" y="107" text-anchor="middle" font-size="13" font-weight="700">S</text><circle cx="205" cy="36" r="16" class="f-card"/><circle cx="205" cy="36" r="16" class="s-line" stroke-width="2"/><text x="205" y="41" text-anchor="middle" font-size="12" font-weight="700">A</text><circle cx="205" cy="102" r="16" class="f-card"/><circle cx="205" cy="102" r="16" class="s-line" stroke-width="2"/><text x="205" y="107" text-anchor="middle" font-size="12" font-weight="700">B</text><circle cx="205" cy="170" r="16" class="f-card"/><circle cx="205" cy="170" r="16" class="s-line" stroke-width="2"/><text x="205" y="175" text-anchor="middle" font-size="12" font-weight="700">D</text><circle cx="365" cy="36" r="16" class="f-card"/><circle cx="365" cy="36" r="16" class="s-line" stroke-width="2"/><text x="365" y="41" text-anchor="middle" font-size="12" font-weight="700">C</text><circle cx="490" cy="102" r="17" class="f-accent" opacity=".24"/><circle cx="490" cy="102" r="17" class="s-accent" stroke-width="2.4"/><text x="490" y="107" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">G</text></svg></figure>
+R: BFS expanded order: S, A, B, D, C, G
+R: BFS path: S → D → G, total cost = 5 + 5 = 10, NOT optimal (ignores edge weights)
+R: UCS expanded order: S(0), A(2), B(3), D(5), C(6), G(8)
+R: UCS path: S → A → C → G, total cost = 2 + 4 + 2 = 8, Optimal
+M: <p><b>1. BFS (FIFO Queue, ignores edge weights):</b></p><ul><li>Pop <code>S</code> → enqueue <code>A, B, D</code>. Pop <code>A</code> → enqueue <code>C</code>. Pop <code>B</code> (no new nodes). Pop <code>D</code> → enqueue <code>G</code>. Pop <code>C</code>. Pop <code>G</code> (Goal!).</li><li><b>Expanded order:</b> <code>S, A, B, D, C, G</code></li><li><b>Path:</b> <code>S → D → G</code> · <b>Cost:</b> $5 + 5 = 10$ · <b>Optimal?</b> No (BFS minimizes hops, ignoring weights).</li></ul><p><b>2. UCS (Priority Queue ordered by $g(n)$):</b></p><ul><li>Pop <code>S(0)</code> → <code>A(2), B(3), D(5)</code>. Pop <code>A(2)</code> → <code>C(6)</code>. Pop <code>B(3)</code> → <code>D(5)</code> (tie). Pop <code>D(5)</code> → <code>C(8), G(10)</code>. Pop <code>C(6)</code> → <code>G(8)</code>. Pop <code>G(8)</code> (Goal!).</li><li><b>Expanded order:</b> <code>S(0), A(2), B(3), D(5), C(6), G(8)</code></li><li><b>Path:</b> <code>S → A → C → G</code> · <b>Cost:</b> $2 + 4 + 2 = 8$ · <b>Optimal?</b> Yes (all step costs are positive and goal is tested on pop).</li></ul>
+E: Past Final 2023 D5: always test the UCS goal on pop so `C(6)` can improve `G(10)` down to `G(8)`.
+
+=== essay | sub=4.3 | src=twin:2023 D5 | marks=3
+Q: <p>Trace <b>Uniform Cost Search (UCS)</b> from Start <b>S</b> to Goal <b>Z</b> on the undirected weighted graph with edges: <code>S–C:3, S–E:2, S–F:1, C–E:5, C–A:1, C–B:3, A–B:1, A–Z:7, F–B:5, F–D:4, B–D:2, B–G:3, D–G:4, G–Z:1</code> (alphabetical tie-breaking). Give the expanded order with $g(n)$ costs, the optimal path, and its total cost.</p><figure class="fig"><svg viewBox="0 0 600 215" width="600" role="img" aria-label="Undirected weighted graph from S to Z for UCS tracing"><line x1="55" y1="108" x2="165" y2="42" class="s-line" stroke-width="1.8"/><line x1="55" y1="108" x2="165" y2="108" class="s-line" stroke-width="1.8"/><line x1="55" y1="108" x2="165" y2="176" class="s-line" stroke-width="1.8"/><line x1="165" y1="42" x2="165" y2="108" class="s-line" stroke-width="1.8"/><line x1="165" y1="42" x2="305" y2="32" class="s-line" stroke-width="1.8"/><line x1="165" y1="42" x2="305" y2="108" class="s-line" stroke-width="1.8"/><line x1="305" y1="32" x2="305" y2="108" class="s-line" stroke-width="1.8"/><line x1="305" y1="32" x2="540" y2="108" class="s-line" stroke-width="1.8"/><line x1="165" y1="176" x2="305" y2="108" class="s-line" stroke-width="1.8"/><line x1="165" y1="176" x2="305" y2="180" class="s-line" stroke-width="1.8"/><line x1="305" y1="108" x2="305" y2="180" class="s-line" stroke-width="1.8"/><line x1="305" y1="108" x2="430" y2="145" class="s-line" stroke-width="1.8"/><line x1="305" y1="180" x2="430" y2="145" class="s-line" stroke-width="1.8"/><line x1="430" y1="145" x2="540" y2="108" class="s-line" stroke-width="1.8"/><text x="104" y="66" font-size="11" font-weight="700" class="f-warn">3</text><text x="110" y="102" font-size="11" font-weight="700" class="f-warn">2</text><text x="104" y="154" font-size="11" font-weight="700" class="f-warn">1</text><text x="152" y="80" font-size="11" font-weight="700" class="f-warn">5</text><text x="235" y="28" font-size="11" font-weight="700" class="f-warn">1</text><text x="235" y="88" font-size="11" font-weight="700" class="f-warn">3</text><text x="315" y="75" font-size="11" font-weight="700" class="f-warn">1</text><text x="430" y="62" font-size="11" font-weight="700" class="f-warn">7</text><text x="225" y="138" font-size="11" font-weight="700" class="f-warn">5</text><text x="235" y="192" font-size="11" font-weight="700" class="f-warn">4</text><text x="292" y="150" font-size="11" font-weight="700" class="f-warn">2</text><text x="372" y="118" font-size="11" font-weight="700" class="f-warn">3</text><text x="372" y="176" font-size="11" font-weight="700" class="f-warn">4</text><text x="492" y="140" font-size="11" font-weight="700" class="f-warn">1</text><circle cx="55" cy="108" r="15" class="f-card"/><circle cx="55" cy="108" r="15" class="s-accent2" stroke-width="2"/><text x="55" y="113" text-anchor="middle" font-size="12" font-weight="700">S</text><circle cx="165" cy="42" r="15" class="f-card"/><circle cx="165" cy="42" r="15" class="s-line" stroke-width="1.8"/><text x="165" y="47" text-anchor="middle" font-size="12" font-weight="700">C</text><circle cx="165" cy="108" r="15" class="f-card"/><circle cx="165" cy="108" r="15" class="s-line" stroke-width="1.8"/><text x="165" y="113" text-anchor="middle" font-size="12" font-weight="700">E</text><circle cx="165" cy="176" r="15" class="f-card"/><circle cx="165" cy="176" r="15" class="s-line" stroke-width="1.8"/><text x="165" y="181" text-anchor="middle" font-size="12" font-weight="700">F</text><circle cx="305" cy="32" r="15" class="f-card"/><circle cx="305" cy="32" r="15" class="s-line" stroke-width="1.8"/><text x="305" y="37" text-anchor="middle" font-size="12" font-weight="700">A</text><circle cx="305" cy="108" r="15" class="f-card"/><circle cx="305" cy="108" r="15" class="s-line" stroke-width="1.8"/><text x="305" y="113" text-anchor="middle" font-size="12" font-weight="700">B</text><circle cx="305" cy="180" r="15" class="f-card"/><circle cx="305" cy="180" r="15" class="s-line" stroke-width="1.8"/><text x="305" y="185" text-anchor="middle" font-size="12" font-weight="700">D</text><circle cx="430" cy="145" r="15" class="f-card"/><circle cx="430" cy="145" r="15" class="s-line" stroke-width="1.8"/><text x="430" y="150" text-anchor="middle" font-size="12" font-weight="700">G</text><circle cx="540" cy="108" r="16" class="f-accent" opacity=".24"/><circle cx="540" cy="108" r="16" class="s-accent" stroke-width="2.2"/><text x="540" y="113" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">Z</text></svg></figure>
+R: Expands S(0), F(1), E(2), C(3), A(4) in rising cost order
+R: Updates B to cost 5 via S→C→A→B (cheaper than S→C→B = 6 and S→F→B = 6)
+R: Expands B(5), D(5), G(8), Z(9) (with G(8) updating Z from 11 down to 9)
+R: Optimal path S → C → A → B → G → Z with total cost 3 + 1 + 1 + 3 + 1 = 9
+M: <p><b>UCS Priority Queue Trace:</b></p><ul><li><code>S(0)</code> → <code>F(1), E(2), C(3)</code></li><li><code>F(1)</code> → <code>D(5), B(6)</code>; <code>E(2)</code> → <code>C(7)</code></li><li><code>C(3)</code> → <code>A(4), B(6)</code></li><li><code>A(4)</code> → <code>B(5), Z(11)</code> (note <code>S→C→A→B</code> costs 5!)</li><li><code>B(5)</code> (ties with <code>D(5)</code>, alphabetical <code>B</code> first) → <code>D(7), G(8)</code></li><li><code>D(5)</code> → <code>G(9)</code></li><li><code>G(8)</code> → <code>Z(9)</code> (beats <code>Z(11)</code>!)</li><li><code>Z(9)</code> — Goal popped!</li></ul><p><b>Expanded order:</b> <code>S(0), F(1), E(2), C(3), A(4), B(5), D(5), G(8), Z(9)</code><br><b>Optimal path:</b> <code>S → C → A → B → G → Z</code> · <b>Total cost:</b> $3 + 1 + 1 + 3 + 1 = \mathbf{9}$.</p>
+E: Notice how UCS discovers cheaper multi-hop detours twice: `B(5)` via `A` beats `B(6)`, and `Z(9)` via `G` beats `Z(11)`.
+
+=== mcq | sub=4.4 | src=past:223 Q5 | marks=1
+Q: Which of the following uninformed search strategies is <b>NOT complete</b>?
+- Breadth-First Search (BFS) || BFS is complete whenever the branching factor $b$ is finite.
+- Uniform Cost Search (UCS) || UCS is complete whenever every step cost is at least $\epsilon &gt; 0$.
+* Depth-First Search (DFS) || Correct: DFS can dive endlessly down an infinite branch or loop in a cycle and never find the goal.
+- Iterative Deepening Search (IDS) || IDS is complete (when $b$ is finite) because each depth-limited pass terminates and increases the bound.
+E: Slide p. 46 & Past 223 Q5: DFS is incomplete because it may fail in infinite-depth spaces or loops.
+
+=== mcq | sub=4.4 | src=twin:2024 Q15 | marks=1
+Q: Which frontier data structure is used by Depth-First Search (DFS)?
+- FIFO queue (oldest first) || A FIFO queue expands the shallowest node and implements BFS.
+* LIFO queue (stack) || Correct: DFS uses a LIFO stack so the most recently generated (deepest) node is popped next.
+- Priority queue (lowest cost) || A priority queue ordered by $g(n)$ implements Uniform Cost Search (UCS).
+- Hash table (random order) || A hash table does not maintain deepest-first LIFO ordering.
+E: Slides pp. 7, 34: DFS uses a LIFO queue (stack) to always expand the deepest node in the current frontier.
+
+=== mcq | sub=4.4 | src=gen | marks=1
+Q: Given that DFS is neither complete nor optimal, why is it still included among core uninformed search algorithms?
+* It requires only linear $O(bm)$ memory || Correct: slide p. 47 explains that DFS stores only a single root-to-leaf path plus unexpanded siblings, needing only $O(bm)$ space.
+- It guarantees finding the shallowest goal || DFS is not optimal and often finds deeper goals before shallower ones.
+- It always runs faster than BFS and IDS || When maximum depth $m \gg d$, DFS's $O(b^m)$ time is far worse than BFS's $O(b^d)$.
+- It handles weighted graphs optimally || DFS ignores edge weights; UCS handles weighted graphs optimally.
+E: Slide p. 47: once all descendants of an expanded node are explored, DFS frees that node from memory, achieving $O(bm)$ linear space.
+
+=== tf | sub=4.4 | src=gen
+Q: In depth-first tree search, an expanded node can be removed from memory as soon as all of its descendants have been fully explored.
+ANS: true
+E: Slide p. 47 explicitly gives this mechanism as the reason DFS requires only $O(bm)$ linear storage.
+
+=== blank | sub=4.4 | src=gen
+Q: The disadvantage of DFS where the search goes deeper and deeper down a fruitless branch and gets lost is referred to as a ______.
+ANS: blind alley | blind-alley
+E: Slide p. 48 specifically names this DFS disadvantage a "blind alley."
+
+=== calc | sub=4.4 | src=gen | marks=2
+Q: Consider a complete search tree with branching factor $b = 4$, solution depth $d = 4$, and maximum depth $m = 4$. Compute the exact values of the BFS space term $b^d$ and the DFS linear space term $b \cdot m$.
+ANS: BFS space term ($b^d$) = 256
+ANS: DFS space term ($bm$) = 16
+S: <ol class="steps"><li><b>Given:</b> $b = 4$, $d = 4$, $m = 4$.</li><li><b>BFS space term:</b> $b^d = 4^4 = \mathbf{256}$ nodes.</li><li><b>DFS space term:</b> $b \times m = 4 \times 4 = \mathbf{16}$ nodes.</li></ol>
+E: Slides pp. 46–49: BFS space grows exponentially ($O(b^d)$), whereas DFS space grows linearly ($O(bm)$) — 16× smaller even at depth 4.
+
+=== essay | sub=4.4 | src=past:Final AI | marks=4
+Q: Compare <b>Breadth-First Search (BFS)</b> and <b>Depth-First Search (DFS)</b> across five criteria: frontier data structure, completeness, optimality, time complexity, and space complexity. Clearly define the parameters $b$, $d$, and $m$.
+R: Defines $b$ (max branching factor), $d$ (depth of least-cost/shallowest solution), and $m$ (max depth of state space, may be $\infty$)
+R: Frontier: BFS uses a FIFO queue (shallowest first); DFS uses a LIFO stack (deepest first)
+R: Completeness &amp; Optimality: BFS is complete (finite $b$) and optimal (cost = 1 per step); DFS is neither complete nor optimal
+R: Time complexity: BFS is $O(b^d)$; DFS is $O(b^m)$ (terrible when $m \gg d$)
+R: Space complexity: BFS is $O(b^d)$ (exponential, stores all nodes); DFS is $O(bm)$ (linear, stores one path + unexpanded siblings)
+M: <p>Let $b$ = maximum branching factor, $d$ = depth of the least-cost (shallowest) solution, and $m$ = maximum depth of the state space (which may be $\infty$).</p><table class="compare"><thead><tr><th>Criterion</th><th>BFS</th><th>DFS</th></tr></thead><tbody><tr><td><b>Frontier</b></td><td>FIFO Queue (shallowest first)</td><td>LIFO Stack (deepest first)</td></tr><tr><td><b>Complete?</b></td><td>Yes (if $b$ is finite)</td><td>No (fails in infinite depths / loops)</td></tr><tr><td><b>Optimal?</b></td><td>Yes (if step cost = 1)</td><td>No (may find deeper/costlier goal first)</td></tr><tr><td><b>Time</b></td><td>$O(b^d)$</td><td>$O(b^m)$</td></tr><tr><td><b>Space</b></td><td>$O(b^d)$ (exponential)</td><td>$O(bm)$ (linear)</td></tr></tbody></table>
+E: Slide p. 49 & Past Final AI: memorize all five rows and always define $b, d, m$ for full marks.
+
+=== mcq | sub=4.5 | src=past:223 Q24 | marks=1
+Q: Iterative Deepening Search (IDS) combines the key benefits of which two search algorithms?
+- BFS and UCS || UCS handles varying edge weights; IDS assumes unit step costs like BFS.
+- UCS and DFS || IDS does not use a priority queue ordered by path cost $g(n)$.
+- DFS and A* || A* is an informed heuristic search; IDS is an uninformed strategy.
+* BFS and DFS || Correct: IDS combines BFS's completeness and optimality with DFS's linear $O(bd)$ space complexity.
+E: Slides pp. 53, 59 & Past 223 Q24: IDS gets BFS's guarantees ($O(b^d)$ time, complete, optimal) with DFS's linear memory ($O(bd)$).
+
+=== mcq | sub=4.5 | src=past:2024 Q28 | marks=1
+Q: What is the main <b>disadvantage</b> of Iterative Deepening Search (IDS)?
+- Exponential memory consumption || IDS uses linear $O(bd)$ space, avoiding exponential memory consumption.
+* Wasted upper-level computations || Correct: slide p. 60 states that IDS performs wasted computations by regenerating upper levels before reaching the goal depth.
+- Inability to find shortest paths || IDS is guaranteed to find a shortest-path solution when step costs are equal.
+- Failure to terminate on loops || Increasing finite depth limits guarantees IDS finds a shallowest goal at finite depth $d$.
+E: Slide p. 60 & Past 2024 Q28: IDS regenerates shallow nodes across iterations $l = 0, 1, \dots, d$, causing wasted computation (though Big-O time stays $O(b^d)$).
+
+=== mcq | sub=4.5 | src=gen | marks=1
+Q: Which uninformed search strategy is <b>preferred</b> when the search space is large and the depth of the solution is not known?
+- Depth-Limited Search (DLS) || DLS requires knowing a suitable depth bound $L$ in advance.
+- Breadth-First Search (BFS) || BFS runs out of memory ($O(b^d)$) in large search spaces.
+* Iterative Deepening Search (IDS) || Correct: slides pp. 53 and 60 explicitly state that IDS is the preferred uninformed method for large search spaces with unknown solution depth.
+- Depth-First Search (DFS) || DFS risks getting lost in infinite or deep blind alleys when depth is unknown.
+E: Slides pp. 53, 60: IDS is the preferred uninformed search method when the search space is large and the solution depth is not known.
+
+=== tf | sub=4.5 | src=gen
+Q: Depth-Limited Search (DLS) is always complete because imposing a depth bound $L$ guarantees termination.
+ANS: false
+FIX: Depth-Limited Search guarantees termination, but it is incomplete whenever the shallowest goal lies deeper than the depth bound $L$ ($d &gt; L$).
+E: Slides pp. 51–52: termination is guaranteed, but if the solution lies beneath the depth bound, DLS cannot find it.
+
+=== tf | sub=4.5 | src=gen
+Q: Despite re-exploring upper levels on each iteration, Iterative Deepening Search has the same Big-O time complexity $O(b^d)$ as Breadth-First Search.
+ANS: true
+E: Slide p. 59: both BFS and IDS have time complexity $O(b^d)$, while IDS cuts space from $O(b^d)$ down to $O(bd)$.
+
+=== blank | sub=4.5 | src=past:2024 Essay 3a
+Q: Among the uninformed search algorithms compared on slide p. 59, ______ has the worst space complexity because it keeps every node up to depth $d$ in memory ($O(b^d)$).
+ANS: BFS | Breadth-First Search | Breadth first search
+E: Past 2024 Essay 3a & slide p. 59: BFS requires $O(b^d)$ space, far worse than DFS ($O(bm)$) and IDS ($O(bd)$).
+
+=== blank | sub=4.5 | src=past:2024 Essay 3d
+Q: Among complete uninformed search algorithms, ______ achieves the best space complexity of $O(bd)$.
+ANS: IDS | Iterative Deepening Search | Iterative deepening depth-first search | IDDFS
+E: Past 2024 Essay 3d & slide p. 59: IDS matches DFS's linear memory efficiency ($O(bd)$) while staying complete and optimal.
+
+=== essay | sub=4.5 | src=gen | marks=4
+Q: Explain how <b>DLS</b> and <b>IDS</b> overcome the weakness of DFS. Then trace all <b>IDS iterations</b> ($l = 0, 1, 2, 3$) on the slide binary tree (<code>A</code>→<code>B,C</code>; <code>B</code>→<code>D,E</code>; <code>C</code>→<code>F,G</code>; <code>D</code>→<code>H,I</code>; <code>E</code>→<code>J,K</code>; <code>F</code>→<code>L,M</code>; <code>G</code>→<code>N,O</code>) to find <b>Goal = M</b>, and state IDS's main advantage and disadvantage.
+R: DLS adds a depth cutoff $L$ to guarantee termination ($O(b^L)$ time, $O(bL)$ space), but is incomplete if $d &gt; L$
+R: IDS runs DLS repeatedly with $l = 0, 1, 2, \dots, d$, finding the best depth limit automatically
+R: Accurate IDS trace: $l=0$: A; $l=1$: A, B, C; $l=2$: A, B, D, E, C, F, G; $l=3$: A, B, D, H, I, E, J, K, C, F, L, M (Goal found)
+R: Advantage: complete, optimal (unit cost), linear space $O(bd)$, preferred for large spaces with unknown depth; Disadvantage: wasted computations regenerating upper levels
+M: <p><b>DLS</b> prevents DFS from falling into an infinite blind alley by enforcing a fixed depth limit $L$ (guaranteeing termination in $O(bL)$ space), but it fails if the goal lies deeper than $L$. <b>IDS</b> removes the need to guess $L$ by running depth-limited DFS for $l = 0, 1, 2, \dots$ until reaching the shallowest goal at depth $d$.</p><p><b>IDS Trace to Goal M (slides pp. 54–58):</b></p><ul><li><b>$l = 0$:</b> <code>A</code></li><li><b>$l = 1$:</b> <code>A, B, C</code></li><li><b>$l = 2$:</b> <code>A, B, D, E, C, F, G</code></li><li><b>$l = 3$:</b> <code>A, B, D, H, I, E, J, K, C, F, L, M</code> — <b>Goal M found!</b> (Path: <code>A → C → F → M</code>)</li></ul><p><b>Advantage:</b> Complete and optimal (for equal step costs) with linear space $O(bd)$ — the preferred uninformed search when the search space is large and solution depth is unknown. <b>Disadvantage:</b> Performs wasted computations by regenerating upper-level nodes on each iteration.</p>
+E: Slides pp. 50–60: remember that each IDS iteration restarts from the root using DFS order up to depth $l$.

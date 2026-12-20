@@ -1,0 +1,159 @@
+<h3>Uninformed (blind) vs. informed (heuristic) search <span class="src">pp. 2–4, 9</span></h3>
+<p>Search algorithms fall into two main families depending on whether they receive extra domain hints beyond the problem definition. Crucially, <b>all search strategies are distinguished by the order in which nodes are expanded</b>.</p>
+
+<table class="compare">
+<thead><tr><th>Dimension</th><th>Uninformed (Blind) Search</th><th>Informed (Heuristic) Search</th></tr></thead>
+<tbody>
+<tr><td><b>Information used</b></td><td><b>Only</b> the information available in the problem definition (no extra state hints)</td><td>Problem-specific knowledge <b>beyond</b> the problem definition (heuristics)</td></tr>
+<tr><td><b>What it can do</b></td><td>Generate successors and distinguish a <b>goal state</b> from a <b>non-goal state</b></td><td>Judge whether one non-goal state is <b>"more promising"</b> than another</td></tr>
+<tr><td><b>Efficiency</b></td><td>Explores systematically without guidance</td><td>Can find solutions <b>more efficiently</b> than an uninformed strategy</td></tr>
+<tr><td><b>Algorithms in this course</b></td><td>BFS, UCS, DFS, DLS, IDS <i>(slide p. 2 also lists Bidirectional in the taxonomy)</i></td><td>Best-First Search, A* Search <i>(covered in Lecture 5)</i></td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 235" width="660" role="img" aria-label="Search algorithm taxonomy tree splitting into Uninformed Blind Search and Informed Heuristic Search">
+<rect x="225" y="10" width="210" height="36" rx="18" class="f-card"/><rect x="225" y="10" width="210" height="36" rx="18" class="s-accent" stroke-width="2"/>
+<text x="330" y="33" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">Search Algorithms</text>
+<line x1="330" y1="46" x2="330" y2="64" class="s-line" stroke-width="1.8"/>
+<line x1="165" y1="64" x2="500" y2="64" class="s-line" stroke-width="1.8"/>
+<line x1="165" y1="64" x2="165" y2="82" class="s-line" stroke-width="1.8"/>
+<line x1="500" y1="64" x2="500" y2="82" class="s-line" stroke-width="1.8"/>
+
+<rect x="55" y="82" width="220" height="32" rx="8" class="f-card"/><rect x="55" y="82" width="220" height="32" rx="8" class="s-accent2" stroke-width="2"/>
+<text x="165" y="103" text-anchor="middle" font-size="12.5" font-weight="700" class="f-accent2">Uninformed / Blind (Lecture 4)</text>
+
+<rect x="390" y="82" width="220" height="32" rx="8" class="f-card"/><rect x="390" y="82" width="220" height="32" rx="8" class="s-warn" stroke-width="2"/>
+<text x="500" y="103" text-anchor="middle" font-size="12.5" font-weight="700" class="f-warn">Informed / Heuristic (Lecture 5)</text>
+
+<line x1="78" y1="114" x2="78" y2="215" class="s-line" stroke-width="1.5"/>
+<line x1="78" y1="135" x2="96" y2="135" class="s-line" stroke-width="1.5"/>
+<line x1="78" y1="161" x2="96" y2="161" class="s-line" stroke-width="1.5"/>
+<line x1="78" y1="187" x2="96" y2="187" class="s-line" stroke-width="1.5"/>
+<line x1="78" y1="215" x2="96" y2="215" class="s-line" stroke-width="1.5"/>
+
+<rect x="96" y="123" width="214" height="22" rx="5" class="f-card"/><rect x="96" y="123" width="214" height="22" rx="5" class="s-line"/>
+<text x="106" y="138" font-size="11.5">1. Breadth-First Search (BFS)</text>
+<rect x="96" y="149" width="214" height="22" rx="5" class="f-card"/><rect x="96" y="149" width="214" height="22" rx="5" class="s-line"/>
+<text x="106" y="164" font-size="11.5">2. Uniform Cost Search (UCS)</text>
+<rect x="96" y="175" width="214" height="22" rx="5" class="f-card"/><rect x="96" y="175" width="214" height="22" rx="5" class="s-line"/>
+<text x="106" y="190" font-size="11.5">3. Depth-First (DFS) &amp; Depth-Limited (DLS)</text>
+<rect x="96" y="203" width="214" height="22" rx="5" class="f-card"/><rect x="96" y="203" width="214" height="22" rx="5" class="s-line"/>
+<text x="106" y="218" font-size="11.5">4. Iterative Deepening (IDS)</text>
+
+<line x1="414" y1="114" x2="414" y2="164" class="s-line" stroke-width="1.5"/>
+<line x1="414" y1="136" x2="432" y2="136" class="s-line" stroke-width="1.5"/>
+<line x1="414" y1="164" x2="432" y2="164" class="s-line" stroke-width="1.5"/>
+<rect x="432" y="124" width="186" height="24" rx="5" class="f-card"/><rect x="432" y="124" width="186" height="24" rx="5" class="s-line"/>
+<text x="442" y="140" font-size="11.5">Best-First Search</text>
+<rect x="432" y="152" width="186" height="24" rx="5" class="f-card"/><rect x="432" y="152" width="186" height="24" rx="5" class="s-line"/>
+<text x="442" y="168" font-size="11.5">A* Search</text>
+<text x="432" y="198" font-size="10.5" class="t-muted">Note: Bidirectional appears on the p. 2</text>
+<text x="432" y="212" font-size="10.5" class="t-muted">overview chart only; this lecture covers</text>
+<text x="432" y="226" font-size="10.5" class="t-muted">the 5 core strategies listed on p. 9.</text>
+</svg><figcaption>Taxonomy of search algorithms (pp. 2, 9): uninformed strategies use no heuristic hints; informed strategies rank states by promise.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: why uninformed search is called "blind" search</summary><div>
+<p>Imagine hunting for the exit in a dark maze where you have no map and no compass. At every intersection you can see which corridors branch off (<b>generate successors</b>) and you can tell if you have reached the exit door (<b>goal test</b>), but you have zero clue whether turning left or right gets you closer to the door.</p>
+<ul>
+<li><b>Uninformed (blind) search</b> follows a strict mechanical rule for which corridor to try next (closest first, deepest first, or cheapest so far) without guessing which direction looks promising.</li>
+<li><b>Informed (heuristic) search</b> adds a compass or straight-line distance sign so it can judge that one corridor looks more promising than another and usually reaches the exit faster.</li>
+</ul></div></details>
+
+<h3>Search-tree node infrastructure <span class="src">p. 5</span></h3>
+<p>To keep track of the search tree as it explores, every <b>node $n$</b> is stored as a data structure with <b>four components</b>:</p>
+
+<dl class="defs">
+<dt><code>n.STATE</code></dt><dd>The state in the state space to which the node corresponds (e.g. a city name or board configuration).</dd>
+<dt><code>n.PARENT</code></dt><dd>A pointer to the node in the search tree that generated this node (used to trace the solution path back to the root).</dd>
+<dt><code>n.ACTION</code></dt><dd>The action that was applied to the parent to generate node $n$.</dd>
+<dt><code>n.PATH-COST</code></dt><dd>The cumulative cost, denoted $g(n)$, of the path from the initial state to node $n$ along the parent pointers.</dd>
+</dl>
+
+<details class="explain"><summary>Explain simply: the difference between a state and a search-tree node</summary><div>
+<p>A <b>state</b> is just a location on a map (for example, "Riyadh"). A <b>node</b> is a bookkeeping card for <i>how you arrived at that location</i> during your search: it writes down the city (<code>STATE</code>), the card you came from (<code>PARENT</code>), the highway you took (<code>ACTION</code>), and the total kilometres driven so far (<code>PATH-COST</code>, or $g(n)$).</p>
+<p>Two different routes to the same city share the same <b>state</b>, but they are two separate <b>nodes</b> with different parent pointers and possibly different $g(n)$ costs.</p></div></details>
+
+<h3>Frontier &amp; the three queue variants <span class="src">pp. 6–8</span></h3>
+<p>The <b>frontier</b> (also called the <b>fringe</b>) is the set of all discovered nodes currently available for expansion. When a new node is discovered, it is <b>added</b> to the frontier; when a node is selected to explore, it is <b>removed</b> from the frontier. A frontier is implemented as a <b>queue</b> supporting three operations:</p>
+<ul>
+<li><code>EMPTY(queue)</code> — returns <code>true</code> only if there are no more elements in the queue.</li>
+<li><code>INSERT(element, queue)</code> — inserts an element into the queue and returns the resulting queue.</li>
+<li><code>POP(queue)</code> — removes the next element from the queue and returns it.</li>
+</ul>
+
+<figure class="fig"><svg viewBox="0 0 660 205" width="660" role="img" aria-label="Comparison of FIFO queue, LIFO stack, and Priority Queue frontier structures">
+<!-- Panel 1: FIFO -->
+<rect x="8" y="8" width="204" height="188" rx="10" class="f-card"/><rect x="8" y="8" width="204" height="188" rx="10" class="s-accent2" stroke-width="1.8"/>
+<text x="110" y="30" text-anchor="middle" font-size="12.5" font-weight="700" class="f-accent2">1. FIFO Queue (BFS)</text>
+<text x="110" y="46" text-anchor="middle" font-size="10.5" class="t-muted">Pops oldest element</text>
+<rect x="44" y="64" width="132" height="22" rx="4" class="f-accent2" opacity=".22"/><rect x="44" y="64" width="132" height="22" rx="4" class="s-accent2"/>
+<text x="110" y="79" text-anchor="middle" font-size="11">Newest (In ↓)</text>
+<rect x="44" y="92" width="132" height="22" rx="4" class="f-card"/><rect x="44" y="92" width="132" height="22" rx="4" class="s-line"/>
+<text x="110" y="107" text-anchor="middle" font-size="11">Middle</text>
+<rect x="44" y="120" width="132" height="22" rx="4" class="f-accent" opacity=".28"/><rect x="44" y="120" width="132" height="22" rx="4" class="s-accent"/>
+<text x="110" y="135" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Oldest (Out →)</text>
+<text x="110" y="168" text-anchor="middle" font-size="10.5" class="t-muted">First-In, First-Out</text>
+<text x="110" y="183" text-anchor="middle" font-size="10.5" class="t-muted">Like a checkout line</text>
+
+<!-- Panel 2: LIFO -->
+<rect x="228" y="8" width="204" height="188" rx="10" class="f-card"/><rect x="228" y="8" width="204" height="188" rx="10" class="s-hot" stroke-width="1.8"/>
+<text x="330" y="30" text-anchor="middle" font-size="12.5" font-weight="700" class="f-hot">2. LIFO Stack (DFS / DLS)</text>
+<text x="330" y="46" text-anchor="middle" font-size="10.5" class="t-muted">Pops newest element</text>
+<rect x="264" y="64" width="132" height="22" rx="4" class="f-hot" opacity=".26"/><rect x="264" y="64" width="132" height="22" rx="4" class="s-hot"/>
+<text x="330" y="79" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">Newest (In &amp; Out ⇅)</text>
+<rect x="264" y="92" width="132" height="22" rx="4" class="f-card"/><rect x="264" y="92" width="132" height="22" rx="4" class="s-line"/>
+<text x="330" y="107" text-anchor="middle" font-size="11">Middle</text>
+<rect x="264" y="120" width="132" height="22" rx="4" class="f-card"/><rect x="264" y="120" width="132" height="22" rx="4" class="s-line"/>
+<text x="330" y="135" text-anchor="middle" font-size="11">Oldest (bottom)</text>
+<text x="330" y="168" text-anchor="middle" font-size="10.5" class="t-muted">Last-In, First-Out</text>
+<text x="330" y="183" text-anchor="middle" font-size="10.5" class="t-muted">Like a stack of plates</text>
+
+<!-- Panel 3: Priority Queue -->
+<rect x="448" y="8" width="204" height="188" rx="10" class="f-card"/><rect x="448" y="8" width="204" height="188" rx="10" class="s-warn" stroke-width="1.8"/>
+<text x="550" y="30" text-anchor="middle" font-size="12.5" font-weight="700" class="f-warn">3. Priority Queue (UCS)</text>
+<text x="550" y="46" text-anchor="middle" font-size="10.5" class="t-muted">Pops highest priority</text>
+<rect x="484" y="64" width="132" height="22" rx="4" class="f-warn" opacity=".28"/><rect x="484" y="64" width="132" height="22" rx="4" class="s-warn"/>
+<text x="550" y="79" text-anchor="middle" font-size="11" font-weight="700" class="f-warn">Min g(n) = 2 (Out →)</text>
+<rect x="484" y="92" width="132" height="22" rx="4" class="f-card"/><rect x="484" y="92" width="132" height="22" rx="4" class="s-line"/>
+<text x="550" y="107" text-anchor="middle" font-size="11">Next g(n) = 5</text>
+<rect x="484" y="120" width="132" height="22" rx="4" class="f-card"/><rect x="484" y="120" width="132" height="22" rx="4" class="s-line"/>
+<text x="550" y="135" text-anchor="middle" font-size="11">Highest g(n) = 9</text>
+<text x="550" y="168" text-anchor="middle" font-size="10.5" class="t-muted">Ordered by cost function</text>
+<text x="550" y="183" text-anchor="middle" font-size="10.5" class="t-muted">Like a hospital triage</text>
+</svg><figcaption>The three queue variants (pp. 7–8): swapping the frontier's queue rule alone transforms the entire search strategy.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: how one queue swap changes the whole search algorithm</summary><div>
+<p>Think of the <b>frontier</b> as your "to-visit" waiting list. Every uninformed search algorithm runs the exact same loop — grab one node from the waiting list, check if it is the goal, and add its neighbors to the waiting list — and only changes <i>who gets picked next</i>:</p>
+<ul>
+<li><b>FIFO queue (checkout line):</b> Whoever waited the longest goes first → explores ring by ring (<b>BFS</b>).</li>
+<li><b>LIFO stack (stack of plates):</b> Whoever was added last goes first → dives straight down one branch (<b>DFS / DLS</b>).</li>
+<li><b>Priority queue (triage desk):</b> Whoever has the smallest total cost $g(n)$ so far goes first → always expands the cheapest route (<b>UCS</b>).</li>
+</ul></div></details>
+
+<h3>Search cost vs. total cost <span class="src">p. 10</span></h3>
+<p>When evaluating how well a search algorithm performs, the slides distinguish two cost measures:</p>
+<div class="formula">$$\text{Total Cost} = \text{Search Cost} + \text{Path Cost}$$</div>
+<table class="symbols">
+<thead><tr><th>Term</th><th>What it measures</th></tr></thead>
+<tbody>
+<tr><td><b>Search cost</b></td><td>The computational effort required to <i>find</i> the solution — depends on <b>time complexity</b> and <b>memory usage</b>.</td></tr>
+<tr><td><b>Path cost</b></td><td>The actual cost $g(n)$ of executing the solution path found (e.g. total road distance or step count).</td></tr>
+<tr><td><b>Total cost</b></td><td>The sum combining both <b>search cost</b> and the <b>path cost</b> of the solution found.</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: why total cost counts both thinking time and travel cost</summary><div>
+<p>Suppose you spend 3 hours planning a road trip to save 5 minutes of driving. Your <b>path cost</b> (driving time) is slightly lower, but your <b>search cost</b> (time and memory spent planning) was huge! <b>Total cost</b> adds both together so we judge an algorithm by both how fast/lean it thinks and how cheap the resulting route is.</p></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Past 2024 Q24:</b> All search strategies are distinguished by <b>the order in which nodes are expanded</b>.</li>
+<li><b>Past 2024 Q8:</b> <b>Total Cost = Search Cost + Path Cost</b> (where Search Cost depends on time complexity and memory usage).</li>
+<li><b>Frontier matching:</b> BFS → <b>FIFO queue</b>; DFS / DLS → <b>LIFO queue (stack)</b>; UCS → <b>Priority queue</b> (Past 2024 Q15).</li>
+<li><b>Four node components (p. 5):</b> <code>STATE</code>, <code>PARENT</code>, <code>ACTION</code>, <code>PATH-COST</code> ($g(n)$).</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Confusing <b>search cost</b> (time + memory to find the plan) with <b>path cost</b> (cost of the actions along the found path).</li>
+<li>Thinking uninformed search cannot tell whether a node is a goal — it <i>can</i> distinguish a goal state from a non-goal state, it just cannot rank two non-goal states as more or less promising.</li>
+<li>Forgetting that a <b>stack</b> is simply a <b>LIFO queue</b> (pops the newest element).</li>
+</ul></div>

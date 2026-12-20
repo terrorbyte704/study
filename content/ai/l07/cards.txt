@@ -1,0 +1,82 @@
+@7.1
+Q: What are the two core components of a knowledge-based agent, and which is domain-independent?
+A: A <b>Knowledge Base (KB)</b> storing domain-specific facts and rules, and an <b>Inference Engine</b> using <b>domain-independent</b> reasoning algorithms to answer ASK queries.
+
+Q: What are the three abstraction levels of a knowledge-based agent?
+A: <b>Knowledge level</b> (what the agent knows), <b>Logical level</b> (knowledge encoded into formal sentences), and <b>Implementation level</b> (physical representation and execution).
+
+Q: What three operations does <code>KB-AGENT(percept)</code> perform at every time step $t$?
+A: (1) <b>TELL</b> the KB what it perceives (<code>MAKE-PERCEPT-SENTENCE</code>), (2) <b>ASK</b> the KB what action to take (<code>MAKE-ACTION-QUERY</code>), and (3) <b>TELL</b> the KB which action was executed (<code>MAKE-ACTION-SENTENCE</code>), then increment $t$.
+
+Q: What is the primary role of inference in a knowledge-based agent?
+A: To <b>derive conclusions</b> (infer hidden facts and decide actions) logically from existing knowledge in the KB.
+
+Q: Logical agent vs. knowledge-based agent?
+A: A <b>logical agent</b> uses <b>only strict logic rules</b> (e.g., smart home alarm). A <b>knowledge-based agent</b> uses a <b>broader KB</b> including logic, probability, rules, heuristics, or ML (e.g., MYCIN).
+
+Q: Declarative ("knowing that") vs. procedural ("knowing how") knowledge: main trade-off?
+A: <b>Declarative</b> (TELL facts/rules into KB) gives high readability, modifiability, and cognitive matching, but <b>lower computational efficiency</b>. <b>Procedural</b> (hard-coded behavior) gives <b>high speed/efficiency</b>, but low modifiability and is harder to explain.
+
+@7.2
+Q: Wumpus World performance measure scores?
+A: Gold + return safe = <b>+1000</b>; Agent dies = <b>−1000</b>; Each move = <b>−1</b>; Shooting the arrow = <b>−10</b>.
+
+Q: List the 5 sensors and 6 actuators in the Wumpus World.
+A: <b>5 Sensors:</b> Breeze, Stench, Glitter, Scream, Bump. <b>6 Actuators:</b> Move forward, Turn right, Turn left, Shoot, Grab, Release.
+
+Q: How do Breeze, Stench, and Glitter relate to hazards and gold?
+A: <b>Breeze</b> appears in rooms <b>adjacent (not diagonally)</b> to a pit; <b>Stench</b> in rooms adjacent (not diagonally) to the Wumpus; <b>Glitter</b> appears <b>only in the gold's own room</b>.
+
+Q: List the 6 environment properties of the Wumpus World.
+A: <b>Partially observable</b>, <b>Deterministic</b>, <b>Sequential</b>, <b>Static</b>, <b>Discrete</b>, and <b>Single-agent</b> (the Wumpus is immobile and treated as an environment feature).
+
+Q: What fundamental property of logical reasoning does the Wumpus World walkthrough demonstrate?
+A: Whenever the agent draws a logical conclusion from available information (including the <b>absence</b> of a percept), that conclusion is <b>guaranteed to be correct</b> if the available information is correct.
+
+@7.3
+Q: What three components make up Knowledge Representation (KR)?
+A: $\text{Representation} = \mathbf{Syntax} + \mathbf{Semantics} + \mathbf{Reasoning}$.
+
+Q: Name the four Knowledge Representation schemes and one example of each.
+A: <b>Logical</b> (propositional, predicate logic), <b>Network</b> (semantic networks), <b>Structured</b> (frames), and <b>Procedural</b> (production rules).
+
+Q: Why are neither programming languages nor natural languages ideal KR languages on their own?
+A: Programming languages lack expressiveness for <b>incomplete information</b>; natural languages are <b>ambiguous</b> (e.g., "small dogs and cats"). A good KR language is expressive, concise, unambiguous, context-independent, efficient, and effective.
+
+Q: Define logical entailment ($KB \models \alpha$).
+A: $KB$ entails $\alpha$ if and only if $\alpha$ is <b>true in ALL models (worlds) where $KB$ is true</b>: $M(KB) \subseteq M(\alpha)$.
+
+Q: How many possible models exist for a KB built from $n$ propositional symbols?
+A: $2^n$ possible models (e.g., $n=2 \implies 4$ models; $n=3 \implies 8$ models).
+
+Q: Define Valid, Satisfiable, and Unsatisfiable sentences.
+A: <b>Valid:</b> true in <b>all</b> models (e.g., <code>True</code>). <b>Satisfiable:</b> true in <b>at least one</b> model (e.g., $A \land B$). <b>Unsatisfiable:</b> true in <b>no</b> models (e.g., $\neg A \land A$).
+
+@7.4
+Q: What is a proposition, and what is an atomic proposition?
+A: A <b>proposition</b> is a declarative statement that is either true or false (never both). An <b>atomic proposition</b> is the smallest proposition whose truth does not depend on any other proposition (e.g., "Sky is blue").
+
+Q: Give three examples of statements that are NOT propositions (from slide p. 40).
+A: Questions ("Are you going out somewhere?"), arithmetic expressions ("2+3"), and future predictions ("It will rain tomorrow").
+
+Q: When is the implication $P \Rightarrow Q$ false, and when is the biconditional $P \Leftrightarrow Q$ true?
+A: $P \Rightarrow Q$ is false <b>only</b> when $P = \text{True}$ and $Q = \text{False}$ (whenever $P$ is False, $P \Rightarrow Q$ is True). $P \Leftrightarrow Q$ is true iff $P$ and $Q$ have the <b>same</b> truth value.
+
+Q: State Implication Elimination, Contraposition, and both De Morgan's laws.
+A: Implication elimination: $(\alpha \Rightarrow \beta) \equiv (\neg \alpha \lor \beta)$. Contraposition: $(\alpha \Rightarrow \beta) \equiv (\neg \beta \Rightarrow \neg \alpha)$. De Morgan: $\neg(\alpha \land \beta) \equiv (\neg \alpha \lor \neg \beta)$ and $\neg(\alpha \lor \beta) \equiv (\neg \alpha \land \neg \beta)$.
+
+@7.5
+Q: What is a semantic network, and what does the <code>is-a</code> link represent?
+A: A graph of <b>named nodes</b> and <b>labeled links</b> representing relationships between concepts. The <code>is-a</code> link represents a <b>class hierarchy (inheritance)</b>.
+
+Q: How does overriding work in semantic networks and frames?
+A: A more specific subclass or instance overrides a default/typical property inherited from a parent class (e.g., <code>John</code> has <code>Legs = 1</code> overriding <code>Persons</code> default <code>Legs = 2</code>; <code>Penguin</code> has <code>CanFly = no</code> overriding <code>Bird</code>'s <code>CanFly = *yes</code>).
+
+Q: List the six components of a Frame.
+A: <b>Frame</b> (entity/concept), <b>Slots</b> (attributes), <b>Fillers</b> (slot values), <b>Facets</b> (type/default/constraints), <b>Procedures</b> (attached actions), and <b>Inheritance</b> (from parent frames).
+
+Q: In Frames, what is the difference between a typical value (<code>*</code>) and a definitional value?
+A: A <b>typical value</b> (marked with an asterisk <code>*</code>) acts as a default that <b>can be overridden</b> by a subclass or instance; a <b>definitional value</b> (no <code>*</code>) always holds and <b>cannot be overridden</b>.
+
+Q: Describe the Match–Resolve–Act cycle of production rules.
+A: <b>Match:</b> check which rules' conditions hold. <b>Resolve:</b> pick one rule from the <b>conflict set</b> (conflict resolution). <b>Act:</b> fire the chosen rule and execute its action.

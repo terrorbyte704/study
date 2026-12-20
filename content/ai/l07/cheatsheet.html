@@ -1,0 +1,43 @@
+<div class="grid two">
+<div class="tile"><h4>7.1 · KB Agents &amp; Declarative vs. Procedural</h4><ul>
+<li><b>KB Agent = Knowledge Base</b> (domain-specific facts &amp; rules) + <b>Inference Engine</b> (domain-independent reasoning algorithms).</li>
+<li><b>3 Architecture Levels:</b> <b>Knowledge</b> (what it knows) → <b>Logical</b> (formal sentences) → <b>Implementation</b> (physical execution).</li>
+<li><b>KB-AGENT Loop:</b> (1) <code>TELL</code> percept($t$) → (2) <code>ASK</code> action($t$) → (3) <code>TELL</code> executed action($t$) → $t \leftarrow t+1$.</li>
+<li><b>Logical vs. KB Agent:</b> Logical = strict logic rules only; KB = broader (logic, probability, heuristics, ML, e.g., MYCIN).</li>
+<li><b>Declarative ("knowing that"):</b> TELL facts/rules → high readability, modifiability &amp; cognitive matching; <b>slower</b> inference.</li>
+<li><b>Procedural ("knowing how"):</b> hard-coded program → <b>fast &amp; efficient</b>; low modifiability, harder to explain.</li></ul></div>
+<div class="tile"><h4>7.2 · Wumpus World (4×4 Cave)</h4><ul>
+<li><b>Performance:</b> Gold + safe return = <b>+1000</b> · Death = <b>−1000</b> · Move = <b>−1</b> · Arrow = <b>−10</b>.</li>
+<li><b>Environment:</b> 16 rooms, starts <code>[1,1]</code> facing right; Wumpus, gold &amp; 3 pits anywhere except <code>[1,1]</code>. Adjacent (<b>NOT diagonal</b>): Pit → <b>Breeze</b>, Wumpus → <b>Stench</b>; same cell: Gold → <b>Glitter</b>.</li>
+<li><b>6 Actuators:</b> Move forward, Turn right, Turn left, Shoot, Grab, Release.</li>
+<li><b>5 Sensors:</b> Breeze, Stench, Glitter, Scream, Bump.</li>
+<li><b>6 Environment Properties:</b> <b>Partially observable</b>, <b>Deterministic</b>, <b>Sequential</b>, <b>Static</b>, <b>Discrete</b>, <b>Single-agent</b>.</li>
+<li><b>Deduction key:</b> Absence of percepts (no Breeze at <code>[2,1]</code>) eliminates suspects and guarantees correct conclusions if premises are true.</li></ul></div>
+</div>
+
+<div class="grid two">
+<div class="tile"><h4>7.3 · KR, Models &amp; Entailment</h4><ul>
+<li><b>Formula:</b> $\text{Representation} = \mathbf{Syntax} + \mathbf{Semantics} + \mathbf{Reasoning}$.</li>
+<li><b>4 KR Schemes:</b> <b>Logical</b> (propositional, predicate) · <b>Network</b> (semantic nets) · <b>Structured</b> (frames) · <b>Procedural</b> (production rules).</li>
+<li><b>Formal Logic:</b> Well-defined syntax (wff) + semantics (truth in a world) + proof theory.</li>
+<li><b>Models:</b> $n$ symbols $\implies 2^n$ possible models (truth assignments).</li>
+<li><b>Entailment ($KB \models \alpha$):</b> $\alpha$ is true in <b>all</b> models where $KB$ is true ($M(KB) \subseteq M(\alpha)$). Ignore rows where $KB = F$.</li>
+<li><b>Classification:</b> <b>Valid</b> = true in ALL models · <b>Satisfiable</b> = true in $\ge 1$ model (every valid sentence is satisfiable!) · <b>Unsatisfiable</b> = false in ALL models ($\neg A \land A$).</li></ul></div>
+<div class="tile"><h4>7.4 · Propositional Logic &amp; Equivalences</h4><ul>
+<li><b>Proposition:</b> Declarative statement that is True or False (NOT questions, commands, <code>2+3</code>, or <i>"It will rain tomorrow"</i>).</li>
+<li><b>Connective Traps:</b> $P \Rightarrow Q$ is <b>False ONLY when $P=T, Q=F$</b> ($F \Rightarrow \text{anything} = T$). $P \Leftrightarrow Q$ is True iff $P, Q$ have the <b>same</b> truth value.</li>
+<li><b>Key Equivalences (memorize!):</b>
+  <ul>
+  <li>Implication elim.: $(\alpha \Rightarrow \beta) \equiv (\neg \alpha \lor \beta)$</li>
+  <li>Contraposition: $(\alpha \Rightarrow \beta) \equiv (\neg \beta \Rightarrow \neg \alpha)$</li>
+  <li>Biconditional: $(\alpha \Leftrightarrow \beta) \equiv ((\alpha \Rightarrow \beta) \land (\beta \Rightarrow \alpha))$</li>
+  <li>De Morgan: $\neg(\alpha \land \beta) \equiv \neg\alpha \lor \neg\beta$ and $\neg(\alpha \lor \beta) \equiv \neg\alpha \land \neg\beta$</li>
+  <li>Plus Commutativity, Associativity, Double-negation ($\neg\neg\alpha \equiv \alpha$), Distributivity.</li>
+  </ul></li></ul></div>
+</div>
+
+<table class="compare"><thead><tr><th>7.5 · Other KR Method</th><th>Scheme</th><th>Structure &amp; Components</th><th>Inference / Key Mechanism</th></tr></thead><tbody>
+<tr><td><b>Semantic Networks</b></td><td><b>Network</b></td><td>Named <b>nodes</b> + labeled directed <b>links</b> (<code>is-a</code>, <code>MemberOf</code>, <code>SubsetOf</code>)</td><td>Class-hierarchy <b>inheritance</b> (general-to-specific) + overriding defaults (John <code>Legs=1</code> overrides Persons <code>2</code>); deeper inheritance = slower response</td></tr>
+<tr><td><b>Frames</b></td><td><b>Structured</b></td><td>Object node with <b>Slots</b>, <b>Fillers</b>, <b>Facets</b>, <b>Procedures</b>, <b>Inheritance</b></td><td><b>Typical (<code>*</code>)</b> values act as defaults and <b>can be overridden</b> (Penguin <code>CanFly=no</code> overrides Bird <code>*yes</code>); <b>definitional</b> values cannot; supports <b>multiple inheritance</b></td></tr>
+<tr><td><b>Production Rules</b></td><td><b>Procedural</b></td><td><code>&lt;condition, action&gt;</code> pairs (<code>IF condition THEN action</code>)</td><td><b>Match</b> (find matching rules) → <b>Resolve</b> (pick 1 from <b>conflict set</b>) → <b>Act</b> (fire rule &amp; execute)</td></tr>
+</tbody></table>

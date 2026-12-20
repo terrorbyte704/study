@@ -1,0 +1,460 @@
+<h3>Toy problems vs. real-world problems <span class="src">p. 13</span></h3>
+<p>Problem-solving search has been applied across a vast range of task environments, which AI classifies into two categories:</p>
+
+<table class="compare"><thead><tr><th>Category</th><th>Definition &amp; Purpose</th><th>Slide Examples</th></tr></thead><tbody>
+<tr><td><b>Toy Problems</b></td><td>Designed to <b>illustrate problem-solving methods</b> and let researchers easily <b>compare algorithm performance</b> on a clean benchmark.</td><td>1. <b>Vacuum World</b> problem<br/>2. <b>The 8-puzzle</b><br/>3. <b>8-queens</b> problem</td></tr>
+<tr><td><b>Real-World Problems</b></td><td>Problems whose <b>solutions people actually care about</b> in practice.</td><td>1. <b>Route Finding</b> problem<br/>2. <b>Touring</b> problems<br/>3. <b>Travelling Salesman</b> problem<br/>4. <b>Robot Navigation</b></td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: why AI researchers study toy problems at all</summary><div>
+<p>Nobody needs a supercomputer to clean two imaginary squares or slide eight plastic tiles. Researchers use <b>toy problems</b> like a clean test track for cars: every researcher gets the exact same simple rules, so they can fairly measure which search algorithm runs faster or uses less memory—before deploying it on messy <b>real-world problems</b> like GPS route planning or delivery routing.</p></div></details>
+
+<h3>Real-world example: Route Finding Problem (Romania Map) <span class="src">pp. 14–16, 24–26</span></h3>
+<p>Assume the agent has an accurate road map of cities and road distances. Using this state-space map, the agent follows the problem-solving process (<b>Formulate → Search → Execute</b>) to plan and follow the shortest route from <b>City A</b> to <b>City B</b>.</p>
+
+<figure class="fig"><svg viewBox="0 0 680 275" width="680" role="img" aria-label="Romania route-finding state space map showing cities, road distances, City A at Oradea, City B at Drobeta, City C at Timisoara, City D at Rimnicu Vilcea, and Arad to Bucharest">
+<!-- Background -->
+<rect x="6" y="6" width="668" height="263" rx="10" class="f-card"/>
+<rect x="6" y="6" width="668" height="263" rx="10" class="s-line" stroke-width="1.5"/>
+<text x="20" y="26" font-size="12" font-weight="700" class="f-accent2">Romania State Space Map (pp. 14–16)</text>
+<text x="430" y="26" font-size="11" class="t-muted">Edge numbers = road distances (path cost)</text>
+
+<!-- Roads (Edges) -->
+<line x1="125" y1="54" x2="90" y2="94" class="s-line" stroke-width="1.8"/>
+<line x1="125" y1="54" x2="215" y2="120" class="s-line" stroke-width="1.8"/>
+<line x1="90" y1="94" x2="64" y2="132" class="s-line" stroke-width="1.8"/>
+<line x1="64" y1="132" x2="215" y2="120" class="s-accent2" stroke-width="2"/>
+<line x1="64" y1="132" x2="68" y2="188" class="s-accent2" stroke-width="2"/>
+<line x1="68" y1="188" x2="128" y2="206" class="s-line" stroke-width="1.8"/>
+<line x1="128" y1="206" x2="128" y2="236" class="s-line" stroke-width="1.8"/>
+<line x1="128" y1="236" x2="186" y2="246" class="s-line" stroke-width="1.8"/>
+<line x1="186" y1="246" x2="274" y2="246" class="s-line" stroke-width="1.8"/>
+<line x1="215" y1="120" x2="312" y2="120" class="s-line" stroke-width="1.8"/>
+<line x1="215" y1="120" x2="248" y2="172" class="s-line" stroke-width="1.8"/>
+<line x1="248" y1="172" x2="274" y2="246" class="s-line" stroke-width="1.8"/>
+<line x1="248" y1="172" x2="338" y2="196" class="s-line" stroke-width="1.8"/>
+<line x1="274" y1="246" x2="338" y2="196" class="s-line" stroke-width="1.8"/>
+<line x1="312" y1="120" x2="432" y2="220" class="s-line" stroke-width="1.8"/>
+<line x1="338" y1="196" x2="432" y2="220" class="s-line" stroke-width="1.8"/>
+<line x1="432" y1="220" x2="408" y2="254" class="s-line" stroke-width="1.5"/>
+<line x1="432" y1="220" x2="508" y2="202" class="s-line" stroke-width="1.5"/>
+<line x1="508" y1="202" x2="588" y2="202" class="s-line" stroke-width="1.5"/>
+<line x1="588" y1="202" x2="622" y2="244" class="s-line" stroke-width="1.5"/>
+<line x1="508" y1="202" x2="564" y2="132" class="s-line" stroke-width="1.5"/>
+<line x1="564" y1="132" x2="524" y2="86" class="s-line" stroke-width="1.5"/>
+<line x1="524" y1="86" x2="454" y2="62" class="s-line" stroke-width="1.5"/>
+
+<!-- Edge weights -->
+<text x="95" y="70" font-size="10" class="t-muted">71</text>
+<text x="176" y="84" font-size="10" class="t-muted">151</text>
+<text x="64" y="111" font-size="10" class="t-muted">75</text>
+<text x="136" y="119" font-size="10" class="f-accent2">140</text>
+<text x="45" y="164" font-size="10" class="f-accent2">118</text>
+<text x="92" y="210" font-size="10" class="t-muted">111</text>
+<text x="134" y="224" font-size="10" class="t-muted">70</text>
+<text x="150" y="236" font-size="10" class="t-muted">75</text>
+<text x="224" y="241" font-size="10" class="t-muted">120</text>
+<text x="260" y="114" font-size="10" class="t-muted">99</text>
+<text x="237" y="148" font-size="10" class="t-muted">80</text>
+<text x="245" y="216" font-size="10" class="t-muted">146</text>
+<text x="292" y="179" font-size="10" class="t-muted">97</text>
+<text x="312" y="228" font-size="10" class="t-muted">138</text>
+<text x="378" y="166" font-size="10" class="t-muted">211</text>
+<text x="380" y="222" font-size="10" class="t-muted">101</text>
+<text x="424" y="248" font-size="9" class="t-muted">90</text>
+<text x="466" y="205" font-size="9" class="t-muted">85</text>
+<text x="544" y="196" font-size="9" class="t-muted">98</text>
+<text x="610" y="220" font-size="9" class="t-muted">86</text>
+<text x="542" y="172" font-size="9" class="t-muted">142</text>
+<text x="550" y="106" font-size="9" class="t-muted">92</text>
+<text x="490" y="68" font-size="9" class="t-muted">87</text>
+
+<!-- City Nodes -->
+<circle cx="125" cy="54" r="6" class="f-accent"/>
+<text x="136" y="54" font-size="11" font-weight="700" class="f-accent">Oradea (City A)</text>
+
+<circle cx="90" cy="94" r="5" class="f-muted"/>
+<text x="98" y="96" font-size="10">Zerind</text>
+
+<circle cx="64" cy="132" r="6" class="f-accent2"/>
+<text x="24" y="136" font-size="11" font-weight="700" class="f-accent2">Arad</text>
+
+<circle cx="68" cy="188" r="5" class="f-warn"/>
+<text x="16" y="204" font-size="10" font-weight="700" class="f-warn">Timisoara (City C)</text>
+
+<circle cx="128" cy="206" r="4.5" class="f-muted"/>
+<text x="136" y="206" font-size="10">Lugoj</text>
+
+<circle cx="128" cy="236" r="4.5" class="f-muted"/>
+<text x="72" y="239" font-size="10">Mehadia</text>
+
+<circle cx="186" cy="246" r="6" class="f-hot"/>
+<text x="130" y="262" font-size="11" font-weight="700" class="f-hot">Drobeta (City B)</text>
+
+<circle cx="274" cy="246" r="4.5" class="f-muted"/>
+<text x="262" y="262" font-size="10">Craiova</text>
+
+<circle cx="215" cy="120" r="5.5" class="f-accent2"/>
+<text x="218" y="110" font-size="11" font-weight="700">Sibiu</text>
+
+<circle cx="312" cy="120" r="5" class="f-muted"/>
+<text x="304" y="109" font-size="10">Fagaras</text>
+
+<circle cx="248" cy="172" r="5.5" class="f-warn"/>
+<text x="256" y="168" font-size="10" font-weight="700" class="f-warn">Rimnicu Vilcea (City D)</text>
+
+<circle cx="338" cy="196" r="5" class="f-muted"/>
+<text x="346" y="193" font-size="10">Pitesti</text>
+
+<circle cx="432" cy="220" r="6" class="f-hot"/>
+<text x="438" y="235" font-size="11" font-weight="700" class="f-hot">Bucharest</text>
+
+<circle cx="408" cy="254" r="4" class="f-muted"/>
+<text x="358" y="258" font-size="9" class="t-muted">Giurgiu</text>
+
+<circle cx="508" cy="202" r="4.5" class="f-muted"/>
+<text x="498" y="217" font-size="9" class="t-muted">Urziceni</text>
+
+<circle cx="588" cy="202" r="4.5" class="f-muted"/>
+<text x="596" y="200" font-size="9" class="t-muted">Hirsova</text>
+
+<circle cx="622" cy="244" r="4" class="f-muted"/>
+<text x="628" y="247" font-size="9" class="t-muted">Eforie</text>
+
+<circle cx="564" cy="132" r="4.5" class="f-muted"/>
+<text x="572" y="135" font-size="9" class="t-muted">Vaslui</text>
+
+<circle cx="524" cy="86" r="4.5" class="f-muted"/>
+<text x="532" y="89" font-size="9" class="t-muted">Iasi</text>
+
+<circle cx="454" cy="62" r="4.5" class="f-muted"/>
+<text x="462" y="60" font-size="9" class="t-muted">Neamt</text>
+</svg><figcaption>Graphical state space for the Romania Route Finding Problem (slides pp. 14–16): cities are states and roads with distances are actions with step costs.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Component</th><th>Route Finding Formulation (City A → City B) <span class="src">p. 15</span></th></tr></thead><tbody>
+<tr><td><b>Initial State</b></td><td>Starting city: <code>In(Oradea)</code> (City A)</td></tr>
+<tr><td><b>Actions</b></td><td>Cities reachable in one drive from the current city, e.g. from Oradea: <code>{Go(Sibiu), Go(Zerind)}</code></td></tr>
+<tr><td><b>Transition Model</b></td><td><code>RESULT(s, a)</code> returns the destination city, e.g. <code>RESULT(In(Oradea), Go(Zerind)) = In(Zerind)</code></td></tr>
+<tr><td><b>Goal Test</b></td><td>Checks whether the agent has reached City B: <code>In(Drobeta)</code></td></tr>
+<tr><td><b>Path Cost</b></td><td>Numerical cost of the route (e.g. shortest total distance or fastest travel time)</td></tr>
+</tbody></table>
+
+<h4>PEAS &amp; six task-environment properties of academic route finding <span class="src">pp. 24–26</span></h4>
+<p>For an <b>academic route-finding problem</b>, we <b>simplify the environment</b>—removing real-world complexities such as traffic or weather—so we can focus cleanly on search algorithms. Its recalled PEAS description is: <b>Performance Measure</b> = getting to City B on time; <b>Actuators</b> = <code>Action(s)</code> returning applicable drives from state $s$; <b>Sensors</b> = an accurate map so the agent knows which states each action reaches.</p>
+
+<table class="compare"><thead><tr><th>Property</th><th>Route Finding Value</th><th>Why (Slide p. 26)</th></tr></thead><tbody>
+<tr><td><b>Observable</b></td><td><b>Fully Observable</b></td><td>The agent has an accurate map of all cities and roads. <i>(If the map were unknown, the agent wouldn't know which action is best → partially observable.)</i></td></tr>
+<tr><td><b>Agents</b></td><td><b>Single-agent</b></td><td>Only one traveling agent plans the route; no competing agents.</td></tr>
+<tr><td><b>Deterministic</b></td><td><b>Deterministic</b></td><td>Driving from city $X$ to city $Y$ reliably lands in city $Y$ (no random traffic/weather).</td></tr>
+<tr><td><b>Episodic vs. Sequential</b></td><td><b>Sequential</b></td><td>Each city choice determines which cities can be reached next and affects total cost.</td></tr>
+<tr><td><b>Static vs. Dynamic</b></td><td><b>Static</b></td><td>The road map and path from City A to City B do not change while the agent is planning.</td></tr>
+<tr><td><b>Discrete vs. Continuous</b></td><td><b>Discrete</b></td><td>At any given city (state), there are only a <b>finite</b> number of actions (roads) to choose from.</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: why we simplify real-world problems into clean academic environments</summary><div>
+<p>Real driving has flat tires, traffic jams, rain, and other drivers—making it dynamic, stochastic, and multi-agent. If you tried to model every raindrop and pedestrian when first designing a search algorithm, the state space would explode into billions of messy states.</p>
+<p>Instead, academic route finding strips away irrelevant details (traffic, weather) while keeping what actually matters for routing (cities and road distances). That turns the environment into a clean <b>fully observable, single-agent, deterministic, sequential, static, discrete</b> world so search algorithms can be designed and compared cleanly.</p></div></details>
+
+<h3>Toy problem 1: The Vacuum World Problem <span class="src">pp. 27–30</span></h3>
+<p>In the two-square Vacuum World, the agent sits in one of two locations (Left or Right), and each location may either contain dirt or be clean. Because the agent has 2 possible positions and each of the 2 squares has 2 dirt states, there are $2 \times 2^2 = 8$ possible world states. More generally, for an environment with $n$ locations:</p>
+
+<div class="formula">$$\text{Number of states} = n \cdot 2^n$$</div>
+
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$n$</td><td>integer $\ge 1$</td><td>Number of discrete locations (squares) in the Vacuum World</td></tr>
+<tr><td>$2^n$</td><td>integer $\ge 2$</td><td>All possible clean/dirty combinations across the $n$ locations</td></tr>
+<tr><td>$n \cdot 2^n$</td><td>integer</td><td>Total possible world states (agent location × dirt patterns)</td></tr>
+</tbody></table>
+
+<ul>
+<li><b>Boundary &amp; scaling cases:</b> $n = 1 \implies 1 \times 2^1 = 2$ states (1 clean, 1 dirty); $n = 2 \implies 2 \times 2^2 = 8$ states; $n = 3 \implies 3 \times 2^3 = 24$ states; $n = 4 \implies 4 \times 2^4 = 64$ states. The state space grows exponentially as $n$ increases.</li>
+</ul>
+
+<div class="worked"><div class="worked-title">🧮 Worked example: counting Vacuum World states for $n = 2$ and $n = 4$</div>
+<ol class="steps">
+<li><b>Given:</b> Standard 2-square Vacuum World ($n = 2$) and an expanded 4-square Vacuum World ($n = 4$).</li>
+<li><b>Formula:</b> $\text{States} = n \cdot 2^n$.</li>
+<li><b>Substitute &amp; compute:</b>
+<div class="math-line">$$n = 2:\quad 2 \times 2^2 = 2 \times 4 = \mathbf{8\text{ states}}$$</div>
+<div class="math-line">$$n = 4:\quad 4 \times 2^4 = 4 \times 16 = \mathbf{64\text{ states}}$$</div></li>
+</ol>
+<div class="verdict">Answer: A 2-location world has 8 states (2 of which are goal states); a 4-location world has 64 states (4 of which are goal states—all clean, with the vacuum in any of the 4 squares).</div></div>
+
+<details class="explain"><summary>Explain simply: where the vacuum world state-count formula comes from</summary><div>
+<p>To describe the world completely, you must answer two questions:</p>
+<ol>
+<li><b>Where is the vacuum?</b> There are $n$ rooms it could be standing in.</li>
+<li><b>Which rooms are dirty?</b> Each of the $n$ rooms has $2$ choices (either Clean or Dirty), giving $2 \times 2 \times \dots \times 2 = 2^n$ possible dirt layouts.</li>
+</ol>
+<p>Multiply those two counts together to get every combination:</p>
+<div class="math-line">$$\text{Total states} = n \times 2^n$$</div>
+<p>For $n = 2$ rooms, that is $2$ positions $\times 4$ dirt layouts $= 8$ states. And how many are <b>goal states</b>? Only the states where <i>every</i> room is clean—so just $n$ goal states (in the 2-room world, States 7 and 8).</p></div></details>
+
+<table class="compare"><thead><tr><th>Component</th><th>Vacuum World Formulation <span class="src">pp. 27–30</span></th></tr></thead><tbody>
+<tr><td><b>States</b></td><td>Agent location (Left or Right) + dirt status of each square → <b>8 states</b> (States 1–8)</td></tr>
+<tr><td><b>Initial State</b></td><td><b>Any</b> of the 8 states can be designated as the initial state</td></tr>
+<tr><td><b>Actions / Successor Function</b></td><td>Three core actions: <code>Left (L)</code>, <code>Right (R)</code>, <code>Suck (S)</code> <i>(slide p. 27 also lists <code>noOp</code> as a 4th action)</i></td></tr>
+<tr><td><b>Transition Model</b></td><td><code>RESULT(s, a)</code> moves the agent or removes dirt in its square—<b>except</b> <code>Left</code> in the leftmost square, <code>Right</code> in the rightmost square, and <code>Suck</code> in a clean square have <b>no effect</b> (self-loops)</td></tr>
+<tr><td><b>Goal Test</b></td><td>Checks whether <b>all squares are clean</b> → <b>Goal states = {State 7, State 8}</b></td></tr>
+<tr><td><b>Path Cost</b></td><td>Each step costs <b>1</b>, so path cost = total number of steps in the path</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 680 285" width="680" role="img" aria-label="Complete 8-state Vacuum World state space graph showing states 1 to 8, transitions Left Right Suck, self-loops, and goal states 7 and 8">
+<defs>
+  <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" class="f-accent2"/>
+  </marker>
+  <marker id="arrVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" class="f-accent"/>
+  </marker>
+</defs>
+<rect x="4" y="4" width="672" height="277" rx="10" class="f-card"/>
+<rect x="4" y="4" width="672" height="277" rx="10" class="s-line" stroke-width="1.4"/>
+<text x="18" y="24" font-size="12" font-weight="700" class="f-accent2">Complete Vacuum World State Space Graph (8 States, pp. 29–30)</text>
+<text x="414" y="24" font-size="10" class="t-muted">V = Vacuum · ● = Dirt · Green = Goal States</text>
+
+<!-- Helper layout:
+  Top row y=42..78:   S1 (x=220..300), S2 (x=380..460)
+  Mid row y=126..162: S5 (x=36..116),  S6 (x=176..256), S3 (x=424..504), S4 (x=564..644)
+  Bot row y=214..250: S7 (x=220..300), S8 (x=380..460)
+-->
+
+<!-- S1: [V+D | D] -->
+<rect x="220" y="42" width="80" height="36" rx="4" class="s-line" stroke-width="1.8"/>
+<line x1="260" y1="42" x2="260" y2="78" class="s-line" stroke-width="1.4"/>
+<text x="234" y="57" font-size="10" font-weight="700" class="f-accent2">V</text>
+<circle cx="240" cy="69" r="3.5" class="f-warn"/><circle cx="280" cy="69" r="3.5" class="f-warn"/>
+<text x="224" y="38" font-size="9" class="t-muted">S1</text>
+<!-- S1 self-loop L -->
+<path d="M 220 50 C 196 42, 196 78, 220 70" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="191" y="64" font-size="10" class="t-muted">L</text>
+
+<!-- S2: [D | V+D] -->
+<rect x="380" y="42" width="80" height="36" rx="4" class="s-line" stroke-width="1.8"/>
+<line x1="420" y1="42" x2="420" y2="78" class="s-line" stroke-width="1.4"/>
+<text x="434" y="57" font-size="10" font-weight="700" class="f-accent2">V</text>
+<circle cx="400" cy="69" r="3.5" class="f-warn"/><circle cx="440" cy="69" r="3.5" class="f-warn"/>
+<text x="448" y="38" font-size="9" class="t-muted">S2</text>
+<!-- S2 self-loop R -->
+<path d="M 460 50 C 484 42, 484 78, 460 70" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="482" y="64" font-size="10" class="t-muted">R</text>
+<!-- S1 <-> S2 -->
+<line x1="300" y1="52" x2="378" y2="52" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="339" y="48" text-anchor="middle" font-size="10" class="f-accent2">R</text>
+<line x1="380" y1="68" x2="302" y2="68" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="339" y="80" text-anchor="middle" font-size="10" class="f-accent2">L</text>
+
+<!-- S5: [V | D] -->
+<rect x="36" y="126" width="80" height="36" rx="4" class="s-line" stroke-width="1.8"/>
+<line x1="76" y1="126" x2="76" y2="162" class="s-line" stroke-width="1.4"/>
+<text x="50" y="142" font-size="10" font-weight="700" class="f-accent2">V</text>
+<circle cx="96" cy="153" r="3.5" class="f-warn"/>
+<text x="38" y="122" font-size="9" class="t-muted">S5</text>
+<path d="M 36 134 C 14 126, 14 162, 36 154" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="11" y="148" font-size="10" class="t-muted">L</text>
+<path d="M 62 162 C 54 184, 98 184, 90 162" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="76" y="191" text-anchor="middle" font-size="10" class="t-muted">S</text>
+
+<!-- S6: [ | V+D] -->
+<rect x="176" y="126" width="80" height="36" rx="4" class="s-line" stroke-width="1.8"/>
+<line x1="216" y1="126" x2="216" y2="162" class="s-line" stroke-width="1.4"/>
+<text x="230" y="142" font-size="10" font-weight="700" class="f-accent2">V</text>
+<circle cx="236" cy="153" r="3.5" class="f-warn"/>
+<text x="242" y="122" font-size="9" class="t-muted">S6</text>
+<path d="M 256 134 C 278 126, 278 162, 256 154" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="275" y="148" font-size="10" class="t-muted">R</text>
+<!-- S5 <-> S6 -->
+<line x1="116" y1="136" x2="174" y2="136" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="145" y="132" text-anchor="middle" font-size="10" class="f-accent2">R</text>
+<line x1="176" y1="152" x2="118" y2="152" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="145" y="164" text-anchor="middle" font-size="10" class="f-accent2">L</text>
+
+<!-- S3: [V+D | ] -->
+<rect x="424" y="126" width="80" height="36" rx="4" class="s-line" stroke-width="1.8"/>
+<line x1="464" y1="126" x2="464" y2="162" class="s-line" stroke-width="1.4"/>
+<text x="438" y="142" font-size="10" font-weight="700" class="f-accent2">V</text>
+<circle cx="444" cy="153" r="3.5" class="f-warn"/>
+<text x="426" y="122" font-size="9" class="t-muted">S3</text>
+<path d="M 424 134 C 402 126, 402 162, 424 154" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="396" y="148" font-size="10" class="t-muted">L</text>
+
+<!-- S4: [D | V] -->
+<rect x="564" y="126" width="80" height="36" rx="4" class="s-line" stroke-width="1.8"/>
+<line x1="604" y1="126" x2="604" y2="162" class="s-line" stroke-width="1.4"/>
+<text x="618" y="142" font-size="10" font-weight="700" class="f-accent2">V</text>
+<circle cx="584" cy="153" r="3.5" class="f-warn"/>
+<text x="630" y="122" font-size="9" class="t-muted">S4</text>
+<path d="M 644 134 C 666 126, 666 162, 644 154" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="663" y="148" font-size="10" class="t-muted">R</text>
+<path d="M 590 162 C 582 184, 626 184, 618 162" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="604" y="191" text-anchor="middle" font-size="10" class="t-muted">S</text>
+<!-- S3 <-> S4 -->
+<line x1="504" y1="136" x2="562" y2="136" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="533" y="132" text-anchor="middle" font-size="10" class="f-accent2">R</text>
+<line x1="564" y1="152" x2="506" y2="152" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="533" y="164" text-anchor="middle" font-size="10" class="f-accent2">L</text>
+
+<!-- S7 (GOAL): [V | ] -->
+<rect x="220" y="214" width="80" height="36" rx="4" class="s-accent" stroke-width="2.4"/>
+<line x1="260" y1="214" x2="260" y2="250" class="s-accent" stroke-width="1.4"/>
+<text x="234" y="236" font-size="11" font-weight="700" class="f-accent">V</text>
+<text x="218" y="209" font-size="10" font-weight="700" class="f-accent">S7 (Goal)</text>
+<path d="M 220 222 C 196 214, 196 250, 220 242" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="191" y="236" font-size="10" class="t-muted">L</text>
+<path d="M 246 250 C 238 272, 282 272, 274 250" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="260" y="276" text-anchor="middle" font-size="10" class="t-muted">S</text>
+
+<!-- S8 (GOAL): [ | V] -->
+<rect x="380" y="214" width="80" height="36" rx="4" class="s-accent" stroke-width="2.4"/>
+<line x1="420" y1="214" x2="420" y2="250" class="s-accent" stroke-width="1.4"/>
+<text x="434" y="236" font-size="11" font-weight="700" class="f-accent">V</text>
+<text x="408" y="209" font-size="10" font-weight="700" class="f-accent">S8 (Goal)</text>
+<path d="M 460 222 C 484 214, 484 250, 460 242" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="482" y="236" font-size="10" class="t-muted">R</text>
+<path d="M 406 250 C 398 272, 442 272, 434 250" class="s-muted" stroke-width="1.3" marker-end="url(#arrV)"/>
+<text x="420" y="276" text-anchor="middle" font-size="10" class="t-muted">S</text>
+<!-- S7 <-> S8 -->
+<line x1="300" y1="224" x2="378" y2="224" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="339" y="220" text-anchor="middle" font-size="10" class="f-accent2">R</text>
+<line x1="380" y1="240" x2="302" y2="240" class="s-accent2" stroke-width="1.5" marker-end="url(#arrV)"/>
+<text x="339" y="252" text-anchor="middle" font-size="10" class="f-accent2">L</text>
+
+<!-- Suck transitions downwards (cleaning dirt!) -->
+<line x1="248" y1="78" x2="90" y2="124" class="s-accent" stroke-width="1.8" marker-end="url(#arrVg)"/>
+<text x="154" y="99" font-size="11" font-weight="700" class="f-accent">S</text>
+
+<line x1="432" y1="78" x2="590" y2="124" class="s-accent" stroke-width="1.8" marker-end="url(#arrVg)"/>
+<text x="524" y="99" font-size="11" font-weight="700" class="f-accent">S</text>
+
+<line x1="232" y1="162" x2="404" y2="212" class="s-accent" stroke-width="1.8" marker-end="url(#arrVg)"/>
+<text x="292" y="191" font-size="11" font-weight="700" class="f-accent">S</text>
+
+<line x1="448" y1="162" x2="276" y2="212" class="s-accent" stroke-width="1.8" marker-end="url(#arrVg)"/>
+<text x="382" y="191" font-size="11" font-weight="700" class="f-accent">S</text>
+</svg><figcaption>Vacuum World state space graph (8 states): green arrows clean dirt (Suck) and move down toward Goal States S7 and S8; self-loops show no-effect actions.</figcaption></figure>
+
+<p><b>Compared with the real world (p. 28):</b> this toy model uses <b>discrete locations</b>, <b>discrete dirt</b>, <b>reliable cleaning</b>, and assumes a cleaned square <b>never gets messed up again</b>.</p>
+
+<details class="explain"><summary>Explain simply: how to read the vacuum world graph and its self-loops</summary><div>
+<p>Every rectangle is a complete snapshot of the two rooms. Green downward <code>S</code> arrows mean the vacuum just sucked up dirt—notice you can <b>never</b> go back up because cleaned squares never get dirty again!</p>
+<p>The tiny curved arrows pointing back into the same box (<b>self-loops</b>) represent actions that do nothing: bumping <code>Left</code> when already in the left room, bumping <code>Right</code> when already in the right room, or hitting <code>Suck</code> on a floor that is already clean.</p>
+<p>From State 1 (both rooms dirty, vacuum on Left), the shortest solution is <code>Suck → Right → Suck</code>: S1 → S5 → S6 → S8 (<b>3 steps, path cost = 3</b>).</p></div></details>
+
+<h3>Toy problem 2: The 8-Puzzle Problem <span class="src">pp. 31–33</span></h3>
+<p>The <b>8-puzzle</b> consists of a $3 \times 3$ board holding eight numbered tiles ($1\text{–}8$) and one <b>blank space</b> (<code>_</code>). Any tile adjacent to the blank space can slide into it. Its state space contains <b>181,440 reachable board configurations</b> (slide p. 11).</p>
+
+<table class="compare"><thead><tr><th>Component</th><th>8-Puzzle Problem Formulation <span class="src">p. 32</span></th></tr></thead><tbody>
+<tr><td><b>States</b></td><td>The exact location of each of the 8 numbered tiles and the blank tile</td></tr>
+<tr><td><b>Initial State</b></td><td>Slide example: <code>{(1, 2, 3), (_, 4, 6), (7, 5, 8)}</code></td></tr>
+<tr><td><b>Actions</b></td><td>Movements of the <b>blank space</b>: <code>Left</code>, <code>Right</code>, <code>Up</code>, or <code>Down</code> (valid subset depends on where the blank sits: 2 in a corner, 3 on an edge, 4 in the center)</td></tr>
+<tr><td><b>Transition Model</b></td><td>Returns the resulting board configuration after applying an action to a given state</td></tr>
+<tr><td><b>Goal Test</b></td><td>Checks whether the board matches the goal state <code>{(1, 2, 3), (4, 5, 6), (7, 8, _)}</code></td></tr>
+<tr><td><b>Path Cost</b></td><td>Number of steps in the path, where <b>each step costs 1</b></td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 680 170" width="680" role="img" aria-label="Worked 3-step solution of the 8-puzzle from initial state to goal state: Move 4 Left, Move 5 Up, Move 8 Left">
+<defs>
+  <marker id="arr8p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" class="f-warn"/>
+  </marker>
+</defs>
+
+<!-- Board 1: Initial {(1,2,3),(_,4,6),(7,5,8)} -->
+<text x="64" y="20" text-anchor="middle" font-size="11" font-weight="700" class="f-accent2">Initial State</text>
+<rect x="16" y="28" width="96" height="96" rx="6" class="f-card"/>
+<rect x="16" y="28" width="96" height="96" rx="6" class="s-accent2" stroke-width="2"/>
+<line x1="48" y1="28" x2="48" y2="124" class="s-line"/><line x1="80" y1="28" x2="80" y2="124" class="s-line"/>
+<line x1="16" y1="60" x2="112" y2="60" class="s-line"/><line x1="16" y1="92" x2="112" y2="92" class="s-line"/>
+<text x="32" y="49" text-anchor="middle" font-size="14" font-weight="700">1</text>
+<text x="64" y="49" text-anchor="middle" font-size="14" font-weight="700">2</text>
+<text x="96" y="49" text-anchor="middle" font-size="14" font-weight="700">3</text>
+<text x="32" y="81" text-anchor="middle" font-size="14" font-weight="700" class="f-warn">_</text>
+<text x="64" y="81" text-anchor="middle" font-size="14" font-weight="700" class="f-hot">4</text>
+<text x="96" y="81" text-anchor="middle" font-size="14" font-weight="700">6</text>
+<text x="32" y="113" text-anchor="middle" font-size="14" font-weight="700">7</text>
+<text x="64" y="113" text-anchor="middle" font-size="14" font-weight="700">5</text>
+<text x="96" y="113" text-anchor="middle" font-size="14" font-weight="700">8</text>
+<text x="64" y="144" text-anchor="middle" font-size="10" class="t-muted">cost = 0</text>
+
+<!-- Arrow 1 -->
+<line x1="118" y1="76" x2="176" y2="76" class="s-warn" stroke-width="2.2" marker-end="url(#arr8p)"/>
+<text x="148" y="64" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">Move 4 Left</text>
+<text x="148" y="92" text-anchor="middle" font-size="9" class="t-muted">(blank Right)</text>
+
+<!-- Board 2: {(1,2,3),(4,_,6),(7,5,8)} -->
+<text x="232" y="20" text-anchor="middle" font-size="11" font-weight="700">Step 1</text>
+<rect x="184" y="28" width="96" height="96" rx="6" class="f-card"/>
+<rect x="184" y="28" width="96" height="96" rx="6" class="s-line" stroke-width="1.8"/>
+<line x1="216" y1="28" x2="216" y2="124" class="s-line"/><line x1="248" y1="28" x2="248" y2="124" class="s-line"/>
+<line x1="184" y1="60" x2="280" y2="60" class="s-line"/><line x1="184" y1="92" x2="280" y2="92" class="s-line"/>
+<text x="200" y="49" text-anchor="middle" font-size="14" font-weight="700">1</text>
+<text x="232" y="49" text-anchor="middle" font-size="14" font-weight="700">2</text>
+<text x="264" y="49" text-anchor="middle" font-size="14" font-weight="700">3</text>
+<text x="200" y="81" text-anchor="middle" font-size="14" font-weight="700">4</text>
+<text x="232" y="81" text-anchor="middle" font-size="14" font-weight="700" class="f-warn">_</text>
+<text x="264" y="81" text-anchor="middle" font-size="14" font-weight="700">6</text>
+<text x="200" y="113" text-anchor="middle" font-size="14" font-weight="700">7</text>
+<text x="232" y="113" text-anchor="middle" font-size="14" font-weight="700" class="f-hot">5</text>
+<text x="264" y="113" text-anchor="middle" font-size="14" font-weight="700">8</text>
+<text x="232" y="144" text-anchor="middle" font-size="10" class="t-muted">cost = 1</text>
+
+<!-- Arrow 2 -->
+<line x1="286" y1="76" x2="344" y2="76" class="s-warn" stroke-width="2.2" marker-end="url(#arr8p)"/>
+<text x="316" y="64" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">Move 5 Up</text>
+<text x="316" y="92" text-anchor="middle" font-size="9" class="t-muted">(blank Down)</text>
+
+<!-- Board 3: {(1,2,3),(4,5,6),(7,_,8)} -->
+<text x="400" y="20" text-anchor="middle" font-size="11" font-weight="700">Step 2</text>
+<rect x="352" y="28" width="96" height="96" rx="6" class="f-card"/>
+<rect x="352" y="28" width="96" height="96" rx="6" class="s-line" stroke-width="1.8"/>
+<line x1="384" y1="28" x2="384" y2="124" class="s-line"/><line x1="416" y1="28" x2="416" y2="124" class="s-line"/>
+<line x1="352" y1="60" x2="448" y2="60" class="s-line"/><line x1="352" y1="92" x2="448" y2="92" class="s-line"/>
+<text x="368" y="49" text-anchor="middle" font-size="14" font-weight="700">1</text>
+<text x="400" y="49" text-anchor="middle" font-size="14" font-weight="700">2</text>
+<text x="432" y="49" text-anchor="middle" font-size="14" font-weight="700">3</text>
+<text x="368" y="81" text-anchor="middle" font-size="14" font-weight="700">4</text>
+<text x="400" y="81" text-anchor="middle" font-size="14" font-weight="700">5</text>
+<text x="432" y="81" text-anchor="middle" font-size="14" font-weight="700">6</text>
+<text x="368" y="113" text-anchor="middle" font-size="14" font-weight="700">7</text>
+<text x="400" y="113" text-anchor="middle" font-size="14" font-weight="700" class="f-warn">_</text>
+<text x="432" y="113" text-anchor="middle" font-size="14" font-weight="700" class="f-hot">8</text>
+<text x="400" y="144" text-anchor="middle" font-size="10" class="t-muted">cost = 2</text>
+
+<!-- Arrow 3 -->
+<line x1="454" y1="76" x2="512" y2="76" class="s-warn" stroke-width="2.2" marker-end="url(#arr8p)"/>
+<text x="484" y="64" text-anchor="middle" font-size="10" font-weight="700" class="f-warn">Move 8 Left</text>
+<text x="484" y="92" text-anchor="middle" font-size="9" class="t-muted">(blank Right)</text>
+
+<!-- Board 4: Goal {(1,2,3),(4,5,6),(7,8,_)} -->
+<text x="568" y="20" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Goal State</text>
+<rect x="520" y="28" width="96" height="96" rx="6" class="f-card"/>
+<rect x="520" y="28" width="96" height="96" rx="6" class="s-accent" stroke-width="2.4"/>
+<line x1="552" y1="28" x2="552" y2="124" class="s-line"/><line x1="584" y1="28" x2="584" y2="124" class="s-line"/>
+<line x1="520" y1="60" x2="616" y2="60" class="s-line"/><line x1="520" y1="92" x2="616" y2="92" class="s-line"/>
+<text x="536" y="49" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">1</text>
+<text x="568" y="49" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">2</text>
+<text x="600" y="49" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">3</text>
+<text x="536" y="81" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">4</text>
+<text x="568" y="81" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">5</text>
+<text x="600" y="81" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">6</text>
+<text x="536" y="113" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">7</text>
+<text x="568" y="113" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">8</text>
+<text x="600" y="113" text-anchor="middle" font-size="14" font-weight="700" class="f-accent">_</text>
+<text x="568" y="144" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">Total cost = 3</text>
+</svg><figcaption>Slide p. 33 worked trace: sliding 4 Left, 5 Up, and 8 Left converts the initial 8-puzzle board into the goal state in 3 steps (path cost = 3).</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: why we track the blank space instead of eight separate tiles</summary><div>
+<p>Describing actions by moving the <b>blank space</b> (<code>Up</code>, <code>Down</code>, <code>Left</code>, <code>Right</code>) is much simpler than listing separate actions for tiles 1 through 8—there are at most 4 possible moves at any time! Notice the two ways of saying the exact same move are opposites: sliding tile <b>4 Left</b> into the blank is identical to moving the <b>blank Right</b>.</p></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Vacuum World numbers:</b> $n$ locations $\implies n \cdot 2^n$ states ($n=2 \implies 8$ states, 2 goal states {7, 8}); know the 3 no-effect edge cases (Left in leftmost, Right in rightmost, Suck in clean square).</li>
+<li><b>Route Finding 6 properties (p. 26):</b> Fully Observable, Single-agent, Deterministic, Sequential, Static, Discrete—and remember an <b>unknown</b> environment becomes <b>partially observable</b>.</li>
+<li><b>Toy vs. Real-World classification (p. 13):</b> Vacuum World / 8-puzzle / 8-queens = Toy; Route Finding / Touring / TSP / Robot Navigation = Real-World.</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Writing $2^n$ instead of $n \cdot 2^n$ for Vacuum World states (forgetting to multiply by the $n$ possible positions of the agent!).</li>
+<li>Calling Route Finding "episodic" or "dynamic"—in the simplified academic model it is <b>sequential</b> (current city constrains future cities) and <b>static</b> (the map doesn't change mid-plan).</li>
+</ul></div>

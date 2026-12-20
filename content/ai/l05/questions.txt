@@ -1,0 +1,340 @@
+=== mcq | sub=5.1 | src=past:2024 Q19
+Q: Which statement best defines a <b>heuristic function $h(n)$</b> in informed search?
+- The exact total road cost already accumulated along the path from the start state to node $n$ || That describes the path-cost function $g(n)$, not the heuristic function $h(n)$.
+* The estimated cost of the cheapest path from node $n$ to a goal state || Correct: Slide pp. 8 and 27 define $h(n)$ as the estimated cost of the cheapest path from $n$ to the goal.
+- The sum of the branching factor and the maximum depth of the entire search tree || Branching factor $b$ and maximum depth $m$ are complexity parameters, not a heuristic function.
+- The total number of successor states generated immediately after expanding the root node || That counts immediate children of the root rather than estimating remaining cost to a goal.
+E: Slide pp. 4, 8, and 27: $h(n)$ rates how good or bad a node is by estimating the cheapest remaining cost from $n$ to the goal.
+
+=== mcq | sub=5.1 | src=past:2024 Q13
+Q: Structurally, how do <b>informed search</b> algorithms compare to <b>uninformed search</b> algorithms?
+- They replace the frontier queue with a completely different probabilistic matrix || Both informed and uninformed search still use the same general frontier-based tree/graph search loop.
+- They cannot be implemented using general tree-search or graph-search frameworks || Slide p. 5 explicitly states best-first search is an instance of general TREE-SEARCH or GRAPH-SEARCH.
+* They are very similar, differing mainly in heuristic-ordered node expansion || Correct: both share the same general search structure and differ by using heuristic knowledge to order expansion.
+- They eliminate the need for any goal test, successor function, or initial state || Informed search still requires the full problem formulation (initial state, successors, goal test, path cost).
+E: Past 2024 Q13: informed and uninformed search are structurally very similar; informed search simply adds domain-specific heuristic guidance to choose which node to expand next.
+
+=== mcq | sub=5.1 | src=gen
+Q: How is <b>best-first search</b> implemented, and which frontier node does it select for expansion?
+* Priority queue; expands the node with the lowest $f(n)$ first || Correct: Slide p. 5 states best-first search uses a priority queue and expands the lowest cost estimate $f(n)$ first.
+- Standard LIFO stack; expands the deepest node generated most recently || A LIFO stack describes uninformed depth-first search (DFS), not best-first search.
+- Standard FIFO queue; expands the shallowest unexpanded node in the tree || A FIFO queue describes uninformed breadth-first search (BFS), not best-first search.
+- Priority queue; expands the node with the highest $f(n)$ evaluation first || Because $f(n)$ is construed as a cost estimate, the <i>lowest</i> evaluation is expanded first, not the highest.
+E: Slide p. 5: best-first search uses a priority queue ordered by ascending evaluation function $f(n)$ so the lowest cost estimate is expanded first.
+
+=== mcq | sub=5.1 | src=gen
+Q: According to Lecture 5, what enables an <b>informed search</b> strategy to find solutions more efficiently than an uninformed strategy?
+- Ignoring all edge weights and visiting nodes strictly in alphabetical order || Alphabetical ordering is merely a tie-breaking convention and provides no guidance toward the goal.
+- Storing only the single current node and discarding every other frontier node || Best-first informed strategies (Greedy and A*) keep all generated frontier nodes in a priority queue.
+- Running breadth-first expansion simultaneously from every leaf node in the graph || Standard informed search starts from the initial state and expands promising nodes using a heuristic.
+* Using problem-specific knowledge beyond the definition of the problem itself || Correct: Slide p. 2 defines informed search as using specific knowledge beyond the problem definition itself.
+E: Slide p. 2: an informed search strategy uses specific knowledge beyond the definition of the problem itself (encoded in a heuristic function) to search more efficiently.
+
+=== tf | sub=5.1 | src=gen
+Q: Because the evaluation function $f(n)$ measures how good a node is, best-first search always expands the node with the <b>highest</b> $f(n)$ value first.
+ANS: false
+E: Slide p. 5 explicitly states that $f(n)$ is construed as a <b>cost estimate</b>, so the node with the <b>lowest</b> evaluation $f(n)$ is expanded first.
+FIX: Because the evaluation function $f(n)$ is construed as a cost estimate, best-first search always expands the node with the lowest $f(n)$ value first.
+
+=== blank | sub=5.1 | src=gen
+Q: Best-first search is implemented using a ______ so that the node with the lowest evaluation $f(n)$ is always expanded first.
+ANS: priority queue | min-priority queue | min priority queue
+E: Slide p. 5 highlights in red that the implementation of best-first search uses a priority queue.
+
+=== mcq | sub=5.2 | src=gen
+Q: What evaluation function does <b>Greedy best-first search</b> use to order nodes in its frontier?
+* $f(n) = h(n)$ || Correct: Greedy best-first search evaluates nodes using only the heuristic estimate $h(n)$ from $n$ to the goal.
+- $f(n) = g(n)$ || Evaluating by $g(n)$ alone is Uniform-Cost Search (uninformed), not Greedy best-first search.
+- $f(n) = g(n) + h(n)$ || Adding actual path cost $g(n)$ and heuristic $h(n)$ defines A* search, not Greedy best-first search.
+- $f(n) = g(n) - h(n)$ || Subtracting the heuristic from path cost is not a valid best-first evaluation function.
+E: Slide p. 8: Greedy best-first search uses $f(n) = h(n)$, trying at each step to expand the node that appears closest to the goal.
+
+=== mcq | sub=5.2 | src=gen
+Q: Why is <b>Greedy best-first search</b> classified as <b>not complete</b> in the Lecture 5 slides?
+- It cannot store more than two successor cities at a time inside its priority queue || Greedy keeps all generated nodes in memory ($O(b^m)$ space); its incompleteness is not caused by a tiny queue limit.
+* It can get stuck in infinite loops, such as Iasi → Neamt → Iasi → Neamt || Correct: Slide p. 15 gives this exact loop example showing why tree-search Greedy is not complete.
+- It requires every edge cost in the search graph to be equal to zero || Greedy works on graphs with positive edge weights (it simply ignores them); zero weights are not required.
+- It refuses to expand any node whose heuristic value $h(n)$ is greater than zero || Almost every non-goal node has $h(n) \gt 0$; Greedy expands the smallest positive $h(n)$ available.
+E: Slide p. 15: Complete? No — Greedy best-first search can get stuck in loops (e.g., Iasi → Neamt → Iasi → Neamt → …).
+
+=== mcq | sub=5.2 | src=gen
+Q: In the Lecture 5 tree example (start $S$, goal $L$) with $h(A)=2,\; h(B)=6,\; h(C)=5,\; h(D)=10,\; h(E)=8,\; h(H)=7$, Greedy has expanded $S$, $A$ (adding $D,E$), and $C$ (adding $H$). Which node is expanded <b>next</b>?
+- Node $H$ with $h(H) = 7$ || $H$ is the newest child of $C$, but $B(6)$ is still in the priority queue with a smaller heuristic ($6 \lt 7$).
+- Node $E$ with $h(E) = 8$ || $E(8)$ is larger than both $B(6)$ and $H(7)$, so it remains deeper in the priority queue.
+* Node $B$ with $h(B) = 6$ || Correct: the frontier holds $\{B(6), H(7), E(8), D(10)\}$, so the priority queue pops $B(6)$ next.
+- Node $D$ with $h(D) = 10$ || $D(10)$ has the largest heuristic value in the current frontier and is popped last.
+E: Slide pp. 19–20: Greedy uses a global priority queue over the entire frontier. After expanding $S, A, C$, node $B(6)$ beats $H(7)$, giving expansion order $(S, A, C, B, H, I, L)$.
+
+=== mcq | sub=5.2 | src=twin:slide p.14
+Q: On the Romania road map (Arad to Bucharest), why does Greedy best-first search expand <b>Fagaras</b> instead of <b>Rimnicu Vilcea</b> after Sibiu, and what is the result?
+- $h_{\text{SLD}}(\text{Fagaras}) = 193$ is larger than Rimnicu Vilcea, yielding the optimal 418-mile route || Fagaras has $h_{\text{SLD}} = 176$ (not 193), and Greedy does not find the 418-mile optimal route.
+- The road Sibiu–Fagaras (99) is shorter than Sibiu–Rimnicu Vilcea (80), giving cost 418 || Actually Sibiu–Rimnicu Vilcea (80) is shorter than Sibiu–Fagaras (99), and Greedy ignores road lengths anyway.
+- Rimnicu Vilcea is not directly connected to Sibiu on the Romania road map || Rimnicu Vilcea is directly adjacent to Sibiu with a road distance of 80 miles.
+* $h_{\text{SLD}}(\text{Fagaras}) = 176 \lt 193$, leading to a suboptimal 450-mile path || Correct: Greedy picks Fagaras (176) over Rimnicu Vilcea (193), finding a 450-mile path (32 longer than optimal 418).
+E: Slide pp. 11–15: Greedy compares only $h_{\text{SLD}}$ (Fagaras 176 vs. Rimnicu Vilcea 193), producing Arad → Sibiu → Fagaras → Bucharest ($140 + 99 + 211 = 450$ vs. optimal $418$).
+
+=== tf | sub=5.2 | src=gen
+Q: Greedy best-first search has worst-case time complexity $O(b^m)$ and worst-case space complexity $O(b^m)$ because it keeps all generated nodes in memory.
+ANS: true
+E: Slide p. 15 lists both Time = $O(b^m)$ (though a good heuristic can give dramatic improvement) and Space = $O(b^m)$ (keeps all nodes in memory).
+
+=== tf | sub=5.2 | src=gen
+Q: Because straight-line distance $h_{\text{SLD}}$ is admissible, Greedy best-first search guarantees the optimal path from Arad to Bucharest.
+ANS: false
+E: Admissibility guarantees optimality for <b>A*</b>, NOT for Greedy best-first search. Greedy ignores $g(n)$ and returns the 450-mile path via Fagaras instead of the optimal 418-mile path via Pitesti.
+FIX: Even with an admissible heuristic like $h_{\text{SLD}}$, Greedy best-first search is not optimal because it ignores the path cost $g(n)$ already paid (finding cost 450 instead of 418).
+
+=== calc | sub=5.2 | src=twin:slide p.14 | marks=3
+Q: <p>Consider the directed weighted graph below from start <b>S</b> to goal <b>G</b> (edge weights shown on arrows, heuristic $h(n)$ shown beside each node):</p>
+<figure class="fig"><svg viewBox="0 0 540 165" width="540" role="img" aria-label="Directed weighted graph S to A cost 3, S to B cost 4, A to C cost 2, C to G cost 3, B to G cost 10 with heuristics S 7, A 4, B 2, C 2, G 0">
+<rect x="4" y="4" width="532" height="157" rx="10" class="f-card"/><rect x="4" y="4" width="532" height="157" rx="10" class="s-line"/>
+<line x1="62" y1="84" x2="188" y2="42" class="s-accent" stroke-width="2"/><text x="115" y="54" font-size="11" font-weight="700" class="f-accent">3</text>
+<line x1="62" y1="84" x2="262" y2="128" class="s-warn" stroke-width="2"/><text x="148" y="122" font-size="11" font-weight="700" class="f-warn">4</text>
+<line x1="188" y1="42" x2="342" y2="42" class="s-accent" stroke-width="2"/><text x="262" y="34" font-size="11" font-weight="700" class="f-accent">2</text>
+<line x1="342" y1="42" x2="476" y2="84" class="s-accent" stroke-width="2"/><text x="415" y="54" font-size="11" font-weight="700" class="f-accent">3</text>
+<line x1="262" y1="128" x2="476" y2="84" class="s-warn" stroke-width="2"/><text x="372" y="122" font-size="11" font-weight="700" class="f-warn">10</text>
+<circle cx="62" cy="84" r="17" class="f-accent2" opacity=".3"/><circle cx="62" cy="84" r="17" class="s-accent2" stroke-width="2"/><text x="57" y="89" font-size="13" font-weight="700">S</text><text x="42" y="114" font-size="10" class="t-muted">h=7</text>
+<circle cx="188" cy="42" r="16" class="f-card"/><circle cx="188" cy="42" r="16" class="s-accent" stroke-width="2"/><text x="183" y="47" font-size="12" font-weight="700">A</text><text x="176" y="19" font-size="10" class="f-accent">h=4</text>
+<circle cx="342" cy="42" r="16" class="f-card"/><circle cx="342" cy="42" r="16" class="s-accent" stroke-width="2"/><text x="337" y="47" font-size="12" font-weight="700">C</text><text x="330" y="19" font-size="10" class="f-accent">h=2</text>
+<circle cx="262" cy="128" r="16" class="f-card"/><circle cx="262" cy="128" r="16" class="s-warn" stroke-width="2"/><text x="257" y="133" font-size="12" font-weight="700">B</text><text x="250" y="156" font-size="10" class="f-warn">h=2</text>
+<circle cx="476" cy="84" r="18" class="f-hot" opacity=".3"/><circle cx="476" cy="84" r="18" class="s-hot" stroke-width="2.2"/><text x="470" y="89" font-size="13" font-weight="700" class="f-hot">G</text><text x="462" y="114" font-size="10" class="f-hot">h=0</text>
+</svg></figure>
+<p>Trace <b>Greedy best-first search</b> ($f(n)=h(n)$) and <b>A* search</b> ($f(n)=g(n)+h(n)$) from <b>S</b> to <b>G</b>. Compute the total cost of the path returned by Greedy, the total cost of the optimal path returned by A*, and the extra cost paid by Greedy.</p>
+ANS: Greedy path cost = 14
+ANS: Optimal A* path cost = 8
+ANS: Extra cost paid by Greedy = 6
+S: <ol class="steps">
+<li><b>Given:</b> Edges $S\to A:3$, $S\to B:4$, $A\to C:2$, $C\to G:3$, $B\to G:10$; heuristics $h(S)=7,\; h(A)=4,\; h(B)=2,\; h(C)=2,\; h(G)=0$ (admissible since $h^*=\{S:8, A:5, B:10, C:3, G:0\}$).</li>
+<li><b>Greedy Best-First ($f(n)=h(n)$):</b> Expand $S(7)$ → queue $[B(2), A(4)]$. Pop $B(2)$ → queue $[G(0), A(4)]$. Pop $G(0)$ → halts with path $S \to B \to G$.
+<div class="math-line">$$\text{Greedy cost} = 4 + 10 = \mathbf{14}$$</div></li>
+<li><b>A* Search ($f(n)=g(n)+h(n)$):</b> Expand $S(0+7=7)$ → queue $[B(4+2=6),\; A(3+4=7)]$. Pop $B(6)$ → adds $G\text{ via }B\;(14+0=14)$, which waits! Pop $A(7)$ → adds $C(5+2=7)$. Pop $C(7)$ → adds $G\text{ via }C\;(8+0=8)$. Pop $G\text{ via }C\;(8 \lt 14)$ → halts with optimal path $S \to A \to C \to G$.
+<div class="math-line">$$\text{A* optimal cost} = 3 + 2 + 3 = \mathbf{8}$$</div></li>
+<li><b>Extra cost paid by Greedy:</b>
+<div class="math-line">$$14 - 8 = \mathbf{6}$$</div></li>
+</ol>
+E: Mirrors the Romania trap: $B$ has a smaller $h(B)=2$ than $A(4)$, so Greedy rushes into the expensive $B\to G$ road (cost 14), whereas A* keeps $G(14)$ waiting and discovers $S\to A\to C\to G$ (cost 8).
+
+=== blank | sub=5.2 | src=gen
+Q: In the complexity expressions $O(b^m)$ for Greedy best-first search and DFS, the symbol $m$ denotes the ______ of the state space (which may be $\infty$).
+ANS: maximum depth | max depth
+E: Slide p. 15 defines $b$ = maximum branching factor, $d$ = depth of the least-cost solution, and $m$ = maximum depth of the state space (may be $\infty$).
+
+=== mcq | sub=5.3 | src=gen
+Q: In <b>A* search</b>, what does the combined evaluation function $f(n) = g(n) + h(n)$ represent?
+* Estimated cost of the cheapest solution through node $n$ || Correct: Slide p. 27 defines $f(n) = g(n) + h(n)$ as the estimated cost of the cheapest solution passing through $n$.
+- Actual path cost already paid from the start node to node $n$ || That is $g(n)$ alone, without the remaining-cost estimate $h(n)$.
+- Estimated cost of the cheapest path from node $n$ to the goal || That is $h(n)$ alone, without the path cost $g(n)$ already paid.
+- Maximum possible cost of the worst solution passing through node $n$ || A* estimates the <i>cheapest</i> solution through $n$, not the worst/maximum cost.
+E: Slide p. 27: $g(n)$ = path cost from start to $n$; $h(n)$ = estimated cheapest cost from $n$ to goal; $f(n) = g(n) + h(n)$ = estimated cost of the cheapest solution through $n$.
+
+=== mcq | sub=5.3 | src=gen
+Q: When is a heuristic function $h(n)$ considered <b>admissible</b>?
+- When $h(n) \ge h^*(n)$ for every node $n$ in the search space || That means $h(n)$ never <i>under</i>estimates (it overestimates), which breaks A* optimality.
+* When $0 \le h(n) \le h^*(n)$ for every node $n$ (and $h(G)=0$) || Correct: Slide p. 28 defines an admissible heuristic as never overestimating the true minimum cost $h^*(n)$.
+- When $h(n)$ equals the exact cost $g(n)$ paid from the start to $n$ || $h(n)$ estimates remaining cost to the goal, not past cost $g(n)$ from the start.
+- When $h(n)$ increases strictly at every step from the start to the goal || A heuristic normally decreases toward $0$ as nodes get closer to the goal; increasing is not admissibility.
+E: Slide p. 28: $h(n)$ is admissible iff $0 \le h(n) \le h^*(n)$ for every node $n$, which also forces $h(G) = 0$ for any goal $G$.
+
+=== mcq | sub=5.3 | src=gen
+Q: Why does straight-line distance $h_{\text{SLD}}(n)$ <b>never overestimate</b> actual road distance on a map?
+- Every city pair on the Romania road map is connected by a straight highway || Most cities have no direct highway and require winding multi-segment paths.
+- Straight-line distance is computed by adding all edge weights along the shortest path || Adding road edge weights gives the true road distance $h^*(n)$, not the straight-line distance.
+* Straight-line distance is the shortest possible path between two points in Euclidean space || Correct: Slide p. 28 states that SLD is the shortest possible path in Euclidean space, so real roads cannot be shorter.
+- Straight-line distance always evaluates to zero for every intermediate city on the map || Only the goal city (Bucharest) has $h_{\text{SLD}} = 0$; intermediate cities have positive straight-line distances.
+E: Slide p. 28: $h_{\text{SLD}}(n) \le h^*(n)$ always holds because a straight line is the shortest possible path between two points in Euclidean space.
+
+=== mcq | sub=5.3 | src=gen
+Q: In the Romania A* trace, expanding <b>Fagaras</b> generates <b>Bucharest</b> with $f = 450$, while <b>Pitesti</b> sits in the frontier with $f = 417$. What does A* do next?
+- Halts immediately and returns Arad → Sibiu → Fagaras → Bucharest (cost 450) || Stopping on goal generation is a classic mistake; A* stops only when a goal is selected for expansion.
+- Discards Bucharest permanently and expands Timisoara ($f = 447$) next || Bucharest (450) stays in the queue, and Pitesti ($417$) is smaller than Timisoara ($447$).
+- Recomputes $h_{\text{SLD}}(\text{Bucharest})$ so that Pitesti becomes more expensive || The goal heuristic is always $h(\text{Bucharest}) = 0$ and never changes during search.
+* Expands Pitesti ($f = 417$) next because $417 \lt 450$ in the priority queue || Correct: A* pops the lowest-$f$ node (Pitesti 417), which generates optimal Bucharest at $f = 418 \lt 450$.
+E: Slide pp. 33–34: A* tests for the goal when popping a node for expansion, not when generating it. Expanding Pitesti (417) discovers Bucharest at $f = 418$.
+
+=== tf | sub=5.3 | src=gen
+Q: A* search is guaranteed to find an optimal solution whenever its heuristic function $h(n)$ is admissible.
+ANS: true
+E: Slide p. 36: Optimal? YES if an admissible heuristic ($0 \le h(n) \le h^*(n)$) is used.
+
+=== tf | sub=5.3 | src=gen
+Q: Because A* uses an admissible heuristic to prune bad branches, its worst-case space complexity is linear, $O(bd)$.
+ANS: false
+E: Slide pp. 36–37 show that A* keeps <b>all generated nodes in memory</b>, so its worst-case space complexity is exponential $O(b^d)$ (only IDS achieves $O(bd)$ space).
+FIX: Even with an admissible heuristic, A* keeps all generated nodes in memory, so its worst-case space complexity is $O(b^d)$ (exponential).
+
+=== blank | sub=5.3 | src=past:2024 Essay 3b
+Q: Which informed search algorithm guarantees an optimal solution (when using an admissible heuristic)? ______
+ANS: A* | A* search | A-star | A-star search
+E: Past 2024 Essay 3b &amp; Slide pp. 27, 36–37: A* search is complete and optimal when paired with an admissible heuristic.
+
+=== calc | sub=5.3 | src=twin:slide p.31-34 | marks=3
+Q: <p>In the Romania A* search from <b>Arad</b> to <b>Bucharest</b>, you have reached <b>Sibiu</b> with $g(\text{Sibiu}) = 140$. Use the road distances and straight-line heuristics $h_{\text{SLD}}$ below to compute the A* evaluation scores:</p>
+<table class="data"><thead><tr><th>Road edge</th><th>Distance (miles)</th><th>City</th><th>$h_{\text{SLD}}$ to Bucharest</th></tr></thead><tbody>
+<tr><td>Sibiu – Rimnicu Vilcea</td><td>80</td><td>Rimnicu Vilcea</td><td>193</td></tr>
+<tr><td>Sibiu – Fagaras</td><td>99</td><td>Fagaras</td><td>176</td></tr>
+<tr><td>Rimnicu Vilcea – Pitesti</td><td>97</td><td>Pitesti</td><td>100</td></tr>
+<tr><td>Pitesti – Bucharest</td><td>101</td><td>Bucharest</td><td>0</td></tr>
+</tbody></table>
+<p>Compute $f(\text{Rimnicu Vilcea})$, $f(\text{Fagaras})$, $f(\text{Pitesti})$ (via Rimnicu Vilcea), and $f(\text{Bucharest})$ (via Pitesti).</p>
+ANS: $f(\text{Rimnicu Vilcea})$ = 413
+ANS: $f(\text{Fagaras})$ = 415
+ANS: $f(\text{Pitesti})$ = 417
+ANS: $f(\text{Bucharest})$ = 418
+S: <ol class="steps">
+<li><b>Given:</b> $g(\text{Sibiu}) = 140$, edge costs $80, 99, 97, 101$, and $h_{\text{SLD}} = \{193, 176, 100, 0\}$.</li>
+<li><b>Formula:</b> $f(n) = g(n) + h(n)$, where $g(\text{child}) = g(\text{parent}) + \text{step cost}$.</li>
+<li><b>Rimnicu Vilcea (child of Sibiu):</b>
+<div class="math-line">$$g(\text{RV}) = 140 + 80 = 220 \implies f(\text{RV}) = 220 + 193 = \mathbf{413}$$</div></li>
+<li><b>Fagaras (child of Sibiu):</b>
+<div class="math-line">$$g(\text{Fagaras}) = 140 + 99 = 239 \implies f(\text{Fagaras}) = 239 + 176 = \mathbf{415}$$</div></li>
+<li><b>Pitesti (child of Rimnicu Vilcea):</b>
+<div class="math-line">$$g(\text{Pitesti}) = 220 + 97 = 317 \implies f(\text{Pitesti}) = 317 + 100 = \mathbf{417}$$</div></li>
+<li><b>Bucharest (child of Pitesti):</b>
+<div class="math-line">$$g(\text{Bucharest}) = 317 + 101 = 418 \implies f(\text{Bucharest}) = 418 + 0 = \mathbf{418}$$</div></li>
+</ol>
+E: Exact numbers from Slide pp. 31–34. Notice how $f$ increases monotonically along the optimal route ($393 \to 413 \to 417 \to 418$).
+
+=== calc | sub=5.3 | src=past:fay-guide inadmissibility | marks=3
+Q: <p>Consider the directed weighted graph below from start <b>S</b> to goal <b>G</b> with the given heuristic values $h(n)$:</p>
+<figure class="fig"><svg viewBox="0 0 600 175" width="600" role="img" aria-label="Directed graph with edges S to A 1, S to B 3, S to D 1, A to B 1, A to C 4, B to C 1, C to G 1, D to G 10 and heuristics S 10, A 7, B 6, C 15, D 12, G 0">
+<rect x="4" y="4" width="592" height="167" rx="10" class="f-card"/><rect x="4" y="4" width="592" height="167" rx="10" class="s-line"/>
+<line x1="56" y1="88" x2="156" y2="42" class="s-accent" stroke-width="2"/><text x="95" y="56" font-size="11" font-weight="700" class="f-accent">1</text>
+<line x1="56" y1="88" x2="266" y2="88" class="s-line" stroke-width="1.6"/><text x="152" y="82" font-size="10" class="t-muted">3</text>
+<line x1="56" y1="88" x2="266" y2="140" class="s-hot" stroke-width="2"/><text x="148" y="128" font-size="11" font-weight="700" class="f-hot">1</text>
+<line x1="156" y1="42" x2="266" y2="88" class="s-accent" stroke-width="2"/><text x="212" y="58" font-size="11" font-weight="700" class="f-accent">1</text>
+<line x1="156" y1="42" x2="396" y2="42" class="s-line" stroke-width="1.6"/><text x="275" y="34" font-size="10" class="t-muted">4</text>
+<line x1="266" y1="88" x2="396" y2="42" class="s-accent" stroke-width="2"/><text x="330" y="58" font-size="11" font-weight="700" class="f-accent">1</text>
+<line x1="396" y1="42" x2="532" y2="88" class="s-accent" stroke-width="2"/><text x="470" y="56" font-size="11" font-weight="700" class="f-accent">1</text>
+<line x1="266" y1="140" x2="532" y2="88" class="s-hot" stroke-width="2"/><text x="404" y="130" font-size="11" font-weight="700" class="f-hot">10</text>
+<circle cx="56" cy="88" r="16" class="f-accent2" opacity=".3"/><circle cx="56" cy="88" r="16" class="s-accent2" stroke-width="2"/><text x="51" y="93" font-size="12" font-weight="700">S</text><text x="38" y="118" font-size="10" class="t-muted">h=10</text>
+<circle cx="156" cy="42" r="15" class="f-card"/><circle cx="156" cy="42" r="15" class="s-accent" stroke-width="2"/><text x="151" y="47" font-size="12" font-weight="700">A</text><text x="142" y="20" font-size="10" class="t-muted">h=7</text>
+<circle cx="266" cy="88" r="15" class="f-card"/><circle cx="266" cy="88" r="15" class="s-accent" stroke-width="2"/><text x="261" y="93" font-size="12" font-weight="700">B</text><text x="252" y="116" font-size="10" class="t-muted">h=6</text>
+<circle cx="396" cy="42" r="15" class="f-card"/><circle cx="396" cy="42" r="15" class="s-hot" stroke-width="2"/><text x="391" y="47" font-size="12" font-weight="700">C</text><text x="378" y="20" font-size="10" class="f-hot">h=15</text>
+<circle cx="266" cy="140" r="15" class="f-card"/><circle cx="266" cy="140" r="15" class="s-warn" stroke-width="2"/><text x="261" y="145" font-size="12" font-weight="700">D</text><text x="248" y="166" font-size="10" class="t-muted">h=12</text>
+<circle cx="532" cy="88" r="17" class="f-hot" opacity=".3"/><circle cx="532" cy="88" r="17" class="s-hot" stroke-width="2.2"/><text x="526" y="93" font-size="12" font-weight="700" class="f-hot">G</text><text x="518" y="118" font-size="10" class="f-hot">h=0</text>
+</svg></figure>
+<p>Trace <b>A* search</b> on this graph (note that $h$ is <i>inadmissible</i>!). Compute: (1) $f(C)$ along $S \to A \to B \to C$, (2) the total path cost actually returned by A*, and (3) the true optimal path cost from $S$ to $G$.</p>
+ANS: $f(C)$ along $S\to A\to B\to C$ = 18
+ANS: Cost returned by A* = 11
+ANS: True optimal cost = 4
+S: <ol class="steps">
+<li><b>Given:</b> Edges $S\to A:1, S\to B:3, S\to D:1, A\to B:1, A\to C:4, B\to C:1, C\to G:1, D\to G:10$ and $h=\{S:10, A:7, B:6, C:15, D:12, G:0\}$.</li>
+<li><b>Trace A* ($f = g + h$):</b>
+  <ul>
+    <li>Expand $S(0+10=10)$ → queue: $A(1+7=8),\; B(3+6=9),\; D(1+12=13)$.</li>
+    <li>Expand $A(8)$ → queue: $B\text{ via }A\;(2+6=8),\; B\text{ via }S\;(9),\; D(13),\; C\text{ via }A\;(5+15=20)$.</li>
+    <li>Expand $B\text{ via }A\;(8)$ → adds $C\text{ via }A\text{–}B$:
+    <div class="math-line">$$g(C) = 1 + 1 + 1 = 3 \implies f(C) = 3 + 15 = \mathbf{18}$$</div></li>
+    <li>Expand $B\text{ via }S\;(9)$ (adds $C$ at $4+15=19$), then expand $D(13)$ → adds $G\text{ via }D$:
+    <div class="math-line">$$g(G) = 1 + 10 = 11 \implies f(G) = 11 + 0 = \mathbf{11}$$</div></li>
+    <li>Since $11 \lt 18$, A* pops <b>$G$ via $D$ (cost 11)</b> and halts!</li>
+  </ul>
+</li>
+<li><b>True optimal path:</b> $S \to A \to B \to C \to G$ with cost $1 + 1 + 1 + 1 = \mathbf{4}$.</li>
+</ol>
+E: Classic Fay-guide inadmissibility trap: because $h(C)=15 \gt h^*(C)=1$, A* delays $C$ ($f=18$) behind $G$ via $D$ ($f=11$) and returns a suboptimal path (cost 11 vs. 4).
+
+=== calc | sub=5.3 | src=past:fay-guide astar-trace | marks=3
+Q: <p>Trace <b>A* search</b> on the directed weighted graph below from start <b>S</b> to goal <b>G</b> with admissible heuristic $h(S)=6,\; h(A)=0,\; h(B)=6,\; h(C)=4,\; h(D)=1,\; h(E)=10,\; h(G)=0$:</p>
+<table class="data"><thead><tr><th>From → To</th><th>Cost</th><th>From → To</th><th>Cost</th><th>From → To</th><th>Cost</th></tr></thead><tbody>
+<tr><td>$S \to A$</td><td>2</td><td>$A \to C$</td><td>2</td><td>$B \to E$</td><td>4</td></tr>
+<tr><td>$S \to B$</td><td>1</td><td>$A \to D$</td><td>3</td><td>$C \to G$</td><td>4</td></tr>
+<tr><td>$S \to G$</td><td>9</td><td>$B \to D$</td><td>2</td><td>$D \to G$</td><td>4</td></tr>
+</tbody></table>
+<p>Compute $f(D)$ along $S \to A \to D$, $f(D)$ along $S \to B \to D$, and the optimal total cost $f(G)$ returned by A*.</p>
+ANS: $f(D)$ via $S\to A\to D$ = 6
+ANS: $f(D)$ via $S\to B\to D$ = 4
+ANS: Optimal A* cost $f(G)$ = 7
+S: <ol class="steps">
+<li><b>Formula:</b> $f(n) = g(n) + h(n)$.</li>
+<li><b>Step 1 — Expand $S$ ($0+6=6$):</b> Queue = $A(2+0=2),\; B(1+6=7),\; G(9+0=9)$.</li>
+<li><b>Step 2 — Expand $A$ ($f=2$):</b> Adds $C(4+4=8)$ and $D\text{ via }A$:
+<div class="math-line">$$g(D) = 2 + 3 = 5 \implies f(D\text{ via }A) = 5 + 1 = \mathbf{6}$$</div></li>
+<li><b>Step 3 — Expand $D\text{ via }A$ ($f=6$):</b> Adds $G(9+0=9)$. Next lowest in queue is $B(7)$.</li>
+<li><b>Step 4 — Expand $B$ ($f=7$):</b> Adds $E(5+10=15)$ and $D\text{ via }B$:
+<div class="math-line">$$g(D) = 1 + 2 = 3 \implies f(D\text{ via }B) = 3 + 1 = \mathbf{4}$$</div></li>
+<li><b>Step 5 — Expand $D\text{ via }B$ ($f=4$):</b> Adds $G\text{ via }B\text{–}D$:
+<div class="math-line">$$g(G) = 1 + 2 + 4 = 7 \implies f(G) = 7 + 0 = \mathbf{7}$$</div>
+Since $7 \lt C(8) \lt G(9)$, A* pops $G(7)$ and returns optimal path <b>$S \to B \to D \to G$ (cost 7)</b>.</li>
+</ol>
+E: Even though $D$ is first reached via $A$ ($g=5, f=6$), A* later expands $B$ ($f=7$), finds the cheaper route $S\to B\to D$ ($g=3, f=4$), and reaches the optimal cost-7 goal.
+
+=== essay | sub=5.3 | src=past:fay-guide proof | marks=2
+Q: Suppose $h_1(n)$ and $h_2(n)$ are both <b>admissible heuristics</b>. Prove that $h_3(n) = \dfrac{h_1(n) + h_2(n)}{2}$ is also admissible, and state why admissibility is required for A* search.
+R: Defines admissibility: $0 \le h(n) \le h^*(n)$ for every node $n$ (and $h(G)=0$ for any goal $G$)
+R: Writes both bounds: $0 \le h_1(n) \le h^*(n)$ and $0 \le h_2(n) \le h^*(n)$
+R: Adds inequalities to get $0 \le h_1(n) + h_2(n) \le 2h^*(n)$ and divides by 2 to obtain $0 \le h_3(n) \le h^*(n)$
+R: Notes goal boundary $h_3(G) = (0+0)/2 = 0$
+R: Explains why admissibility matters: ensures A* never overestimates the optimal path and therefore guarantees optimality
+M: <p>By definition, a heuristic $h(n)$ is <b>admissible</b> if $0 \le h(n) \le h^*(n)$ for every node $n$ in the search space (where $h^*(n)$ is the true minimum cost from $n$ to the goal, forcing $h(G) = 0$ for any goal $G$).</p><p>Since $h_1$ and $h_2$ are both admissible, for every node $n$ we have $0 \le h_1(n) \le h^*(n)$ and $0 \le h_2(n) \le h^*(n)$. Adding the two inequalities gives $0 \le h_1(n) + h_2(n) \le 2\,h^*(n)$. Dividing through by $2$ yields $0 \le \frac{h_1(n)+h_2(n)}{2} \le h^*(n)$, i.e., $0 \le h_3(n) \le h^*(n)$, and for any goal $G$, $h_3(G) = \frac{0+0}{2} = 0$. Therefore, $h_3(n)$ is admissible.</p><p>Admissibility is required in A* search to guarantee <b>optimality</b>: because an admissible heuristic never overestimates remaining cost, no node along an optimal path can have its $f$-value inflated above the true optimal cost, preventing A* from popping a suboptimal goal first.</p>
+E: Directly applies the slide p. 28 admissibility inequality $0 \le h(n) \le h^*(n)$.
+
+=== mcq | sub=5.4 | src=gen
+Q: According to the Slide p. 37 comparison table, which pair of search algorithms are <b>BOTH complete and optimal</b>?
+* IDS and A* || Correct: BFS, IDS, and A* are all marked YES for Complete? and YES for Optimal? in Slide p. 37.
+- DFS and A* || DFS is neither complete nor optimal in the comparison table.
+- Greedy and BFS || Greedy best-first search is neither complete nor optimal.
+- DFS and Greedy || Neither DFS nor Greedy is complete or optimal.
+E: Slide p. 37: Complete &amp; Optimal = YES for BFS, IDS, and A*; NO for DFS and Greedy.
+
+=== mcq | sub=5.4 | src=gen
+Q: In the Slide p. 37 comparison table, which two search algorithms share worst-case time complexity <b>$O(b^m)$</b>?
+- BFS and A* || Both BFS and A* have worst-case time complexity $O(b^d)$, not $O(b^m)$.
+* DFS and Greedy || Correct: both DFS and Greedy can descend to maximum depth $m$, giving $O(b^m)$ worst-case time.
+- IDS and Greedy || IDS has time complexity $O(b^d)$, whereas Greedy has $O(b^m)$.
+- BFS and IDS || Both BFS and IDS have time complexity $O(b^d)$, not $O(b^m)$.
+E: Slide p. 37: DFS and Greedy both depend on maximum state-space depth $m$ ($O(b^m)$ time); BFS, IDS, and A* depend on optimal solution depth $d$ ($O(b^d)$ time).
+
+=== mcq | sub=5.4 | src=gen
+Q: Which algorithm in the Slide p. 37 table achieves <b>linear space complexity $O(bd)$</b> while remaining both complete and optimal?
+- A* search || A* is complete and optimal, but keeps all nodes in memory with exponential space $O(b^d)$.
+- Breadth-first search (BFS) || BFS is complete and optimal (for uniform costs), but requires exponential space $O(b^d)$.
+* Iterative deepening search (IDS) || Correct: IDS combines DFS's linear memory ($O(bd)$) with BFS's completeness and optimality.
+- Depth-first search (DFS) || DFS uses linear space $O(bm)$, but it is neither complete nor optimal.
+E: Slide p. 37: IDS is the unique algorithm in the table that is Complete (YES), Optimal (YES), and uses linear space $O(bd)$.
+
+=== mcq | sub=5.4 | src=gen
+Q: What happens to <b>A* search</b> ($f(n) = g(n) + h(n)$) if the heuristic is set to $h(n) = 0$ for every node $n$?
+- It becomes Greedy best-first search and loses optimality || Greedy uses $f(n)=h(n)$; setting $h(n)=0$ leaves $f(n)=g(n)$, which is still optimal.
+- It becomes Depth-first search with linear space $O(bm)$ || $f(n)=g(n)$ expands lowest path cost first in a priority queue, not LIFO depth-first.
+- It fails to terminate because $h(n)=0$ violates admissibility || Since $0 \le 0 \le h^*(n)$, the zero heuristic is trivially admissible (though uninformed).
+* It expands nodes strictly by path cost $g(n)$ (Uniform-Cost Search) || Correct: $f(n) = g(n) + 0 = g(n)$ turns A* into uninformed Uniform-Cost Search, still optimal.
+E: Because $h(n)=0$ satisfies $0 \le h(n) \le h^*(n)$, A* remains optimal and reduces to Uniform-Cost Search ($f(n)=g(n)$).
+
+=== tf | sub=5.4 | src=gen
+Q: In the Lecture 5 comparison table (Slide p. 37), both BFS and A* have worst-case time complexity $O(b^d)$ and space complexity $O(b^d)$.
+ANS: true
+E: Slide p. 37 lists Time = $O(b^d)$ and Space = $O(b^d)$ for both BFS and A* (though in practice a good heuristic dramatically reduces the nodes A* actually expands).
+
+=== essay | sub=5.4 | src=past:final-ai | marks=3
+Q: Compare <b>Greedy Best-First Search</b> and <b>A* Search</b> across evaluation function, expansion strategy, completeness, optimality, time complexity, and space complexity. Support your comparison with the Romania (Arad → Bucharest) example.
+R: Evaluation function: Greedy uses $f(n) = h(n)$; A* uses $f(n) = g(n) + h(n)$
+R: Strategy: Greedy expands the node closest to the goal (ignores $g$); A* avoids expensive paths by combining cost paid so far $g(n)$ and estimated remaining cost $h(n)$
+R: Completeness: Greedy is NO (can loop, e.g., Iasi ↔ Neamt); A* is YES (unless infinitely many nodes have $f \lt f(G)$)
+R: Optimality: Greedy is NO; A* is YES when using an admissible heuristic ($0 \le h(n) \le h^*(n)$)
+R: Complexities: Greedy Time/Space = $O(b^m)$ / $O(b^m)$; A* Time/Space = $O(b^d)$ / $O(b^d)$ (both keep all nodes in memory)
+R: Romania example: Greedy takes Arad → Sibiu → Fagaras → Bucharest (cost 450, suboptimal); A* takes Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest (cost 418, optimal, 32 shorter)
+M: <p>Both <b>Greedy best-first search</b> and <b>A* search</b> are informed best-first search strategies implemented with a priority queue, but they differ fundamentally in how they evaluate nodes:</p><ul><li><b>Evaluation function &amp; strategy:</b> Greedy uses $f(n) = h(n)$ and always expands the node that looks closest to the goal, ignoring cost already spent. A* uses $f(n) = g(n) + h(n)$, balancing actual cost from the start $g(n)$ with estimated remaining cost $h(n)$ to avoid already-expensive paths.</li><li><b>Completeness:</b> Greedy is <b>not complete</b> because it can get stuck in infinite loops (e.g., Iasi → Neamt → Iasi → Neamt). A* is <b>complete</b> (unless infinitely many nodes satisfy $f \lt f(G)$).</li><li><b>Optimality:</b> Greedy is <b>not optimal</b>. A* is <b>optimal</b> provided its heuristic $h(n)$ is admissible ($0 \le h(n) \le h^*(n)$).</li><li><b>Time &amp; space complexity:</b> Greedy is $O(b^m)$ time and $O(b^m)$ space; A* is $O(b^d)$ time and $O(b^d)$ space. Both keep all generated nodes in memory, and both benefit dramatically from a good heuristic.</li><li><b>Romania example (Arad → Bucharest):</b> Greedy expands Fagaras ($h=176$) over Rimnicu Vilcea ($h=193$) and returns Arad → Sibiu → Fagaras → Bucharest (cost <b>450</b>). A* holds Bucharest (450) in the queue, expands Pitesti ($f=417$), and returns the optimal path Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest (cost <b>418</b>, 32 shorter).</li></ul>
+E: Classic Past Final AI essay question synthesizing Slide pp. 8, 14–15, 27–34, and 36–37.
+
+=== essay | sub=5.4 | src=twin:fay-guide inadmissibility | marks=3
+Q: <p>Consider the directed weighted graph below from start <b>S</b> to goal <b>G</b> with heuristic $h(S)=5,\; h(X)=6,\; h(Y)=1,\; h(G)=0$:</p>
+<figure class="fig"><svg viewBox="0 0 460 155" width="460" role="img" aria-label="Directed graph S to X cost 2, S to Y cost 5, X to G cost 3, Y to G cost 2 with heuristics S 5, X 6, Y 1, G 0">
+<rect x="4" y="4" width="452" height="147" rx="10" class="f-card"/><rect x="4" y="4" width="452" height="147" rx="10" class="s-line"/>
+<line x1="66" y1="78" x2="226" y2="38" class="s-accent" stroke-width="2"/><text x="136" y="49" font-size="11" font-weight="700" class="f-accent">2</text>
+<line x1="66" y1="78" x2="226" y2="118" class="s-warn" stroke-width="2"/><text x="136" y="114" font-size="11" font-weight="700" class="f-warn">5</text>
+<line x1="226" y1="38" x2="394" y2="78" class="s-accent" stroke-width="2"/><text x="312" y="49" font-size="11" font-weight="700" class="f-accent">3</text>
+<line x1="226" y1="118" x2="394" y2="78" class="s-warn" stroke-width="2"/><text x="312" y="114" font-size="11" font-weight="700" class="f-warn">2</text>
+<circle cx="66" cy="78" r="16" class="f-accent2" opacity=".3"/><circle cx="66" cy="78" r="16" class="s-accent2" stroke-width="2"/><text x="61" y="83" font-size="12" font-weight="700">S</text><text x="52" y="108" font-size="10" class="t-muted">h=5</text>
+<circle cx="226" cy="38" r="16" class="f-card"/><circle cx="226" cy="38" r="16" class="s-hot" stroke-width="2"/><text x="221" y="43" font-size="12" font-weight="700">X</text><text x="212" y="17" font-size="10" class="f-hot">h=6</text>
+<circle cx="226" cy="118" r="16" class="f-card"/><circle cx="226" cy="118" r="16" class="s-warn" stroke-width="2"/><text x="221" y="123" font-size="12" font-weight="700">Y</text><text x="212" y="146" font-size="10" class="t-muted">h=1</text>
+<circle cx="394" cy="78" r="17" class="f-hot" opacity=".3"/><circle cx="394" cy="78" r="17" class="s-hot" stroke-width="2.2"/><text x="388" y="83" font-size="12" font-weight="700" class="f-hot">G</text><text x="380" y="108" font-size="10" class="f-hot">h=0</text>
+</svg></figure>
+<p>(a) Determine whether $h$ is admissible by comparing $h(n)$ with $h^*(n)$ for every node.<br/>(b) Trace A* search step by step and state the path and cost A* returns.<br/>(c) Explain why A* failed to return the optimal path.</p>
+R: Computes true shortest remaining costs $h^*$: $h^*(G)=0,\; h^*(Y)=2,\; h^*(X)=3,\; h^*(S)=5$
+R: Identifies $h$ as inadmissible because $h(X)=6 \gt h^*(X)=3$ (overestimates)
+R: Traces A*: expand $S(5)$ → $Y(5+1=6),\; X(2+6=8)$; expand $Y(6)$ → $G(7+0=7)$; pop $G(7)$ since $7 \lt 8$
+R: States A* returns suboptimal path $S \to Y \to G$ (cost 7) instead of optimal $S \to X \to G$ (cost 5)
+R: Explains cause: overestimating $h(X)$ inflated $f(X)=8$ above the suboptimal goal $f(G)=7$, causing A* to pop the suboptimal goal first
+M: <p><b>(a) Admissibility check:</b> True minimum costs to $G$ are $h^*(G)=0$, $h^*(Y)=2$, $h^*(X)=3$, and $h^*(S)=\min(2+3,\,5+2)=5$. Comparing with $h$: $h(S)=5\le 5$, $h(Y)=1\le 2$, $h(G)=0\le 0$, but $h(X)=6 \gt h^*(X)=3$. Because $h(X)$ overestimates the true remaining cost, $h$ is <b>not admissible</b>.</p><p><b>(b) A* trace:</b> (1) Expand $S$ ($f=0+5=5$) → frontier: $Y$ ($f=5+1=6$) and $X$ ($f=2+6=8$). (2) Pop lowest $f$, which is $Y(6)$ → generates $G$ via $Y$ with $f=(5+2)+0=7$. (3) Frontier holds $G(7)$ and $X(8)$; since $7 \lt 8$, A* pops $G(7)$ and halts, returning <b>$S \to Y \to G$ with cost 7</b>.</p><p><b>(c) Why A* failed:</b> Because $h(X)$ overestimated $h^*(X)=3$ as $6$, it inflated $f(X)=8$ above the suboptimal goal's cost $7$. A* therefore selected the suboptimal goal before ever expanding $X$ on the true optimal path $S \to X \to G$ (cost 5).</p>
+E: Clean twin of the Fay-guide inadmissibility trap, showing in 3 steps why $h(n) \le h^*(n)$ is essential for A* optimality.

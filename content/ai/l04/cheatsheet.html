@@ -1,0 +1,48 @@
+<div class="grid two">
+<div class="tile"><h4>4.1 · Search Infrastructure &amp; Cost Formulas</h4>
+<ul>
+<li><b>Uninformed (blind) vs. Informed (heuristic):</b> Blind uses only the problem definition (generate successors + goal test); informed uses heuristics to rank non-goal states as more promising.</li>
+<li><b>Key principle:</b> All search strategies differ solely by <b>the order in which nodes are expanded</b>.</li>
+<li><b>4 Node fields:</b> <code>n.STATE</code>, <code>n.PARENT</code>, <code>n.ACTION</code>, <code>n.PATH-COST</code> ($g(n)$).</li>
+<li><b>Queue ops:</b> <code>EMPTY</code>, <code>INSERT</code>, <code>POP</code>. Variants: <b>FIFO</b> (BFS), <b>LIFO/Stack</b> (DFS/DLS), <b>Priority Queue</b> (UCS).</li>
+<li><b>Cost relation:</b> $\text{Total Cost} = \text{Search Cost} + \text{Path Cost}$ (Search cost = time + memory).</li>
+</ul></div>
+<div class="tile"><h4>Complexity Symbols &amp; Formulas (Memorize!)</h4>
+<ul>
+<li>$b$: maximum branching factor · $d$: depth of shallowest/least-cost solution · $m$: maximum state-space depth (may be $\infty$) · $L$: DLS depth bound · $C^*$: optimal solution cost · $\epsilon &gt; 0$: minimum step cost.</li>
+<li><b>BFS:</b> $1 + b + b^2 + \dots + b^d = O(b^d)$ time &amp; space.</li>
+<li><b>UCS:</b> $O\!\left(b^{1 + \lfloor C^*/\epsilon \rfloor}\right)$ time &amp; space.</li>
+<li><b>DFS:</b> $O(b^m)$ time · $O(bm)$ <b>linear</b> space.</li>
+<li><b>DLS:</b> $O(b^L)$ time · $O(bL)$ space.</li>
+<li><b>IDS:</b> $O(b^d)$ time · $O(bd)$ <b>linear</b> space.</li>
+</ul></div>
+</div>
+
+<table class="compare">
+<thead><tr><th>Algorithm</th><th>Frontier</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th><th>Main Trade-off / Use Case</th></tr></thead>
+<tbody>
+<tr><td><b>BFS</b></td><td>FIFO Queue</td><td><b>Yes</b> (finite $b$)</td><td><b>Yes</b> (cost = 1)</td><td>$O(b^d)$</td><td>$O(b^d)$</td><td>Shortest hops; worst memory (stores every level)</td></tr>
+<tr><td><b>UCS</b></td><td>Priority Queue ($g$)</td><td><b>Yes</b> ($\epsilon &gt; 0$)</td><td><b>Yes</b> ($g$ nondec.)</td><td>$O(b^{1+\lfloor C^*/\epsilon \rfloor})$</td><td>$O(b^{1+\lfloor C^*/\epsilon \rfloor})$</td><td>Dijkstra variant; optimal on weighted graphs</td></tr>
+<tr><td><b>DFS</b></td><td>LIFO Stack</td><td><b>No</b></td><td><b>No</b></td><td>$O(b^m)$</td><td>$O(bm)$</td><td>Linear memory; risks infinite "blind alley"</td></tr>
+<tr><td><b>DLS</b></td><td>LIFO (limit $L$)</td><td><b>No</b> ($d \le L$ only)</td><td><b>No</b></td><td>$O(b^L)$</td><td>$O(bL)$</td><td>Guarantees termination if depth $L$ known</td></tr>
+<tr><td><b>IDS</b></td><td>LIFO ($l=0,1,\dots$)</td><td><b>Yes</b> (finite $b$)</td><td><b>Yes</b> (cost = 1)</td><td>$O(b^d)$</td><td>$O(bd)$</td><td>Combines BFS + DFS; preferred for large space &amp; unknown $d$; wasted upper-level work</td></tr>
+</tbody></table>
+
+<div class="grid two">
+<div class="tile"><h4>Graph Tracing Checklist (CLO 2 — 18/35 Marks!)</h4>
+<ol>
+<li><b>Check tie-breaking rule</b> (usually alphabetical, left-to-right).</li>
+<li><b>BFS:</b> Enqueue at back, pop from front; ignore edge weights when choosing order; sum weights only at the end to check if optimal.</li>
+<li><b>UCS:</b> Always store cumulative $g(n) = g(\text{parent}) + \text{edge}$; pop smallest $g(n)$; <b>only stop when goal is POPPED</b>, never when generated!</li>
+<li><b>DFS:</b> Push children so alphabetically first sits on <b>top</b> of stack; mark visited to avoid cycles on graphs.</li>
+<li><b>IDS:</b> Run full DLS from root for $l = 0$, then $l = 1$, then $l = 2, \dots$ until goal depth $d$.</li>
+</ol></div>
+<div class="tile"><h4>Classic Exam Traps to Avoid</h4>
+<ul>
+<li>BFS is <b>NOT optimal</b> on weighted graphs (e.g. Past 2023 D5: BFS returns cost 10 vs. UCS optimal cost 8).</li>
+<li>DFS space is <b>$O(bm)$</b> (linear), NOT $O(b^m)$; IDS space is <b>$O(bd)$</b>, NOT $O(b^d)$.</li>
+<li>IDS time is still <b>$O(b^d)$</b> — wasted upper-level expansions do NOT change Big-O.</li>
+<li>DLS guarantees <b>termination</b>, NOT completeness.</li>
+<li>Best uninformed space: <b>IDS</b> ($O(bd)$) / <b>DFS</b> ($O(bm)$); worst space: <b>BFS</b> ($O(b^d)$).</li>
+</ul></div>
+</div>

@@ -1,0 +1,233 @@
+<h3>Data Splitting: Training, Validation &amp; Testing <span class="src">p. 38</span></h3>
+<p>To measure how well a model generalizes to unseen data, we divide the dataset into three distinct subsets (illustrative ratios <b>70% / 15% / 15%</b>):</p>
+<table class="compare"><thead><tr><th>Split</th><th>Illustrative Share</th><th>Exact Role</th><th>Never Do This</th></tr></thead><tbody>
+<tr><td><b>Training set</b></td><td>70%</td><td>Fit <b>model parameters</b> and fit <b>preprocessing</b> (medians, scalers, encoders)</td><td>Do not treat training accuracy as final performance</td></tr>
+<tr><td><b>Validation set</b></td><td>15%</td><td>Choose <b>models</b>, tune <b>hyperparameters</b>, and pick <b>thresholds</b></td><td>Do not select models using the test set</td></tr>
+<tr><td><b>Testing set</b></td><td>15%</td><td>Estimate <b>final generalization</b> on completely untouched data</td><td>Never touch during training, scaling, or tuning</td></tr>
+</tbody></table>
+<ul>
+<li><b>Cross-validation:</b> Repeats training and validation across multiple <b>folds</b> when data is limited, giving a more reliable estimate.</li>
+<li><b>Special split rules:</b> Ratios are illustrative—use <b>time-aware</b> splits (e.g. train on past months, test on future months) or <b>group-aware</b> splits (e.g. keep all records of one patient in the same split) when required.</li>
+</ul>
+
+<h3>Generalization &amp; Model Fit: Underfitting vs. Overfitting <span class="src">p. 39</span></h3>
+<table class="compare"><thead><tr><th>Fit Regime</th><th>Training Error</th><th>Validation Error</th><th>Cause &amp; Diagnosis</th></tr></thead><tbody>
+<tr><td><b>Underfitting</b></td><td><b>High</b></td><td><b>High</b></td><td>Model is <b>too simple</b> to capture the underlying pattern</td></tr>
+<tr><td><b>Good Fit</b></td><td><b>Acceptably low</b></td><td><b>Acceptably low</b></td><td>Captures true pattern and generalizes well to unseen data</td></tr>
+<tr><td><b>Overfitting</b></td><td><b>Low</b></td><td><b>Substantially higher</b></td><td>Model memorizes training noise; fails to generalize</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 192" width="660" role="img" aria-label="Three curve panels illustrating Underfitting with a straight line, Good Fit with a smooth curve, and Overfitting with a jagged curve memorizing every training point">
+<!-- Panel 1: Underfitting -->
+<rect x="6" y="6" width="206" height="180" rx="10" class="f-card"/>
+<rect x="6" y="6" width="206" height="180" rx="10" class="s-warn" stroke-width="1.5"/>
+<text x="20" y="27" font-size="12.5" font-weight="700" class="f-warn">Underfitting (Too Simple)</text>
+<line x1="24" y1="142" x2="196" y2="142" class="s-line" stroke-width="1.3"/>
+<line x1="24" y1="44" x2="24" y2="142" class="s-line" stroke-width="1.3"/>
+<!-- Curved data points -->
+<circle cx="40" cy="126" r="4" class="f-accent2"/>
+<circle cx="64" cy="94" r="4" class="f-accent2"/>
+<circle cx="92" cy="72" r="4" class="f-accent2"/>
+<circle cx="122" cy="64" r="4" class="f-accent2"/>
+<circle cx="152" cy="72" r="4" class="f-accent2"/>
+<circle cx="178" cy="96" r="4" class="f-accent2"/>
+<!-- Rigid straight line -->
+<line x1="34" y1="100" x2="188" y2="78" class="s-warn" stroke-width="2.4"/>
+<text x="20" y="162" font-size="10.5" class="f-warn">Train err: HIGH · Val err: HIGH</text>
+<text x="20" y="177" font-size="9.5" class="t-muted">Misses the real trend</text>
+
+<!-- Panel 2: Good Fit -->
+<rect x="227" y="6" width="206" height="180" rx="10" class="f-card"/>
+<rect x="227" y="6" width="206" height="180" rx="10" class="s-accent" stroke-width="1.8"/>
+<text x="241" y="27" font-size="12.5" font-weight="700" class="f-accent">Good Fit (Balanced)</text>
+<line x1="245" y1="142" x2="417" y2="142" class="s-line" stroke-width="1.3"/>
+<line x1="245" y1="44" x2="245" y2="142" class="s-line" stroke-width="1.3"/>
+<circle cx="261" cy="126" r="4" class="f-accent2"/>
+<circle cx="285" cy="94" r="4" class="f-accent2"/>
+<circle cx="313" cy="72" r="4" class="f-accent2"/>
+<circle cx="343" cy="64" r="4" class="f-accent2"/>
+<circle cx="373" cy="72" r="4" class="f-accent2"/>
+<circle cx="399" cy="96" r="4" class="f-accent2"/>
+<!-- Smooth quadratic curve -->
+<path d="M 258 128 Q 340 34, 404 102" fill="none" class="s-accent" stroke-width="2.6"/>
+<text x="241" y="162" font-size="10.5" class="f-accent">Train err: LOW · Val err: LOW</text>
+<text x="241" y="177" font-size="9.5" class="t-muted">Generalizes to new data</text>
+
+<!-- Panel 3: Overfitting -->
+<rect x="448" y="6" width="206" height="180" rx="10" class="f-card"/>
+<rect x="448" y="6" width="206" height="180" rx="10" class="s-hot" stroke-width="1.5"/>
+<text x="462" y="27" font-size="12.5" font-weight="700" class="f-hot">Overfitting (Too Complex)</text>
+<line x1="466" y1="142" x2="638" y2="142" class="s-line" stroke-width="1.3"/>
+<line x1="466" y1="44" x2="466" y2="142" class="s-line" stroke-width="1.3"/>
+<circle cx="482" cy="126" r="4" class="f-accent2"/>
+<circle cx="506" cy="94" r="4" class="f-accent2"/>
+<circle cx="534" cy="72" r="4" class="f-accent2"/>
+<circle cx="564" cy="64" r="4" class="f-accent2"/>
+<circle cx="594" cy="72" r="4" class="f-accent2"/>
+<circle cx="620" cy="96" r="4" class="f-accent2"/>
+<!-- Wild wiggly curve passing through all dots -->
+<path d="M 482 126 L 496 76 L 506 94 L 522 118 L 534 72 L 548 48 L 564 64 L 580 108 L 594 72 L 608 52 L 620 96" fill="none" class="s-hot" stroke-width="2.2"/>
+<text x="462" y="162" font-size="10.5" class="f-hot">Train err: LOW · Val err: HIGH</text>
+<text x="462" y="177" font-size="9.5" class="t-muted">Memorizes noise in training</text>
+</svg><figcaption>Compare training vs. validation error to diagnose model fit: both high = underfitting; both low = good fit; low training but much higher validation = overfitting.</figcaption></figure>
+<p><b>Overfitting Mitigation (p. 39):</b> Use <b>regularization</b>, <b>simpler models</b>, <b>more representative data</b>, or <b>early stopping</b>. Always select models using <b>validation performance, not test performance</b>.</p>
+<details class="explain"><summary>Explain simply: underfitting vs. overfitting using a student studying for an exam</summary><div>
+<ul>
+<li><b>Underfitting</b> is barely studying at all: you score badly on the practice questions (<b>high training error</b>) AND badly on the real exam (<b>high validation error</b>).</li>
+<li><b>Overfitting</b> is memorizing the exact practice exam answer key word-for-word without understanding the concepts: you get 100% on the practice sheet (<b>low training error</b>), but bomb when the real exam changes the numbers (<b>high validation error</b>).</li>
+<li><b>Good fit</b> is genuinely understanding the principles: you score well on both practice and unseen exam questions.</li>
+</ul></div></details>
+
+<h3>Data Leakage &amp; Class Imbalance <span class="src">p. 40</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Data Leakage</h4><p>Occurs when <b>information unavailable at prediction time</b> enters training or model selection.<br/><b>Examples:</b> Using <b>final exam marks</b> to predict failure <i>before</i> the final exam (p. 40), or <b>fitting a scaler before splitting data</b> (Slide Review Q1—test statistics leak into training).</p></div>
+<div class="tile"><h4>Class Imbalance</h4><p>Occurs when <b>one class is much more frequent than another</b> (e.g. 99 healthy vs. 1 cancer patient).<br/><b>Mitigation:</b> Use appropriate splits, pipelines, <b>class weights</b>, and relevant metrics (Precision, Recall, $F_1$). Any <b>resampling must be performed within training folds only</b>.</p></div>
+</div>
+<details class="explain"><summary>Explain simply: why fitting a scaler before splitting causes leakage (Slide Review Q1)</summary><div>
+<p>Suppose you compute the global mean and standard deviation (or $\min$ and $\max$) across the <b>entire dataset</b> before splitting off the test set. Those scaling parameters now quietly contain information about the unseen test rows—like peeking at the range of final-exam questions while studying. Your test score becomes artificially optimistic and stops measuring true real-world performance. Always <b>split first</b>, fit scalers/imputers/resamplers on the <b>training fold only</b>, then apply them to validation and test data.</p></div></details>
+
+<h3>Classification Performance: Confusion Matrix &amp; Metrics <span class="src">pp. 41–44</span></h3>
+<p>A <b>Confusion Matrix</b> summarizes a classifier's actual vs. predicted outcomes in four cells:</p>
+
+<figure class="fig"><svg viewBox="0 0 640 218" width="640" role="img" aria-label="2 by 2 Confusion Matrix showing Predicted 1 and 0 on rows versus Actual 1 and 0 on columns with TP, FP, FN, and TN">
+<rect x="6" y="6" width="628" height="206" rx="10" class="f-card"/>
+<rect x="6" y="6" width="628" height="206" rx="10" class="s-line"/>
+<!-- Column Header: Actual -->
+<rect x="210" y="18" width="398" height="28" rx="6" class="f-accent2" opacity=".18"/>
+<text x="366" y="37" font-size="13" font-weight="700" class="f-accent2">Actual Value</text>
+<rect x="210" y="50" width="196" height="24" rx="4" class="f-card"/><rect x="210" y="50" width="196" height="24" rx="4" class="s-line"/>
+<text x="272" y="66" font-size="11.5" font-weight="700" class="f-accent2">1 (Positive)</text>
+<rect x="412" y="50" width="196" height="24" rx="4" class="f-card"/><rect x="412" y="50" width="196" height="24" rx="4" class="s-line"/>
+<text x="472" y="66" font-size="11.5" font-weight="700" class="f-accent2">0 (Negative)</text>
+<!-- Row Header: Predicted -->
+<rect x="20" y="78" width="112" height="120" rx="6" class="f-accent2" opacity=".18"/>
+<text x="34" y="142" font-size="12.5" font-weight="700" class="f-accent2">Predicted</text>
+<rect x="136" y="78" width="68" height="57" rx="4" class="f-card"/><rect x="136" y="78" width="68" height="57" rx="4" class="s-line"/>
+<text x="150" y="111" font-size="11.5" font-weight="700" class="f-accent2">1 (Pos)</text>
+<rect x="136" y="141" width="68" height="57" rx="4" class="f-card"/><rect x="136" y="141" width="68" height="57" rx="4" class="s-line"/>
+<text x="148" y="174" font-size="11.5" font-weight="700" class="f-accent2">0 (Neg)</text>
+<!-- Cells -->
+<rect x="210" y="78" width="196" height="57" rx="6" class="f-accent" opacity=".20"/>
+<rect x="210" y="78" width="196" height="57" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<text x="224" y="102" font-size="14" font-weight="700" class="f-accent">TP (True Positive)</text>
+<text x="224" y="122" font-size="10.5" class="t-muted">Actual 1, Predicted 1 ✓</text>
+
+<rect x="412" y="78" width="196" height="57" rx="6" class="f-warn" opacity=".20"/>
+<rect x="412" y="78" width="196" height="57" rx="6" fill="none" class="s-warn" stroke-width="2"/>
+<text x="426" y="102" font-size="14" font-weight="700" class="f-warn">FP (False Positive)</text>
+<text x="426" y="122" font-size="10.5" class="t-muted">Actual 0, Predicted 1 (False alarm)</text>
+
+<rect x="210" y="141" width="196" height="57" rx="6" class="f-hot" opacity=".20"/>
+<rect x="210" y="141" width="196" height="57" rx="6" fill="none" class="s-hot" stroke-width="2"/>
+<text x="224" y="165" font-size="14" font-weight="700" class="f-hot">FN (False Negative)</text>
+<text x="224" y="185" font-size="10.5" class="t-muted">Actual 1, Predicted 0 (Missed!)</text>
+
+<rect x="412" y="141" width="196" height="57" rx="6" class="f-accent" opacity=".20"/>
+<rect x="412" y="141" width="196" height="57" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<text x="426" y="165" font-size="14" font-weight="700" class="f-accent">TN (True Negative)</text>
+<text x="426" y="185" font-size="10.5" class="t-muted">Actual 0, Predicted 0 ✓</text>
+</svg><figcaption>Slide p. 41 confusion matrix layout: diagonal cells (TP, TN) are correct predictions; off-diagonal cells (FP, FN) are errors with different real-world costs.</figcaption></figure>
+<p><b>Error cost example (Cancer Detection, p. 41):</b> A <b>False Negative (FN)</b> misses a real cancer → <b>dangerous</b>; a <b>False Positive (FP)</b> tells a healthy person they have cancer → <b>distressing</b>.</p>
+
+<h4>Four Core Classification Metrics (Slide p. 42 — Memorize for Exam!)</h4>
+<div class="formula">$$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN} \qquad\qquad \text{Precision} = \frac{TP}{TP + FP}$$
+$$\text{Recall} = \frac{TP}{TP + FN} \qquad\qquad F_1 = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$$</div>
+<table class="symbols"><thead><tr><th>Metric</th><th>What It Answers</th><th>Denominator Focus</th></tr></thead><tbody>
+<tr><td><b>Accuracy</b></td><td>Fraction of <b>all</b> predictions that are correct</td><td>All instances ($TP+TN+FP+FN$)</td></tr>
+<tr><td><b>Precision</b></td><td>Fraction of <b>predicted positives</b> that are truly positive</td><td>Predicted positives ($TP + FP$)</td></tr>
+<tr><td><b>Recall</b></td><td>Fraction of <b>actual positives</b> that were detected</td><td>Actual positives ($TP + FN$)</td></tr>
+<tr><td><b>$F_1$-score</b></td><td>Harmonic mean balancing Precision and Recall</td><td>$\text{Precision} + \text{Recall}$</td></tr>
+</tbody></table>
+<ul>
+<li><b>Boundary / zero-denominator rule (p. 42):</b> All four metrics range from $0$ ($0\%$) to $1$ ($100\%$). If a denominator is zero (e.g. $TP + FP = 0$ when a model never predicts positive), <b>explicitly state the convention used</b> (often undefined or set to $0$).</li>
+</ul>
+<details class="explain"><summary>Explain simply: how to never confuse Precision and Recall again</summary><div>
+<p>First, decode any confusion-matrix word in two halves: the <b>second word</b> (Positive/Negative) is what the <b>model predicted</b>; the <b>first word</b> (True/False) tells you whether the model was <b>right or wrong</b>.</p>
+<ul>
+<li><b>Precision ("when the alarm rings, can we trust it?"):</b> Looks only at cases the model called positive ($TP + FP$). Every <b>False Positive</b> (false alarm) drags Precision down.</li>
+<li><b>Recall ("of all real positives out there, how many did we catch?"):</b> Looks only at truly positive cases ($TP + FN$). Every <b>False Negative</b> (missed cancer!) drags Recall down.</li>
+<li><b>$F_1$-score:</b> Combines both so a model cannot cheat by getting 100% on one and 0% on the other.</li>
+</ul></div></details>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (Slide p. 43): 6-Sample Classification Evaluation</div>
+<table class="data"><thead><tr><th>Sample</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>
+<tr><td><b>Actual</b></td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td><b>Predicted</b></td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td><b>Outcome</b></td><td>TP</td><td>FN</td><td>TP</td><td>FP</td><td>TN</td><td>FP</td></tr>
+</tbody></table>
+<ol class="steps">
+<li><b>Count cells:</b> $TP = 2$, $TN = 1$, $FP = 2$, $FN = 1$ (Total $= 6$).</li>
+<li><b>Compute Accuracy, Precision, and Recall:</b>
+<div class="math-line">$$\text{Accuracy} = \frac{TP + TN}{6} = \frac{2 + 1}{6} = \frac{3}{6} = \mathbf{50\%}$$</div>
+<div class="math-line">$$\text{Precision} = \frac{TP}{TP + FP} = \frac{2}{2 + 2} = \frac{2}{4} = \mathbf{50\%} \qquad\qquad \text{Recall} = \frac{TP}{TP + FN} = \frac{2}{2 + 1} = \frac{2}{3} \approx \mathbf{66.7\%}$$</div></li>
+<li><b>Compute $F_1$-score:</b>
+<div class="math-line">$$F_1 = \frac{2 \times 0.50 \times 0.6667}{0.50 + 0.6667} = \frac{0.6667}{1.1667} = \frac{4}{7} \approx \mathbf{57.1\%}$$</div></li>
+</ol>
+<div class="verdict">Answer: TP = 2, TN = 1, FP = 2, FN = 1 → Accuracy = 50%, Precision = 50%, Recall = 66.7%, F1 = 57.1%. Always compute on held-out data.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2 (Past 223 Q30): Spam Classifier Table</div>
+<table class="data"><thead><tr><th>Email</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>
+<tr><td><b>Actual</b></td><td>Spam (S)</td><td>Not Spam (N)</td><td>Spam (S)</td><td>Not Spam (N)</td></tr>
+<tr><td><b>Predicted</b></td><td>Spam (S)</td><td>Spam (S)</td><td>Spam (S)</td><td>Not Spam (N)</td></tr>
+<tr><td><b>Outcome</b></td><td>TP</td><td>FP</td><td>TP</td><td>TN</td></tr>
+</tbody></table>
+<ol class="steps">
+<li><b>Count cells (Positive = Spam):</b> $TP = 2$, $TN = 1$, $FP = 1$, $FN = 0$ (Total $= 4$).</li>
+<li><b>Compute metrics:</b>
+<div class="math-line">$$\text{Accuracy} = \frac{2 + 1}{4} = \frac{3}{4} = \mathbf{75\%} \qquad\qquad \text{Precision} = \frac{2}{2 + 1} = \frac{2}{3} \approx \mathbf{66.7\%} \qquad\qquad \text{Recall} = \frac{2}{2 + 0} = \mathbf{100\%}$$</div></li>
+</ol>
+<div class="verdict">Answer: TP = 2, TN = 1, FP = 1, FN = 0; Accuracy = 75% (Precision = 66.7%, Recall = 100%, F1 = 80%).</div></div>
+
+<h4>Why Accuracy Alone Can Be Misleading (Slide p. 44 &amp; Review Q2)</h4>
+<p>Suppose a dataset has <b>99 healthy patients</b> and <b>1 cancer patient</b>, and a dummy model predicts <b>everyone is healthy</b>:</p>
+<div class="math-line">$$TP = 0,\quad TN = 99,\quad FP = 0,\quad FN = 1 \implies \text{Accuracy} = \frac{99}{100} = \mathbf{99\%},\qquad \text{Recall} = \frac{0}{0 + 1} = \mathbf{0\%}$$</div>
+<p>The model boasts <b>99% accuracy</b> while catching <b>zero cancer cases</b>—a horrible model! On imbalanced data, always inspect <b>Precision, Recall, and $F_1$-score</b> alongside accuracy.</p>
+
+<div class="lab" data-lab="confusionLab"></div>
+
+<h3>Regression Performance Metrics: MAE, MSE &amp; RMSE <span class="src">pp. 45–46</span></h3>
+<p>For continuous predictions $\hat{y}_i$ against actual values $y_i$ across $n$ observations, <b>lower error values indicate better performance</b> on the same evaluation dataset. Always compare against a <b>simple baseline</b> such as predicting the training-set mean.</p>
+<div class="formula">$$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i| \qquad\qquad \text{MSE} = \frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2 \qquad\qquad \text{RMSE} = \sqrt{\text{MSE}}$$</div>
+<table class="compare"><thead><tr><th>Metric</th><th>Definition</th><th>Units</th><th>Key Property</th></tr></thead><tbody>
+<tr><td><b>MAE</b></td><td>Mean of $|y - \hat{y}|$</td><td><b>Original target units</b></td><td>Easy to interpret directly; treats all errors linearly</td></tr>
+<tr><td><b>MSE</b></td><td>Mean of $(y - \hat{y})^2$</td><td><b>Squared target units</b></td><td><b>Penalizes larger errors more strongly</b> (due to squaring)</td></tr>
+<tr><td><b>RMSE</b></td><td>$\sqrt{\text{MSE}}$</td><td><b>Original target units</b></td><td>Penalizes large errors strongly <i>and</i> returns to original units</td></tr>
+</tbody></table>
+<ul>
+<li><b>Boundary cases:</b> If every prediction is exact ($y_i = \hat{y}_i$), then $\text{MAE} = \text{MSE} = \text{RMSE} = 0$. When errors vary in size, $\text{RMSE} \ge \text{MAE}$ because big errors carry extra weight when squared.</li>
+</ul>
+<details class="explain"><summary>Explain simply: when to look at MAE vs. MSE vs. RMSE</summary><div>
+<ul>
+<li><b>MAE</b> is the plain average miss size: if house-price MAE is 2,000 USD, predictions are off by 2,000 USD on average.</li>
+<li><b>MSE</b> squares each miss first—so being off by $10$ hurts $100\times$, whereas being off by $2$ hurts only $4\times$. That makes MSE great when huge mistakes are unacceptable, but its units are squared (e.g. $\text{USD}^2$), which feels awkward to read.</li>
+<li><b>RMSE</b> takes the square root of MSE to bring that big-error penalty right back into readable original units (USD).</li>
+</ul></div></details>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 3 (Slide p. 46): Computing MAE, MSE &amp; RMSE</div>
+<table class="data"><thead><tr><th>$i$</th><th>Actual $y$</th><th>Predicted $\hat{y}$</th><th>$|y - \hat{y}|$</th><th>$(y - \hat{y})^2$</th></tr></thead><tbody>
+<tr><td>1</td><td>10</td><td>12</td><td>2</td><td>4</td></tr>
+<tr><td>2</td><td>20</td><td>18</td><td>2</td><td>4</td></tr>
+<tr><td>3</td><td>30</td><td>29</td><td>1</td><td>1</td></tr>
+<tr><td>4</td><td>40</td><td>43</td><td>3</td><td>9</td></tr>
+<tr><td>5</td><td>50</td><td>48</td><td>2</td><td>4</td></tr>
+</tbody></table>
+<ol class="steps">
+<li><b>MAE:</b>
+<div class="math-line">$$\text{MAE} = \frac{2 + 2 + 1 + 3 + 2}{5} = \frac{10}{5} = \mathbf{2}$$</div></li>
+<li><b>MSE:</b>
+<div class="math-line">$$\text{MSE} = \frac{4 + 4 + 1 + 9 + 4}{5} = \frac{22}{5} = \mathbf{4.4}$$</div></li>
+<li><b>RMSE:</b>
+<div class="math-line">$$\text{RMSE} = \sqrt{4.4} \approx \mathbf{2.10}$$</div></li>
+</ol>
+<div class="verdict">Answer: MAE = 2 (target units), MSE = 4.4 (squared units), RMSE ≈ 2.10 (target units).</div></div>
+
+<div class="lab" data-lab="regMetricsLab"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>NO formulas are given on the ARTI 401 final!</b> Memorize Accuracy, Precision, Recall, $F_1$, MAE, MSE, and RMSE cold.</li>
+<li><b>Past 223 Q15 &amp; Q30 + Past 2024 Q5:</b> Confusion matrix cells (TP/TN/FP/FN), Accuracy, and Precision $= TP/(TP+FP)$ are repeat exam favorites.</li>
+<li><b>Concept traps:</b> 99% accuracy with 0% recall (imbalance); scaler-before-split &amp; future features (data leakage); select models on <b>validation</b>, never on test; resample inside <b>training folds only</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Swapping Precision's denominator ($TP+FP$) with Recall's denominator ($TP+FN$).</li>
+<li>Forgetting to take the <b>square root</b> for RMSE, or claiming MSE has original target units (MSE is in <b>squared</b> units).</li>
+<li>Claiming high training error + high validation error is overfitting—that is <b>underfitting</b>!</li></ul></div>

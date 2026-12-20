@@ -1,0 +1,141 @@
+<h3>How Depth-First Search (DFS) works <span class="src">p. 34</span></h3>
+<p><b>Depth-First Search (DFS)</b> always expands the <b>deepest node in the current frontier</b> of the search tree. The search plunges immediately down to the deepest level until it reaches nodes with no successors; as those nodes finish expanding, they are <b>dropped</b> from the frontier and the search <b>"backs up"</b> (backtracks) to the next deepest node that still has unexplored successors.</p>
+<ul>
+<li><b>Frontier (Fringe) implementation:</b> a <b>LIFO (Last-In, First-Out) queue — also called a stack</b> — so the most recently generated node is chosen next for expansion.</li>
+</ul>
+
+<details class="explain"><summary>Explain simply: how DFS explores like walking a maze with one hand on the wall</summary><div>
+<p>Instead of checking every nearby hallway first (like BFS), DFS picks one corridor and walks all the way to the very end. Only when it hits a dead end does it back up to the last fork in the road and try the next corridor.</p>
+<p>Because the frontier is a <b>stack (LIFO)</b>, each node's children get placed right on <b>top</b> of the stack and are immediately explored before any older cousins sitting lower in the stack.</p></div></details>
+
+<h3>Step-by-step slide trace (Goal = H) <span class="src">pp. 35–44</span></h3>
+<p>Below is the exact slide trace from pp. 35–44 starting at <code>A</code> with <b>Goal = H</b>. Notice how both <b>In</b> and <b>Out</b> operate at the <b>same (left/top) end</b> of the LIFO stack, and notice how fully explored dead-end branches (<code>C</code>, <code>D</code>, then the entire <code>B–C–D–E–F</code> subtree at Step 6!) are <b>discarded from memory</b>.</p>
+
+<figure class="fig"><svg viewBox="0 0 640 245" width="640" role="img" aria-label="DFS slide tree A through I showing depth-first dive down left subtree B-C-D-E-F discarded from memory before backtracking to G and Goal H">
+<!-- Discarded subtree shading -->
+<rect x="78" y="66" width="298" height="168" rx="14" class="f-hot" opacity=".08"/>
+<rect x="78" y="66" width="298" height="168" rx="14" class="s-hot" stroke-dasharray="5 4" opacity=".6"/>
+<text x="92" y="84" font-size="10.5" font-weight="700" class="f-hot">Fully explored &amp; freed from memory (p. 42)</text>
+
+<!-- Edges -->
+<line x1="355" y1="36" x2="235" y2="100" class="s-muted" stroke-width="1.8" stroke-dasharray="4 3"/>
+<line x1="355" y1="36" x2="455" y2="100" class="s-accent" stroke-width="2.6"/>
+<line x1="235" y1="100" x2="125" y2="158" class="s-muted" stroke-width="1.6"/>
+<line x1="235" y1="100" x2="215" y2="158" class="s-muted" stroke-width="1.6"/>
+<line x1="235" y1="100" x2="305" y2="158" class="s-muted" stroke-width="1.6"/>
+<line x1="305" y1="158" x2="345" y2="212" class="s-muted" stroke-width="1.6"/>
+<line x1="455" y1="100" x2="505" y2="158" class="s-accent" stroke-width="2.6"/>
+<line x1="505" y1="158" x2="555" y2="212" class="s-line" stroke-width="1.8"/>
+
+<!-- Nodes -->
+<circle cx="355" cy="36" r="18" class="f-card"/><circle cx="355" cy="36" r="18" class="s-accent" stroke-width="2.4"/><text x="355" y="41" text-anchor="middle" font-size="13" font-weight="700">A</text><text x="380" y="40" font-size="10.5" class="f-accent2">#1</text>
+<circle cx="235" cy="100" r="17" class="f-muted" opacity=".32"/><circle cx="235" cy="100" r="17" class="s-muted" stroke-width="1.8"/><text x="235" y="105" text-anchor="middle" font-size="12.5" class="t-muted">B</text><text x="257" y="104" font-size="10" class="t-muted">#2</text>
+<circle cx="125" cy="158" r="16" class="f-muted" opacity=".32"/><circle cx="125" cy="158" r="16" class="s-muted" stroke-width="1.8"/><text x="125" y="163" text-anchor="middle" font-size="12" class="t-muted">C</text><text x="100" y="186" font-size="10" class="t-muted">#3 (leaf)</text>
+<circle cx="215" cy="158" r="16" class="f-muted" opacity=".32"/><circle cx="215" cy="158" r="16" class="s-muted" stroke-width="1.8"/><text x="215" y="163" text-anchor="middle" font-size="12" class="t-muted">D</text><text x="190" y="186" font-size="10" class="t-muted">#4 (leaf)</text>
+<circle cx="305" cy="158" r="16" class="f-muted" opacity=".32"/><circle cx="305" cy="158" r="16" class="s-muted" stroke-width="1.8"/><text x="305" y="163" text-anchor="middle" font-size="12" class="t-muted">E</text><text x="326" y="162" font-size="10" class="t-muted">#5</text>
+<circle cx="345" cy="212" r="15" class="f-muted" opacity=".32"/><circle cx="345" cy="212" r="15" class="s-muted" stroke-width="1.8"/><text x="345" y="216" text-anchor="middle" font-size="11.5" class="t-muted">F</text><text x="292" y="216" font-size="10" class="t-muted">#6 (leaf)</text>
+
+<circle cx="455" cy="100" r="18" class="f-card"/><circle cx="455" cy="100" r="18" class="s-accent" stroke-width="2.4"/><text x="455" y="105" text-anchor="middle" font-size="13" font-weight="700">G</text><text x="480" y="104" font-size="10.5" class="f-accent2">#7</text>
+<circle cx="505" cy="158" r="18" class="f-accent" opacity=".25"/><circle cx="505" cy="158" r="18" class="s-accent" stroke-width="2.6"/><text x="505" y="163" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">H</text><text x="529" y="162" font-size="10.5" font-weight="700" class="f-accent">#8 Goal</text>
+<circle cx="555" cy="212" r="16" class="f-card"/><circle cx="555" cy="212" r="16" class="s-muted" stroke-dasharray="3 3"/><text x="555" y="216" text-anchor="middle" font-size="12" class="t-muted">I</text><text x="577" y="216" font-size="10" class="t-muted">in stack</text>
+</svg><figcaption>Slide DFS trace (pp. 35–44): DFS dives all the way through B → C, D, E → F, discards that finished subtree from memory, then pops G and reaches Goal H.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (Slides pp. 35–44): LIFO stack &amp; Visited Set trace</div>
+<table class="data">
+<thead><tr><th>Step</th><th>Popped (Top/Left)</th><th>Pushed (Top/Left)</th><th>LIFO Stack Frontier (Top → Bottom)</th><th>Visited Set</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>—</td><td>A</td><td><code>[ A ]</code></td><td><code>( )</code></td></tr>
+<tr><td>1</td><td><b>A</b></td><td>B, G</td><td><code>[ B, G ]</code></td><td><code>( A )</code></td></tr>
+<tr><td>2</td><td><b>B</b></td><td>C, D, E</td><td><code>[ C, D, E, G ]</code></td><td><code>( A, B )</code></td></tr>
+<tr><td>3</td><td><b>C</b> (dead end)</td><td>—</td><td><code>[ D, E, G ]</code></td><td><code>( A, B, C )</code></td></tr>
+<tr><td>4</td><td><b>D</b> (dead end)</td><td>—</td><td><code>[ E, G ]</code></td><td><code>( A, B, C, D )</code></td></tr>
+<tr><td>5</td><td><b>E</b></td><td>F</td><td><code>[ F, G ]</code></td><td><code>( A, B, C, D, E )</code></td></tr>
+<tr><td>6</td><td><b>F</b> (dead end)</td><td>—</td><td><code>[ G ]</code> <i>(subtree B..F freed!)</i></td><td><code>( A, B, C, D, E, F )</code></td></tr>
+<tr><td>7</td><td><b>G</b></td><td>H</td><td><code>[ H ]</code></td><td><code>( A, B, C, D, E, F, G )</code></td></tr>
+<tr><td>8</td><td><b>H (Goal!)</b></td><td>—</td><td><code>[ I ]</code></td><td><code>( A, B, C, D, E, F, G, H )</code></td></tr>
+</tbody></table>
+<div class="verdict">Visited order: A, B, C, D, E, F, G, H · Solution path: A → G → H (depth 2). Notice how the stack held at most 4 nodes at any instant!</div></div>
+
+<h3>Why include DFS? Linear space $O(bm)$ &amp; properties <span class="src">pp. 45–48</span></h3>
+<p>At first glance DFS looks weaker than BFS (it is neither complete nor optimal), yet it has one decisive advantage: <b>memory</b>. Depth-first tree search stores <b>only a single path from the root to a leaf node</b>, along with the remaining unexpanded sibling nodes at each level along that path. As soon as all descendants of an expanded node are explored (as shown in AIMA Fig. 3.11 on p. 45), that node is <b>removed from memory</b>.</p>
+
+<div class="formula">$$\text{Time Complexity} = O(b^m) \qquad\qquad \text{Space Complexity} = O(bm)\;\text{(linear!)}$$</div>
+
+<figure class="fig"><svg viewBox="0 0 640 195" width="640" role="img" aria-label="Left: DFS memory footprint keeping only one path plus unexpanded siblings O(bm). Right: cycle trap A-B-C causing DFS incompleteness">
+<!-- Left card: Memory O(bm) -->
+<rect x="8" y="8" width="380" height="178" rx="10" class="f-card"/><rect x="8" y="8" width="380" height="178" rx="10" class="s-accent" stroke-width="1.8"/>
+<text x="24" y="30" font-size="12.5" font-weight="700" class="f-accent">DFS Memory: Only O(bm) nodes kept</text>
+<text x="24" y="46" font-size="10.5" class="t-muted">Finished left branches (dashed) are freed from RAM</text>
+
+<!-- Tree inside left card -->
+<line x1="175" y1="68" x2="115" y2="108" class="s-muted" stroke-dasharray="3 3"/>
+<line x1="175" y1="68" x2="235" y2="108" class="s-accent" stroke-width="2.4"/>
+<line x1="235" y1="108" x2="195" y2="152" class="s-accent" stroke-width="2.4"/>
+<line x1="235" y1="108" x2="275" y2="152" class="s-accent2" stroke-width="1.8"/>
+<circle cx="175" cy="68" r="12" class="f-accent" opacity=".25"/><circle cx="175" cy="68" r="12" class="s-accent" stroke-width="2"/><text x="175" y="72" text-anchor="middle" font-size="10" font-weight="700">A</text>
+<circle cx="115" cy="108" r="12" class="f-card"/><circle cx="115" cy="108" r="12" class="s-muted" stroke-dasharray="3 3"/><text x="115" y="112" text-anchor="middle" font-size="10" class="t-muted">B</text>
+<text x="64" y="136" font-size="9.5" class="t-muted">freed!</text>
+<circle cx="235" cy="108" r="12" class="f-accent" opacity=".25"/><circle cx="235" cy="108" r="12" class="s-accent" stroke-width="2"/><text x="235" y="112" text-anchor="middle" font-size="10" font-weight="700">C</text>
+<circle cx="195" cy="152" r="12" class="f-accent" opacity=".25"/><circle cx="195" cy="152" r="12" class="s-accent" stroke-width="2"/><text x="195" y="156" text-anchor="middle" font-size="10" font-weight="700">F</text>
+<circle cx="275" cy="152" r="12" class="f-accent2" opacity=".22"/><circle cx="275" cy="152" r="12" class="s-accent2" stroke-width="2"/><text x="275" y="156" text-anchor="middle" font-size="10" font-weight="700">G</text>
+<text x="296" y="156" font-size="9.5" class="f-accent2">sibling</text>
+<text x="296" y="168" font-size="9.5" class="f-accent2">waiting</text>
+<text x="24" y="176" font-size="10.5" class="f-accent">Current path (A→C→F) + siblings ≤ b·m</text>
+
+<!-- Right card: Cycle / Infinite branch -->
+<rect x="404" y="8" width="228" height="178" rx="10" class="f-card"/><rect x="404" y="8" width="228" height="178" rx="10" class="s-hot" stroke-width="1.8"/>
+<text x="420" y="30" font-size="12.5" font-weight="700" class="f-hot">Why DFS is NOT Complete</text>
+<text x="420" y="46" font-size="10.5" class="t-muted">Cycles or infinite depth (p. 46)</text>
+<line x1="518" y1="74" x2="468" y2="132" class="s-hot" stroke-width="2"/>
+<line x1="518" y1="74" x2="568" y2="132" class="s-hot" stroke-width="2"/>
+<line x1="468" y1="132" x2="568" y2="132" class="s-hot" stroke-width="2"/>
+<circle cx="518" cy="74" r="14" class="f-card"/><circle cx="518" cy="74" r="14" class="s-hot" stroke-width="2"/><text x="518" y="79" text-anchor="middle" font-size="11" font-weight="700">A</text>
+<circle cx="468" cy="132" r="14" class="f-card"/><circle cx="468" cy="132" r="14" class="s-hot" stroke-width="2"/><text x="468" y="137" text-anchor="middle" font-size="11" font-weight="700">B</text>
+<circle cx="568" cy="132" r="14" class="f-card"/><circle cx="568" cy="132" r="14" class="s-hot" stroke-width="2"/><text x="568" y="137" text-anchor="middle" font-size="11" font-weight="700">C</text>
+<text x="518" y="164" text-anchor="middle" font-size="10.5" class="f-hot">A → B → C → A → … loops forever</text>
+<text x="518" y="178" text-anchor="middle" font-size="10" class="t-muted">or gets lost in a "blind alley"</text>
+</svg><figcaption>DFS trade-off (pp. 45–48): linear memory $O(bm)$ by freeing finished subtrees, but vulnerable to infinite branches and cycles.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: comparing BFS memory ($b^d$) vs. DFS memory ($bm$) with real numbers</summary><div>
+<p>Suppose branching factor $b = 10$ and depth $d = m = 6$:</p>
+<div class="math-line">$$\text{BFS space} \approx b^d = 10^6 = 1{,}000{,}000\text{ nodes}$$</div>
+<div class="math-line">$$\text{DFS space} \approx b \times m = 10 \times 6 = 60\text{ nodes}$$</div>
+<p>That is the difference between storing <b>one million</b> cards versus <b>sixty</b> cards! The catch is that DFS can plunge down an endless branch (a <b>blind alley</b>) or spin forever around a loop like $A \to B \to C \to A$ (unless modified to avoid repeated states along the current path) — and even if it finds a goal, it might stumble onto a deep, expensive goal before checking a shallow, cheap goal on another branch.</p></div></details>
+
+<div class="grid two">
+<div class="tile"><h4>Advantages of DFS (p. 48)</h4><ul>
+<li><b>Much less memory ($O(bm)$):</b> only nodes along the current path (plus unexpanded siblings) are stored.</li>
+<li><b>Lucky fast finds:</b> by chance, DFS may hit a deep solution quickly without examining much of the search space at all.</li>
+</ul></div>
+<div class="tile"><h4>Disadvantages of DFS (pp. 46, 48)</h4><ul>
+<li><b>Blind alley (incomplete):</b> can go deeper and deeper into an infinite or huge useless branch and get lost forever.</li>
+<li><b>Not optimal:</b> may find a deeper or higher-cost goal first.</li>
+<li><b>Terrible time if $m \gg d$:</b> $O(b^m)$ wastes huge time when maximum depth $m$ is much larger than solution depth $d$.</li>
+</ul></div>
+</div>
+
+<h3>BFS vs. DFS comparison table <span class="src">p. 49</span></h3>
+<table class="compare">
+<thead><tr><th>Criterion</th><th>BFS</th><th>DFS</th></tr></thead>
+<tbody>
+<tr><td><b>Frontier data structure</b></td><td>FIFO Queue (oldest first)</td><td>LIFO Stack (newest first)</td></tr>
+<tr><td><b>Expansion order</b></td><td>Shallowest node (level by level)</td><td>Deepest node (branch by branch)</td></tr>
+<tr><td><b>Complete?</b></td><td><b>YES</b> (if $b$ finite)</td><td><b>NO</b> (fails in infinite-depth spaces / loops)</td></tr>
+<tr><td><b>Time complexity</b></td><td>$O(b^d)$</td><td>$O(b^m)$</td></tr>
+<tr><td><b>Space complexity</b></td><td>$O(b^d)$ (exponential)</td><td>$O(bm)$ (<b>linear</b>)</td></tr>
+<tr><td><b>Optimal?</b></td><td><b>YES</b> (if step cost = 1)</td><td><b>NO</b> (may find non-optimal goal first)</td></tr>
+</tbody></table>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Past 223 Q5:</b> Which uninformed search algorithm is <b>NOT complete</b>? → <b>DFS</b>.</li>
+<li><b>Past Final AI (Essay):</b> "Compare BFS vs. DFS" — always include all 5 rows: <b>Frontier (FIFO vs. LIFO)</b>, <b>Completeness</b>, <b>Optimality</b>, <b>Time ($O(b^d)$ vs. $O(b^m)$)</b>, and <b>Space ($O(b^d)$ vs. $O(bm)$)</b>, plus define $b, d, m$!</li>
+<li><b>Why include DFS (p. 47):</b> Its <b>linear space complexity $O(bm)$</b> — stores only a single root-to-leaf path plus unexpanded siblings, freeing finished subtrees.</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Writing DFS space complexity as $O(b^m)$ instead of <b>$O(bm)$</b> — time is exponential ($b^m$), space is linear ($b \cdot m$).</li>
+<li>Writing DFS time complexity as $O(b^d)$ — DFS does not stop at solution depth $d$; it can descend all the way to maximum depth <b>$m$</b>.</li>
+<li>Thinking DFS is always faster than BFS — when $m \gg d$, $O(b^m)$ is dramatically slower than $O(b^d)$.</li>
+</ul></div>

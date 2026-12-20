@@ -1,0 +1,51 @@
+<div class="grid two">
+<div class="tile"><h4>8.1 · Core Concepts, Domains &amp; Suitability</h4><ul>
+<li><b>ES:</b> simulates human-expert decision making via <b>IF–THEN rules</b> (separate KB + control), not procedural code.</li>
+<li><b>Domains:</b> Problem domain (broad field) is always a <b>superset</b> of Knowledge domain (problem-solving expertise).</li>
+<li><b>Pyramid:</b> Raw data → Information (context) → Knowledge (facts + rules) → Decisions.</li>
+<li><b>Famous ES:</b> <b>MYCIN</b> (medicine/backward chaining), <b>DENDRAL</b> (chemistry), <b>CADUCEUS</b> (blood bacteria), <b>EXSYS</b> (ES dev tool), <b>FICO</b> (credit), <b>MS Support</b>, <b>PXDES/CaDet</b> (imaging/cancer).</li>
+<li><b>4 Criteria:</b> Human can solve it · definable solution · narrow scope &amp; manageable depth · documented technique.</li>
+<li><b>Disadvantages:</b> <b>Brittleness</b> (MYCIN can't diagnose broken bone), <b>No meta-knowledge</b>, <b>Knowledge bottleneck</b>. (<i>Fatigue is NOT an ES limit!</i>)</li>
+<li><b>When NOT to use ES:</b> efficient algorithm exists · computation is the challenge · knowledge can't be captured · too costly.</li>
+</ul></div>
+<div class="tile"><h4>8.2 · Team, 4 Phases &amp; Architecture</h4><ul>
+<li><b>5 Roles:</b> Domain expert · <b>Knowledge engineer</b> (interviews, designs, builds, tests ES) · Programmer (LISP/Prolog/OPS5/shells/C++/Java) · <b>Project manager</b> (deliverables &amp; milestones) · End-user (shapes UI).</li>
+<li><b>4 Phases:</b> (1) <b>Analysis</b> (is ES the answer?) → (2) <b>Specification</b> (objectives, inputs, outputs, methodology/IE) → (3) <b>Development</b> (acquire, build KB, verify &amp; validate) → (4) <b>Deployment</b> (loop: use → feedback → fix/update → redevelop).</li>
+<li><b>Verify vs. Validate:</b> Verify = <i>"building the product right?"</i> (accuracy/consistency); Validate = <i>"building the right product?"</i> (usefulness/goals).</li>
+<li><b>Core Architecture:</b> <b>Knowledge Base</b> (long-term facts/rules) + <b>Inference Engine</b> ("brain": applies rules) + <b>User Interface</b> + <b>Explanation Facility</b> (how/why) + <b>Working Memory</b> (current case facts) + Knowledge Acquisition.</li>
+</ul></div>
+</div>
+
+<div class="grid two">
+<div class="tile"><h4>8.3 · Rules, CBR &amp; MYCIN CF Formula (Memorize!)</h4>
+<ul>
+<li><b>6 Rule Kinds:</b> <b>Relation</b> (winter → cold) · <b>Recommendation</b> (take umbrella) · <b>Directive</b> (refuel) · <b>Strategy</b> (step 1 then step 2) · <b>Heuristic</b> (pH &lt; 6 &amp; vinegar smell → acetic acid) · <b>Numeric</b> (age &lt; 18 &amp; withdrawal &gt; 1000).</li>
+<li><b>Decision tree → rules:</b> node = question, branch = answer, root-to-leaf path = one AND rule.</li>
+<li><b>CBR Cycle (by analogy):</b> <b>Retrieve → Adapt → Refine → Execute → Evaluate</b> (Case base, Retriever, Adapter, Refiner, Executer, Evaluator). Examples: <b>CASEY</b>, tech support.</li>
+<li><b>4 Confidence Modes:</b> 0–10 scale · &minus;100 to +100 · Increments · <b>MYCIN formula</b>:</li>
+</ul>
+<div class="formula">$$CF_{\text{combined}} = CF_1 + CF_2 \times (1 - CF_1)$$</div>
+<p class="muted">Examples: $(0.7, 0.5) \to 0.85$ · $(0.8, 0.6) \to 0.92$ · $(0.6, 0.4) \to 0.76$. Commutative; never exceeds $1$.</p>
+</div>
+<div class="tile"><h4>8.4–8.6 · Inference, Conflicts, Meta-Rules, Prolog &amp; DSS</h4><ul>
+<li><b>Inference cycle:</b> Match → Select/fire → Execute (add facts to WM) → Repeat until no rule matches.</li>
+<li><b>3 Conflict Resolution Methods:</b> (1) <b>Highest priority</b> (order/explicit), (2) <b>Most specific</b> (longest matching = most conditions), (3) <b>Most recent data</b> (newest time-tagged fact).</li>
+<li><b>Meta-knowledge:</b> knowledge about ES's own operation/scope/limits &amp; control of domain knowledge. <b>Meta-rule:</b> rule about rules (expert over novice; life over equipment).</li>
+<li><b>Prolog ES:</b> built-in inference engine (theorem prover), search &amp; backtracking, flexible data structures.</li>
+<li><b>ES vs. DSS:</b> ES matches/exceeds human expert in a <b>narrow area</b>; <b>DSS</b> helps decision makers use <b>data &amp; models</b> for <b>semi-structured / unstructured</b> problems.</li>
+<li><b>Modern ES:</b> rules + <b>ontologies</b> (semantic meaning). Every ES is an intelligent agent, <b>not</b> every agent is an ES.</li>
+</ul></div>
+</div>
+
+<table class="compare"><thead><tr><th>Comparison</th><th>Forward Chaining</th><th>Backward Chaining</th></tr></thead><tbody>
+<tr><td><b>Driven by / Direction</b></td><td><b>Data-driven</b> (Data → Goal, bottom-up)</td><td><b>Goal-driven</b> / hypothesis-driven (Goal → Data, top-down)</td></tr>
+<tr><td><b>Starts from</b></td><td>Known facts in working memory</td><td>Desired conclusion / hypothesis</td></tr>
+<tr><td><b>Best for</b></td><td>Finding <b>all possible outcomes</b> (facts known up front)</td><td>Proving a <b>specific goal</b>; <b>diagnostic</b> problems (e.g. MYCIN)</td></tr>
+<tr><td><b>Style / Efficiency</b></td><td>Breadth-first; may fire unneeded rules</td><td>Focused; stacks rules, examines only relevant rules, backtracks on dead ends</td></tr>
+</tbody></table>
+
+<table class="compare"><thead><tr><th>Factor</th><th>Conventional Program</th><th>Expert System</th></tr></thead><tbody>
+<tr><td><b>Control / Solution</b></td><td>Integrated; algorithm; sequential</td><td><b>Knowledge separate from control</b>; rules &amp; inference; opportunistic</td></tr>
+<tr><td><b>Input / Rep. / Mod.</b></td><td>Complete; numeric; difficult to modify; major jumps</td><td><b>Can be incomplete</b>; <b>symbolic</b>; easy to modify; <b>incremental</b></td></tr>
+<tr><td><b>Output / Interface</b></td><td>Final optimal result; command interface</td><td><b>Acceptable recommendation</b>; natural dialogue</td></tr>
+</tbody></table>

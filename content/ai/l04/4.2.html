@@ -1,0 +1,196 @@
+<h3>How Breadth-First Search (BFS) works <span class="src">p. 11</span></h3>
+<p><b>Breadth-First Search (BFS)</b> expands the <b>root node first</b>, then <b>all successors of the root</b> (depth 1), then all their successors (depth 2), and so on. In general, <b>all nodes at a given depth are expanded before any node at the next level</b> — i.e. BFS always expands the <b>shallowest unexpanded node</b>.</p>
+<ul>
+<li><b>Frontier (Fringe) implementation:</b> a <b>FIFO (First-In, First-Out) queue</b>, meaning newly generated successors are inserted at the <b>end</b> of the queue and nodes are popped from the <b>front</b>.</li>
+</ul>
+
+<details class="explain"><summary>Explain simply: how BFS explores like ripples in a pond</summary><div>
+<p>Drop a pebble into calm water: the ripple hits every spot 1 step away before touching anything 2 steps away, and hits everything 2 steps away before reaching 3 steps away. BFS moves through a tree in those exact expanding rings.</p>
+<p>Because new children always join the <b>back of the line (FIFO)</b>, every older sibling on the current level finishes its turn before any deeper child gets expanded.</p></div></details>
+
+<h3>Step-by-step slide trace (Goal = H) <span class="src">pp. 12–21</span></h3>
+<p>Below is the complete trace of the slide tree starting at root <code>A</code> with <b>Goal = H</b>. Children are enqueued left-to-right at the <b>In</b> (left) end of the FIFO frontier and popped from the <b>Out</b> (right) end, matching slides pp. 12–21.</p>
+
+<figure class="fig"><svg viewBox="0 0 640 245" width="640" role="img" aria-label="BFS slide tree A through I showing depth levels 0 to 3 and level-by-level expansion order to Goal H">
+<!-- Level bands -->
+<rect x="14" y="14" width="612" height="46" rx="6" class="f-card" opacity=".55"/>
+<rect x="14" y="70" width="612" height="46" rx="6" class="f-card" opacity=".35"/>
+<rect x="14" y="126" width="612" height="46" rx="6" class="f-card" opacity=".55"/>
+<rect x="14" y="182" width="612" height="46" rx="6" class="f-card" opacity=".35"/>
+<text x="26" y="42" font-size="11" font-weight="700" class="t-muted">Depth 0</text>
+<text x="26" y="98" font-size="11" font-weight="700" class="t-muted">Depth 1</text>
+<text x="26" y="154" font-size="11" font-weight="700" class="t-muted">Depth 2</text>
+<text x="26" y="210" font-size="11" font-weight="700" class="t-muted">Depth 3</text>
+
+<!-- Edges -->
+<line x1="340" y1="37" x2="245" y2="93" class="s-line" stroke-width="2"/>
+<line x1="340" y1="37" x2="435" y2="93" class="s-line" stroke-width="2"/>
+<line x1="245" y1="93" x2="155" y2="149" class="s-line" stroke-width="2"/>
+<line x1="245" y1="93" x2="245" y2="149" class="s-line" stroke-width="2"/>
+<line x1="245" y1="93" x2="340" y2="149" class="s-accent" stroke-width="2.6"/>
+<line x1="435" y1="93" x2="465" y2="149" class="s-line" stroke-width="2"/>
+<line x1="340" y1="149" x2="390" y2="205" class="s-accent" stroke-width="2.6"/>
+<line x1="465" y1="149" x2="525" y2="205" class="s-line" stroke-width="2"/>
+<!-- Highlight solution edges A-B -->
+<line x1="340" y1="37" x2="245" y2="93" class="s-accent" stroke-width="2.6"/>
+
+<!-- Nodes -->
+<circle cx="340" cy="37" r="18" class="f-card"/><circle cx="340" cy="37" r="18" class="s-accent" stroke-width="2.4"/><text x="340" y="42" text-anchor="middle" font-size="13" font-weight="700">A</text><text x="366" y="41" font-size="10.5" class="f-accent2">#1</text>
+<circle cx="245" cy="93" r="18" class="f-card"/><circle cx="245" cy="93" r="18" class="s-accent" stroke-width="2.4"/><text x="245" y="98" text-anchor="middle" font-size="13" font-weight="700">B</text><text x="271" y="97" font-size="10.5" class="f-accent2">#2</text>
+<circle cx="435" cy="93" r="18" class="f-card"/><circle cx="435" cy="93" r="18" class="s-accent2" stroke-width="2"/><text x="435" y="98" text-anchor="middle" font-size="13" font-weight="700">C</text><text x="461" y="97" font-size="10.5" class="f-accent2">#3</text>
+<circle cx="155" cy="149" r="18" class="f-card"/><circle cx="155" cy="149" r="18" class="s-accent2" stroke-width="2"/><text x="155" y="154" text-anchor="middle" font-size="13" font-weight="700">D</text><text x="181" y="153" font-size="10.5" class="f-accent2">#4</text>
+<circle cx="245" cy="149" r="18" class="f-card"/><circle cx="245" cy="149" r="18" class="s-accent2" stroke-width="2"/><text x="245" y="154" text-anchor="middle" font-size="13" font-weight="700">E</text><text x="271" y="153" font-size="10.5" class="f-accent2">#5</text>
+<circle cx="340" cy="149" r="18" class="f-card"/><circle cx="340" cy="149" r="18" class="s-accent" stroke-width="2.4"/><text x="340" y="154" text-anchor="middle" font-size="13" font-weight="700">F</text><text x="366" y="153" font-size="10.5" class="f-accent2">#6</text>
+<circle cx="465" cy="149" r="18" class="f-card"/><circle cx="465" cy="149" r="18" class="s-accent2" stroke-width="2"/><text x="465" y="154" text-anchor="middle" font-size="13" font-weight="700">G</text><text x="491" y="153" font-size="10.5" class="f-accent2">#7</text>
+<circle cx="390" cy="205" r="18" class="f-accent" opacity=".25"/><circle cx="390" cy="205" r="18" class="s-accent" stroke-width="2.6"/><text x="390" y="210" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">H</text><text x="415" y="209" font-size="10.5" font-weight="700" class="f-accent">#8 Goal</text>
+<circle cx="525" cy="205" r="18" class="f-card"/><circle cx="525" cy="205" r="18" class="s-muted" stroke-dasharray="4 3" stroke-width="1.8"/><text x="525" y="210" text-anchor="middle" font-size="13" class="t-muted">I</text><text x="550" y="209" font-size="10" class="t-muted">in frontier</text>
+</svg><figcaption>Slide BFS trace (pp. 12–21): BFS sweeps every level left-to-right (#1–#8). Note that G (#7) is expanded before H (#8) even though H was already discovered from F.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (Slides pp. 12–21): FIFO frontier &amp; Visited Set trace</div>
+<table class="data">
+<thead><tr><th>Step</th><th>Popped (from Out)</th><th>Added (at In)</th><th>FIFO Frontier (In → Out)</th><th>Visited Set (order matters!)</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>—</td><td>A</td><td><code>[ A ]</code></td><td><code>( )</code></td></tr>
+<tr><td>1</td><td><b>A</b></td><td>B, C</td><td><code>[ C, B ]</code></td><td><code>( A )</code></td></tr>
+<tr><td>2</td><td><b>B</b></td><td>D, E, F</td><td><code>[ F, E, D, C ]</code></td><td><code>( A, B )</code></td></tr>
+<tr><td>3</td><td><b>C</b></td><td>G</td><td><code>[ G, F, E, D ]</code></td><td><code>( A, B, C )</code></td></tr>
+<tr><td>4</td><td><b>D</b></td><td>—</td><td><code>[ G, F, E ]</code></td><td><code>( A, B, C, D )</code></td></tr>
+<tr><td>5</td><td><b>E</b></td><td>—</td><td><code>[ G, F ]</code></td><td><code>( A, B, C, D, E )</code></td></tr>
+<tr><td>6</td><td><b>F</b></td><td>H</td><td><code>[ H, G ]</code></td><td><code>( A, B, C, D, E, F )</code></td></tr>
+<tr><td>7</td><td><b>G</b></td><td>I</td><td><code>[ I, H ]</code></td><td><code>( A, B, C, D, E, F, G )</code></td></tr>
+<tr><td>8</td><td><b>H (Goal!)</b></td><td>—</td><td><code>[ I ]</code></td><td><code>( A, B, C, D, E, F, G, H )</code></td></tr>
+</tbody></table>
+<div class="verdict">Visited order: A, B, C, D, E, F, G, H · Solution path: A → B → F → H (depth $d = 3$). Node I remains unexpanded in the frontier.</div></div>
+
+<details class="explain"><summary>Explain simply: why G is visited before H even though F already found H</summary><div>
+<p>When node <code>F</code> is expanded at Step 6, <code>G</code> is <b>already sitting in the queue ahead of <code>H</code></b> because <code>G</code> came from depth 2 (<code>C</code>), while <code>H</code> is at depth 3. In a FIFO queue nobody cuts in line — <code>H</code> joins the back behind <code>G</code>, so <code>G</code> must pop at Step 7 before <code>H</code> pops at Step 8. Slide p. 21 highlights: the Visited Set <b>must be written in the exact expansion order</b>!</p></div></details>
+
+<h3>Properties &amp; complexity of BFS <span class="src">p. 22</span></h3>
+<p>Search-algorithm analysis uses three standard parameters defined on slide p. 22:</p>
+<table class="symbols">
+<thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>$b$</td><td><b>Maximum branching factor</b> of the search tree (maximum number of children any node can have).</td></tr>
+<tr><td>$d$</td><td><b>Depth of the least-cost (shallowest) solution</b>.</td></tr>
+<tr><td>$m$</td><td><b>Maximum depth</b> of the state space (may be $\infty$).</td></tr>
+</tbody></table>
+
+<p>In a tree with branching factor $b$, depth $0$ has $b^0 = 1$ node, depth $1$ has $b^1 = b$ nodes, depth $2$ has $b^2$ nodes, up to $b^d$ nodes at depth $d$:</p>
+<div class="formula">$$\text{Time Complexity} = 1 + b + b^2 + b^3 + \dots + b^d = O(b^d)$$
+$$\text{Space Complexity} = O(b^d)$$</div>
+
+<table class="compare">
+<thead><tr><th>Property</th><th>BFS Result</th><th>Condition / Reason</th></tr></thead>
+<tbody>
+<tr><td><b>Complete?</b></td><td><b>Yes</b></td><td>Provided the branching factor $b$ is finite (a shallowest goal at finite depth $d$ will always be reached).</td></tr>
+<tr><td><b>Optimal?</b></td><td><b>Yes</b></td><td><b>Only if every step has equal cost (cost = 1 per step)</b>. Ignores varying edge weights!</td></tr>
+<tr><td><b>Time</b></td><td>$O(b^d)$</td><td>$O$ = "order of"; grows exponentially with solution depth $d$.</td></tr>
+<tr><td><b>Space</b></td><td>$O(b^d)$</td><td>Keeps every generated node in memory (worst memory footprint among uninformed searches).</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 640 190" width="640" role="img" aria-label="Exponential level growth in a binary tree with b equals 2 showing 1, 2, 4, and 8 nodes per level">
+<!-- Binary tree on left -->
+<line x1="175" y1="30" x2="105" y2="75" class="s-line" stroke-width="1.8"/>
+<line x1="175" y1="30" x2="245" y2="75" class="s-line" stroke-width="1.8"/>
+<line x1="105" y1="75" x2="70" y2="120" class="s-line" stroke-width="1.8"/>
+<line x1="105" y1="75" x2="140" y2="120" class="s-line" stroke-width="1.8"/>
+<line x1="245" y1="75" x2="210" y2="120" class="s-line" stroke-width="1.8"/>
+<line x1="245" y1="75" x2="280" y2="120" class="s-line" stroke-width="1.8"/>
+<line x1="70" y1="120" x2="52" y2="165" class="s-line" stroke-width="1.5"/>
+<line x1="70" y1="120" x2="88" y2="165" class="s-line" stroke-width="1.5"/>
+<line x1="140" y1="120" x2="122" y2="165" class="s-line" stroke-width="1.5"/>
+<line x1="140" y1="120" x2="158" y2="165" class="s-line" stroke-width="1.5"/>
+<line x1="210" y1="120" x2="192" y2="165" class="s-line" stroke-width="1.5"/>
+<line x1="210" y1="120" x2="228" y2="165" class="s-line" stroke-width="1.5"/>
+<line x1="280" y1="120" x2="262" y2="165" class="s-line" stroke-width="1.5"/>
+<line x1="280" y1="120" x2="298" y2="165" class="s-line" stroke-width="1.5"/>
+
+<circle cx="175" cy="30" r="12" class="f-card"/><circle cx="175" cy="30" r="12" class="s-accent" stroke-width="2"/><text x="175" y="34" text-anchor="middle" font-size="10" font-weight="700">A</text>
+<circle cx="105" cy="75" r="12" class="f-card"/><circle cx="105" cy="75" r="12" class="s-accent2" stroke-width="2"/><text x="105" y="79" text-anchor="middle" font-size="10">B</text>
+<circle cx="245" cy="75" r="12" class="f-card"/><circle cx="245" cy="75" r="12" class="s-accent2" stroke-width="2"/><text x="245" y="79" text-anchor="middle" font-size="10">C</text>
+<circle cx="70" cy="120" r="11" class="f-card"/><circle cx="70" cy="120" r="11" class="s-warn" stroke-width="2"/><text x="70" y="124" text-anchor="middle" font-size="9.5">D</text>
+<circle cx="140" cy="120" r="11" class="f-card"/><circle cx="140" cy="120" r="11" class="s-warn" stroke-width="2"/><text x="140" y="124" text-anchor="middle" font-size="9.5">E</text>
+<circle cx="210" cy="120" r="11" class="f-card"/><circle cx="210" cy="120" r="11" class="s-warn" stroke-width="2"/><text x="210" y="124" text-anchor="middle" font-size="9.5">F</text>
+<circle cx="280" cy="120" r="11" class="f-card"/><circle cx="280" cy="120" r="11" class="s-warn" stroke-width="2"/><text x="280" y="124" text-anchor="middle" font-size="9.5">G</text>
+<circle cx="52" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="52" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+<circle cx="88" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="88" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+<circle cx="122" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="122" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+<circle cx="158" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="158" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+<circle cx="192" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="192" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+<circle cx="228" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="228" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+<circle cx="262" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="262" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+<circle cx="298" cy="165" r="9" class="f-hot" opacity=".25"/><circle cx="298" cy="165" r="9" class="s-hot" stroke-width="1.8"/>
+
+<!-- Bar chart of level size on right -->
+<text x="352" y="34" font-size="11.5" font-weight="700" class="f-accent">d = 0 : b⁰ = 1</text>
+<rect x="468" y="22" width="18" height="16" rx="3" class="f-accent"/>
+<text x="352" y="79" font-size="11.5" font-weight="700" class="f-accent2">d = 1 : b¹ = 2</text>
+<rect x="468" y="67" width="36" height="16" rx="3" class="f-accent2"/>
+<text x="352" y="124" font-size="11.5" font-weight="700" class="f-warn">d = 2 : b² = 4</text>
+<rect x="468" y="112" width="72" height="16" rx="3" class="f-warn"/>
+<text x="352" y="169" font-size="11.5" font-weight="700" class="f-hot">d = 3 : b³ = 8</text>
+<rect x="468" y="157" width="144" height="16" rx="3" class="f-hot"/>
+</svg><figcaption>Why BFS is $O(b^d)$ in both time and memory (p. 22): each level multiplies the node count by $b$, so the deepest level $b^d$ dominates the sum.</figcaption></figure>
+
+<h4>Boundary &amp; extreme cases</h4>
+<ul>
+<li><b>$d = 0$ (start state is the goal):</b> $b^0 = 1$ node checked immediately.</li>
+<li><b>$b = 1$ (single chain, no branching):</b> $1 + 1 + \dots + 1 = d + 1$ nodes (linear!).</li>
+<li><b>Infinite branching factor ($b = \infty$):</b> BFS is <b>not complete</b> because it never finishes expanding level 1.</li>
+<li><b>Non-uniform edge weights (e.g. cost 1 vs. cost 100):</b> BFS is <b>not optimal</b> — it picks the fewest-hops path even if a multi-hop path is cheaper.</li>
+</ul>
+
+<details class="explain"><summary>Explain simply: why both time and memory blow up exponentially in BFS</summary><div>
+<p>Suppose every move gives you $b = 10$ choices and the answer is $d = 6$ steps away. At depth 6, BFS holds roughly $10^6 = 1{,}000{,}000$ nodes in the queue at once. Add just two more steps ($d = 8$) and that jumps to $100{,}000{,}000$ nodes! Even though we sum all earlier levels:</p>
+<div class="math-line">$$1 + b + b^2 + \dots + b^d = O(b^d)$$</div>
+<p>Big-O keeps only the fastest-growing term $b^d$. In practice, BFS usually <b>runs out of RAM long before it runs out of time</b> because it must store every single node in the frontier.</p></div></details>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2: counting BFS nodes for $b = 2, d = 3$</div>
+<ol class="steps">
+<li><b>Given:</b> Maximum branching factor $b = 2$, goal depth $d = 3$.</li>
+<li><b>Formula:</b>
+<div class="math-line">$$\text{Total nodes} = 1 + b + b^2 + b^3$$</div></li>
+<li><b>Substitute &amp; compute:</b>
+<div class="math-line">$$1 + 2^1 + 2^2 + 2^3 = 1 + 2 + 4 + 8 = \mathbf{15\text{ nodes}}$$</div></li>
+</ol>
+<div class="verdict">Answer: Up to 15 nodes in total, dominated by the $b^3 = 8$ nodes at depth 3 → $O(b^d)$.</div></div>
+
+<h3>Advantages, disadvantages &amp; real-world applications <span class="src">pp. 23–24</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Advantages of BFS (p. 23)</h4><ul>
+<li><b>Finds the shortest path</b> (when all step costs are equal), meaning it is always optimal for unit costs.</li>
+<li>Works well for <b>puzzles and simple maps</b>.</li>
+<li><b>Very simple</b> and easy to understand and implement.</li>
+</ul></div>
+<div class="tile"><h4>Disadvantages of BFS (p. 23)</h4><ul>
+<li><b>Time and space are both $O(b^d)$</b> — grows exponentially as search depth increases.</li>
+<li><b>All nodes are generated and stored</b> in the queue, including many unwanted nodes of no practical use to the search.</li>
+</ul></div>
+</div>
+
+<h4>7 Real-world applications of BFS (p. 24)</h4>
+<table class="compare">
+<thead><tr><th>Application</th><th>How BFS is used</th></tr></thead>
+<tbody>
+<tr><td><b>1. Map shortest path</b></td><td>Finds the shortest route between two places when all roads have the same cost.</td></tr>
+<tr><td><b>2. Web page searching</b></td><td>Search engines crawl web pages level by level from a starting page.</td></tr>
+<tr><td><b>3. Solving puzzles</b></td><td>Finds the minimum number of moves in Rubik's Cube or the 8-puzzle.</td></tr>
+<tr><td><b>4. Network broadcasting</b></td><td>Sends messages outward from one device to all connected devices in a network.</td></tr>
+<tr><td><b>5. Social networks</b></td><td>Finds how many hops ("friends away") someone is (friend → friend → friend).</td></tr>
+<tr><td><b>6. Robot navigation</b></td><td>Helps robots find the shortest way around rooms or mazes.</td></tr>
+<tr><td><b>7. Game AI</b></td><td>Used in games like Pac-Man to plan the shortest move to reach a target.</td></tr>
+</tbody></table>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Past 223 Q7:</b> Time complexity of BFS is <b>$O(b^d)$</b> (and space complexity is also <b>$O(b^d)$</b>).</li>
+<li><b>Past 2024 Essay 3a:</b> BFS has the <b>worst space complexity</b> among uninformed search strategies ($O(b^d)$ — stores every level in memory).</li>
+<li><b>Optimality trap:</b> BFS is optimal <b>only when all step costs are identical</b> (e.g. cost = 1 per step). On weighted graphs, BFS ignores weights and can return a suboptimal path!</li>
+</ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Confusing $d$ (depth of the <b>shallowest/least-cost solution</b>) with $m$ (maximum depth of the entire state space) — BFS complexity uses <b>$d$</b>, never $m$.</li>
+<li>Claiming BFS is always optimal even on weighted graphs — when edges have different costs, you need <b>Uniform Cost Search (UCS)</b>.</li>
+<li>Writing the BFS Visited Set out of order — always follow the exact FIFO pop sequence level by level.</li>
+</ul></div>

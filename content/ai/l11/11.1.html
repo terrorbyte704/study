@@ -1,0 +1,173 @@
+<h3>What is Fuzzy Logic? <span class="src">pp. 3–5, 9</span></h3>
+<p><b>Fuzzy logic</b> is <i>not</i> logic that is fuzzy; it is a rigorous mathematical way of reasoning about <b>vagueness and imprecise concepts</b>—notions that are not clear, exact, or well-defined. Unlike classical logic, which allows only <b>True ($1$)</b> or <b>False ($0$)</b>, fuzzy logic allows continuous <b>degrees of truth</b> on $[0, 1]$.</p>
+<div class="callout key"><div class="callout-title">🔑 Formal Definition</div>
+<p>Fuzzy logic is an <b>extension of ordinary logic</b> (supporting both <b>fuzzy propositional logic</b> and <b>fuzzy predicate logic</b>) that provides mathematical principles for <b>knowledge representation based on degrees of membership</b>. A fuzzy set $A$ in a universe of discourse $X$ is defined as a set of ordered pairs:</p></div>
+<div class="formula">$$A = \{\,(x,\; \mu_A(x)) \mid x \in X\,\}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$A$</td><td>fuzzy set</td><td>The vague concept being modelled (e.g. <i>Young</i>, <i>Warm</i>, <i>Tall</i>)</td></tr>
+<tr><td>$X$</td><td>universe of discourse</td><td>The set of all possible values of the input variable (e.g. all ages or heights)</td></tr>
+<tr><td>$x$</td><td>element of $X$</td><td>One specific input value from the universe of discourse</td></tr>
+<tr><td>$\mu_A(x)$</td><td>scalar in $[0, 1]$</td><td><b>Membership function (MF)</b> returning the degree to which $x$ belongs to $A$</td></tr>
+</tbody></table>
+<p><b>Crucial rule:</b> A fuzzy set is <b>totally characterized by its membership function (MF)</b>. Real-world concepts lie on continuous scales—for example, temperature can be <i>slightly warm, warm, or very hot</i>; a person can be <i>somewhat tall or very tall</i>; a motor can run <i>moderately hot or extremely hot</i>.</p>
+
+<details class="explain"><summary>Explain simply: what a fuzzy set and its ordered pairs mean</summary><div>
+<p>In everyday life, most labels do not have a sharp cliff. Nobody magically stops being "young" at midnight on their birthday, and water does not snap from "cold" to "hot" at one single degree.</p>
+<p>Instead of forcing a blunt <b>Yes ($1$)</b> or <b>No ($0$)</b>, a <b>fuzzy set</b> attaches a score between $0$ and $1$ to every possible input value. The formula simply lists every input paired with its score:</p>
+<div class="math-line">$$(x,\; \text{how strongly } x \text{ fits the label})$$</div>
+<ul>
+<li>Score $0$ = does not fit at all.</li>
+<li>Score $1$ = fits completely.</li>
+<li>Score $0.5$ = halfway in the group.</li>
+</ul>
+<p>Once you know the scoring rule (the <b>membership function</b>), you know everything about the fuzzy set—that is why the slides say a fuzzy set is <i>totally characterized</i> by its membership function.</p></div></details>
+
+<h3>History &amp; Conventional vs. Fuzzy Control <span class="src">pp. 6–7</span></h3>
+<table class="compare"><thead><tr><th>Year</th><th>Pioneer / Organization</th><th>Key Milestone</th></tr></thead><tbody>
+<tr><td><b>1965</b></td><td><b>Lotfi A. Zadeh</b> (UC Berkeley)</td><td>Introduced <b>Fuzzy Set Theory</b> in his landmark paper <i>Fuzzy Sets</i>—the foundation of fuzzy logic.</td></tr>
+<tr><td><b>1972</b></td><td><b>Toshiro Terano</b> (Japan)</td><td>Established an early research group on fuzzy systems in Japan.</td></tr>
+<tr><td><b>1974</b></td><td><b>Mamdani &amp; Assilian</b></td><td>Demonstrated fuzzy logic controlling a laboratory <b>steam engine</b> (first major practical control application).</td></tr>
+<tr><td><b>1980</b></td><td><b>F.L. Smidth &amp; Co.</b> (Denmark)</td><td>Launched a commercially available fuzzy control system for industrial <b>cement kiln</b> operations.</td></tr>
+</tbody></table>
+
+<p>Why did fuzzy control succeed in engineering? Compare a <b>conventional ON/OFF fan controller</b> with a <b>fuzzy fan controller</b>:</p>
+<div class="grid two">
+<div class="tile"><h4>Conventional Model (Hard Cutoff)</h4>
+<pre><code>If temperature &gt; X:
+    RUN fan
+Else:
+    STOP fan</code></pre>
+<p>Produces abrupt ON/OFF switching around a single rigid threshold $X$.</p></div>
+<div class="tile"><h4>Fuzzy System (Smooth Graduated Rules)</h4>
+<ul>
+<li><code>IF temperature = hot THEN RUN fan at full speed</code></li>
+<li><code>IF temperature = warm THEN RUN fan at moderate speed</code></li>
+<li><code>IF temperature = comfortable THEN MAINTAIN fan speed</code></li>
+<li><code>IF temperature = cool THEN SLOW fan</code></li>
+<li><code>IF temperature = cold THEN STOP fan</code></li>
+</ul></div>
+</div>
+
+<h3>Crisp Facts vs. Fuzzy Facts vs. Probability <span class="src">pp. 8, 30</span></h3>
+<p>Fuzzy logic is <b>not the same as probability</b>. Although both use numbers between $0$ and $1$, they answer fundamentally different questions:</p>
+<table class="compare"><thead><tr><th>Information Type</th><th>What It Describes</th><th>Scout Tank Report <span class="src">p. 8</span></th><th>Bill's Height <span class="src">p. 30</span></th></tr></thead><tbody>
+<tr><td><b>Crisp Fact</b></td><td>Clear, exact, unambiguous details</td><td><i>"There are <b>exactly two</b> tanks at grid NV 54."</i></td><td><i>"Bill is 185 cm tall."</i> (Tall = $1$ or $0$)</td></tr>
+<tr><td><b>Fuzzy Fact</b></td><td><b>Vagueness / degree of truth:</b> how much something belongs to a category with unclear boundaries</td><td><i>"There are <b>a few</b> tanks at grid NV 54."</i></td><td>Bill has membership <b>$0.80$</b> in <i>Tall</i> ("Bill is Tall to a degree of $0.80$").</td></tr>
+<tr><td><b>Probability</b></td><td><b>Chance / event uncertainty:</b> how likely an event is to happen when we are unsure</td><td><i>"There <b>may be</b> two tanks at grid NV 54."</i></td><td><b>$70\%$ ($0.70$) chance</b> Bill will be classified as Tall (uncertain whether he is Tall).</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 175" width="660" role="img" aria-label="Comparison diagram contrasting Probability (70 percent chance of an uncertain event) with Fuzzy Logic (0.80 degree of membership in a vague set)">
+<rect x="8" y="8" width="310" height="158" rx="10" class="f-card"/>
+<rect x="8" y="8" width="310" height="158" rx="10" class="s-accent2" stroke-width="1.8"/>
+<text x="24" y="34" font-size="14" font-weight="700" class="f-accent2">Probability (0.70)</text>
+<text x="24" y="54" font-size="12" class="t-muted">Question: "How likely is it to happen?"</text>
+<rect x="24" y="70" width="278" height="44" rx="6" class="f-accent2" opacity=".15"/>
+<text x="36" y="88" font-size="11.5" font-weight="700">Uncertainty about an event</text>
+<text x="36" y="105" font-size="11">Bill is either Tall OR Not Tall—we are 70% sure.</text>
+<text x="24" y="136" font-size="11" class="t-muted">Tank example: "There may be two tanks."</text>
+<text x="24" y="153" font-size="11" class="f-accent2">Resolves to 0 or 1 once observed.</text>
+
+<rect x="342" y="8" width="310" height="158" rx="10" class="f-card"/>
+<rect x="342" y="8" width="310" height="158" rx="10" class="s-accent" stroke-width="1.8"/>
+<text x="358" y="34" font-size="14" font-weight="700" class="f-accent">Fuzzy Membership (0.80)</text>
+<text x="358" y="54" font-size="12" class="t-muted">Question: "To what degree is it true?"</text>
+<rect x="358" y="70" width="278" height="44" rx="6" class="f-accent" opacity=".15"/>
+<text x="370" y="88" font-size="11.5" font-weight="700">Vagueness / partial belonging</text>
+<text x="370" y="105" font-size="11">We already know Bill's height; he fits "Tall" at 0.80.</text>
+<text x="358" y="136" font-size="11" class="t-muted">Tank example: "There are a few tanks."</text>
+<text x="358" y="153" font-size="11" class="f-accent">Stays 0.80 even with full exact facts!</text>
+</svg><figcaption>Probability measures uncertainty before we know an outcome; fuzzy logic measures partial truth of a vague label even when exact measurements are known.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: how to never confuse fuzzy logic with probability</summary><div>
+<p>Imagine you are holding a bottle of water and someone hands you two different warnings:</p>
+<ul>
+<li><b>Probability ($0.80$ chance):</b> "There is an $80\%$ chance this bottle is pure poison and a $20\%$ chance it is safe water." You do not know which one is inside—it is <b>all-or-nothing uncertainty</b>.</li>
+<li><b>Fuzzy membership ($0.80$ degree):</b> "This drink is $0.80$ sweet (quite sweet)." Nothing is hidden or random—you know the exact sugar amount, and you are simply describing <b>how strongly</b> it fits the vague word <i>sweet</i>.</li>
+</ul>
+<p><b>Exam memory hook:</b> <b>Probability</b> = <i>"How likely?"</i> (random/uncertain event). <b>Fuzzy logic</b> = <i>"How much?"</i> (notions that cannot be defined precisely, like <i>young</i>, <i>few</i>, or <i>warm</i>).</p></div></details>
+
+<h3>Fuzzy Boundaries: The "Young People" Example <span class="src">pp. 9–11</span></h3>
+<p>Under a strict crisp cutoff of ages $0$–$20$, a person is $100\%$ young on their 20th birthday and $0\%$ young one day later. A <b>fuzzy boundary</b> replaces that sudden drop with a gradual transition:</p>
+<ul>
+<li><b>Age $0$ to $20$:</b> Fully young ($\mu_{\text{Young}} = 1$).</li>
+<li><b>Age above $20$ and below $30$:</b> Partly young ($\mu_{\text{Young}}$ decreases linearly from $1$ to $0$).</li>
+<li><b>Age $30$ or above:</b> Not young ($\mu_{\text{Young}} = 0$).</li>
+</ul>
+
+<figure class="fig"><svg viewBox="0 0 640 215" width="640" role="img" aria-label="Fuzzy set of Young People showing membership 1 from age 0 to 20, linear decrease from 1 to 0 between age 20 and 30 with age 25 at 0.5, and 0 from age 30 onward, contrasted with a dashed crisp drop at age 20">
+<rect x="60" y="28" width="190" height="142" class="f-accent2" opacity=".12"/>
+<rect x="250" y="28" width="140" height="142" class="f-warn" opacity=".12"/>
+<rect x="390" y="28" width="210" height="142" class="f-muted" opacity=".08"/>
+<!-- Axes -->
+<line x1="60" y1="170" x2="610" y2="170" class="s-line" stroke-width="1.6"/>
+<line x1="60" y1="22" x2="60" y2="170" class="s-line" stroke-width="1.6"/>
+<!-- Dashed crisp drop at 20 -->
+<line x1="250" y1="36" x2="250" y2="170" class="s-muted" stroke-width="1.6" stroke-dasharray="5 4"/>
+<!-- Fuzzy curve: (0,1)->(20,1)->(30,0)->(50,0) -->
+<polyline points="60,36 250,36 390,170 600,170" fill="none" class="s-hot" stroke-width="3"/>
+<!-- Point at Age 25 -->
+<line x1="320" y1="103" x2="320" y2="170" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="60" y1="103" x2="320" y2="103" class="s-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="320" cy="103" r="5.5" class="f-accent"/>
+<circle cx="250" cy="36" r="4" class="f-hot"/>
+<circle cx="390" cy="170" r="4" class="f-hot"/>
+<!-- Region headers -->
+<text x="112" y="20" font-size="11.5" font-weight="700" class="f-accent2">Fully Young (μ = 1)</text>
+<text x="268" y="20" font-size="11.5" font-weight="700" class="f-warn">Partly Young (1 → 0)</text>
+<text x="454" y="20" font-size="11.5" font-weight="700" class="t-muted">Not Young (μ = 0)</text>
+<!-- Annotations -->
+<text x="334" y="96" font-size="11.5" font-weight="700" class="f-accent">Age = 25 → μ = 0.5</text>
+<text x="164" y="156" font-size="10.5" class="t-muted">Crisp cutoff drops abruptly at 20</text>
+<!-- Axis labels -->
+<text x="32" y="40" font-size="11">1.0</text>
+<text x="32" y="107" font-size="11">0.5</text>
+<text x="38" y="174" font-size="11">0</text>
+<text x="57" y="188" font-size="11">0</text>
+<text x="242" y="188" font-size="11">20</text>
+<text x="312" y="188" font-size="11" font-weight="700" class="f-accent">25</text>
+<text x="382" y="188" font-size="11">30</text>
+<text x="590" y="188" font-size="11">50</text>
+<text x="300" y="207" font-size="11.5" class="t-muted">Age (Years)</text>
+</svg><figcaption>Slide p. 11: Fuzzy boundary for the set Young People avoids a sudden cliff at age 20 by tapering linearly from 1 to 0 over ages 20–30.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (Slide p. 11): Young People membership at Age 25</div>
+<ol class="steps">
+<li><b>Given:</b> Full membership ends at $20$, zero membership starts at $30$, and input age $x = 25$ lies in the decreasing region $20 &lt; x &lt; 30$.</li>
+<li><b>Formula (linear decrease from $1$ at $20$ to $0$ at $30$):</b>
+<div class="math-line">$$\mu_{\text{Young}}(x) = \frac{30 - x}{30 - 20}$$</div></li>
+<li><b>Substitute &amp; compute:</b>
+<div class="math-line">$$\mu_{\text{Young}}(25) = \frac{30 - 25}{30 - 20} = \frac{5}{10} = \mathbf{0.5}\quad (50\%)$$</div></li>
+</ol>
+<div class="verdict">Answer: A 25-year-old belongs to the fuzzy set Young People with a membership value of 0.5 (50%).</div></div>
+
+<details class="explain"><summary>Explain simply: why we subtract from 30 on a downward slope</summary><div>
+<p>Between age $20$ and age $30$, there is a $10$-year bridge where "youngness" fades away. Think of it as <i>how much of that bridge is left</i> before hitting $0$ at age $30$:</p>
+<div class="math-line">$$\text{Remaining share} = \frac{\text{End} - \text{Your age}}{\text{End} - \text{Start}} = \frac{30 - 25}{30 - 20} = \frac{5}{10} = 0.5$$</div>
+<p>Check the endpoints to be 100% sure: at age $20$ you get $(30 - 20)/10 = 1.0$ (fully young), and at age $30$ you get $(30 - 30)/10 = 0.0$ (not young).</p></div></details>
+
+<h3>Linguistic Variables: Words &amp; Numbers Together <span class="src">pp. 12–13</span></h3>
+<p>Human senses (eyes, ears, skin) interpret imprecise, incomplete sensory input—when you touch warm water, your skin thinks <i>"it feels a little warm"</i> rather than measuring $37^\circ\text{C}$. Fuzzy set theory provides a <b>systematic calculus</b> to compute with such information using <b>linguistic variables</b>:</p>
+<ul>
+<li>Instead of a raw number like <code>temperature = 75</code>, a <b>linguistic variable</b> uses human words (<i>linguistic labels</i>) such as <i>"temperature is high"</i>, covering a range of real values with varying degrees of membership.</li>
+<li>Behind the scenes, fuzzy logic converts those words into numbers via <b>membership functions (MFs)</b> so computers can calculate and make decisions:</li>
+</ul>
+<table class="data"><thead><tr><th>Temperature</th><th>$\mu_{\text{warm}}(x)$</th><th>Linguistic Interpretation</th></tr></thead><tbody>
+<tr><td>$20^\circ\text{C}$</td><td><b>0.2</b></td><td>Slightly warm</td></tr>
+<tr><td>$28^\circ\text{C}$</td><td><b>0.7</b></td><td>Quite warm</td></tr>
+<tr><td>$32^\circ\text{C}$</td><td><b>0.9</b></td><td>Very warm</td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: how fuzzy logic bridges human words and computer math</summary><div>
+<p>Computers cannot multiply the word <i>"warm"</i>, and humans do not think in raw decimal thresholds. Fuzzy logic gives each side what it needs: humans write clear rules in everyday words (<b>linguistic labels</b> like <i>cold, warm, hot</i>), while the membership function quietly translates any sensor number (like $28^\circ\text{C}$) into a decimal score ($0.7$) that the computer can process mathematically.</p></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+<li><b>Past Exam Trap (Q&amp;A p. 18):</b> Fuzzy logic is suited for <b>notions that cannot be defined precisely</b> (vagueness/imprecision)—do <i>not</i> confuse it with probabilistic uncertainty about whether an event will happen!</li>
+<li><b>Past Exam Verbatim (2023 Q5 &amp; Q&amp;A p. 19):</b> A fuzzy set is <b>totally characterized by its membership function (MF)</b>.</li>
+<li><b>History &amp; definitions:</b> Lotfi A. Zadeh (1965, <i>Fuzzy Sets</i>); ordered-pair notation $A = \{(x, \mu_A(x)) \mid x \in X\}$; Crisp vs. Fuzzy vs. Probabilistic tank/height examples.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+<li>Saying fuzzy logic means "imprecise or sloppy logic"—the slides explicitly warn: <i>"Fuzzy logic is not logic that is fuzzy; it is a way of reasoning about vagueness and uncertainty."</i></li>
+<li>Treating $\mu_{\text{Tall}}(\text{Bill}) = 0.80$ as an $80\%$ <i>chance</i> that Bill is tall—it means Bill belongs to <i>Tall</i> to a <b>degree</b> of $0.80$.</li>
+</ul></div>

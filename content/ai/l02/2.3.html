@@ -1,0 +1,199 @@
+<h3>Overview: The Four Basic Agent Types (+ Learning Agents) <span class="src">p. 22</span></h3>
+<p>AI classifies agent programs into <b>four basic types</b> of increasing capability — and <b>all four can be turned into learning agents</b>:</p>
+<ol>
+<li><b>Simple reflex agents</b> (react to current percept only via condition–action rules)</li>
+<li><b>Model-based reflex agents</b> (reflex agents with internal state/model and memory)</li>
+<li><b>Goal-based agents</b> (use search and planning toward goals)</li>
+<li><b>Utility-based agents</b> (maximize a utility value / degree of success)</li>
+</ol>
+<p>This sub-lesson covers the two <b>reflex</b> architectures; sub-lesson <b>2.4</b> covers goal-based, utility-based, and learning agents.</p>
+
+<h3>Simple Reflex Agents <span class="src">pp. 23–25</span></h3>
+<p>A <b>simple reflex agent</b> has simple, very limited intelligence. It operates strictly on preprogrammed <b>condition–action rules</b> (<code>if condition then action</code>).</p>
+<ul>
+<li><b>Current percept only:</b> Its action <b>does not depend on percept history</b>; it depends <b>only on the current percept</b>. Therefore, it has <b>no memory requirements</b>.</li>
+<li><b>Major limitation:</b> If it encounters a situation it was not prepared for (or lacks a crucial sensor), it cannot respond appropriately.</li>
+<li><b>Slide example — location-blind vacuum:</b> Suppose the vacuum cleaner <i>cannot observe its location</i> and only perceives <code>Clean</code>. Should it move Left (from B) or Right (from A)? A deterministic reflex rule gets stuck. <b>Possible solution: Randomize action.</b></li>
+</ul>
+
+<div class="grid two">
+<div class="tile"><h4>Slide Example 1: Thermostat <span class="src">p. 23</span></h4><p>Turns on the heating system at a fixed time every night. Condition–action rule: <i>"If it is 8 PM, then activate the heating."</i></p></div>
+<div class="tile"><h4>Slide Example 2: Frog in Nature <span class="src">p. 25</span></h4><p>Percepts: <code>(size, motion)</code>.<br/><b>Rule 1:</b> If small moving object → activate <b>SNAP</b>.<br/><b>Rule 2:</b> If large moving object → activate <b>AVOID</b> and inhibit <b>SNAP</b>.<br/><b>ELSE</b> (not moving) → <b>NO-OP</b>.</p></div>
+</div>
+
+<details class="explain"><summary>Explain simply: why simple reflex agents need no memory — and when they get stuck</summary><div>
+<p>A <b>simple reflex agent</b> is like a knee-jerk reflex at the doctor's office: tap the knee → leg kicks. No thinking, no remembering what happened five seconds ago. That makes it fast and cheap (zero memory needed), like a frog snapping automatically at any tiny moving fly or an automatic door opening whenever someone steps on the mat.</p>
+<p>The catch? If the sensor does not tell the whole story — like a blindfolded vacuum cleaner that only feels "this floor is clean" without knowing whether it is in Room A or Room B — a fixed rule like "always go Right" would slam into the right wall forever. Flipping a coin (<b>randomizing the action</b>) is the only way a memoryless reflex agent can escape that loop.</p></div></details>
+
+<h3>Model-Based Reflex Agents (Reflex Agents with State/Model) <span class="src">pp. 26–29</span></h3>
+<p>A <b>model-based reflex agent</b> (reflex agent with internal state) overcomes the blindness of simple reflex agents by using <b>both current perception and memory</b> to maintain an <b>internal model of the world</b>.</p>
+<ul>
+<li><b>Continuous update:</b> As the agent receives new information, its internal model is <b>updated</b>.</li>
+<li><b>What actions depend on (p. 26):</b> The agent's actions depend on its <b>model</b>, <b>reflexes</b>, <b>previous percepts</b>, and <b>current state</b>.</li>
+<li><b>Two kinds of knowledge required (p. 27):</b> Updating the internal state over time requires encoding two kinds of knowledge in the agent program:
+  <ol>
+  <li><b>How the world evolves independently</b> of the agent (<i>"How the world changes"</i>).</li>
+  <li><b>How the agent's own actions affect</b> the world (<i>"What my actions do?"</i>).</li>
+  </ol>
+</li>
+</ul>
+
+<div class="grid two">
+<div class="tile"><h4>Slide Example 1: Robot Vacuum Cleaner <span class="src">p. 27</span></h4><p>Senses obstacles such as furniture and adjusts around them, while storing a <b>model of areas already cleaned</b> so it does not get stuck in a loop of repeated cleaning.</p></div>
+<div class="tile"><h4>Slide Example 2: Tesla's Autopilot <span class="src">p. 27</span></h4><p>Continuously processes sensor data and updates its internal model of surrounding vehicles and lanes to navigate safely in changing traffic conditions.</p></div>
+</div>
+
+<figure class="fig"><svg viewBox="0 0 680 278" width="680" role="img" aria-label="Side-by-side architecture diagrams of a Simple Reflex Agent on the left and a Model-Based Reflex Agent on the right">
+<defs>
+  <marker id="l2r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 1 L10 5 L0 9 z" class="f-accent2"/>
+  </marker>
+  <marker id="l2r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 1 L10 5 L0 9 z" class="f-accent"/>
+  </marker>
+</defs>
+
+<!-- LEFT: Simple Reflex Agent -->
+<rect x="8" y="8" width="290" height="262" rx="14" class="f-card"/>
+<rect x="8" y="8" width="290" height="262" rx="14" class="s-line" stroke-width="1.6"/>
+<text x="24" y="30" font-size="13" font-weight="700" class="f-accent2">Simple Reflex Agent (p. 24)</text>
+
+<!-- Sensors & Percepts -->
+<rect x="116" y="42" width="90" height="26" rx="6" class="f-accent2" opacity=".16"/>
+<rect x="116" y="42" width="90" height="26" rx="6" class="s-accent2" stroke-width="1.4"/>
+<text x="161" y="59" text-anchor="middle" font-size="11" font-weight="700" class="f-accent2">Sensors</text>
+<line x1="252" y1="55" x2="210" y2="55" class="s-accent2" stroke-width="1.8" marker-end="url(#l2r1)"/>
+<text x="234" y="48" font-size="9.5" class="t-muted">Percepts</text>
+
+<!-- How is world now -->
+<rect x="104" y="88" width="114" height="40" rx="6" class="f-card"/>
+<rect x="104" y="88" width="114" height="40" rx="6" class="s-line" stroke-width="1.5"/>
+<text x="161" y="105" text-anchor="middle" font-size="10.5" font-weight="700">How is the</text>
+<text x="161" y="120" text-anchor="middle" font-size="10.5" font-weight="700">world now?</text>
+<line x1="161" y1="68" x2="161" y2="85" class="s-accent2" stroke-width="1.6" marker-end="url(#l2r1)"/>
+
+<!-- Condition-Action Rules -->
+<rect x="18" y="158" width="84" height="42" rx="6" class="f-warn" opacity=".14"/>
+<rect x="18" y="158" width="84" height="42" rx="6" class="s-warn" stroke-width="1.4"/>
+<text x="60" y="176" text-anchor="middle" font-size="9.5" font-weight="700" class="f-warn">Condition-</text>
+<text x="60" y="190" text-anchor="middle" font-size="9.5" font-weight="700" class="f-warn">Action Rules</text>
+<line x1="102" y1="179" x2="112" y2="179" class="s-accent2" stroke-width="1.6" marker-end="url(#l2r1)"/>
+
+<!-- What action -->
+<rect x="116" y="158" width="102" height="42" rx="6" class="f-card"/>
+<rect x="116" y="158" width="102" height="42" rx="6" class="s-line" stroke-width="1.5"/>
+<text x="167" y="176" text-anchor="middle" font-size="10" font-weight="700">What action</text>
+<text x="167" y="190" text-anchor="middle" font-size="10" font-weight="700">should be taken</text>
+<line x1="161" y1="128" x2="161" y2="155" class="s-accent2" stroke-width="1.6" marker-end="url(#l2r1)"/>
+
+<!-- Effectors & Actions -->
+<rect x="116" y="220" width="90" height="26" rx="6" class="f-accent" opacity=".16"/>
+<rect x="116" y="220" width="90" height="26" rx="6" class="s-accent" stroke-width="1.4"/>
+<text x="161" y="237" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Effectors</text>
+<line x1="161" y1="200" x2="161" y2="217" class="s-accent" stroke-width="1.6" marker-end="url(#l2r2)"/>
+<line x1="206" y1="233" x2="250" y2="233" class="s-accent" stroke-width="1.8" marker-end="url(#l2r2)"/>
+<text x="234" y="226" font-size="9.5" class="t-muted">Actions</text>
+
+<!-- Environment bar left -->
+<rect x="254" y="40" width="32" height="210" rx="6" class="f-accent" opacity=".2"/>
+<rect x="254" y="40" width="32" height="210" rx="6" class="s-accent" stroke-width="1.6"/>
+<text x="270" y="148" text-anchor="middle" font-size="11" font-weight="700" class="f-accent" transform="rotate(90 270 148)">Environment</text>
+
+<!-- RIGHT: Model-Based Reflex Agent -->
+<rect x="314" y="8" width="358" height="262" rx="14" class="f-card"/>
+<rect x="314" y="8" width="358" height="262" rx="14" class="s-accent" stroke-width="1.8"/>
+<text x="330" y="30" font-size="13" font-weight="700" class="f-accent">Model-Based Reflex Agent (p. 28)</text>
+
+<!-- State + 2 Knowledge boxes (NEW!) -->
+<rect x="328" y="48" width="118" height="24" rx="5" class="f-hot" opacity=".16"/>
+<rect x="328" y="48" width="118" height="24" rx="5" class="s-hot" stroke-width="1.5"/>
+<text x="387" y="64" text-anchor="middle" font-size="10.5" font-weight="700" class="f-hot">State (Memory)</text>
+
+<rect x="328" y="80" width="118" height="26" rx="5" class="f-hot" opacity=".14"/>
+<rect x="328" y="80" width="118" height="26" rx="5" class="s-hot" stroke-width="1.4"/>
+<text x="387" y="97" text-anchor="middle" font-size="9.5" font-weight="700" class="f-hot">How world changes</text>
+
+<rect x="328" y="114" width="118" height="26" rx="5" class="f-hot" opacity=".14"/>
+<rect x="328" y="114" width="118" height="26" rx="5" class="s-hot" stroke-width="1.4"/>
+<text x="387" y="131" text-anchor="middle" font-size="9.5" font-weight="700" class="f-hot">What my actions do?</text>
+
+<!-- Arrows from 3 boxes into How is world now -->
+<line x1="446" y1="60" x2="478" y2="92" class="s-hot" stroke-width="1.4" marker-end="url(#l2r1)"/>
+<line x1="446" y1="93" x2="478" y2="104" class="s-hot" stroke-width="1.4" marker-end="url(#l2r1)"/>
+<line x1="446" y1="127" x2="478" y2="116" class="s-hot" stroke-width="1.4" marker-end="url(#l2r1)"/>
+<!-- Dashed update feedback arrow -->
+<path d="M510 86 L510 42 L387 42 L387 48" fill="none" class="s-hot" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+<!-- Sensors -->
+<rect x="488" y="42" width="90" height="26" rx="6" class="f-accent2" opacity=".16"/>
+<rect x="488" y="42" width="90" height="26" rx="6" class="s-accent2" stroke-width="1.4"/>
+<text x="533" y="59" text-anchor="middle" font-size="11" font-weight="700" class="f-accent2">Sensors</text>
+<line x1="624" y1="55" x2="582" y2="55" class="s-accent2" stroke-width="1.8" marker-end="url(#l2r1)"/>
+
+<!-- How is world now -->
+<rect x="482" y="86" width="108" height="44" rx="6" class="f-card"/>
+<rect x="482" y="86" width="108" height="44" rx="6" class="s-line" stroke-width="1.5"/>
+<text x="536" y="105" text-anchor="middle" font-size="10.5" font-weight="700">How is the</text>
+<text x="536" y="120" text-anchor="middle" font-size="10.5" font-weight="700">world now?</text>
+<line x1="536" y1="68" x2="536" y2="83" class="s-accent2" stroke-width="1.6" marker-end="url(#l2r1)"/>
+
+<!-- Condition-Action Rules -->
+<rect x="336" y="160" width="106" height="40" rx="6" class="f-warn" opacity=".14"/>
+<rect x="336" y="160" width="106" height="40" rx="6" class="s-warn" stroke-width="1.4"/>
+<text x="389" y="177" text-anchor="middle" font-size="9.5" font-weight="700" class="f-warn">Condition-Action</text>
+<text x="389" y="191" text-anchor="middle" font-size="9.5" font-weight="700" class="f-warn">Rules</text>
+<line x1="442" y1="180" x2="479" y2="180" class="s-accent2" stroke-width="1.6" marker-end="url(#l2r1)"/>
+
+<!-- What action -->
+<rect x="482" y="160" width="108" height="40" rx="6" class="f-card"/>
+<rect x="482" y="160" width="108" height="40" rx="6" class="s-line" stroke-width="1.5"/>
+<text x="536" y="177" text-anchor="middle" font-size="10" font-weight="700">What action</text>
+<text x="536" y="191" text-anchor="middle" font-size="10" font-weight="700">should be taken</text>
+<line x1="536" y1="130" x2="536" y2="157" class="s-accent2" stroke-width="1.6" marker-end="url(#l2r1)"/>
+
+<!-- Effectors & Actions -->
+<rect x="488" y="220" width="90" height="26" rx="6" class="f-accent" opacity=".16"/>
+<rect x="488" y="220" width="90" height="26" rx="6" class="s-accent" stroke-width="1.4"/>
+<text x="533" y="237" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Effectors</text>
+<line x1="536" y1="200" x2="536" y2="217" class="s-accent" stroke-width="1.6" marker-end="url(#l2r2)"/>
+<line x1="578" y1="233" x2="622" y2="233" class="s-accent" stroke-width="1.8" marker-end="url(#l2r2)"/>
+
+<!-- Environment bar right -->
+<rect x="626" y="40" width="32" height="210" rx="6" class="f-accent" opacity=".2"/>
+<rect x="626" y="40" width="32" height="210" rx="6" class="s-accent" stroke-width="1.6"/>
+<text x="642" y="148" text-anchor="middle" font-size="11" font-weight="700" class="f-accent" transform="rotate(90 642 148)">Environment</text>
+</svg><figcaption>Comparison of Simple Reflex (p. 24) vs. Model-Based Reflex (p. 28): the red-highlighted blocks show the internal state and two world-model knowledge sources added by the model-based agent.</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: the two kinds of knowledge inside a model-based reflex agent</summary><div>
+<p>Suppose you are driving a car and glance at your side mirror, then look back at the road ahead. Even while you are not looking in the mirror, your brain keeps an <b>internal model (mental map)</b> of the car beside you. Keeping that mental map accurate takes exactly two kinds of knowledge:</p>
+<ol>
+<li><b>How the world changes on its own:</b> A fast car behind you in the next lane is moving forward and catching up even if you do nothing.</li>
+<li><b>What your own actions do:</b> Turning your steering wheel clockwise moves <i>your</i> car into the right lane.</li>
+</ol>
+<p>Combining those two pieces of knowledge with your previous percepts lets a model-based reflex agent keep track of parts of the world it cannot directly see at this exact second.</p></div></details>
+
+<table class="compare"><thead><tr><th>Feature</th><th>Simple Reflex Agent</th><th>Model-Based Reflex Agent</th></tr></thead><tbody>
+<tr><td><b>Decision basis</b></td><td>Current percept only + condition–action rules</td><td>Internal model + reflexes + previous percepts + current state</td></tr>
+<tr><td><b>Memory / internal state</b></td><td><b>None</b> (no memory requirements)</td><td><b>Yes</b> — maintains and continuously updates an internal world model</td></tr>
+<tr><td><b>World-evolution knowledge</b></td><td>Not stored</td><td>Stores (1) how the world evolves independently and (2) how its own actions affect the world</td></tr>
+<tr><td><b>Slide examples</b></td><td>8 PM heating thermostat; frog snapping at moving objects</td><td>Robot vacuum remembering cleaned rooms; Tesla's Autopilot</td></tr>
+</tbody></table>
+
+<div class="worked"><div class="worked-title">🧮 Slide Self-Check (p. 29): Fill in the four blanks</div>
+<p><i>"A reflex agent with internal state uses both their current <b>(1) ______</b> and memory to maintain an internal model of the world. As this agent continues to receive new <b>(2) ______</b>, the model is updated. The agent's actions depend on its <b>(3) ______</b>, reflexes, previous <b>(4) ______</b> and current state."</i></p>
+<details class="reveal"><summary>Show solution (from Slide p. 26)</summary><div>
+<ol class="steps">
+<li><b>(1)</b> <code>perception</code></li>
+<li><b>(2)</b> <code>information</code></li>
+<li><b>(3)</b> <code>model</code></li>
+<li><b>(4)</b> <code>percepts</code></li>
+</ol></div></details></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Slide p. 23 trick:</b> What can a simple reflex vacuum cleaner do if it cannot observe its location and sees <code>Clean</code>? <b>Randomize action.</b></li>
+<li><b>Slide p. 27 high-yield pair:</b> Memorize both kinds of knowledge needed to update the internal state: (1) how the world evolves <b>independently</b> of the agent, and (2) how the agent's <b>own actions</b> affect the world.</li>
+<li><b>Slide p. 29 quiz:</b> Know all four keywords for model-based reflex actions: <b>model</b>, <b>reflexes</b>, <b>previous percepts</b>, and <b>current state</b>.</li></ul></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Thinking a model-based reflex agent plans multi-step future routes — it still uses <b>condition–action rules</b> on its updated current state; future planning is introduced by <b>goal-based agents</b>.</li>
+<li>Confusing the two vacuum examples: the basic <code>Reflex-Vacuum-Agent</code> (p. 14, p. 23) has <b>no memory</b>, whereas the room-mapping robot vacuum cleaner (p. 27) is a <b>model-based reflex agent</b> because it remembers already-cleaned areas.</li></ul></div>

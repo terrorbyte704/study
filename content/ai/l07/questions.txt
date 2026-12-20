@@ -1,0 +1,252 @@
+=== mcq | sub=7.1 | src=past:2024-223 Q27
+Q: What is the primary role of <b>inference</b> in a knowledge-based agent?
+* Derive conclusions from existing knowledge || Correct: reasoning/inference logically derives new facts and decisions from the sentences stored in the KB.
+- Collect raw sensor readings from the environment || Collecting percepts is the job of the agent's sensors and TELL percept steps, not inference.
+- Execute physical motor commands directly || Carrying out physical actions is performed by actuators after inference selects an action.
+- Replace the knowledge base with code || Replacing the KB with hard-coded instructions describes a procedural approach, not inference.
+E: Slide pp. 6 & 11: reasoning/inference draws logical conclusions from existing knowledge to infer hidden facts and answer ASK queries.
+
+=== mcq | sub=7.1 | src=gen
+Q: Which component of a knowledge-based agent uses <b>domain-independent</b> algorithms to answer <code>ASK</code> queries?
+- Knowledge base || The knowledge base stores domain-specific facts and rules rather than domain-independent algorithms.
+* Inference engine || Correct: the inference engine applies domain-independent logical reasoning algorithms to infer hidden facts and answer ASK queries.
+- Percept history log || Percept history is a record of sensor observations, not a reasoning algorithm.
+- Physical actuator || Actuators physically execute actions in the environment; they do not answer ASK queries.
+E: Slide p. 11: Knowledge Base = domain-specific content (fed by TELL); Inference Engine = domain-independent reasoning (answers ASK).
+
+=== mcq | sub=7.1 | src=gen
+Q: At which architecture level of a knowledge-based agent is knowledge encoded into formal sentences such as <code>Links(King Fahd Causeway, Saudi Arabia, Bahrain)</code>?
+- Knowledge level || The knowledge level is the most abstract level, describing informally what the agent knows.
+- Implementation level || The implementation level describes the physical data structures and execution of the sentences.
+* Logical level || Correct: the logical level is where the agent's knowledge is encoded into formal sentences.
+- Procedural level || There is no "procedural level" in the three-level KB-agent architecture (Knowledge, Logical, Implementation).
+E: Slide p. 7: Knowledge level (what it knows) → Logical level (formal sentences) → Implementation level (physical execution).
+
+=== mcq | sub=7.1 | src=gen
+Q: Which statement accurately contrasts <b>declarative</b> ("knowing that") and <b>procedural</b> ("knowing how") knowledge?
+- Procedural knowledge is easier for doctors to edit || Procedural knowledge has low modifiability and low cognitive adequacy, making it hard for domain experts to edit.
+- Declarative knowledge is always faster to run || Declarative knowledge has lower computational efficiency because inferring over thousands of rules takes time.
+- Procedural knowledge relies on TELL and ASK || TELL and ASK into a knowledge base define the declarative approach, not the procedural approach.
+* Declarative edits easily; procedural runs faster || Correct: declarative offers high modifiability and readability, whereas procedural offers high computational efficiency.
+E: Slides pp. 13–15: Declarative = TELL facts/rules (easy to modify & read, slower); Procedural = hard-coded behavior (fast, hard to modify or explain).
+
+=== tf | sub=7.1 | src=gen
+Q: Each time <code>KB-AGENT(percept)</code> is called, it TELLs the KB what it perceives and ASKs for an action, but it never TELLs the KB which action was executed.
+ANS: false
+E: Slide pp. 8–10: the third mandatory step is <code>TELL(KB, MAKE-ACTION-SENTENCE(action, t))</code> so a history of past actions is kept for future reasoning.
+FIX: Each time KB-AGENT(percept) is called, it (1) TELLs the KB what it perceives, (2) ASKs the KB what action to take, and (3) TELLs the KB which action was executed.
+
+=== blank | sub=7.1 | src=gen
+Q: In a knowledge-based agent, the ______ approach directly encodes desired behaviors as program code ("knowing how").
+ANS: procedural | procedural knowledge | procedural approach
+E: Slide pp. 13 & 15: Declarative = "knowing that" (TELL facts/rules into KB); Procedural = "knowing how" (hard-coded program behavior).
+
+=== essay | sub=7.1 | src=gen | marks=2
+Q: Describe the three steps executed by <code>KB-AGENT(percept)</code> at each time step, and compare declarative vs. procedural knowledge (state one advantage and one disadvantage of each).
+R: Step 1: TELL the KB what the agent perceives (MAKE-PERCEPT-SENTENCE)
+R: Step 2: ASK the KB what action to perform via the inference engine (MAKE-ACTION-QUERY)
+R: Step 3: TELL the KB which action was executed (MAKE-ACTION-SENTENCE) and increment time counter t
+R: Declarative ("knowing that"): advantage = good modifiability/readability/cognitive matching; disadvantage = low computational efficiency
+R: Procedural ("knowing how"): advantage = high efficiency/fast computation; disadvantage = low modifiability/low cognitive adequacy/harder to explain
+M: <p>At each time step $t$, <code>KB-AGENT(percept)</code> runs three steps: (1) <b>TELL</b> the KB its current percept using <code>MAKE-PERCEPT-SENTENCE(percept, t)</code>, (2) <b>ASK</b> the KB which action to take using <code>MAKE-ACTION-QUERY(t)</code>, and (3) <b>TELL</b> the KB the executed action using <code>MAKE-ACTION-SENTENCE(action, t)</code> to preserve history, then increment $t$ and return the action.</p><p><b>Declarative knowledge ("knowing that")</b> stores explicit facts and rules via TELL; its advantages include good modifiability, readability, and cognitive matching for domain experts, while its disadvantage is lower computational efficiency across many rules. <b>Procedural knowledge ("knowing how")</b> hard-codes behavior directly into program code; its advantage is high speed and efficiency, while its disadvantages are low modifiability, low cognitive adequacy, and difficulty explaining decisions.</p>
+E: Slides pp. 8–15: combine the TELL → ASK → TELL loop with the declarative vs. procedural trade-off table.
+
+=== mcq | sub=7.2 | src=gen
+Q: Which set of properties accurately characterizes the <b>Wumpus World</b> environment?
+* Partially observable, deterministic, sequential, static, discrete, single-agent || Correct: the agent sees only local percepts, actions have exact outcomes, moves chain sequentially, hazards are immobile, states/actions are finite, and the Wumpus is an environment feature.
+- Fully observable, deterministic, episodic, static, discrete, single-agent || The cave is initially unknown (partially observable) and moves depend on history (sequential), not fully observable or episodic.
+- Partially observable, nondeterministic, sequential, dynamic, discrete, multi-agent || Outcomes are deterministic (not nondeterministic), hazards do not move (static), and the Wumpus is not an agent (single-agent).
+- Partially observable, deterministic, sequential, dynamic, continuous, single-agent || The 4×4 grid has finite states and actions (discrete, not continuous) and immobile hazards (static, not dynamic).
+E: Slide p. 21: Wumpus World is Partially Observable, Deterministic, Sequential, Static, Discrete, and Single-agent.
+
+=== mcq | sub=7.2 | src=gen
+Q: In the Wumpus World, when does the agent's sensor detect a <b>Glitter</b>?
+- In rooms directly adjacent to the gold || Adjacent rooms sense Breeze (for pits) or Stench (for the Wumpus), not Glitter.
+* Inside the room containing the gold || Correct: slide p. 18 states that the room with the gold glitters—Glitter is strictly local to that room.
+- In every room along the same row or column || Sensors never propagate down an entire row or column (only an arrow travels in a straight line).
+- Whenever the agent shoots and kills the Wumpus || Killing the Wumpus produces a Scream, not a Glitter.
+E: Slides pp. 18 & 20: Pit → Breeze in adjacent rooms; Wumpus → Stench in adjacent rooms; Gold → Glitter in the same room only; Wumpus killed → Scream; Wall → Bump.
+
+=== mcq | sub=7.2 | src=twin:slide-p27
+Q: In the slide walkthrough, the agent starts at $[1,1]$ with no percepts, moves to $[1,2]$ and senses only a <b>Breeze</b>, then backs up to $[1,1]$ and moves to $[2,1]$ where it senses a <b>Stench</b> and <b>no Breeze</b>. What can the agent logically deduce?
+- Room $[2,2]$ must contain both a pit and the Wumpus || No Breeze at $[2,1]$ rules out a pit at $[2,2]$, and no Stench at $[1,2]$ rules out the Wumpus at $[2,2]$.
+- Room $[1,3]$ holds the Wumpus and $[3,1]$ holds a pit || That swaps the two hazards: the Breeze was at $[1,2]$ (adjacent to $[1,3]$) and the Stench was at $[2,1]$ (adjacent to $[3,1]$).
+* Pit in $[1,3]$, Wumpus in $[3,1]$, and $[2,2]$ is safe || Correct: no Breeze at $[2,1]$ clears $[2,2]$ of pits (forcing Pit at $[1,3]$), and no Stench at $[1,2]$ clears $[2,2]$ of Wumpus (forcing Wumpus at $[3,1]$).
+- Neither $[1,3]$ nor $[3,1]$ can be determined yet || Both locations are uniquely forced by combining positive percepts with the absence of percepts.
+E: Slides pp. 23–27: absence of Breeze at $[2,1]$ eliminates $[2,2]$ as a pit suspect, leaving $[1,3]$ as the Pit and proving $[2,2]$ OK.
+
+=== tf | sub=7.2 | src=gen
+Q: In the Wumpus World, rooms diagonally adjacent to a pit have a Breeze.
+ANS: false
+E: Slide p. 18 explicitly specifies that rooms adjacent (<b>not diagonally</b>) to a pit are breezy, and rooms adjacent (<b>not diagonally</b>) to the Wumpus are stinking.
+FIX: In the Wumpus World, only rooms horizontally or vertically adjacent (not diagonally) to a pit have a Breeze.
+
+=== calc | sub=7.2 | src=gen | marks=2
+Q: <p>In the Wumpus World, an agent takes <b>7 moves</b>, shoots its arrow <b>once</b>, grabs the gold, and returns safely to Room $[1,1]$ without dying. Using the Wumpus World performance measures from slide p. 17, compute the agent's final score.</p>
+ANS: Final score = 983
+S: <ol class="steps"><li><b>Given:</b> Gold + safe return $= +1000$; 7 moves at $-1$ each; 1 arrow shot at $-10$; 0 deaths.</li><li><b>Formula:</b> $\text{Score} = \text{Gold reward} + (\text{moves} \times -1) + (\text{arrows} \times -10)$</li><li><b>Substitute:</b> $\text{Score} = 1000 + 7(-1) + 1(-10) = 1000 - 7 - 10$</li><li><b>Compute:</b> $\text{Score} = \mathbf{983}$</li></ol>
+E: Slide p. 17: +1000 for gold &amp; safe return, −1000 for death, −1 per move, −10 for using the arrow.
+
+=== essay | sub=7.2 | src=gen | marks=2
+Q: Write the PEAS description (Performance measures, Environment, Actuators, Sensors) of the Wumpus World, and briefly explain why it is classified as single-agent and static.
+R: Performance: +1000 gold &amp; safe return, −1000 death, −1 per move, −10 for arrow
+R: Environment: 4×4 (16-room) cave, starts at [1,1] facing right, adjacent (not diagonal) Stench/Breeze, Glitter in gold room, Wumpus/gold/3 pits anywhere except [1,1]
+R: Actuators (6): Move forward, Turn right, Turn left, Shoot, Grab, Release
+R: Sensors (5): Breeze, Stench, Glitter, Scream, Bump
+R: Single-agent because the Wumpus is treated as an environment feature; Static because Wumpus and pits are immobile
+M: <p><b>Performance measures:</b> $+1000$ for getting the gold and returning safely, $-1000$ for dying, $-1$ for each move, and $-10$ for shooting the arrow. <b>Environment:</b> 16-room ($4\times 4$) cave where the agent starts at Room $[1,1]$ facing right; Wumpus, gold, and 3 pits can be anywhere except $[1,1]$; rooms adjacent (not diagonally) to the Wumpus stink and to pits are breezy; the gold's room glitters. <b>Actuators:</b> Move forward, Turn right, Turn left, Shoot, Grab, Release. <b>Sensors:</b> Breeze, Stench, Glitter, Scream, Bump.</p><p>The environment is <b>single-agent</b> because only the KB agent acts while the Wumpus is treated as an environment feature, and <b>static</b> because the Wumpus and pits never move.</p>
+E: Slides pp. 17–21: memorize all four PEAS lists and the 6 environment properties.
+
+=== mcq | sub=7.3 | src=past:2023 Q4
+Q: According to Knowledge Representation principles, a representation system contains which three elements?
+- Facts, heuristics, and raw sensors || Sensors gather raw percepts and heuristics guide search; neither defines the formal KR triple.
+- Nodes, edges, and procedures || Nodes and edges describe graph structures like semantic networks rather than KR in general.
+- Variables, loops, and subroutines || Variables, loops, and subroutines belong to general programming languages, not the KR definition.
+* Syntax, semantics, and reasoning || Correct: slide p. 29 defines Representation = Syntax + Semantics + Reasoning.
+E: Slide p. 29 &amp; Q&amp;A p. 11: Representation = Syntax (symbols/rules) + Semantics (meaning/truth) + Reasoning (inference algorithms).
+
+=== mcq | sub=7.3 | src=past:2024 Q3
+Q: Which knowledge representation method is an example of the <b>structured</b> representation scheme?
+* Frames || Correct: slide p. 31 classifies Frames under the structured KR scheme.
+- Semantic networks || Semantic networks belong to the network KR scheme, not the structured scheme.
+- Production rules || Production rules belong to the procedural KR scheme.
+- Propositional logic || Propositional logic (and predicate logic) belong to the logical KR scheme.
+E: Slide p. 31 &amp; Q&amp;A p. 10: Logical = propositional/predicate; Network = semantic networks; Structured = frames; Procedural = production rules.
+
+=== mcq | sub=7.3 | src=past:qa-bank p22
+Q: In logic, a sentence is called <b>valid</b> if and only if it is true under:
+- At least one possible interpretation || True in at least one model is the definition of satisfiable, not valid.
+* All possible interpretations || Correct: slide p. 39 defines a valid sentence as one that is true in all possible models/interpretations.
+- No possible model or interpretation || False in all models is the definition of an unsatisfiable sentence (contradiction).
+- Exactly half of all possible models || Validity requires truth in 100% of models, not half.
+E: Slide p. 39 &amp; Q&amp;A p. 22: Valid = true in ALL models; Satisfiable = true in ≥ 1 model; Unsatisfiable = true in NO models.
+
+=== mcq | sub=7.3 | src=twin:2024 Q3
+Q: Which knowledge representation method belongs to the <b>procedural</b> representation scheme?
+- Predicate logic || Predicate logic belongs to the logical representation scheme.
+- Semantic networks || Semantic networks belong to the network representation scheme.
+* Production rules || Correct: slide p. 31 classifies production rules under the procedural KR scheme.
+- Structured frames || Frames belong to the structured representation scheme, not the procedural scheme.
+E: Twin of Past 2024 Q3: memorize all 4 pairs from slide p. 31 (Logical/logic, Network/semantic nets, Structured/frames, Procedural/production rules).
+
+=== tf | sub=7.3 | src=gen
+Q: Every valid sentence in propositional logic is also satisfiable.
+ANS: true
+E: Slide p. 39: a valid sentence is true in ALL models, so there is certainly at least one model in which it is true (which satisfies the definition of satisfiable).
+
+=== calc | sub=7.3 | src=gen | marks=1
+Q: <p>A propositional knowledge base is built from $n = 4$ distinct propositional symbols ($A, B, C, D$). How many possible models (truth assignments) exist?</p>
+ANS: Possible models = 16
+S: <ol class="steps"><li><b>Given:</b> Number of propositional symbols $n = 4$.</li><li><b>Formula:</b> $\text{Number of models} = 2^n$</li><li><b>Substitute &amp; compute:</b> $2^4 = \mathbf{16}$ possible models.</li></ol>
+E: Slide p. 38: each of the $n$ symbols can be True or False, yielding $2^n$ possible models.
+
+=== essay | sub=7.3 | src=gen | marks=2
+Q: Define logical entailment ($KB \models \alpha$) in terms of models, and distinguish between valid, satisfiable, and unsatisfiable sentences with one example of each.
+R: Model = assignment of True/False values to every symbol (2^n models for n symbols)
+R: Entailment (KB ⊨ α): α is true in ALL models where KB is true (M(KB) ⊆ M(α))
+R: Valid = true in ALL models (e.g., True or A ∨ ¬A)
+R: Satisfiable = true in AT LEAST ONE model (e.g., A ∧ B)
+R: Unsatisfiable = true in NO models / false in all models (e.g., ¬A ∧ A)
+M: <p>A <b>model</b> is an assignment of True/False values to every propositional symbol (for $n$ symbols there are $2^n$ models). A knowledge base <b>entails</b> a sentence $\alpha$ ($KB \models \alpha$) if and only if $\alpha$ is true in <b>all</b> models where $KB$ is true—equivalently, $M(KB) \subseteq M(\alpha)$.</p><p>Across all possible models, a sentence is: (1) <b>valid</b> if it is true in all models (e.g., <code>True</code> or $A \lor \neg A$); (2) <b>satisfiable</b> if there is at least one model where it is true (e.g., $A \land B$, true only when both are true); and (3) <b>unsatisfiable</b> if it is false in every model (e.g., $\neg A \land A$).</p>
+E: Slides pp. 35–39: entailment checks only rows where KB is true; validity/satisfiability check all $2^n$ rows.
+
+=== mcq | sub=7.4 | src=past:final-ai Q1
+Q: According to propositional logic, which of the following statements <b>IS</b> a proposition?
+- Are you going out somewhere? || A question cannot be evaluated as true or false, so it is not a proposition.
+- 2 + 3 || An arithmetic expression evaluates to a number (5), not to True or False.
+- It will rain tomorrow. || Slide p. 40 explicitly lists "It will rain tomorrow" as a non-proposition (uncertain future statement).
+* The reactor is on. || Correct: it is a declarative statement that is definitively either true or false, and cannot be both.
+E: Slide p. 40 &amp; Past Final AI: propositions are declarative true/false statements ("The reactor is on.", "Sky is blue."), not questions, expressions, or future predictions.
+
+=== mcq | sub=7.4 | src=gen
+Q: Under the model $m = \{P = \text{false},\; Q = \text{true}\}$, which propositional sentence evaluates to <b>False</b>?
+* $P \Leftrightarrow Q$ || Correct: the biconditional requires both sides to share the same truth value, so $\text{false} \Leftrightarrow \text{true}$ is False.
+- $P \Rightarrow Q$ || Whenever the premise $P$ is false, the implication $\text{false} \Rightarrow \text{true}$ is True.
+- $\neg P \Leftrightarrow Q$ || Since $\neg P = \text{true}$ and $Q = \text{true}$, $\text{true} \Leftrightarrow \text{true}$ evaluates to True.
+- $\neg P \land Q$ || Since $\neg P = \text{true}$ and $Q = \text{true}$, $\text{true} \land \text{true}$ evaluates to True.
+E: Slides pp. 42–44: $P \Rightarrow Q$ is False ONLY when $(T, F)$; $P \Leftrightarrow Q$ is True ONLY when $P$ and $Q$ match ($(T,T)$ or $(F,F)$).
+
+=== mcq | sub=7.4 | src=twin:slide-p47
+Q: By <b>De Morgan's law</b>, the sentence $\neg(\alpha \land \beta)$ is logically equivalent to:
+- $\neg \alpha \land \neg \beta$ || Distributing negation must also flip $\land$ to $\lor$; $\neg \alpha \land \neg \beta$ equals $\neg(\alpha \lor \beta)$ instead.
+* $\neg \alpha \lor \neg \beta$ || Correct: De Morgan's law negates each sub-sentence and flips $\land$ into $\lor$.
+- $\alpha \lor \neg \beta$ || Both $\alpha$ and $\beta$ must be negated, not only $\beta$.
+- $\neg \beta \Rightarrow \neg \alpha$ || That is the contrapositive of $\alpha \Rightarrow \beta$, not De Morgan's law for $\neg(\alpha \land \beta)$.
+E: Slide p. 47 (Figure 7.11): $\neg(\alpha \land \beta) \equiv (\neg \alpha \lor \neg \beta)$ and $\neg(\alpha \lor \beta) \equiv (\neg \alpha \land \neg \beta)$.
+
+=== mcq | sub=7.4 | src=twin:slide-p45
+Q: Suppose $KB = (P \Rightarrow Q)$ and $\alpha = \neg P$. Using truth-table model checking, what is the verdict on $KB \models \alpha$?
+- Yes, because $\alpha$ is true when both $P$ and $Q$ are false || Entailment requires $\alpha$ to be true in ALL rows where $KB$ is true, not just one row.
+- No, because row $(P=T, Q=F)$ makes $\alpha$ false || In row $(T, F)$, $KB$ itself is False, so that row cannot serve as a counterexample to entailment.
+* No: row $(P=T, Q=T)$ has $KB = T$ and $\alpha = F$ || Correct: in row $(T, T)$, $P \Rightarrow Q$ is True while $\neg P$ is False, disproving $KB \models \alpha$.
+- Yes, because $P \Rightarrow Q$ is equivalent to $\neg P$ || $P \Rightarrow Q$ is equivalent to $\neg P \lor Q$, which is strictly weaker than $\neg P$.
+E: Slide p. 45 exact exercise: one single row with $KB = T$ and $\alpha = F$ proves $KB \not\models \alpha$.
+
+=== tf | sub=7.4 | src=gen
+Q: In propositional logic, $P \Rightarrow Q$ is true whenever $P$ is false, regardless of whether $Q$ is true or false.
+ANS: true
+E: Slide pp. 42 &amp; 44: $P \Rightarrow Q$ is true iff $P$ is false OR $Q$ is true; it is false ONLY in the single case where $P = \text{true}$ and $Q = \text{false}$.
+
+=== blank | sub=7.4 | src=gen
+Q: The standard logical equivalence $(\alpha \Rightarrow \beta) \equiv (\neg \beta \Rightarrow \neg \alpha)$ is known as ______.
+ANS: contraposition | contrapositive
+E: Slide p. 47 (Figure 7.11): $(\alpha \Rightarrow \beta) \equiv (\neg \beta \Rightarrow \neg \alpha)$ is contraposition, whereas $(\alpha \Rightarrow \beta) \equiv (\neg \alpha \lor \beta)$ is implication elimination.
+
+=== essay | sub=7.4 | src=twin:slide-p46 | marks=3
+Q: (a) Translate the following sentence from slide p. 46 into propositional logic, defining your symbols clearly: <i>"Swimming at the half moon beach is not allowed and either swimming at the half moon beach is allowed or sharks have not been spotted near the shore."</i> (b) Use a 4-row truth table to prove Implication Elimination: $(\alpha \Rightarrow \beta) \equiv (\neg \alpha \lor \beta)$.
+R: Define atomic symbols clearly: A = swimming at half moon beach is allowed; S = sharks spotted near the shore
+R: Correct translation: ¬A ∧ (A ∨ ¬S)
+R: Truth table lists all 4 (α, β) rows: (F,F), (F,T), (T,F), (T,T)
+R: Correct columns: α ⇒ β = (T, T, F, T) and ¬α ∨ β = (T, T, F, T)
+R: Explicit conclusion that both columns match in every model, proving equivalence
+M: <p><b>(a) Translation:</b> Let $A$ = "Swimming at the half moon beach is allowed" and $S$ = "Sharks have been spotted near the shore." The sentence translates to: $$\neg A \land (A \lor \neg S)$$</p><p><b>(b) Truth-table proof:</b></p><table class="data"><thead><tr><th>$\alpha$</th><th>$\beta$</th><th>$\neg \alpha$</th><th>$\alpha \Rightarrow \beta$</th><th>$\neg \alpha \lor \beta$</th></tr></thead><tbody><tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td></tr><tr><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr><tr><td>T</td><td>F</td><td>F</td><td>F</td><td>F</td></tr><tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td></tr></tbody></table><p>Because the columns for $\alpha \Rightarrow \beta$ and $\neg \alpha \lor \beta$ have identical truth values in all four models, $(\alpha \Rightarrow \beta) \equiv (\neg \alpha \lor \beta)$.</p>
+E: Combines slide p. 46's unsolved translation exercise with slide p. 47's truth-table proof exercise.
+
+=== mcq | sub=7.5 | src=past:2024-223 Q3
+Q: In a semantic network, what does the <code>is-a</code> relationship represent?
+- Temporal sequence between actions || Temporal ordering is not represented by <code>is-a</code> links.
+- Procedural conflict resolution || Conflict resolution belongs to production-rule systems, not semantic-network links.
+- Physical containment of parts || Part-whole containment uses links like <code>has-parts</code> rather than <code>is-a</code>.
+* Class hierarchy and inheritance || Correct: <code>is-a</code> links a subclass or instance to a parent class, enabling property inheritance.
+E: Slides pp. 48–52 &amp; Past 223 Q3: <code>is-a</code> defines class hierarchies so subclasses/instances inherit higher-level properties.
+
+=== mcq | sub=7.5 | src=twin:slide-p61
+Q: Consider the frames <code>Animal (HasLegs = *4)</code>, <code>Bird (IsA Animal, CanFly = *yes, HasLegs = *2)</code>, and <code>Penguin (IsA Bird, CanFly = no)</code>. Why was <code>CanFly = *yes</code> marked with an asterisk (<code>*</code>) in <code>Bird</code>?
+* So subclasses can override the typical value || Correct: an asterisk marks a typical (default) value that a subclass such as Penguin can override to <code>no</code>.
+- To mark it as definitional so it never changes || Definitional values have NO asterisk and cannot be overridden.
+- To indicate that the slot value is unspecified || Unspecified slots are left empty until filled for an instance, not marked with <code>*yes</code>.
+- To trigger a procedural action on every query || Procedures are attached actions, whereas <code>*</code> marks a typical/overridable value.
+E: Slides pp. 60–61: typical values (<code>*</code>) act as defaults that subclasses/instances can override; Penguin also inherits <code>HasLegs = 2</code> from Bird.
+
+=== mcq | sub=7.5 | src=gen
+Q: In the production-rule <b>Match–Resolve–Act</b> cycle, what happens during the <b>Resolve</b> step?
+- Every rule condition is tested against facts || Checking which rule conditions hold is the Match step, not Resolve.
+* One rule is chosen from the conflict set || Correct: when several rules match simultaneously (the conflict set), conflict resolution picks one rule to fire.
+- All matching rules execute simultaneously || Production systems resolve conflicts to fire one chosen rule rather than firing all at once.
+- New frames are linked into a class hierarchy || Frame hierarchies belong to structured KR, not the production-rule cycle.
+E: Slide p. 65: Match (check conditions) → Resolve (pick one rule from the conflict set) → Act (fire rule and execute action).
+
+=== tf | sub=7.5 | src=gen
+Q: In a semantic network hierarchy (Canary → Bird → Animal), verifying a property inherited two levels up ("A canary has skin") has a faster response time than verifying a property stored directly at "Canary" ("A canary can sing").
+ANS: false
+E: Slide p. 53 table: direct properties ("A canary can sing" ~1.3s) are retrieved faster than 1-level ("can fly" ~1.35s) and 2-level inherited properties ("has skin" ~1.45s, slowest).
+FIX: In a semantic network hierarchy, verifying a property stored directly at the node ("A canary can sing") is faster than traversing up the hierarchy to retrieve an inherited property ("A canary has skin").
+
+=== tf | sub=7.5 | src=gen
+Q: Frames support multiple inheritance, allowing a single instance such as Nellie to inherit properties from more than one parent class.
+ANS: true
+E: Slide p. 60 explicitly states that frames allow multiple inheritance, illustrating Nellie as an instance of both <code>elephant</code> and <code>circus animal</code>.
+
+=== blank | sub=7.5 | src=gen
+Q: In a frame, the specific values assigned to slots (such as <code>Red</code> for the <code>Color</code> slot) are called ______.
+ANS: fillers | filler
+E: Slide p. 59: Frame = entity/concept, Slots = attributes/properties, Fillers = values assigned to slots, Facets = type/defaults/constraints.
+
+=== essay | sub=7.5 | src=gen | marks=3
+Q: Compare semantic networks, frames, and production rules, explaining (a) how semantic networks and frames handle default overrides, and (b) how the 3-rule medical Digitalis example from slide p. 66 chains through the Match–Resolve–Act cycle.
+R: Semantic networks: named nodes &amp; labeled links (graph); inheritance via is-a/MemberOf/SubsetOf; instance overrides default (e.g., John Legs=1 overrides Persons Legs=2)
+R: Frames: structured object holding slots, fillers, facets, procedures inside the node; typical values (*) can be overridden (Penguin CanFly=no), definitional cannot
+R: Production rules: procedural &lt;condition, action&gt; (IF–THEN) pairs executed via Match → Resolve (conflict set) → Act
+R: Digitalis trace: Rule 3 (raised intraocular pressure → high blood pressure) → Rule 2 (+ left quadratic pain → heart attack risk) → Rule 1 (+ previous heart attack → give Digitalis)
+M: <p><b>Semantic networks</b> (network scheme) represent knowledge as named nodes and labeled links (such as <code>is-a</code>, <code>MemberOf</code>, <code>SubsetOf</code>), inferring properties via inheritance while allowing specific instances to override class defaults (e.g., <code>John</code> having <code>Legs = 1</code> overrides <code>Persons</code> having <code>Legs = 2</code>).</p><p><b>Frames</b> (structured scheme) gather all facts about an object inside one node using slots, fillers, facets, and attached procedures. They distinguish <b>typical values</b> (marked with <code>*</code>, which subclasses can override, such as <code>Penguin</code> overriding <code>Bird</code>'s <code>CanFly = *yes</code> to <code>no</code>) from <b>definitional values</b> (which cannot be overridden), and also support multiple inheritance.</p><p><b>Production rules</b> (procedural scheme) store <code>&lt;condition, action&gt;</code> (<code>IF–THEN</code>) pairs and run the <b>Match–Resolve–Act</b> cycle: match conditions against current facts, choose one rule from the conflict set, and fire its action. In the slide p. 66 medical example, if patient $X$ has raised intraocular pressure, left quadratic pain, and a previous heart attack, <b>Rule 3</b> fires first to infer high blood pressure; next <b>Rule 2</b> matches and infers a risk of heart attack; finally <b>Rule 1</b> matches and recommends giving $X$ the drug Digitalis.</p>
+E: Slides pp. 48–66: ties together all three non-logic KR methods and their core inference mechanisms.

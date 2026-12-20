@@ -1,0 +1,87 @@
+@4.1
+Q: What distinguishes one search strategy from another?
+A: The <b>order in which nodes are expanded</b>.
+
+@4.1
+Q: What is the difference between uninformed (blind) search and informed (heuristic) search?
+A: <b>Uninformed search</b> uses only the problem definition (generates successors &amp; tests goals). <b>Informed search</b> uses extra problem-specific knowledge (heuristics) to judge which non-goal state is more promising.
+
+@4.1
+Q: What are the four components stored inside every search-tree node $n$?
+A: <code>n.STATE</code>, <code>n.PARENT</code>, <code>n.ACTION</code>, and <code>n.PATH-COST</code> (denoted $g(n)$).
+
+@4.1
+Q: What is the frontier (fringe), and what are its three queue variants?
+A: The set of all discovered nodes available for expansion. Variants: <b>FIFO queue</b> (oldest first — BFS), <b>LIFO queue / stack</b> (newest first — DFS/DLS), and <b>Priority queue</b> (highest priority by cost — UCS).
+
+@4.1
+Q: What is the difference between Search Cost and Total Cost?
+A: <b>Search cost</b> depends on time complexity and memory usage. <b>Total cost</b> $=$ Search cost $+$ Path cost of the solution found.
+
+@4.2
+Q: Which node does Breadth-First Search (BFS) expand next, and what data structure does it use?
+A: The <b>shallowest unexpanded node</b> (level by level), using a <b>FIFO queue</b> (new successors go at the end).
+
+@4.2
+Q: What do the complexity symbols $b$, $d$, and $m$ stand for?
+A: $b$ = maximum branching factor; $d$ = depth of the least-cost (shallowest) solution; $m$ = maximum depth of the state space (may be $\infty$).
+
+@4.2
+Q: State BFS completeness, optimality, time complexity, and space complexity.
+A: <b>Complete:</b> Yes (if $b$ finite) · <b>Optimal:</b> Yes (if step cost $= 1$) · <b>Time:</b> $O(b^d)$ · <b>Space:</b> $O(b^d)$.
+
+@4.2
+Q: What is the biggest disadvantage of BFS?
+A: Both time and space grow exponentially as $O(b^d)$ — it must generate and store every node (including unwanted ones) in the queue, exhausting memory quickly.
+
+@4.2
+Q: Name four real-world applications of BFS listed in the slides.
+A: Shortest path on unweighted maps, level-by-level web crawling, puzzles (8-puzzle / Rubik's Cube), network broadcasting, social-network degrees of separation, robot maze navigation, and Game AI (Pac-Man).
+
+@4.3
+Q: How does Uniform Cost Search (UCS) differ from BFS?
+A: Instead of expanding the shallowest node, UCS expands the node $n$ with the <b>lowest cumulative path cost $g(n)$</b> using a <b>Priority Queue</b> (a variant of Dijkstra's algorithm).
+
+@4.3
+Q: When is UCS guaranteed to be optimal?
+A: Whenever step costs are <b>non-negative</b> (i.e. path cost $g(n)$ is a nondecreasing function of depth).
+
+@4.3
+Q: What are the time and space complexities of Uniform Cost Search (UCS)?
+A: Both are $O\!\left(b^{1 + \lfloor C^*/\epsilon \rfloor}\right)$, where $b$ = branching factor, $C^*$ = optimal solution cost, and $\epsilon &gt; 0$ = lower bound on each action's cost.
+
+@4.3
+Q: Why must UCS run its goal test when popping a node rather than when generating it?
+A: Because the first route that generates a goal might be expensive; another unexpanded frontier node with lower $g(n)$ could lead to a cheaper path to the same goal.
+
+@4.4
+Q: Which node does Depth-First Search (DFS) expand next, and what data structure does it use?
+A: The <b>deepest node</b> in the current frontier, using a <b>LIFO queue (stack)</b> so the most recently generated node is popped first.
+
+@4.4
+Q: State DFS completeness, optimality, time complexity, and space complexity.
+A: <b>Complete:</b> No · <b>Optimal:</b> No · <b>Time:</b> $O(b^m)$ · <b>Space:</b> $O(bm)$ (linear space!).
+
+@4.4
+Q: Why does DFS use only $O(bm)$ linear space?
+A: It stores only a <b>single path</b> from the root to a leaf plus the remaining unexpanded siblings along that path; once all descendants of an expanded node are explored, it is removed from memory.
+
+@4.4
+Q: What is a "blind alley" in DFS?
+A: A disadvantage where DFS goes deeper and deeper down an infinite or useless branch and gets lost (making DFS incomplete).
+
+@4.5
+Q: What is Depth-Limited Search (DLS), and what are its properties?
+A: DFS with a fixed depth cutoff $L$ (no search beyond $L$). <b>Termination:</b> guaranteed · <b>Complete:</b> No (only if $d \le L$) · <b>Optimal:</b> No · <b>Time:</b> $O(b^L)$ · <b>Space:</b> $O(bL)$.
+
+@4.5
+Q: How does Iterative Deepening Search (IDS) work, and which two algorithms does it combine?
+A: IDS combines <b>BFS and DFS</b> by running depth-limited DFS repeatedly with increasing limits $l = 0, 1, 2, \dots$ until reaching the shallowest goal at depth $d$.
+
+@4.5
+Q: State IDS completeness, optimality, time complexity, and space complexity.
+A: <b>Complete:</b> Yes · <b>Optimal:</b> Yes (for equal step costs) · <b>Time:</b> $O(b^d)$ · <b>Space:</b> $O(bd)$ (linear!).
+
+@4.5
+Q: When is IDS preferred, and what is its main disadvantage?
+A: <b>Preferred</b> when the search space is large and solution depth is unknown. <b>Disadvantage:</b> wasted computations from regenerating upper-level nodes before reaching depth $d$.

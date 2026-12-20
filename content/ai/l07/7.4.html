@@ -1,0 +1,151 @@
+<h3>Propositions &amp; Propositional Logic Syntax <span class="src">pp. 40–41</span></h3>
+<p>A <b>proposition</b> is a declarative statement that is either <b>true or false</b>, and <b>cannot be both</b>. An <b>atomic proposition</b> is the smallest indivisible proposition whose truth does not depend on any other proposition (e.g., <i>"Sky is blue"</i>).</p>
+
+<table class="compare"><thead><tr><th>Propositions (True or False)</th><th>NOT Propositions (Why?)</th></tr></thead><tbody>
+<tr><td>"The reactor is on."</td><td>"Are you going out somewhere?" (<b>question</b>)</td></tr>
+<tr><td>"The wing-flaps are up."</td><td>"2 + 3" (<b>arithmetic expression</b>, not a claim)</td></tr>
+<tr><td>"John Major is prime minister."</td><td>"It will rain tomorrow" (<b>future prediction</b>—slide p. 40)</td></tr>
+<tr><td>"Sky is blue." (atomic)</td><td>Commands like "Close the door!" (not true/false)</td></tr>
+</tbody></table>
+
+<p><b>Syntax of propositional logic:</b> sentences are built from propositional symbols ($P, Q, R, \dots$), constants (<code>True</code>, <code>False</code>), parentheses, and <b>five logical connectives</b>:</p>
+<div class="grid">
+<div class="tile"><h4>$\neg P$ (NOT)</h4><p>Negation: flips the truth value of $P$.</p></div>
+<div class="tile"><h4>$P \land Q$ (AND)</h4><p>Conjunction: true iff <b>both</b> are true.</p></div>
+<div class="tile"><h4>$P \lor Q$ (OR)</h4><p>Disjunction: true iff <b>at least one</b> is true.</p></div>
+<div class="tile"><h4>$P \Rightarrow Q$ (IMPLIES)</h4><p>Implication: false <b>only</b> when $P = T$ and $Q = F$.</p></div>
+<div class="tile"><h4>$P \Leftrightarrow Q$ (IFF)</h4><p>Biconditional: true iff $P$ and $Q$ have the <b>same</b> truth value.</p></div>
+</div>
+
+<h3>Semantics, Truth Tables &amp; Recursive Evaluation <span class="src">pp. 42–44</span></h3>
+<p>Given a model $m$ assigning True/False to every symbol, any compound sentence is evaluated <b>recursively</b> from the innermost symbols outward using the five semantic rules:</p>
+<table class="data"><thead><tr><th>$P$</th><th>$Q$</th><th>$\neg P$</th><th>$P \land Q$</th><th>$P \lor Q$</th><th>$P \Rightarrow Q$</th><th>$P \Leftrightarrow Q$</th></tr></thead><tbody>
+<tr><td>false</td><td>false</td><td>true</td><td>false</td><td>false</td><td><b>true</b></td><td><b>true</b></td></tr>
+<tr><td>false</td><td>true</td><td>true</td><td>false</td><td>true</td><td><b>true</b></td><td>false</td></tr>
+<tr><td>true</td><td>false</td><td>false</td><td>false</td><td>true</td><td><b>false</b></td><td>false</td></tr>
+<tr><td>true</td><td>true</td><td>false</td><td>true</td><td>true</td><td><b>true</b></td><td><b>true</b></td></tr>
+</tbody></table>
+
+<details class="explain"><summary>Explain simply: why "False implies Anything" is always True</summary><div>
+<p>Almost everyone gets tripped up by the first two rows of $P \Rightarrow Q$ (where $P$ is False, yet $P \Rightarrow Q$ is <b>True</b>!). Think of $P \Rightarrow Q$ as a <b>promise</b>:</p>
+<p><i>"If it rains ($P$), then I will give you an umbrella ($Q$)."</i></p>
+<ul>
+<li>It rains ($T$) and I give you an umbrella ($T$) → Promise kept (<b>True</b>).</li>
+<li>It rains ($T$) and I do NOT give you an umbrella ($F$) → <b>Promise broken! (False)</b> — the ONLY way $P \Rightarrow Q$ can be False.</li>
+<li>It does NOT rain ($F$) and I give you an umbrella ($T$) → Did I break my promise? No! (<b>True</b>).</li>
+<li>It does NOT rain ($F$) and I do NOT give you an umbrella ($F$) → Did I break my promise? No! (<b>True</b>).</li>
+</ul>
+<p>Remember the golden rule: $P \Rightarrow Q$ is equivalent to $\neg P \lor Q$, so it is False <b>only on the single row $(T, F)$</b>. And $P \Leftrightarrow Q$ means "both directions hold" ($(P \Rightarrow Q) \land (Q \Rightarrow P)$), which is simply True whenever $P$ and $Q$ <b>match</b> ($T,T$ or $F,F$).</p></div></details>
+
+<figure class="fig"><svg viewBox="0 0 640 200" width="640" role="img" aria-label="Recursive evaluation tree for not P1,2 AND (P2,2 OR P3,1) with model P1,2=false, P2,2=true, P3,1=false yielding true">
+<rect x="8" y="8" width="624" height="184" rx="10" class="f-card"/>
+<rect x="8" y="8" width="624" height="184" rx="10" class="s-line"/>
+<text x="24" y="30" font-size="13" font-weight="700" class="f-accent">Recursive Evaluation (Slide p. 43):  ¬P₁,₂ ∧ (P₂,₂ ∨ P₃,₁)</text>
+
+<!-- Root AND -->
+<rect x="255" y="42" width="130" height="32" rx="7" class="f-accent" opacity=".24"/>
+<rect x="255" y="42" width="130" height="32" rx="7" class="s-accent" stroke-width="2"/>
+<text x="320" y="62" text-anchor="middle" font-size="12" font-weight="700" class="f-accent">∧  →  TRUE</text>
+
+<!-- Edges from root -->
+<line x1="286" y1="74" x2="175" y2="98" class="s-accent2" stroke-width="1.8"/>
+<line x1="354" y1="74" x2="455" y2="98" class="s-accent2" stroke-width="1.8"/>
+
+<!-- Level 2: NOT and OR -->
+<rect x="105" y="98" width="140" height="30" rx="7" class="f-card"/>
+<rect x="105" y="98" width="140" height="30" rx="7" class="s-accent2" stroke-width="1.8"/>
+<text x="175" y="117" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent2">¬P₁,₂  →  true</text>
+
+<rect x="370" y="98" width="170" height="30" rx="7" class="f-card"/>
+<rect x="370" y="98" width="170" height="30" rx="7" class="s-accent2" stroke-width="1.8"/>
+<text x="455" y="117" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent2">P₂,₂ ∨ P₃,₁  →  true</text>
+
+<!-- Edges to leaves -->
+<line x1="175" y1="128" x2="175" y2="150" class="s-muted" stroke-width="1.6"/>
+<line x1="422" y1="128" x2="365" y2="150" class="s-muted" stroke-width="1.6"/>
+<line x1="488" y1="128" x2="540" y2="150" class="s-muted" stroke-width="1.6"/>
+
+<!-- Leaves -->
+<rect x="115" y="150" width="120" height="28" rx="6" class="s-hot"/>
+<text x="175" y="168" text-anchor="middle" font-size="11" class="f-hot">P₁,₂ = false</text>
+
+<rect x="305" y="150" width="120" height="28" rx="6" class="s-accent"/>
+<text x="365" y="168" text-anchor="middle" font-size="11" class="f-accent">P₂,₂ = true</text>
+
+<rect x="480" y="150" width="120" height="28" rx="6" class="s-hot"/>
+<text x="540" y="168" text-anchor="middle" font-size="11" class="f-hot">P₃,₁ = false</text>
+</svg><figcaption>Evaluate leaves first using the model assignment, then climb upward connective by connective: ¬false ∧ (true ∨ false) = true ∧ true = true.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 1 (Slide p. 45): checking entailment with a truth table</div>
+<p><b>Given:</b> $KB = (P \Rightarrow Q)$ and $\alpha = \neg P$. <b>Question:</b> Does $KB \models \alpha$?</p>
+<table class="data"><thead><tr><th>$P$</th><th>$Q$</th><th>$\alpha = \neg P$</th><th>$KB = P \Rightarrow Q$</th><th>Check (when $KB = T$)</th></tr></thead><tbody>
+<tr><td><b>T</b></td><td><b>T</b></td><td><b>F</b></td><td><b>T</b></td><td><b>✗ Counterexample! ($KB=T$, $\alpha=F$)</b></td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>Ignore ($KB = F$)</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>T</td><td>✓ ($KB=T$, $\alpha=T$)</td></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>T</td><td>✓ ($KB=T$, $\alpha=T$)</td></tr>
+</tbody></table>
+<div class="verdict">Conclusion: $KB \not\models \alpha$. In row 1 ($P=T, Q=T$), $KB$ is True while $\alpha$ is False.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 2 (Slide p. 46 — solved exercise): English to Propositional Logic</div>
+<p><b>Sentence:</b> <i>"Swimming at the half moon beach is not allowed and either swimming at the half moon beach is allowed or sharks have not been spotted near the shore."</i></p>
+<ol class="steps">
+<li><b>Define atomic propositions:</b>
+  <ul>
+  <li>$A$ = "Swimming at the half moon beach is allowed."</li>
+  <li>$S$ = "Sharks have been spotted near the shore."</li>
+  </ul></li>
+<li><b>Translate each clause:</b>
+  <ul>
+  <li>"Swimming ... is not allowed" $\to \neg A$</li>
+  <li>"either swimming ... is allowed or sharks have not been spotted" $\to (A \lor \neg S)$</li>
+  </ul></li>
+<li><b>Combine with "and" ($\land$):</b>
+<div class="math-line">$$\neg A \land (A \lor \neg S)$$</div></li>
+</ol>
+<div class="verdict">Answer: $\neg A \land (A \lor \neg S)$ (which is logically equivalent to $\neg A \land \neg S$).</div></div>
+
+<h3>Standard Logical Equivalences <span class="src">p. 47</span></h3>
+<p>Two sentences $\alpha$ and $\beta$ are <b>logically equivalent</b> ($\alpha \equiv \beta$) if they have the exact same truth value in every model (identical truth-table columns). Slide p. 47 (Figure 7.11) lists the <b>12 standard equivalences</b>:</p>
+
+<div class="formula">$$\begin{aligned}
+(\alpha \land \beta) &\equiv (\beta \land \alpha) && \text{commutativity of } \land \\
+(\alpha \lor \beta) &\equiv (\beta \lor \alpha) && \text{commutativity of } \lor \\
+((\alpha \land \beta) \land \gamma) &\equiv (\alpha \land (\beta \land \gamma)) && \text{associativity of } \land \\
+((\alpha \lor \beta) \lor \gamma) &\equiv (\alpha \lor (\beta \lor \gamma)) && \text{associativity of } \lor \\
+\neg(\neg \alpha) &\equiv \alpha && \text{double-negation elimination} \\
+(\alpha \Rightarrow \beta) &\equiv (\neg \beta \Rightarrow \neg \alpha) && \text{contraposition} \\
+(\alpha \Rightarrow \beta) &\equiv (\neg \alpha \lor \beta) && \text{implication elimination} \\
+(\alpha \Leftrightarrow \beta) &\equiv ((\alpha \Rightarrow \beta) \land (\beta \Rightarrow \alpha)) && \text{biconditional elimination} \\
+\neg(\alpha \land \beta) &\equiv (\neg \alpha \lor \neg \beta) && \text{De Morgan} \\
+\neg(\alpha \lor \beta) &\equiv (\neg \alpha \land \neg \beta) && \text{De Morgan} \\
+(\alpha \land (\beta \lor \gamma)) &\equiv ((\alpha \land \beta) \lor (\alpha \land \gamma)) && \text{distributivity of } \land \text{ over } \lor \\
+(\alpha \lor (\beta \land \gamma)) &\equiv ((\alpha \lor \beta) \land (\alpha \lor \gamma)) && \text{distributivity of } \lor \text{ over } \land
+\end{aligned}$$</div>
+
+<div class="worked"><div class="worked-title">🧮 Worked example 3 (Slide p. 47 — student exploration): proving equivalences via truth tables</div>
+<p>Prove <b>Implication Elimination</b> ($\alpha \Rightarrow \beta \equiv \neg \alpha \lor \beta$), <b>Contraposition</b> ($\alpha \Rightarrow \beta \equiv \neg \beta \Rightarrow \neg \alpha$), and <b>De Morgan</b> ($\neg(\alpha \land \beta) \equiv \neg \alpha \lor \neg \beta$):</p>
+<table class="data"><thead><tr><th>$\alpha$</th><th>$\beta$</th><th>$\alpha \Rightarrow \beta$</th><th>$\neg \alpha \lor \beta$</th><th>$\neg \beta \Rightarrow \neg \alpha$</th><th>$\neg(\alpha \land \beta)$</th><th>$\neg \alpha \lor \neg \beta$</th></tr></thead><tbody>
+<tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+<tr><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>F</td><td>F</td></tr>
+</tbody></table>
+<div class="verdict">Columns 3, 4, and 5 match in every row (proving implication elimination and contraposition); columns 6 and 7 match in every row (proving De Morgan's law).</div></div>
+
+<details class="explain"><summary>Explain simply: memorizing De Morgan's laws and Contraposition without confusion</summary><div>
+<ul>
+<li><b>De Morgan's laws ("break the bar, flip the sign"):</b> When you push a $\neg$ inside parentheses, negate each piece AND flip $\land \leftrightarrow \lor$. Saying <i>"It is NOT true that both Alice AND Bob came"</i> means <i>"Alice did NOT come OR Bob did NOT come"</i> ($\neg(A \land B) \equiv \neg A \lor \neg B$).</li>
+<li><b>Contraposition ("flip and negate both"):</b> <i>"If it is raining, the ground is wet"</i> ($R \Rightarrow W$) says the exact same thing as <i>"If the ground is NOT wet, it is NOT raining"</i> ($\neg W \Rightarrow \neg R$). Be careful: just flipping without negating ($W \Rightarrow R$, the converse) is <b>NOT</b> equivalent!</li>
+<li><b>Implication elimination:</b> Replace $A \Rightarrow B$ with $\neg A \lor B$ whenever you need to simplify or check truth values quickly.</li>
+</ul></div></details>
+
+<div class="lab" data-lab="propLogicLab"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul><li><b>Classify propositions (Past Final AI):</b> Declarative statements that are true or false (e.g., <i>"The reactor is on"</i>) ARE propositions; questions, commands, arithmetic expressions (<code>2+3</code>), and <i>"It will rain tomorrow"</i> (per slide p. 40) are NOT.</li>
+<li><b>Truth-table entailment (CLO 4):</b> Build the $2^n$-row table, highlight rows where $KB = T$, and verify whether $\alpha = T$ in every highlighted row.</li>
+<li><b>Key equivalences to memorize (no formula sheet on AI exam!):</b> Implication elimination ($\alpha \Rightarrow \beta \equiv \neg \alpha \lor \beta$), Contraposition ($\neg \beta \Rightarrow \neg \alpha$), and both De Morgan's laws.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul><li>Thinking $F \Rightarrow F$ or $F \Rightarrow T$ evaluates to False—both are <b>True</b>! Only $T \Rightarrow F$ is False.</li>
+<li>Forgetting to flip $\land$ to $\lor$ (or $\lor$ to $\land$) when applying De Morgan's law: $\neg(\alpha \land \beta)$ is $\neg \alpha \lor \neg \beta$, NOT $\neg \alpha \land \neg \beta$.</li>
+<li>Confusing contraposition ($\neg \beta \Rightarrow \neg \alpha$, equivalent) with the converse ($\beta \Rightarrow \alpha$, NOT equivalent).</li></ul></div>

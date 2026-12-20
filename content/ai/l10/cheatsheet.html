@@ -1,0 +1,42 @@
+<h3>1. Syntactic Analysis, Tree Layers &amp; POS Tags (10.1)</h3>
+<table class="compare"><thead><tr><th>Concept</th><th>Core Fact / Rule</th><th>Slide Examples</th></tr></thead><tbody>
+<tr><td><b>Syntactic Analysis &amp; Parser</b></td><td>Checks grammatical structure against a finite set of <b>grammar rules</b>; if valid, outputs a hierarchical <b>parse tree</b>. Objects → <code>NP</code>; Actions → <code>VP</code>.</td><td><i>"The cat sat on the mat."</i> (Valid) vs. <i>"On the sat cat mat."</i> (Invalid)</td></tr>
+<tr><td><b>Three Tree Layers</b></td><td><b>Non-terminals</b> (<code>S, NP, VP</code> — phrase structure, not in final sentence) → <b>Pre-terminals / lexical non-terminals</b> (POS tags) → <b>Terminals</b> (final words, indivisible)</td><td><code>Sentence → NP VP → proper_noun verb NP → "Mary" "ate" "the" "apple"</code></td></tr>
+<tr><td><b>Key POS Tags</b></td><td><code>DT/D</code> Determiner · <code>NN/N</code> Noun · <code>PropN</code> Proper Noun · <code>PRO/PRP</code> Pronoun · <code>V/VBD</code> Verb (past) · <code>ADJ</code> Adjective · <code>ADV</code> Adverb · <code>P/IN</code> Preposition · <code>CONJ</code> Conjunction · <code>Aux</code> Modal Auxiliary</td><td><i>must, shall, will, should, would, can, could, may, might</i> (<code>Aux</code>)</td></tr>
+<tr><td><b>POS Disambiguation</b></td><td>Uses surrounding context to assign a <b>unique POS tag</b> to multi-role words.</td><td><i>"books"</i> (N vs. V); <i>"light"</i> (N: <i>the light</i>, ADJ: <i>light color</i>, V: <i>Light a candle</i>)</td></tr>
+</tbody></table>
+
+<h3>2. Phrase Structure Rules (PSG) &amp; 5-Stage Pipeline (10.2)</h3>
+<table class="compare"><thead><tr><th>Phrase</th><th>Rewrite Rules ($X \rightarrow Y$ = "rewrite $X$ as $Y$")</th><th>Slide Examples</th></tr></thead><tbody>
+<tr><td><b>NP</b></td><td><code>NP → N | DET N | DET ADJ N</code></td><td><i>John</i> · <i>The student</i> · <i>An intelligent student</i></td></tr>
+<tr><td><b>VP</b></td><td><code>VP → Aux V | Aux V NP | Aux V NP PP | Aux V N NP | Aux V NP AP</code></td><td><i>can sing</i> · <i>can hit the ball</i> · <i>Can give a flower to Mary</i> · <i>May make John the chairman</i> (p. 15) · <i>May find the book very interesting</i></td></tr>
+<tr><td><b>PP</b></td><td><code>PP → P NP</code></td><td><i>in the classroom</i> · <i>near the river</i></td></tr>
+<tr><td><b>ADJP / CP</b></td><td><code>ADJP → ADJ | ADV ADJ | ADJ PP | ADV ADJ CP</code> (<code>CP → C S</code>)</td><td><i>intelligent</i> · <i>very honest</i> · <i>fond of sweets</i> · <i>very worried [that she might have done badly...]</i></td></tr>
+</tbody></table>
+<p><b>5-Stage End-to-End Pipeline (<i>"The tall boy hit the red ball in the yard."</i>):</b> (1) <b>Tokenization</b> (lexer splits into words/punctuation) → (2) <b>POS Tagging</b> → (3) <b>PSG Derivation</b> → (4) <b>Parse Tree</b> → (5) <b>Semantics Mapping</b> (<b>WHO</b> = Subject, <b>DOES</b> = Action, <b>WHAT</b> = Object, <b>WHERE</b> = Location).</p>
+
+<h3>3. Breaking Up a String × Labeling Constituents (10.3)</h3>
+<table class="compare"><thead><tr><th>Breaking Method</th><th>How It Works</th><th>Solves Ambiguity?</th></tr></thead><tbody>
+<tr><td><b>Sequential</b></td><td>Flat, left-to-right linear split into tokens/words; finds only begin/end boundaries, no phrase grouping.</td><td><b>Yes:</b> Whitespace/punctuation, Sentence boundaries (mostly). <b>Partially:</b> Compound words. <b>No:</b> Lexical, Syntactic, Pragmatic.</td></tr>
+<tr><td><b>Hierarchical</b></td><td>Breaks into nested phrases first, then words (<code>S = NP VP</code>); produces PSG parse trees.</td><td>Separates structural groupings, e.g., <i>[Old [men and women]]</i> vs. <i>[[Old men] and women]</i>.</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Labeling Type</th><th>What It Labels</th><th>Key Example &amp; Power</th></tr></thead><tbody>
+<tr><td><b>Morphological</b></td><td>Internal word structure: <b>stem</b> (part carrying lexical meaning) + affixes. Does <b>not</b> give POS!</td><td><i>unbelievable → un + believe + able</i>; <i>solved → solve(stem) + ed(affix)</i></td></tr>
+<tr><td><b>Categorical</b></td><td>POS tags &amp; phrasal categories (<code>Det, N, V, NP, VP</code>) — category, not function.</td><td><i>They(Pron) called(V) her(Pron) a(Det) taxi(N)</i> — still ambiguous</td></tr>
+<tr><td><b>Functional</b></td><td>Grammatical/semantic roles (Subject, Verb, Direct/Indirect Object, Agent, Patient, Instrument).</td><td><b>Solves ambiguity!</b> <i>"They called her a taxi"</i>: Direct/Indirect object swap separates nickname vs. cab request.</td></tr>
+</tbody></table>
+
+<h3>4. Resolving PP-Attachment Ambiguity (10.4)</h3>
+<ul>
+  <li><b>Rule:</b> An <b>Instrument</b> role logically attaches <b>only to a verb (VP)</b>, never to a noun (NP).</li>
+  <li><b><i>"I saw a man with a telescope."</i></b> Both trees are grammatically valid: <b>VP attachment</b> = Instrument (<i>I used the telescope</i>, default / <i>"...last night"</i>); <b>NP attachment</b> = Modifier/Attribute (<i>the man had the telescope</i> / <i>"...and the woman with binoculars"</i>).</li>
+  <li><b>Past 223 Q33 (<i>"The artist used a pencil to draw the girl."</i>):</b> Tree attaching <code>to draw the girl</code> to <b>VP</b> is accurate (Constituency/PSG + POS labeling).</li>
+</ul>
+
+<h3>5. Semantics, WSD, Discourse, Pragmatics &amp; Predicate Logic (10.5)</h3>
+<table class="compare"><thead><tr><th>Stage</th><th>Must-Know Definition &amp; Key Fact</th><th>Slide / Exam Example</th></tr></thead><tbody>
+<tr><td><b>Semantics &amp; WSD</b></td><td>Meaning of words/phrases/sentences. Representations: <b>SQL Mapping</b> &amp; <b>Predicate Logic</b>. <b>First step:</b> dictionary (lexicon) lookup. <b>WSD (lexical disambiguation)</b> uses sentence context to select the right sense.</td><td><i>"Joan saw Susan's <b>diamond shimmering</b>..."</i> → eliminates shape &amp; baseball field → <b>gemstone</b></td></tr>
+<tr><td><b>Discourse &amp; Anaphora</b></td><td>Connected sentences/conversations. <b>Anaphora:</b> expression whose interpretation depends on another expression in context (can refer to an object <i>or</i> an event).</td><td><i>"Mary bought a book... She didn't like <b>it</b>"</i> (book) vs. <i>"Mary had to lie... She didn't like <b>it</b>"</i> (act of lying)</td></tr>
+<tr><td><b>Pragmatics</b></td><td><b>Practical use &amp; intended meaning in context</b> beyond literal words (Past 223 Q25).</td><td>Identical entities: <i>"Bill had a red balloon. John wanted it."</i></td></tr>
+<tr><td><b>Predicate Logic → NL</b></td><td>$\forall x\,(\text{Cond}(x) \rightarrow \text{Conc}(x))$ reads <i>"Every [Cond] is [Conc]."</i></td><td>$\forall x\,(\text{Person}(x) \land \text{Likes}(x,\text{IceCream}) \rightarrow \text{Happy}(x))$ → <b>"Every person who likes ice cream is happy."</b> (p. 53 / Past 223 Q34)</td></tr>
+</tbody></table>

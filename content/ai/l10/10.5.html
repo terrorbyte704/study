@@ -1,0 +1,140 @@
+<h3>Semantics analysis &amp; word sense disambiguation (WSD) <span class="src">pp. 48–50</span></h3>
+<p>While <b>syntax</b> uses grammatical rules to determine how words are structured and related, <b>semantics</b> focuses on <b>understanding the meaning</b> of words, phrases, and sentences. Semantic analysis combines word meanings with grammatical structure to interpret a sentence and resolve ambiguities.</p>
+
+<div class="grid two">
+  <div class="tile"><h4>Meaning Representation 1: SQL Mapping</h4><p>Converts a natural language request—such as <i>"Find all students who are taking AI"</i>—into an executable <b>SQL query</b>.</p></div>
+  <div class="tile"><h4>Meaning Representation 2: Predicate Logic</h4><p>Represents statements using formal logical expressions—such as <i>"John loves anyone who is tall."</i></p></div>
+</div>
+
+<p><b>First Step in Semantic Processing <span class="src">p. 48</span>:</b> Look up the individual words in a <b>dictionary (or lexicon)</b> and extract their meanings. However, many words have <b>several meanings</b> (lexical ambiguity). For example, the lexicon entry for <b>'diamond'</b> includes: (1) a geometrical shape with four equal sides, (2) a baseball field, and (3) an extremely hard and valuable gemstone <span class="src">p. 49</span>.</p>
+
+<div class="callout key"><div class="callout-title">🔑 Word Sense Disambiguation (WSD) / Lexical Disambiguation <span class="src">p. 50</span></div>
+<p>The process of <b>determining the correct meaning of an individual word</b>. It works by associating, with each word in the lexicon, information about the <b>contexts</b> in which each of the word's senses may appear. Every word in a sentence can serve as <b>part of the context</b> that determines the meanings of the other words.</p></div>
+
+<figure class="fig"><svg viewBox="0 0 660 195" width="660" role="img" aria-label="Word Sense Disambiguation diagram showing lexicon lookup of diamond and elimination of shape and baseball field using the context word shimmering">
+  <rect x="6" y="6" width="648" height="183" rx="10" class="f-card"/>
+  <rect x="6" y="6" width="648" height="183" rx="10" class="s-line"/>
+  <text x="330" y="28" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">Word Sense Disambiguation (Process of Elimination — p. 49)</text>
+  <!-- Input sentence -->
+  <rect x="20" y="42" width="186" height="58" rx="7" class="f-accent2" opacity=".15"/><rect x="20" y="42" width="186" height="58" rx="7" class="s-accent2"/>
+  <text x="113" y="62" text-anchor="middle" font-size="10" font-weight="700" class="f-accent2">Sentence Context</text>
+  <text x="113" y="79" text-anchor="middle" font-size="10">"Joan saw Susan's <tspan class="f-warn" font-weight="700">diamond</tspan></text>
+  <text x="113" y="93" text-anchor="middle" font-size="10"><tspan class="f-accent" font-weight="700">shimmering</tspan> across the room."</text>
+  <!-- Arrow -->
+  <line x1="206" y1="71" x2="246" y2="71" class="s-accent" stroke-width="2"/>
+  <!-- Lexicon candidate senses -->
+  <rect x="250" y="40" width="218" height="134" rx="7" class="f-card"/><rect x="250" y="40" width="218" height="134" rx="7" class="s-line"/>
+  <text x="359" y="58" text-anchor="middle" font-size="10" font-weight="700" class="t-muted">Lexicon Senses for "diamond"</text>
+  <rect x="262" y="66" width="194" height="28" rx="4" class="f-hot" opacity=".15"/><rect x="262" y="66" width="194" height="28" rx="4" class="s-hot"/>
+  <text x="359" y="84" text-anchor="middle" font-size="10" class="f-hot">✕ Geometrical shape (cannot shimmer)</text>
+  <rect x="262" y="102" width="194" height="28" rx="4" class="f-hot" opacity=".15"/><rect x="262" y="102" width="194" height="28" rx="4" class="s-hot"/>
+  <text x="359" y="120" text-anchor="middle" font-size="10" class="f-hot">✕ Baseball field (cannot shimmer)</text>
+  <rect x="262" y="138" width="194" height="28" rx="4" class="f-accent" opacity=".25"/><rect x="262" y="138" width="194" height="28" rx="4" class="s-accent" stroke-width="1.8"/>
+  <text x="359" y="156" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">✓ Hard, valuable gemstone</text>
+  <!-- Arrow to Output -->
+  <line x1="468" y1="152" x2="504" y2="112" class="s-accent" stroke-width="2"/>
+  <!-- Output -->
+  <rect x="508" y="64" width="132" height="86" rx="7" class="f-accent" opacity=".16"/><rect x="508" y="64" width="132" height="86" rx="7" class="s-accent"/>
+  <text x="574" y="86" text-anchor="middle" font-size="10" font-weight="700" class="f-accent">Selected Sense</text>
+  <text x="574" y="105" text-anchor="middle" font-size="11" font-weight="700">Gemstone</text>
+  <text x="574" y="125" text-anchor="middle" font-size="9" class="t-muted">Ready for SQL or</text>
+  <text x="574" y="138" text-anchor="middle" font-size="9" class="t-muted">Predicate Logic</text>
+  <!-- Context clue note -->
+  <text x="113" y="128" text-anchor="middle" font-size="10" class="t-muted">Step 1: Lexicon lookup</text>
+  <text x="113" y="144" text-anchor="middle" font-size="10" class="t-muted">Step 2: Context word</text>
+  <text x="113" y="158" text-anchor="middle" font-size="10" class="f-accent">"shimmering" eliminates</text>
+  <text x="113" y="172" text-anchor="middle" font-size="10" class="t-muted">incompatible senses</text>
+</svg><figcaption>Slides pp. 48–50: Lexicon lookup lists every candidate sense of "diamond"; WSD eliminates senses incompatible with the context word "shimmering".</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: how Word Sense Disambiguation picks the right dictionary meaning</summary><div>
+<p>Open a dictionary to the word <i>"diamond"</i> and you will find three totally different definitions: a geometry shape, a baseball field, and a sparkling jewel. How does a computer know which one you meant in <i>"Joan saw Susan's diamond shimmering from across the room"</i>?</p>
+<p>It plays <b>process of elimination</b> using the neighbor words as clues! Geometry shapes drawn on paper do not shimmer, and baseball fields made of dirt and grass do not shimmer—only gemstones do. That context-driven filtering is <b>Word Sense Disambiguation (WSD)</b>.</p></div></details>
+
+<h3>Discourse, anaphora &amp; pragmatics <span class="src">pp. 51–52</span></h3>
+<p>Real language rarely consists of isolated single sentences. Two higher stages analyze meaning <b>across connected sentences and real-world context</b>:</p>
+
+<table class="compare"><thead><tr><th>Stage</th><th>Focus &amp; Definition</th><th>Slide Examples (pp. 51–52)</th></tr></thead><tbody>
+<tr><td><b>7. Discourse &amp; Anaphora</b> <span class="src">p. 51</span></td><td><b>Discourse</b> is language used in <b>connected sentences or conversations</b>. Understanding discourse requires tracking how words refer back to people, objects, or ideas mentioned earlier. <b>Anaphora (anaphoric reference)</b> is the use of an expression whose interpretation depends upon another expression in context.</td><td><b>Example 1:</b> <i>"Mary bought a book for Kelly. <b>She</b> didn't like <b>it</b>."</i><br>• <i>She</i> → Mary or Kelly (possibly Kelly)<br>• <i>It</i> → the book<br><br><b>Example 2:</b> <i>"Mary had to lie for Kelly. <b>She</b> didn't like <b>it</b>."</i><br>• <i>She</i> → Mary or Kelly<br>• <i>It</i> → <b>the act of lying</b></td></tr>
+<tr><td><b>8. Pragmatics</b> <span class="src">p. 52</span></td><td>Focuses on the <b>practical use and intended meaning of language in context</b> (real-life situations, texts, and dialogues)—identifying what speakers mean <b>beyond the literal meaning</b> of individual words and linking phrases across the discourse context.</td><td><b>Identical entities:</b><br><i>"Bill had a <b>red balloon</b>. John wanted <b>it</b>."</i><br>• The pronoun <i>it</i> refers to <i>the red balloon</i> — both expressions refer to the <b>same entity</b>.</td></tr>
+</tbody></table>
+
+<figure class="fig"><svg viewBox="0 0 660 215" width="660" role="img" aria-label="Reference resolution arrows showing anaphora in Mary bought a book for Kelly, Mary had to lie for Kelly, and identical entities in Bill had a red balloon">
+  <rect x="6" y="6" width="648" height="203" rx="10" class="f-card"/>
+  <rect x="6" y="6" width="648" height="203" rx="10" class="s-line"/>
+  <text x="330" y="26" text-anchor="middle" font-size="12" font-weight="700" class="f-accent2">Discourse Anaphora &amp; Pragmatic Entity Links (pp. 51–52)</text>
+
+  <!-- Row 1: Book example -->
+  <text x="24" y="62" font-size="11" font-weight="700" class="f-accent">Discourse Ex. 1:</text>
+  <text x="135" y="62" font-size="12"><tspan class="f-warn" font-weight="700">Mary</tspan> bought <tspan class="f-accent" font-weight="700">a book</tspan> for <tspan class="f-warn" font-weight="700">Kelly</tspan>.  <tspan class="f-warn" font-weight="700">She</tspan> didn't like <tspan class="f-accent" font-weight="700">it</tspan>.</text>
+  <path d="M 340 48 Q 285 32 305 48" fill="none" class="s-warn" stroke-width="1.6"/>
+  <path d="M 340 48 Q 242 28 152 48" fill="none" class="s-warn" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <path d="M 416 68 Q 320 84 224 68" fill="none" class="s-accent" stroke-width="1.8"/>
+  <text x="456" y="62" font-size="10" class="t-muted">She → Mary/Kelly · it → book</text>
+
+  <line x1="20" y1="88" x2="640" y2="88" class="s-line" stroke-dasharray="3 3"/>
+
+  <!-- Row 2: Lie example -->
+  <text x="24" y="122" font-size="11" font-weight="700" class="f-accent">Discourse Ex. 2:</text>
+  <text x="135" y="122" font-size="12"><tspan class="f-warn" font-weight="700">Mary</tspan> had to <tspan class="f-hot" font-weight="700">lie</tspan> for <tspan class="f-warn" font-weight="700">Kelly</tspan>.  <tspan class="f-warn" font-weight="700">She</tspan> didn't like <tspan class="f-hot" font-weight="700">it</tspan>.</text>
+  <path d="M 398 128 Q 312 144 222 128" fill="none" class="s-hot" stroke-width="1.8"/>
+  <text x="456" y="122" font-size="10" class="t-muted">it → the act of lying (an event!)</text>
+
+  <line x1="20" y1="150" x2="640" y2="150" class="s-line" stroke-dasharray="3 3"/>
+
+  <!-- Row 3: Pragmatics identical entities -->
+  <text x="24" y="182" font-size="11" font-weight="700" class="f-accent2">Pragmatics:</text>
+  <text x="135" y="182" font-size="12">Bill had <tspan class="f-accent2" font-weight="700">a red balloon</tspan>.  John wanted <tspan class="f-accent2" font-weight="700">it</tspan>.</text>
+  <path d="M 366 188 Q 296 202 226 188" fill="none" class="s-accent2" stroke-width="1.8"/>
+  <text x="456" y="182" font-size="10" class="f-accent2">Identical entity (same balloon)</text>
+</svg><figcaption>Anaphoric references depend on earlier expressions—notice "it" can point to a physical object ("a book"), an event ("the act of lying"), or an identical entity across sentences ("a red balloon").</figcaption></figure>
+
+<details class="explain"><summary>Explain simply: the difference between Semantics, Discourse, and Pragmatics</summary><div>
+<p>Think of three zooming levels when reading a chat message:</p>
+<ul>
+  <li><b>Semantics</b> = the <b>literal dictionary meaning</b> of words and sentences (<i>"diamond"</i> = gemstone, not baseball field).</li>
+  <li><b>Discourse (Anaphora)</b> = <b>connecting pronouns across sentences</b> so the story holds together (who is <i>"She"</i>? what is <i>"it"</i>?—even when <i>"it"</i> refers to an action like <i>lying</i> rather than an object!).</li>
+  <li><b>Pragmatics</b> = <b>real-world context and speaker intention</b>—reading between the lines (knowing <i>"Can you pass the salt?"</i> is a polite request, or tracking identical real-world entities across a dialogue).</li>
+</ul></div></details>
+
+<h3>Worked translation: predicate logic to natural language <span class="src">p. 53</span></h3>
+<p>Predicate Logic is a core semantic meaning representation (p. 48). Slide p. 53 walks through translating a quantified Predicate Logic formula back into clear natural language—the exact question asked on <b>Past 223 Q34</b>:</p>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (Slide p. 53 / Past 223 Q34): Predicate Logic → English</div>
+<div class="formula">$$\forall x\;\bigl(\text{Person}(x) \land \text{Likes}(x, \text{IceCream}) \rightarrow \text{Happy}(x)\bigr)$$</div>
+<ol class="steps">
+  <li><b>Step 1 — Identify the components:</b>
+    <ul>
+      <li>$\forall x$: For every individual $x$ in the domain</li>
+      <li>$\text{Person}(x)$: $x$ is a person</li>
+      <li>$\text{Likes}(x, \text{IceCream})$: $x$ likes ice cream</li>
+      <li>$\text{Happy}(x)$: $x$ is happy</li>
+      <li>$\land$: AND (both conditions must be true)</li>
+      <li>$\rightarrow$: IMPLIES (if the condition is true, the conclusion follows)</li>
+    </ul>
+  </li>
+  <li><b>Step 2 — Understand the logic:</b>
+    <ul>
+      <li><b>Condition:</b> $x$ is a person <b>AND</b> $x$ likes ice cream.</li>
+      <li><b>Conclusion:</b> $x$ is happy.</li>
+      <li><b>Scope:</b> Applies to every individual in the domain ($\forall x$).</li>
+    </ul>
+  </li>
+  <li><b>Step 3 — Express in natural language:</b> Combine quantifier + condition + conclusion into smooth English.</li>
+</ol>
+<div class="verdict">Answer: "Every person who likes ice cream is happy."</div></div>
+
+<details class="explain"><summary>Explain simply: reading a Predicate Logic sentence out loud in 10 seconds</summary><div>
+<p>Whenever you see $\forall x\,(\text{Condition} \rightarrow \text{Conclusion})$, plug the pieces into one simple English template: <b>"Every [Condition] is [Conclusion]."</b></p>
+<p>Here the condition combines two facts with $\land$ (AND): $x$ is a <i>person</i> AND $x$ <i>likes ice cream</i> → <i>"person who likes ice cream."</i> The arrow $\rightarrow$ connects that group to the conclusion <i>"is happy."</i> Put it together: <b>"Every person who likes ice cream is happy."</b></p></div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div>
+<ul>
+  <li><b>Past 223 Q25 (MCQ):</b> Pragmatics deals with <b>context and speaker intention</b> (practical use and intended meaning beyond literal words).</li>
+  <li><b>Past 223 Q34 (Descriptive, exact match to slide p. 53!):</b> Translate $\forall x\,(\text{Person}(x) \land \text{Likes}(x, \text{IceCream}) \rightarrow \text{Happy}(x))$ into natural language → <i>"Every person who likes ice cream is happy."</i></li>
+  <li><b>Key definitions to memorize:</b> First step of semantic processing = <b>dictionary (lexicon) lookup</b>; <b>Word Sense Disambiguation (WSD) / lexical disambiguation</b>; <b>Anaphora</b> (expression whose interpretation depends on another expression in context).</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div>
+<ul>
+  <li>Assuming an anaphoric pronoun like <i>"it"</i> can only refer to a physical noun—slide p. 51's second example shows <i>"it"</i> can refer to an <b>action/event</b> (<i>"the act of lying"</i>).</li>
+  <li>Confusing <b>Semantics</b> (literal meaning of words/phrases/sentences &amp; WSD) with <b>Pragmatics</b> (speaker intention and practical use in real-life context).</li>
+</ul></div>
