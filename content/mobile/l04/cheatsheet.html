@@ -1,0 +1,29 @@
+<table class="compare"><thead><tr><th>Component</th><th>Key words</th><th>Extends</th></tr></thead><tbody>
+<tr><td>Activity</td><td>presentation layer; one screen; can be faceless, floating, return a value</td><td>Activity / AppCompatActivity</td></tr>
+<tr><td>Service</td><td>no UI, background (music, download)</td><td>Service</td></tr>
+<tr><td>Content Provider</td><td>shareable data; query/insert/update/delete; URI + MIME</td><td>ContentProvider</td></tr>
+<tr><td>Intent</td><td>inter-app messages (VIEW, CALL, PLAY); starts activities, services, receivers</td><td>—</td></tr>
+<tr><td>Broadcast Receiver</td><td>intent listener; event-driven</td><td>BroadcastReceiver</td></tr>
+</tbody></table>
+<p><b>Manifest:</b> <code>AndroidManifest.xml</code> in root, required; declares components, permissions, security, external libs (Maps). Missing activity → "Activity Not Found".</p>
+<div class="grid two">
+<div class="tile"><h4>Resources</h4><ul>
+<li>Externalize strings/images → alternatives for locales + configurations.</li>
+<li>Dirs: color, drawable, layout, anim, menu, raw, values (arrays, colors, dimens, strings, styles), xml.</li>
+<li>Alternative dir: <code>name-qualifier[-qualifier]</code>, <b>same file names</b>; default = fallback.</li>
+<li>Qualifiers: size small/normal/large/xlarge · port/land · ldpi/mdpi/hdpi/xhdpi/nodpi · keysexposed/keyshidden/keyssoft · v3, v7 · MCC/MNC · en, fr, en-rUS, fr-rCA.</li>
+<li>3 × activity_main.xml → <code>layout/</code>, <code>layout-land/</code>, <code>layout-large/</code>.</li>
+<li>Localization → <code>values-fr/strings.xml</code>. Images → <code>drawable-hdpi/…</code>.</li></ul></div>
+<div class="tile"><h4>Accessing resources</h4><ul>
+<li>aapt generates R: subclass per type, static int per resource.</li>
+<li>Code: <code>R.string.hello</code>, <code>getString(R.string.submit)</code>, <code>setImageResource(R.drawable.x)</code>.</li>
+<li>XML: <code>android:text="@string/submit"</code>.</li>
+<li>Array: <code>getResources().getStringArray(R.array.planets_array)</code>.</li></ul></div>
+</div>
+<div class="grid two">
+<div class="tile"><h4>Processes (readings)</h4><ol>
+<li>Foreground/active (killed last)</li><li>Visible (partially obscured)</li><li>Started service</li><li>Background (LRU, onStop called)</li><li>Empty (cache, killed first)</li></ol>
+<p>App priority = highest component. Kill: <code>killProcess()</code> (permission) or <code>lowmemkiller</code>. UI thread: no slow work.</p></div>
+<div class="tile"><h4>Implement an activity</h4><ol>
+<li>Layout XML</li><li><code>extends AppCompatActivity</code></li><li><code>super.onCreate(savedInstanceState); setContentView(R.layout.activity_main);</code></li><li><code>&lt;activity android:name=".MainActivity"&gt;</code> + MAIN/LAUNCHER intent-filter for the main one</li></ol></div>
+</div>

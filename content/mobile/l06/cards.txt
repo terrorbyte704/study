@@ -1,0 +1,55 @@
+@6.1
+Q: What is the activity lifecycle?
+A: The set of states an activity can be in from creation to destruction; formally a <b>directed graph</b> of all states and the <b>callbacks</b> for each transition.
+
+@6.1
+Q: Name the four activity states.
+A: <b>Active/Running</b> (foreground, has focus), <b>Paused</b> (lost focus, still visible), <b>Stopped</b> (completely obscured, keeps state), <b>Inactive/Killed</b> (killed or before launch).
+
+@6.1
+Q: Paused vs Stopped?
+A: Paused: still visible (top activity transparent / not full screen), completely alive, killed only in extreme low memory. Stopped: fully hidden, keeps state, often killed when memory is needed.
+
+@6.1
+Q: What happens on the activity stack when a new activity starts?
+A: It is placed on <b>top</b> and becomes the running activity; the previous one stays below and won't return to the foreground until the new one exits.
+
+@6.2
+Q: List the seven lifecycle callbacks.
+A: onCreate, onStart, onRestart, onResume, onPause, onStop, onDestroy.
+
+@6.2
+Q: What follows onRestart()?
+A: <b>onStart()</b> then <b>onResume()</b> (onCreate runs only once per lifecycle).
+
+@6.2
+Q: Two reasons onDestroy() is called?
+A: (1) The activity is finishing (user dismissed it or <code>finish()</code> was called); (2) the system temporarily destroys it for a configuration change.
+
+@6.2
+Q: Entire, visible, foreground lifetimes?
+A: Entire: onCreate → onDestroy. Visible: onStart → onStop. Foreground: onResume → onPause.
+
+@6.2
+Q: Which callback is "the first indication the user is leaving"?
+A: <b>onPause()</b>.
+
+@6.3
+Q: Programmatic vs declarative UI?
+A: Programmatic: build views in Java (<code>new TextView(this)</code>); Java manages events/interaction. Declarative: XML defines layouts and resources. Apps typically use both.
+
+@6.3
+Q: Syntax of a Toast?
+A: <code>Toast.makeText(this, "message", Toast.LENGTH_SHORT).show();</code> (or LENGTH_LONG).
+
+@6.3
+Q: inputType for an e-mail field and for numbers?
+A: <code>textEmailAddress</code> (keyboard with @); <code>number</code> (number keypad). Also <code>text</code>, <code>textUri</code> (with /).
+
+@6.4
+Q: Role of &lt;intent-filter&gt;, &lt;action&gt;, &lt;category&gt;?
+A: intent-filter (child of activity) declares intents the activity handles; action (child of filter) = the action wanted, e.g. MAIN; category = extra info, e.g. LAUNCHER, BROWSABLE.
+
+@6.4
+Q: CATEGORY_LAUNCHER vs CATEGORY_BROWSABLE?
+A: LAUNCHER: initial activity of a task, listed in the app launcher. BROWSABLE: can be started by a web browser to show data referenced by a link.

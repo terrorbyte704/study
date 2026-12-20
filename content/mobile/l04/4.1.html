@@ -1,0 +1,50 @@
+<h3>What makes an Android app: the building blocks <span class="src">pp. 3–4</span></h3>
+<p>An Android application = <b>a manifest XML file</b> + <b>a set of Android components</b> <span class="src">p. 4</span>. The slides list seven building blocks: <b>Activities, Services, Content Providers, Intents, Broadcast Receivers, Widgets, Notifications</b> <span class="src">p. 3</span>.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" width="680" role="img" aria-label="An app: manifest plus components; intents carry messages that start activities, services and broadcast receivers; content providers share data">
+<g font-size="12">
+<rect x="10" y="10" width="660" height="230" rx="12" class="f-card"/><rect x="10" y="10" width="660" height="230" rx="12" fill="none" class="s-line" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="30" y="32" font-weight="700">Android application</text>
+<rect x="500" y="20" width="155" height="40" rx="6" fill="none" class="s-hot" stroke-width="2"/><text x="577" y="45" text-anchor="middle" font-weight="700">AndroidManifest.xml</text>
+<rect x="30" y="80" width="140" height="54" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="100" y="103" text-anchor="middle" font-weight="700">Activity</text><text x="100" y="121" text-anchor="middle" font-size="10.5">UI screen</text>
+<rect x="30" y="160" width="140" height="54" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="100" y="183" text-anchor="middle" font-weight="700">Service</text><text x="100" y="201" text-anchor="middle" font-size="10.5">background, no UI</text>
+<rect x="270" y="120" width="140" height="54" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="340" y="143" text-anchor="middle" font-weight="700">Intent</text><text x="340" y="161" text-anchor="middle" font-size="10.5">message: VIEW, CALL…</text>
+<rect x="500" y="80" width="155" height="54" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="577" y="103" text-anchor="middle" font-weight="700">Broadcast Receiver</text><text x="577" y="121" text-anchor="middle" font-size="10.5">intent listener</text>
+<rect x="500" y="160" width="155" height="54" rx="8" fill="none" class="s-warn" stroke-width="2"/><text x="577" y="183" text-anchor="middle" font-weight="700">Content Provider</text><text x="577" y="201" text-anchor="middle" font-size="10.5">shareable data</text>
+<line x1="270" y1="140" x2="172" y2="110" class="s-line" stroke-width="1.6"/><polygon points="172,104 166,110 175,114" class="f-muted"/>
+<line x1="270" y1="155" x2="172" y2="185" class="s-line" stroke-width="1.6"/><polygon points="175,180 166,186 176,190" class="f-muted"/>
+<line x1="410" y1="140" x2="498" y2="110" class="s-line" stroke-width="1.6"/><polygon points="494,104 502,109 496,115" class="f-muted"/>
+<text x="340" y="104" text-anchor="middle" font-size="10.5" class="f-muted">intents start these three</text>
+<line x1="170" y1="187" x2="498" y2="187" class="s-muted" stroke-width="1.2" stroke-dasharray="4 3"/><text x="400" y="230" text-anchor="middle" font-size="10.5" class="f-muted">uniform query / insert / update / delete API to data (URI + MIME)</text>
+</g></svg><figcaption>Activities, services and broadcast receivers are started by intents (p. 8); content providers share data across apps (p. 7). All are declared in the manifest.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Component</th><th>What it is</th><th>Extends</th><th>Example</th></tr></thead><tbody>
+<tr><td><b>Activity</b> <span class="src">p. 5</span></td><td>The app's <b>presentation layer</b> (like forms in a desktop environment): a visual UI focused on <b>a single thing</b> the user can do; responds to user actions; typically <b>one UI screen</b>. But it can also be <b>faceless</b>, be in a <b>floating window</b>, or <b>return a value</b>.</td><td><code>Activity</code> (or a related class)</td><td>login screen</td></tr>
+<tr><td><b>Service</b> <span class="src">p. 6</span></td><td><b>No visual interface</b>: runs in the <b>background</b>.</td><td><code>Service</code></td><td>music player, network download</td></tr>
+<tr><td><b>Content Provider</b> <span class="src">p. 7</span></td><td><b>Shareable data storage</b>: allows data exchange / sharing across applications; needs configuration for data access; uniform APIs for <b>querying, delete, update, insert</b>. Content is represented by a <b>URI</b> and a <b>MIME</b> (Multipurpose Internet Mail Extensions) type.</td><td><code>ContentProvider</code></td><td>address book, photo gallery</td></tr>
+<tr><td><b>Intent</b> <span class="src">p. 8</span></td><td><b>Inter-application message-passing framework</b>: an object with message content. Activities, services and broadcast receivers are <b>started by intents</b>. The system matches an intent with the activity that can best provide the service; activities and intent receivers <b>describe which intents they can service</b>.</td><td>—</td><td>VIEW, CALL, PLAY</td></tr>
+<tr><td><b>Broadcast Receiver</b> <span class="src">p. 9</span></td><td><b>Intent listeners</b>; used for <b>event-driven</b> applications.</td><td><code>BroadcastReceiver</code></td><td>react to "battery low"</td></tr>
+<tr><td><b>Widgets, Notifications</b> <span class="src">p. 3</span></td><td>Listed as building blocks (home-screen widgets, user alerts).</td><td>—</td><td>—</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: intents and "describe what intents they can service"</summary><div>
+<p>An <b>intent</b> is like a note saying "I want to VIEW this web page" or "I want to CALL this number". Your app hands the note to Android. Every app has posted a sign saying which kinds of notes it can handle (the browser says "I can VIEW web pages"). Android reads the note, finds the app whose sign matches best, and starts it. That is why one app can open a page in another app without knowing its name.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>A <b>service</b> has <b>no UI</b>; an activity is usually one screen. "Music keeps playing after leaving the app" → service.</li>
+<li>Sharing data <b>between apps</b> → content provider, not a broadcast receiver. A broadcast receiver only <i>listens</i> for intents (events).</li></ul></div>
+
+<h3>The manifest file <span class="src">pp. 10–11</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>Every application <b>must</b> have an <code>AndroidManifest.xml</code> file (with precisely that name) in its <b>root directory</b>. It provides essential information about the app to the Android system, which the system must have <b>before it can run any of the app's code</b>.</p></div>
+<ul>
+<li>It is the <b>required</b> XML file for all Android applications and contains the <b>characteristics</b> of your application.</li>
+<li>The <code>&lt;manifest&gt;</code> tag includes nodes that define the <b>application components</b>, <b>security settings</b>, etc.</li>
+<li>When an app has <b>more than one Activity</b>, you <b>need</b> to specify it in the manifest; <b>services and other components</b> must be declared too.</li>
+<li>It is also where you define <b>permissions</b> and <b>external libraries</b>, like the Google Maps API.</li>
+</ul>
+<pre><code class="language-xml">&lt;manifest ...&gt;                                  &lt;!-- root: package + permissions --&gt;
+    &lt;uses-permission android:name="..." /&gt;       &lt;!-- permissions the app needs --&gt;
+    &lt;application ...&gt;                           &lt;!-- one app node --&gt;
+        &lt;activity android:name=".MainActivity"&gt; &lt;!-- every activity declared --&gt;
+        &lt;/activity&gt;
+        &lt;service android:name=".MyService" /&gt;     &lt;!-- services too --&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</code></pre>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect "match the component to its description" MCQs (background with no UI → <b>Service</b>; shareable data with URI + MIME → <b>Content Provider</b>; intent listener → <b>Broadcast Receiver</b>; inter-app messages → <b>Intent</b>) and blanks such as "every app must have a file named ______ in its root directory" (<b>AndroidManifest.xml</b>).</p></div>

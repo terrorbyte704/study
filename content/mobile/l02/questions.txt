@@ -1,0 +1,163 @@
+=== mcq | sub=2.1 | src=gen | marks=1
+Q: Which class is the base class for <b>layouts</b> (invisible containers that hold other views)?
+- TextView || TextView is a widget that displays text.
+- Activity || An activity owns a window but is not a view class.
+* ViewGroup || Correct: ViewGroup, a subclass of View, is the base class for layouts (p. 4).
+- Widget || "Widget" is the name for interactive View components, not the layout base class.
+E: View = building block + base of widgets; ViewGroup = invisible container + base of layouts.
+
+=== mcq | sub=2.1 | src=gen | marks=1
+Q: In <code>android:id="@+id/myButton"</code>, what does the <b>+</b> symbol indicate?
+* A new resource ID should be created || Correct: aapt creates a new integer in R.java if it does not already exist.
+- The ID refers to a drawable image || Drawables are referenced with <code>@drawable/…</code>, and + does not work with them.
+- The view is added to the parent at runtime || The + concerns resource IDs, not runtime view creation.
+- The button is visible by default || Visibility is unrelated to the id syntax.
+E: Slide p. 12: "@+id/name" = new resource ID; the + only works with id, not with anim or drawable.
+
+=== mcq | sub=2.1 | src=gen | marks=1
+Q: Which statement about the <b>R</b> class is correct?
+- You must write it by hand for each layout || It is generated automatically; editing it by hand is forbidden.
+- It holds the activity's Java logic || The activity class holds the logic; R only holds resource IDs.
+- It is the XML file of the main screen || R is a Java class, not an XML layout.
+* It is auto-generated to track app resources || Correct: aapt generates R to keep track of resources such as R.layout, R.id, R.string.
+E: R.java: AUTO-GENERATED FILE. DO NOT MODIFY. R.id… is the collection of widgets defined in XML layouts.
+
+=== blank | sub=2.1 | src=gen
+Q: A layout file <code>res/layout/main.xml</code> is displayed by calling ______(R.layout.main);
+ANS: setContentView
+E: Then individual widgets are reached with findViewById(R.id.…).
+
+=== blank | sub=2.1 | src=twin:2023 Q-complete
+Q: Complete the missing line: <code>Button btn = ______(R.id.myButton);</code>
+ANS: findViewById
+E: findViewById returns the View object for the given ID so Java code can manipulate it.
+
+=== tf | sub=2.1 | src=gen
+Q: Android considers XML layouts to be resources and stores them in the res/layout directory.
+ANS: true
+E: Slide p. 10.
+
+=== tf | sub=2.1 | src=gen
+Q: A layout can only be declared in XML; it cannot be created from Java code at runtime.
+ANS: false
+FIX: There are two ways: declare UI elements in XML, or instantiate View and ViewGroup objects programmatically at runtime.
+E: Slide p. 18 lists both ways.
+
+=== essay | sub=2.1 | src=gen | marks=2
+Q: Explain the difference between a <b>View</b> and a <b>ViewGroup</b>, and describe how an XML layout is connected to Java code.
+R: View: basic UI building block occupying a rectangle, responsible for drawing and event handling; base of widgets
+R: ViewGroup: subclass of View, invisible container holding views/viewgroups; base class for layouts
+R: setContentView(R.layout.name) displays the XML layout
+R: findViewById(R.id.name) gets the widget object; R is auto-generated
+M: <p>A <b>View</b> is the basic building block of the UI: it occupies a rectangular area on the screen and is responsible for drawing and handling events; widgets such as Button and TextView are Views. A <b>ViewGroup</b> is a subclass of View that acts as an invisible container for other Views or ViewGroups and defines their layout; it is the base class of layouts such as LinearLayout.</p><p>To connect XML to Java, the activity calls <code>setContentView(R.layout.main)</code> to display the layout, then <code>findViewById(R.id.myButton)</code> to obtain each widget, using the auto-generated R class. Listeners such as <code>setOnClickListener</code> can then be attached.</p>
+E: Pair every definition with its "base class of" role: View → widgets, ViewGroup → layouts.
+
+=== mcq | sub=2.2 | src=gen | marks=1
+Q: Which is <b>not</b> one of the five main areas of control of a LinearLayout?
+- Orientation || Orientation (row or column) is control #1.
+* Constraint || Correct: constraints belong to ConstraintLayout; LinearLayout's five are orientation, fill model, weight, gravity, padding.
+- Weight || Weight (sharing free space) is control #3.
+- Padding || Padding is control #5.
+E: Slide p. 20: orientation, fill model, weight, gravity, padding.
+
+=== mcq | sub=2.2 | src=gen | marks=1
+Q: In a LinearLayout, a TextView and Button have <code>layout_weight="1"</code> and an EditText has <code>layout_weight="2"</code>. What happens?
+- All three get equal widths || Equal widths would need equal weights.
+* EditText gets twice the free space of each || Correct: weight proportionally assigns free space, so 2 gets double the share of 1.
+- The EditText is hidden behind the others || Weights never hide widgets; stacking is FrameLayout behaviour.
+- Only the Button is resized || Every weighted widget receives part of the free space.
+E: Slide p. 31 example. Share of free space = weight ÷ total weight.
+
+=== calc | sub=2.2 | src=gen | marks=2
+Q: A horizontal LinearLayout has <b>360 px</b> of free space. Three widgets have weights 1, 3 and 2. How many extra pixels does each widget receive?
+ANS: Widget 1 = 60
+ANS: Widget 2 = 180
+ANS: Widget 3 = 120
+S: <ol class="steps"><li><b>Total weight:</b> $1 + 3 + 2 = 6$</li><li><b>Widget 1:</b> $\tfrac{1}{6} \times 360 = 60$</li><li><b>Widget 2:</b> $\tfrac{3}{6} \times 360 = 180$</li><li><b>Widget 3:</b> $\tfrac{2}{6} \times 360 = 120$</li></ol>
+E: Weights only share the free space; check that the shares add back up to 360.
+
+=== mcq | sub=2.2 | src=gen | marks=1
+Q: By default, how are widgets aligned inside a LinearLayout?
+- Centered horizontally and vertically || Centering needs a gravity value such as center.
+- Right- and bottom-aligned || That is not the default.
+- Stretched to fill the screen || Filling depends on the fill model, not gravity.
+* Left- and top-aligned || Correct: slide p. 32: by default widgets are left- and top-aligned.
+E: Change alignment with android:layout_gravity (left, center, right, top, bottom…).
+
+=== blank | sub=2.2 | src=gen
+Q: The XML property ______ sets whether a LinearLayout is a row (horizontal) or a column (vertical).
+ANS: android:orientation | orientation
+E: At runtime use setOrientation().
+
+=== tf | sub=2.2 | src=gen
+Q: Padding specifies the space between the boundaries of a widget's cell and the widget's actual contents.
+ANS: true
+E: Slide p. 34: padding is analogous to margins in a word-processing document; set with android:padding or setPadding().
+
+=== tf | sub=2.2 | src=gen
+Q: <code>wrap_content</code> makes a widget use all the available width of its parent.
+ANS: false
+FIX: <code>match_parent</code> (fill_parent) uses all the parent's space; <code>wrap_content</code> sizes the widget to its natural content.
+E: Fill model, pp. 25–29.
+
+=== mcq | sub=2.3 | src=twin:2023 Q-complete | marks=1
+Q: In a RelativeLayout, which attributes place a "Cancel" button <b>to the right of</b> the Login button and <b>parallel</b> with it?
+* layout_toRightOf and layout_alignTop || Correct: slide p. 46 uses toRightOf="@id/btnLogin" with alignTop="@id/btnLogin".
+- layout_below and layout_alignLeft || These put Cancel under Login, left-aligned.
+- layout_above and layout_centerHorizontal || These put Cancel above, centered.
+- layout_alignParentBottom and layout_toLeftOf || These pin Cancel to the bottom, left of Login.
+E: toRightOf positions it beside; alignTop keeps the tops level ("parallel").
+
+=== mcq | sub=2.3 | src=gen | marks=1
+Q: Which layout stacks its children on top of each other, pinned to the upper-left corner?
+- TableLayout || TableLayout arranges rows and columns.
+- LinearLayout || LinearLayout lines children up in a row or column.
+* FrameLayout || Correct: each child is a layer; the most recently added child is on top.
+- RelativeLayout || RelativeLayout places children relative to siblings or the parent.
+E: FrameLayout is the simplest layout; meant for a single child, size = largest child.
+
+=== mcq | sub=2.3 | src=gen | marks=1
+Q: What is the main advantage of <b>ConstraintLayout</b> according to the slides?
+- It is the only layout that supports buttons || All layouts can hold buttons.
+- It positions views by exact x,y coordinates || That describes the deprecated AbsoluteLayout.
+- It requires no constraints on its children || Each view needs at least one horizontal and one vertical constraint.
+* It gives a flat hierarchy without nesting || Correct: nesting is bad for performance; the flatter the better.
+E: Slides pp. 59–60: complex layouts with a flat view hierarchy.
+
+=== blank | sub=2.3 | src=gen
+Q: TableLayout works together with ______ containers, one per row of the grid.
+ANS: TableRow
+E: Columns may shrink or stretch (shrinkColumns / stretchColumns).
+
+=== tf | sub=2.3 | src=gen
+Q: AbsoluteLayout, which uses exact x,y coordinates, is the recommended layout for supporting many screen sizes.
+ANS: false
+FIX: AbsoluteLayout is deprecated; ConstraintLayout (or relative positioning) is recommended for flexible screens.
+E: Slide p. 8 marks AbsoluteLayout as deprecated.
+
+=== tf | sub=2.3 | src=gen
+Q: To use relative notation, every widget you need to reference must have an android:id.
+ANS: true
+E: Slide p. 51: put identifiers on all elements you address, then reference them with the same value.
+
+=== essay | sub=2.3 | src=gen | marks=2
+Q: Name four Android layouts and state when each is the best choice.
+R: LinearLayout: single row or column, one widget after another
+R: RelativeLayout: positions relative to siblings or parent
+R: TableLayout (with TableRow): grid of rows and columns
+R: FrameLayout: one item / stacked layers; ConstraintLayout: complex screens with a flat hierarchy
+M: <p><b>LinearLayout</b> lines widgets up in one row or column, good for simple forms. <b>RelativeLayout</b> positions each widget relative to another widget or the parent ("Cancel to the right of Login"). <b>TableLayout</b> arranges widgets in rows and columns using TableRow. <b>FrameLayout</b> shows a single item, stacking extra children as layers. <b>ConstraintLayout</b> builds complex screens with a flat hierarchy, avoiding nesting for better performance.</p>
+E: Each layout's name already hints at its rule: linear = line, relative = relative to others, table = grid, frame = layers.
+
+=== mcq | sub=2.4 | src=gen | marks=1
+Q: Which method inflates the XML menu resource to create the options menu?
+- onOptionsItemSelected() || This handles clicks on items after the menu exists.
+* onCreateOptionsMenu() || Correct: it calls getMenuInflater().inflate(R.menu.menu_main, menu) and returns true.
+- setContentView() || This displays a layout, not a menu.
+- findViewById() || This finds a view in the layout.
+E: Steps: menu XML → onCreateOptionsMenu → onOptionsItemSelected / onClick → handler method.
+
+=== tf | sub=2.4 | src=gen
+Q: The options menu appears in the right corner of the app bar and is used to navigate to other activities and edit app settings.
+ANS: true
+E: Slide p. 62; the three-dot overflow button shows the remaining items.

@@ -1,0 +1,37 @@
+<div class="grid two">
+<div class="tile"><h4>Setup</h4><ul>
+<li><b>Maps intent</b>: no API key, opens installed Google Maps app.</li>
+<li><b>SDK</b>: API key (Credentials → Create credentials → API key) → manifest <code>&lt;meta-data android:name="com.google.android.geo.API_KEY" android:value="…"/&gt;</code>.</li>
+<li>Gradle: <code>implementation 'com.google.android.gms:play-services-maps:20.0.0'</code>.</li>
+<li>New → Google → <b>Google Maps Views Activity</b>.</li>
+<li><code>OnMapReadyCallback</code> → <code>onMapReady(GoogleMap googleMap)</code> when map ready.</li>
+<li><b>GoogleMap</b>: entry point for all map methods; can't <code>new</code> it; main thread only.</li></ul></div>
+<div class="tile"><h4>Drawing</h4><ul>
+<li><code>new LatLng(lat, lng)</code>: immutable, degrees; lat clamped [−90, 90]; lng normalized [−180, 180).</li>
+<li><code>addMarker(new MarkerOptions().position(p).title("..").snippet(".."))</code></li>
+<li>Colour: <code>.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))</code></li>
+<li><code>addCircle(new CircleOptions().center(p).radius(m).strokeColor(..).fillColor(..))</code>: radius in meters, stroke default black 0xff000000.</li>
+<li><code>clear()</code> removes everything.</li>
+<li><code>moveCamera(CameraUpdateFactory.newLatLng(p))</code> instant · <code>animateCamera(...)</code> smooth; <code>zoomIn()</code>/<code>zoomOut()</code>.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>Map type</th><th>Value</th><th>Look</th></tr></thead><tbody>
+<tr><td>MAP_TYPE_NONE</td><td>0</td><td>no base tiles</td></tr>
+<tr><td>MAP_TYPE_NORMAL</td><td>1</td><td>basic</td></tr>
+<tr><td>MAP_TYPE_SATELLITE</td><td>2</td><td>satellite, no labels</td></tr>
+<tr><td>MAP_TYPE_TERRAIN</td><td>3</td><td>terrain</td></tr>
+<tr><td>MAP_TYPE_HYBRID</td><td>4</td><td>satellite + major streets</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Permissions (direct children of &lt;manifest&gt;)</h4><ul>
+<li>ACCESS_COARSE_LOCATION = approximate; ACCESS_FINE_LOCATION = precise (declare both).</li>
+<li>INTERNET + ACCESS_NETWORK_STATE for network transactions.</li>
+<li><code>setMyLocationEnabled(true)</code> needs location permissions.</li></ul></div>
+<div class="tile"><h4>Geocoder (android.location)</h4><ul>
+<li>Geocoding: address → (lat, lng). Reverse: (lat, lng) → (partial) address.</li>
+<li><code>new Geocoder(context)</code> / <code>(context, locale)</code>.</li>
+<li><code>getFromLocationName(name, max)</code> forward; <code>getFromLocation(lat, lng, max)</code> reverse → <code>List&lt;Address&gt;</code>; maxResults 1–5.</li>
+<li>Blocks (network lookup) → better off the UI thread; null/empty if no match; throws IllegalArgumentException (null name), IOException (network).</li>
+<li><code>isPresent()</code>: backend implemented?</li>
+<li>Search: <code>get(0)</code> → <code>getLatitude()</code>/<code>getLongitude()</code> (/<code>getCountryName()</code>) → LatLng → addMarker → animateCamera.</li>
+<li>Bug: <code>||</code> must be <code>&amp;&amp;</code> in the null/empty check.</li></ul></div>
+</div>

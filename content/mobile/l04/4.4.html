@@ -1,0 +1,78 @@
+<h3>The Android application lifecycle <span class="tag">Readings</span> <span class="src">pp. 26–28</span></h3>
+<p>The slides mark this whole part as <b>"(Readings)"</b>: know the ideas and the priority order; it is lighter than the rest of the lecture.</p>
+<ul>
+<li>Android apps have <b>limited control over their own lifecycles</b>; they must <b>listen for changes in app state</b>.</li>
+<li><b>Memory and process management</b> is done by the <b>runtime</b>.</li>
+<li>By default <b>each app runs in its own process</b>, each running a <b>separate instance of Dalvik</b>.</li>
+<li>Android <b>aggressively manages its resources</b> to ensure a smooth, stable user experience: processes are <b>killed without warning</b> to make room for higher-priority apps.</li>
+</ul>
+
+<h3>Process states like a typical OS <span class="src">p. 29</span></h3>
+<p>Once an app is launched on a process, the process's life cycle is similar to a typical operating system:</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="640" role="img" aria-label="Process state diagram: New, Ready, Running, Exit, Blocked with transitions admit, dispatch, timeout, release, event wait, event occurs">
+<g font-size="12">
+<ellipse cx="70" cy="60" rx="50" ry="24" class="f-card"/><ellipse cx="70" cy="60" rx="50" ry="24" fill="none" class="s-accent" stroke-width="2"/><text x="70" y="65" text-anchor="middle" font-weight="700">New</text>
+<ellipse cx="240" cy="60" rx="55" ry="24" class="f-card"/><ellipse cx="240" cy="60" rx="55" ry="24" fill="none" class="s-accent" stroke-width="2"/><text x="240" y="65" text-anchor="middle" font-weight="700">Ready</text>
+<ellipse cx="420" cy="60" rx="58" ry="24" class="f-card"/><ellipse cx="420" cy="60" rx="58" ry="24" fill="none" class="s-accent2" stroke-width="2"/><text x="420" y="65" text-anchor="middle" font-weight="700">Running</text>
+<ellipse cx="580" cy="60" rx="48" ry="24" class="f-card"/><ellipse cx="580" cy="60" rx="48" ry="24" fill="none" class="s-hot" stroke-width="2"/><text x="580" y="65" text-anchor="middle" font-weight="700">Exit</text>
+<ellipse cx="300" cy="185" rx="58" ry="24" class="f-card"/><ellipse cx="300" cy="185" rx="58" ry="24" fill="none" class="s-warn" stroke-width="2"/><text x="300" y="190" text-anchor="middle" font-weight="700">Blocked</text>
+<line x1="120" y1="60" x2="180" y2="60" class="s-line" stroke-width="1.6"/><polygon points="180,55 188,60 180,65" class="f-muted"/><text x="150" y="50" text-anchor="middle" font-size="10.5">Admit</text>
+<line x1="295" y1="52" x2="356" y2="52" class="s-line" stroke-width="1.6"/><polygon points="356,47 364,52 356,57" class="f-muted"/><text x="330" y="42" text-anchor="middle" font-size="10.5">Dispatch</text>
+<line x1="364" y1="70" x2="303" y2="70" class="s-line" stroke-width="1.6"/><polygon points="303,65 295,70 303,75" class="f-muted"/><text x="330" y="88" text-anchor="middle" font-size="10.5">Timeout</text>
+<line x1="478" y1="60" x2="524" y2="60" class="s-line" stroke-width="1.6"/><polygon points="524,55 532,60 524,65" class="f-muted"/><text x="503" y="50" text-anchor="middle" font-size="10.5">Release</text>
+<line x1="400" y1="83" x2="335" y2="163" class="s-line" stroke-width="1.6"/><polygon points="332,157 330,168 340,162" class="f-muted"/><text x="395" y="130" font-size="10.5">Event wait</text>
+<line x1="275" y1="162" x2="245" y2="86" class="s-line" stroke-width="1.6"/><polygon points="240,92 243,82 250,90" class="f-muted"/><text x="160" y="130" font-size="10.5">Event occurs</text>
+</g></svg><figcaption>Process state diagram redrawn from slide p. 29.</figcaption></figure>
+
+<h3>Priority = importance hierarchy <span class="src">pp. 30–31, 33</span></h3>
+<ul>
+<li>Ideally a process is kept <b>as long as possible</b>, but due to memory constraints the OS must terminate some.</li>
+<li><b>App priority = the priority of its highest-priority component.</b></li>
+<li>Android maintains an <b>importance hierarchy</b> of its processes (five levels):</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 260" width="640" role="img" aria-label="Five process priorities: foreground critical, visible and started service high, background and empty low">
+<g font-size="12">
+<rect x="120" y="10" width="300" height="38" rx="8" class="f-card"/><rect x="120" y="10" width="300" height="38" rx="8" fill="none" class="s-hot" stroke-width="2.5"/><text x="270" y="34" text-anchor="middle" font-weight="700">1. Foreground (active) process</text>
+<rect x="120" y="62" width="300" height="38" rx="8" class="f-card"/><rect x="120" y="62" width="300" height="38" rx="8" fill="none" class="s-warn" stroke-width="2"/><text x="270" y="86" text-anchor="middle" font-weight="700">2. Visible process</text>
+<rect x="120" y="114" width="300" height="38" rx="8" class="f-card"/><rect x="120" y="114" width="300" height="38" rx="8" fill="none" class="s-warn" stroke-width="2"/><text x="270" y="138" text-anchor="middle" font-weight="700">3. Started service process</text>
+<rect x="120" y="166" width="300" height="38" rx="8" class="f-card"/><rect x="120" y="166" width="300" height="38" rx="8" fill="none" class="s-muted" stroke-width="2"/><text x="270" y="190" text-anchor="middle" font-weight="700">4. Background process</text>
+<rect x="120" y="218" width="300" height="38" rx="8" class="f-card"/><rect x="120" y="218" width="300" height="38" rx="8" fill="none" class="s-muted" stroke-width="2"/><text x="270" y="242" text-anchor="middle" font-weight="700">5. Empty process</text>
+<text x="440" y="34" font-style="italic">Critical priority</text><text x="440" y="112" font-style="italic">High priority</text><text x="440" y="216" font-style="italic">Low priority</text>
+<line x1="80" y1="20" x2="80" y2="240" class="s-line" stroke-width="2"/><polygon points="74,240 80,252 86,240" class="f-muted"/>
+<text x="70" y="120" text-anchor="end" font-size="11">killed</text><text x="70" y="136" text-anchor="end" font-size="11">first ↓</text>
+</g></svg><figcaption>Slide p. 33: the lower in the list, the sooner Android kills the process when memory is needed.</figcaption></figure>
+<table class="compare"><thead><tr><th>Level</th><th>Definition</th><th>Details</th></tr></thead><tbody>
+<tr><td><b>1. Active / foreground</b> <span class="src">pp. 30, 34</span></td><td>Components the user is <b>interacting with</b>; essential for the current activity.</td><td>Android keeps them responsive by reclaiming resources from others; very few; killed only as a <b>last resort</b>. Includes: activities in the active state (foreground, responding to events); broadcast receivers executing <code>onReceive</code>; services executing <code>onStart</code>, <code>onCreate</code> or <code>onDestroy</code>; running services flagged to run in the foreground.</td></tr>
+<tr><td><b>2. Visible</b> <span class="src">pp. 30, 35</span></td><td><b>Visible but inactive</b>: not responding to user events; no foreground component but actively working on things that can affect user interaction.</td><td>Happens when an activity is only <b>partially obscured</b> (by a non-full-screen or transparent activity). Very few; killed only under <b>extreme</b> circumstances.</td></tr>
+<tr><td><b>3. Started service</b> <span class="src">pp. 31, 36</span></td><td>Processes hosting <b>services that have been started</b>.</td><td>No direct user interaction → slightly <b>lower than visible activities</b> or foreground services; still treated as foreground and not killed unless active/visible processes need resources. If killed, the system tries to <b>restart</b> the service when resources return (unless told not to).</td></tr>
+<tr><td><b>4. Background</b> <span class="src">pp. 31, 37</span></td><td>Activities that are <b>not visible</b> and have no running services (the activity's <a href="http://developer.android.com/reference/android/app/Activity.html#onStop()"><code>onStop()</code></a> has been called).</td><td>Many of them, kept in an <b>LRU (least recently used)</b> list and killed <b>last-seen-first-killed</b>. If the activity saves its state correctly, killing it has no visible effect: it restores its state when the user returns.</td></tr>
+<tr><td><b>5. Empty</b> <span class="src">pp. 31, 38</span></td><td>Hold <b>no active components</b>.</td><td>Kept only for <b>caching</b>, to improve start-up time when the app is relaunched; <b>routinely killed</b>.</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: "app priority = its highest-priority component"</summary><div>
+<p>Imagine a music app whose screen you left but whose song is still playing. Its activity alone would be "background" (low), but it also has a running service (higher). Android rates the whole process by its <b>best</b> part, so the process counts as a started-service process and is not killed early.</p></div></details>
+
+<h3>Process termination <span class="src">p. 32</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1. <code>killProcess()</code></h4><p>An app can call it to kill processes <b>if it has permission</b>. Normally an app cannot terminate other apps, but users can override this by granting permission during installation.</p></div>
+<div class="tile"><h4>2. Low memory</h4><p>Memory is very limited. The OS keeps a list of recently used (or important) apps and background services; when memory is constrained it kills the <b>least used</b> app. Done by an Android-specific Linux driver called <b><code>lowmemkiller</code></b>.</p></div>
+</div>
+
+<h3>Multitasking: keeping multiple apps running <span class="src">pp. 39–41</span></h3>
+<table class="compare"><thead><tr><th>Challenge / idea</th><th>Explanation</th></tr></thead><tbody>
+<tr><td>Different usage pattern</td><td>Android does <b>not require users to close apps</b>; it expects frequent, brief interactions with the device.</td></tr>
+<tr><td>No hard-disk swap</td><td>Mobile devices typically only have <b>RAM</b>, which constrains OS design.</td></tr>
+<tr><td>Seamless context switching</td><td>Users hop between apps and tolerate delay less than desktop users, so Android <b>keeps apps in memory</b> unless termination is absolutely necessary.</td></tr>
+<tr><td>App ≠ process</td><td>App and process are <b>not tightly coupled</b>: an app can appear to exist without a running process; several apps can share a process; one app can use several processes; a process can exist passively while the app is not active.</td></tr>
+<tr><td>State preservation</td><td>When the OS kills a process it <b>saves the state</b> of the parts the user is aware of and can relaunch the app in the same state: an "all applications are running all of the time" experience.</td></tr>
+</tbody></table>
+
+<h3>Multitasking: threads <span class="src">pp. 42–43</span></h3>
+<ul>
+<li>An app is launched with a <b>main thread</b>, the <b>UI thread</b>, which handles most user-interaction events.</li>
+<li><b>All components</b> running in the app process are <b>instantiated by the UI thread</b>; system calls to each component and responses to system callbacks are handled there too.</li>
+<li>So <b>do not run high-latency operations on the UI thread</b>: it blocks and gives a bad user experience.</li>
+</ul>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Readings-level: an MCQ/blank on the <b>order of the five process levels</b>, "which process is killed first?" (<b>empty</b>), "background processes are kept in an ___ list" (<b>LRU</b>), the <code>lowmemkiller</code> driver, and "why not do slow work on the UI thread?" (blocking, bad UX). The UI-thread rule returns in the Threads lecture.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Visible ≠ foreground: a partially covered activity is <b>visible</b> (level 2), not active.</li>
+<li>Empty processes are not "wasted": they are a <b>cache</b> for faster relaunch.</li></ul></div>

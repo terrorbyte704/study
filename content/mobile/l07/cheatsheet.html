@@ -1,0 +1,30 @@
+<div class="grid two">
+<div class="tile"><h4>Fragment basics</h4><ul>
+<li><b>Fragment</b> = portion of an activity's UI/behavior; modular, reusable "sub activity"; API 11 (Android 3.0).</li>
+<li>Advantage: dynamic, flexible UI (tablet multi-pane vs phone single-pane).</li>
+<li>Properties: own lifecycle (partly tied to activity), own layout, own input events, add/remove at runtime.</li>
+<li>Philosophy: activity = collection of fragments; reuse fragments across activities.</li>
+<li>Not declared in the manifest. Can be an invisible worker (no UI).</li>
+<li>Subclasses: DialogFragment, ListFragment, PreferenceFragment, WebViewFragment.</li></ul></div>
+<div class="tile"><h4>Make one</h4><ul>
+<li>1 extend Fragment · 2 appearance XML/Java · 3 override <code>onCreateView</code> · 4 use in XML/Java.</li>
+<li><code>return inflater.inflate(R.layout.my_fragment, container, false);</code></li>
+<li>Static: <code>&lt;fragment android:name="pkg.Class" android:id="@+id/…" …/&gt;</code> → becomes a ViewGroup.</li>
+<li>Dynamic: empty container (<code>FrameLayout @+id/fragment_container</code>) filled by transactions.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>Creation</th><th>Meaning</th><th>Teardown (pair)</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>onAttach</td><td>associated with activity</td><td>onDetach</td><td>just before no longer associated</td></tr>
+<tr><td>onCreate</td><td>initial creation</td><td>onDestroy</td><td>final cleanup of state</td></tr>
+<tr><td>onCreateView</td><td>create + return view hierarchy</td><td>onDestroyView</td><td>clean up view resources</td></tr>
+<tr><td>onActivityCreated</td><td>activity's onCreate done (deprecated → onViewCreated)</td><td>—</td><td></td></tr>
+<tr><td>onStart</td><td>visible</td><td>onStop</td><td>not visible</td></tr>
+<tr><td>onResume</td><td>interacting</td><td>onPause</td><td>not interacting</td></tr>
+</tbody></table>
+<pre><code class="language-java">FragmentManager man = getSupportFragmentManager();
+FragmentTransaction t = man.beginTransaction();
+t.add(R.id.fragment_container, new FragmentOne());
+t.replace(R.id.fragment_container, new FragmentExample());
+t.remove(man.findFragmentById(R.id.fragment_container));
+t.addToBackStack(null);   // stopped, Back can resume (else destroyed)
+t.commit();               // nothing happens before commit</code></pre>
+<p>Activity paused/stopped/destroyed ⇒ its fragments too. Fragment can cycle several times during the activity's life → save UI state when paused/stopped. Dynamic layouts: XML holds only containers; fill them with transactions (survives rotation).</p>

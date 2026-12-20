@@ -1,0 +1,105 @@
+<h3>Class LatLng: a point on Earth <span class="src">pp. 9, 32–33</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>LatLng</b> is an <b>immutable</b> class representing a pair of <b>latitude and longitude</b> coordinates, <b>stored as degrees</b>.</p></div>
+<table class="compare"><thead><tr><th>Member</th><th>Kind</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>latitude</code></td><td><code>public final double</code> field</td><td>Latitude, in degrees (north/south)</td></tr>
+<tr><td><code>longitude</code></td><td><code>public final double</code> field</td><td>Longitude, in degrees (east/west)</td></tr>
+<tr><td><code>LatLng(double latitude, double longitude)</code></td><td>public constructor</td><td>Constructs a LatLng with the given latitude and longitude, measured in degrees</td></tr>
+<tr><td><code>equals(Object o)</code>, <code>hashCode()</code>, <code>toString()</code>, <code>writeToParcel(Parcel out, int flags)</code></td><td>public methods</td><td>compare, hash, print, write into a Parcel</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: latitude, longitude and "immutable"</summary><div>
+<p><b>Latitude</b> = how far north or south of the equator (from $-90$ at the South Pole to $+90$ at the North Pole). <b>Longitude</b> = how far east or west of the line through Greenwich, London (from $-180$ to $+180$). Together they pin one spot, like a row and column number on a giant grid laid over the Earth.</p>
+<p><b>Immutable</b> means once you make a LatLng you can't change its numbers. To "move" a point you create a new LatLng. The fields are <code>final</code> for exactly this reason.</p></div></details>
+<p>Slide example (p. 9): "My coordinates?" IAU campus is <code>LatLng(26.3564625, 50.1774613)</code>: latitude 26.36° N, longitude 50.18° E.</p>
+
+<h4>Parameter limits: clamping and normalizing <span class="src">p. 33</span></h4>
+<div class="grid two">
+<div class="tile"><h4>Latitude → clamped</h4><p>Clamped to between <b>−90° and +90° inclusive</b>. Anything outside is cut to the nearest edge.</p><div class="math-line">$$ \text{lat}_{\text{stored}} = \min(90,\ \max(-90,\ \text{lat})) $$</div></div>
+<div class="tile"><h4>Longitude → normalized</h4><p>Normalized to be within <b>−180° inclusive and +180° exclusive</b>. Values wrap around the globe by adding/subtracting 360.</p><div class="math-line">$$ \text{lng}_{\text{stored}} \in [-180,\ 180) $$</div></div>
+</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: what LatLng actually stores</div>
+<ol class="steps"><li><b>Given:</b> <code>new LatLng(95, 190)</code>.</li>
+<li><b>Latitude rule (clamp):</b> $95 &gt; 90$, so it is cut to the edge: $90$.</li>
+<li><b>Longitude rule (wrap):</b> $190 \ge 180$, so subtract one full turn: $190 - 360 = -170$, which is inside $[-180, 180)$.</li>
+<li><b>Edge case:</b> <code>new LatLng(0, 180)</code> → $180$ is <i>excluded</i>, so it becomes $180 - 360 = -180$ (the same meridian).</li></ol>
+<div class="verdict">Stored point: (90, −170). Latitude is cut, longitude wraps.</div></div>
+<details class="explain"><summary>Explain simply: why latitude is cut but longitude wraps</summary><div>
+<p>Walk north and you hit the North Pole: there is nothing "past" $90$, so Android stops at the edge. Walk east and you simply go around the world and come back: $190°$ east is the same place as $170°$ west, so Android wraps the number around like a clock going from 12 back to 1.</p></div></details>
+<div class="lab" data-lab="latlng"></div>
+
+<h3>Adding a marker and moving the camera <span class="src">p. 12</span></h3>
+<pre><code class="language-java">public void onMapReady(GoogleMap googleMap) {
+    mMap = googleMap;                                            // keep the ready map
+    // Add a marker in IAU and move the camera
+    LatLng iaucampus = new LatLng(26.3564625, 50.1774613);       // point: latitude, longitude (degrees)
+    mMap.addMarker(new MarkerOptions()                           // describe a new marker…
+            .position(iaucampus)                                 //   …placed at this LatLng
+            .title("IAU Campus"));                               //   …with this title (shown when tapped)
+    mMap.moveCamera(CameraUpdateFactory.newLatLng(iaucampus));   // center the view on the point (no animation)
+}</code></pre>
+<details class="explain"><summary>Explain simply: MarkerOptions and the "chained dots"</summary><div>
+<p><code>MarkerOptions</code> is a <b>recipe card</b> for a pin. Each method (<code>.position()</code>, <code>.title()</code>…) writes one line on the card and returns the same card, so you can keep adding dots in one statement. <code>addMarker(card)</code> then hands the finished recipe to the map, which draws the pin. <code>CameraUpdateFactory.newLatLng(point)</code> builds a "move here" instruction; <code>moveCamera</code> jumps there instantly.</p></div></details>
+
+<figure class="fig"><svg viewBox="0 0 560 200" width="560" role="img" aria-label="Marker anatomy: position, title and snippet info window; circle with center, radius, stroke and fill">
+<g font-size="11.5">
+<rect x="10" y="10" width="250" height="180" rx="8" class="f-card"/><rect x="10" y="10" width="250" height="180" rx="8" fill="none" class="s-muted"/>
+<rect x="60" y="30" width="150" height="46" rx="6" class="f-card"/><rect x="60" y="30" width="150" height="46" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<text x="135" y="49" text-anchor="middle" font-weight="700">IAU Campus</text><text x="135" y="66" text-anchor="middle" class="f-muted">CCSIT</text>
+<path d="M135,90 C120,90 115,105 135,135 C155,105 150,90 135,90 z" class="f-hot"/><circle cx="135" cy="103" r="5" class="f-card"/>
+<line x1="135" y1="76" x2="135" y2="88" class="s-line"/>
+<text x="215" y="50" class="f-accent">← .title()</text><text x="215" y="68" class="f-accent2">← .snippet()</text>
+<text x="150" y="150" class="f-hot">.position(LatLng)</text><text x="22" y="180" class="f-muted" font-size="10.5">info window appears when the marker is tapped</text>
+<rect x="290" y="10" width="260" height="180" rx="8" class="f-card"/><rect x="290" y="10" width="260" height="180" rx="8" fill="none" class="s-muted"/>
+<circle cx="400" cy="100" r="62" class="f-accent2" opacity=".35"/><circle cx="400" cy="100" r="62" fill="none" class="s-hot" stroke-width="3"/>
+<circle cx="400" cy="100" r="3" class="f-warn"/><line x1="400" y1="100" x2="462" y2="100" class="s-line" stroke-dasharray="4 3"/>
+<text x="400" y="92" text-anchor="middle" font-size="10.5">.center(LatLng)</text><text x="432" y="116" text-anchor="middle" font-size="10.5">.radius(m)</text>
+<text x="470" y="40" class="f-hot" font-size="10.5">.strokeColor</text><text x="470" y="54" font-size="10" class="f-muted">(outline)</text>
+<text x="300" y="180" class="f-accent2" font-size="10.5">.fillColor (inside)</text>
+</g></svg><figcaption>Left: what <code>MarkerOptions</code> sets. Right: what <code>CircleOptions</code> sets.</figcaption></figure>
+
+<h3>snippet(): extra text on the marker <span class="src">p. 13</span></h3>
+<pre><code class="language-java">mMap.addMarker(new MarkerOptions()
+        .position(iaucampus)
+        .title("IAU Campus")
+        .snippet("CCSIT"));   // snippet() displays more data over the marker when it's tapped</code></pre>
+<p>When the user taps the marker, the info window shows the <b>title</b> in bold and the <b>snippet</b> underneath (here "CCSIT"). Note: the slide's comment still says "Add a marker in <i>Sydney</i>", left over from the template; the code really marks IAU.</p>
+
+<h3>Multiple markers <span class="src">p. 14</span></h3>
+<p>Just call <code>addMarker</code> once per marker. Here the <code>googleMap</code> parameter is used directly (same object as <code>mMap</code>):</p>
+<pre><code class="language-java">googleMap.addMarker(new MarkerOptions()
+        .position(new LatLng(37.4629101, -122.2449094))      // LatLng created inline
+        .title("Facebook").snippet("Facebook HQ: Menlo Park"));
+googleMap.addMarker(new MarkerOptions()
+        .position(new LatLng(37.3092293, -122.1136845))
+        .title("Apple"));                                      // a second, independent marker</code></pre>
+<p>Negative longitude (−122.24) = <b>west</b> of Greenwich: these are in California.</p>
+
+<h3>Changing the marker colour <span class="src">p. 15</span></h3>
+<pre><code class="language-java">googleMap.addMarker(new MarkerOptions()
+        .position(new LatLng(37.4233438, -122.0728817))
+        .title("LinkedIn")
+        .icon(BitmapDescriptorFactory.defaultMarker(      // the normal pin shape…
+                BitmapDescriptorFactory.HUE_GREEN)));     // …tinted green instead of red</code></pre>
+<p>Default markers are <b>red</b>. <code>.icon(...)</code> sets the marker image; <code>BitmapDescriptorFactory.defaultMarker(hue)</code> returns the default pin in another colour (hue constant such as <code>HUE_GREEN</code>). On p. 15 LinkedIn is green while Facebook and Apple stay red.</p>
+
+<h3>Circles: center, radius, stroke and fill <span class="src">p. 16</span></h3>
+<ul>
+<li>The <b>center</b> of the circle is specified as a <b>LatLng</b>.</li>
+<li>The <b>radius</b> of the circle is specified in <b>meters</b>.</li>
+<li><b>Stroke colour</b> = the colour of the circle's <b>outline</b>; default value is <b>black (<code>0xff000000</code>)</b>. <b>Fill colour</b> = the inside.</li>
+</ul>
+<pre><code class="language-java">Circle circle = mMap.addCircle(new CircleOptions()        // addCircle returns a Circle object
+        .center(new LatLng(26.3564625, 50.1774613))        // center = IAU (a LatLng)
+        .radius(1000)                                      // 1000 meters = 1 km
+        .strokeColor(Color.RED)                            // red outline
+        .fillColor(Color.GREEN));                          // green inside</code></pre>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes (find the error)</div><ul><li>The slide's version writes <code>.strokeColor(Color.RED),</code> with a <b>comma</b> before <code>.fillColor</code>: that is a <b>syntax error</b>. Method chaining uses dots only; fixed above.</li><li>Radius is in <b>meters</b>, not kilometres or pixels: <code>.radius(5000)</code> = 5 km.</li></ul></div>
+
+<h3>clear(): remove everything <span class="src">p. 17</span></h3>
+<pre><code class="language-java">Circle circle = mMap.addCircle(new CircleOptions()
+        .center(new LatLng(26.3564625, 50.1774613))
+        .radius(5000)                    // 5 km
+        .strokeColor(Color.BLUE)
+        .fillColor(Color.GREEN));
+mMap.clear();                            // removes EVERYTHING drawn on the map → circle disappears</code></pre>
+<p><code>clear()</code> removes all markers, circles and other shapes from the map. Output: an ordinary map with <b>no circle</b>, because it was removed right after being added.</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals give map code and ask you to <b>comment each line</b> or "what is the output". Know: <code>new LatLng(lat, lng)</code> = the coordinates; <code>addMarker(new MarkerOptions().position(..).title(..))</code> = puts a marker with a title at those coordinates; <code>.snippet()</code> = extra text when tapped; <code>moveCamera(CameraUpdateFactory.newLatLng(..))</code> = centers the view there; <code>addCircle</code> radius in meters; <code>clear()</code> wipes everything.</p></div>

@@ -1,0 +1,77 @@
+<h3>Make your own content provider: 2 steps <span class="src">pp. 10, 15</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1. Extend <code>ContentProvider</code></h4><p>Extend the <b>abstract</b> ContentProvider class:</p><pre><code class="language-java">public class MyContentProvider extends ContentProvider</code></pre></div>
+<div class="tile"><h4>2. Declare it in the Manifest</h4><p>Add a <code>&lt;provider&gt;</code> element with <code>android:name</code> and <code>android:authorities</code>.</p></div>
+</div>
+
+<h3>The ContentProvider class and its six methods <span class="src">p. 16</span></h3>
+<p><code>public abstract class ContentProvider extends Object implements ComponentCallbacks2</code>. The primary methods you must implement:</p>
+<table class="compare"><thead><tr><th>Method</th><th>What it does</th></tr></thead><tbody>
+<tr><td><a href="https://developer.android.com/reference/android/content/ContentProvider.html#onCreate()">onCreate()</a></td><td>Called to <b>initialize</b> the provider (e.g. open the database helper).</td></tr>
+<tr><td><a href="https://developer.android.com/reference/android/content/ContentProvider.html#query(android.net.Uri, java.lang.String[], java.lang.String, java.lang.String[], java.lang.String)">query(Uri, String[], String, String[], String)</a></td><td><b>Returns data</b> to the caller (as a Cursor).</td></tr>
+<tr><td><a href="https://developer.android.com/reference/android/content/ContentProvider.html#insert(android.net.Uri, android.content.ContentValues)">insert(Uri, ContentValues)</a></td><td><b>Inserts new data</b> into the provider.</td></tr>
+<tr><td><a href="https://developer.android.com/reference/android/content/ContentProvider.html#update(android.net.Uri, android.content.ContentValues, java.lang.String, java.lang.String[])">update(Uri, ContentValues, String, String[])</a></td><td><b>Updates existing data</b>.</td></tr>
+<tr><td><a href="https://developer.android.com/reference/android/content/ContentProvider.html#delete(android.net.Uri, java.lang.String, java.lang.String[])">delete(Uri, String, String[])</a></td><td><b>Deletes data</b> from the provider.</td></tr>
+<tr><td><a href="https://developer.android.com/reference/android/content/ContentProvider.html#getType(android.net.Uri)">getType(Uri)</a></td><td>Returns the <b>MIME type</b> of the data at that URI (see 9.3).</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: what the parameters of query() are</summary><div>
+<p><code>query(uri, projection, selection, selectionArgs, sortOrder)</code>: <b>which data</b> (the URI), <b>which columns</b> (projection = the list of column names), <b>which rows</b> (selection = a WHERE condition with <code>?</code> placeholders), <b>the values</b> that fill the <code>?</code> (selectionArgs), and <b>the order</b> (sortOrder). It is the same as <code>SELECT columns FROM table WHERE … ORDER BY …</code>, split into pieces.</p></div></details>
+
+<h3>Registering the provider in the manifest <span class="src">pp. 17–19</span></h3>
+<ul>
+<li>Content providers <b>must be registered in the manifest</b> before the Content Resolver can <b>discover</b> them.</li>
+<li>Use a <code>&lt;provider&gt;</code> tag with a <b><code>name</code></b> attribute (the provider's <b>class name</b>) and an <b><code>authorities</code></b> attribute.</li>
+<li>The <b>authorities</b> tag defines the <b>base URI of the provider's authority</b>. The Content Resolver uses the authority <b>as an address</b> to find the database you want to interact with.</li>
+<li>Each content provider <b>authority must be unique</b> <span class="src">p. 19</span>.</li>
+</ul>
+<pre><code class="language-xml">&lt;!-- p. 19: minimal provider tag, inside &lt;application&gt; --&gt;
+&lt;provider android:name=".MyContentProvider"
+          android:authorities="com.paad.skeletondatabaseprovider" /&gt;</code></pre>
+<p><b>Permissions in the <code>&lt;provider&gt;</code> element</b> <span class="src">p. 18</span>: permissions are needed for a client to use the provider. <code>android:exported</code> says whether the provider is available to other applications:</p>
+<div class="grid two">
+<div class="tile"><h4><code>android:exported="true"</code></h4><p>The provider <b>is available</b> to other applications.</p></div>
+<div class="tile"><h4><code>android:exported="false"</code></h4><p>The provider is <b>not available</b> to other applications.</p></div>
+</div>
+<pre><code class="language-xml">&lt;provider
+    android:name=".contentprovider"
+    android:authorities="com.kogent.blackbook.userdefinedcontentprovider.contentprovider"
+    android:exported="true"
+    android:grantUriPermissions="true"
+    android:multiprocess="true" &gt;
+&lt;/provider&gt;
+&lt;!-- name        = provider class
+     authorities = unique address used in content:// URIs
+     exported    = true: other apps may use it
+     grantUriPermissions, multiprocess = extra permission/process options shown on p. 18 --&gt;</code></pre>
+
+<h3>Publishing the provider's URI address <span class="src">p. 20</span></h3>
+<p>Each provider should expose its authority using a <b><code>public static CONTENT_URI</code></b> property, to make it easily discoverable. These URIs are used when accessing the provider through a Content Resolver.</p>
+<pre><code class="language-java">public static final Uri CONTENT_URI =
+    Uri.parse("content://com.paad.skeletondatabaseprovider/elements");</code></pre>
+<div class="grid two">
+<div class="tile"><h4>All rows</h4><p><code>content://com.paad.skeletondatabaseprovider/elements</code><br>A request for <b>all rows</b>.</p></div>
+<div class="tile"><h4>Single record</h4><p><code>content://com.paad.skeletondatabaseprovider/elements/5</code><br>A trailing <code>/&lt;rownumber&gt;</code> requests <b>a single record</b> (row 5).</p></div>
+</div>
+<p>It is good practice to support <b>both forms</b>. The simplest way is a <b><code>UriMatcher</code></b>: a <b>utility class to aid in matching URIs</b> in content providers (code in 9.3).</p>
+
+<h3>Anatomy of a content URI <span class="src">p. 21</span></h3>
+<p>Any URI that begins with the <code>content://</code> scheme represents a resource served by a content provider.</p>
+<figure class="fig"><svg viewBox="0 0 660 150" width="660" role="img" aria-label="content://authority/path/id broken into scheme, authority, path, id">
+<g font-size="13" text-anchor="middle" font-family="monospace">
+<rect x="10" y="30" width="110" height="40" rx="6" class="f-accent2" opacity=".5"/><text x="65" y="55">content://</text>
+<rect x="125" y="30" width="300" height="40" rx="6" class="f-accent" opacity=".45"/><text x="275" y="55">com.paad.skeletondatabaseprovider</text>
+<rect x="430" y="30" width="120" height="40" rx="6" class="f-warn" opacity=".5"/><text x="490" y="55">/elements</text>
+<rect x="555" y="30" width="60" height="40" rx="6" class="f-hot" opacity=".5"/><text x="585" y="55">/5</text>
+</g>
+<g font-size="11.5" text-anchor="middle">
+<text x="65" y="92" font-weight="700">scheme</text><text x="65" y="108">data managed by a</text><text x="65" y="122">ContentProvider</text>
+<text x="275" y="92" font-weight="700">authority</text><text x="275" y="108">id of the content provider</text><text x="275" y="122">(unique, from the manifest)</text>
+<text x="490" y="92" font-weight="700">path</text><text x="490" y="108">type of data</text><text x="490" y="122">to access (table)</text>
+<text x="585" y="92" font-weight="700">id</text><text x="585" y="108">specific record</text><text x="585" y="122">(optional)</text>
+<text x="330" y="18" font-size="11">content://authority/path/id</text>
+</g></svg><figcaption>Content URI parts (p. 21) with the slide's example authority (p. 20).</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals asked how to <b>share data</b> with a content provider including <b>manifest registration</b>: write the <code>&lt;provider android:name=… android:authorities=… /&gt;</code> tag and say why it is needed (the ContentResolver can only discover registered providers; the authority is the provider's address). Also: name the six methods, and the four parts of <code>content://authority/path/id</code>.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Fragments need no manifest entry, but <b>content providers do</b>.</li>
+<li>The authority must be <b>unique</b> on the device (usually the package name + provider name).</li>
+<li><code>exported="false"</code> hides the provider from other apps: then it cannot share data.</li></ul></div>

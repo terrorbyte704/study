@@ -1,0 +1,35 @@
+<div class="grid two">
+<div class="tile"><h4>Intent basics</h4><ul>
+<li><b>Intent</b> = abstract description of an operation; message object sent via the Android system; works within and between apps.</li>
+<li>Starts <b>activities, services, broadcast receivers</b>.</li>
+<li>Uses: (1) explicit start by class, (2) action on data, (3) broadcast an event.</li>
+<li>Structure: <b>action</b> (ACTION_VIEW/EDIT/MAIN/DIAL…) + <b>data</b> (Uri).</li>
+<li><code>startActivity</code> → Activity · <code>sendBroadcast</code> → BroadcastReceiver · <code>startService</code>/<code>bindService</code> → Service.</li></ul></div>
+<div class="tile"><h4>Implicit vs explicit</h4><ul>
+<li><b>Implicit</b>: action (+data); system finds a registered handler → intent resolution → App Chooser if several.</li>
+<li><b>Explicit</b>: <code>new Intent(this, Other.class)</code>; only that target runs.</li>
+<li>Safe start: <code>if (intent.resolveActivity(getPackageManager()) != null) startActivity(intent);</code></li>
+<li>DIAL = dialer pre-filled · PICK = pick from content provider · VIEW = most common (http: browser, tel: dialer).</li></ul></div>
+</div>
+<pre><code class="language-java">Uri uri = Uri.parse("http://www.google.com");      // implicit: web page
+Intent it = new Intent(Intent.ACTION_VIEW, uri); startActivity(it);
+Intent d = new Intent(Intent.ACTION_DIAL); d.setData(Uri.parse("tel:8005551234"));   // 3 steps
+
+Intent in = new Intent(this, Second.class);        // explicit + extras
+in.putExtra("msg", "welcome back"); startActivity(in);
+String m = getIntent().getStringExtra("msg");      // receiver
+int level = getIntent().getIntExtra("level", 0);   // default value if missing
+
+Bundle b = new Bundle(); b.putString("myname", s); in.putExtras(b);   // bundle
+Bundle r = getIntent().getExtras(); String s2 = r.getString("myname");
+
+startActivityForResult(in, REQ);  // child: setResult(RESULT_OK, data); finish();
+// parent: onActivityResult(requestCode, resultCode, data)</code></pre>
+<table class="compare"><thead><tr><th>Topic</th><th>Must-know</th></tr></thead><tbody>
+<tr><td>Intent resolution</td><td>run-time choice of best activity for an implicit intent; matches action + data type against <b>intent filters</b> registered in the manifest; several matches → user picks (App Chooser).</td></tr>
+<tr><td>Implicit steps</td><td>registered list → register via manifest → receive request → match by filters → choose if many → start.</td></tr>
+<tr><td>Explicit start</td><td>new activity created → started → resumed → top of stack; <code>finish()</code>/Back removes it.</td></tr>
+<tr><td>Data vs extras</td><td>data = one URI (setData/getData); extras = key-value pairs in a Bundle (putExtra/get…Extra/getExtras).</td></tr>
+<tr><td>Sharing data</td><td>Intent (simple) · Shared Preferences (persists after app closes) · Bundle (structured, many values) · ViewModel (large data, fragments).</td></tr>
+<tr><td>Broadcasts</td><td>system events: connectivity, battery; Dialer/SMS listen for "incoming call", "SMS received".</td></tr>
+</tbody></table>

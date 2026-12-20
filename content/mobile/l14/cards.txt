@@ -1,0 +1,55 @@
+@14.1
+Q: What triggers an ANR dialog?
+A: No response to an input event (key press, touch) within <b>5 seconds</b>, or a BroadcastReceiver not finishing <code>onReceive()</code> within <b>10 seconds</b>.
+
+@14.1
+Q: Which system services monitor app responsiveness?
+A: The <b>Activity Manager</b> and the <b>Window Manager</b>.
+
+@14.1
+Q: On which thread do Activities, Services and Broadcast Receivers start?
+A: All on the <b>main application thread</b>, so slow work in any of them blocks all the others.
+
+@14.1
+Q: How to avoid ANRs?
+A: Do as little as possible on the UI thread (especially in <code>onCreate()</code>/<code>onResume()</code>); run network or expensive work (e.g. resizing bitmaps) in a worker thread.
+
+@14.1
+Q: Examples of time-consuming / blocking operations?
+A: Heavy computation (voice recognition, map updates), file operations, network lookups, database transactions, complex calculations.
+
+@14.2
+Q: Two methods guaranteed to run in the UI thread?
+A: <code>boolean View.post(Runnable action)</code> and <code>void Activity.runOnUiThread(Runnable action)</code>.
+
+@14.2
+Q: What is the main (UI) thread responsible for?
+A: Drawing the user interface and dispatching events to widgets (android.widget / android.view components).
+
+@14.2
+Q: The three generic types of AsyncTask, in order?
+A: <code>AsyncTask&lt;Params, Progress, Result&gt;</code>: parameters sent on execution, progress units published, result of the computation.
+
+@14.2
+Q: How do you mark an AsyncTask type as unused?
+A: Use <code>Void</code>, e.g. <code>AsyncTask&lt;Void, Void, Void&gt;</code>.
+
+@14.3
+Q: The 4 steps of an AsyncTask?
+A: <code>onPreExecute()</code> (UI) → <code>doInBackground(Params...)</code> (background) → <code>onProgressUpdate(Progress...)</code> (UI) → <code>onPostExecute(Result)</code> (UI).
+
+@14.3
+Q: What triggers <code>onProgressUpdate()</code>?
+A: A call to <code>publishProgress(Progress...)</code> from <code>doInBackground</code>; it then runs on the UI thread (timing undefined).
+
+@14.3
+Q: Which method must every AsyncTask subclass implement?
+A: <code>doInBackground()</code>: it does the work and must return the Result.
+
+@14.3
+Q: Main limitation of AsyncTask?
+A: Not persisted across Activity restarts: cancelled when orientation changes. For long-running work (e.g. downloading data) use a <b>Service</b>.
+
+@14.3
+Q: Can an AsyncTask instance be executed twice?
+A: No: it can be executed only once; a second <code>execute()</code> throws an exception.

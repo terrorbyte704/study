@@ -1,0 +1,66 @@
+<h3>RelativeLayout <span class="src">pp. 41–45</span></h3>
+<p>RelativeLayout places widgets <b>relative to other widgets (siblings) or to the parent container</b>. It is the most flexible traditional layout: use "above, below, left and right", e.g. show <code>button1</code> below <code>button2</code>, or <code>button3</code> to the right of <code>button1</code>.</p>
+<table class="compare"><thead><tr><th>Attribute <span class="src">pp. 49–50</span></th><th>Places the widget…</th></tr></thead><tbody>
+<tr><td><code>layout_above</code> / <code>layout_below</code></td><td>above / below the referenced widget</td></tr>
+<tr><td><code>layout_toLeftOf</code> / <code>layout_toRightOf</code></td><td>left / right of the referenced widget</td></tr>
+<tr><td><code>layout_alignTop</code> / <code>alignBottom</code></td><td>its top / bottom aligned with the referenced widget's top / bottom</td></tr>
+<tr><td><code>layout_alignLeft</code> / <code>alignRight</code></td><td>its left / right edge aligned with the referenced widget's</td></tr>
+<tr><td><code>layout_alignBaseline</code></td><td>text baselines of the two widgets aligned</td></tr>
+<tr><td><code>layout_alignParentLeft/Right/Bottom</code>, <code>layout_centerHorizontal</code></td><td>relative to the <b>parent</b> (boolean <code>"true"</code>)</td></tr>
+</tbody></table>
+<p>Rules for relative notation <span class="src">p. 51</span>: (1) put an <code>android:id</code> (<code>@+id/…</code>) on every element you need to address; (2) reference other widgets with the same identifier value.</p>
+
+<pre><code class="language-xml">&lt;RelativeLayout ...&gt;
+  &lt;TextView android:id="@+id/label" android:text="Email" .../&gt;
+  &lt;EditText android:id="@+id/inputEmail" android:layout_below="@id/label" .../&gt;
+  &lt;Button android:id="@+id/btnLogin" android:layout_below="@id/inputEmail"
+      android:layout_alignParentLeft="true" android:layout_marginRight="50px" android:text="Login"/&gt;
+  &lt;Button android:layout_toRightOf="@id/btnLogin" android:layout_alignTop="@id/btnLogin"
+      android:text="Cancel"/&gt;
+  &lt;Button android:layout_alignParentBottom="true" android:layout_centerHorizontal="true"
+      android:text="Register new Account"/&gt;
+&lt;/RelativeLayout&gt;</code></pre>
+<figure class="fig"><svg viewBox="0 0 300 260" width="300" role="img" aria-label="Phone screen showing Email label, input, Login and Cancel buttons side by side, Register button at bottom center">
+<rect x="10" y="10" width="280" height="240" rx="12" class="f-card"/><rect x="10" y="10" width="280" height="240" rx="12" fill="none" class="s-line" stroke-width="2"/>
+<g font-size="11.5">
+<text x="22" y="34">Email</text>
+<rect x="22" y="42" width="256" height="24" rx="3" fill="none" class="s-accent2" stroke-width="1.6"/>
+<rect x="22" y="76" width="70" height="26" rx="4" class="f-accent"/><text x="57" y="93" text-anchor="middle" font-weight="700">Login</text>
+<rect x="142" y="76" width="70" height="26" rx="4" class="f-warn"/><text x="177" y="93" text-anchor="middle" font-weight="700">Cancel</text>
+<text x="96" y="118" font-size="9.5" class="t-muted">50px margin → toRightOf + alignTop</text>
+<rect x="80" y="210" width="140" height="26" rx="4" class="f-accent2"/><text x="150" y="227" text-anchor="middle" font-weight="700">Register new Account</text>
+<text x="150" y="200" text-anchor="middle" font-size="9.5" class="t-muted">alignParentBottom + centerHorizontal</text>
+</g></svg><figcaption>Result of the p. 47 code: Cancel sits to the right of Login, top-aligned; Register is pinned to the bottom center.</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"Place the Cancel button to the right of Login, parallel to it" → <code>layout_toRightOf="@id/btnLogin"</code> + <code>layout_alignTop="@id/btnLogin"</code> <span class="src">p. 46</span>. Expect "complete the missing attribute" questions.</p></div>
+
+<h3>TableLayout <span class="src">pp. 52–55</span></h3>
+<ol>
+<li>Positions widgets in a <b>grid of identifiable rows and columns</b> (works like an HTML table).</li>
+<li>Columns may <b>shrink or stretch</b> to fit their contents (<code>android:shrinkColumns="*"</code>, <code>android:stretchColumns="*"</code>).</li>
+<li>Works in conjunction with <b>TableRow</b>: TableLayout controls the container; widgets go in TableRow containers, <b>one per row</b>.</li>
+</ol>
+<p>Slide example: Row 1 has a single TextView spanning all 3 columns (<code>android:layout_span="3"</code>); Row 2 has 3 columns; Row 3 has 2 columns, each with <code>layout_weight="1"</code>.</p>
+
+<h3>FrameLayout <span class="src">pp. 40, 56–57</span></h3>
+<ul>
+<li>Android's <b>simplest</b> layout manager: a rectangular container that <b>pins each child to its upper-left corner</b>.</li>
+<li>It blocks out an area to display <b>a single item</b>; adding several views <b>stacks them on top of each other</b> (overlapping).</li>
+<li>Children can be positioned with <code>android:layout_gravity</code> (<a href="https://developer.android.com/reference/android/widget/FrameLayout.LayoutParams.html#attr_android:layout_gravity">reference</a>); the <b>most recently added child is on top</b>. Its size = its <b>largest child</b> (plus padding).</li>
+</ul>
+
+<h3>ConstraintLayout <span class="src">pp. 58–60</span></h3>
+<ul>
+<li>Creates large, complex layouts with a <b>flat view hierarchy</b> (no nested view groups).</li>
+<li>Each view needs <b>at least one horizontal and one vertical constraint</b>. A constraint is a connection or alignment to another view, the parent layout, or an invisible <b>guideline</b>.</li>
+<li><b>Why: reduce nesting.</b> Traditional layouts are simple (LinearLayout is either horizontal or vertical; RelativeLayout cannot spread views equally), so real screens need nesting, and <b>nesting is bad for performance: the flatter the hierarchy the better</b>.</li>
+</ul>
+<p>Reading links from the slide: <a href="https://developer.android.com/develop/ui/views/layout/constraint-layout">Android docs</a>, <a href="https://abhiandroid.com/ui/constraintlayout">abhiandroid</a>, <a href="https://www.kodeco.com/9475-constraintlayout-tutorial-for-android-complex-layouts">Kodeco tutorial</a>, <a href="https://www.digitalocean.com/community/tutorials/android-constraintlayout">DigitalOcean tutorial</a>.</p>
+
+<table class="compare"><thead><tr><th>Need</th><th>Best layout</th></tr></thead><tbody>
+<tr><td>Simple form, one item under another</td><td>LinearLayout (vertical)</td></tr>
+<tr><td>"Button B to the right of button A"</td><td>RelativeLayout</td></tr>
+<tr><td>Grid of rows and columns</td><td>TableLayout + TableRow</td></tr>
+<tr><td>One item / overlapping layers</td><td>FrameLayout</td></tr>
+<tr><td>Complex screen, best performance (flat)</td><td>ConstraintLayout</td></tr>
+</tbody></table>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>AbsoluteLayout is <b>deprecated</b>; do not pick it as "recommended".</li><li>FrameLayout does not arrange children side by side: it <b>stacks</b> them.</li></ul></div>

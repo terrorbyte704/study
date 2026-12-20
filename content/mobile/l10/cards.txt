@@ -1,0 +1,71 @@
+@10.1
+Q: What is a broadcast?
+A: A message sent by the <b>Android system</b> or <b>other apps</b> when an event of interest occurs, <b>wrapped in an Intent</b> object that carries the event details.
+
+@10.1
+Q: Two types of broadcast?
+A: <b>System</b> broadcasts (sent by Android, e.g. ACTION_BOOT_COMPLETED, ACTION_POWER_CONNECTED) and <b>custom</b> broadcasts (sent by your app, e.g. "data downloaded").
+
+@10.1
+Q: When is <code>android.intent.action.BOOT_COMPLETED</code> broadcast?
+A: <b>Once</b>, after the system has finished booting.
+
+@10.1
+Q: Which method broadcasts an Intent anonymously between components?
+A: <code>sendBroadcast()</code>.
+
+@10.2
+Q: Two steps to create a broadcast receiver?
+A: (1) <b>Subclass BroadcastReceiver</b> and override <code>onReceive()</code>; (2) <b>register</b> it with an intent-filter, statically (manifest) or dynamically (<code>registerReceiver()</code>).
+
+@10.2
+Q: Parameters of <code>onReceive()</code>?
+A: <code>Context</code> (the context the receiver is running in) and <code>Intent</code> (the broadcast received).
+
+@10.2
+Q: Which part of the Intent identifies the event being broadcast?
+A: The Intent <b>action</b> string; it should be unique.
+
+@10.2
+Q: Why must onReceive() be short?
+A: It runs on the <b>main thread</b>; it must finish within a few seconds or the <b>Force Close</b> dialog appears. Use a service for long work.
+
+@10.2
+Q: What changed for static receivers in Android 8.0 (API 26)?
+A: They can't receive most system (implicit) broadcasts; use a dynamic receiver. Exceptions include ACTION_BOOT_COMPLETED and ACTION_TIMEZONE_CHANGED.
+
+@10.3
+Q: Static vs dynamic receivers: other names?
+A: Static = <b>manifest-declared</b> receivers; dynamic = <b>context-registered</b> receivers.
+
+@10.3
+Q: Where to register / unregister a dynamic receiver?
+A: Register in <code>onCreate()</code> or <code>onResume()</code>; unregister in <code>onDestroy()</code>, <code>onPause()</code> or <code>onStop()</code>.
+
+@10.3
+Q: Why unregister a receiver registered in onCreate()? In onResume()?
+A: onCreate → unregister in onDestroy to prevent <b>leaking the receiver</b> out of the activity context. onResume → unregister in onPause to prevent registering it <b>multiple times</b>.
+
+@10.3
+Q: When does a receiver registered in code respond?
+A: Only while the application is <b>running</b>.
+
+@10.4
+Q: Why restrict a broadcast, and how?
+A: An unrestricted broadcast with sensitive data can be received by malware. Restrict it with <code>intent.setPackage("com.target.otherapp")</code>.
+
+@10.4
+Q: RECEIVER_EXPORTED vs RECEIVER_NOT_EXPORTED?
+A: EXPORTED: can receive broadcasts from other apps as well as this app. NOT_EXPORTED: not accessible to other apps.
+
+@10.5
+Q: Three ways to send a broadcast?
+A: <b>Ordered</b> (<code>sendOrderedBroadcast</code>, one at a time by priority, can abort), <b>normal</b> (<code>sendBroadcast</code>, all at once, undefined order, most efficient), <b>local</b> (<code>LocalBroadcastManager</code>, same app only, secure).
+
+@10.5
+Q: What does <code>android:priority</code> do, and which runs first?
+A: Sets the order of an ordered broadcast; <b>higher values run first</b>; same priority = arbitrary order.
+
+@10.5
+Q: What is a PDU?
+A: Protocol data unit: the industry format for an SMS message; a long message is split into many, so it arrives as an array.

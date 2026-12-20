@@ -1,0 +1,32 @@
+<div class="grid two">
+<div class="tile"><h4>Responsiveness &amp; ANR</h4><ul>
+<li>Activities, Services, Receivers all start on the <b>main thread</b>; slow work anywhere blocks everything.</li>
+<li>ANR = "Application Not Responding" dialog (Wait / OK).</li>
+<li>Monitored by <b>Activity Manager + Window Manager</b>.</li>
+<li>Triggers: input event not handled in <b>5 s</b>; BroadcastReceiver <code>onReceive</code> not done in <b>10 s</b>.</li>
+<li>Avoid: minimal work on UI thread (onCreate/onResume); network &amp; bitmap resizing → worker thread.</li>
+<li>Blocking ops: heavy computation, file ops, network lookups, DB transactions, complex calculations.</li></ul></div>
+<div class="tile"><h4>Main (UI) thread</h4><ul>
+<li>New Linux process, single thread of execution = main/UI thread; all components run on it by default.</li>
+<li>Draws UI, dispatches events to android.widget / android.view components.</li>
+<li>Only the UI thread may touch views. From a worker: <code>view.post(Runnable)</code> or <code>activity.runOnUiThread(Runnable)</code>.</li>
+<li>Find-the-error: <code>textView.setText(..)</code> inside a worker <code>run()</code> → wrap in post/runOnUiThread.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>Step</th><th>Thread</th><th>Use</th><th>Gets / gives</th></tr></thead><tbody>
+<tr><td>1 <code>onPreExecute()</code></td><td>UI</td><td>set-up (show progress bar)</td><td>before the task</td></tr>
+<tr><td>2 <code>doInBackground(Params...)</code></td><td>background</td><td>long computation; may <code>publishProgress()</code></td><td>gets Params, <b>returns</b> Result</td></tr>
+<tr><td>3 <code>onProgressUpdate(Progress...)</code></td><td>UI</td><td>animate progress bar / logs</td><td>after each publishProgress; timing undefined</td></tr>
+<tr><td>4 <code>onPostExecute(Result)</code></td><td>UI</td><td>show result</td><td>gets the Result</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>AsyncTask facts</h4><ul>
+<li><code>AsyncTask&lt;Params, Progress, Result&gt;</code>; unused → <code>Void</code>.</li>
+<li>For <b>short-lived</b> work whose progress/results go to the UI; handles thread creation, management, synchronization.</li>
+<li>Status: PENDING → RUNNING → FINISHED.</li>
+<li>Extend it, implement <code>doInBackground()</code>; call via <code>new MyTask().execute(params)</code>.</li></ul></div>
+<div class="tile"><h4>Rules &amp; limits</h4><ul>
+<li>Load class, create instance, call <code>execute()</code> on the UI thread.</li>
+<li>Never call the 4 callbacks manually.</li>
+<li>Execute only once (second time → exception).</li>
+<li>Cancelled on orientation change (not persisted across Activity restarts); long downloads → <b>Service</b>.</li></ul></div>
+</div>

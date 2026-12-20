@@ -1,0 +1,59 @@
+@7.1
+Q: Define a Fragment.
+A: A portion of the user interface (or behavior) in an Activity: a modular, reusable component with <b>its own lifecycle, layout and input events</b>, added or removed while the activity runs. Introduced in Android 3.0 (API 11).
+
+@7.1
+Q: Primary advantage of fragments?
+A: The ease of creating <b>dynamic and flexible UI designs</b> (e.g. multi-pane tablet UI vs single-pane phone UI with the same fragments).
+
+@7.1
+Q: Four properties of a fragment?
+A: Own lifecycle (partially connected to the activity's); own layout (or may have); receives its own input events; can be added/removed while the activity is running.
+
+@7.1
+Q: Fragment design philosophy?
+A: Structure an Activity as a <b>collection of fragments</b>, and <b>reuse</b> a fragment in different activities.
+
+@7.2
+Q: Four steps to make a fragment?
+A: 1) Extend the Fragment class; 2) provide its appearance in XML/Java; 3) override <code>onCreateView</code> to link the appearance; 4) use the fragment in XML/Java.
+
+@7.2
+Q: What does <code>onCreateView</code> do?
+A: Creates and <b>returns the view hierarchy</b> associated with the fragment; called by the system when it is time for the fragment to draw its layout (usually <code>return inflater.inflate(R.layout.x, container, false);</code>).
+
+@7.2
+Q: Fragment subclasses (fragment list)?
+A: DialogFragment, ListFragment, PreferenceFragment, WebViewFragment.
+
+@7.2
+Q: Must fragments be registered in the manifest?
+A: <b>No</b>: they exist only embedded in an activity and their lifecycle depends on it.
+
+@7.3
+Q: Fragment callbacks in order (creation)?
+A: onAttach → onCreate → onCreateView → onActivityCreated (deprecated → onViewCreated) → onStart → onResume.
+
+@7.3
+Q: Fragment callbacks in order (teardown)?
+A: onPause → onStop → onDestroyView → onDestroy → onDetach.
+
+@7.3
+Q: onAttach vs onDetach?
+A: <code>onAttach</code>: called once the fragment is <b>associated with its activity</b>. <code>onDetach</code>: called immediately <b>prior to the fragment no longer being associated</b> with its activity. They bound the fragment's full lifetime.
+
+@7.3
+Q: Where is a fragment's UI initialized and destroyed?
+A: In <code>onCreateView</code> and <code>onDestroyView</code> (not in onCreate, unlike activities).
+
+@7.4
+Q: What does the FragmentManager do?
+A: Each activity has one; it provides methods to <b>access, add, remove and replace</b> fragments (through FragmentTransactions) at runtime.
+
+@7.4
+Q: Three steps of a fragment transaction (p. 9)?
+A: 1) Acquire the FragmentManager (<code>getSupportFragmentManager()</code>) and <code>beginTransaction()</code>; 2) create the fragment and <code>add</code>/<code>replace</code>; 3) <code>addToBackStack(null)</code> and <code>commit()</code>.
+
+@7.4
+Q: Effect of addToBackStack()?
+A: With it: the old fragment is <b>stopped</b> and can be resumed with Back. Without it: the fragment is <b>destroyed</b>, no navigating back. Nothing happens until <code>commit()</code>.

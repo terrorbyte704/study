@@ -1,0 +1,59 @@
+@9.1
+Q: Define a Content Provider.
+A: An interface for <b>publishing data</b> consumed through a <b>ContentResolver</b>; it manages access to a central repository of structured data and can make an app's data available to <b>other apps</b>.
+
+@9.1
+Q: Why are content providers needed?
+A: An SQLite database is visible/usable <b>only by the app that created it</b>; to share data between applications Android recommends the content provider model.
+
+@9.1
+Q: When is a content provider required?
+A: Only when you need to <b>share data between multiple applications</b>.
+
+@9.1
+Q: Name standard content providers and their data.
+A: Browser (bookmarks, history), CallLog (missed calls, call details), Contacts (contact details), MediaStore (audio, video, images), Settings (device settings and preferences); also SMS/MMS, UserDictionary.
+
+@9.2
+Q: Six methods a ContentProvider implements?
+A: <code>onCreate</code>, <code>query</code>, <code>insert</code>, <code>update</code>, <code>delete</code>, <code>getType</code>.
+
+@9.2
+Q: How is a provider registered?
+A: In the manifest: <code>&lt;provider android:name=".MyContentProvider" android:authorities="com.paad.skeletondatabaseprovider" /&gt;</code>. The authority is unique and is the address the ContentResolver uses to find it.
+
+@9.2
+Q: Parts of <code>content://authority/path/id</code>?
+A: content = data managed by a provider; authority = id of the provider; path = type of data (table); id = a specific record.
+
+@9.2
+Q: What does <code>android:exported="true"</code> mean?
+A: The provider is available to other applications (<code>false</code> = not available).
+
+@9.3
+Q: getType MIME types for all items vs single item?
+A: All items: <code>vnd.android.cursor.<b>dir</b>/vnd.&lt;company&gt;.&lt;type&gt;</code>. Single item: <code>vnd.android.cursor.<b>item</b>/vnd.&lt;company&gt;.&lt;type&gt;</code>.
+
+@9.3
+Q: What is a UriMatcher?
+A: A utility class that matches URIs in a provider, e.g. <code>elements</code> → ALLROWS and <code>elements/#</code> → SINGLE_ROW.
+
+@9.3
+Q: What does setProjectionMap do?
+A: In <code>SQLiteQueryBuilder</code>, maps the column names the caller passes into query to the real database column names.
+
+@9.3
+Q: How should large files be stored with a provider?
+A: Not as blobs in the DB: store the file on the file system and keep its fully qualified URI/path in a table.
+
+@9.4
+Q: How does an app access another app's provider?
+A: Indirectly, via a <b>ContentResolver</b>: <code>getContentResolver().query(uri, …)</code>; never directly.
+
+@9.4
+Q: Five arguments of ContentResolver.query?
+A: URI, projection (columns), where clause/selection (rows, with ? wildcards), selection arguments, sort order. Returns a Cursor.
+
+@9.4
+Q: Provider abstraction vs resolver abstraction?
+A: Provider abstracts the <b>underlying data</b>; resolver abstracts the <b>provider</b> being queried. Resolver also adds change notification.

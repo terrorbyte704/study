@@ -1,0 +1,180 @@
+=== essay | sub=9.1 | src=past:2018-2023 Q-cp-compare | marks=2
+Q: Compare an SQLite database with a content provider. When must you use a content provider?
+R: SQLite DB created by an app is visible/usable only by that app (private)
+R: Content provider publishes/shares the app's data with other applications
+R: Other apps access the provider indirectly via a ContentResolver and content URIs
+R: Provider must be registered in the manifest; encapsulates data and defines security
+R: Required only when data must be shared between multiple applications
+M: <p>An SQLite database is private: it is visible and usable only by the application that created it, accessed directly with SQL in that app. A content provider wraps that data (usually the same SQLite database, but any source) and publishes it through a standard interface, so other applications can query, insert, update and delete it through a ContentResolver using a <code>content://</code> URI. The provider is registered in the manifest with a unique authority and defines data security (e.g. <code>exported</code>). A content provider is only required when you need to share data between multiple applications.</p>
+E: Recollected past-final question (wording reconstructed). Pages 6–9.
+
+=== mcq | sub=9.1 | src=gen | marks=1
+Q: A content provider is <b>only required</b> when an app needs to…
+- store more than one table in a database || One app can use many tables in its private SQLite DB without a provider.
+- run SQL queries on the main thread || Queries should not run on the main thread at all.
+* share its data with other applications || Correct: p. 9.
+- show a list of records in a ListView || The app can read its own DB directly for that.
+E: SQLite databases are private to the creating app; sharing needs a provider.
+
+=== tf | sub=9.1 | src=gen
+Q: An SQLite database created by one Android application can be opened directly by any other application on the device.
+ANS: false
+FIX: An SQLite database is visible and usable <b>only by the application that created it</b>; other apps need a content provider.
+E: p. 8.
+
+=== mcq | sub=9.1 | src=gen | marks=1
+Q: Which standard content provider holds <b>audio, video and image</b> files?
+* MediaStore || Correct: p. 14.
+- CallLog (calls) || CallLog holds missed calls and call details.
+- Settings || Settings holds device settings and preferences.
+- Browser (history) || Browser holds bookmarks and history.
+E: Table p. 14: Browser, CallLog, Contacts, MediaStore, Settings.
+
+=== tf | sub=9.1 | src=gen
+Q: Content providers are the standard interface that connects data in one process with code running in another process.
+ANS: true
+E: p. 7.
+
+=== blank | sub=9.1 | src=gen
+Q: The standard provider ______ stores the database used for predictive spelling.
+ANS: UserDictionary | User Dictionary
+E: p. 3.
+
+=== mcq | sub=9.2 | src=gen | marks=1
+Q: Which method of a ContentProvider returns the <b>MIME type</b> of the data?
+- query() || query returns the data itself as a Cursor.
+- onCreate() || onCreate initializes the provider.
+- insert() || insert adds new data and returns its URI.
+* getType() || Correct: p. 16.
+E: Six methods: onCreate, query, insert, update, delete, getType.
+
+=== essay | sub=9.2 | src=past:2018-2023 Q-cp-manifest | marks=2
+Q: How do you make your app's data available to other apps with a content provider? Include the manifest registration.
+R: Extend the abstract ContentProvider class and implement onCreate, query, insert, update, delete, getType
+R: Register it in the manifest with a &lt;provider&gt; tag: android:name (class) + android:authorities (unique authority)
+R: Registration needed so the ContentResolver can discover it; authority is used as the address
+R: Publish a public static CONTENT_URI (content://authority/path); android:exported="true" to allow other apps
+M: <pre><code class="language-xml">&lt;provider android:name=".MyContentProvider"
+          android:authorities="com.paad.skeletondatabaseprovider"
+          android:exported="true" /&gt;</code></pre><p>Create <code>public class MyContentProvider extends ContentProvider</code> and implement onCreate, query, insert, update, delete and getType. Register it in the manifest with a &lt;provider&gt; tag whose name is the provider class and whose authorities attribute is a unique authority: the ContentResolver can only discover registered providers and uses the authority as the address. Publish <code>CONTENT_URI = Uri.parse("content://com.paad.skeletondatabaseprovider/elements")</code>; other apps then use getContentResolver() with that URI.</p>
+E: Recollected past-final question (share data + manifest registration). Pages 15–20.
+
+=== blank | sub=9.2 | src=twin:2018-2023 Q-cp-manifest
+Q: Complete the manifest entry: <code>&lt;provider android:name=".MyContentProvider" android:______="com.paad.skeletondatabaseprovider" /&gt;</code>
+ANS: authorities
+E: The authorities attribute defines the base URI of the provider's authority (p. 17).
+
+=== mcq | sub=9.2 | src=gen | marks=1
+Q: In <code>content://com.paad.skeletondatabaseprovider/elements/5</code>, what is <code>elements</code>?
+- The scheme part of the content URI || The scheme is content://.
+* The path (type of data to access) || Correct: p. 21.
+- The authority that identifies the provider || The authority is com.paad.skeletondatabaseprovider.
+- The id of the requested record || The id is 5.
+E: content://authority/path/id.
+
+=== tf | sub=9.2 | src=gen
+Q: Two content providers on the same device may share the same authority.
+ANS: false
+FIX: Each content provider authority <b>must be unique</b>.
+E: p. 19.
+
+=== mcq | sub=9.2 | src=gen | marks=1
+Q: What does <code>android:exported="false"</code> in a &lt;provider&gt; element mean?
+- The provider cannot be queried by its own app || The owning app can still use it.
+* The provider is not available to other apps || Correct: p. 18.
+- The provider's data is deleted on app exit || exported has nothing to do with deletion.
+- The provider is hidden from the ContentResolver API || It only controls availability to other apps.
+E: exported="true" → available to other apps; "false" → not available.
+
+=== blank | sub=9.2 | src=gen
+Q: To make a provider easily discoverable, expose its authority with a public static ______ property.
+ANS: CONTENT_URI | content_uri | CONTENT URI
+E: p. 20: <code>public static final Uri CONTENT_URI = Uri.parse("content://…/elements");</code>
+
+=== mcq | sub=9.3 | src=past:2018-2023 Q-gettype | marks=1
+Q: Which MIME type should <code>getType()</code> return for a URI that requests <b>all items</b>?
+- vnd.android.cursor.item/vnd.paad.elemental || The item form is for a single row.
+- vnd.android.cursor.all/vnd.paad.elemental || There is no "all" form.
+- vnd.android.cursor.row/vnd.paad.elemental || There is no "row" form.
+* vnd.android.cursor.dir/vnd.paad.elemental || Correct: dir = all items (p. 24).
+E: Recollected past-final topic: dir vs item MIME types.
+
+=== blank | sub=9.3 | src=twin:2018-2023 Q-gettype
+Q: For a single record such as <code>…/elements/5</code>, getType returns <code>vnd.android.cursor.______/vnd.paad.elemental</code>.
+ANS: item
+E: Single item → item; all items → dir.
+
+=== mcq | sub=9.3 | src=past:2018-2023 Q-cp-blanks | marks=1
+Q: In the provider code, which line makes <code>content://com.paad.skeletondatabaseprovider/elements/5</code> match <code>SINGLE_ROW</code>?
+* uriMatcher.addURI(authority, "elements/#", SINGLE_ROW); || Correct: # matches any number.
+- uriMatcher.addURI(authority, "elements/row", SINGLE_ROW); || Matches only the literal text "row", not a number like 5; use #.
+- uriMatcher.match(authority, "elements/5/#", SINGLE_ROW); || match() only takes a Uri and returns a code; it registers no pattern.
+- uriMatcher.addURI(authority, "#/elements", SINGLE_ROW); || The row number comes after the path.
+E: Recollected past finals had a content-provider-with-database code with blanks (3 marks); UriMatcher lines are typical blanks.
+
+=== blank | sub=9.3 | src=twin:2018-2023 Q-cp-blanks
+Q: Complete: <code>uriMatcher = new UriMatcher(UriMatcher.______);</code>
+ANS: NO_MATCH | NO MATCH
+E: The matcher returns NO_MATCH for URIs that match no registered pattern.
+
+=== tf | sub=9.3 | src=gen
+Q: To support queries, a content provider must implement both query and getType.
+ANS: true
+E: p. 23.
+
+=== mcq | sub=9.3 | src=gen | marks=1
+Q: What does <code>setProjectionMap</code> of SQLiteQueryBuilder do?
+- Sets the sort order in which result rows are returned || That is the sort order.
+- Chooses which table rows to return || That is the selection (WHERE).
+* Maps caller columns to DB column names || Correct: p. 22.
+- Maps a URI pattern to an integer code || That is UriMatcher.addURI.
+E: SQLiteQueryBuilder helps build SQL queries sent to SQLiteDatabase objects.
+
+=== tf | sub=9.3 | src=gen
+Q: The recommended way to keep photos in a content provider is to store the raw image bytes as blobs in its SQLite table.
+ANS: false
+FIX: Store the file on the file system and keep only its <b>fully qualified URI/path</b> in the table.
+E: p. 27.
+
+=== mcq | sub=9.4 | src=gen | marks=1
+Q: How does an app read data from another app's content provider?
+- It creates the provider with new MyContentProvider() || Providers are never accessed directly.
+- It opens the provider's SQLite file by its path || The DB is private to its owning app.
+- It sends the provider an explicit intent || Intents are not how provider data is queried.
+* It calls getContentResolver().query(uri, …) || Correct: access is indirect via a ContentResolver.
+E: pp. 30, 32, 35.
+
+=== mcq | sub=9.4 | src=gen | marks=1
+Q: In <code>ContentResolver.query(uri, projection, selection, selectionArgs, sortOrder)</code>, what is <b>projection</b>?
+- The WHERE clause that chooses the rows || That is selection.
+* The list of columns in the result set || Correct: p. 36.
+- The values replacing the ? wildcards || That is selectionArgs.
+- The string giving the order of the rows || That is sortOrder.
+E: Results come back as a Cursor.
+
+=== blank | sub=9.4 | src=gen
+Q: A provider query returns its results as a ______ over the result set.
+ANS: Cursor | cursor
+E: p. 36.
+
+=== tf | sub=9.4 | src=gen
+Q: Besides giving access to providers across apps, the ContentResolver provides extra services such as change notification.
+ANS: true
+E: p. 31.
+
+=== mcq | sub=9.4 | src=gen | marks=1
+Q: Why should content provider queries use a CursorLoader?
+- To store files outside the database || Unrelated to file storage.
+- To register the provider in the app's manifest || Registration is done in XML.
+* To keep slow queries off the main thread || Correct: p. 37.
+- To return the MIME type of each row || That is getType.
+E: Database operations can be time-consuming.
+
+=== essay | sub=9.4 | src=gen | marks=2
+Q: Explain the difference between a ContentProvider and a ContentResolver.
+R: Provider publishes the data; abstraction from the underlying data (DB, files…)
+R: Resolver is the class apps use to query/transact with providers; abstraction from the provider
+R: Apps never access a provider directly; resolver methods take a URI (authority) to select the provider
+R: Resolver adds services such as change notification; each app gets one via getContentResolver()
+M: <p>The ContentProvider sits in the app that owns the data; it implements query/insert/update/delete/getType and hides how the data is stored. The ContentResolver is used by client apps (obtained with getContentResolver()); it has matching methods that take a content URI, finds the provider by its authority and returns results (a Cursor) without knowing the provider's implementation. Apps never talk to a provider directly. The resolver also provides change notification.</p>
+E: pp. 29–35.

@@ -1,0 +1,113 @@
+<h3>The StudentDB example app <span class="src">pp. 41, 50–52</span></h3>
+<p>Database <b>StudentDB</b>, table <b>student</b> with three columns: <b>rollno</b>, <b>name</b>, <b>marks</b>. The screen has three text boxes (Enter Rollno / Name / Marks) and buttons <b>Add, Delete, Modify, View, View All, Show Info</b>; "View" pops up <i>Student Details — Rollno: 1, Name: john, Marks: 89</i>.</p>
+<pre><code class="language-java">SQLiteDatabase db;
+db = openOrCreateDatabase("StudentDB", Context.MODE_PRIVATE, null);
+// 3 text columns; IF NOT EXISTS so a second launch does not crash
+db.execSQL("CREATE TABLE IF NOT EXISTS student(rollno VARCHAR, name VARCHAR, marks VARCHAR);");
+...
+// Add button: build an INSERT from the three EditTexts
+db.execSQL("INSERT INTO student VALUES('" + editRollno.getText() + "','"
+           + editName.getText() + "','" + editMarks.getText() + "');");</code></pre>
+<div class="worked"><div class="worked-title">🧮 Worked example: trace the INSERT string (p. 41)</div>
+<ol class="steps">
+<li><b>Given:</b> the user types Rollno <code>1</code>, Name <code>john</code>, Marks <code>89</code>.</li>
+<li><b>Pieces:</b> <code>"INSERT INTO student VALUES('"</code> + <code>1</code> + <code>"','"</code> + <code>john</code> + <code>"','"</code> + <code>89</code> + <code>"');"</code></li>
+<li><b>Glue:</b> every <code>'</code> inside the Java literals ends up around a value.</li>
+<li><b>Result:</b> <code>INSERT INTO student VALUES('1','john','89');</code></li>
+</ol>
+<div class="verdict">Each text value is wrapped in <b>single quotes</b> inside the SQL, while the whole SQL statement is a Java string in <b>double quotes</b>.</div></div>
+<details class="explain"><summary>Explain simply: why there are two kinds of quotes</summary><div>
+<p>Java needs <b>double quotes</b> to know where its text starts and ends. SQL needs <b>single quotes</b> around a word value so it knows <code>john</code> is data and not a column name. So the Java text contains the single quotes as ordinary characters: <code>"…VALUES('"</code> means "the characters <code>VALUES('</code>". The user's value is then glued in, followed by <code>"','"</code> (close quote, comma, open quote for the next value).</p></div></details>
+
+<h3>Two ways to insert a row <span class="src">p. 42</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1️⃣ Raw SQL via <code>execSQL</code></h4><p>As above: you build the whole <code>INSERT INTO … VALUES(…)</code> string yourself. Returns nothing.</p></div>
+<div class="tile"><h4>2️⃣ <code>insert()</code> + <code>ContentValues</code></h4>
+<pre><code class="language-java">ContentValues values = new ContentValues(); // set of (column, value) pairs
+values.put("type", "audio");
+values.put("filename", "1.mp4");
+values.put("lat", "75001200");
+values.put("long", "36000000");
+// table name, null, the pairs -&gt; returns the id of the new entry
+long newId = myDatabase.insert("student", null, values);</code></pre></div>
+</div>
+<p>With <code>insert()</code> Android writes the SQL for you, so there are no quotes to get wrong, and you get back the <b>id of the new row</b> (<code>-1</code> if it failed). The slide writes the table name as <code>" student "</code> with spaces; keep it as <code>"student"</code>.</p>
+
+<h3>SQL statement templates you must write without errors</h3>
+<figure class="fig"><svg viewBox="0 0 700 230" width="700" role="img" aria-label="Clause order templates for INSERT, UPDATE, SELECT and DELETE statements">
+<g font-size="12" font-family="monospace">
+<text x="10" y="30" font-weight="700" font-family="sans-serif">INSERT</text>
+<rect x="90" y="14" width="120" height="24" rx="4" class="f-accent" opacity="0.25"/><text x="150" y="31" text-anchor="middle">INSERT INTO t</text>
+<rect x="215" y="14" width="140" height="24" rx="4" class="f-card"/><text x="285" y="31" text-anchor="middle">(col1, col2)</text>
+<rect x="360" y="14" width="80" height="24" rx="4" class="f-accent" opacity="0.25"/><text x="400" y="31" text-anchor="middle">VALUES</text>
+<rect x="445" y="14" width="150" height="24" rx="4" class="f-card"/><text x="520" y="31" text-anchor="middle">('v1', 'v2')</text>
+<text x="10" y="80" font-weight="700" font-family="sans-serif">UPDATE</text>
+<rect x="90" y="64" width="90" height="24" rx="4" class="f-accent2" opacity="0.3"/><text x="135" y="81" text-anchor="middle">UPDATE t</text>
+<rect x="185" y="64" width="50" height="24" rx="4" class="f-accent2" opacity="0.3"/><text x="210" y="81" text-anchor="middle">SET</text>
+<rect x="240" y="64" width="200" height="24" rx="4" class="f-card"/><text x="340" y="81" text-anchor="middle">c1 = 'v1', c2 = 'v2'</text>
+<rect x="445" y="64" width="70" height="24" rx="4" class="f-warn" opacity="0.3"/><text x="480" y="81" text-anchor="middle">WHERE</text>
+<rect x="520" y="64" width="110" height="24" rx="4" class="f-card"/><text x="575" y="81" text-anchor="middle">id = 5</text>
+<text x="10" y="130" font-weight="700" font-family="sans-serif">SELECT</text>
+<rect x="90" y="114" width="70" height="24" rx="4" class="f-hot" opacity="0.3"/><text x="125" y="131" text-anchor="middle">SELECT</text>
+<rect x="165" y="114" width="90" height="24" rx="4" class="f-card"/><text x="210" y="131" text-anchor="middle">* | c1, c2</text>
+<rect x="260" y="114" width="70" height="24" rx="4" class="f-hot" opacity="0.3"/><text x="295" y="131" text-anchor="middle">FROM t</text>
+<rect x="335" y="114" width="100" height="24" rx="4" class="f-warn" opacity="0.3"/><text x="385" y="131" text-anchor="middle">WHERE …</text>
+<rect x="440" y="114" width="90" height="24" rx="4" class="f-card"/><text x="485" y="131" text-anchor="middle">GROUP BY</text>
+<rect x="535" y="114" width="70" height="24" rx="4" class="f-card"/><text x="570" y="131" text-anchor="middle">HAVING</text>
+<rect x="610" y="114" width="85" height="24" rx="4" class="f-card"/><text x="652" y="131" text-anchor="middle">ORDER BY</text>
+<text x="10" y="180" font-weight="700" font-family="sans-serif">DELETE</text>
+<rect x="90" y="164" width="130" height="24" rx="4" class="f-muted" opacity="0.35"/><text x="155" y="181" text-anchor="middle">DELETE FROM t</text>
+<rect x="225" y="164" width="70" height="24" rx="4" class="f-warn" opacity="0.3"/><text x="260" y="181" text-anchor="middle">WHERE</text>
+<rect x="300" y="164" width="110" height="24" rx="4" class="f-card"/><text x="355" y="181" text-anchor="middle">id = 5</text>
+<text x="350" y="218" text-anchor="middle" font-family="sans-serif" font-size="11.5">Clauses must appear in this order. Text values in 'single quotes', numbers bare. No WHERE = every row.</text>
+</g></svg><figcaption>The four statement shapes behind the Add / Modify / View / Delete buttons.</figcaption></figure>
+<table class="compare"><thead><tr><th>Button (pp. 51–52)</th><th>SQL it needs</th><th>Method</th></tr></thead><tbody>
+<tr><td>Add</td><td><code>INSERT INTO student VALUES('1','john','89');</code></td><td><code>execSQL</code></td></tr>
+<tr><td>Modify</td><td><code>UPDATE student SET name='john', marks='95' WHERE rollno='1';</code></td><td><code>execSQL</code></td></tr>
+<tr><td>Delete</td><td><code>DELETE FROM student WHERE rollno='1';</code></td><td><code>execSQL</code></td></tr>
+<tr><td>View</td><td><code>SELECT * FROM student WHERE rollno='1';</code></td><td><code>rawQuery</code> → Cursor</td></tr>
+<tr><td>View All</td><td><code>SELECT * FROM student;</code></td><td><code>rawQuery</code> → Cursor</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>The slides show only the screens for these buttons (and the code for Add); the statements above are the standard SQL each button runs.</p></div>
+
+<h3>Converting SQL into a Java string</h3>
+<ol>
+<li>Put the <b>whole SQL statement</b> inside Java <b>double quotes</b>: <code>"SELECT * FROM student"</code>.</li>
+<li>Where a <b>variable</b> goes, close the Java string, add <code>+ variable +</code>, and reopen it.</li>
+<li>If the value is <b>text</b>, the SQL still needs <b>single quotes</b> around it: <code>"… rollno = '" + r + "'"</code>.</li>
+<li>If the value is a <b>number</b>, no single quotes: <code>"… WHERE id = " + id</code> (as on pp. 69–70).</li>
+<li>Keep the <b>spaces</b> at every boundary: <code>"SELECT * FROM " + TABLE + " WHERE …"</code>.</li>
+<li>Pass it to <code>execSQL(sql)</code> (no rows back) or <code>rawQuery(sql, null)</code> (SELECT → Cursor).</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Worked example: SQL → Java</div>
+<ol class="steps">
+<li><b>Given SQL:</b> <code>UPDATE student SET marks = '95' WHERE rollno = '7'</code>, where <code>m</code> and <code>r</code> are String variables holding 95 and 7.</li>
+<li><b>Cut at each value:</b> <code>UPDATE student SET marks = '</code> | m | <code>' WHERE rollno = '</code> | r | <code>'</code></li>
+<li><b>Quote the fixed parts, join with +:</b></li>
+<li><code>String sql = "UPDATE student SET marks = '" + m + "' WHERE rollno = '" + r + "'";</code></li>
+<li><code>db.execSQL(sql);</code></li>
+</ol>
+<div class="verdict">Check: printing <code>sql</code> gives exactly the original SQL text.</div></div>
+
+<h3>Spot-the-error clinic</h3>
+<table class="compare"><thead><tr><th>Incorrect</th><th>Correct</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>INSERT student VALUES('5','Sara','91')</code></td><td><code>INSERT INTO student VALUES('5','Sara','91')</code></td><td><code>INTO</code> is required</td></tr>
+<tr><td><code>INSERT INTO student VALUE('5','Sara','91')</code></td><td><code>… VALUES(…)</code></td><td>The keyword is <code>VALUES</code></td></tr>
+<tr><td><code>INSERT INTO student VALUES('5', Sara, '91')</code></td><td><code>… VALUES('5', 'Sara', '91')</code></td><td>Text values need single quotes</td></tr>
+<tr><td><code>INSERT INTO student VALUES('5','Sara')</code></td><td><code>INSERT INTO student (rollno, name) VALUES('5','Sara')</code></td><td>Without a column list you must give a value for <b>every</b> column</td></tr>
+<tr><td><code>UPDATE student marks='95' WHERE rollno='5'</code></td><td><code>UPDATE student SET marks='95' WHERE rollno='5'</code></td><td><code>SET</code> is required</td></tr>
+<tr><td><code>UPDATE TABLE student SET …</code></td><td><code>UPDATE student SET …</code></td><td>No <code>TABLE</code> keyword in UPDATE</td></tr>
+<tr><td><code>UPDATE student SET marks='95' name='Sara' WHERE …</code></td><td><code>SET marks='95', name='Sara'</code></td><td>Assignments are separated by commas</td></tr>
+<tr><td><code>UPDATE student WHERE rollno='5' SET marks='95'</code></td><td><code>UPDATE student SET marks='95' WHERE rollno='5'</code></td><td><code>SET</code> comes before <code>WHERE</code></td></tr>
+<tr><td><code>SELECT * student</code></td><td><code>SELECT * FROM student</code></td><td><code>FROM</code> is required</td></tr>
+<tr><td><code>SELECT name, marks, FROM student</code></td><td><code>SELECT name, marks FROM student</code></td><td>No comma after the last column</td></tr>
+<tr><td><code>SELECT * FROM student ORDER marks</code></td><td><code>… ORDER BY marks</code></td><td>It is <code>ORDER BY</code></td></tr>
+<tr><td><code>DELETE * FROM student WHERE rollno='5'</code></td><td><code>DELETE FROM student WHERE rollno='5'</code></td><td>DELETE removes whole rows: no column list / <code>*</code></td></tr>
+</tbody></table>
+<div class="lab" data-lab="sqlfix"></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes in the Java string</div><ul>
+<li>Missing spaces at <code>+</code> boundaries: <code>"SELECT * FROM" + t</code> → <code>SELECT * FROMstudent</code>.</li>
+<li>Forgetting the single quotes around a text variable: <code>"… name = " + n</code> → <code>name = Sara</code> (SQL thinks Sara is a column).</li>
+<li>Curly “smart” quotes copied from slides (pp. 60–62) instead of straight <code>"</code>: the code will not compile.</li>
+<li><code>UPDATE</code>/<code>DELETE</code> without <code>WHERE</code> changes/removes <b>every</b> row.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals repeatedly gave a list of SQL statements (INSERT INTO, UPDATE, SELECT) and asked "correct or incorrect? If incorrect, write the correction", then asked to <b>convert an SQL statement into a Java string</b> for <code>execSQL</code>/<code>rawQuery</code>. Practise with the lab above until you can do each in under a minute.</p></div>

@@ -1,0 +1,48 @@
+<h3>Declaring an activity: <code>&lt;activity&gt;</code> <span class="src">p. 29</span></h3>
+<ul>
+<li>A child tag of <code>&lt;manifest&gt;</code> (in a real file it sits inside <code>&lt;application&gt;</code>, which is inside <code>&lt;manifest&gt;</code>).</li>
+<li>You need <b>one <code>&lt;activity&gt;</code> tag for each activity</b> of the application.</li>
+<li>Attributes: <code>android:name</code>: the name of the activity, also used as the name of the Java file and the resulting class; <code>android:label</code>: a string that can be used to change the activity name at run time.</li>
+</ul>
+
+<h3><code>&lt;intent-filter&gt;</code>, <code>&lt;action&gt;</code>, <code>&lt;category&gt;</code> <span class="src">pp. 30–32</span></h3>
+<pre><code class="language-xml">&lt;manifest ...&gt;
+  &lt;application ...&gt;
+    &lt;!-- one &lt;activity&gt; per screen; name = class MainActivity.java, label = name shown --&gt;
+    &lt;activity android:name=".MainActivity"
+              android:label="@string/app_name"&gt;
+      &lt;!-- child of activity: which intents this activity accepts --&gt;
+      &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;          &lt;!-- main entry point --&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;  &lt;!-- icon in the launcher --&gt;
+      &lt;/intent-filter&gt;
+    &lt;/activity&gt;
+    &lt;activity android:name=".SecondActivity" /&gt;
+  &lt;/application&gt;
+&lt;/manifest&gt;</code></pre>
+<figure class="fig"><svg viewBox="0 0 640 200" width="640" role="img" aria-label="Nesting: manifest contains activity, which contains intent-filter, which contains action and category">
+<g font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="10" fill="none" class="s-muted" stroke-width="1.5"/><text x="24" y="30" font-weight="700" font-family="monospace">&lt;manifest&gt;</text>
+<rect x="40" y="42" width="570" height="136" rx="10" fill="none" class="s-accent2" stroke-width="2"/><text x="54" y="62" font-weight="700" font-family="monospace" class="f-accent2">&lt;activity&gt;</text><text x="160" y="62" font-size="11">android:name · android:label (one per activity)</text>
+<rect x="70" y="74" width="520" height="92" rx="10" fill="none" class="s-warn" stroke-width="2"/><text x="84" y="94" font-weight="700" font-family="monospace" class="f-warn">&lt;intent-filter&gt;</text><text x="220" y="94" font-size="11">what intents this activity can handle</text>
+<rect x="95" y="106" width="230" height="48" rx="8" class="f-card"/><rect x="95" y="106" width="230" height="48" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="210" y="126" text-anchor="middle" font-family="monospace" font-weight="700">&lt;action&gt;</text><text x="210" y="143" text-anchor="middle" font-size="11">the action we want done (MAIN)</text>
+<rect x="345" y="106" width="230" height="48" rx="8" class="f-card"/><rect x="345" y="106" width="230" height="48" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="460" y="126" text-anchor="middle" font-family="monospace" font-weight="700">&lt;category&gt;</text><text x="460" y="143" text-anchor="middle" font-size="11">extra info (LAUNCHER, BROWSABLE)</text>
+</g></svg><figcaption>Manifest nesting as taught on pp. 29–32 (&lt;application&gt; omitted, as on the slides).</figcaption></figure>
+<dl class="defs">
+<dt><code>&lt;intent-filter&gt;</code> <span class="src">p. 30</span></dt><dd>Child tag of <code>&lt;activity&gt;</code>. An intent is a <b>message sent from one program to another</b> (message dispatcher) to tell the system what to do next; it typically has two parts: an <b>action</b> and the <b>data</b> the action uses. When you <b>select an icon on the main page</b>, the intent is to run the app associated with that icon.</dd>
+<dt><code>&lt;action&gt;</code> <span class="src">p. 31</span></dt><dd>Child of <code>&lt;intent-filter&gt;</code>: <b>the action we want done</b>, one of the <b>predefined actions</b> of the Intent class (<a href="http://developer.android.com/reference/android/content/Intent.html">Intent API</a>), e.g. <a href="https://developer.android.com/reference/android/content/Intent.html#ACTION_VIEW">ACTION_VIEW</a>, <a href="https://developer.android.com/reference/android/content/Intent.html#ACTION_EDIT">ACTION_EDIT</a>, <a href="https://developer.android.com/reference/android/content/Intent.html#ACTION_MAIN">ACTION_MAIN</a>. <b>ACTION_MAIN</b> = start as a <b>main entry point</b>; it <b>does not expect to receive data</b>.</dd>
+<dt><code>&lt;category&gt;</code> <span class="src">p. 32</span></dt><dd>Child of <code>&lt;intent-filter&gt;</code>: <b>additional information</b> about the kind of component that should handle the intent (see the API docs on intent resolution).<br><a href="https://developer.android.com/reference/android/content/Intent.html#CATEGORY_LAUNCHER">CATEGORY_LAUNCHER</a>: the activity is the <b>initial activity of a task</b> and is <b>listed in the system's application launcher</b> as a top-level application.<br><a href="https://developer.android.com/reference/android/content/Intent.html#CATEGORY_BROWSABLE">CATEGORY_BROWSABLE</a>: the activity allows itself to be <b>started by a web browser</b> to display data referenced by a link (e.g. an image or an e-mail message).</dd>
+</dl>
+<details class="explain"><summary>Explain simply: how MAIN + LAUNCHER puts your app on the home screen</summary><div>
+<p>The launcher (home screen) looks for every activity whose filter says "I am a <b>main entry point</b>" (MAIN) <b>and</b> "list me in the launcher" (LAUNCHER). It shows an icon for each. Tapping the icon sends exactly that intent, so your first screen opens. An activity without this filter can only be opened from inside the app.</p></div></details>
+
+<h3>Intent registries <span class="src">p. 33</span></h3>
+<ul>
+<li>Commonly used Google application intents: <a href="http://d.android.com/guide/appendix/g-app-intents.html">d.android.com/guide/appendix/g-app-intents.html</a></li>
+<li>Registry of 3rd-party application intents: <a href="http://www.openintents.org/en/intentstable">openintents.org/en/intentstable</a></li>
+</ul>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>MCQ/blank: "which category lists an activity in the app launcher?" (<b>LAUNCHER</b>), "which action marks the main entry point and expects no data?" (<b>ACTION_MAIN</b>), "<code>&lt;intent-filter&gt;</code> is a child of ______" (<b>&lt;activity&gt;</b>), "<code>&lt;action&gt;</code>/<code>&lt;category&gt;</code> are children of ______" (<b>&lt;intent-filter&gt;</b>).</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Forgetting to declare a new activity in the manifest: every activity needs its own <code>&lt;activity&gt;</code> tag.</li>
+<li>Swapping the roles: <b>action</b> = what to do; <b>category</b> = extra info about the kind of handler.</li>
+</ul></div>

@@ -1,0 +1,223 @@
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: What is the <b>primary advantage</b> of fragments according to the slides?
+- They remove the need for any host activity in the app || A fragment can only exist embedded in an activity.
+- They run in a separate process from the activity || Fragments are tightly bound to their host activity.
+* Easy creation of dynamic, flexible UI designs || Correct: stated on p. 3 as the primary advantage.
+- They replace the need for a layout XML file || Fragments usually inflate their own XML layout.
+E: Fragments split an activity into reusable pieces, so the same pieces can be arranged differently on phones and tablets.
+
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: Fragments were introduced starting from which Android version?
+* Android 3.0 (API level 11) || Correct: p. 3, introduced for tablets in Honeycomb.
+- Android 2.2 (API level 8), Froyo || Too early: fragments did not exist yet.
+- Android 4.4 (API level 19) || Fragments already existed well before this version.
+- Android 5.0 (API level 21) || Fragments already existed well before this version.
+E: Slide p. 3: "Introduced from Android 3.0 (API Level 11)".
+
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: On a <b>handset</b>, the slide example shows Fragment A (list) and Fragment B (details). How are they arranged?
+- Both fragments are shown side by side inside Activity A || That is the tablet arrangement.
+- Fragment B inside Fragment A in one activity || Fragments are placed in the activity, not nested this way in the example.
+- Only Fragment A is used and Fragment B is dropped from the app || Fragment B is still used, just in another activity.
+* Activity A shows A; a selection opens Activity B with B || Correct: p. 8, handset uses two activities.
+E: Tablet: one activity, two panes. Handset: two activities, one fragment each. Same fragments reused.
+
+=== tf | sub=7.1 | src=gen
+Q: A fragment has its own lifecycle that is completely independent of the activity lifecycle.
+ANS: false
+FIX: A fragment has its own lifecycle that is <b>partially connected</b> with the activity lifecycle (activity paused ⇒ fragment paused, etc.).
+E: Property list p. 16.
+
+=== tf | sub=7.1 | src=gen
+Q: A fragment can be added or removed while its activity is running.
+ANS: true
+E: One of the four properties on p. 16; also p. 14 ("add or remove while the activity is running").
+
+=== blank | sub=7.1 | src=gen
+Q: The fragment design philosophy: structure an Activity as a collection of ______.
+ANS: fragments | fragment
+E: p. 15: and reuse a fragment in different activities.
+
+=== essay | sub=7.1 | src=gen | marks=2
+Q: What is a fragment and why does Android need fragments? List its properties.
+R: A portion of an activity's UI/behavior; modular, reusable "sub activity"
+R: Why: an activity is a container for views; on tablets a phone UI looks too simple → combine fragments into multi-pane UIs, adapt to device type/orientation
+R: Properties: own lifecycle (partially tied to activity), own layout, own input events
+R: Can be added/removed while the activity is running; reusable in several activities
+M: <p>A fragment is a modular portion of an activity's user interface, like a reusable "sub activity". An activity alone is just a container for views, and a phone design looks too simple on a tablet. With fragments the tablet can show a list fragment and a details fragment side by side, while the phone shows them in two activities, without rewriting them. A fragment has its own lifecycle (partially connected to its activity's), its own layout, receives its own input events, and can be added or removed while the activity is running.</p>
+E: Pages 3–16.
+
+=== mcq | sub=7.2 | src=past:2018-2023 Q-defs | marks=1
+Q: What does the fragment callback <code>onCreateView()</code> do?
+- Associates the fragment with its host activity first || That is onAttach().
+* Creates and returns the fragment's view hierarchy || Correct: called when the fragment must draw its layout.
+- Does the final cleanup of the fragment's state || That is onDestroy().
+- Makes the fragment visible to the user on screen || That is onStart().
+E: Recollected past-final definitions table included "onCreateView (fragment)". Answer: creates and returns the view hierarchy associated with the fragment.
+
+=== blank | sub=7.2 | src=twin:2018-2023 Q-complete
+Q: Complete the line inside onCreateView: <code>return inflater.______(R.layout.my_fragment, container, false);</code>
+ANS: inflate
+E: The preferred way to build a fragment UI is inflating an XML resource (p. 23).
+
+=== mcq | sub=7.2 | src=past:2018-2023 Q-defs | marks=1
+Q: Which list contains only <b>subclasses of Fragment</b> named on the slides?
+- ListFragment, DialogFragment, MapFragment, ViewPagerFragment || MapFragment and ViewFragment are not in the slide list.
+* DialogFragment, ListFragment, PreferenceFragment, WebViewFragment || Correct: the four subclasses on p. 18.
+- DialogFragment, ListActivity, WebViewClient, PreferenceScreen || These are not fragment subclasses from the slide.
+- FragmentManager, FragmentTransaction, ListFragment, CursorLoader || Manager and transaction are helper classes, not fragments.
+E: Recollected past finals asked for the "Fragment list" in a definitions table: these four subclasses.
+
+=== tf | sub=7.2 | src=gen
+Q: Like activities, every fragment must be declared in AndroidManifest.xml.
+ANS: false
+FIX: Fragments do <b>not</b> need to be registered in the manifest, because they exist only embedded in an activity.
+E: p. 24.
+
+=== tf | sub=7.2 | src=gen
+Q: A fragment can be used without its own UI as an invisible worker for the activity.
+ANS: true
+E: p. 21.
+
+=== mcq | sub=7.2 | src=gen | marks=1
+Q: In the static tag <code>&lt;fragment android:name="com.paad.weatherstation.DetailsFragment" … /&gt;</code>, what is <code>android:name</code>?
+- The text title shown above the fragment || It is not display text.
+- The id used to find the fragment later || That is android:id.
+- The name of the fragment's own layout XML file || The layout is chosen inside onCreateView.
+* The full class name of the fragment || Correct: the system instantiates this class.
+E: Static fragments are declared in the activity's layout (pp. 10, 33).
+
+=== mcq | sub=7.2 | src=gen | marks=1
+Q: Which are the two ways of inserting a fragment into an activity?
+* A &lt;fragment&gt; tag in XML, or code adding it to a ViewGroup || Correct: p. 21, via XML or via CODE.
+- Register it in the manifest, or start it with an Intent || Fragments are neither registered nor started by intents.
+- Call setContentView twice, or open a second activity for it || These do not insert a fragment.
+- Put it in res/values, or load it from a content provider || Fragments are classes, not resources or data.
+E: Static (XML tag) vs dynamic (transaction into an existing ViewGroup/container).
+
+=== blank | sub=7.2 | src=gen
+Q: The four steps to make a fragment: extend Fragment, provide its appearance, override ______ to link the appearance, and use it in XML/Java.
+ANS: onCreateView | onCreateView() | onCreatView
+E: p. 9.
+
+=== mcq | sub=7.3 | src=past:2018-2023 Q-onattach | marks=1
+Q: Which callback is called <b>once the fragment is associated with its activity</b>?
+- onCreate() || onCreate does the initial creation of the fragment.
+- onActivityCreated() || That says the activity finished its own onCreate.
+* onAttach() || Correct: the first callback of the full lifetime.
+- onStart() || onStart makes the fragment visible.
+E: Recollected past finals had onAttach / onDetach as fill-in-the-blank definitions.
+
+=== blank | sub=7.3 | src=past:2018-2023 Q-ondetach
+Q: ______ is called immediately prior to the fragment no longer being associated with its activity.
+ANS: onDetach | onDetach()
+E: Recollected past-final blank. onDetach ends the fragment's full lifetime.
+
+=== blank | sub=7.3 | src=twin:2018-2023 Q-onattach
+Q: The full lifetime of a fragment begins with ______ and ends with onDetach.
+ANS: onAttach | onAttach()
+E: p. 27: bound to its parent activity → onAttach; detached → onDetach.
+
+=== mcq | sub=7.3 | src=gen | marks=1
+Q: Which sequence is the correct order when a fragment is created?
+- onCreate → onAttach → onCreateView → onStart || onAttach must come before onCreate.
+- onAttach → onCreateView → onCreate → onResume || onCreate comes before onCreateView.
+- onCreateView → onAttach → onCreate → onStart || The view is created after attach and create.
+* onAttach → onCreate → onCreateView → onStart || Correct: attach, create, build view, then visible.
+E: Full order: onAttach, onCreate, onCreateView, onActivityCreated, onStart, onResume.
+
+=== mcq | sub=7.3 | src=gen | marks=1
+Q: Which callback lets the fragment <b>clean up resources associated with its View</b>?
+- onDestroy() || onDestroy does final cleanup of the fragment's state.
+* onDestroyView() || Correct: pairs with onCreateView.
+- onDetachView() || There is no onDetachView; onDetach runs just before the fragment is unlinked.
+- onStopAndDestroy() || Not a real callback; onStop only means the fragment is no longer visible.
+E: UI is initialized in onCreateView and destroyed in onDestroyView (p. 30).
+
+=== tf | sub=7.3 | src=gen
+Q: Unlike an activity, a fragment's UI is not initialized in onCreate.
+ANS: true
+E: p. 30: the fragment UI is initialized in onCreateView and destroyed in onDestroyView.
+
+=== tf | sub=7.3 | src=gen
+Q: When the host activity is paused, the fragments it contains keep running in the foreground.
+ANS: false
+FIX: When an activity is paused or stopped, the fragments it contains are <b>also paused and stopped</b>.
+E: p. 31; p. 26 onPause (Activity) → onPause (Fragment).
+
+=== mcq | sub=7.3 | src=gen | marks=1
+Q: <code>onActivityCreated()</code> is deprecated. What does Android recommend instead?
+- onCreateOptionsMenu() || That builds a menu.
+- onAttachFragment() || Not the slide's recommendation.
+* onViewCreated() || Correct: p. 22.
+- onRestoreInstanceState() || That restores activity state.
+E: p. 22 note: onActivityCreated has been deprecated; use onViewCreated().
+
+=== essay | sub=7.3 | src=gen | marks=3
+Q: List the fragment lifecycle callbacks in order from creation to destruction and state what each one does.
+R: onAttach (associated with activity) → onCreate (initial creation) → onCreateView (create/return view hierarchy)
+R: onActivityCreated (activity finished onCreate; deprecated → onViewCreated) → onStart (visible) → onResume (interacting)
+R: onPause (not interacting) → onStop (not visible) → onDestroyView (clean up view resources)
+R: onDestroy (final cleanup of state) → onDetach (just before no longer associated)
+M: <p>onAttach: fragment associated with its activity. onCreate: initial creation. onCreateView: creates and returns the view hierarchy. onActivityCreated: the activity completed its onCreate (deprecated, use onViewCreated). onStart: fragment visible. onResume: fragment interacting with the user. Then in reverse: onPause: no longer interacting; onStop: no longer visible; onDestroyView: cleans up resources of its view; onDestroy: final cleanup of the fragment's state; onDetach: called immediately before the fragment stops being associated with its activity.</p>
+E: Pages 22, 28, 29. Past finals also asked to draw lifecycle diagrams.
+
+=== essay | sub=7.4 | src=past:2018-2023 Q-fragadd | marks=2
+Q: Write the code to <b>add</b> a fragment <code>FragmentOne</code> to the container <code>R.id.fragment_container</code> at run time, and then <b>remove</b> it. Comment each line.
+R: FragmentManager man = getSupportFragmentManager(); (acquire the fragment manager)
+R: FragmentTransaction t = man.beginTransaction(); (start a transaction)
+R: t.add(R.id.fragment_container, new FragmentOne()); then t.commit();
+R: Remove: get the fragment (findFragmentById), t.remove(f); t.commit() in a new transaction
+M: <pre><code class="language-java">FragmentManager man = getSupportFragmentManager();       // get the activity's fragment manager
+FragmentTransaction t = man.beginTransaction();          // begin a set of changes
+t.add(R.id.fragment_container, new FragmentOne());       // put FragmentOne into the container
+t.commit();                                              // apply the transaction
+
+Fragment f = man.findFragmentById(R.id.fragment_container); // access the fragment in the container
+FragmentTransaction t2 = man.beginTransaction();         // new transaction
+t2.remove(f);                                            // remove it from the activity
+t2.commit();                                             // apply</code></pre>
+E: Recollected past-final question (wording reconstructed): add/remove a fragment with FragmentManager, beginTransaction, add, commit. Each transaction is committed once.
+
+=== blank | sub=7.4 | src=twin:2018-2023 Q-fragadd
+Q: Complete: <code>FragmentTransaction transaction = man.______();</code>
+ANS: beginTransaction | beginTransaction()
+E: p. 9: the FragmentManager starts a transaction.
+
+=== mcq | sub=7.4 | src=twin:2018-2023 Q-fragadd | marks=1
+Q: A student writes <code>t.replace(R.id.fragment_container, newFragment); t.addToBackStack(null);</code> but the screen never changes. Which line is missing?
+* t.commit(); || Correct: a transaction is not performed until commit.
+- man.beginTransaction(); || The transaction already exists (t).
+- getSupportFragmentManager(); || The manager was already used to make t.
+- t.add(newFragment); || replace already places the new fragment.
+E: p. 10: "A Transaction is not performed till the commit".
+
+=== mcq | sub=7.4 | src=gen | marks=1
+Q: A fragment is replaced <b>without</b> calling <code>addToBackStack()</code>. What happens to the old fragment?
+* It is destroyed; Back cannot bring it back || Correct: p. 10.
+- It is stopped and can be resumed with Back || That happens only with addToBackStack().
+- It is paused but stays visible on screen || It is removed from the layout.
+- It is moved into the previous activity's layout || Transactions do not move fragments between activities.
+E: With addToBackStack: stopped, can resume. Without: destroyed.
+
+=== tf | sub=7.4 | src=gen
+Q: Each activity includes a Fragment Manager that provides methods to access, add, remove and replace fragments.
+ANS: true
+E: p. 6.
+
+=== mcq | sub=7.4 | src=gen | marks=1
+Q: For layouts that change at run time, what is the recommended XML practice?
+- Declare every fragment with a static tag || Static tags fix the fragments; not suited to runtime changes.
+- Put no layout XML at all in the activity; build it in code || You still need the parent containers.
+* Only parent containers; fill them by transactions || Correct: p. 11, keeps UI consistent on rotation.
+- Duplicate each fragment tag in every layout file of the app || Not recommended; leads to inconsistency.
+E: Configuration changes (rotation) recreate the UI; transactions keep it consistent.
+
+=== essay | sub=7.4 | src=gen | marks=2
+Q: Compare static and dynamic fragments.
+R: Static: declared with the &lt;fragment&gt; tag in the activity's layout XML; good for static layouts per screen size
+R: Dynamic: class extending Fragment placed into a container View at runtime
+R: Dynamic managed by FragmentManager + FragmentTransaction (add/remove/replace, commit, back stack)
+R: Dynamic is more responsive and flexible; fixed position but changeable content
+M: <p>A static fragment is declared in the activity's layout with a <code>&lt;fragment android:name=…&gt;</code> tag; once inflated it becomes a ViewGroup and suits a set of static layouts for different screen sizes. A dynamic fragment is a Java class extending Fragment that is placed into a container view at run time by the FragmentManager using FragmentTransactions (add, remove, replace, addToBackStack, commit). It keeps a fixed position but its content can change, so it is more responsive and flexible.</p>
+E: Part 1 pp. 33–34, Part 2 pp. 3–5.

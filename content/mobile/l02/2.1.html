@@ -1,0 +1,69 @@
+<h3>Activities and their view <span class="src">p. 2</span></h3>
+<ul>
+<li>Each activity has a <b>default window</b> to draw in.</li>
+<li>The window's content is a <b>view or a group of views</b> (derived from <code>View</code> or <code>ViewGroup</code>): buttons, text fields, scroll bars, menu items, check boxes…</li>
+<li>A View/ViewGroup is made visible with <code>Activity.setContentView()</code>.</li>
+</ul>
+
+<h3>View vs ViewGroup <span class="src">pp. 4–7</span></h3>
+<table class="compare"><thead><tr><th></th><th>View</th><th>ViewGroup</th></tr></thead><tbody>
+<tr><td>Role</td><td>The <b>basic building block</b> of UI components</td><td>Subclass of View; the <b>base class for layouts</b></td></tr>
+<tr><td>On screen</td><td>Occupies a <b>rectangular area</b>; responsible for <b>drawing and event handling</b></td><td><b>Invisible container</b> that holds Views (or other ViewGroups) and defines their layout properties</td></tr>
+<tr><td>Base class of</td><td><b>Widgets</b>: buttons, text fields…</td><td><b>Layouts</b>: LinearLayout, RelativeLayout…</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 560 200" width="560" role="img" aria-label="View hierarchy tree with ViewGroups as invisible containers and Views as leaves">
+<g font-size="12">
+<rect x="220" y="10" width="120" height="34" rx="6" class="f-card"/><rect x="220" y="10" width="120" height="34" rx="6" fill="none" class="s-accent" stroke-width="2" stroke-dasharray="5 3"/><text x="280" y="32" text-anchor="middle" font-weight="700">ViewGroup</text>
+<rect x="80" y="80" width="120" height="34" rx="6" class="f-card"/><rect x="80" y="80" width="120" height="34" rx="6" fill="none" class="s-accent" stroke-width="2" stroke-dasharray="5 3"/><text x="140" y="102" text-anchor="middle" font-weight="700">ViewGroup</text>
+<rect x="250" y="80" width="80" height="34" rx="6" class="f-card"/><rect x="250" y="80" width="80" height="34" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="290" y="102" text-anchor="middle">View</text>
+<rect x="380" y="80" width="80" height="34" rx="6" class="f-card"/><rect x="380" y="80" width="80" height="34" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="420" y="102" text-anchor="middle">View</text>
+<rect x="30" y="150" width="80" height="34" rx="6" class="f-card"/><rect x="30" y="150" width="80" height="34" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="70" y="172" text-anchor="middle">View</text>
+<rect x="130" y="150" width="80" height="34" rx="6" class="f-card"/><rect x="130" y="150" width="80" height="34" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="170" y="172" text-anchor="middle">View</text>
+<line x1="280" y1="44" x2="140" y2="80" class="s-line" stroke-width="1.6"/><line x1="280" y1="44" x2="290" y2="80" class="s-line" stroke-width="1.6"/><line x1="280" y1="44" x2="420" y2="80" class="s-line" stroke-width="1.6"/>
+<line x1="140" y1="114" x2="70" y2="150" class="s-line" stroke-width="1.6"/><line x1="140" y1="114" x2="170" y2="150" class="s-line" stroke-width="1.6"/>
+<text x="400" y="160" font-size="11">dashed = invisible container</text><text x="400" y="178" font-size="11">solid = visible widget</text>
+</g></svg><figcaption>An activity's UI is a hierarchy of View and ViewGroup nodes (p. 5). Layouts can be nested inside each other (p. 7).</figcaption></figure>
+<p><b>Layouts</b> are ViewGroups used to hold other views: they are <b>invisible</b>, they position the elements, and they <b>can be nested</b> <span class="src">p. 7</span>.</p>
+
+<h3>XML layouts <span class="src">pp. 10–13</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>An <b>XML-based layout</b> is a specification of the UI components (widgets) and their relationships to each other, written in XML. Android treats layouts as <b>resources</b>, stored in <code>res/layout</code>.</p></div>
+<ul>
+<li>Each XML file contains a <b>tree of elements</b> describing the widgets that make up one View.</li>
+<li>Element <b>attributes are properties</b> describing how a widget looks, e.g. <code>android:textStyle="bold"</code> renders the button text in bold.</li>
+<li>The root element must declare the Android namespace <code>xmlns:android="http://schemas.android.com/apk/res/android"</code>; children inherit it.</li>
+</ul>
+<pre><code class="language-xml">&lt;Button
+    android:id="@+id/myButton"
+    android:text="IAU"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" /&gt;</code></pre>
+<table class="compare"><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>@+id/name</code></td><td>Create a <b>new</b> resource ID; the <b>aapt</b> tool adds an integer for it to <code>R.java</code> if it does not exist. The <b>+ only works with id</b> (not with anim or drawable).</td></tr>
+<tr><td><code>@…</code></td><td>Refers to an existing XML resource under <code>res/</code>: <code>@drawable</code> = a .png or button-state images, <code>@anim</code> = animation, <code>@string</code> = a string.</td></tr>
+<tr><td><code>android:text</code></td><td>Initial text displayed on the button face.</td></tr>
+<tr><td><code>match_parent</code></td><td>Width/height match the parent container (here the whole screen).</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: what the plus sign in @+id means</summary><div>
+<p>Think of <code>R.java</code> as a phone book of every resource in your app. <code>@+id/myButton</code> says "add a new entry called myButton to the phone book". <code>@id/myButton</code> (no plus) says "look up the entry that already exists", which is how one widget refers to another (e.g. <code>layout_below="@id/myButton"</code>).</p></div></details>
+
+<h3>Attaching layouts to Java code ("plumbing") <span class="src">pp. 14–17</span></h3>
+<p>You must connect the XML elements to equivalent Java objects to manipulate the UI with code.</p>
+<pre><code class="language-java">setContentView(R.layout.main);                 // show res/layout/main.xml
+Button btn = findViewById(R.id.myButton);       // get the widget object
+
+btn.setOnClickListener(new OnClickListener() {  // attach a click listener
+    @Override
+    public void onClick(View v) { updateTime(); }
+});
+private void updateTime() { btn.setText(new Date().toString()); }</code></pre>
+<ul>
+<li><b>R</b> is a class <b>automatically generated</b> (by the aapt tool) to keep track of the app's resources. <b>Do not modify it by hand.</b></li>
+<li>It has nested classes per resource type: <code>R.drawable.icon</code>, <code>R.layout.main</code>, <code>R.string.app_name</code>, <code>R.id.…</code> (the collection of widgets defined in XML). Each holds an <code>int</code> such as <code>0x7f030000</code>.</li>
+</ul>
+
+<h3>Two ways to declare a layout <span class="src">p. 18</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1. Declare UI elements in XML</h4><p>Android provides an XML vocabulary matching the View classes (widgets and layouts). Keeps design separate from code.</p></div>
+<div class="tile"><h4>2. Instantiate at runtime</h4><p>The app creates View and ViewGroup objects and sets their properties <b>programmatically</b> in Java.</p></div>
+</div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Typical items: "ViewGroup is the base class for ___ (layouts)", "the + in @+id means a new resource ID", "R.java is auto-generated", "two ways to declare a layout". The 2023 final also had "complete the missing line" code questions, so practise writing <code>findViewById</code> and <code>setOnClickListener</code> from memory.</p></div>

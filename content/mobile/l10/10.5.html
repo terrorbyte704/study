@@ -1,0 +1,94 @@
+<h3>Three ways to send a broadcast <span class="src">p. 46</span></h3>
+<table class="compare"><thead><tr><th></th><th>1. Ordered</th><th>2. Normal</th><th>3. Local</th></tr></thead><tbody>
+<tr><td><b>Method</b></td><td><code>sendOrderedBroadcast()</code></td><td><code>sendBroadcast(Intent)</code></td><td><code>LocalBroadcastManager.getInstance(this).sendBroadcast(…)</code></td></tr>
+<tr><td><b>Delivery</b></td><td><b>One receiver at a time</b>, by <code>android:priority</code> (higher first)</td><td>To <b>all</b> registered receivers <b>at the same time</b>, in an <b>undefined order</b></td><td>Only to receivers <b>in the same app</b> as the sender</td></tr>
+<tr><td><b>Pass result on / abort?</b></td><td><b>Yes</b>: propagate a result to the next receiver or <code>abortBroadcast()</code></td><td><b>No</b>: can't propagate results, can't abort</td><td>(within your own app only)</td></tr>
+<tr><td><b>Strength</b></td><td>Control of order</td><td><b>Most efficient</b> way to send a broadcast</td><td><b>No security issues</b> (no inter-process communication); more efficient</td></tr>
+</tbody></table>
+
+<h3>1. Ordered broadcast <span class="src">pp. 47–50</span></h3>
+<ul>
+<li>An ordered broadcast is <b>delivered to one receiver at a time</b>.</li>
+<li>To send one, use the <a href="https://developer.android.com/reference/android/content/Context#sendOrderedBroadcast(android.content.Intent,%20java.lang.String)"><code>sendOrderedBroadcast()</code></a> method.</li>
+<li>Receivers can <b>propagate a result to the next receiver</b> or even <b>abort the broadcast</b>.</li>
+<li>Control the order with the <a href="https://developer.android.com/reference/android/R.styleable.html#AndroidManifestIntentFilter_priority"><code>android:priority</code></a> attribute in the manifest; <b>higher values = higher priority</b>.</li>
+<li>Receivers with the <b>same priority run in arbitrary order</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 700 300" width="700" role="img" aria-label="Ordered SMS broadcast: spam filter priority 300, backup 200, SMS app 100, then final result receiver">
+<defs><marker id="b5arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-accent"/></marker></defs>
+<g font-size="12">
+<rect x="250" y="8" width="200" height="30" rx="6" class="f-warn" opacity=".85"/><text x="350" y="28" text-anchor="middle" font-weight="700">Incoming SMS</text>
+<line x1="350" y1="38" x2="350" y2="56" class="s-accent" stroke-width="2" marker-end="url(#b5arr)"/>
+<rect x="120" y="58" width="460" height="46" rx="8" class="f-hot" opacity=".8"/><text x="350" y="78" text-anchor="middle" font-weight="700">1. High priority (300): Spam filter / Security app</text><text x="350" y="96" text-anchor="middle" font-size="11">scans message; if spam, calls abortBroadcast()</text>
+<line x1="350" y1="104" x2="350" y2="122" class="s-accent" stroke-width="2" marker-end="url(#b5arr)"/>
+<rect x="120" y="124" width="460" height="46" rx="8" class="f-accent" opacity=".7"/><text x="350" y="144" text-anchor="middle" font-weight="700">2. Medium priority (200): SMS Backup &amp; Sync app</text><text x="350" y="162" text-anchor="middle" font-size="11">saves message to cloud backup</text>
+<line x1="350" y1="170" x2="350" y2="188" class="s-accent" stroke-width="2" marker-end="url(#b5arr)"/>
+<rect x="120" y="190" width="460" height="46" rx="8" class="f-accent2" opacity=".85"/><text x="350" y="210" text-anchor="middle" font-weight="700">3. Low priority (100): Default SMS Messaging app</text><text x="350" y="228" text-anchor="middle" font-size="11">displays notification &amp; adds message to conversation list</text>
+<line x1="350" y1="236" x2="350" y2="254" class="s-accent" stroke-width="2" marker-end="url(#b5arr)"/>
+<rect x="190" y="256" width="320" height="34" rx="6" class="f-card"/><rect x="190" y="256" width="320" height="34" rx="6" fill="none" class="s-line"/><text x="350" y="278" text-anchor="middle">Final result receiver: System OS confirmation</text>
+<path d="M580,81 C660,81 660,273 512,273" fill="none" class="s-hot" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#b5arr)"/>
+<text x="664" y="170" font-size="10.5" text-anchor="middle">spam:</text><text x="664" y="184" font-size="10.5" text-anchor="middle">aborted</text>
+</g></svg><figcaption>The slide's ordered-broadcast example (p. 48), redrawn: if the spam filter aborts, the backup and SMS apps never see the message.</figcaption></figure>
+<p>Sending ordered Intents <span class="src">p. 49</span> when the order in which receivers get the Intent is important:</p>
+<pre><code class="language-java">sendOrderedBroadcast(intent, requiredPermission);   // receivers must hold this permission
+// slide example (uses a permission with the broadcast):
+sendBroadcast(new Intent(BluetoothDevice.ACTION_FOUND), Manifest.permission.BLUETOOTH_CONNECT);
+// --Or-- a longer overload with five more arguments (shown only as placeholders on the slide):
+// sendOrderedBroadcast(intent, requiredPermission, 1…, 2…, 3…, 4…, 5…);
+abortBroadcast();   // called inside a receiver: prevents the broadcast from going any further</code></pre>
+<p>With this method the Intent is delivered to <b>all registered Receivers that hold the required permission</b> (if one is specified) <b>in the order of their specified priority</b> <span class="src">p. 50</span>. Priority is set with <code>android:priority</code> in the receiver's <b>intent-filter</b> manifest node:</p>
+<pre><code class="language-xml">&lt;receiver android:name=".MyOrderedReceiver"
+    android:permission="com.paad.MY_BROADCAST_PERMISSION"&gt;  &lt;!-- sender must hold this --&gt;
+    &lt;intent-filter android:priority="100"&gt;                  &lt;!-- higher = earlier --&gt;
+        &lt;action android:name="com.paad.action.ORDERED_BROADCAST" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/receiver&gt;</code></pre>
+<details class="explain"><summary>Explain simply: ordered vs normal with a relay race</summary><div>
+<p><b>Ordered</b> is a relay race: the baton (the Intent) goes to the fastest runner first (highest priority), who may add a note to it (propagate a result) or stop the race (abort). <b>Normal</b> is a starting pistol: everyone hears it at the same moment, nobody can stop the others, and there is no fixed order. That is why normal is the most efficient.</p></div></details>
+<div class="lab" data-lab="ordered"></div>
+
+<h3>2. Normal broadcast <span class="src">p. 51</span></h3>
+<ul>
+<li>The <a href="https://developer.android.com/reference/android/content/Context#sendBroadcast(android.content.Intent)"><code>sendBroadcast(Intent)</code></a> method sends broadcasts to <b>all receivers in an undefined order</b> (delivers to all registered receivers at the same time).</li>
+<li><b>Most efficient</b> way to send a broadcast.</li>
+<li>Receivers <b>can't propagate results</b> among themselves and <b>can't abort</b> the broadcast.</li>
+</ul>
+
+<h3>3. Local broadcast &amp; LocalBroadcastManager <span class="src">pp. 52–54</span></h3>
+<ul>
+<li><code>LocalBroadcastManager.sendBroadcast</code> sends broadcasts to receivers that are <b>in the same app as the sender</b>.</li>
+<li><b>No security issues</b>, since there is no inter-process communication.</li>
+<li>If you don't need to send broadcasts across applications, consider using the <a href="http://developer.android.com/reference/android/support/v4/content/LocalBroadcastManager.html">LocalBroadcastManager</a> class.</li>
+<li>It is a <b>helper class</b> to register local receivers and send broadcasts of Intents to them <b>within your own app's process</b> rather than sending global broadcasts.</li>
+<li>It is <b>more efficient and more secure</b> than global broadcasts through the system: the data <b>won't leave your app</b>, and you <b>can't receive from foreign apps</b>. (The slide pairs this with the manifest flag <code>android:exported="true" | "false"</code>.)</li>
+</ul>
+<pre><code class="language-java">// 1. get an instance of LocalBroadcastManager   2. call sendBroadcast() on the instance
+LocalBroadcastManager
+        .getInstance(this)
+        .sendBroadcast(customBroadcastIntent);</code></pre>
+
+<h3>Best practices <span class="src">p. 56</span></h3>
+<div class="grid">
+<div class="tile"><h4>Unique namespace</h4><p>Make sure the <b>namespace for the intent (action) is unique</b> and you own it (e.g. <code>com.yourcompany.…</code>).</p></div>
+<div class="tile"><h4>Restrict receivers</h4><p>Restrict broadcast receivers (exported flag, <code>setPackage</code>, local broadcasts).</p></div>
+<div class="tile"><h4>Use permissions</h4><p>Other apps can respond to broadcasts your app sends: use <b>permissions</b> to control this.</p></div>
+<div class="tile"><h4>Prefer dynamic</h4><p><b>Prefer dynamic receivers over static receivers.</b></p></div>
+<div class="tile"><h4>Keep it short</h4><p><b>Never perform a long-running operation</b> inside your broadcast receiver.</p></div>
+</div>
+<pre><code class="language-java">// Sender side: only apps holding this permission receive the broadcast
+sendBroadcast(intent, "com.example.MY_CUSTOM_PERMISSION");</code></pre>
+<pre><code class="language-xml">&lt;!-- In the receiving app's AndroidManifest.xml --&gt;
+&lt;uses-permission android:name="com.example.MY_CUSTOM_PERMISSION" /&gt;</code></pre>
+
+<h3>Optional example: receiving an SMS <span class="src">pp. 57–59</span> <span class="tag">Optional</span></h3>
+<dl class="defs">
+<dt>PDU (protocol data unit)</dt><dd>The <b>industry format for an SMS message</b>. A large message might be broken into many PDUs, which is why it arrives as an <b>array of objects</b> (<a href="http://www.simplecodestuffs.com/what-is-pdu-in-android/">what is PDU</a>).</dd>
+<dt><a href="https://developer.android.com/reference/android/telephony/SmsMessage.html">SmsMessage</a></dt><dd>A Short Message Service message class. Methods:
+<ol><li><code>static SmsMessage createFromPdu(byte[] pdu)</code>: <b>deprecated in API level 23</b>; use <code>createFromPdu(byte[], String)</code> instead.</li>
+<li><code>String getDisplayOriginatingAddress()</code>: returns the originating address (sender), or the email "from" address if the message came from an email gateway.</li>
+<li><code>String getDisplayMessageBody()</code>: returns the message body, or the email message body if from an email gateway.</li></ol></dd>
+</dl>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li><b>Higher</b> <code>android:priority</code> runs <b>first</b> (300 before 100).</li>
+<li>Only <b>ordered</b> broadcasts can be aborted; normal broadcasts cannot.</li>
+<li>"Most efficient" = normal broadcast; "no security issues / same app only" = local broadcast.</li></ul></div>

@@ -1,0 +1,97 @@
+<h3>Sending a custom broadcast: the three pieces <span class="src">pp. 40–42</span></h3>
+<p>A custom broadcast needs a <b>sender</b> (builds an Intent with your own unique action and calls <code>sendBroadcast</code>), a <b>registration</b> whose intent-filter has the <b>same action string</b>, and a <b>receiver</b> class.</p>
+<div class="grid two">
+<div class="tile"><h4>① Sender (activity method, p. 40)</h4>
+<pre><code class="language-java">public void broadcastIntent(View view) {  // e.g. called by a button
+    Intent intent = new Intent();
+    intent.setAction("com.tutorialspoint.CUSTOM_INTENT"); // custom action
+    sendBroadcast(intent);                               // send it
+}</code></pre>
+<p class="src">The slide omits the opening <code>{</code> after <code>broadcastIntent(View view)</code>; it is added above.</p></div>
+<div class="tile"><h4>② Registration (manifest, p. 41)</h4>
+<pre><code class="language-xml">&lt;receiver android:name="MyReceiver"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="com.tutorialspoint.CUSTOM_INTENT"&gt;
+        &lt;/action&gt;
+    &lt;/intent-filter&gt;
+&lt;/receiver&gt;
+&lt;/application&gt;</code></pre></div>
+</div>
+<p>③ Receiver <span class="src">p. 42</span>:</p>
+<pre><code class="language-java">public class MyReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        Toast.makeText(context, "Intent Detected.", Toast.LENGTH_LONG).show(); // react to the event
+    }
+}</code></pre>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"Complete the line" questions: the missing line is usually <code>intent.setAction("…")</code>, <code>sendBroadcast(intent);</code>, <code>registerReceiver(receiver, filter)</code>, <code>unregisterReceiver(receiver)</code> or <code>public void onReceive(Context context, Intent intent)</code>. The action in <code>setAction</code> must be <b>exactly</b> the action in the intent-filter, or the receiver is never called.</p></div>
+
+<h3>Full example: send and receive in the same activity <span class="src">pp. 43–44</span></h3>
+<p>Layout: a vertical, centered LinearLayout (padding 30dp) with a Button <code>@+id/button</code> "Send Broadcast" and a TextView <code>@+id/textView</code> "Waiting..." (24sp, 30dp top margin).</p>
+<pre><code class="language-java">public class MainActivity extends AppCompatActivity {
+    TextView textView; Button button;
+    // Create BroadcastReceiver
+    BroadcastReceiver receiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String message = intent.getStringExtra("message"); // read the extra sent with the event
+            textView.setText(message);                          // show it
+        }
+    };
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        textView = findViewById(R.id.textView);
+        button = findViewById(R.id.button);
+        // Register receiver dynamically
+        IntentFilter filter = new IntentFilter("MY_CUSTOM_BROADCAST");      // listen for this action
+        registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);      // flag: who may send to it
+        // Button sends broadcast
+        button.setOnClickListener(v -&gt; {
+            Intent intent = new Intent("MY_CUSTOM_BROADCAST");               // same action string
+            intent.putExtra("message", "Hello! Broadcast received.");        // data for the receiver
+            sendBroadcast(intent);
+        });
+    }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        unregisterReceiver(receiver);                                        // avoid a leaked receiver
+    }
+}</code></pre>
+<figure class="fig"><svg viewBox="0 0 700 220" width="700" role="img" aria-label="Sequence: button click, sendBroadcast, Android matches action, onReceive updates the TextView">
+<defs><marker id="b4arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-accent"/></marker></defs>
+<g font-size="12" text-anchor="middle">
+<text x="100" y="20" font-weight="700">Button (sender)</text><text x="350" y="20" font-weight="700">Android system</text><text x="600" y="20" font-weight="700">receiver</text>
+<line x1="100" y1="28" x2="100" y2="210" class="s-line" stroke-dasharray="4 4"/><line x1="350" y1="28" x2="350" y2="210" class="s-line" stroke-dasharray="4 4"/><line x1="600" y1="28" x2="600" y2="210" class="s-line" stroke-dasharray="4 4"/>
+<line x1="100" y1="60" x2="345" y2="60" class="s-accent" stroke-width="2" marker-end="url(#b4arr)"/><text x="222" y="52" font-size="11">sendBroadcast(Intent "MY_CUSTOM_BROADCAST")</text>
+<rect x="280" y="76" width="140" height="34" rx="6" class="f-card"/><rect x="280" y="76" width="140" height="34" rx="6" fill="none" class="s-warn"/><text x="350" y="97" font-size="11">match action ↔ filter</text>
+<line x1="350" y1="130" x2="595" y2="130" class="s-accent" stroke-width="2" marker-end="url(#b4arr)"/><text x="475" y="122" font-size="11">onReceive(context, intent)</text>
+<rect x="510" y="146" width="180" height="50" rx="6" class="f-accent2" opacity=".85"/><text x="600" y="166" font-size="11">getStringExtra("message")</text><text x="600" y="184" font-size="11">TextView: "Hello! Broadcast received."</text>
+<text x="100" y="190" font-size="11" class="f-muted">screen before: "Waiting..."</text>
+</g></svg><figcaption>Tracing the p. 44 example: one click turns "Waiting..." into "Hello! Broadcast received."</figcaption></figure>
+
+<h3>Receiver accessibility: exported vs not exported <span class="src">pp. 44–45</span></h3>
+<table class="compare"><thead><tr><th>Flag passed to <code>registerReceiver(receiver, filter, flag)</code></th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Context.RECEIVER_EXPORTED</code></td><td>This receiver can receive broadcasts <b>from other apps as well as from this app</b>.</td></tr>
+<tr><td><code>Context.RECEIVER_NOT_EXPORTED</code></td><td>The receiver is <b>not accessible to other apps</b> (only your own app's broadcasts).</td></tr>
+</tbody></table>
+<p>The manifest equivalent is the attribute <code>android:exported="true"</code> / <code>"false"</code> on <code>&lt;receiver&gt;</code> (seen in 10.3).</p>
+
+<h3>Restricting broadcasts <span class="src">p. 38</span></h3>
+<ul>
+<li>Restricting your broadcast is <b>strongly recommended</b>.</li>
+<li>An <b>unrestricted broadcast can pose a security threat</b>: if your app's broadcast is not restricted and includes <b>sensitive information</b>, an app that contains <b>malware could register and receive your data</b>.</li>
+</ul>
+<pre><code class="language-java">Intent intent = new Intent("com.example.MY_CUSTOM_ACTION");
+intent.putExtra("key", "value");
+// Restrict broadcast exclusively to this package name
+intent.setPackage("com.target.otherapp");   // only the app with this package can receive it
+sendBroadcast(intent);</code></pre>
+<details class="explain"><summary>Explain simply: what setPackage does</summary><div>
+<p>Without it, the broadcast is like shouting in a crowded room: anyone listening for that action, including a spy app, hears it. <code>setPackage("com.target.otherapp")</code> turns the shout into a sealed letter addressed to one specific app (identified by its package name), so no other app can receive the data.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Sender action <code>"MY_CUSTOM_BROADCAST"</code> and filter action must be identical strings (case-sensitive).</li>
+<li><code>RECEIVER_EXPORTED</code> = other apps <b>can</b> send to it; <code>RECEIVER_NOT_EXPORTED</code> = they <b>cannot</b>.</li>
+<li><code>setPackage</code> restricts who <b>receives</b> the broadcast (sender side); the exported flag restricts who can <b>send to</b> your receiver (receiver side).</li></ul></div>

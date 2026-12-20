@@ -1,0 +1,116 @@
+<h3>The simplest activity: HelloAndroid <span class="src">pp. 21–22</span></h3>
+<pre><code class="language-java">public class HelloAndroid extends Activity {          // an activity = subclass of Activity
+    /** Called when the activity is first created. */
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);            // let Activity do its own setup first
+        setContentView(R.layout.main);                 // show the XML layout res/layout/main.xml
+    }
+}</code></pre>
+<p><b>"Say Hello World"</b> <span class="src">p. 22</span>: the slide modifies <code>onCreate</code> to build the screen in code instead of loading the XML layout:</p>
+<pre><code class="language-java">public void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    TextView text = new TextView(this);         // create a TextView in Java (this = the activity context)
+    text.setText("Hello Android World!");       // set its text
+    setContentView(text);                       // the whole screen is now this one TextView
+}</code></pre>
+
+<h3>Two ways to build the interface <span class="src">pp. 23–25, 34–36</span></h3>
+<p>Each activity is composed of a list of <b>graphics components</b>. Some of them (called <b>Views</b>) can <b>interact with the user by handling events</b> (e.g. Buttons). There are two ways to build the GUI <span class="src">pp. 23–24</span>:</p>
+<div class="grid two">
+<div class="tile"><h4>Programmatic approach (Java)</h4>
+<pre><code class="language-java">TextView text = new TextView(this);
+text.setText("Hello CCSIT");</code></pre>
+<p>Java code <b>manages the events</b> and handles the <b>interaction with the user</b>.</p></div>
+<div class="tile"><h4>Declarative approach (XML)</h4>
+<pre><code class="language-xml">&lt;TextView android:text="@string/hello"
+    android:textColor="@color/blue"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content" /&gt;
+&lt;Button android:id="@+id/Button01"
+    android:textColor="@color/blue"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content" /&gt;</code></pre>
+<p>XML code <b>defines the layouts and resources</b> used by the app (e.g. labels).</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 620 150" width="620" role="img" aria-label="Declarative XML defines layouts and resources; programmatic Java manages events; apps use both">
+<g font-size="12">
+<rect x="20" y="20" width="150" height="40" rx="6" class="f-card"/><rect x="20" y="20" width="150" height="40" rx="6" fill="none" class="s-hot" stroke-width="2"/><text x="95" y="45" text-anchor="middle" font-weight="700">DECLARATIVE</text>
+<rect x="210" y="20" width="110" height="40" rx="6" class="f-card"/><rect x="210" y="20" width="110" height="40" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="265" y="45" text-anchor="middle">XML code</text>
+<text x="350" y="37">defines the app's layouts and</text><text x="350" y="53">resources (e.g. labels)</text>
+<rect x="20" y="85" width="150" height="40" rx="6" class="f-card"/><rect x="20" y="85" width="150" height="40" rx="6" fill="none" class="s-hot" stroke-width="2"/><text x="95" y="110" text-anchor="middle" font-weight="700">PROGRAMMATIC</text>
+<rect x="210" y="85" width="110" height="40" rx="6" class="f-card"/><rect x="210" y="85" width="110" height="40" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="265" y="110" text-anchor="middle">Java code</text>
+<text x="350" y="102">manages the events and handles</text><text x="350" y="118">the interaction with the user</text>
+<line x1="170" y1="40" x2="206" y2="40" class="s-line" stroke-width="2"/><line x1="170" y1="105" x2="206" y2="105" class="s-line" stroke-width="2"/>
+<line x1="320" y1="40" x2="344" y2="40" class="s-line" stroke-width="2"/><line x1="320" y1="105" x2="344" y2="105" class="s-line" stroke-width="2"/>
+</g></svg><figcaption>Redrawn from p. 25: Android applications typically use <b>both</b> approaches.</figcaption></figure>
+<p><b>Separate UI design from functionality</b> <span class="src">pp. 34–36</span>. Compare three ways of showing "Hello":</p>
+<pre><code class="language-java">// 1. From the code (p. 35)
+TextView textView = new TextView(this);            // construct a TextView UI component
+textView.setText("From the code: Hello, CS-7");    // set the text message for the TextView
+setContentView(textView);                          // this activity sets its content to the TextView</code></pre>
+<pre><code class="language-xml">&lt;!-- 2. XML with hard-coded text (p. 35) --&gt;
+&lt;TextView android:text="Hello" android:layout_width="wrap_content"
+    android:layout_height="wrap_content" /&gt;
+
+&lt;!-- 3. Recommended (p. 36): text comes from a string resource --&gt;
+&lt;TextView android:text="@string/hello_world"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content" /&gt;
+&lt;string name="hello_world"&gt;Hello CS-7&lt;/string&gt;   &lt;!-- in res/values/strings.xml --&gt;</code></pre>
+<details class="explain"><summary>Explain simply: why the string-resource version is "recommended"</summary><div>
+<p>The layout only says "put the text called <i>hello_world</i> here". The actual words live in one file. To fix a typo or translate the app you edit <code>strings.xml</code> once, and every screen using that name updates. Hard-coded text would have to be hunted down in every layout and Java file.</p></div></details>
+
+<h3>strings.xml and the project components <span class="src">pp. 26–28</span></h3>
+<ul>
+<li>Strings live in <code>res/values/strings.xml</code>: <b>application-wide available strings</b>; this <b>promotes good software engineering</b>. UI components made in the UI editor should have their text defined in <code>strings.xml</code>. Strings are just <b>one kind of "Value"</b>; there are many others <span class="src">p. 26</span>.</li>
+</ul>
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;resources&gt;
+    &lt;string name="hello"&gt;Hello World, HelloAndroid!&lt;/string&gt;   &lt;!-- used as @string/hello --&gt;
+    &lt;string name="app_name"&gt;Hello, Android&lt;/string&gt;           &lt;!-- the app's name --&gt;
+&lt;/resources&gt;</code></pre>
+<table class="compare"><thead><tr><th>Project component <span class="src">p. 28</span></th><th>Holds</th></tr></thead><tbody>
+<tr><td><code>src</code></td><td>your source code</td></tr>
+<tr><td><code>gen</code></td><td><b>auto-generated</b> code (usually just <code>R.java</code>)</td></tr>
+<tr><td>Included libraries</td><td>libraries the app uses</td></tr>
+<tr><td>Resources</td><td><b>Drawables</b> (like .png images), <b>Layouts</b>, <b>Values</b> (like strings)</td></tr>
+<tr><td>Manifest file</td><td>declares the app's components (see 6.4)</td></tr>
+</tbody></table>
+
+<h3>Text fields: choosing the keyboard type <span class="src">p. 37</span></h3>
+<pre><code class="language-xml">&lt;EditText
+    android:id="@+id/email_address"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content"
+    android:hint="@string/email_hint"
+    android:inputType="textEmailAddress" /&gt;   &lt;!-- keyboard with the @ character --&gt;</code></pre>
+<table class="compare"><thead><tr><th><a href="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"><code>android:inputType</code></a></th><th>Keyboard shown</th></tr></thead><tbody>
+<tr><td><code>"text"</code></td><td>normal text keyboard</td></tr>
+<tr><td><code>"textEmailAddress"</code></td><td>normal text keyboard <b>with the @ character</b></td></tr>
+<tr><td><code>"textUri"</code></td><td>normal text keyboard <b>with the / character</b></td></tr>
+<tr><td><code>"number"</code></td><td>basic <b>number keypad</b></td></tr>
+</tbody></table>
+
+<h3>Accessing widgets in code <span class="src">p. 38</span></h3>
+<ol><li>In the <b>design view</b>, give the view a <b>unique ID</b> property value.</li><li>In <b>Java</b>, call <code>findViewById</code>, passing <code>R.id.unique_ID</code>, to access its View object.</li></ol>
+<pre><code class="language-java">public void button1_onclick(View v) {
+    TextView t = findViewById(R.id.mytextview);   // find the view by its id
+    t.setText("You clicked it!");                 // change it at run time
+}</code></pre>
+
+<h3>Toast <span class="src">p. 40</span></h3>
+<p>A <b>Toast</b> is a <b>pop-up message that appears for a short time</b>, useful for displaying <b>short updates in response to events</b>.</p>
+<pre><code class="language-java">Toast.makeText(this, "message", duration).show();   // duration: Toast.LENGTH_SHORT or Toast.LENGTH_LONG</code></pre>
+<table class="compare"><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>this</code></td><td>the context (the current activity)</td></tr>
+<tr><td><code>"message"</code></td><td>the text to show</td></tr>
+<tr><td><code>duration</code></td><td><code>Toast.LENGTH_SHORT</code> or <code>Toast.LENGTH_LONG</code></td></tr>
+<tr><td><code>.show()</code></td><td>actually displays it (without it, nothing appears)</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"Complete the line" items: <code>Toast.makeText(this, "Hi", Toast.LENGTH_SHORT).______();</code> (<b>show</b>), <code>______(R.layout.main);</code> (<b>setContentView</b>), <code>findViewById(R.______.mytextview)</code> (<b>id</b>). Also "programmatic vs declarative": XML defines layouts/resources, Java manages events.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Forgetting <code>.show()</code> on a Toast.</li>
+<li>Durations are <code>Toast.LENGTH_SHORT</code> / <code>LENGTH_LONG</code>, not numbers of seconds.</li>
+<li>Slide code uses curly quotes (“Hello CCSIT”); in real Java use straight quotes <code>"</code>.</li>
+</ul></div>

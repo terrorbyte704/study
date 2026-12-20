@@ -1,0 +1,119 @@
+<h3>Where can an Android app keep its data? <span class="src">pp. 4, 7</span></h3>
+<p>An Android app can store data <b>on the device</b> (files, Shared Preferences, a local SQLite database) or reach a <b>remote</b> database over the network. The slide's picture: Android talks to its own local <b>SQLite</b>; to reach a big server database (MySQL, SQL Server) it goes through the <b>Internet/Intranet</b> to a <b>Web Service</b>, which talks to that server.</p>
+<figure class="fig"><svg viewBox="0 0 680 190" width="680" role="img" aria-label="Android with local SQLite, connected through the Internet to a web service and then to a MySQL or SQL Server database">
+<g font-size="12">
+<rect x="20" y="40" width="130" height="120" rx="12" class="f-card"/><rect x="20" y="40" width="130" height="120" rx="12" fill="none" class="s-accent" stroke-width="2"/>
+<text x="85" y="66" text-anchor="middle" font-weight="700">Android device</text>
+<rect x="45" y="110" width="80" height="34" rx="6" class="f-accent" opacity="0.25"/><rect x="45" y="110" width="80" height="34" rx="6" fill="none" class="s-accent" stroke-width="1.5"/>
+<text x="85" y="132" text-anchor="middle" font-weight="700">SQLite</text>
+<line x1="85" y1="74" x2="85" y2="108" class="s-accent" stroke-width="2"/><text x="96" y="95" font-size="10" class="t-muted">local</text>
+<ellipse cx="290" cy="100" rx="80" ry="38" class="f-card"/><ellipse cx="290" cy="100" rx="80" ry="38" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="290" y="97" text-anchor="middle" font-weight="700">Internet /</text><text x="290" y="113" text-anchor="middle" font-weight="700">Intranet</text>
+<rect x="420" y="75" width="110" height="50" rx="10" class="f-card"/><rect x="420" y="75" width="110" height="50" rx="10" fill="none" class="s-warn" stroke-width="2"/>
+<text x="475" y="105" text-anchor="middle" font-weight="700">Web Service</text>
+<rect x="565" y="70" width="100" height="60" rx="8" class="f-card"/><rect x="565" y="70" width="100" height="60" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="615" y="96" text-anchor="middle" font-weight="700">MySQL /</text><text x="615" y="113" text-anchor="middle" font-weight="700">SQL Server</text>
+<line x1="150" y1="100" x2="210" y2="100" class="s-line" stroke-width="2"/><line x1="370" y1="100" x2="420" y2="100" class="s-line" stroke-width="2"/><line x1="530" y1="100" x2="565" y2="100" class="s-line" stroke-width="2"/>
+<text x="340" y="175" text-anchor="middle" font-size="11" class="t-muted">The phone never talks to MySQL directly: a web service sits in between. SQLite is the database that lives on the phone.</text>
+</g></svg><figcaption>Android and databases (p. 4).</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Option (p. 7)</th><th>What it stores</th><th>Who can see it</th></tr></thead><tbody>
+<tr><td><b>Text files / XML</b></td><td>Any text you write yourself (e.g. <code>hello.txt</code>)</td><td>App-private when written in <code>getFilesDir()</code></td></tr>
+<tr><td><b>Shared storage</b></td><td>Files the app <b>intends to share with other apps</b>: media, documents, other files</td><td>Other apps</td></tr>
+<tr><td><b>Shared Preferences</b></td><td><b>Private, primitive data in key–value pairs</b> (String, int, float…)</td><td>Only your app</td></tr>
+<tr><td><b>SQLite database</b></td><td>Structured data in tables (rows &amp; columns), queried with SQL</td><td>Your app (share it through a Content Provider)</td></tr>
+</tbody></table>
+
+<h3>Firebase (remote option) <span class="src">pp. 5–6</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Firebase</b> is a mobile and web application development platform, created by Firebase, Inc. in <b>2011</b> and <b>acquired by Google in 2014</b>. It is a set of <b>backend cloud computing services</b>: it hosts <b>databases, services, authentication and integration</b> for Android, iOS, JavaScript, Node.js, Java, Unity, PHP and C++ apps.</p></div>
+<details class="explain"><summary>Explain simply: what "backend cloud services" means</summary><div>
+<p>The "backend" is the part of an app you never see: the server that stores everyone's data and checks who is logged in. Firebase rents you that server from Google, so you do not have to build and run your own. SQLite, by contrast, is a small database that sits <b>inside the phone</b> and only holds that phone's data.</p></div></details>
+
+<h3>Writing and reading a text file <span class="src">pp. 8–11</span></h3>
+<p>Files are written as a <b>stream of bytes</b>. A <code>Writer</code>/<code>Reader</code> is wrapped around the byte stream so you can work with characters and lines.</p>
+<div class="grid two">
+<div class="tile"><h4>✍️ Write a String (p. 9)</h4>
+<pre><code class="language-java">String text = "Hello, World!";
+// a file called hello.txt in the app's private files folder
+File file = new File(getFilesDir(), "hello.txt");
+FileOutputStream fos = new FileOutputStream(file);   // byte stream OUT
+OutputStreamWriter osw = new OutputStreamWriter(fos); // chars -&gt; bytes
+osw.write(text);   // write the characters
+osw.flush();       // push buffered data to the file
+osw.close();       // close the writer first
+fos.close();       // then the underlying stream</code></pre></div>
+<div class="tile"><h4>📖 Read it back (p. 10)</h4>
+<pre><code class="language-java">File file = new File(getFilesDir(), "hello.txt");
+FileInputStream fis = new FileInputStream(file);   // byte stream IN
+InputStreamReader isr = new InputStreamReader(fis); // bytes -&gt; chars
+BufferedReader br = new BufferedReader(isr);       // gives readLine()
+StringBuilder sb = new StringBuilder();
+String line;
+while ((line = br.readLine()) != null) {  // null = end of file
+    sb.append(line);
+}
+String text = sb.toString();
+br.close(); isr.close(); fis.close();     // close in reverse order</code></pre></div>
+</div>
+<p>The demo app (p. 11) shows "Hello, World!" read from the file, and after pressing the button a new string ("Hello, Students!") is written and displayed.</p>
+<figure class="fig"><svg viewBox="0 0 640 120" width="640" role="img" aria-label="Write chain String to OutputStreamWriter to FileOutputStream to file, and read chain file to FileInputStream to InputStreamReader to BufferedReader to String">
+<g font-size="11.5">
+<rect x="10" y="15" width="90" height="30" rx="6" class="f-card"/><text x="55" y="35" text-anchor="middle">String</text>
+<rect x="130" y="15" width="150" height="30" rx="6" class="f-card"/><rect x="130" y="15" width="150" height="30" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="205" y="35" text-anchor="middle">OutputStreamWriter</text>
+<rect x="310" y="15" width="150" height="30" rx="6" class="f-card"/><rect x="310" y="15" width="150" height="30" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="385" y="35" text-anchor="middle">FileOutputStream</text>
+<rect x="510" y="40" width="110" height="40" rx="6" class="f-card"/><rect x="510" y="40" width="110" height="40" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="565" y="64" text-anchor="middle" font-weight="700">hello.txt</text>
+<line x1="100" y1="30" x2="130" y2="30" class="s-line" stroke-width="2"/><line x1="280" y1="30" x2="310" y2="30" class="s-line" stroke-width="2"/><line x1="460" y1="30" x2="510" y2="50" class="s-line" stroke-width="2"/>
+<rect x="10" y="75" width="90" height="30" rx="6" class="f-card"/><text x="55" y="95" text-anchor="middle">String</text>
+<rect x="115" y="75" width="115" height="30" rx="6" class="f-card"/><rect x="115" y="75" width="115" height="30" rx="6" fill="none" class="s-accent2" stroke-width="1.5"/><text x="172" y="95" text-anchor="middle">BufferedReader</text>
+<rect x="245" y="75" width="125" height="30" rx="6" class="f-card"/><rect x="245" y="75" width="125" height="30" rx="6" fill="none" class="s-accent2" stroke-width="1.5"/><text x="307" y="95" text-anchor="middle">InputStreamReader</text>
+<rect x="385" y="75" width="115" height="30" rx="6" class="f-card"/><rect x="385" y="75" width="115" height="30" rx="6" fill="none" class="s-accent2" stroke-width="1.5"/><text x="442" y="95" text-anchor="middle">FileInputStream</text>
+<line x1="510" y1="70" x2="500" y2="90" class="s-line" stroke-width="2"/><line x1="385" y1="90" x2="370" y2="90" class="s-line" stroke-width="2"/><line x1="245" y1="90" x2="230" y2="90" class="s-line" stroke-width="2"/><line x1="115" y1="90" x2="100" y2="90" class="s-line" stroke-width="2"/>
+</g></svg><figcaption>Top: writing wraps a writer around an output stream. Bottom: reading wraps a buffered reader around a reader around an input stream.</figcaption></figure>
+
+<h3>Shared Preferences <span class="src">pp. 12–19</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Shared Preferences</b> store and retrieve <b>small amounts of primitive data as key/value pairs</b> (String, int, float…) in a <b>file on the device storage</b>. The data is kept <b>private within the scope of the application</b>.</p></div>
+<div class="grid two">
+<div class="tile"><h4>When to use (p. 14)</h4><ul><li>Saving the <b>user's settings</b>.</li><li>Data used in <b>different activities</b> of the app.</li><li>Save in <code>onPause()</code> (always called before the activity goes to the background or is destroyed) and restore in <code>onCreate()</code>.</li></ul></div>
+<div class="tile"><h4>Creating it (pp. 15–16)</h4><ul><li>Create <b>one shared preferences file per app</b>, named with the app's <b>package name</b> (unique, easy to associate).</li><li>Get it with <code>getSharedPreferences("MySharedPref", MODE_PRIVATE)</code>.</li><li>Modes exist (private and public) only for <b>backward compatibility</b>: use only <b>MODE_PRIVATE</b> to be secure → only your app can access it.</li><li>Not the best choice by itself for <b>passwords, tokens or other sensitive information</b>.</li></ul></div>
+</div>
+<div class="grid two">
+<div class="tile"><h4>Write (p. 17)</h4>
+<pre><code class="language-java">SharedPreferences sharedPreferences =
+    getSharedPreferences("MySharedPref", MODE_PRIVATE);
+// an Editor is needed to write to the file
+SharedPreferences.Editor myEdit = sharedPreferences.edit();
+// key "name" -&gt; text typed in the EditText
+myEdit.putString("name", name.getText().toString());
+// key "age" -&gt; text converted to int
+myEdit.putInt("age", Integer.parseInt(age.getText().toString()));
+myEdit.apply();   // save the changes (without it nothing is stored)</code></pre></div>
+<div class="tile"><h4>Read (p. 18)</h4>
+<pre><code class="language-java">// the file name must be the SAME as when saving
+SharedPreferences sh = getSharedPreferences("MySharedPref", MODE_APPEND);
+// 2nd argument = default value (first run: nothing saved yet)
+String s1 = sh.getString("name", "");
+int a = sh.getInt("age", 0);
+name.setText(s1);
+age.setText(String.valueOf(a));   // int -&gt; String for setText</code></pre></div>
+</div>
+<p>Demo (p. 19): type Name "Ahmed" and Age 22, press <b>Save</b>, then <b>Load</b> shows "Name: Ahmed, Age: 22". Before anything is saved the defaults (<code>""</code> and <code>0</code>) are returned.</p>
+<figure class="fig"><svg viewBox="0 0 620 130" width="620" role="img" aria-label="Activity writes key value pairs through an Editor to a private XML preferences file and reads them back with getString and getInt">
+<g font-size="12">
+<rect x="10" y="40" width="120" height="50" rx="8" class="f-card"/><rect x="10" y="40" width="120" height="50" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="70" y="70" text-anchor="middle" font-weight="700">Activity</text>
+<rect x="190" y="10" width="140" height="40" rx="8" class="f-card"/><rect x="190" y="10" width="140" height="40" rx="8" fill="none" class="s-accent2" stroke-width="1.5"/><text x="260" y="27" text-anchor="middle">Editor</text><text x="260" y="42" text-anchor="middle" font-size="10" class="t-muted">putString / putInt / apply</text>
+<rect x="190" y="80" width="140" height="40" rx="8" class="f-card"/><rect x="190" y="80" width="140" height="40" rx="8" fill="none" class="s-accent2" stroke-width="1.5"/><text x="260" y="97" text-anchor="middle">SharedPreferences</text><text x="260" y="112" text-anchor="middle" font-size="10" class="t-muted">getString / getInt</text>
+<rect x="400" y="25" width="200" height="80" rx="8" class="f-card"/><rect x="400" y="25" width="200" height="80" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="500" y="45" text-anchor="middle" font-weight="700">MySharedPref (private)</text>
+<text x="500" y="68" text-anchor="middle" font-family="monospace" font-size="11">name → "Ahmed"</text><text x="500" y="88" text-anchor="middle" font-family="monospace" font-size="11">age → 22</text>
+<line x1="130" y1="55" x2="190" y2="30" class="s-line" stroke-width="2"/><line x1="330" y1="30" x2="400" y2="50" class="s-line" stroke-width="2"/>
+<line x1="400" y1="85" x2="330" y2="100" class="s-line" stroke-width="2"/><line x1="190" y1="100" x2="130" y2="75" class="s-line" stroke-width="2"/>
+</g></svg><figcaption>Writing goes through an Editor and ends with <code>apply()</code>; reading uses the getters with a default value.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what a key/value pair is</summary><div>
+<p>Think of a coat-check counter: you hand over your coat (the <b>value</b>) and get a ticket number (the <b>key</b>). Later you show the ticket and get the same coat back. Here the ticket is a word like <code>"name"</code> and the coat is <code>"Ahmed"</code>. If you ask for a ticket that was never given out, you get the <b>default</b> you supplied (an empty string or 0).</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Forgetting <code>apply()</code> after the <code>put…</code> calls: the editor's changes are never saved.</li>
+<li>Reading with a <b>different file name</b> than the one used for saving → you only get the default values.</li>
+<li>Calling <code>setText(a)</code> with an <code>int</code>: convert first with <code>String.valueOf(a)</code>.</li>
+<li>Saying Shared Preferences are good for passwords/tokens: the slide says they are <b>not the best choice by itself</b> for sensitive data.</li>
+<li>The read example on p. 18 passes <code>MODE_APPEND</code>; the slides' own advice is to use only <code>MODE_PRIVATE</code>.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect MCQs/blanks such as "Shared Preferences store ____ data as key/value pairs" (primitive), "which mode should be used?" (MODE_PRIVATE), "where should you save data so it persists?" (<code>onPause()</code>, restore in <code>onCreate()</code>), and "complete the line" on <code>edit()</code>, <code>putString</code>, <code>apply()</code>, <code>getString(key, default)</code>.</p></div>

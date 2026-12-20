@@ -1,0 +1,120 @@
+<h3>Functions <span class="src">pp. 18–21</span></h3>
+<p>A function is declared with <code>func</code>. Parameters are written <code>name: Type</code>, the return type after <code>-&gt;</code>, and when calling you write the <b>parameter labels</b>: <code>calcSum(a: 10, b: 15)</code>.</p>
+<figure class="fig"><svg viewBox="0 0 660 120" width="660" role="img" aria-label="Anatomy of a Swift function: func keyword, name, parameters with labels and types, arrow and return type, body with return">
+<g font-size="13" font-family="monospace">
+<rect x="10" y="20" width="45" height="28" rx="4" class="f-accent" opacity="0.3"/><text x="32" y="39" text-anchor="middle">func</text>
+<rect x="60" y="20" width="55" height="28" rx="4" class="f-accent2" opacity="0.3"/><text x="87" y="39" text-anchor="middle">mult</text>
+<rect x="120" y="20" width="200" height="28" rx="4" class="f-warn" opacity="0.3"/><text x="220" y="39" text-anchor="middle">(a: Int, b: Int)</text>
+<rect x="325" y="20" width="80" height="28" rx="4" class="f-hot" opacity="0.3"/><text x="365" y="39" text-anchor="middle">-&gt; Int</text>
+<text x="415" y="39">{ … return mult }</text>
+</g>
+<g font-size="11" text-anchor="middle">
+<text x="32" y="70">keyword</text><text x="87" y="70">name</text><text x="220" y="70">parameters  label: Type</text><text x="365" y="70">return type</text><text x="520" y="70">body</text>
+<text x="330" y="105" class="t-muted">Call: let mVal = mult(a: 10, b: 20)  →  200</text>
+</g></svg><figcaption>The parts of a Swift function.</figcaption></figure>
+<pre><code class="language-swift">// no parameters
+func someFunction() {
+    print(" performing some function ")
+}
+someFunction()
+
+// one parameter
+func printText(mtext: String) {
+    print("Print out \(mtext)")
+}
+printText(mtext: "Hello Function")            // Print out Hello Function
+
+// more than one parameter
+func calcSum(a: Int, b: Int) {
+    let sum = a + b
+    print("The sum of the numbers is: \(sum) ")
+}
+calcSum(a: 10, b: 15)                         // The sum of the numbers is: 25
+
+// returning a value
+func mult(a: Int, b: Int) -&gt; Int {
+    let mult = a * b
+    return mult
+}
+let mVal = mult(a: 10, b: 20)
+print("The Multiplied valued is = \(mVal)")   // ... = 200</code></pre>
+
+<h4>Returning more than one value (a named tuple) <span class="src">p. 20</span></h4>
+<pre><code class="language-swift">func getNamedAreaAndPerimeter(a: Int, b: Int) -&gt; (area: Int, perimeter: Int) {
+    let area = a * b
+    let perimeter = 2 * a + 2 * b
+    return (area, perimeter)
+}
+let namedvalue = getNamedAreaAndPerimeter(a: 80, b: 20)
+print("Named Area is = \(namedvalue.area) and Named Perimeter is = \(namedvalue.perimeter)")</code></pre>
+<div class="worked"><div class="worked-title">🧮 Worked example: output of p. 20</div>
+<ol class="steps">
+<li><b>Given:</b> a = 80, b = 20.</li>
+<li><b>area</b> = a × b = 80 × 20 = 1600</li>
+<li><b>perimeter</b> = 2 × a + 2 × b = 160 + 40 = 200</li>
+<li>The tuple's parts are read by name: <code>namedvalue.area</code>, <code>namedvalue.perimeter</code>.</li>
+</ol>
+<div class="verdict">Prints: Named Area is = 1600 and Named Perimeter is = 200</div></div>
+
+<h4>Default and named parameters <span class="src">p. 21</span></h4>
+<pre><code class="language-swift">func defMult(a: Int = 20, b: Int = 30) -&gt; Int {   // defaults used when an argument is left out
+    let mult = a * b
+    return mult
+}
+let dVal = defMult()
+print("The Multiplied valued is = \(dVal)")
+print("The Multiplied valued is = \(defMult(a: 80))")
+print("The Multiplied valued is = \(defMult(a: 80, b: 50))")</code></pre>
+<table class="compare"><thead><tr><th>Call</th><th>a</th><th>b</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>defMult()</code></td><td>20 (default)</td><td>30 (default)</td><td><b>600</b></td></tr>
+<tr><td><code>defMult(a: 80)</code></td><td>80</td><td>30 (default)</td><td><b>2400</b></td></tr>
+<tr><td><code>defMult(a: 80, b: 50)</code></td><td>80</td><td>50</td><td><b>4000</b></td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: default parameters</summary><div>
+<p>A default is a "pre-filled answer". If you order a coffee without saying the size, you get the medium (the default). <code>defMult()</code> says nothing, so it uses 20 and 30. <code>defMult(a: 80)</code> changes only <code>a</code>, so <code>b</code> keeps its default 30: 80 × 30 = 2400.</p></div></details>
+
+<h3>Classes: properties and initializers <span class="src">p. 22</span></h3>
+<pre><code class="language-swift">class Character {          // the class keyword creates a class
+    var name = "The Dude"  // property with an initial value
+    var health = 100
+}
+var theDude = Character()  // create (instantiate) an object
+theDude.name               // "The Dude"   (dot operator)
+theDude.health             // 100</code></pre>
+<p>A <b>class</b> is a blueprint; <code>Character()</code> builds one object from it, and its <b>properties</b> are reached with the <b>dot operator</b>. (More examples: the course textbook, chapter 2, page 82.)</p>
+
+<h3>Optionals <span class="src">p. 23</span></h3>
+<pre><code class="language-swift">var score: Int?    // if we assign a value it is an Int; otherwise it is nil
+if score != nil {
+    print("Yay!! Your current score is \(score!)")   // ! unwraps the value
+} else {
+    print(" No internet! Pay your bills on time ")
+}</code></pre>
+<figure class="fig"><svg viewBox="0 0 600 130" width="600" role="img" aria-label="An optional Int is a box that holds either an Int value or nil; check for nil before unwrapping with !">
+<g font-size="12">
+<rect x="20" y="30" width="130" height="70" rx="10" class="f-card"/><rect x="20" y="30" width="130" height="70" rx="10" fill="none" class="s-accent" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="85" y="22" text-anchor="middle" font-weight="700">score: Int?</text><text x="85" y="70" text-anchor="middle">box</text>
+<rect x="250" y="10" width="140" height="44" rx="8" class="f-card"/><rect x="250" y="10" width="140" height="44" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="320" y="30" text-anchor="middle">holds an Int (e.g. 42)</text><text x="320" y="46" text-anchor="middle" font-size="11">score! → 42</text>
+<rect x="250" y="76" width="140" height="44" rx="8" class="f-card"/><rect x="250" y="76" width="140" height="44" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="320" y="96" text-anchor="middle">holds nil (empty)</text><text x="320" y="112" text-anchor="middle" font-size="11">score! → crash</text>
+<line x1="150" y1="55" x2="250" y2="32" class="s-line" stroke-width="2"/><line x1="150" y1="75" x2="250" y2="98" class="s-line" stroke-width="2"/>
+<text x="400" y="36" font-size="11">→ "Yay!! Your current score is 42"</text>
+<text x="400" y="102" font-size="11">→ " No internet! Pay your bills on time "</text>
+</g></svg><figcaption>An optional may hold a value or <code>nil</code>; test <code>!= nil</code> before unwrapping with <code>!</code>.</figcaption></figure>
+<ul>
+<li><code>Int?</code> = "an Int <b>or nothing</b>". A new optional without a value is <code>nil</code>, so the code above prints the <b>else</b> message.</li>
+<li><code>score!</code> <b>force-unwraps</b>: takes the Int out of the optional. Only safe after checking it is not nil.</li>
+</ul>
+
+<h3>More exercises <span class="src">p. 24</span></h3>
+<ul>
+<li><a href="https://www.programiz.com/swift-programming/for-in-loop">https://www.programiz.com/swift-programming/for-in-loop</a></li>
+<li><a href="https://www.weheartswift.com/loops/">https://www.weheartswift.com/loops/</a></li>
+<li><a href="https://docs.swift.org/swift-book/LanguageGuide/ControlFlow.html">https://docs.swift.org/swift-book/LanguageGuide/ControlFlow.html</a></li>
+</ul>
+<div class="lab" data-lab="swiftout"></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Forgetting the labels: <code>calcSum(10, 15)</code> instead of <code>calcSum(a: 10, b: 15)</code>.</li>
+<li>Mixing up which default is replaced: <code>defMult(a: 80)</code> keeps <b>b = 30</b>.</li>
+<li>Perimeter = 2a + 2b, not a + b.</li>
+<li>Using <code>score!</code> when <code>score</code> is nil crashes; check <code>!= nil</code> first.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"What is the output of this Swift code?": function calls with defaults, tuple returns, class property access and optional checks are quick marks. Practise with the lab above.</p></div>

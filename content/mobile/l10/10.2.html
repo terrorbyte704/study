@@ -1,0 +1,79 @@
+<h3>What is a broadcast receiver? <span class="src">p. 12</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Broadcast receivers</b> are <b>app components</b> (like activities and content providers). They <b>register</b> for system broadcasts and/or custom broadcasts and are <b>notified via an Intent</b>:</p>
+<ul><li><b>by the system</b>, when a system event occurs that your app is registered for;</li>
+<li><b>by another app, including your own</b>, if your app is registered for that custom event.</li></ul></div>
+<p>The <b>BroadcastReceiver class</b> <span class="src">p. 19</span> is the <b>base class</b> for components that receive Intents sent by <code>sendBroadcast()</code> and <b>react to events</b> accordingly. Individual receivers must be <b>registered</b> to receive the specific events they are interested in. Receivers are commonly called simply <b>"Receivers"</b> <span class="src">p. 20</span>.</p>
+
+<h3>Steps to create a broadcast receiver <span class="src">pp. 17–18, 20</span></h3>
+<figure class="fig"><svg viewBox="0 0 700 210" width="700" role="img" aria-label="Two steps to create a receiver then the sender triggers onReceive">
+<defs><marker id="b2arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-accent"/></marker></defs>
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="20" width="200" height="110" rx="10" class="f-card"/><rect x="10" y="20" width="200" height="110" rx="10" fill="none" class="s-accent" stroke-width="2"/>
+<text x="110" y="44" font-weight="700">Step 1: Create</text><text x="110" y="66" font-size="11">extends BroadcastReceiver</text><text x="110" y="84" font-size="11">@Override onReceive(</text><text x="110" y="100" font-size="11">Context, Intent)</text>
+<rect x="250" y="20" width="200" height="110" rx="10" class="f-card"/><rect x="250" y="20" width="200" height="110" rx="10" fill="none" class="s-accent" stroke-width="2"/>
+<text x="350" y="44" font-weight="700">Step 2: Register</text><text x="350" y="66" font-size="11">+ intent-filter (which action)</text><text x="350" y="86" font-size="11">statically: &lt;receiver&gt; in manifest</text><text x="350" y="104" font-size="11">dynamically: registerReceiver()</text>
+<rect x="490" y="20" width="200" height="110" rx="10" class="f-card"/><rect x="490" y="20" width="200" height="110" rx="10" fill="none" class="s-hot" stroke-width="2"/>
+<text x="590" y="44" font-weight="700">Event happens</text><text x="590" y="66" font-size="11">sender: sendBroadcast(intent)</text><text x="590" y="86" font-size="11">action matches the filter</text><text x="590" y="104" font-size="11">→ onReceive() runs</text>
+<line x1="210" y1="75" x2="248" y2="75" class="s-accent" stroke-width="2" marker-end="url(#b2arr)"/>
+<line x1="450" y1="75" x2="488" y2="75" class="s-accent" stroke-width="2" marker-end="url(#b2arr)"/>
+<rect x="490" y="150" width="200" height="46" rx="8" class="f-warn" opacity=".25"/><text x="590" y="170" font-size="11">on the MAIN thread,</text><text x="590" y="186" font-size="11">must finish in a few seconds</text>
+<text x="230" y="170" font-size="11" class="f-muted">Not registered → the receiver never responds.</text>
+</g></svg><figcaption>Create (subclass + onReceive) → register with an intent filter → onReceive runs when a matching broadcast arrives.</figcaption></figure>
+<ol>
+<li><b>Subclass</b> the <a href="https://developer.android.com/reference/android/content/BroadcastReceiver">BroadcastReceiver</a> class and <b>override its <code>onReceive()</code> method</b>.</li>
+<li><b>Register</b> the broadcast receiver and specify the <b>intent-filters</b>:
+<ul><li><b>Statically</b>, in the Manifest;</li><li><b>Dynamically</b>, with <code>registerReceiver()</code>.</li></ul></li>
+</ol>
+<p>For a Receiver to receive broadcasts it <b>must be registered</b>, either in code or within the application manifest (the latter is called a <b>manifest Receiver</b>). In either case, use an <b>Intent Filter</b> to specify which Intent <b>actions and data</b> the Receiver is listening for. (Registration is taught in full in 10.3.)</p>
+<p>In Android Studio: <kbd>File</kbd> &gt; <kbd>New</kbd> &gt; <kbd>Other</kbd> &gt; <kbd>BroadcastReceiver</kbd> generates this skeleton <span class="src">p. 17</span>:</p>
+<pre><code class="language-java">public class CustomReceiver extends BroadcastReceiver {   // step 1: subclass BroadcastReceiver
+    @Override
+    public void onReceive(Context context, Intent intent) {  // called when a broadcast arrives
+        // This method is called when the BroadcastReceiver
+        // is receiving an Intent broadcast.
+        throw new UnsupportedOperationException("Not yet implemented"); // placeholder: replace with your code
+    }
+}</code></pre>
+<p>The same pattern written by hand <span class="src">p. 23</span>: to create a new Broadcast Receiver, <b>extend the BroadcastReceiver class and override the <code>onReceive</code> event handler</b>:</p>
+<pre><code class="language-java">public class MyBroadcastReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        //TODO: React to the Intent received.
+    }
+}</code></pre>
+<details class="explain"><summary>Explain simply: "subclass" and "override"</summary><div>
+<p><b>Subclass</b> = make your own class that is a special kind of an existing class (<code>extends BroadcastReceiver</code>), so Android knows it can deliver broadcasts to it. <b>Override</b> = write your own version of a method the parent already has. Android will call <i>your</i> <code>onReceive</code> when the event happens, like filling in the blank "what should I do when the doorbell rings?".</p></div></details>
+
+<h3>onReceive(): its parameters and its rules <span class="src">pp. 24–26</span></h3>
+<table class="compare"><thead><tr><th>Parameter</th><th>Meaning</th><th>Typical use</th></tr></thead><tbody>
+<tr><td><code>Context context</code></td><td>The <b>Context in which the receiver is running</b></td><td><code>Toast.makeText(context, …)</code>, start a service</td></tr>
+<tr><td><code>Intent intent</code></td><td>The broadcast <b>Intent</b> that was received (the event)</td><td><code>intent.getAction()</code>, <code>intent.getStringExtra("message")</code></td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>When it runs <span class="src">p. 26</span></h4><p><code>onReceive</code> is executed on the <b>main application thread</b> when a Broadcast Intent is received that <b>matches the Intent Filter</b> used to register the Receiver.</p></div>
+<div class="tile"><h4>How long it may take <span class="src">pp. 25–26</span></h4><p>Event handling is an <b>expensive operation</b>; it runs on the main thread so it <b>should be short-lived</b> and must <b>complete within a few seconds</b>, otherwise the <b>Force Close dialog</b> is displayed. If processing is needed, <b>consider a service</b> instead of performing the complete operation in <code>onReceive</code>.</p></div>
+</div>
+<details class="explain"><summary>Explain simply: why the main thread matters</summary><div>
+<p>The main thread is the one worker who also draws the screen and reacts to taps. If <code>onReceive</code> makes that worker do a long job (download a file, big calculation), the app freezes, and after a few seconds Android shows the "app isn't responding / Force Close" box. So <code>onReceive</code> should only do something quick (show a Toast, update a TextView) and hand any long job to a <b>service</b>.</p></div></details>
+
+<h3>Sending a broadcast <span class="src">pp. 21–22</span></h3>
+<p>Within your application, <b>construct the Intent</b> you want to broadcast and <b>call <code>sendBroadcast</code></b> to send it. Set the <b>action and data</b> of the Intent so receivers can accurately decide whether they are interested. The <b>Intent action string is used to identify the event</b> being broadcast, so it should be a <b>unique string</b> that identifies the event.</p>
+<pre><code class="language-java">Intent intent = new Intent();                                    // 1. create an empty Intent
+intent.setAction("edu.uod.ccsit.bradocastreceiverexp.BCS7");     // 2. unique action string = the event's name
+intent.putExtra("message", "Nothing ");                          // 3. extra data travelling with the event
+sendBroadcast(intent);                                           // 4. send it to every matching receiver</code></pre>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Repeated past-final blanks: "a receiver overrides the <b>onReceive()</b> method", "a broadcast is sent with <b>sendBroadcast()</b>", "the Intent <b>action</b> string identifies the event being broadcast", "steps: <b>create</b> the receiver (subclass + onReceive) then <b>register</b> it (statically or dynamically)". Also "complete the missing line" in the sending code (usually <code>setAction</code> or <code>sendBroadcast</code>).</p></div>
+
+<h3>Receiving a system broadcast: the Android 8.0 rule <span class="src">pp. 14–15</span></h3>
+<ul>
+<li>Starting from <b>Android 8.0 (API level 26)</b>, <b>static receivers can't receive most system broadcasts</b>.</li>
+<li><b>Use a dynamic receiver</b> to register for these broadcasts. If you register for the system broadcasts in the manifest, the Android system <b>won't deliver them</b> to your app.</li>
+<li>A few broadcasts are <b>excepted</b> from this restriction: see the complete list of <a href="https://developer.android.com/guide/components/broadcast-exceptions">implicit broadcast exceptions</a>.</li>
+<li>Apps that target API 26 or higher can't register receivers for <b>implicit broadcasts</b> in their manifest; exempted examples include <code>ACTION_TIMEZONE_CHANGED</code> and <code>ACTION_BOOT_COMPLETED</code>.</li>
+</ul>
+<details class="explain"><summary>Explain simply: why Android 8.0 added this rule</summary><div>
+<p>A manifest receiver can wake an app up even when it is not running. If 50 apps all listened in their manifests for "network changed", every Wi-Fi blip would wake 50 apps and drain the battery. So from Android 8.0 most system events reach only apps that are already running and registered in code. <code>BOOT_COMPLETED</code> is an exception because an app cannot be "already running" before the phone has booted.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>The method is <code>onReceive()</code> (not <code>onReceived</code> or <code>onBroadcast</code>) and it takes <b>(Context, Intent)</b>.</li>
+<li>Do not do long work in <code>onReceive()</code>: it runs on the main thread → Force Close dialog. Use a service.</li>
+<li>Since API 26, a manifest receiver for most system broadcasts silently gets nothing; <code>BOOT_COMPLETED</code> and <code>TIMEZONE_CHANGED</code> are exceptions.</li></ul></div>

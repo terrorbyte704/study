@@ -1,0 +1,96 @@
+<h3>The four methods at a glance <span class="src">pp. 21–23</span></h3>
+<p>Simply <b>extend AsyncTask</b> and implement <b><code>doInBackground()</code></b> to perform the work (it is the only one you must implement). To post progress changes to the user, call <b><code>publishProgress()</code></b>, which invokes the <b><code>onProgressUpdate()</code></b> callback method.</p>
+<table class="compare"><thead><tr><th>Method</th><th>Slide description</th><th>Thread</th></tr></thead><tbody>
+<tr><td><code>void onPreExecute()</code></td><td>Invoked <b>before</b> the execution</td><td>UI</td></tr>
+<tr><td><code>Result doInBackground(Params... params)</code></td><td>The <b>main operation</b>: write your heavy operation here</td><td><b>Background</b></td></tr>
+<tr><td><code>void onProgressUpdate(Progress... values)</code></td><td>Indication to the user on progress; invoked <b>every time <code>publishProgress()</code> is called</b></td><td>UI</td></tr>
+<tr><td><code>void onPostExecute(Result result)</code></td><td>Invoked <b>after</b> the execution</td><td>UI</td></tr>
+</tbody></table>
+
+<h3>AsyncTask: the 4 steps in detail <span class="src">pp. 28–31</span></h3>
+<p>When an asynchronous task is executed, the task goes through <b>4 steps</b>:</p>
+<ol>
+<li><b><code>onPreExecute()</code></b>: invoked on the <b>UI thread before the task is executed</b>. Normally used to <b>set up the task</b>, for instance by <b>showing a progress bar</b> in the user interface.</li>
+<li><b><code>doInBackground(Params...)</code></b>: invoked on the <b>background thread immediately after <code>onPreExecute()</code> finishes</b>. Performs background computation that <b>can take a long time</b>. The <b>parameters</b> of the task are passed to this step. The <b>result</b> of the computation <b>must be returned</b> by this step and is passed back to the last step. It can also call <b><code>publishProgress(Progress...)</code></b> to publish one or more units of progress; these values are published on the UI thread, in <code>onProgressUpdate(Progress...)</code>.</li>
+<li><b><code>onProgressUpdate(Progress...)</code></b>: invoked on the <b>UI thread after a call to <code>publishProgress(Progress...)</code></b>. The <b>timing of the execution is undefined</b>. Used to display any form of progress while the background computation is still executing, for instance to <b>animate a progress bar</b> or <b>show logs in a text field</b>.</li>
+<li><b><code>onPostExecute(Result)</code></b>: invoked on the <b>UI thread after the background computation finishes</b>. The <b>result</b> of the background computation is passed to this step as a parameter.</li>
+</ol>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"<b>List the 4 steps of AsyncTask</b>" is a repeated past-final question: <b>onPreExecute → doInBackground → onProgressUpdate → onPostExecute</b>, with which thread each runs on (only <code>doInBackground</code> is on the background thread) and what each is used for. Blanks: "<code>publishProgress()</code> invokes ______" → <code>onProgressUpdate()</code>.</p></div>
+
+<h3>The lifecycle <span class="src">pp. 26–27</span></h3>
+<figure class="fig"><svg viewBox="0 0 680 260" width="680" role="img" aria-label="AsyncTask lifecycle: instantiated, execute, onPreExecute on UI thread, doInBackground on worker, publishProgress to onProgressUpdate, onPostExecute, garbage collected; statuses PENDING RUNNING FINISHED">
+<defs><marker id="m143a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-muted"/></marker></defs>
+<g font-size="11.5">
+<rect x="150" y="8" width="220" height="244" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="260" y="26" text-anchor="middle" font-weight="700" class="f-accent">UI thread</text>
+<rect x="390" y="8" width="160" height="244" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="470" y="26" text-anchor="middle" font-weight="700" class="f-hot">Worker thread</text>
+<circle cx="30" cy="56" r="7" class="f-muted"/><text x="12" y="80" font-size="10">new MyTask()</text>
+<line x1="37" y1="56" x2="186" y2="56" class="s-line" stroke-width="1.6" marker-end="url(#m143a)"/><text x="105" y="50" text-anchor="middle" font-size="10.5">execute(params)</text>
+<rect x="190" y="42" width="140" height="28" rx="6" class="f-card"/><rect x="190" y="42" width="140" height="28" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="260" y="61" text-anchor="middle">1 onPreExecute()</text>
+<line x1="330" y1="56" x2="470" y2="56" class="s-line" stroke-width="1.6"/><line x1="470" y1="56" x2="470" y2="94" class="s-line" stroke-width="1.6" marker-end="url(#m143a)"/>
+<rect x="400" y="98" width="140" height="28" rx="6" class="f-card"/><rect x="400" y="98" width="140" height="28" rx="6" fill="none" class="s-hot" stroke-width="1.5"/><text x="470" y="117" text-anchor="middle">2 doInBackground()</text>
+<line x1="400" y1="112" x2="334" y2="140" class="s-line" stroke-width="1.6" marker-end="url(#m143a)"/><text x="372" y="146" text-anchor="middle" font-size="10" class="f-warn">publishProgress()</text>
+<rect x="190" y="132" width="140" height="28" rx="6" class="f-card"/><rect x="190" y="132" width="140" height="28" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="260" y="151" text-anchor="middle">3 onProgressUpdate()</text>
+<line x1="470" y1="126" x2="470" y2="200" class="s-line" stroke-width="1.6"/><line x1="470" y1="200" x2="334" y2="200" class="s-line" stroke-width="1.6" marker-end="url(#m143a)"/><text x="402" y="194" text-anchor="middle" font-size="10">return result</text>
+<rect x="190" y="186" width="140" height="28" rx="6" class="f-card"/><rect x="190" y="186" width="140" height="28" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="260" y="205" text-anchor="middle">4 onPostExecute(r)</text>
+<line x1="190" y1="200" x2="44" y2="200" class="s-line" stroke-width="1.6" marker-end="url(#m143a)"/><circle cx="36" cy="200" r="8" fill="none" class="s-muted" stroke-width="2"/><circle cx="36" cy="200" r="4" class="f-muted"/><text x="12" y="226" font-size="10">can be GC'ed</text>
+<text x="575" y="60" font-size="10.5" class="f-muted">PENDING</text><text x="575" y="122" font-size="10.5" class="f-warn">RUNNING</text><text x="575" y="204" font-size="10.5" class="f-accent2">FINISHED</text>
+</g></svg><figcaption>Redrawn from pp. 26–27: created → <code>execute()</code> → the four steps; status goes PENDING → RUNNING → FINISHED, then the task can be garbage-collected.</figcaption></figure>
+<p>Sequence view (p. 26): the UI thread creates the AsyncTask (<b>Status: PENDING</b>) and calls <code>execute(…)</code>; while <code>onPreExecute</code> and <code>doInBackground</code> (with progress updates sent back as "UI update") run, the status is <b>RUNNING</b>; <code>onPostExecute</code> delivers the final result to the UI and the status becomes <b>FINISHED</b>.</p>
+<div class="lab" data-lab="asynctrace"></div>
+
+<h3>Code walkthrough: following the three types <span class="src">p. 33</span></h3>
+<pre><code class="language-java">public class AsyncTaskTestActivity extends Activity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        ...
+        new MyTask().execute("my string paramater");     // Params value → goes to doInBackground
+    }
+
+    // Params = String, Progress = Integer, Result = String
+    private class MyTask extends AsyncTask&lt;String, Integer, String&gt; {
+        @Override
+        protected void onPreExecute() {                  // 1. UI thread: set-up (e.g. show progress bar)
+        }
+
+        @Override
+        protected String doInBackground(String... params) {  // 2. background thread; receives Params
+            String myString = params[0];                 // "my string paramater"
+            int i = 0;
+            publishProgress(i);                          // Progress value → onProgressUpdate
+            return "some string";                        // Result → onPostExecute
+        }
+
+        @Override
+        protected void onProgressUpdate(Integer... values) {  // 3. UI thread; values[0] == 0
+        }
+
+        @Override
+        protected void onPostExecute(String result) {    // 4. UI thread; result == "some string"
+            super.onPostExecute(result);
+        }
+    }
+}</code></pre>
+<p>The slide's coloured arrows show the matching: the <b>green</b> String goes from <code>execute()</code> → the first generic type → <code>doInBackground(String... params)</code>; the <b>blue</b> Integer goes from <code>publishProgress(i)</code> → second type → <code>onProgressUpdate(Integer... values)</code>; the <b>red</b> String goes from <code>return "some string"</code> → third type → <code>onPostExecute(String result)</code>.</p>
+<details class="explain"><summary>Explain simply: what "String... params" means</summary><div>
+<p>The three dots (varargs) mean "zero or more Strings", delivered as an array. <code>execute("a")</code> gives <code>params[0] == "a"</code>; <code>execute("a", "b")</code> would also give <code>params[1] == "b"</code>. Same for <code>Integer... values</code> in <code>onProgressUpdate</code>: <code>publishProgress(40)</code> arrives as <code>values[0] == 40</code>.</p></div></details>
+
+<h3>Threading rules <span class="src">p. 19</span></h3>
+<ul>
+<li>The AsyncTask class must be <b>loaded on the UI thread</b> (done automatically as of JELLY_BEAN).</li>
+<li>The task instance must be <b>created on the UI thread</b>.</li>
+<li><code>execute(Params...)</code> must be <b>invoked on the UI thread</b>.</li>
+<li><b>Do not call</b> <code>onPreExecute()</code>, <code>onPostExecute(Result)</code>, <code>doInBackground(Params...)</code>, <code>onProgressUpdate(Progress...)</code> <b>manually</b>.</li>
+<li>The task can be <b>executed only once</b> (an exception is thrown if a second execution is attempted).</li>
+<li>To cancel quickly, check <code>isCancelled()</code> periodically from <code>doInBackground</code> (e.g. inside a loop).</li>
+</ul>
+
+<h3>Limitations <span class="src">p. 32</span></h3>
+<ul>
+<li>AsyncTasks are <b>not persisted across Activity restarts</b>: the task will be <b>cancelled if the device orientation changes</b>, causing the Activity to be destroyed and recreated.</li>
+<li>For <b>longer-running</b> background processes, such as downloading data from the Internet, a <b>Service</b> component is a better approach.</li>
+</ul>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Updating a TextView or ProgressBar inside <code>doInBackground</code>: it runs on the background thread. Do it in <code>onProgressUpdate</code> or <code>onPostExecute</code>.</li>
+<li>Calling <code>onProgressUpdate()</code> yourself: call <code>publishProgress()</code> and Android calls <code>onProgressUpdate</code> on the UI thread.</li>
+<li>Calling <code>execute()</code> twice on the same task object: create a new instance instead.</li>
+<li>Forgetting that <code>doInBackground</code> <b>must return</b> the Result (it becomes <code>onPostExecute</code>'s parameter).</li></ul></div>

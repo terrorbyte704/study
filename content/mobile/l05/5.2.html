@@ -1,0 +1,84 @@
+<h3>Implicit vs explicit intent <span class="src">pp. 9–10</span></h3>
+<p>The most common use of intents is to <b>start new activities</b>, either <b>implicitly</b> (by requesting that an action be performed on a piece of data) or <b>explicitly</b> (by specifying the class to load) <span class="src">p. 10</span>.</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="640" role="img" aria-label="Explicit intent goes straight to a named class; implicit intent goes to the Android system which picks a matching app">
+<g font-size="12">
+<text x="160" y="20" text-anchor="middle" font-weight="700" class="f-accent2">Explicit intent</text>
+<rect x="20" y="40" width="110" height="44" rx="8" class="f-card"/><rect x="20" y="40" width="110" height="44" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="75" y="66" text-anchor="middle">MainActivity</text>
+<rect x="190" y="40" width="120" height="44" rx="8" class="f-card"/><rect x="190" y="40" width="120" height="44" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="250" y="60" text-anchor="middle">SecondActivity</text><text x="250" y="75" text-anchor="middle" font-size="10.5">(named class)</text>
+<line x1="130" y1="62" x2="186" y2="62" class="s-line" stroke-width="2"/><polygon points="186,57 190,62 186,67" class="f-muted"/>
+<text x="160" y="110" text-anchor="middle" font-size="11">Intent(this, SecondActivity.class)</text>
+<text x="160" y="128" text-anchor="middle" font-size="11">only that target is invoked</text>
+<line x1="330" y1="10" x2="330" y2="210" class="s-muted" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="490" y="20" text-anchor="middle" font-weight="700" class="f-warn">Implicit intent</text>
+<rect x="350" y="40" width="100" height="44" rx="8" class="f-card"/><rect x="350" y="40" width="100" height="44" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="400" y="60" text-anchor="middle">Your app</text><text x="400" y="75" text-anchor="middle" font-size="10.5">VIEW http://…</text>
+<rect x="470" y="40" width="80" height="44" rx="8" class="f-card"/><rect x="470" y="40" width="80" height="44" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="510" y="60" text-anchor="middle">Android</text><text x="510" y="75" text-anchor="middle" font-size="10.5">matches</text>
+<line x1="450" y1="62" x2="466" y2="62" class="s-line" stroke-width="2"/>
+<rect x="570" y="30" width="62" height="28" rx="6" class="f-card"/><rect x="570" y="30" width="62" height="28" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="601" y="48" text-anchor="middle" font-size="10.5">Browser</text>
+<rect x="570" y="68" width="62" height="28" rx="6" class="f-card"/><rect x="570" y="68" width="62" height="28" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="601" y="86" text-anchor="middle" font-size="10.5">Chrome</text>
+<line x1="550" y1="55" x2="570" y2="44" class="s-line" stroke-width="1.5"/><line x1="550" y1="70" x2="570" y2="82" class="s-line" stroke-width="1.5"/>
+<text x="490" y="128" text-anchor="middle" font-size="11">Intent(Intent.ACTION_VIEW, uri)</text>
+<text x="490" y="146" text-anchor="middle" font-size="11">system finds a registered handler</text>
+<text x="320" y="190" text-anchor="middle" font-size="11.5">Explicit = "open THIS screen".  Implicit = "somebody, please DO this action on this data".</text>
+</g></svg><figcaption>Explicit intents name the target class; implicit intents name an action and let Android choose.</figcaption></figure>
+<table class="compare"><thead><tr><th></th><th>Implicit intent</th><th>Explicit intent</th></tr></thead><tbody>
+<tr><td>Definition <span class="src">p. 9</span></td><td>Asks the <b>system to find an Activity class with a registered handler</b> that can handle the request</td><td><b>Starts an Activity of a specific class</b></td></tr>
+<tr><td>You specify</td><td>an <b>action</b> (+ data URI)</td><td>the <b>class</b> to load (+ context)</td></tr>
+<tr><td>Typical target</td><td>another app (browser, dialer, mail…)</td><td>a screen in your own app</td></tr>
+<tr><td>Who decides the target</td><td>Android at run time (<b>intent resolution</b>), user may choose</td><td>you, at coding time</td></tr>
+<tr><td>Example</td><td><code>new Intent(Intent.ACTION_VIEW, uri)</code></td><td><code>new Intent(this, SecondActivity.class)</code></td></tr>
+</tbody></table>
+
+<h3>Implicit intent examples <span class="src">pp. 11, 26–27</span></h3>
+<pre><code class="language-java">// Show a web page
+Uri uri = Uri.parse("http://www.google.com");    // 1. turn the address text into a Uri (the data)
+Intent it = new Intent(Intent.ACTION_VIEW, uri);  // 2. action VIEW on that data (no class named = implicit)
+startActivity(it);                                // 3. Android opens the best app for http: (the browser)
+
+// Dial a phone number
+Uri uri = Uri.parse("tel:8005551234");            // tel: scheme = a phone number
+Intent it = new Intent(Intent.ACTION_DIAL, uri);  // DIAL opens the dialer with the number pre-filled
+startActivity(it);</code></pre>
+<p>Why use an implicit intent? To let users make calls from your app you <i>could</i> write a new dialer, or simply send an implicit intent asking for the <b>dialing action</b> on a phone number URI <span class="src">p. 27</span>:</p>
+<pre><code class="language-java">if (somethingWeird &amp;&amp; itDontLookGood) {
+    Intent intent = new Intent(Intent.ACTION_DIAL,
+                               Uri.parse("tel:555-2368"));   // action + data in one constructor
+    startActivity(intent);                                    // the native dialer handles it
+}</code></pre>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals: <b>"Write an implicit intent that opens a web page"</b> → the three lines above with <code>Intent.ACTION_VIEW</code> and <code>Uri.parse("http://…")</code>. Also "describe an implicit intent and give an example" and "complete the missing line" (usually <code>Uri.parse</code>, <code>Intent.ACTION_VIEW</code> or <code>startActivity(it)</code>).</p></div>
+
+<h3>Native Android actions <span class="src">p. 21</span></h3>
+<p>Native Android apps also use intents to launch activities and sub-activities. The slide's three actions:</p>
+<dl class="defs">
+<dt><code>ACTION_DIAL</code></dt><dd>Brings up a dialer with the number to dial <b>pre-populated from the intent's data URI</b>. Handled by default by the native phone dialer, which can normalize most number schemas: <code>tel:555-1234</code> and <code>tel:(212) 555 1212</code> are both valid.</dd>
+<dt><code>ACTION_PICK</code></dt><dd>Launches a <b>sub-activity that lets you pick an item</b> from the Content Provider given by the data URI.</dd>
+<dt><code>ACTION_VIEW</code></dt><dd>The <b>most common generic action</b>: view the data in the most reasonable manner. The handler depends on the URI schema: <code>http:</code> opens the <b>browser</b>, <code>tel:</code> opens the <b>dialer</b>.</dd>
+</dl>
+
+<h3>Safe implicit intents: check before you start <span class="src">pp. 23–25</span></h3>
+<p>If <b>no installed app</b> can handle an implicit intent, <code>startActivity</code> throws an exception and the app crashes. So, <b>before starting an implicit activity, use the package manager to check</b> that some package has a matching activity <span class="src">p. 24</span>.</p>
+<pre><code class="language-java">// Action only, no data (p. 23): user pressed Call, start an Activity that can make a call
+Intent intent = new Intent(Intent.ACTION_CALL_BUTTON);
+if (intent.resolveActivity(getPackageManager()) != null) {   // is there any matching activity?
+    startActivity(intent);                                    // only then start it
+}</code></pre>
+<p><b>Sending an implicit intent with a data URI: three steps</b> <span class="src">p. 25</span></p>
+<pre><code class="language-java">// 1. Create an Intent for the action
+Intent intent = new Intent(Intent.ACTION_DIAL);
+// 2. Provide the data as a URI
+intent.setData(Uri.parse("tel:8005551234"));
+// 3. Start the Activity (after the safety check)
+if (intent.resolveActivity(getPackageManager()) != null) {
+    startActivity(intent);
+}</code></pre>
+<details class="explain"><summary>Explain simply: what resolveActivity checks</summary><div>
+<p>It asks Android: "if I sent this request now, is there at least one app that would answer?" It returns that app's component, or <code>null</code> if none. On a tablet with no phone app, a DIAL request has nobody to answer, so you skip <code>startActivity</code> instead of crashing.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes ("find the error" style)</div><ul>
+<li>Slide p. 24 declares <code>Intent myIntent = …</code> but then tests <code>intent.resolveActivity(…)</code>: a variable-name mismatch, so it would not compile. Use the same name in all three lines.</li>
+<li>Forgetting <code>Uri.parse(…)</code>: the constructor needs a <code>Uri</code>, not a plain <code>String</code>.</li>
+<li>Curly quotes (“tel:555-2368”) copied from slides are not valid Java; use straight quotes <code>"</code>.</li>
+<li><code>ACTION_DIAL</code> only <b>opens</b> the dialer with the number filled in; the user still presses call.</li>
+</ul></div>

@@ -1,0 +1,230 @@
+=== mcq | sub=13.1 | src=gen | marks=1
+Q: Which approach shows a map <b>without</b> needing a Google Maps API key?
+- Adding a MapFragment to the layout || A MapFragment uses the Maps SDK, which needs an API key in the manifest.
+- Creating a Google Maps Views Activity || This template embeds the SDK map and needs the API key.
+* Using a Google Maps intent || Correct: the intent opens the installed Google Maps app, so no key is required (p. 3).
+- Calling setMapType on a GoogleMap || Any GoogleMap object comes from the SDK, which needs a key.
+E: Intent = hand over to the Google Maps app (no key). SDK = map inside your own activity (key required).
+
+=== mcq | sub=13.1 | src=gen | marks=1
+Q: In <code>AndroidManifest.xml</code>, the Maps API key is placed in a <code>&lt;meta-data&gt;</code> element whose <code>android:name</code> is:
+* com.google.android.geo.API_KEY || Correct: the Maps SDK reads the key from this meta-data name (pp. 4, 10).
+- android.permission.GOOGLE_MAPS_KEY || That is not a real name; permissions use &lt;uses-permission&gt;.
+- com.google.android.maps.KEY || Close, but the slide's name contains "geo.API_KEY".
+- com.google.gms.play.MAP_KEY || Not the name used on the slides.
+E: <code>&lt;meta-data android:name="com.google.android.geo.API_KEY" android:value="YOUR_API_KEY"/&gt;</code>
+
+=== tf | sub=13.1 | src=gen
+Q: A GoogleMap object can be created directly with <code>new GoogleMap()</code> inside <code>onCreate()</code>.
+ANS: false
+FIX: You cannot instantiate GoogleMap directly; you obtain it from a MapFragment or MapView (received in <code>onMapReady(GoogleMap)</code>).
+E: Highlighted rule on p. 18.
+
+=== tf | sub=13.1 | src=gen
+Q: Like a View, a GoogleMap can only be read and modified from the main thread; calling its methods from another thread results in an exception.
+ANS: true
+E: Highlighted note on p. 18; same rule as UI widgets in Lecture 14.
+
+=== blank | sub=13.1 | src=gen
+Q: Once an <code>OnMapReadyCallback</code> is set on a MapFragment or MapView, the ______ method is triggered when the map is ready to be used.
+ANS: onMapReady | onMapReady() | onMapReady(GoogleMap)
+E: p. 7: <code>onMapReady(GoogleMap googleMap)</code> receives the ready map.
+
+=== mcq | sub=13.2 | src=past:recollected-final Q-maps | marks=1
+Q: In the map code, what does this line do?<pre class="q-code-block"><code>mMap.addMarker(new MarkerOptions().position(latLng).title("IAU Campus"));</code></pre>
+- Moves the camera so IAU Campus is centered || Centering is done by moveCamera/animateCamera.
+- Converts the name IAU Campus to coordinates || That is geocoding with Geocoder.getFromLocationName.
+- Draws a circle of radius latLng around IAU || Circles use addCircle with CircleOptions and a radius in meters.
+* Adds a marker titled IAU Campus at latLng || Correct: a marker with that title is placed at the given coordinates.
+E: Recollected past finals asked to comment the addMarker line: "add a marker with a title at the coordinates".
+
+=== mcq | sub=13.2 | src=gen | marks=1
+Q: What does <code>.snippet("CCSIT")</code> add to a marker?
+- A green colour for the marker icon || Colour is set by .icon(BitmapDescriptorFactory.defaultMarker(...)).
+* Extra text shown when it is tapped || Correct: snippet displays more data over the marker when tapped (p. 13).
+- A circle of 5 km around the marker || Circles are separate objects added with addCircle.
+- The latitude and longitude of the marker || Position is set by .position(LatLng).
+E: Title = bold first line; snippet = extra line in the info window.
+
+=== mcq | sub=13.2 | src=gen | marks=1
+Q: In <code>new CircleOptions().center(p).radius(1000)</code>, the radius is measured in:
+- Pixels on the screen || The radius is a real-world distance, not screen pixels.
+* Meters || Correct: the radius of the circle is specified in meters (p. 16).
+- Kilometres || 1000 km would cover a whole country; the unit is smaller.
+- Degrees of latitude || Degrees are used for LatLng, not the radius.
+E: radius(1000) = 1 km; radius(5000) = 5 km.
+
+=== tf | sub=13.2 | src=gen
+Q: The default stroke (outline) colour of a circle is red (0xffff0000).
+ANS: false
+FIX: The default stroke colour is black (<code>0xff000000</code>).
+E: p. 16: "Stroke Color - the color of the circle outline - default value is black (0xff000000)."
+
+=== tf | sub=13.2 | src=gen
+Q: LatLng is an immutable class that stores latitude and longitude in degrees.
+ANS: true
+E: p. 32: immutable pair of coordinates stored as degrees.
+
+=== mcq | sub=13.2 | src=gen | marks=1
+Q: What is the output of this code?<pre class="q-code-block"><code>Circle circle = mMap.addCircle(new CircleOptions()
+        .center(new LatLng(26.3564625, 50.1774613))
+        .radius(5000)
+        .strokeColor(Color.BLUE)
+        .fillColor(Color.GREEN));
+mMap.clear();</code></pre>
+- A green circle with a blue outline || The circle is removed straight after it is added.
+- A blue circle with a green outline || Stroke = outline (blue), fill = inside (green); and it is cleared anyway.
+- A compile error caused by clear() || clear() is a valid GoogleMap method.
+* A plain map with no circle on it || Correct: clear() removes everything from the map (p. 17).
+E: clear() removes all markers, circles and other shapes.
+
+=== mcq | sub=13.2 | src=gen | marks=1
+Q: Which line contains the error?<pre class="q-code-block"><code>1  Circle circle = mMap.addCircle(new CircleOptions()
+2      .center(new LatLng(26.3564625, 50.1774613))
+3      .radius(1000)
+4      .strokeColor(Color.RED),
+5      .fillColor(Color.GREEN));</code></pre>
+* Line 4, a comma breaks the method chain || Correct: chained calls use dots only; remove the comma.
+- Line 2, LatLng cannot be created inline || Creating a LatLng inline inside center() is fine.
+- Line 3, the radius must be a String || radius takes a number (meters).
+- Line 5, fillColor is not a CircleOptions method || fillColor sets the inside colour of the circle.
+E: The slide (p. 16) has this exact comma typo.
+
+=== blank | sub=13.2 | src=gen
+Q: To draw a marker in green, call <code>.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.______))</code>.
+ANS: HUE_GREEN
+E: p. 15: LinkedIn marker is green; the others stay the default red.
+
+=== calc | sub=13.2 | src=gen | marks=2
+Q: <p>A program creates <code>new LatLng(-100, 200)</code>. LatLng clamps latitude to $[-90, 90]$ and normalizes longitude to $[-180, 180)$. What latitude and longitude are stored?</p>
+ANS: Latitude = -90
+ANS: Longitude = -160
+S: <ol class="steps"><li><b>Given:</b> latitude $= -100$, longitude $= 200$.</li><li><b>Rule:</b> latitude is clamped (cut at the edge); longitude wraps by $360$.</li><li><b>Latitude:</b> $-100 &lt; -90$ → clamp to $-90$.</li><li><b>Longitude:</b> $200 \ge 180$ → $200 - 360 = -160$, inside $[-180, 180)$.</li><li><b>Answer:</b> $(-90, -160)$.</li></ol>
+E: p. 33: latitude clamped between −90 and +90 inclusive; longitude normalized to −180 inclusive, +180 exclusive.
+
+=== calc | sub=13.2 | src=gen | marks=1
+Q: <p>What longitude does <code>new LatLng(10, 180)</code> store?</p>
+ANS: Longitude = -180
+S: <ol class="steps"><li><b>Given:</b> longitude $= 180$.</li><li><b>Rule:</b> the range is $[-180, 180)$: $-180$ is included, $+180$ is <b>excluded</b>.</li><li><b>Wrap:</b> $180 - 360 = -180$.</li><li><b>Answer:</b> $-180$ (the same meridian).</li></ol>
+E: Edge case of "180 exclusive" on p. 33.
+
+=== mcq | sub=13.3 | src=gen | marks=1
+Q: Which map type shows <b>satellite maps with a transparent layer of major streets</b>?
+- MAP_TYPE_SATELLITE || Satellite maps have no labels.
+- MAP_TYPE_TERRAIN || Terrain shows relief, not satellite photos.
+* MAP_TYPE_HYBRID || Correct: hybrid = satellite + transparent street layer (constant 4).
+- MAP_TYPE_NORMAL || Normal is the basic road map.
+E: NONE 0, NORMAL 1, SATELLITE 2, TERRAIN 3, HYBRID 4.
+
+=== mcq | sub=13.3 | src=gen | marks=1
+Q: What is the constant value of <code>GoogleMap.MAP_TYPE_NONE</code>?
+- 1 || 1 is MAP_TYPE_NORMAL.
+- 2 || 2 is MAP_TYPE_SATELLITE.
+- 4 || 4 is MAP_TYPE_HYBRID.
+* 0 || Correct: NONE = 0, no base map tiles (p. 36).
+E: NONE shows no base tiles; only your own markers/shapes would be visible.
+
+=== blank | sub=13.3 | src=gen
+Q: To make the map smoothly zoom in, call <code>mMap.animateCamera(CameraUpdateFactory.______());</code>
+ANS: zoomIn
+E: p. 41: zoomIn() / zoomOut().
+
+=== mcq | sub=13.3 | src=gen | marks=1
+Q: An app only needs the user's <b>approximate</b> location. Which permission should it declare?
+- ACCESS_FINE_LOCATION || FINE gives the most precise location; not needed here.
+* ACCESS_COARSE_LOCATION || Correct: COARSE returns the device's approximate location (p. 23).
+- ACCESS_NETWORK_STATE || That checks network availability, not location.
+- android.permission.INTERNET || INTERNET allows network access, not location.
+E: Precise location → declare both COARSE and FINE.
+
+=== tf | sub=13.3 | src=gen
+Q: The <code>&lt;uses-permission&gt;</code> element must be placed inside the <code>&lt;application&gt;</code> element.
+ANS: false
+FIX: <code>&lt;uses-permission&gt;</code> must be a direct child of the <code>&lt;manifest&gt;</code> root element.
+E: p. 25.
+
+=== tf | sub=13.3 | src=gen
+Q: <code>mMap.setMyLocationEnabled(true)</code> requires location permissions.
+ANS: true
+E: p. 22: "This needs permissions: location permissions."
+
+=== mcq | sub=13.3 | src=gen | marks=1
+Q: Which pair of permissions is listed for <b>network transactions</b> of a map app (besides location)?
+- CAMERA and RECORD_AUDIO || Not related to maps on the slides.
+- READ_CONTACTS and CALL_PHONE || Not map permissions.
+* INTERNET and ACCESS_NETWORK_STATE || Correct: p. 26 lists these for network transactions.
+- WRITE_EXTERNAL_STORAGE and WAKE_LOCK || Not listed on p. 26.
+E: p. 26: INTERNET, ACCESS_NETWORK_STATE, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION.
+
+=== blank | sub=13.4 | src=gen
+Q: ______ is the process of transforming a street address or other description of a location into a (latitude, longitude) coordinate.
+ANS: Geocoding | geocoding | forward geocoding
+E: Reverse geocoding goes the other way: coordinates → (partial) address.
+
+=== mcq | sub=13.4 | src=gen | marks=1
+Q: Which Geocoder method performs <b>reverse geocoding</b>?
+* getFromLocation(lat, lng, maxResults) || Correct: coordinates → addresses around that point.
+- getFromLocationName(name, maxResults) || That is forward geocoding: name → coordinates.
+- isPresent() with no arguments || isPresent only checks whether a backend is implemented.
+- newLatLng(lat, lng) on the camera || That is CameraUpdateFactory, not Geocoder.
+E: Both geocoding methods return List&lt;Address&gt;.
+
+=== mcq | sub=13.4 | src=gen | marks=1
+Q: <code>getFromLocationName()</code> throws an <code>IOException</code> when:
+* the network is unavailable || Correct: IOException = network unavailable or another I/O problem.
+- the location name is null || A null name throws IllegalArgumentException.
+- no matching place is found || No match returns null or an empty list, not an exception.
+- maxResults is larger than 5 || 1–5 is only a recommendation.
+E: p. 31: IllegalArgumentException (null name), IOException (network / I/O).
+
+=== tf | sub=13.4 | src=gen
+Q: Because <code>getFromLocationName()</code> blocks while doing a network lookup, it may be useful to call it from a thread separate from the primary UI thread.
+ANS: true
+E: p. 31 documentation of the method.
+
+=== tf | sub=13.4 | src=gen
+Q: Geocoder results are always guaranteed to be meaningful and correct.
+ANS: false
+FIX: Results are a best guess and are not guaranteed to be meaningful or correct.
+E: p. 31.
+
+=== mcq | sub=13.4 | src=gen | marks=1
+Q: What is wrong with the slide's condition <code>if (location != null || !location.equals(""))</code>?
+- equals cannot compare a String with "" || equals("") is a valid empty-string test.
+- != cannot be used with String objects || Comparing a reference with null using != is correct.
+* Use AND (&amp;&amp;) instead of OR || Correct: with OR, a null location reaches location.equals("") and throws a NullPointerException.
+- The condition should use the ! operator twice || Adding more negation doesn't fix the logic.
+E: Correct check: <code>location != null &amp;&amp; !location.equals("")</code>.
+
+=== essay | sub=13.4 | src=past:recollected-final Q-maps | marks=2
+Q: <p>Write a comment that explains each numbered line of the following code.</p><pre class="q-code-block"><code>1  Geocoder geocoder = new Geocoder(this);
+2  List&lt;Address&gt; addressList = geocoder.getFromLocationName("Dammam", 1);
+3  Address address = addressList.get(0);
+4  String country = address.getCountryName();
+5  LatLng latLng = new LatLng(address.getLatitude(), address.getLongitude());
+6  mMap.addMarker(new MarkerOptions().position(latLng).title(country));
+7  mMap.animateCamera(CameraUpdateFactory.newLatLng(latLng));</code></pre>
+R: Line 1: creates a Geocoder (with the activity as Context) used to convert an address/place name to coordinates
+R: Line 2: geocoding: searches the place name "Dammam" and returns a list of at most 1 matching Address
+R: Line 3: takes the first (best) Address from the list
+R: Line 4: gets the country name of that address (e.g. Saudi Arabia)
+R: Line 5: reads the latitude and longitude of the address and stores them as a LatLng point
+R: Lines 6–7: add a marker titled with the country name at those coordinates, then move (animate) the camera to it
+M: <table class="data"><thead><tr><th>Line</th><th>Comment</th></tr></thead><tbody><tr><td>1</td><td>Create a Geocoder object (needs a Context: this activity) that converts addresses/place names into coordinates and back.</td></tr><tr><td>2</td><td>Geocoding: look up the string "Dammam" and return a list of at most <b>1</b> Address that matches it (network lookup).</td></tr><tr><td>3</td><td>Get the first (best) result from the returned list.</td></tr><tr><td>4</td><td>Get the <b>country name</b> of the found address ("Saudi Arabia").</td></tr><tr><td>5</td><td>Read the address's <b>latitude</b> and <b>longitude</b> and store them as a LatLng point.</td></tr><tr><td>6</td><td>Add a <b>marker</b> at that LatLng with the country name as its title.</td></tr><tr><td>7</td><td>Move the camera with an animation so the marker's location is centered on the screen.</td></tr></tbody></table>
+E: Recollected question (exact code/numbering reconstructed from student memory): the past finals printed a Geocoder/getFromLocationName/getCountryName/addMarker listing in a table and asked for a comment per line (2 marks).
+
+=== essay | sub=13.4 | src=twin:recollected-final Q-maps | marks=2
+Q: <p>Comment each numbered line, then name <b>two</b> things that could make line 4 crash and how to prevent them.</p><pre class="q-code-block"><code>1  Geocoder geocoder = new Geocoder(this);
+2  List&lt;Address&gt; list = null;
+3  try { list = geocoder.getFromLocationName("London", 1); } catch (IOException e) { e.printStackTrace(); }
+4  Address a = list.get(0);
+5  LatLng p = new LatLng(a.getLatitude(), a.getLongitude());
+6  mMap.addMarker(new MarkerOptions().position(p).title(" Marker"));
+7  mMap.moveCamera(CameraUpdateFactory.newLatLng(p));</code></pre>
+R: 1 creates the Geocoder; 2 initializes the list to null; 3 geocodes "London" (max 1 result) and catches IOException (no network / I/O error)
+R: 4 takes the first Address; 5 builds a LatLng from its latitude/longitude
+R: 6 adds a marker titled " Marker" at p; 7 centers the camera on p instantly (moveCamera, no animation)
+R: Crash 1: list is still null after an IOException → NullPointerException
+R: Crash 2: no match → empty list → get(0) throws IndexOutOfBoundsException; prevent with if (list != null &amp;&amp; !list.isEmpty())
+M: <p><b>1</b> Create a Geocoder for this activity. <b>2</b> Declare the result list and initialise it to null. <b>3</b> Forward-geocode "London", asking for at most 1 Address; if the network is unavailable an IOException is caught and printed. <b>4</b> Take the first Address. <b>5</b> Make a LatLng from its latitude and longitude. <b>6</b> Put a marker titled " Marker" at that point. <b>7</b> Jump the camera to that point (no animation).</p><p><b>Crash risks at line 4:</b> (a) after an IOException the list is still <code>null</code>, so <code>list.get(0)</code> throws a NullPointerException; (b) if nothing matches, the method returns an empty list (or null), so <code>get(0)</code> fails. Prevent both with <code>if (list != null &amp;&amp; !list.isEmpty()) { … }</code>.</p>
+E: Twin of the comment-each-line question, adding the "find the error" angle from p. 31's return/throws rules.

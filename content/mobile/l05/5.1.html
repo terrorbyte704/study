@@ -1,0 +1,70 @@
+<h3>What is an intent? <span class="src">pp. 2, 4–6</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>An <b>Intent</b> is an <b>abstract description of an operation to be performed</b>. It is an <b>object used to request an action from another app component via the Android system</b> <span class="src">p. 5</span>. It is Android's <b>inter-application message-passing framework</b>: an object with a message content <span class="src">p. 2</span>.</p></div>
+<figure class="fig"><svg viewBox="0 0 600 170" width="600" role="img" aria-label="Originator sends an Intent to the Android System, which delivers the action to an app component">
+<g font-size="12.5">
+<rect x="20" y="55" width="140" height="56" rx="8" class="f-card"/><rect x="20" y="55" width="140" height="56" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="90" y="80" text-anchor="middle" font-weight="700">Originator</text><text x="90" y="98" text-anchor="middle" font-size="11">(your activity)</text>
+<rect x="230" y="55" width="140" height="56" rx="8" class="f-card"/><rect x="230" y="55" width="140" height="56" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="300" y="80" text-anchor="middle" font-weight="700">Android System</text><text x="300" y="98" text-anchor="middle" font-size="11">finds the receiver</text>
+<rect x="440" y="55" width="140" height="56" rx="8" class="f-card"/><rect x="440" y="55" width="140" height="56" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="510" y="80" text-anchor="middle" font-weight="700">App component</text><text x="510" y="98" text-anchor="middle" font-size="11">activity / service / receiver</text>
+<line x1="160" y1="83" x2="226" y2="83" class="s-line" stroke-width="2"/><polygon points="226,78 230,83 226,88" class="f-muted"/>
+<line x1="370" y1="83" x2="436" y2="83" class="s-line" stroke-width="2"/><polygon points="436,78 440,83 436,88" class="f-muted"/>
+<text x="195" y="72" text-anchor="middle" class="f-accent2" font-weight="700">Intent</text>
+<text x="405" y="72" text-anchor="middle" class="f-accent" font-weight="700">Action</text>
+<text x="300" y="145" text-anchor="middle" font-size="11.5">The sender never calls the other component directly: it hands a message to Android.</text>
+</g></svg><figcaption>Redrawn from p. 5: the originator sends an Intent; the Android system turns it into an action on the right component.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what "message passing" means here</summary><div>
+<p>Think of an intent as a <b>written request slip</b>, like "please SHOW this web page" or "please DIAL this number". Your screen fills in the slip and hands it to Android (the post office). Android finds a component that can do the job and gives it the slip. Your code never needs to know which app actually does it.</p></div></details>
+<ul>
+<li><b>Activities, services and broadcast receivers are started by intents</b> <span class="src">p. 2</span>, e.g. VIEW, CALL, PLAY.</li>
+<li>The <b>system matches</b> the intent with the activity that can best provide the service; activities and intent receivers <b>describe which intents they can service</b> <span class="src">p. 2</span>.</li>
+<li>Intents are a message-passing mechanism that works <b>both within your application and between applications</b> <span class="src">p. 6</span>. Read more: <a href="https://developer.android.com/reference/android/content/Intent.html">Intent reference</a>, <a href="https://developer.android.com/guide/components/fundamentals.html#Components">app components</a>.</li>
+</ul>
+
+<h3>Three things you can do with intents <span class="src">pp. 7–8, 12–14</span></h3>
+<div class="grid">
+<div class="tile"><h4>1. Explicitly start</h4><p>Start a particular <b>Service or Activity using its class name</b>. The most common use: bind your own components and build a <b>workflow of screens</b> <span class="src">p. 14</span>.</p></div>
+<div class="tile"><h4>2. Request an action on data</h4><p>Start an Activity or Service to <b>perform an action with (or on) a particular piece of data</b>, e.g. view a web page, dial a number.</p></div>
+<div class="tile"><h4>3. Broadcast an event</h4><p><b>Broadcast that an event has occurred</b> across the system. Apps register <b>Broadcast Receivers</b> to listen for and react to these <b>Broadcast Intents</b> <span class="src">p. 12</span>.</p></div>
+</div>
+<ul>
+<li>Intents support interaction among <b>any</b> application components installed on the device, no matter which app they belong to. This turns the device from a collection of <b>independent components</b> into a <b>single, interconnected system</b> <span class="src">p. 8</span>.</li>
+<li>Broadcasts enable <b>event-driven applications</b> based on internal, system or third-party events <span class="src">p. 12</span>.</li>
+<li>Android itself broadcasts intents for <b>system events</b> such as changes in <b>Internet connectivity</b> or <b>battery charge level</b>. Native apps like the <b>Phone Dialer</b> and <b>SMS Manager</b> register components that listen for broadcasts such as "incoming phone call" or "SMS message received" and react <span class="src">p. 13</span>.</li>
+</ul>
+
+<h3>Which method sends the intent to which component? <span class="src">p. 17</span></h3>
+<table class="compare"><thead><tr><th>Method</th><th>Delivers the intent to</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><a href="https://developer.android.com/reference/android/content/Context.html#startActivity(android.content.Intent)"><code>startActivity(intent)</code></a></td><td><b>Activity</b></td><td>launch a screen</td></tr>
+<tr><td><a href="https://developer.android.com/reference/android/content/Context.html#sendBroadcast(android.content.Intent)"><code>sendBroadcast(intent)</code></a> (slide: "broadcastIntent")</td><td>any interested <b>BroadcastReceiver</b></td><td>announce an event</td></tr>
+<tr><td><code>startService(intent)</code> / <code>bindService(intent, ServiceConnection, int)</code></td><td>background <b>Service</b></td><td>communicate with a background service</td></tr>
+</tbody></table>
+
+<h3>Intent structure: action + data <span class="src">pp. 18–19</span></h3>
+<div class="grid two">
+<div class="tile"><h4>action</h4><p>The <b>general action</b> to be performed, e.g. <code>ACTION_VIEW</code>, <code>ACTION_EDIT</code>, <code>ACTION_MAIN</code>.</p></div>
+<div class="tile"><h4>data</h4><p>The <b>data to operate on</b>, such as a person record in the contacts database, <b>expressed as a <a href="https://developer.android.com/reference/android/net/Uri.html">Uri</a></b>.</p></div>
+</div>
+<p>Example action/data pairs (constructor <code>Intent(String action, Uri uri)</code>):</p>
+<table class="compare"><thead><tr><th>Action</th><th>Data (URI)</th><th>What happens</th></tr></thead><tbody>
+<tr><td><code>ACTION_VIEW</code></td><td><code>content://contacts/people/1</code></td><td>display information about the person whose identifier is "1"</td></tr>
+<tr><td><code>ACTION_VIEW</code></td><td><code>tel:123</code></td><td>display the phone dialer with the number filled in</td></tr>
+<tr><td><code>ACTION_VIEW</code></td><td><code>mailto:</code> URI</td><td>bring up a compose window filled with the URI's information</td></tr>
+<tr><td><code>ACTION_DIAL</code></td><td><code>content://contacts/people/1</code></td><td>display the dialer with the person filled in</td></tr>
+<tr><td><code>ACTION_DIAL</code></td><td><code>tel:123</code></td><td>display the dialer with the number filled in</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: what a URI is and why the scheme matters</summary><div>
+<p>A URI is an address for a piece of data. The part before the colon is the <b>scheme</b>: <code>http:</code> means a web page, <code>tel:</code> a phone number, <code>mailto:</code> an e-mail address, <code>content:</code> a record inside a content provider. The same action (VIEW) does different things depending on the scheme: a web page opens in the browser, a phone number opens in the dialer.</p></div></details>
+
+<h3>Public constructors <span class="src">p. 20</span></h3>
+<table class="compare"><thead><tr><th>Constructor</th><th>Creates</th></tr></thead><tbody>
+<tr><td><code>Intent()</code></td><td>an empty intent</td></tr>
+<tr><td><code>Intent(Intent o)</code></td><td>a copy of another intent (copy constructor)</td></tr>
+<tr><td><code>Intent(String action)</code></td><td>an intent with a given action</td></tr>
+<tr><td><code>Intent(String action, Uri uri)</code></td><td>an intent with a given action and data URL → typical <b>implicit</b> intent</td></tr>
+<tr><td><code>Intent(Context packageContext, Class&lt;?&gt; cls)</code></td><td>an intent for a <b>specific component</b> → typical <b>explicit</b> intent</td></tr>
+<tr><td><code>Intent(String action, Uri uri, Context packageContext, Class&lt;?&gt; cls)</code></td><td>an intent for a specific component with a specified action and data</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect MCQs/blanks like "An intent is an ______ description of an operation to be performed" (<b>abstract</b>), "the two primary pieces of an intent are ______ and ______" (<b>action</b> and <b>data</b>), "data is expressed as a ______" (<b>Uri</b>), and "which method sends an intent to a BroadcastReceiver?" (<b>sendBroadcast</b>).</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Saying intents work only inside one app: they work <b>within and between</b> applications.</li><li>Mixing constructors: <code>(action, uri)</code> = implicit; <code>(context, Class)</code> = explicit.</li></ul></div>

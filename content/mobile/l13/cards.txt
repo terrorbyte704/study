@@ -1,0 +1,67 @@
+@13.1
+Q: Google Maps Intent vs Google Maps SDK: which needs an API key?
+A: Only the <b>SDK</b> (map inside your app). The Maps <b>intent</b> needs no API key: it opens the installed Google Maps application.
+
+@13.1
+Q: Where and how is the Maps API key declared?
+A: In <code>AndroidManifest.xml</code>: <code>&lt;meta-data android:name="com.google.android.geo.API_KEY" android:value="YOUR_API_KEY"/&gt;</code>.
+
+@13.1
+Q: What is <code>OnMapReadyCallback</code>?
+A: A callback interface for when the map is ready; once set on a MapFragment/MapView, <code>onMapReady(GoogleMap)</code> is triggered when the map is ready to be used.
+
+@13.1
+Q: Two highlighted rules of the GoogleMap class?
+A: You <b>cannot instantiate</b> it directly (obtain it from a MapFragment/MapView), and it can only be read/modified from the <b>main thread</b> (other threads → exception).
+
+@13.2
+Q: What is LatLng?
+A: An <b>immutable</b> class holding a latitude/longitude pair, stored in <b>degrees</b>; constructor <code>LatLng(double latitude, double longitude)</code>.
+
+@13.2
+Q: How does LatLng treat out-of-range values?
+A: Latitude is <b>clamped</b> to [−90, 90] inclusive; longitude is <b>normalized</b> to [−180, 180) (180 inclusive excluded).
+
+@13.2
+Q: What does <code>.snippet()</code> do on a marker?
+A: Displays more data (a second line) over the marker when it is tapped, under the title.
+
+@13.2
+Q: CircleOptions: unit of radius and default stroke colour?
+A: Radius in <b>meters</b>; center is a LatLng; stroke (outline) colour default is black <code>0xff000000</code>.
+
+@13.2
+Q: What does <code>mMap.clear()</code> do?
+A: Removes <b>everything</b> (markers, circles, shapes) from the map.
+
+@13.3
+Q: The five map-type constants and values?
+A: NONE = 0 (no tiles), NORMAL = 1 (basic), SATELLITE = 2 (no labels), TERRAIN = 3, HYBRID = 4 (satellite + major streets).
+
+@13.3
+Q: COARSE vs FINE location permission?
+A: <code>ACCESS_COARSE_LOCATION</code> = approximate location; <code>ACCESS_FINE_LOCATION</code> = as precise as possible (declare both when precise is needed).
+
+@13.3
+Q: How do you zoom in smoothly?
+A: <code>mMap.animateCamera(CameraUpdateFactory.zoomIn());</code> (zoomOut() for out).
+
+@13.3
+Q: Which permissions do network map transactions need?
+A: <code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code> (plus FINE/COARSE location).
+
+@13.4
+Q: Geocoding vs reverse geocoding?
+A: Geocoding: street address / description → (latitude, longitude). Reverse: (latitude, longitude) → (partial) address.
+
+@13.4
+Q: Which Geocoder method does forward geocoding and which reverse?
+A: Forward: <code>getFromLocationName(String locationName, int maxResults)</code>. Reverse: <code>getFromLocation(double latitude, double longitude, int maxResults)</code>. Both return <code>List&lt;Address&gt;</code>.
+
+@13.4
+Q: What does <code>Geocoder.isPresent()</code> return?
+A: true if <code>getFromLocation</code> and <code>getFromLocationName</code> are implemented (a backend service exists).
+
+@13.4
+Q: Exceptions thrown by <code>getFromLocationName</code>?
+A: <code>IllegalArgumentException</code> if locationName is null; <code>IOException</code> if the network is unavailable or another I/O problem occurs.

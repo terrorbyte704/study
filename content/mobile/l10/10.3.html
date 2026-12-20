@@ -1,0 +1,111 @@
+<h3>Two ways to register a receiver <span class="src">p. 13</span></h3>
+<table class="compare"><thead><tr><th></th><th>1. Static receiver</th><th>2. Dynamic receiver</th></tr></thead><tbody>
+<tr><td><b>Also called</b></td><td><b>Manifest-declared</b> receiver</td><td><b>Context-registered</b> receiver</td></tr>
+<tr><td><b>Where</b></td><td><code>AndroidManifest.xml</code>: a <code>&lt;receiver&gt;</code> tag with an <code>&lt;intent-filter&gt;</code></td><td>Java code, using the <b>app's or activity's context</b>: <code>registerReceiver(receiver, filter)</code></td></tr>
+<tr><td><b>Filter</b></td><td><code>&lt;action android:name="…"/&gt;</code> inside <code>&lt;intent-filter&gt;</code></td><td><code>new IntentFilter(Intent.ACTION_…)</code></td></tr>
+<tr><td><b>When it responds</b></td><td>Declared with the app (no code needed to start listening)</td><td><b>Only while the application is running</b> <span class="src">p. 27</span></td></tr>
+<tr><td><b>Unregister?</b></td><td>No call needed</td><td><b>Yes</b>: <code>unregisterReceiver(receiver)</code></td></tr>
+<tr><td><b>System broadcasts on Android 8.0+</b></td><td>Most are <b>not delivered</b> (except the exceptions list)</td><td>Delivered: the recommended way (10.2)</td></tr>
+<tr><td><b>Manifest entry?</b></td><td>Required</td><td><b>Not needed</b> <span class="src">p. 35</span></td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Classic blank: "A broadcast receiver can be registered <b>statically</b> (in the manifest) or <b>dynamically</b> (in code with <code>registerReceiver()</code>)". Also asked descriptively: <b>why register</b> (an unregistered receiver will not respond to any broadcast) and <b>why unregister</b> (otherwise the system reports a <b>leaked broadcast receiver</b> / the receiver leaks out of the activity context).</p></div>
+
+<h3>Dynamic registration in code <span class="src">pp. 27–29, 35</span></h3>
+<p>A receiver registered programmatically responds to Broadcast Intents <b>only when the application is running</b>.</p>
+<ul>
+<li><b>Register</b> your receiver in <code>onCreate()</code> or <code>onResume()</code>: <code>registerReceiver(receiver, filter);</code></li>
+<li><b>Unregister</b> in <code>onDestroy()</code> or <code>onPause()</code> or <code>onStop()</code>: <code>unregisterReceiver(receiver);</code></li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 700 200" width="700" role="img" aria-label="Pair registerReceiver and unregisterReceiver with matching lifecycle callbacks">
+<g font-size="12" text-anchor="middle">
+<rect x="20" y="20" width="150" height="40" rx="8" class="f-accent2" opacity=".85"/><text x="95" y="45" font-weight="700">onCreate()</text>
+<rect x="190" y="20" width="150" height="40" rx="8" class="f-accent2" opacity=".85"/><text x="265" y="45" font-weight="700">onResume()</text>
+<rect x="360" y="20" width="150" height="40" rx="8" class="f-warn" opacity=".85"/><text x="435" y="45" font-weight="700">onPause()</text>
+<rect x="530" y="20" width="150" height="40" rx="8" class="f-warn" opacity=".85"/><text x="605" y="45" font-weight="700">onDestroy()</text>
+<text x="180" y="80" font-size="11">registerReceiver(…) here</text><text x="520" y="80" font-size="11">unregisterReceiver(…) here</text>
+<path d="M95,62 C95,170 605,170 605,62" fill="none" class="s-accent" stroke-width="2.5"/>
+<text x="350" y="160" font-size="11.5">onCreate ↔ onDestroy: prevents LEAKING the receiver out of the activity context</text>
+<path d="M265,62 C265,120 435,120 435,62" fill="none" class="s-hot" stroke-width="2.5"/>
+<text x="350" y="112" font-size="11.5">onResume ↔ onPause: prevents registering it MULTIPLE times</text>
+<text x="350" y="192" font-size="10.5" class="f-muted">(onStop() is also listed as a place to unregister)</text>
+</g></svg><figcaption>Always unregister in the callback that mirrors the one you registered in (p. 29).</figcaption></figure>
+<div class="callout note"><div class="callout-title">📝 Note <span class="src">p. 29</span></div><p>If you register a receiver in <code>onCreate(Bundle)</code> using the activity's context, you should unregister it in <code>onDestroy()</code> to <b>prevent leaking the receiver out of the activity context</b>. If you register a receiver in <code>onResume()</code>, you should unregister it in <code>onPause()</code> to <b>prevent registering it multiple times</b>.</p></div>
+<details class="explain"><summary>Explain simply: what a "leaked receiver" is</summary><div>
+<p>Registering is like giving the post office your address. If the activity is destroyed but you never cancel (unregister), the post office still holds a reference to a "house" that no longer exists. Android notices this and logs an error that the activity <b>has leaked IntentReceiver …</b>; memory is wasted. And because <code>onResume()</code> runs every time the user comes back to the screen, registering there without unregistering in <code>onPause()</code> would sign you up again and again.</p></div></details>
+<p>Minimal dynamic registration <span class="src">p. 35</span> (no manifest receiver is needed):</p>
+<pre><code class="language-java">// Register receiver dynamically
+IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED); // which event to listen for
+registerReceiver(batteryReceiver, filter);                             // start listening (needs a Context)</code></pre>
+
+<h3>Worked example: battery level, registered dynamically <span class="src">pp. 36–37</span></h3>
+<p>Layout: a centered vertical LinearLayout with one TextView <code>@+id/batteryText</code> (text "Battery Level", 25sp).</p>
+<pre><code class="language-xml">&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center"&gt;
+    &lt;TextView android:id="@+id/batteryText"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Battery Level" android:textSize="25sp" /&gt;
+&lt;/LinearLayout&gt;</code></pre>
+<pre><code class="language-java">public class MainActivity extends AppCompatActivity {
+    TextView batteryText;
+    // Create the receiver (anonymous inner class: no separate .java file)
+    BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            int level = intent.getIntExtra("level", -1);         // read the extra "level"; -1 if missing
+            batteryText.setText("Battery Level: " + level + "%"); // show it on screen
+        }
+    };
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        batteryText = findViewById(R.id.batteryText);
+        // Register receiver dynamically
+        IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+        registerReceiver(batteryReceiver, filter);   // registered in onCreate …
+    }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Unregister receiver
+        unregisterReceiver(batteryReceiver);         // … so unregistered in onDestroy
+    }
+}</code></pre>
+<details class="explain"><summary>Explain simply: getIntExtra("level", -1)</summary><div>
+<p>The battery broadcast carries a number called <code>"level"</code> inside the Intent. <code>getIntExtra</code> reads it. The second argument, <code>-1</code>, is a "default" returned if the number is missing, so the app shows −1 instead of crashing. If the extra says 80, the screen shows "Battery Level: 80%".</p></div></details>
+
+<h3>Static registration in the manifest <span class="src">pp. 30–34</span></h3>
+<p>To include a Broadcast Receiver in the application manifest, add a <b><code>receiver</code> tag within the <code>application</code> node</b>, specifying the <b>class name</b> of the receiver. The receiver node needs an <b><code>intent-filter</code></b> tag that specifies the <b>action string</b> being listened for.</p>
+<pre><code class="language-xml">&lt;!-- inside &lt;application&gt; … &lt;/application&gt; --&gt;
+&lt;!-- name = class name of the receiver; exported="true" = may receive broadcasts from outside the app --&gt;
+&lt;receiver
+    android:name=".MyReceiver"
+    android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;!-- the action string (event) this receiver listens for --&gt;
+        &lt;action android:name="android.intent.action.AIRPLANE_MODE" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/receiver&gt;</code></pre>
+<p>The receiver class for the airplane-mode example <span class="src">p. 30</span>:</p>
+<pre><code class="language-java">public class MyReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (Intent.ACTION_AIRPLANE_MODE_CHANGED.equals(intent.getAction())) { // is this the event we want?
+            boolean isOn = intent.getBooleanExtra("state", false);            // extra "state": new mode
+            if (isOn) {
+                Toast.makeText(context, "Airplane Mode ON", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(context, "Airplane Mode OFF", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+}</code></pre>
+<p>The <code>MainActivity</code> of this example <span class="src">p. 31</span> only calls <code>super.onCreate()</code> and <code>setContentView(R.layout.activity_main)</code>: <b>no registration code</b>, because the receiver is declared in the manifest. Another static receiver <span class="src">p. 34</span> simply shows <code>Toast.makeText(context, "Intent Detected.", Toast.LENGTH_LONG).show();</code>.</p>
+<details class="explain"><summary>Explain simply: intent.getAction() and .equals()</summary><div>
+<p><code>intent.getAction()</code> returns the event's name (the action string). Comparing it with the constant <code>Intent.ACTION_AIRPLANE_MODE_CHANGED</code> checks "is this envelope the airplane-mode one?" before reading its contents. Putting the constant first (<code>CONSTANT.equals(…)</code>) also avoids a crash if the action is null.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Registering dynamically but forgetting <code>unregisterReceiver()</code> → leaked receiver.</li>
+<li>Mismatched pairs: register in <code>onResume()</code> but unregister in <code>onDestroy()</code> → registered multiple times.</li>
+<li><code>&lt;receiver&gt;</code> goes <b>inside <code>&lt;application&gt;</code></b>, and the action goes inside <code>&lt;intent-filter&gt;</code>.</li>
+<li><code>registerReceiver</code> takes <b>two</b> things: the receiver object and an <code>IntentFilter</code>.</li></ul></div>

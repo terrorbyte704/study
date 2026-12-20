@@ -1,0 +1,41 @@
+<div class="grid two">
+<div class="tile"><h4>Storage options</h4><ul>
+<li><b>Files</b>: <code>FileOutputStream</code>+<code>OutputStreamWriter</code> write; <code>FileInputStream</code>+<code>InputStreamReader</code>+<code>BufferedReader.readLine()</code> read; file in <code>getFilesDir()</code>.</li>
+<li><b>Shared storage</b>: files shared with other apps (media, documents).</li>
+<li><b>Shared Preferences</b>: private primitive key/value; <code>getSharedPreferences(name, MODE_PRIVATE)</code> → <code>edit()</code> → <code>putX</code> → <code>apply()</code>; read <code>getString(key, default)</code>. Save in <code>onPause</code>, restore in <code>onCreate</code>. Not for passwords alone.</li>
+<li><b>Firebase</b>: Google backend cloud services (2011, bought 2014).</li>
+<li><b>SQLite</b>: local relational DB; share via Content Providers.</li></ul></div>
+<div class="tile"><h4>SQLite facts</h4><ul>
+<li>Small <b>C library</b>: self-contained, embeddable, zero-configuration SQL engine.</li>
+<li>Open source, embedded, most of SQL-92, ≈250 KB runtime, bundled with the app, no server/accounts/setup.</li>
+<li>Relaxed typing (type per value), ACID even after crashes, backup = copy file, size ≤ file-system limit.</li>
+<li>Users: Adobe, Apple, Mozilla, Google/Android, McAfee, Philips, PHP, Python. Consortium: Adobe, Bloomberg, Mozilla, Symbian.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>SQLiteDatabase method</th><th>Use</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>openOrCreateDatabase(name, MODE_PRIVATE, null)</code></td><td>open/create DB file</td><td>SQLiteDatabase</td></tr>
+<tr><td><code>execSQL(sql)</code></td><td>non-selection SQL (CREATE, DROP, INSERT…)</td><td>void</td></tr>
+<tr><td><code>rawQuery(sql, args)</code> / <code>query(…)</code></td><td>SELECT</td><td>Cursor</td></tr>
+<tr><td><code>insert(table, null, cv)</code></td><td>add row</td><td>long row id</td></tr>
+<tr><td><code>update(table, cv, where, args)</code></td><td>change rows</td><td>int count</td></tr>
+<tr><td><code>delete(table, where, args)</code></td><td>remove rows</td><td>int count</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Statement</th><th>Correct shape</th></tr></thead><tbody>
+<tr><td>CREATE</td><td><code>CREATE TABLE IF NOT EXISTS t (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(40))</code></td></tr>
+<tr><td>INSERT</td><td><code>INSERT INTO t (c1, c2) VALUES ('v1', 'v2')</code></td></tr>
+<tr><td>UPDATE</td><td><code>UPDATE t SET c1 = 'v1', c2 = 'v2' WHERE id = 5</code></td></tr>
+<tr><td>SELECT</td><td><code>SELECT c1, c2 FROM t WHERE … GROUP BY … HAVING … ORDER BY …</code></td></tr>
+<tr><td>DELETE</td><td><code>DELETE FROM t WHERE id = 5</code></td></tr>
+<tr><td>Java string</td><td><code>"… WHERE name = '" + n + "'"</code> (text) · <code>"… WHERE id = " + id</code> (number) · keep spaces at every <code>+</code></td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Cursor &amp; query()</h4><ul>
+<li><code>query(table, cols, where "c=?", args String[], groupBy, having, orderBy[, limit])</code>; null = all/none.</li>
+<li>Positional: isFirst/isLast/isBeforeFirst/isAfterLast · Navigation: moveToFirst/Last/Next/Previous, move(n) · Extraction: getInt/getString/getFloat/getBlob · Schema: getColumnName(s)/getColumnIndex/getColumnCount/getCount.</li>
+<li>Loop: <code>int i = c.getColumnIndex("name"); while (c.moveToNext()) { c.getString(i); }</code></li></ul></div>
+<div class="tile"><h4>SQLiteOpenHelper &amp; ContentValues</h4><ul>
+<li>Abstract helper: creation + version management; hides logic, caches DB.</li>
+<li><code>class H extends SQLiteOpenHelper</code>; constructor <code>super(context, DB_NAME, null, DB_VERSION)</code>; override <code>onCreate</code> (execSQL CREATE) &amp; <code>onUpgrade</code>.</li>
+<li><code>getWritableDatabase()</code> (may fail: disk/permission) vs <code>getReadableDatabase()</code> (read-only fallback).</li>
+<li>ContentValues = one row, column → value; <code>put(key, value)</code>; for insert &amp; update; delete needs only the row.</li>
+<li>Slide typos to fix: <code>Public</code>, <code>Super</code>, <code>CursorFactor</code>, curly quotes, <code>getWriteableDatabase</code>.</li></ul></div>
+</div>

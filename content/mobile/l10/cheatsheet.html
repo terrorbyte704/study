@@ -1,0 +1,23 @@
+<div class="grid two">
+<div class="tile"><h4>Broadcasts</h4><ul>
+<li>Message from the <b>system or apps</b> when an event occurs, <b>wrapped in an Intent</b>; the <b>action string identifies the event</b> (must be unique).</li>
+<li>Types: <b>system</b> (BOOT_COMPLETED once after boot, POWER_CONNECTED, BATTERY_LOW, DATE_CHANGED, REBOOT, HEADSET_PLUG) · <b>custom</b> (your app, e.g. "data downloaded").</li>
+<li>Sent anonymously with <code>sendBroadcast()</code>; crosses process boundaries; extends event-driven model between apps (network, docking, incoming calls).</li></ul></div>
+<div class="tile"><h4>Receiver</h4><ul>
+<li>App component; base class <code>BroadcastReceiver</code>.</li>
+<li><b>Steps:</b> 1) subclass + override <code>onReceive(Context, Intent)</code>; 2) <b>register</b> with an intent-filter (static/dynamic).</li>
+<li>onReceive runs on the <b>main thread</b>, few seconds max → else <b>Force Close</b>; long work → service.</li>
+<li>Android 8.0 / API 26: manifest receivers miss most system broadcasts (exceptions: BOOT_COMPLETED, TIMEZONE_CHANGED).</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>Static (manifest-declared)</th><th>Dynamic (context-registered)</th></tr></thead><tbody>
+<tr><td>Code</td><td><code>&lt;receiver android:name=".MyReceiver" android:exported="true"&gt;&lt;intent-filter&gt;&lt;action android:name="…"/&gt;</code> inside <code>&lt;application&gt;</code></td><td><code>registerReceiver(receiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED))</code> … <code>unregisterReceiver(receiver)</code></td></tr>
+<tr><td>Active</td><td>declared with the app</td><td>only while the app runs; no manifest entry</td></tr>
+<tr><td>Pairs</td><td>—</td><td>onCreate↔onDestroy (avoid <b>leak</b>) · onResume↔onPause (avoid <b>multiple</b> registration) · onStop also ok</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Send</th><th>Method</th><th>Key facts</th></tr></thead><tbody>
+<tr><td>Ordered</td><td><code>sendOrderedBroadcast(intent, perm)</code></td><td>one at a time; <code>android:priority</code> in intent-filter (higher first, ties arbitrary); propagate result / <code>abortBroadcast()</code></td></tr>
+<tr><td>Normal</td><td><code>sendBroadcast(intent)</code></td><td>all at once, undefined order; <b>most efficient</b>; no propagate, no abort</td></tr>
+<tr><td>Local</td><td><code>LocalBroadcastManager.getInstance(this).sendBroadcast(i)</code></td><td>same app only; no IPC → no security issues; efficient</td></tr>
+</tbody></table>
+<p><b>Security:</b> restrict with <code>intent.setPackage("pkg")</code>; <code>Context.RECEIVER_EXPORTED</code> (other apps can send) vs <code>RECEIVER_NOT_EXPORTED</code>; permissions: <code>sendBroadcast(intent, "com.example.MY_CUSTOM_PERMISSION")</code> + receiver's <code>&lt;uses-permission&gt;</code>. <b>Best practices:</b> unique namespace you own, restrict receivers, use permissions, prefer dynamic, no long operations.</p>
+<p><b>Extras:</b> <code>getIntExtra("level", -1)</code>, <code>getBooleanExtra("state", false)</code>, <code>getStringExtra("message")</code>, check <code>Intent.ACTION_X.equals(intent.getAction())</code>. <b>SMS (optional):</b> PDU = SMS industry format (array); <code>SmsMessage.createFromPdu(byte[], String)</code> (1-arg deprecated API 23), <code>getDisplayOriginatingAddress()</code>, <code>getDisplayMessageBody()</code>.</p>

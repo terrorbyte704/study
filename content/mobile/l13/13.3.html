@@ -1,0 +1,98 @@
+<h3>GoogleMap: constants and public methods <span class="src">pp. 19–20, 36</span></h3>
+<p>The map type is an <code>int</code> constant of the <code>GoogleMap</code> class (<code>public static final int</code>):</p>
+<table class="compare"><thead><tr><th>Constant</th><th>Value</th><th>What you see</th></tr></thead><tbody>
+<tr><td><code>MAP_TYPE_NONE</code></td><td>0</td><td><b>No base map tiles</b> (empty grid; only your markers/shapes)</td></tr>
+<tr><td><a href="https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap.html#MAP_TYPE_NORMAL"><code>MAP_TYPE_NORMAL</code></a></td><td>1</td><td><b>Basic maps</b>: typical road map (default)</td></tr>
+<tr><td><a href="https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap.html#MAP_TYPE_SATELLITE"><code>MAP_TYPE_SATELLITE</code></a></td><td>2</td><td><b>Satellite maps with no labels</b></td></tr>
+<tr><td><a href="https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap.html#MAP_TYPE_TERRAIN"><code>MAP_TYPE_TERRAIN</code></a></td><td>3</td><td><b>Terrain maps</b> (relief: mountains, valleys)</td></tr>
+<tr><td><code>MAP_TYPE_HYBRID</code></td><td>4</td><td><b>Satellite maps with a transparent layer of major streets</b></td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 640 130" width="640" role="img" aria-label="Five map types side by side">
+<g font-size="11" text-anchor="middle">
+<rect x="8" y="10" width="112" height="84" rx="6" class="f-card"/><rect x="8" y="10" width="112" height="84" rx="6" fill="none" class="s-muted" stroke-dasharray="4 3"/>
+<path d="M60,40 C50,40 47,52 60,70 C73,52 70,40 60,40 z" class="f-hot"/>
+<text x="64" y="112" font-weight="700">NONE · 0</text>
+<rect x="136" y="10" width="112" height="84" rx="6" class="f-card"/><rect x="136" y="10" width="112" height="84" rx="6" fill="none" class="s-muted"/>
+<line x1="136" y1="60" x2="248" y2="40" class="s-warn" stroke-width="4"/><line x1="180" y1="10" x2="200" y2="94" class="s-warn" stroke-width="3"/><text x="215" y="80" font-size="9">Dammam</text>
+<text x="192" y="112" font-weight="700">NORMAL · 1</text>
+<rect x="264" y="10" width="112" height="84" rx="6" class="f-accent2" opacity=".55"/><circle cx="300" cy="45" r="16" class="f-accent" opacity=".6"/><circle cx="345" cy="70" r="12" class="f-muted"/>
+<text x="320" y="112" font-weight="700">SATELLITE · 2</text>
+<rect x="392" y="10" width="112" height="84" rx="6" class="f-card"/><rect x="392" y="10" width="112" height="84" rx="6" fill="none" class="s-muted"/>
+<path d="M398,85 L425,45 L445,70 L470,30 L498,85 z" class="f-muted" opacity=".6"/><path d="M410,85 L430,58 L445,75" fill="none" class="s-accent2"/>
+<text x="448" y="112" font-weight="700">TERRAIN · 3</text>
+<rect x="520" y="10" width="112" height="84" rx="6" class="f-accent2" opacity=".55"/><circle cx="556" cy="45" r="16" class="f-accent" opacity=".6"/>
+<line x1="520" y1="60" x2="632" y2="40" class="s-warn" stroke-width="3"/><line x1="564" y1="10" x2="584" y2="94" class="s-warn" stroke-width="2"/>
+<text x="576" y="112" font-weight="700">HYBRID · 4</text>
+</g></svg><figcaption>Hybrid = satellite photo + a transparent street layer; satellite alone has no labels.</figcaption></figure>
+<div class="callout note"><div class="callout-title">📝 Note: two slightly different descriptions</div><p>The method page (p. 37) describes the allowed values as NORMAL = "basic map with roads", SATELLITE = "satellite view with roads", TERRAIN = "terrain view without roads". The constant table (pp. 19, 36) says SATELLITE = "<b>no labels</b>" and HYBRID = satellite + major streets. For the exam, use the constant table: <b>hybrid</b> is the one that adds streets.</p></div>
+<p><b>Public method summary (p. 20)</b> of <code>GoogleMap</code>, grouped:</p>
+<div class="grid two">
+<div class="tile"><h4>Add things (each returns the new object)</h4><p><code>addCircle(CircleOptions)</code> → Circle · <code>addGroundOverlay(GroundOverlayOptions)</code> → GroundOverlay · <code>addMarker(MarkerOptions)</code> → Marker · <code>addPolygon(PolygonOptions)</code> → Polygon · <code>addPolyline(PolylineOptions)</code> → Polyline · <code>addTileOverlay(TileOverlayOptions)</code> → TileOverlay</p></div>
+<div class="tile"><h4>Camera, clearing, querying</h4><p><code>animateCamera(CameraUpdate update)</code> (also with a <code>CancelableCallback</code>, and with <code>int durationMs</code> + callback) · <code>clear()</code> · <code>getCameraPosition()</code> · <code>getFocusedBuilding()</code> → IndoorBuilding · <code>getMapType()</code> → int · <code>getMaxZoomLevel()</code> / <code>getMinZoomLevel()</code> → float</p></div>
+</div>
+
+<h3>getMapType() and setMapType() <span class="src">pp. 37–38</span></h3>
+<table class="compare"><thead><tr><th>Method</th><th>Does</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>public final int getMapType()</code></td><td>Gets the type of map currently displayed. Returns: the map type (an int)</td><td><code>mMap.getMapType() == GoogleMap.MAP_TYPE_NORMAL</code></td></tr>
+<tr><td><code>public final void setMapType(int type)</code></td><td>Sets the type of map tiles that should be displayed. Parameter <code>type</code> = the type of map to display</td><td><code>mMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);</code></td></tr>
+</tbody></table>
+<pre><code class="language-java">public void onMapReady(GoogleMap googleMap) {                  // p. 21
+    mMap = googleMap;
+    LatLng iau = new LatLng(26.3564625, 50.1774613);
+    mMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);              // photo view, no labels
+    mMap.addMarker(new MarkerOptions().position(iau).title("IAU CAMPUS"));
+    mMap.moveCamera(CameraUpdateFactory.newLatLng(iau));
+}
+
+// p. 39: same marker, but HYBRID → satellite photo + street/country labels
+mMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);</code></pre>
+<p>Slide outputs: SATELLITE (pp. 21, 40) shows the Arabian Peninsula photo with only the red pin; HYBRID (p. 39) shows the same photo with labels such as "Saudi Arabia", "Iran", "Oman". (The code on p. 40 is garbled in the slide: it is just <code>mMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);</code> plus the IAU marker.)</p>
+<details class="explain"><summary>Explain simply: why pass a constant instead of the number 2</summary><div>
+<p><code>setMapType(2)</code> works, but nobody reading it knows what 2 means. <code>GoogleMap.MAP_TYPE_SATELLITE</code> is just a named label for 2, so the code reads like English. Exams sometimes ask the value (e.g. NONE = 0, HYBRID = 4), but you should always write the name in code.</p></div></details>
+
+<h3>Zooming <span class="src">p. 41</span></h3>
+<pre><code class="language-java">mMap.animateCamera(CameraUpdateFactory.zoomIn());    // smoothly zoom in one level
+mMap.animateCamera(CameraUpdateFactory.zoomOut());   // smoothly zoom out one level</code></pre>
+<table class="compare"><thead><tr><th></th><th><code>moveCamera(update)</code></th><th><code>animateCamera(update)</code></th></tr></thead><tbody>
+<tr><td>Effect</td><td>Jumps <b>instantly</b> to the new view</td><td><b>Animates</b> (smooth fly/zoom) to the new view</td></tr>
+<tr><td>Slide use</td><td>Center on IAU after adding a marker (p. 12)</td><td>Zoom in/out (p. 41); move to a searched place (p. 35)</td></tr>
+</tbody></table>
+<p>Both take a <code>CameraUpdate</code> built by <code>CameraUpdateFactory</code>: <code>newLatLng(point)</code> (go to a point), <code>zoomIn()</code>, <code>zoomOut()</code>.</p>
+
+<h3>"Where am I?": My Location layer <span class="src">p. 22</span></h3>
+<pre><code class="language-java">mMap.setMyLocationEnabled(true);   // show the blue "my location" dot + button; needs location permissions</code></pre>
+
+<h3>Location permissions <span class="src">pp. 23–25</span></h3>
+<p>Android offers <b>two</b> location permissions:</p>
+<table class="compare"><thead><tr><th>Permission</th><th>Allows the API to…</th><th>When to declare</th></tr></thead><tbody>
+<tr><td><code>android.permission.ACCESS_COARSE_LOCATION</code></td><td>return the device's <b>approximate</b> location</td><td>If approximate location is all your app needs: declare <b>only COARSE</b></td></tr>
+<tr><td><code>android.permission.ACCESS_FINE_LOCATION</code></td><td>determine <b>as precise a location as possible</b></td><td>If precise location is needed: declare <b>both COARSE and FINE</b></td></tr>
+</tbody></table>
+<pre><code class="language-xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.myapp" &gt;
+    &lt;!-- &lt;uses-permission&gt; must be a DIRECT child of the &lt;manifest&gt; root (not inside &lt;application&gt;) --&gt;
+    &lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/&gt;
+    &lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/&gt;
+    &lt;application … &gt; … &lt;/application&gt;
+&lt;/manifest&gt;</code></pre>
+
+<h3>Internet permission and the full map permission set <span class="src">p. 26</span></h3>
+<p>For <b>network transactions</b> (downloading map tiles, geocoding look-ups) we need the Internet and other map permissions in the manifest:</p>
+<pre><code class="language-xml">&lt;uses-permission android:name="android.permission.INTERNET" /&gt;              &lt;!-- open network sockets --&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /&gt;  &lt;!-- check if a network is available --&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;  &lt;!-- precise location --&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /&gt;&lt;!-- approximate location --&gt;</code></pre>
+<figure class="fig"><svg viewBox="0 0 520 150" width="520" role="img" aria-label="Manifest tree: uses-permission and application are siblings under manifest; meta-data API key inside application">
+<g font-size="12" font-family="monospace">
+<rect x="10" y="10" width="500" height="130" rx="8" class="f-card"/><rect x="10" y="10" width="500" height="130" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="24" y="32" font-weight="700">&lt;manifest&gt;</text>
+<text x="44" y="56" class="f-hot">&lt;uses-permission … LOCATION/INTERNET /&gt;</text>
+<rect x="40" y="68" width="460" height="56" rx="6" fill="none" class="s-accent2" stroke-width="1.5"/>
+<text x="54" y="88" font-weight="700">&lt;application&gt;</text>
+<text x="74" y="110" class="f-accent2">&lt;meta-data … geo.API_KEY /&gt;  &lt;activity …&gt;</text>
+</g></svg><figcaption>Permissions sit directly under <code>&lt;manifest&gt;</code>; the API key meta-data sits inside <code>&lt;application&gt;</code>.</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely MCQ/blank: "Which permission gives the <i>approximate</i> location?" → COARSE; "precise" → FINE (declare both). "Which map type shows satellite images with major streets?" → <code>MAP_TYPE_HYBRID</code> (value 4). "Which call zooms in smoothly?" → <code>animateCamera(CameraUpdateFactory.zoomIn())</code>.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Placing <code>&lt;uses-permission&gt;</code> inside <code>&lt;application&gt;</code>: it must be a direct child of <code>&lt;manifest&gt;</code>.</li><li>Calling <code>setMyLocationEnabled(true)</code> without declaring location permissions.</li><li>Mixing SATELLITE (no labels) with HYBRID (satellite + streets).</li></ul></div>
+
+<h3>Explore more (lab task) <span class="src">p. 42</span></h3>
+<p>Practise in the lab: change the marker colour (13.2), zoom in/out (above), and show your work to the instructor.</p>

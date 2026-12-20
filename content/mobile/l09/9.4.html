@@ -1,0 +1,77 @@
+<h3>The ContentResolver <span class="src">pp. 29–31, 35</span></h3>
+<p>The <b>ContentResolver</b> class is used to <b>query and transact with</b> a content provider <span class="src">p. 29</span>. A ContentProvider is <b>never accessed directly</b>, but <b>indirectly via a ContentResolver</b> <span class="src">p. 30</span>.</p>
+<div class="grid two">
+<div class="tile"><h4>✓ Enables use of ContentProviders across multiple apps</h4><p>Every app has its own resolver; all of them reach the same provider <span class="src">p. 31</span>.</p></div>
+<div class="tile"><h4>✓ Provides additional services</h4><p>Such as <b>change notification</b> (observers are told when the data changes).</p></div>
+</div>
+<p><b>ContentResolver vs ContentProvider</b> <span class="src">p. 35</span>: when you query data via a ContentProvider, you <b>don't communicate with the provider directly</b>; instead, you use a <b>ContentResolver object</b> to communicate with the provider.</p>
+<figure class="fig"><svg viewBox="0 0 660 200" width="660" role="img" aria-label="Your app calls getContentResolver().query with a URI; the resolver finds the provider by authority in another process; provider returns a Cursor">
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="20" width="200" height="140" rx="10" class="f-card"/><rect x="10" y="20" width="200" height="140" rx="10" fill="none" class="s-line" stroke-width="1.6"/>
+<text x="110" y="40" font-size="11">Your app (process A)</text>
+<rect x="30" y="56" width="160" height="34" rx="5" class="f-muted" opacity=".3"/><text x="110" y="78" font-size="11">Activity code</text>
+<rect x="30" y="108" width="160" height="34" rx="5" class="f-accent2" opacity=".55"/><text x="110" y="130" font-weight="700">ContentResolver</text>
+<line x1="110" y1="90" x2="110" y2="108" class="s-line" stroke-width="2"/>
+<rect x="420" y="20" width="230" height="140" rx="10" class="f-card"/><rect x="420" y="20" width="230" height="140" rx="10" fill="none" class="s-line" stroke-width="1.6"/>
+<text x="535" y="40" font-size="11">Provider's app (process B)</text>
+<rect x="445" y="56" width="180" height="34" rx="5" class="f-accent" opacity=".5"/><text x="535" y="78" font-weight="700">ContentProvider</text>
+<rect x="485" y="112" width="100" height="34" rx="5" class="f-warn" opacity=".45"/><text x="535" y="134">SQLite</text>
+<line x1="535" y1="90" x2="535" y2="112" class="s-line" stroke-width="2"/>
+<line x1="190" y1="118" x2="445" y2="78" class="s-hot" stroke-width="2"/><polygon points="438,74 448,77 440,84" class="f-hot"/>
+<text x="315" y="84" font-size="11">query(content://authority/path, …)</text>
+<line x1="445" y1="88" x2="190" y2="132" class="s-accent2" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="320" y="138" font-size="11">Cursor (result rows)</text>
+<text x="330" y="190" font-size="11">The resolver finds the provider by its authority (from the manifest); the app never touches the provider object.</text>
+</g></svg><figcaption>Indirect access through the ContentResolver (pp. 30, 34–35).</figcaption></figure>
+
+<h3>Getting the Content Resolver <span class="src">pp. 32–33</span></h3>
+<p>Each application includes a ContentResolver instance, accessible with <b><code>getContentResolver()</code></b>:</p>
+<pre><code class="language-java">Cursor cursor = getContentResolver()                             // this app's resolver
+        .query(Uri.parse("content://com.demo.user.provider/users"), // which provider + table
+               null,    // projection: null = all columns
+               null,    // selection (WHERE): null = all rows
+               null,    // selectionArgs for the ? wildcards
+               null);   // sortOrder: null = default order</code></pre>
+<ul>
+<li>When content providers expose data, <b>content resolvers</b> are the corresponding class used to <b>query and perform transactions</b> on them <span class="src">p. 33</span>.</li>
+<li><b>Content Providers</b> provide an abstraction <b>from the underlying data</b>; <b>Content Resolvers</b> provide an abstraction <b>from the Content Provider</b> being queried or transacted.</li>
+</ul>
+<details class="explain"><summary>Explain simply: two layers of "hiding"</summary><div>
+<p>The provider hides <i>how the data is stored</i> (database, file, internet). The resolver hides <i>which provider object</i> you are talking to and where it runs. Your code only says "give me rows from this address", like ordering from a menu without seeing the kitchen or the waiter's route.</p></div></details>
+
+<h3>How the resolver talks to providers <span class="src">p. 34</span></h3>
+<ul>
+<li>The Content Resolver has <b>query and transaction methods</b> (query, insert, update, delete) that <b>correspond to those defined in your Content Provider</b>.</li>
+<li>It does <b>not need to know the implementation</b> of the provider: each method simply <b>accepts a URI</b> that specifies which provider to interact with.</li>
+<li>A provider's URI is its <b>authority as defined by its manifest node</b>, typically published as a <b>static constant</b> (<code>CONTENT_URI</code>) on the provider class.</li>
+<li>Providers usually accept <b>two forms of URI</b>: one for requests against <b>all data</b> and one that specifies <b>only a single row</b>.</li>
+</ul>
+
+<h3>Querying content providers <span class="src">p. 36</span></h3>
+<p>Provider queries look very much like database queries; results come back as <b>Cursors</b> over a result set, just as with databases. Pass to <code>ContentResolver.query</code>:</p>
+<table class="compare"><thead><tr><th>#</th><th>Parameter</th><th>Meaning</th><th>SQL equivalent</th></tr></thead><tbody>
+<tr><td>1</td><td><b>URI</b></td><td>The content provider you want to query</td><td><code>FROM table</code></td></tr>
+<tr><td>2</td><td><b>Projection</b></td><td>Lists the <b>columns</b> to include in the result set</td><td><code>SELECT col1, col2</code></td></tr>
+<tr><td>3</td><td><b>Where clause</b> (selection)</td><td>Defines the <b>rows</b> to return; may contain <code>?</code> wildcards</td><td><code>WHERE name = ?</code></td></tr>
+<tr><td>4</td><td><b>Selection arguments</b></td><td>Array of strings that <b>replace the ? wildcards</b></td><td>values for <code>?</code></td></tr>
+<tr><td>5</td><td><b>Sort order</b></td><td>String describing the <b>order</b> of returned rows</td><td><code>ORDER BY …</code></td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: building a query</div>
+<ol class="steps"><li><b>Goal:</b> names and phones of users called "Sara", sorted by name, from <code>content://com.demo.user.provider/users</code>.</li>
+<li><b>Projection:</b> <code>new String[]{"name", "phone"}</code></li>
+<li><b>Selection + args:</b> <code>"name = ?"</code> with <code>new String[]{"Sara"}</code></li>
+<li><b>Sort:</b> <code>"name ASC"</code></li>
+<li><b>Call:</b> <code>getContentResolver().query(uri, projection, "name = ?", new String[]{"Sara"}, "name ASC")</code></li></ol>
+<div class="verdict">Same meaning as: SELECT name, phone FROM users WHERE name = 'Sara' ORDER BY name ASC → returned as a Cursor.</div></div>
+
+<h3>Query asynchronously: the Cursor Loader <span class="src">p. 37</span></h3>
+<p>Database operations can be <b>time-consuming</b>, so database and content-provider queries must <b>not be performed on the main application thread</b>; a <b>CursorLoader</b> runs the query asynchronously (in the background) so the UI stays responsive.</p>
+
+<h3>One provider, many apps <span class="src">pp. 38–39</span></h3>
+<p>Slide p. 38: App 1, App 2, App 3 and "AppGuard Pro" all connect to one <b>Content Provider</b> on top of <b>SQLite</b>, while a red (malicious-looking) Android robot also points at the provider. Read it as a reminder that an exported provider is reachable by <b>any</b> app, which is why the provider defines data security and permissions (<code>android:exported</code>, 9.2).</p>
+<p><span class="tag">Example</span> Part II of the GeeksforGeeks tutorial "Content Providers in Android with Example": creating another application to access the content provider <span class="src">p. 39</span>.</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Know that apps <b>never call a provider directly</b>: they call <code>getContentResolver().query(uri, projection, selection, selectionArgs, sortOrder)</code>. MCQs ask what each argument is, what is returned (a <b>Cursor</b>), and the resolver's extra service (<b>change notification</b>).</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Writing <code>new MyContentProvider().query(…)</code> from another app: wrong, use the ContentResolver.</li>
+<li>Running provider queries on the main (UI) thread: use a CursorLoader.</li>
+<li>Projection = <b>columns</b>; selection = <b>rows</b>.</li></ul></div>

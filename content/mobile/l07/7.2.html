@@ -1,0 +1,96 @@
+<h3>How to make a Fragment: 4 steps <span class="src">p. 9</span></h3>
+<figure class="fig"><svg viewBox="0 0 660 110" width="660" role="img" aria-label="Four steps: extend Fragment, provide appearance, override onCreateView, use the fragment">
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="20" width="145" height="72" rx="8" class="f-card"/><rect x="10" y="20" width="145" height="72" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="82" y="44" font-weight="700">1. Extend</text><text x="82" y="62" font-size="11">the Fragment class</text><text x="82" y="78" font-size="10" font-family="monospace">extends Fragment</text>
+<rect x="175" y="20" width="145" height="72" rx="8" class="f-card"/><rect x="175" y="20" width="145" height="72" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="247" y="44" font-weight="700">2. Appearance</text><text x="247" y="62" font-size="11">provide it in</text><text x="247" y="78" font-size="11">XML / Java</text>
+<rect x="340" y="20" width="145" height="72" rx="8" class="f-card"/><rect x="340" y="20" width="145" height="72" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="412" y="44" font-weight="700">3. Override</text><text x="412" y="62" font-size="10" font-family="monospace">onCreateView()</text><text x="412" y="78" font-size="11">to link the appearance</text>
+<rect x="505" y="20" width="145" height="72" rx="8" class="f-card"/><rect x="505" y="20" width="145" height="72" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="577" y="44" font-weight="700">4. Use it</text><text x="577" y="62" font-size="11">in the activity's</text><text x="577" y="78" font-size="11">XML or Java</text>
+<line x1="155" y1="56" x2="175" y2="56" class="s-line" stroke-width="2"/><line x1="320" y1="56" x2="340" y2="56" class="s-line" stroke-width="2"/><line x1="485" y1="56" x2="505" y2="56" class="s-line" stroke-width="2"/>
+</g></svg><figcaption>The four steps to make a fragment (p. 9).</figcaption></figure>
+
+<h3>Step 1: extend Fragment or one of its subclasses <span class="src">p. 18</span></h3>
+<p>To create a new fragment, <b>extend <code>Fragment</code></b> or one of its subclasses:</p>
+<table class="compare"><thead><tr><th>Subclass</th><th>What it gives you</th></tr></thead><tbody>
+<tr><td><a href="http://developer.android.com/reference/android/app/DialogFragment.html">DialogFragment</a></td><td>A fragment shown as a <b>floating dialog</b> (e.g. "Are you sure you want to exit? Yes/No", "Loading, please wait…", a difficulty-level chooser, a "Set time" picker) <span class="src">p. 19</span>.</td></tr>
+<tr><td><a href="http://developer.android.com/reference/android/app/ListFragment.html">ListFragment</a></td><td>A fragment that displays a <b>list of items</b> (e.g. <code>MyListFragment</code> on p. 10 shows the list pane).</td></tr>
+<tr><td><a href="http://developer.android.com/reference/android/preference/PreferenceFragment.html">PreferenceFragment</a></td><td>A fragment that shows the app's <b>preferences/settings</b> screen.</td></tr>
+<tr><td><a href="http://developer.android.com/reference/android/webkit/WebViewFragment.html">WebViewFragment</a></td><td>A fragment that hosts a <b>web page</b> (WebView).</td></tr>
+</tbody></table>
+<p>Like an activity, a fragment has <b>callback functions</b>, for example <code>onCreate()</code>, <code>onStart()</code>, <code>onPause()</code> and <code>onStop()</code> (full list in 7.3).</p>
+<p><b>TimePickerDialog</b> <span class="src">p. 20</span>: a sample app with a "SELECT TIME" button and two options ("Spinner Mode?" and "Display TimePickerDialog in 24H mode?"); pressing the button pops up a clock dialog (e.g. 1:01 PM) with CANCEL / OK. It shows what a dialog-style UI looks like on screen.</p>
+
+<h3>Steps 2–3: the fragment's UI and onCreateView <span class="src">pp. 17, 23</span></h3>
+<p>Most fragments have a UI with <b>their own layout</b>. You implement the <a href="http://developer.android.com/reference/android/app/Fragment.html#onCreateView%28android.view.LayoutInflater,%20android.view.ViewGroup,%20android.os.Bundle%29">onCreateView()</a> callback, which the <b>Android system calls when it is time for the fragment to draw its layout</b>.</p>
+<div class="callout key"><div class="callout-title">🔑 Definition: onCreateView (fragment)</div><p><code>onCreateView(LayoutInflater, ViewGroup, Bundle)</code> <b>creates and returns the view hierarchy associated with the fragment</b>. The system calls it when the fragment must draw its UI; it returns the root <code>View</code> of the fragment's layout.</p></div>
+<pre><code class="language-java">public class MySkeletonFragment extends Fragment {        // step 1: extend Fragment
+    @Override
+    public View onCreateView(LayoutInflater inflater,     // turns XML into View objects
+                             ViewGroup container,         // parent ViewGroup in the activity
+                             Bundle savedInstanceState) { // saved state (may be null)
+        // Create, or inflate the Fragment's UI, and return it.
+        return inflater.inflate(R.layout.my_fragment,     // step 2: layout XML of the fragment
+                                container,                // where it will be placed
+                                false);                   // don't attach now: the system does it
+    }
+}</code></pre>
+<p>The <b>preferred way</b> to design fragment UI layouts is by <b>inflating an XML resource</b> <span class="src">p. 23</span>.</p>
+<details class="explain"><summary>Explain simply: what "inflate" means</summary><div>
+<p>The layout file <code>my_fragment.xml</code> is just text describing buttons and boxes. "Inflating" means reading that text and building the real on-screen objects from it, like blowing up a flat balloon into its real shape. <code>onCreateView</code> returns the finished object so the activity can show it.</p></div></details>
+
+<h3>No manifest entry needed <span class="src">p. 24</span></h3>
+<p>Unlike activities, <b>fragments do not need to be registered in the manifest</b>, because a fragment can <b>exist only when embedded into an activity</b>, and its lifecycle depends on the activity it was added to.</p>
+
+<h3>Step 4: putting a fragment inside an activity <span class="src">p. 21</span></h3>
+<p>A fragment lives in a <a href="http://developer.android.com/reference/android/view/ViewGroup.html">ViewGroup</a> inside the activity's view hierarchy and has its own view layout. Two ways to insert it:</p>
+<div class="grid two">
+<div class="tile"><h4>Via XML (static)</h4><p>Declare the fragment in the activity's layout file as a <code>&lt;fragment&gt;</code> element.</p></div>
+<div class="tile"><h4>Via CODE (dynamic)</h4><p>From application code, add it to an <b>existing ViewGroup</b> (a container) using a transaction (see 7.4).</p></div>
+</div>
+<p>A fragment can also be used <b>without its own UI</b>, as an <b>invisible worker</b> for the activity.</p>
+
+<h3>Static fragments: the &lt;fragment&gt; tag <span class="src">pp. 10, 33–34</span></h3>
+<p>The <b>simplest way</b> to add a fragment is to include it in the activity's layout with the <code>fragment</code> tag. The weather-station example puts a list fragment and a details fragment side by side:</p>
+<pre><code class="language-xml">&lt;!-- p. 10: the list pane.
+     android:name   = full class name of the fragment to create
+     android:id     = id used to find the fragment later
+     layout_weight  = 1 share of the free width --&gt;
+&lt;fragment
+    android:name="com.paad.weatherstation.MyListFragment"
+    android:id="@+id/my_list_fragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_weight="1" /&gt;
+
+&lt;!-- pp. 33-34: the details pane, 3 shares, so it is wider --&gt;
+&lt;fragment
+    android:name="com.paad.weatherstation.DetailsFragment"
+    android:id="@+id/details_fragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_weight="3" /&gt;</code></pre>
+<figure class="fig"><svg viewBox="0 0 520 150" width="520" role="img" aria-label="Activity layout with MyListFragment weight 1 and DetailsFragment weight 3">
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="10" width="500" height="120" rx="10" class="f-card"/><rect x="10" y="10" width="500" height="120" rx="10" fill="none" class="s-line" stroke-width="2"/>
+<rect x="22" y="22" width="115" height="96" rx="4" class="f-accent2" opacity=".55"/><text x="80" y="64" font-weight="700">MyListFragment</text><text x="80" y="82" font-size="11">weight = 1</text>
+<rect x="145" y="22" width="353" height="96" rx="4" class="f-accent" opacity=".45"/><text x="321" y="64" font-weight="700">DetailsFragment</text><text x="321" y="82" font-size="11">weight = 3</text>
+<text x="260" y="146" font-size="11">horizontal activity layout: free width split 1 : 3</text>
+</g></svg><figcaption>Two static fragments sharing the screen by <code>layout_weight</code> (pp. 10, 33).</figcaption></figure>
+<ul>
+<li>Once inflated, the fragment <b>becomes a ViewGroup</b>, laying out and managing its UI within the activity <span class="src">p. 34</span>.</li>
+<li>This works well when you use fragments to define a <b>set of static layouts based on various screen sizes</b>.</li>
+</ul>
+<p><b>Dynamic container</b> <span class="src">p. 11</span>: instead of a <code>&lt;fragment&gt;</code> tag, the layout can contain an empty container that code fills later:</p>
+<pre><code class="language-xml">&lt;FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/fragment_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" /&gt;
+&lt;!-- fragment_container = the empty slot a FragmentTransaction fills at run time --&gt;</code></pre>
+<p>Full static example: <a href="https://www.javatpoint.com/android-fragments">https://www.javatpoint.com/android-fragments</a> <span class="src">p. 35</span>.</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals asked for the definition of <b>onCreateView (fragment)</b> and the <b>Fragment list</b> (the subclasses above) in a definitions table. "Complete the line" items: <code>return inflater.inflate(R.layout.my_fragment, container, false);</code> and <code>extends Fragment</code>. Also: fragments are <b>not</b> declared in the manifest.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>A fragment's UI is built in <code>onCreateView</code>, <b>not</b> in <code>onCreate</code> (unlike an activity's <code>setContentView</code> in <code>onCreate</code>).</li>
+<li><code>android:name</code> in the <code>&lt;fragment&gt;</code> tag is the <b>fully qualified class name</b> of the fragment.</li></ul></div>

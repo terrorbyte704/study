@@ -1,0 +1,87 @@
+<h3>The fragment lives inside the activity's lifecycle <span class="src">pp. 25–26</span></h3>
+<p>A fragment sits inside an activity, so the <b>activity lifecycle influences</b> the fragment lifecycle; fragment <b>transactions</b> (add, remove, …) also move it through its states <span class="src">p. 25</span>. The lifecycle of the host activity <b>directly affects</b> the fragment <span class="src">p. 26</span>:</p>
+<table class="compare"><thead><tr><th>Activity callback</th><th>⇒ Fragment callback</th></tr></thead><tbody>
+<tr><td><code>onPause</code> (Activity)</td><td><code>onPause</code> (Fragment)</td></tr>
+<tr><td><code>onStart</code> (Activity)</td><td><code>onStart</code> (Fragment)</td></tr>
+<tr><td><code>onDestroy</code> (Activity)</td><td><code>onDestroy</code> (Fragment)</td></tr>
+</tbody></table>
+<p>Fragments also have <b>extra lifecycle callbacks</b> that enable <b>runtime creation/destruction</b> (attach/detach, create/destroy view).</p>
+
+<h3>Callbacks while the fragment comes alive <span class="src">p. 22</span></h3>
+<table class="compare"><thead><tr><th>#</th><th>Callback</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>1</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onAttach%28android.app.Activity%29">onAttach(Activity)</a></td><td>Called <b>once the fragment is associated with its activity</b>.</td></tr>
+<tr><td>2</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onCreate%28android.os.Bundle%29">onCreate(Bundle)</a></td><td>Called to do <b>initial creation</b> of the fragment.</td></tr>
+<tr><td>3</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onCreateView%28android.view.LayoutInflater,%20android.view.ViewGroup,%20android.os.Bundle%29">onCreateView(LayoutInflater, ViewGroup, Bundle)</a></td><td><b>Creates and returns the view hierarchy</b> associated with the fragment.</td></tr>
+<tr><td>4</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onActivityCreated%28android.os.Bundle%29">onActivityCreated(Bundle)</a></td><td>Tells the fragment that its activity has <b>completed its own <code>Activity.onCreate()</code></b>. <span class="tag">deprecated</span> Android now recommends <code>onViewCreated()</code>.</td></tr>
+<tr><td>5</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onStart%28%29">onStart()</a></td><td>Makes the fragment <b>visible</b> to the user (because its containing activity is started).</td></tr>
+<tr><td>6</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onResume%28%29">onResume()</a></td><td>Makes the fragment <b>interacting</b> with the user (because its containing activity is resumed).</td></tr>
+</tbody></table>
+
+<h3>Callbacks when the fragment is no longer used <span class="src">p. 28</span></h3>
+<p>As a fragment stops being used, it goes through a <b>reverse series</b> of callbacks:</p>
+<table class="compare"><thead><tr><th>#</th><th>Callback</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>7</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onPause%28%29">onPause()</a></td><td>No longer <b>interacting</b> with the user: its activity is being paused <b>or</b> a fragment operation is modifying it.</td></tr>
+<tr><td>8</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onStop%28%29">onStop()</a></td><td>No longer <b>visible</b>: its activity is being stopped <b>or</b> a fragment operation is modifying it.</td></tr>
+<tr><td>9</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onDestroyView%28%29">onDestroyView()</a></td><td>Lets the fragment <b>clean up resources associated with its View</b>.</td></tr>
+<tr><td>10</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onDestroy%28%29">onDestroy()</a></td><td>Called to do <b>final cleanup</b> of the fragment's state.</td></tr>
+<tr><td>11</td><td><a href="http://developer.android.com/reference/android/app/Fragment.html#onDetach%28%29">onDetach()</a></td><td>Called <b>immediately prior to the fragment no longer being associated</b> with its activity.</td></tr>
+</tbody></table>
+
+<h3>The lifecycle diagram <span class="src">pp. 25, 29</span></h3>
+<figure class="fig"><svg viewBox="0 0 560 420" width="560" role="img" aria-label="Fragment lifecycle: onAttach, onCreate, onCreateView, onActivityCreated, onStart, onResume, running, then onPause, onStop, onDestroyView, onDestroy, onDetach, with pairs">
+<g font-size="12" text-anchor="middle">
+<ellipse cx="120" cy="24" rx="70" ry="16" class="f-accent2" opacity=".6"/><text x="120" y="28" font-weight="700">Fragment added</text>
+<g>
+<rect x="45" y="52" width="150" height="30" rx="6" class="f-card"/><rect x="45" y="52" width="150" height="30" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="120" y="72">onAttach()</text>
+<rect x="45" y="100" width="150" height="30" rx="6" class="f-card"/><rect x="45" y="100" width="150" height="30" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="120" y="120">onCreate()</text>
+<rect x="45" y="148" width="150" height="30" rx="6" class="f-card"/><rect x="45" y="148" width="150" height="30" rx="6" fill="none" class="s-hot" stroke-width="2"/><text x="120" y="168">onCreateView()</text>
+<rect x="45" y="196" width="150" height="30" rx="6" class="f-card"/><rect x="45" y="196" width="150" height="30" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="120" y="216">onActivityCreated()</text>
+<rect x="45" y="244" width="150" height="30" rx="6" class="f-card"/><rect x="45" y="244" width="150" height="30" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="120" y="264">onStart()</text>
+<rect x="45" y="292" width="150" height="30" rx="6" class="f-card"/><rect x="45" y="292" width="150" height="30" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="120" y="312">onResume()</text>
+</g>
+<g class="s-line" stroke-width="1.6">
+<line x1="120" y1="40" x2="120" y2="52"/><line x1="120" y1="82" x2="120" y2="100"/><line x1="120" y1="130" x2="120" y2="148"/><line x1="120" y1="178" x2="120" y2="196"/><line x1="120" y1="226" x2="120" y2="244"/><line x1="120" y1="274" x2="120" y2="292"/><line x1="120" y1="322" x2="120" y2="346"/>
+<line x1="190" y1="362" x2="360" y2="362"/>
+<line x1="440" y1="346" x2="440" y2="322"/><line x1="440" y1="292" x2="440" y2="274"/><line x1="440" y1="244" x2="440" y2="226"/><line x1="440" y1="196" x2="440" y2="178"/><line x1="440" y1="148" x2="440" y2="130"/><line x1="440" y1="100" x2="440" y2="82"/><line x1="440" y1="52" x2="440" y2="40"/>
+</g>
+<ellipse cx="275" cy="362" rx="95" ry="18" class="f-accent2" opacity=".6"/><text x="275" y="366" font-weight="700">Fragment is active (running)</text>
+<g>
+<rect x="365" y="292" width="150" height="30" rx="6" class="f-card"/><rect x="365" y="292" width="150" height="30" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="440" y="312">onPause()</text>
+<rect x="365" y="244" width="150" height="30" rx="6" class="f-card"/><rect x="365" y="244" width="150" height="30" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="440" y="264">onStop()</text>
+<rect x="365" y="196" width="150" height="30" rx="6" class="f-card"/><rect x="365" y="196" width="150" height="30" rx="6" fill="none" class="s-hot" stroke-width="2"/><text x="440" y="216">onDestroyView()</text>
+<rect x="365" y="148" width="150" height="30" rx="6" class="f-card"/><rect x="365" y="148" width="150" height="30" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="440" y="168">onDestroy()</text>
+<rect x="365" y="100" width="150" height="30" rx="6" class="f-card"/><rect x="365" y="100" width="150" height="30" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="440" y="120">onDetach()</text>
+</g>
+<ellipse cx="440" cy="24" rx="72" ry="16" class="f-hot" opacity=".55"/><text x="440" y="28" font-weight="700">Fragment destroyed</text>
+<line x1="440" y1="100" x2="440" y2="40" class="s-line" stroke-width="1.6"/>
+<g class="s-muted" stroke-width="1.3" stroke-dasharray="4 3">
+<line x1="195" y1="67" x2="365" y2="115"/><line x1="195" y1="163" x2="365" y2="211"/><line x1="195" y1="259" x2="365" y2="259"/><line x1="195" y1="307" x2="365" y2="307"/><line x1="195" y1="115" x2="365" y2="163"/>
+</g>
+<text x="275" y="400" font-size="11">Dashed lines = matching pairs (onAttach ↔ onDetach, onCreate ↔ onDestroy, onCreateView ↔ onDestroyView, onStart ↔ onStop, onResume ↔ onPause).</text>
+<text x="275" y="415" font-size="11">Back stack: after onDestroyView the fragment can return to the layout and run onCreateView again.</text>
+</g></svg><figcaption>Fragment lifecycle (redrawn from pp. 25 and 29). Left column runs top→down, right column bottom→up.</figcaption></figure>
+<p>Details from the p. 25 diagram: after "Fragment is active", if the <b>user navigates backward or the fragment is removed/replaced</b>, or if the fragment is <b>added to the back stack, then removed/replaced</b>, it runs <code>onPause → onStop → onDestroyView</code>. If the fragment <b>returns to the layout from the back stack</b>, it goes back to <code>onCreateView()</code>. Otherwise it continues <code>onDestroy → onDetach</code> → fragment destroyed.</p>
+
+<h3>Full lifetime and UI initialization <span class="src">pp. 27, 30</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Full lifetime</h4><p>Begins when the fragment is <b>bound to its parent activity</b> (<code>onAttach</code>) and ends when it has been <b>detached</b> (<code>onDetach</code>).</p></div>
+<div class="tile"><h4>UI initialization</h4><p>Unlike activities, the UI is <b>not</b> initialized in <code>onCreate</code>. A fragment's UI is <b>initialized in <code>onCreateView</code></b> and <b>destroyed in <code>onDestroyView</code></b>.</p></div>
+</div>
+<details class="explain"><summary>Explain simply: why attach/detach and create/destroy view are separate</summary><div>
+<p>Think of a sticker (the fragment) and a notebook page (the activity). <code>onAttach</code> = the sticker is placed on the page; <code>onDetach</code> = it is peeled off. Separately, the sticker's picture (its views) can be drawn and erased several times while it stays on the page: that is <code>onCreateView</code> / <code>onDestroyView</code>. A fragment on the back stack keeps its "self" but throws away its picture until it comes back.</p></div></details>
+
+<h3>Fragment states <span class="src">pp. 31–32</span></h3>
+<p>Fragment state transitions are <b>closely related</b> to the corresponding activity transitions:</p>
+<ul>
+<li>Fragments are <b>active</b> when they belong to an activity that <b>has focus and is in the foreground</b>.</li>
+<li>When an activity is <b>paused or stopped</b>, its fragments are also paused and stopped; fragments in an <b>inactive</b> activity are also inactive.</li>
+<li>When an activity is finally <b>destroyed</b>, each fragment it contains is likewise destroyed.</li>
+<li>Because fragments can be <b>dynamically added or removed</b> from an active activity, each fragment can go through its <b>full, visible and active lifecycle several times</b> within the active lifetime of its parent activity.</li>
+<li>Managing state transitions is critical for a <b>seamless user experience</b>: there should be <b>no difference</b> for a fragment moving from paused, stopped or inactive back to active.</li>
+<li><b>Save all UI state and persist all data</b> when a fragment is paused or stopped.</li>
+</ul>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals gave <b>fill-in-the-blank</b> definitions for <b>onAttach</b> ("called once the fragment is associated with its activity") and <b>onDetach</b> ("called immediately prior to the fragment no longer being associated with its activity"), and asked for <b>onCreateView</b>'s definition. Also expect "put the callbacks in order" and "which callback builds the UI / cleans up the view".</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Order is <b>onAttach → onCreate → onCreateView</b> (attach comes <i>first</i>), and on the way out <b>onDestroy → onDetach</b> (detach comes <i>last</i>).</li>
+<li><code>onDestroyView</code> cleans up the <b>view</b>; <code>onDestroy</code> does <b>final cleanup of the fragment's state</b>.</li>
+<li><code>onStart</code> = visible; <code>onResume</code> = interacting. <code>onPause</code> = not interacting; <code>onStop</code> = not visible.</li></ul></div>

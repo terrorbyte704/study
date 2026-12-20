@@ -1,0 +1,94 @@
+<h3>1. Decision-making: if, if-else, else-if <span class="src">pp. 9–10</span></h3>
+<p>Swift writes the condition <b>without parentheses</b>, and the braces <code>{ }</code> are always required. Inside a string, <code>\(x)</code> inserts the value of <code>x</code> (<b>string interpolation</b>).</p>
+<pre><code class="language-swift">var a = 36, b = 10
+if a &gt; b {
+    print("a is greater than b")
+}
+print("\(a) is greater than \(b)")   // logs: 36 is greater than 10
+let x = "Dude"
+let y = "Name"
+print("\(x) is my \(y)")              // logs: Dude is my Name
+
+if a &lt; b {
+    print("\(a) is smaller than \(b)")
+} else {
+    print("\(a) is greater than \(b)")
+}
+
+if a &lt; b {
+    print("\(a) is smaller than \(b)")
+} else if a &gt; b {
+    print("\(a) is greater than \(b)")
+}</code></pre>
+<details class="explain"><summary>Explain simply: string interpolation</summary><div>
+<p>Writing <code>\( )</code> inside a string is like leaving a blank in a sentence that Swift fills in for you. <code>"\(a) is greater than \(b)"</code> with a = 36 and b = 10 becomes the sentence <i>36 is greater than 10</i>. Without the backslash you would literally print "(a)".</p></div></details>
+
+<h3>2. Conditional expression &amp; 3. switch <span class="src">p. 11</span></h3>
+<p>The conditional (ternary) expression <code>a &gt; b ? a : b</code> gives <code>a</code> if the condition is true, otherwise <code>b</code> → here <b>36</b> (the larger value).</p>
+<div class="grid two">
+<div class="tile"><h4>switch with single values</h4>
+<pre><code class="language-swift">var speed = 30
+switch speed {
+case 10: print(" slow ")
+case 20: print(" moderate")
+case 30: print(" fast enough")
+case 40: print(" faster ")
+case 50: print(" fastest ")
+default: print("values needs to &gt;= 10 or &lt;= 50")
+}
+// output:  fast enough</code></pre></div>
+<div class="tile"><h4>switch with a range</h4>
+<pre><code class="language-swift">switch speed {
+case 0...10: " slow "      // any value 0 to 10 (inclusive)
+case 20: " moderate"
+case 30: " fast enough"
+case 40: " faster "
+case 50: " fastest "
+default: " value needs to &gt;= 10 or &lt;= 50"
+}</code></pre></div>
+</div>
+<ul>
+<li>Only the <b>matching case</b> runs; no <code>break</code> is written.</li>
+<li><code>default</code> catches <b>every other value</b>: <code>speed = 25</code> or <code>60</code> → the default message.</li>
+<li><code>0...10</code> is a <b>closed range</b>: it includes both 0 and 10.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 150" width="640" role="img" aria-label="switch on speed: value 30 matches case 30; values that match no case go to default">
+<g font-size="12">
+<rect x="10" y="55" width="110" height="40" rx="8" class="f-card"/><rect x="10" y="55" width="110" height="40" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="65" y="80" text-anchor="middle" font-weight="700">speed = 30</text>
+<g font-family="monospace" font-size="11">
+<rect x="180" y="10" width="110" height="24" rx="4" class="f-card"/><text x="235" y="27" text-anchor="middle">case 0...10</text>
+<rect x="180" y="40" width="110" height="24" rx="4" class="f-card"/><text x="235" y="57" text-anchor="middle">case 20</text>
+<rect x="180" y="70" width="110" height="24" rx="4" class="f-accent" opacity="0.35"/><rect x="180" y="70" width="110" height="24" rx="4" fill="none" class="s-accent" stroke-width="2"/><text x="235" y="87" text-anchor="middle">case 30 ✔</text>
+<rect x="180" y="100" width="110" height="24" rx="4" class="f-card"/><text x="235" y="117" text-anchor="middle">case 40 / 50</text>
+<rect x="320" y="100" width="110" height="24" rx="4" class="f-warn" opacity="0.3"/><text x="375" y="117" text-anchor="middle">default</text>
+</g>
+<line x1="120" y1="75" x2="180" y2="82" class="s-accent" stroke-width="2"/>
+<text x="320" y="87" font-size="12">→ prints " fast enough", then leaves the switch</text>
+<text x="440" y="117" font-size="11" class="t-muted">e.g. speed = 25 or 60 lands here</text>
+</g></svg><figcaption>A switch tests the cases from top to bottom and runs only the first match.</figcaption></figure>
+
+<h3>4. Loops <span class="src">p. 12</span></h3>
+<table class="compare"><thead><tr><th>Loop</th><th>Code</th><th>Result</th></tr></thead><tbody>
+<tr><td><b>while</b> (test first)</td><td><code>var n = 1, t = 10</code><br><code>while n &lt; t { n = n + 1 }</code></td><td>Body runs 9 times; ends with <code>n = 10</code></td></tr>
+<tr><td><b>repeat-while</b> (test last)</td><td><code>repeat { … } while (testExpression)</code></td><td>Body runs <b>at least once</b>, then repeats while the test is true</td></tr>
+<tr><td><b>for-in</b> over a range</td><td><code>for &lt;value&gt; in &lt;range&gt; { … }</code></td><td>One pass per value</td></tr>
+<tr><td>for-in without a name</td><td><code>for _ in &lt;range&gt; { … }</code></td><td>Repeat a fixed number of times, value not needed</td></tr>
+<tr><td>Closed range <code>...</code></td><td><code>for i in 1...10 { x = i * i }</code></td><td>i = 1…10 (10 passes); last <code>x = 100</code></td></tr>
+<tr><td>Half-open range <code>..&lt;</code></td><td><code>for i in 0..&lt;10 { print(i) }</code></td><td>Prints 0 to 9 (10 is <b>excluded</b>)</td></tr>
+<tr><td><b>stride</b> (fixed step)</td><td><code>for i in stride(from: 1, to: 10, by: 2) { print(i) }</code></td><td>1, 3, 5, 7, 9 (<code>to:</code> excludes 10)</td></tr>
+<tr><td>Over a String</td><td><code>for c in "string" { print("character \(c)") }</code></td><td>character s / t / r / i / n / g (one line each)</td></tr>
+</tbody></table>
+<p>Swift <b>automatically understands the loop variable's type</b> from the items being looped through (Int for a range, Character for a String).</p>
+<div class="worked"><div class="worked-title">🧮 Worked example: trace the while loop</div>
+<ol class="steps">
+<li><b>Given:</b> <code>n = 1</code>, <code>t = 10</code>, loop <code>while n &lt; t { n = n + 1 }</code>.</li>
+<li><b>Pass 1:</b> 1 &lt; 10 ✔ → n = 2. Pass 2: n = 3 … each pass adds 1.</li>
+<li><b>Pass 9:</b> 9 &lt; 10 ✔ → n = 10.</li>
+<li><b>Test again:</b> 10 &lt; 10 ✘ → stop.</li>
+</ol>
+<div class="verdict">The body runs 9 times and the final value is n = 10.</div></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li><code>1...10</code> includes 10; <code>0..&lt;10</code> stops at 9; <code>stride(from:to:by:)</code> also stops <b>before</b> <code>to</code>.</li>
+<li><code>repeat-while</code> always runs once even if the condition is false at the start; <code>while</code> may run zero times.</li>
+<li>The ternary <code>a &gt; b ? a : b</code> returns the <b>larger</b> value, not true/false.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"What is the output?" questions on Swift code: interpolated prints, which switch case runs (and when default runs), how many times a loop runs, and what a range or stride prints.</p></div>

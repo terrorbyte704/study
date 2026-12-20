@@ -1,0 +1,59 @@
+@5.1
+Q: Define an Intent.
+A: An <b>abstract description of an operation to be performed</b>: an object used to request an action from another app component via the Android system (message passing within and between apps).
+
+@5.1
+Q: Three things you can do with intents?
+A: (1) Explicitly start a Service or Activity by class name; (2) start an Activity/Service to perform an action on a piece of data; (3) broadcast that an event has occurred.
+
+@5.1
+Q: Two primary pieces of information in an intent?
+A: <b>action</b> (e.g. ACTION_VIEW, ACTION_EDIT, ACTION_MAIN) and <b>data</b> to operate on, expressed as a <b>Uri</b>.
+
+@5.1
+Q: Which method delivers an intent to an Activity, a BroadcastReceiver, a Service?
+A: <code>startActivity</code> → Activity; <code>sendBroadcast</code> → BroadcastReceiver; <code>startService</code> / <code>bindService</code> → Service.
+
+@5.2
+Q: Implicit vs explicit intent?
+A: <b>Implicit</b>: asks the system to find an Activity with a registered handler for an action (+ data). <b>Explicit</b>: starts an Activity of a specific class.
+
+@5.2
+Q: Code to open a web page with an implicit intent?
+A: <code>Uri uri = Uri.parse("http://www.google.com");</code><br><code>Intent it = new Intent(Intent.ACTION_VIEW, uri);</code><br><code>startActivity(it);</code>
+
+@5.2
+Q: Why call <code>intent.resolveActivity(getPackageManager())</code> first?
+A: To check some installed package has a matching activity; if it returns <code>null</code>, starting the implicit intent would throw an exception and crash.
+
+@5.2
+Q: ACTION_DIAL vs ACTION_PICK vs ACTION_VIEW?
+A: DIAL: dialer with number pre-filled from data URI. PICK: sub-activity to pick an item from a content provider. VIEW: most common; view data in the most reasonable way (http: → browser, tel: → dialer).
+
+@5.3
+Q: What is intent resolution?
+A: The run-time process by which Android chooses the activity best suited to perform an implicit intent's action on the given data type, by matching registered intent filters; if several match, the user chooses.
+
+@5.3
+Q: What is the App Chooser?
+A: A list Android shows when multiple registered activities can handle an implicit intent, so the user selects the handler.
+
+@5.3
+Q: Six steps of how an implicit intent works?
+A: Runtime keeps a list of registered apps → apps register via AndroidManifest.xml → runtime receives request, looks for matches → uses intent filters → if more than one match, user chooses → runtime starts the activity.
+
+@5.4
+Q: Code for an explicit intent?
+A: <code>Intent intent = new Intent(MyActivity.this, MyOtherActivity.class);</code> <code>startActivity(intent);</code> The new activity is created, started, resumed and goes on top of the stack.
+
+@5.4
+Q: Data vs extras?
+A: <b>Data</b>: one piece of information whose location is a URI. <b>Extras</b>: one or more key-value pairs in a Bundle.
+
+@5.4
+Q: How does the receiving activity read a String extra?
+A: <code>getIntent().getStringExtra("key")</code>, or <code>Bundle b = getIntent().getExtras(); b.getString("key");</code>
+
+@5.4
+Q: What does startActivityForResult add over startActivity?
+A: It launches a <b>sub-activity</b>; when it closes (setResult + finish), an event handler (<code>onActivityResult</code>) runs in the parent. Plain startActivity gives no notification.

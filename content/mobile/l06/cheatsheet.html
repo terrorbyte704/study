@@ -1,0 +1,39 @@
+<div class="grid two">
+<div class="tile"><h4>States (pp. 7–8)</h4><ul>
+<li><b>Active/Running</b>: foreground, top of stack, has focus.</li>
+<li><b>Paused</b>: lost focus, still visible; fully alive; killed only in extreme low memory.</li>
+<li><b>Stopped</b>: completely obscured; keeps state; often killed when memory needed.</li>
+<li><b>Inactive/Killed</b>: killed, or before launch.</li>
+<li>Transitions are nondeterministic (memory manager) and should be invisible to the user.</li>
+<li>Stack: new activity on top = running; previous below until the new one exits.</li></ul></div>
+<div class="tile"><h4>Callbacks (pp. 9–18)</h4><ul>
+<li><b>onCreate</b>: first created, static setup, gets saved-state Bundle, always → onStart.</li>
+<li><b>onStart</b>: visible; quick; → onResume.</li>
+<li><b>onResume</b>: foreground, interacts; until call / other activity / screen off.</li>
+<li><b>onPause</b>: first sign user leaving; visible in multi-window.</li>
+<li><b>onStop</b>: not visible (full-screen activity on top) or finishing.</li>
+<li><b>onRestart</b>: back from stopped → onStart → onResume.</li>
+<li><b>onDestroy</b>: finishing / finish(), or configuration change.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>Lifetime</th><th>Between</th></tr></thead><tbody>
+<tr><td>Entire</td><td>onCreate → onDestroy</td></tr><tr><td>Visible</td><td>onStart → onStop</td></tr><tr><td>Foreground</td><td>onResume → onPause</td></tr></tbody></table>
+<table class="compare"><thead><tr><th>Event</th><th>Callbacks in order</th></tr></thead><tbody>
+<tr><td>Launch</td><td>onCreate → onStart → onResume</td></tr>
+<tr><td>Partly covered (dialog) / back</td><td>onPause / onResume</td></tr>
+<tr><td>Fully covered / come back</td><td>onPause → onStop / onRestart → onStart → onResume</td></tr>
+<tr><td>Back / finish()</td><td>onPause → onStop → onDestroy</td></tr>
+<tr><td>Process killed, user returns</td><td>onCreate → onStart → onResume</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>UI (pp. 21–40)</h4><ul>
+<li>Programmatic (Java: events) vs declarative (XML: layouts, resources); apps use both.</li>
+<li>Recommended text: <code>android:text="@string/hello_world"</code> + strings.xml.</li>
+<li>Project: src, gen (R.java), libraries, resources (drawables, layouts, values), manifest.</li>
+<li>inputType: text, textEmailAddress (@), textUri (/), number.</li>
+<li><code>findViewById(R.id.x)</code>; <code>Toast.makeText(this, "msg", Toast.LENGTH_SHORT).show();</code></li></ul></div>
+<div class="tile"><h4>Manifest (pp. 29–33)</h4><ul>
+<li><code>&lt;activity&gt;</code>: one per activity; <code>android:name</code>, <code>android:label</code>.</li>
+<li><code>&lt;intent-filter&gt;</code> ⊂ activity; <code>&lt;action&gt;</code>, <code>&lt;category&gt;</code> ⊂ intent-filter.</li>
+<li>ACTION_MAIN: main entry point, no data expected.</li>
+<li>LAUNCHER: listed in launcher; BROWSABLE: startable by a browser link.</li></ul></div>
+</div>

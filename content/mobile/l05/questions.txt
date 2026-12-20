@@ -1,0 +1,236 @@
+=== mcq | sub=5.1 | src=gen | marks=1
+Q: According to the slides, an Intent is best described as:
+- A visual container that holds the views of one screen || That is a layout / ViewGroup, not an intent.
+- A background process that runs without any interface || That describes a Service, one of the components an intent can start.
+* An abstract description of an operation to perform || Correct: this is the exact definition on pp. 4–5 and 17.
+- A database table that stores messages between apps || Intents are message objects, not stored tables.
+E: Intent = abstract description of an operation; an object used to request an action from another component via the Android system.
+
+=== mcq | sub=5.1 | src=gen | marks=1
+Q: Which method sends an intent to any interested <b>BroadcastReceiver</b> components?
+* <code>sendBroadcast(intent)</code> || Correct: broadcasting delivers the intent to registered receivers (p. 17).
+- <code>startActivity(intent)</code> || This launches an Activity.
+- <code>startService(intent)</code> || This communicates with a background Service.
+- <code>bindService(intent, conn, 0)</code> || This binds to a background Service.
+E: startActivity → Activity; sendBroadcast → BroadcastReceiver; startService/bindService → Service.
+
+=== mcq | sub=5.1 | src=gen | marks=1
+Q: The two primary pieces of information in an intent are:
+- The class name and the layout file || A class name is used by explicit intents, but the slide's two primary pieces are action and data.
+- The package name and the permission || Neither is listed as a primary piece of an intent.
+- The extras and the request code || Extras are optional; request codes belong to startActivityForResult.
+* The action and the data (as a Uri) || Correct: action (e.g. ACTION_VIEW) and data expressed as a Uri (p. 18).
+E: Intent structure (p. 18): action = general action to perform; data = what to operate on, as a Uri.
+
+=== mcq | sub=5.1 | src=gen | marks=1
+Q: Which pair displays the phone dialer with the person whose identifier is "1" filled in?
+- <code>ACTION_VIEW</code> + <code>content://contacts/people/1</code> || VIEW on this URI displays information about the person, not the dialer.
+* <code>ACTION_DIAL</code> + <code>content://contacts/people/1</code> || Correct: DIAL on a contact URI shows the dialer with the person filled in (p. 19).
+- <code>ACTION_VIEW</code> + <code>mailto:</code> URI || That brings up an e-mail compose window.
+- <code>ACTION_EDIT</code> + <code>tel:123</code> || Not one of the slide's action/data pairs.
+E: Same data, different action → different result. VIEW contact = show info; DIAL contact = dialer with the person.
+
+=== tf | sub=5.1 | src=gen
+Q: Intents can be used only to pass messages between screens of the same application.
+ANS: false
+FIX: Intents are a message-passing mechanism that works both within your application and between applications, turning the device into a single interconnected system.
+E: Slides pp. 6 and 8.
+
+=== tf | sub=5.1 | src=gen
+Q: Android itself broadcasts intents to announce system events such as changes in Internet connectivity or battery charge level.
+ANS: true
+E: p. 13: native apps like the Phone Dialer and SMS Manager listen for broadcasts such as "incoming phone call" and "SMS message received".
+
+=== blank | sub=5.1 | src=gen
+Q: In an intent, the data to operate on (for example a person record in the contacts database) is expressed as a ______.
+ANS: Uri | URI | uri
+E: Intent structure: action + data (as a Uri).
+
+=== mcq | sub=5.2 | src=gen | marks=1
+Q: Which statement correctly describes an <b>implicit</b> intent?
+- It starts an Activity of one specific named class || That is the definition of an explicit intent.
+* It asks the system to find a registered handler || Correct: p. 9, the system finds an Activity with a registered handler.
+- It can only be delivered to a background Service || Implicit intents commonly start activities.
+- It is checked by the compiler before the app runs || The handler is resolved at run time, not at compile time.
+E: Implicit = action (+ data), system picks the handler. Explicit = specific class.
+
+=== mcq | sub=5.2 | src=past:recollected Q-implicit | marks=1
+Q: Complete the missing line to open the Google home page with an implicit intent:<pre class="q-code-block"><code>Uri uri = Uri.parse("http://www.google.com");
+______________________________
+startActivity(it);</code></pre>
+- <code>Intent it = new Intent(this, uri.class);</code> || A Uri is not a class; this mixes up the explicit constructor.
+- <code>Intent it = new Intent(Intent.ACTION_DIAL, uri);</code> || DIAL is for phone numbers (tel:), not web pages.
+- <code>Intent it = Intent.parse(Intent.VIEW, uri);</code> || No such method; intents are built with a constructor.
+* <code>Intent it = new Intent(Intent.ACTION_VIEW, uri);</code> || Correct: action VIEW on the http: Uri opens the browser.
+E: Past finals repeatedly asked for the implicit web-page intent (recollected; options reconstructed). Remember the trio: Uri.parse → new Intent(Intent.ACTION_VIEW, uri) → startActivity.
+
+=== mcq | sub=5.2 | src=gen | marks=1
+Q: What does <code>intent.resolveActivity(getPackageManager())</code> return when <b>no</b> installed app can handle the intent?
+* <code>null</code> || Correct: the safety check is <code>!= null</code> before startActivity (pp. 23–25).
+- <code>true</code> || It does not return a boolean.
+- The current activity || It never returns your own activity as a fallback.
+- An empty Intent || It returns a component, not an Intent.
+E: Before starting an implicit activity, use the package manager to check a matching activity exists; otherwise startActivity would throw and crash.
+
+=== mcq | sub=5.2 | src=gen | marks=1
+Q: Which native action is described as "the most common generic action", whose handler depends on the URI schema?
+- <code>ACTION_DIAL</code> || DIAL brings up a dialer with a pre-filled number.
+- <code>ACTION_PICK</code> || PICK launches a sub-activity to pick an item from a content provider.
+* <code>ACTION_VIEW</code> || Correct: http: opens the browser, tel: opens the dialer (p. 21).
+- <code>ACTION_MAIN</code> || MAIN marks a main entry point; not described this way.
+E: p. 21: ACTION_DIAL, ACTION_PICK, ACTION_VIEW are the native actions taught.
+
+=== mcq | sub=5.2 | src=twin:recollected Q-find-error | marks=1
+Q: Which line contains the error?<pre class="q-code-block"><code>1  Intent myIntent = new Intent(Intent.ACTION_CALL_BUTTON);
+2  if (intent.resolveActivity(getPackageManager()) != null) {
+3      startActivity(intent);
+4  }</code></pre>
+- Line 1: ACTION_CALL_BUTTON needs a Uri || p. 23 uses this action with no data; that is allowed.
+- Line 3: startActivity needs a class name || startActivity takes the Intent object only.
+- Line 4: the if-block is missing an else || An else branch is optional.
+* Line 2: <code>intent</code> was never declared || Correct: the variable is named <code>myIntent</code>; lines 2–3 must use it.
+E: This exact mismatch appears on slide p. 24. Fix: use <code>myIntent</code> on lines 2 and 3 (or rename line 1 to <code>intent</code>).
+
+=== tf | sub=5.2 | src=gen
+Q: <code>ACTION_DIAL</code> with <code>tel:8005551234</code> immediately places the call without the user doing anything.
+ANS: false
+FIX: ACTION_DIAL brings up the dialer with the number pre-populated from the data URI; the user still has to press call.
+E: p. 21: "Brings up a dialer application with the number to dial prepopulated".
+
+=== blank | sub=5.2 | src=gen
+Q: The three steps for sending an implicit intent with a data URI are: create the intent for the action, provide the data with <code>intent.______(Uri.parse("tel:8005551234"))</code>, then start the activity.
+ANS: setData | setdata
+E: p. 25: new Intent(Intent.ACTION_DIAL) → intent.setData(Uri.parse(...)) → resolveActivity check → startActivity.
+
+=== essay | sub=5.2 | src=past:recollected Q-implicit-describe | marks=2
+Q: Describe the <b>implicit intent</b> and give an example with code.
+R: Implicit intent names an action (and optionally data as a Uri), not a specific class
+R: The Android system finds an activity with a registered handler (intent filter) able to perform it; the user may choose if several match
+R: Correct example code, e.g. Uri.parse("http://…") + new Intent(Intent.ACTION_VIEW, uri) + startActivity(it)
+R: (Bonus) checks resolveActivity(getPackageManager()) != null before starting
+M: <p>An <b>implicit intent</b> does not name the class to open. It describes an <b>action</b> to perform on some <b>data</b> (a Uri) and asks the Android system to find an activity whose registered handler (intent filter) can do it. If several apps match, the user chooses from a list.</p><pre><code class="language-java">Uri uri = Uri.parse("http://www.google.com");   // data
+Intent it = new Intent(Intent.ACTION_VIEW, uri); // action on data
+if (it.resolveActivity(getPackageManager()) != null)
+    startActivity(it);                           // the browser opens the page</code></pre>
+E: Recollected past-final question (wording summarised by students). Always give both the definition and working code.
+
+=== mcq | sub=5.3 | src=gen | marks=1
+Q: <b>Intent resolution</b> is used to:
+- Convert a URL string into a Uri object || That is Uri.parse.
+* Pick, at run time, the activity for an implicit intent || Correct: the run time chooses the best-suited activity dynamically (pp. 15, 28).
+- Compile intent filters into the app's R class || Intent filters live in the manifest; nothing is compiled into R.
+- Copy extras from one intent into another one || That is the copy constructor / putExtras.
+E: Resolution applies to implicit intents only: explicit intents already name their class.
+
+=== mcq | sub=5.3 | src=gen | marks=1
+Q: When the Android runtime finds <b>several</b> registered activities that can handle an implicit intent, it:
+- Starts the first app that was installed || No such rule; the user is involved.
+- Throws an exception and stops the app || That happens when NO app matches.
+* Displays an App Chooser for the user || Correct: the user selects the handler (p. 30).
+- Starts every matching activity at once || Only one handler runs.
+E: One match → started directly; several → App Chooser; none → exception (hence resolveActivity).
+
+=== tf | sub=5.3 | src=gen
+Q: In the implicit-intent steps, apps have to register what they can handle via AndroidManifest.xml, and the runtime uses intent filters for matching.
+ANS: true
+E: p. 22, steps 2 and 4.
+
+=== blank | sub=5.3 | src=gen
+Q: When several activities can handle an implicit intent, Android shows an App ______ so the user can select the handler.
+ANS: Chooser | chooser
+E: p. 30: App Chooser, e.g. "Complete action using: Browser / Chrome".
+
+=== essay | sub=5.3 | src=past:recollected Q-intent-resolution | marks=3
+Q: Explain <b>intent resolution</b> in Android.
+R: Applies to implicit intents: the intent names an action (+ data) instead of a class
+R: Apps register the actions/data they handle with intent filters in AndroidManifest.xml; the runtime keeps a list of registered apps
+R: At run time Android matches the intent's action and data type against the registered filters and picks the best-suited activity
+R: If more than one activity matches, the user is shown a list (App Chooser) to choose; then the chosen activity is started
+M: <p>When an intent includes only an <b>action</b> the target must perform (an implicit intent) instead of a class name, Android chooses the activity <b>dynamically at run time</b>; this is <b>intent resolution</b>.</p><ol><li>The Android runtime keeps a list of registered apps; apps register what they can handle through <b>intent filters in AndroidManifest.xml</b>.</li><li>The runtime receives the request and looks for matches by comparing the intent's <b>action and data type</b> with the intent filters.</li><li>It resolves the intent into the activity <b>best suited</b> to perform the action on that data.</li><li>If more than one activity matches, the user is presented with a choice (the <b>App Chooser</b>).</li><li>The runtime starts the requested activity.</li></ol>
+E: Recollected descriptive question from the last slides of the intents lecture (pp. 15, 22, 28–30).
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: Which line creates an <b>explicit</b> intent to open <code>MyOtherActivity</code>?
+* <code>new Intent(MyActivity.this, MyOtherActivity.class)</code> || Correct: current context + class to launch (p. 33).
+- <code>new Intent(Intent.ACTION_VIEW, MyOtherActivity)</code> || ACTION_VIEW + data is an implicit intent; a class is not a Uri.
+- <code>new Intent("MyOtherActivity")</code> || A single String argument is treated as an action.
+- <code>new Intent(MyOtherActivity.class)</code> || The constructor also needs the current context.
+E: Explicit intent = Intent(Context packageContext, Class&lt;?&gt; cls).
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: After <code>startActivity(intent)</code> launches a new activity explicitly, what happens to it?
+* It is created, started and resumed on top || Correct: it moves to the top of the activity stack (pp. 33, 41).
+- It is created and paused below the caller || It is resumed and placed on top, not paused below.
+- It replaces the caller, which is destroyed || The caller stays in the stack below it.
+- It runs hidden until the caller calls finish() || It becomes the visible, running activity.
+E: Calling finish() on the new activity, or pressing Back, removes it from the stack (p. 42).
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: Which technique is suited to data that must persist <b>even after the app is closed</b>?
+- Intent-based data exchange || Good for simple transfer between activities; not persistent.
+- A Bundle of key-value pairs || A structured way to pass several values; not persistent storage.
+* Shared Preferences file || Correct: persistent data shared across activities even after the app closes (p. 32).
+- A ViewModel object || For large data or sharing between fragments of an activity.
+E: Intent (simple) · Shared Preferences (persistent) · Bundle (structured, many values) · ViewModel (large data, fragments).
+
+=== mcq | sub=5.4 | src=twin:recollected Q-complete-line | marks=1
+Q: In the receiving activity, which code reads the value sent with <code>intent.putExtra("level", 406)</code>?
+- <code>int level = intent.getExtra("level");</code> || There is no getExtra(String) returning an int.
+* <code>int level = intent.getIntExtra("level", 0);</code> || Correct: name + default value (p. 40).
+- <code>int level = getData().getInt("level");</code> || getData returns a Uri, not the extras.
+- <code>int level = intent.putIntExtra("level", 0);</code> || put... methods send data, they do not read it.
+E: getIntExtra(String name, int defaultValue): the default is returned if the key is missing.
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: Launching a child as a <b>sub-activity</b> (startActivityForResult) differs from plain startActivity because:
+- The child shares the parent's layout file || Each activity keeps its own layout.
+- The child runs without being on the stack || It is still pushed onto the activity stack.
+- The parent is destroyed while the child runs || The parent stays below it in the stack.
+* Closing the child triggers a handler in the parent || Correct: p. 34; the parent's onActivityResult runs when the child finishes.
+E: With startActivity the app gets no notification when the launched activity finishes.
+
+=== tf | sub=5.4 | src=gen
+Q: Extras carry exactly one piece of information whose location is represented by a URI.
+ANS: false
+FIX: That describes <b>data</b>. Extras carry one or more pieces of information as key-value pairs in a Bundle.
+E: p. 35: Data vs Extras.
+
+=== tf | sub=5.4 | src=gen
+Q: A Bundle can hold values of all types and is attached to an intent with <code>putExtras(bundle)</code>.
+ANS: true
+E: pp. 38, 43, 45.
+
+=== blank | sub=5.4 | src=past:recollected Q-getIntent
+Q: In the second activity, the intent that started it is obtained with <code>Intent in = ______();</code>
+ANS: getIntent | getIntent()
+E: p. 46: Intent in = getIntent(); Bundle b = in.getExtras(); String s = b.getString("myname");
+
+=== blank | sub=5.4 | src=gen
+Q: To pass a whole Bundle <code>b</code> to the intent <code>in</code>, write <code>in.______(b);</code>
+ANS: putExtras | putextras
+E: putExtra = one key-value pair; putExtras = a whole bundle.
+
+=== essay | sub=5.4 | src=past:recollected Q-explicit-extras | marks=3
+Q: Write code in <code>MainActivity</code> that uses an <b>explicit intent</b> to start <code>ChildActivity</code>, passing the text <b>"welcome back"</b> as an extra. Then write the code in <code>ChildActivity</code> that reads the text using <code>getIntent()</code>.
+R: Explicit intent with context and class: new Intent(MainActivity.this, ChildActivity.class)
+R: putExtra with a key and the value "welcome back"
+R: startActivity(intent)
+R: In the child: getIntent() then getStringExtra with the SAME key (or getExtras().getString(key))
+M: <pre><code class="language-java">// MainActivity
+Intent intent = new Intent(MainActivity.this, ChildActivity.class); // explicit: names the class
+intent.putExtra("msg", "welcome back");                             // key-value extra
+startActivity(intent);                                              // open the child
+
+// ChildActivity, inside onCreate()
+Intent i = getIntent();                     // the intent that started this activity
+String text = i.getStringExtra("msg");      // same key → "welcome back"</code></pre>
+E: Recollected past-final question. Marks are lost mostly for using different keys or forgetting getIntent().
+
+=== essay | sub=5.4 | src=past:recollected Q-startActivityForResult | marks=2
+Q: Explain the purpose of <b>startActivityForResult</b> and how the parent receives the result.
+R: Plain startActivity gives no notification when the launched activity finishes
+R: startActivityForResult launches the child as a sub-activity of the parent (with a request code)
+R: The child calls setResult(resultCode, dataIntent) and finish()
+R: Closing the child triggers the parent's handler onActivityResult(requestCode, resultCode, data)
+M: <p>When an app uses <code>startActivity</code>, it receives <b>no notification</b> when the new activity finishes. <code>startActivityForResult(intent, requestCode)</code> launches the activity as a <b>sub-activity</b> of the parent. When the sub-activity is done it sets a result with <code>setResult(RESULT_OK, data)</code> and calls <code>finish()</code>; closing it <b>triggers an event handler in the parent</b>, <code>onActivityResult(requestCode, resultCode, data)</code>, where the parent checks the request code and result code and reads the returned extras.</p>
+E: Slide p. 34 gives the idea; method names come from the recollected past final.

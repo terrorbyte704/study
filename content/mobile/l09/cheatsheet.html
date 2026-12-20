@@ -1,0 +1,24 @@
+<div class="grid two">
+<div class="tile"><h4>Why &amp; what</h4><ul>
+<li>SQLite DB = <b>private</b> to the app that created it. Provider = <b>share</b> data between apps.</li>
+<li>Provider: publishes data, consumed via <b>ContentResolver</b>; encapsulates data + security; connects data in one process to code in another.</li>
+<li>Operations: query, update (modify), insert (add), delete.</li>
+<li>Standard: Browser, CallLog, Contacts, MediaStore, Settings, SMS/MMS, UserDictionary.</li></ul></div>
+<div class="tile"><h4>Create one</h4><ul>
+<li><code>public class MyContentProvider extends ContentProvider</code></li>
+<li>Methods: onCreate, query, insert, update, delete, getType.</li>
+<li><code>&lt;provider android:name=".MyContentProvider" android:authorities="com.paad.skeletondatabaseprovider" /&gt;</code> (unique authority; <code>exported</code> true/false).</li>
+<li><code>public static final Uri CONTENT_URI = Uri.parse("content://com.paad.skeletondatabaseprovider/elements");</code></li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>URI</th><th>UriMatcher</th><th>getType MIME</th></tr></thead><tbody>
+<tr><td><code>content://…/elements</code></td><td><code>addURI(auth, "elements", ALLROWS)</code></td><td><code>vnd.android.cursor.dir/vnd.&lt;company&gt;.&lt;type&gt;</code> (all items)</td></tr>
+<tr><td><code>content://…/elements/5</code></td><td><code>addURI(auth, "elements/#", SINGLE_ROW)</code></td><td><code>vnd.android.cursor.item/vnd.&lt;company&gt;.&lt;type&gt;</code> (single item)</td></tr>
+</tbody></table>
+<p><b>URI parts:</b> content:// (scheme) · authority (provider id) · path (data type/table) · id (record). <b>SQLiteQueryBuilder</b> builds SQL; <code>setProjectionMap</code> maps caller columns → DB columns. Large files: store path/URI, not blobs.</p>
+<pre><code class="language-java">Cursor c = getContentResolver().query(
+    Uri.parse("content://com.demo.user.provider/users"),
+    projection,      // columns
+    selection,       // WHERE with ?
+    selectionArgs,   // values for ?
+    sortOrder);      // ORDER BY</code></pre>
+<p>Provider abstracts the data; resolver abstracts the provider (+ change notification). Never query on the main thread → CursorLoader.</p>

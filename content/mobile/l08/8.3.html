@@ -1,0 +1,81 @@
+<h3>The SQLiteDatabase class <span class="src">pp. 32–34, 38</span></h3>
+<p><code>SQLiteDatabase</code> (package <code>android.database.sqlite</code>, inside <code>android.database</code>) is the <b>base class for working with a SQLite database</b> in Android. It <b>exposes methods to manage</b> the database: create, delete, execute SQL commands and other common management tasks, i.e. <b>open, query, update and close</b> the database.</p>
+<table class="compare"><thead><tr><th>Method</th><th>Use it for</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>open()</code> / <code>close()</code></td><td>Open / close the database</td><td>—</td></tr>
+<tr><td><code>insert()</code>, <code>update()</code>, <code>delete()</code></td><td>Convenience methods: add, change, remove rows (with <code>ContentValues</code> / a WHERE string)</td><td>row id (<code>long</code>) / number of rows (<code>int</code>)</td></tr>
+<tr><td><code>execSQL(sql)</code></td><td>Execute an SQL statement <b>directly</b>; <b>non-selection only</b> (CREATE, INSERT, UPDATE, DROP…)</td><td><code>void</code> → returns nothing</td></tr>
+<tr><td><code>rawQuery(sql, args)</code></td><td><b>Selection</b> (a SELECT written as raw SQL)</td><td><code>Cursor</code></td></tr>
+<tr><td><code>query(table, cols, …)</code></td><td>Selection built from parameters (sub-lesson 8.5)</td><td><code>Cursor</code></td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 680 210" width="680" role="img" aria-label="Decision map: SQL that changes data or structure goes to execSQL or insert update delete; a SELECT goes to rawQuery or query and returns a Cursor">
+<g font-size="12">
+<rect x="250" y="10" width="180" height="40" rx="8" class="f-card"/><rect x="250" y="10" width="180" height="40" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="340" y="35" text-anchor="middle" font-weight="700">Which SQL do I run?</text>
+<rect x="20" y="90" width="200" height="56" rx="8" class="f-card"/><rect x="20" y="90" width="200" height="56" rx="8" fill="none" class="s-warn" stroke-width="2"/><text x="120" y="113" text-anchor="middle" font-weight="700">CREATE / DROP / ALTER</text><text x="120" y="131" text-anchor="middle" font-size="11">→ db.execSQL(sql)</text>
+<rect x="240" y="90" width="200" height="56" rx="8" class="f-card"/><rect x="240" y="90" width="200" height="56" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="340" y="113" text-anchor="middle" font-weight="700">INSERT / UPDATE / DELETE</text><text x="340" y="131" text-anchor="middle" font-size="11">→ insert() update() delete()</text>
+<rect x="460" y="90" width="200" height="56" rx="8" class="f-card"/><rect x="460" y="90" width="200" height="56" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="560" y="113" text-anchor="middle" font-weight="700">SELECT</text><text x="560" y="131" text-anchor="middle" font-size="11">→ rawQuery() / query()</text>
+<line x1="300" y1="50" x2="120" y2="90" class="s-line" stroke-width="2"/><line x1="340" y1="50" x2="340" y2="90" class="s-line" stroke-width="2"/><line x1="380" y1="50" x2="560" y2="90" class="s-line" stroke-width="2"/>
+<text x="120" y="170" text-anchor="middle" font-size="11" class="t-muted">returns void</text>
+<text x="340" y="170" text-anchor="middle" font-size="11" class="t-muted">(execSQL also works, p. 41)</text>
+<text x="560" y="170" text-anchor="middle" font-size="11" class="t-muted">returns a Cursor</text>
+<text x="340" y="200" text-anchor="middle" font-size="11">Rule of thumb: anything that must give rows BACK needs a Cursor → never execSQL for SELECT.</text>
+</g></svg><figcaption>Choosing the right SQLiteDatabase method.</figcaption></figure>
+
+<h3>What the official reference shows <span class="src">pp. 35–37</span></h3>
+<p>The screenshots of the Android reference page highlight: <code>execSQL(String sql, Object[] bindArgs)</code> = "Execute a single SQL statement that is <b>NOT a SELECT/INSERT/UPDATE/DELETE</b>". Other listed methods:</p>
+<dl class="defs">
+<dt><code>insert(String table, String nullColumnHack, ContentValues values)</code></dt><dd>Convenience method for inserting a row; returns the new row id (<code>long</code>). <code>insertOrThrow</code> does the same but throws on error; <code>insertWithOnConflict(…, int conflictAlgorithm)</code> is the general method.</dd>
+<dt><code>getVersion()</code> · <code>getPath()</code> · <code>getPageSize()</code> · <code>getMaximumSize()</code></dt><dd>Database version · path to the database file · page size in bytes · maximum size the DB may grow to.</dd>
+<dt><code>inTransaction()</code> · <code>needUpgrade(int newVersion)</code></dt><dd>True if the current thread has a transaction pending · true if the new version code is greater than the current one.</dd>
+<dt><code>openDatabase(…)</code> · <code>openOrCreateDatabase(…)</code></dt><dd>Open the database (according to flags) · open it, <b>creating it if it does not exist</b>.</dd>
+<dt><code>query(String table, String[] columns, …)</code></dt><dd>Query the given table, returning a <code>Cursor</code> over the result set.</dd>
+</dl>
+<details class="explain"><summary>Explain simply: why the reference says execSQL is "not for INSERT"</summary><div>
+<p>Android's documentation prefers that you use the ready-made <code>insert()</code>, <code>update()</code> and <code>delete()</code> methods for changing rows, and keep <code>execSQL()</code> for "building" commands such as <code>CREATE TABLE</code>. An INSERT through <code>execSQL()</code> still <b>works</b> (the slides do it on p. 41); it just gives you nothing back (no new row id). A SELECT through <code>execSQL()</code> is useless: the rows would have nowhere to go, because <code>execSQL</code> returns <code>void</code>.</p></div></details>
+
+<h3>Opening (or creating) a database <span class="src">p. 39</span></h3>
+<pre><code class="language-java">SQLiteDatabase db;
+// open StudentDB, or create it if it does not exist yet
+db = openOrCreateDatabase("StudentDB", Context.MODE_PRIVATE, null);
+db.setVersion(1);   // store the schema version number</code></pre>
+<table class="symbols"><thead><tr><th>Argument</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>"StudentDB"</code></td><td>String</td><td>Database (file) name. <code>student</code> will be a <b>table</b> inside it.</td></tr>
+<tr><td><code>Context.MODE_PRIVATE</code></td><td>int</td><td>File creation mode (see below)</td></tr>
+<tr><td><code>null</code></td><td>CursorFactory</td><td>Optional <b>factory</b> class parameter: <code>null</code> = use the default</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Mode</th><th>Meaning</th><th>Status</th></tr></thead><tbody>
+<tr><td><b>MODE_PRIVATE</b></td><td>The <b>default</b>: the file can only be accessed by the calling application (or all apps sharing the same user ID)</td><td>✅ use this</td></tr>
+<tr><td>MODE_WORLD_READABLE</td><td>All other applications get <b>read</b> access to the file</td><td>Deprecated</td></tr>
+<tr><td>MODE_WORLD_WRITEABLE</td><td>All other applications get <b>write</b> access to the file</td><td>Deprecated</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: what a "factory" is</summary><div>
+<p>A factory is a design pattern: an object whose job is to <b>create other objects</b> without you naming their exact class. Here it could build custom Cursor objects. You almost never need one, so you pass <code>null</code> and Android uses its normal cursors.</p></div></details>
+
+<h3>Creating a table <span class="src">p. 40</span></h3>
+<pre><code class="language-java">StudentDB.execSQL("CREATE TABLE IF NOT EXISTS student " +   // table name
+    "( id INTEGER PRIMARY KEY AUTOINCREMENT," +   // key named id, an integer, auto-numbered
+    " type VARCHAR(40), " +
+    " filename VARCHAR(40), " +
+    " lat INTEGER, " +
+    " long INTEGER);");</code></pre>
+<div class="worked"><div class="worked-title">🧮 Worked example: what SQL string does Java actually send?</div>
+<ol class="steps">
+<li><b>Given:</b> six string pieces joined with <code>+</code>.</li>
+<li><b>Rule:</b> Java glues the pieces <b>exactly</b> as written; it never adds spaces for you.</li>
+<li><b>Join:</b> <code>"CREATE TABLE IF NOT EXISTS student " + "( id INTEGER PRIMARY KEY AUTOINCREMENT," + " type VARCHAR(40), " + …</code></li>
+<li><b>Result:</b> <code>CREATE TABLE IF NOT EXISTS student ( id INTEGER PRIMARY KEY AUTOINCREMENT, type VARCHAR(40),  filename VARCHAR(40),  lat INTEGER,  long INTEGER);</code></li>
+</ol>
+<div class="verdict">Valid SQL: every column is separated by a comma, and the space at the end of <code>"…student "</code> keeps the table name apart from <code>(</code>. Extra double spaces are harmless.</div></div>
+<div class="grid two">
+<div class="tile"><h4>Anatomy of <code>CREATE TABLE</code></h4><ul>
+<li><code>CREATE TABLE</code> <i>name</i> <code>(</code> col TYPE, col TYPE, … <code>)</code></li>
+<li><code>IF NOT EXISTS</code>: skip if the table is already there. <b>If it is missing, this crashes when the table already exists.</b></li>
+<li><code>INTEGER PRIMARY KEY AUTOINCREMENT</code>: unique id, numbered automatically.</li>
+<li>Columns are separated by <b>commas</b>; the last column has <b>no</b> comma before <code>)</code>.</li></ul></div>
+<div class="tile"><h4>Slide quirk</h4><p>p. 40 calls <code>StudentDB.execSQL(…)</code>, but <code>StudentDB</code> is only the database <b>name</b> (a String). The method must be called on the <code>SQLiteDatabase</code> object from p. 39: <code>db.execSQL(…)</code>.</p></div>
+</div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Writing <code>IF NOT EXIST</code> (missing S) or leaving <code>IF NOT EXISTS</code> out (crash on second run).</li>
+<li>A comma after the last column: <code>long INTEGER,)</code> → syntax error.</li>
+<li>Forgetting the space at a string boundary: <code>"CREATE TABLE" + "student"</code> → <code>CREATE TABLEstudent</code>.</li>
+<li>Using <code>execSQL</code> for a SELECT (returns <code>void</code>) or <code>rawQuery</code> for CREATE.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals give a short SQLite code snippet and ask "which line has the error / correct it": wrong method (<code>execSQL</code> vs <code>rawQuery</code>), wrong mode, a missing <code>IF NOT EXISTS</code>, broken commas or quotes in <code>CREATE TABLE</code>. Also MCQs: "<code>execSQL()</code> is used for…" → non-selection statements; "<code>rawQuery()</code> is used for…" → selection.</p></div>

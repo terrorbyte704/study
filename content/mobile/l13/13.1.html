@@ -1,0 +1,68 @@
+<h3>Two ways to show a map <span class="src">p. 3</span></h3>
+<table class="compare"><thead><tr><th></th><th>Google Maps <b>Intent</b></th><th>Google Maps <b>SDK</b> (map inside your app)</th></tr></thead><tbody>
+<tr><td>API key?</td><td><b>No</b> Google Maps API key required</td><td><b>Yes</b>: key in <code>AndroidManifest.xml</code></td></tr>
+<tr><td>What happens</td><td>Opens the <b>installed Google Maps application</b> (your app hands over control)</td><td>The map is drawn <b>inside your own activity</b> (MapFragment / MapView)</td></tr>
+<tr><td>Control</td><td>None: Google Maps decides what to show</td><td>Full: markers, circles, map type, zoom, camera…</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: "intent" vs "embedded map"</summary><div>
+<p>An <b>intent</b> is a message that says "someone please show this" (you met intents in Lecture 5). With the Maps intent your app just asks the phone's Google Maps app to open, like handing a friend an address and letting them drive. With the SDK you build the map into your own screen, like drawing your own map on your own page: more work (a key, a library) but you control everything on it.</p></div></details>
+
+<h3>Setting up the Maps SDK: the four steps</h3>
+<figure class="fig"><svg viewBox="0 0 700 150" width="700" role="img" aria-label="Setup pipeline: API key, manifest meta-data, Gradle dependency, Maps Views Activity, onMapReady">
+<defs><marker id="m131a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-muted"/></marker></defs>
+<g font-size="11.5" text-anchor="middle">
+<rect x="8" y="30" width="122" height="84" rx="8" class="f-card"/><rect x="8" y="30" width="122" height="84" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="69" y="52" font-weight="700">1 · API key</text><text x="69" y="72">Credentials page →</text><text x="69" y="88">Create credentials</text><text x="69" y="104">→ API key</text>
+<rect x="148" y="30" width="122" height="84" rx="8" class="f-card"/><rect x="148" y="30" width="122" height="84" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="209" y="52" font-weight="700">2 · Manifest</text><text x="209" y="72">&lt;meta-data</text><text x="209" y="88">geo.API_KEY …/&gt;</text><text x="209" y="104">+ permissions</text>
+<rect x="288" y="30" width="122" height="84" rx="8" class="f-card"/><rect x="288" y="30" width="122" height="84" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="349" y="52" font-weight="700">3 · Gradle</text><text x="349" y="72">app/build.gradle</text><text x="349" y="88">play-services-</text><text x="349" y="104">maps dependency</text>
+<rect x="428" y="30" width="122" height="84" rx="8" class="f-card"/><rect x="428" y="30" width="122" height="84" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="489" y="52" font-weight="700">4 · Activity</text><text x="489" y="72">New → Google →</text><text x="489" y="88">Google Maps</text><text x="489" y="104">Views Activity</text>
+<rect x="568" y="30" width="124" height="84" rx="8" class="f-card"/><rect x="568" y="30" width="124" height="84" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="630" y="52" font-weight="700">onMapReady(</text><text x="630" y="68" font-weight="700">GoogleMap)</text><text x="630" y="88">draw markers,</text><text x="630" y="104">circles, types…</text>
+<line x1="130" y1="72" x2="146" y2="72" class="s-line" stroke-width="2" marker-end="url(#m131a)"/><line x1="270" y1="72" x2="286" y2="72" class="s-line" stroke-width="2" marker-end="url(#m131a)"/><line x1="410" y1="72" x2="426" y2="72" class="s-line" stroke-width="2" marker-end="url(#m131a)"/><line x1="550" y1="72" x2="566" y2="72" class="s-line" stroke-width="2" marker-end="url(#m131a)"/>
+</g></svg><figcaption>From an empty project to a working map (pp. 4–12).</figcaption></figure>
+
+<h4>Step 1 · Create the API key <span class="src">pp. 4–5</span></h4>
+<p>The <b>API key</b> is a unique identifier that authenticates requests associated with your project; you must have at least one. In the Google Cloud console: go to <b>Google Maps Platform → Credentials</b> → <b>Create credentials → API key</b> → the "API key created" dialog shows the new key → <b>Close</b>. The key is now listed under <b>API keys</b> (remember to <b>restrict</b> it before production). Registration steps: <a href="https://developers.google.com/maps/documentation/android-sdk/get-api-key">developers.google.com/maps/documentation/android-sdk/get-api-key</a>.</p>
+
+<h4>Step 2 · Put the key in AndroidManifest.xml <span class="src">pp. 4, 10</span></h4>
+<pre><code class="language-xml">&lt;!-- inside &lt;application&gt; of AndroidManifest.xml --&gt;
+&lt;!-- name: the fixed name the Maps SDK looks for; value: your own key (starts with AIza…) --&gt;
+&lt;meta-data
+    android:name="com.google.android.geo.API_KEY"
+    android:value="YOUR_API_KEY" /&gt;</code></pre>
+<p>Then <b>set the permissions where needed</b> (step 4 on p. 4; covered in 13.3).</p>
+
+<h4>Step 3 · Add the Google Maps dependency <span class="src">p. 11</span></h4>
+<pre><code class="language-groovy">// app/build.gradle  →  inside dependencies { … }
+implementation 'com.google.android.gms:play-services-maps:20.0.0'   // Google Play services Maps library</code></pre>
+
+<h4>Step 4 · Create the map activity <span class="src">pp. 6, 8</span></h4>
+<p>Right-click the package → <b>New → Google → Google Maps Views Activity</b> ("Creates a new activity with a Google Map"). Fill in the Activity Name (e.g. <code>MapsActivity</code>), Layout Name (<code>activity_maps</code>), tick <b>Launcher Activity</b>, choose <b>Java</b>, then Finish. Running it gives "My First Map App": a map with one red marker (the template puts it in <b>Sydney</b>, Australia, p. 6).</p>
+
+<h3>OnMapReadyCallback: when can I draw? <span class="src">p. 7</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><code>public interface OnMapReadyCallback</code>: a <b>callback interface for when the map is ready to be used</b>. Once an instance of this interface is set on a <a href="https://developers.google.com/android/reference/com/google/android/gms/maps/MapFragment">MapFragment</a> or <a href="https://developers.google.com/android/reference/com/google/android/gms/maps/MapView">MapView</a> object, the <a href="https://developers.google.com/android/reference/com/google/android/gms/maps/OnMapReadyCallback#onMapReady(com.google.android.gms.maps.GoogleMap)">onMapReady(GoogleMap)</a> method is triggered when the map is ready to be used.</p></div>
+<pre><code class="language-java">// Skeleton generated by the Google Maps Views Activity template
+public class MapsActivity extends FragmentActivity implements OnMapReadyCallback {
+    private GoogleMap mMap;                       // our handle to the map, filled in later
+
+    @Override
+    public void onMapReady(GoogleMap googleMap) { // called by the SDK once the map has loaded
+        mMap = googleMap;                         // keep the map object so we can draw on it
+        // … add markers, circles, set map type, move camera (13.2 – 13.4)
+    }
+}</code></pre>
+<details class="explain"><summary>Explain simply: why wait for a callback instead of drawing in onCreate</summary><div>
+<p>Loading a map takes time (tiles download, the map engine starts). If you tried to put a pin on it in <code>onCreate()</code> the map might not exist yet. So you say "call me when you're ready" (the callback). When the map is loaded, Android calls your <code>onMapReady()</code> and hands you the finished <code>GoogleMap</code> object. It's like a restaurant buzzer: you don't stand at the counter, you get buzzed when the food is ready.</p></div></details>
+
+<h3>The GoogleMap class <span class="src">p. 18</span></h3>
+<ul>
+<li><code>public final class GoogleMap extends Object</code> (package <code>com.google.android.gms.maps</code>).</li>
+<li>It is the <b>main class of the Google Maps Android API</b> and the <b>entry point for all methods related to the map</b> (addMarker, addCircle, setMapType, moveCamera…).</li>
+<li>🖍 <b>You cannot instantiate a GoogleMap object directly</b> (no <code>new GoogleMap()</code>); you must <b>obtain it from a MapFragment or MapView</b> that you added to your app (the slide mentions the old <code>getMap()</code> method; the template receives it through <code>onMapReady</code>).</li>
+<li>🖍 Like a <code>View</code>, a GoogleMap <b>can only be read and modified from the main thread</b>. Calling GoogleMap methods from another thread results in an <b>exception</b> (this is the same UI-thread rule as Lecture 14).</li>
+</ul>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The two highlighted rules on p. 18 make good T/F traps: "<i>GoogleMap can be created with new</i>" (false) and "<i>GoogleMap methods may be called from any thread</i>" (false: main thread only). Also: the Maps <b>intent</b> needs <b>no</b> API key; the SDK does.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Putting the API key in <code>build.gradle</code>: it goes in a <code>&lt;meta-data&gt;</code> tag named <code>com.google.android.geo.API_KEY</code> in the manifest.</li><li>Calling <code>mMap.addMarker(…)</code> before <code>onMapReady</code> has run: <code>mMap</code> is still null.</li></ul></div>

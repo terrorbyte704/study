@@ -1,0 +1,98 @@
+<h3>What is a Cursor? <span class="src">pp. 43–46</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><code>Cursor</code> is an <b>interface</b> that provides <b>random read-write access to the result set</b> returned by a database query. Database queries are <b>returned as Cursor objects</b>; a cursor is a <b>pointer to the result set</b> within the underlying data.</p></div>
+<ul>
+<li>Cursors give <b>sequential &amp; random</b> access to the tables produced by SQL <code>SELECT</code> statements.</li>
+<li>They primarily provide <b>one-row-at-a-time</b> operations on a table.</li>
+<li>(Writing goes the other way: a <code>ContentValues</code> object stores key/value pairs, and its <code>put()</code> accepts values of different data types.)</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 560 220" width="560" role="img" aria-label="Cursor grid of three rows and three columns with an arrow pointing at the current row; moveToNext moves the arrow down">
+<g font-size="12">
+<text x="330" y="20" text-anchor="middle" font-weight="700">Cursor (result set)</text>
+<text x="230" y="44" text-anchor="middle" class="t-muted" font-size="11">col 0: recID</text><text x="330" y="44" text-anchor="middle" class="t-muted" font-size="11">col 1: name</text><text x="430" y="44" text-anchor="middle" class="t-muted" font-size="11">col 2: phone</text>
+<rect x="180" y="52" width="300" height="150" class="f-card"/>
+<rect x="180" y="52" width="300" height="50" fill="none" class="s-accent" stroke-width="3"/>
+<rect x="180" y="102" width="300" height="50" fill="none" class="s-line" stroke-width="1"/><rect x="180" y="152" width="300" height="50" fill="none" class="s-line" stroke-width="1"/>
+<line x1="280" y1="52" x2="280" y2="202" class="s-line"/><line x1="380" y1="52" x2="380" y2="202" class="s-line"/>
+<text x="230" y="82" text-anchor="middle">1</text><text x="330" y="82" text-anchor="middle">Ali</text><text x="430" y="82" text-anchor="middle">555-01</text>
+<text x="230" y="132" text-anchor="middle">2</text><text x="330" y="132" text-anchor="middle">Mona</text><text x="430" y="132" text-anchor="middle">555-02</text>
+<text x="230" y="182" text-anchor="middle">3</text><text x="330" y="182" text-anchor="middle">Omar</text><text x="430" y="182" text-anchor="middle">555-03</text>
+<text x="140" y="82" text-anchor="end">ROW 0</text><text x="140" y="132" text-anchor="end">ROW 1</text><text x="140" y="182" text-anchor="end">ROW 2</text>
+<line x1="20" y1="77" x2="170" y2="77" class="s-hot" stroke-width="3"/><polygon points="170,70 180,77 170,84" class="f-hot"/>
+<text x="20" y="66" font-size="11">current row</text>
+<text x="40" y="30" font-size="11" class="t-muted">before first (-1)</text>
+<text x="520" y="132" font-size="11" class="t-muted" text-anchor="middle">getCount()</text><text x="520" y="148" font-size="11" class="t-muted" text-anchor="middle">= 3</text>
+</g></svg><figcaption>The cursor points at one row at a time (p. 44). A fresh cursor sits <b>before</b> the first row, so the first <code>moveToNext()</code> lands on ROW 0.</figcaption></figure>
+
+<h3>The four kinds of cursor operations <span class="src">p. 45</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1. Positional awareness</h4><p><code>isFirst()</code>, <code>isLast()</code>, <code>isBeforeFirst()</code>, <code>isAfterLast()</code> → <code>boolean</code>: "where am I?"</p></div>
+<div class="tile"><h4>2. Record navigation</h4><p><code>moveToFirst()</code>, <code>moveToLast()</code>, <code>moveToNext()</code>, <code>moveToPrevious()</code>, <code>move(n)</code> → <code>boolean</code> (false if the move is impossible).</p></div>
+<div class="tile"><h4>3. Field extraction</h4><p><code>getInt</code>, <code>getString</code>, <code>getFloat</code>, <code>getBlob</code>, <code>getDate</code>… take a <b>column index</b> and read that field of the current row.</p></div>
+<div class="tile"><h4>4. Schema inspection</h4><p><code>getColumnName</code>, <code>getColumnNames</code>, <code>getColumnIndex</code>, <code>getColumnCount</code>, <code>getCount</code> (number of rows).</p></div>
+</div>
+<details class="explain"><summary>Explain simply: why getColumnIndex comes before getString</summary><div>
+<p>The getters do not take a column <i>name</i>; they take its <b>position number</b> (0, 1, 2…). <code>getColumnIndex("name")</code> answers "which number is the name column?" (e.g. 1). Then <code>getString(1)</code> reads that column in the current row. Think of a theatre: first find which seat number belongs to "Ali", then look at that seat.</p></div></details>
+
+<h3>Querying with <code>query()</code> <span class="src">p. 47</span></h3>
+<p><code>query()</code> is a method of <code>SQLiteDatabase</code> that performs a query and returns the results in a <b>Cursor</b>: <code>Cursor c = mdb.query(p1, p2, p3, p4, p5, p6, p7);</code></p>
+<table class="symbols"><thead><tr><th>Param</th><th>Type</th><th>SQL part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>p1</td><td>String</td><td><code>FROM</code></td><td>Table name</td></tr>
+<tr><td>p2</td><td>String[]</td><td><code>SELECT</code> cols</td><td>Columns to return (<code>null</code> = all = <code>*</code>)</td></tr>
+<tr><td>p3</td><td>String</td><td><code>WHERE</code></td><td>WHERE clause (<code>null</code> for all rows; <code>?</code> marks for selection args)</td></tr>
+<tr><td>p4</td><td>String[]</td><td>—</td><td>Values that replace the <code>?</code>s of the WHERE clause</td></tr>
+<tr><td>p5</td><td>String</td><td><code>GROUP BY</code></td><td><code>null</code> for none</td></tr>
+<tr><td>p6</td><td>String</td><td><code>HAVING</code></td><td><code>null</code> unless GROUP BY requires one</td></tr>
+<tr><td>p7</td><td>String</td><td><code>ORDER BY</code></td><td><code>null</code> for default ordering</td></tr>
+<tr><td>p8</td><td>String</td><td><code>LIMIT</code></td><td><code>null</code> for no limit (optional 8th parameter)</td></tr>
+</tbody></table>
+
+<h3>SQL ↔ query() translations <span class="src">p. 48</span></h3>
+<table class="compare"><thead><tr><th>SQL</th><th>Java</th></tr></thead><tbody>
+<tr><td><code>SELECT * FROM ABC</code></td><td><code>mdb.query("ABC", null, null, null, null, null, null);</code></td></tr>
+<tr><td><code>SELECT * FROM ABC WHERE C1=5</code></td><td><code>mdb.query("ABC", null, "c1=?", new String[]{"5"}, null, null, null);</code></td></tr>
+<tr><td><code>SELECT title, id FROM BOOKS</code></td><td><code>String[] colsToReturn = {"title", "id"};</code><br><code>mdb.query("books", colsToReturn, null, null, null, null, null);</code></td></tr>
+</tbody></table>
+<div class="callout warn"><div class="callout-title">⚠️ Slide typos to fix (good exam practice)</div><ul>
+<li>p. 48 writes <code>mdb.query(abc, …)</code>: the table name is a String, so it must be <code>"abc"</code> in quotes (unless <code>abc</code> is a String variable).</li>
+<li>p. 48 writes <code>String colsToReturn [ ] {"title","id"};</code>: the <code>=</code> is missing → <code>String[] colsToReturn = {"title","id"};</code></li>
+<li>The selection value goes in the 4th parameter as a <b>String array</b>, even for a number: <code>new String[]{"5"}</code>.</li></ul></div>
+<figure class="fig"><svg viewBox="0 0 700 120" width="700" role="img" aria-label="Mapping the SQL clauses of a SELECT onto the seven query parameters">
+<g font-size="11.5" font-family="monospace">
+<text x="10" y="25">SELECT</text><rect x="70" y="10" width="90" height="22" rx="4" class="f-accent2" opacity="0.3"/><text x="115" y="25" text-anchor="middle">title,id</text>
+<text x="170" y="25">FROM</text><rect x="210" y="10" width="70" height="22" rx="4" class="f-accent" opacity="0.3"/><text x="245" y="25" text-anchor="middle">books</text>
+<text x="290" y="25">WHERE</text><rect x="340" y="10" width="70" height="22" rx="4" class="f-warn" opacity="0.3"/><text x="375" y="25" text-anchor="middle">id=?</text>
+<text x="420" y="25">ORDER BY</text><rect x="490" y="10" width="60" height="22" rx="4" class="f-hot" opacity="0.3"/><text x="520" y="25" text-anchor="middle">title</text>
+<text x="10" y="95">query(</text>
+<rect x="60" y="80" width="70" height="22" rx="4" class="f-accent" opacity="0.3"/><text x="95" y="95" text-anchor="middle">"books"</text>
+<rect x="135" y="80" width="90" height="22" rx="4" class="f-accent2" opacity="0.3"/><text x="180" y="95" text-anchor="middle">cols</text>
+<rect x="230" y="80" width="70" height="22" rx="4" class="f-warn" opacity="0.3"/><text x="265" y="95" text-anchor="middle">"id=?"</text>
+<rect x="305" y="80" width="105" height="22" rx="4" class="f-card"/><text x="357" y="95" text-anchor="middle">{"5"}</text>
+<text x="420" y="95">null, null,</text>
+<rect x="510" y="80" width="70" height="22" rx="4" class="f-hot" opacity="0.3"/><text x="545" y="95" text-anchor="middle">"title"</text><text x="585" y="95">)</text>
+<line x1="245" y1="32" x2="95" y2="80" class="s-accent" stroke-width="1.5"/><line x1="115" y1="32" x2="180" y2="80" class="s-accent2" stroke-width="1.5"/>
+<line x1="375" y1="32" x2="265" y2="80" class="s-warn" stroke-width="1.5"/><line x1="520" y1="32" x2="545" y2="80" class="s-hot" stroke-width="1.5"/>
+</g></svg><figcaption>Note the order: the table comes <b>first</b> in <code>query()</code>, even though FROM is second in SQL. GROUP BY and HAVING are <code>null</code> here.</figcaption></figure>
+
+<h3>Extracting values from a cursor <span class="src">p. 49</span></h3>
+<pre><code class="language-java">String[] columns = {"recID", "name", "phone"};
+Cursor myCur = db.query("tblcustomer", columns, null, null, null, null, null);
+// find each column's position number once
+int idCol    = myCur.getColumnIndex("recID");
+int nameCol  = myCur.getColumnIndex("name");
+int phoneCol = myCur.getColumnIndex("phone");
+while (myCur.moveToNext()) {            // false after the last row -&gt; loop ends
+    columns[0] = Integer.toString(myCur.getInt(idCol)); // int -&gt; String
+    columns[1] = myCur.getString(nameCol);
+    columns[2] = myCur.getString(phoneCol);
+    txtMsg.append("\n" + columns[0] + " " + columns[1] + " " + columns[2]);
+}</code></pre>
+<div class="worked"><div class="worked-title">🧮 Worked example: trace the loop</div>
+<ol class="steps">
+<li><b>Given:</b> <code>tblcustomer</code> holds (1, Ali, 555-01), (2, Mona, 555-02), (3, Omar, 555-03).</li>
+<li><b>Indexes:</b> idCol = 0, nameCol = 1, phoneCol = 2 (order of the <code>columns</code> array).</li>
+<li><b>Iteration 1:</b> <code>moveToNext()</code> → row 0 → appends "1 Ali 555-01".</li>
+<li><b>Iterations 2–3:</b> rows 1 and 2 → "2 Mona 555-02", "3 Omar 555-03".</li>
+<li><b>Iteration 4:</b> <code>moveToNext()</code> returns <b>false</b> (no row after the last) → loop stops.</li>
+</ol>
+<div class="verdict">txtMsg shows three lines; the loop body ran <code>getCount()</code> = 3 times.</div></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect: "Database queries are returned as ____ objects" (Cursor), classify a method into the 4 operator groups (e.g. <code>moveToNext</code> = record navigation, <code>getColumnIndex</code> = schema inspection), "complete the line" in the p. 49 loop, and "write the <code>query()</code> call for this SELECT".</p></div>

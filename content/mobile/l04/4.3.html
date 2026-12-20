@@ -1,0 +1,61 @@
+<h3>String resources <span class="src">p. 22</span></h3>
+<p>A string is a <b>simple resource</b> referenced by the value of its <code>name</code> attribute. Strings live in <code>res/values/strings.xml</code>:</p>
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;resources&gt;                                            &lt;!-- root element of every values file --&gt;
+    &lt;string name="app_name"&gt;Hello Android&lt;/string&gt;        &lt;!-- R.string.app_name --&gt;
+    &lt;string name="hello_android"&gt;Hello, Android!&lt;/string&gt; &lt;!-- R.string.hello_android --&gt;
+    &lt;string name="action_settings"&gt;Settings&lt;/string&gt;      &lt;!-- R.string.action_settings --&gt;
+&lt;/resources&gt;</code></pre>
+
+<h3>How resources are accessed: the R class <span class="src">p. 23</span></h3>
+<ul>
+<li>When the app is compiled, the <b>Android Asset Packaging Tool (aapt)</b> generates class <b>R</b>, which contains <b>resource IDs</b> for all resources in <code>res/</code>.</li>
+<li>For each <b>type</b> of resource there is an <b>R subclass</b> (e.g. <code>R.drawable</code> for all drawables), and for each resource of that type a <b>static integer</b> (e.g. <code>R.drawable.icon</code>). That integer is the <b>resource ID</b> used to retrieve the resource.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 680 210" width="680" role="img" aria-label="aapt reads res folder and generates R class with subclasses and integer IDs, used from code as R.string.hello and from XML as at-string slash hello">
+<g font-size="12">
+<rect x="10" y="40" width="160" height="120" rx="8" class="f-card"/><text x="90" y="62" text-anchor="middle" font-weight="700">res/</text>
+<text x="24" y="86" font-size="11">drawable/icon.png</text><text x="24" y="106" font-size="11">layout/activity_main.xml</text><text x="24" y="126" font-size="11">values/strings.xml</text><text x="24" y="146" font-size="11">  name="hello"</text>
+<line x1="170" y1="100" x2="220" y2="100" class="s-line" stroke-width="2"/><polygon points="220,94 232,100 220,106" class="f-muted"/>
+<rect x="232" y="78" width="80" height="44" rx="8" fill="none" class="s-warn" stroke-width="2"/><text x="272" y="105" text-anchor="middle" font-weight="700">aapt</text>
+<line x1="312" y1="100" x2="352" y2="100" class="s-line" stroke-width="2"/><polygon points="352,94 364,100 352,106" class="f-muted"/>
+<rect x="364" y="40" width="150" height="120" rx="8" class="f-card"/><rect x="364" y="40" width="150" height="120" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="439" y="62" text-anchor="middle" font-weight="700">class R</text>
+<text x="376" y="86" font-size="11">R.drawable.icon</text><text x="376" y="106" font-size="11">R.layout.activity_main</text><text x="376" y="126" font-size="11">R.string.hello</text><text x="376" y="146" font-size="10.5" class="f-muted">static int IDs</text>
+<line x1="514" y1="80" x2="548" y2="60" class="s-line" stroke-width="1.5"/><line x1="514" y1="120" x2="548" y2="150" class="s-line" stroke-width="1.5"/>
+<rect x="548" y="30" width="125" height="56" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="610" y="52" text-anchor="middle" font-weight="700">In code</text><text x="610" y="72" text-anchor="middle" font-size="11">R.string.hello</text>
+<rect x="548" y="124" width="125" height="56" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="610" y="146" text-anchor="middle" font-weight="700">In XML</text><text x="610" y="166" text-anchor="middle" font-size="11">@string/hello</text>
+</g></svg><figcaption>One resource, one ID, two ways to reach it (p. 23).</figcaption></figure>
+<table class="compare"><thead><tr><th></th><th>In code (Java)</th><th>In XML</th></tr></thead><tbody>
+<tr><td>Syntax</td><td>A static integer from a subclass of R: <code>R.string.hello</code></td><td>Special XML syntax matching the same ID: <code>@string/hello</code></td></tr>
+<tr><td>Typical use</td><td><code>getString(R.string.submit)</code>, <code>setImageResource(R.drawable.myimage)</code></td><td><code>android:text="@string/submit"</code></td></tr>
+</tbody></table>
+
+<h3>Example: accessing resources <span class="src">p. 24</span></h3>
+<pre><code class="language-java">// Accessing resources within code
+ImageView imageView = (ImageView) findViewById(R.id.myimageview); // find the widget by its ID
+imageView.setImageResource(R.drawable.myimage);                   // show res/drawable/myimage
+String submit = getString(R.string.submit);                       // read the "submit" string</code></pre>
+<pre><code class="language-xml">&lt;!-- Accessing resources from XML --&gt;
+&lt;Button
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="@string/submit" /&gt;      &lt;!-- button label from strings.xml --&gt;</code></pre>
+<details class="explain"><summary>Explain simply: why there is a cast "(ImageView)"</summary><div>
+<p><code>findViewById</code> returns a general "View" (any widget). Writing <code>(ImageView)</code> in front tells Java "trust me, this particular view is an image view", so you can call image-only methods like <code>setImageResource</code> on it.</p></div></details>
+
+<h3>String-array resources <span class="src">p. 25</span></h3>
+<p>Besides simple strings, you can declare an <b>array of strings</b> as a resource (in <code>res/values/strings.xml</code>):</p>
+<pre><code class="language-xml">&lt;string-array name="planets_array"&gt;   &lt;!-- R.array.planets_array --&gt;
+    &lt;item&gt;Mercury&lt;/item&gt;
+    &lt;item&gt;Venus&lt;/item&gt;
+    &lt;item&gt;Earth&lt;/item&gt;
+    &lt;item&gt;Mars&lt;/item&gt;
+&lt;/string-array&gt;</code></pre>
+<pre><code class="language-java">Resources res = getResources();                                // the app's Resources object
+String[] planets = res.getStringArray(R.array.planets_array);  // {"Mercury","Venus","Earth","Mars"}</code></pre>
+<p>Reference pages linked on the slide: <a href="http://developer.android.com/reference/android/content/Context.html">Context</a> (provides <code>getString()</code> / <code>getResources()</code>) and <a href="http://developer.android.com/reference/android/content/res/Resources.html">Resources</a> (provides <code>getStringArray()</code>).</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Mobile finals love <b>"complete the missing line"</b>: e.g. <code>String[] planets = res.______(R.array.planets_array);</code> → <code>getStringArray</code>; <code>android:text="______"</code> → <code>@string/submit</code>; <code>imageView.______(R.drawable.myimage)</code> → <code>setImageResource</code>. Know which R subclass goes with which resource: <code>R.string</code>, <code>R.array</code>, <code>R.drawable</code>, <code>R.id</code>, <code>R.layout</code>.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>A string array is accessed with <code>R.array.…</code>, not <code>R.string.…</code>.</li>
+<li>In XML write <code>@string/name</code> (no <code>R.</code>); in Java write <code>R.string.name</code> (no <code>@</code>).</li>
+<li>R is generated by <b>aapt</b> at compile time; you never edit it.</li></ul></div>

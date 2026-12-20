@@ -1,0 +1,91 @@
+<h3>The main thread (UI thread) <span class="src">p. 12</span></h3>
+<ul>
+<li>When an Android application starts for the first time, the Android system starts a <b>new Linux process</b> for the application with a <b>single thread of execution</b>, known as the <b>main thread</b> or <b>UI thread</b>.</li>
+<li>By default <b>all the components</b> of an application run in the same thread ("main" thread) of that process.</li>
+<li>Any additional components started within the application will, by default, <b>also run on the main thread</b>.</li>
+<li>The main thread is responsible for <b>drawing the user interface</b>, including <b>dispatching events</b> to the appropriate UI widgets, toolkits (components from the <code>android.widget</code> and <code>android.view</code> packages) and other components.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="One Linux process with a main UI thread that runs activities, services, receivers and draws widgets; worker thread beside it">
+<g font-size="11.5">
+<rect x="10" y="10" width="600" height="150" rx="10" class="f-card"/><rect x="10" y="10" width="600" height="150" rx="10" fill="none" class="s-muted" stroke-dasharray="5 4"/>
+<text x="24" y="30" font-weight="700">Linux process of the app</text>
+<rect x="26" y="42" width="380" height="104" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="40" y="62" font-weight="700" class="f-accent">main thread = UI thread</text>
+<rect x="40" y="74" width="80" height="26" rx="5" class="f-accent2" opacity=".5"/><text x="80" y="91" text-anchor="middle">Activity</text>
+<rect x="128" y="74" width="80" height="26" rx="5" class="f-accent2" opacity=".5"/><text x="168" y="91" text-anchor="middle">Service</text>
+<rect x="216" y="74" width="80" height="26" rx="5" class="f-accent2" opacity=".5"/><text x="256" y="91" text-anchor="middle">Receiver</text>
+<rect x="304" y="74" width="90" height="26" rx="5" class="f-warn" opacity=".5"/><text x="349" y="91" text-anchor="middle">draw widgets</text>
+<text x="40" y="128" font-size="10.5">dispatches touch/key events to android.widget / android.view components</text>
+<rect x="424" y="42" width="172" height="104" rx="8" fill="none" class="s-hot" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="510" y="62" text-anchor="middle" font-weight="700" class="f-hot">worker thread</text>
+<text x="510" y="86" text-anchor="middle" font-size="10.5">slow work: network,</text><text x="510" y="102" text-anchor="middle" font-size="10.5">files, DB, calculations</text>
+<text x="510" y="126" text-anchor="middle" font-size="10.5" class="f-hot">✗ must NOT touch views</text>
+</g></svg><figcaption>Every component shares the single main thread; only it may touch the UI.</figcaption></figure>
+
+<h3>Getting back onto the UI thread <span class="src">p. 13</span></h3>
+<p>Android provides several methods that are <b>guaranteed to run in the UI thread</b>:</p>
+<table class="compare"><thead><tr><th>Method</th><th>Called on</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>boolean View.post(Runnable action)</code></td><td>any View (e.g. a TextView)</td><td>Queues the <code>Runnable</code> so it runs on the UI thread</td></tr>
+<tr><td><code>void Activity.runOnUiThread(Runnable action)</code></td><td>the Activity</td><td>Runs the <code>Runnable</code> on the UI thread</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: what a Runnable is and why "post" helps</summary><div>
+<p>A <code>Runnable</code> is just a small packet of code with one method, <code>run()</code>, like a note that says "please do this". A background worker isn't allowed to touch the screen, so instead it writes the note ("set the text to Done") and <b>posts</b> it to the main thread's to-do queue. The main thread picks it up and runs it safely. That's what <code>post</code> and <code>runOnUiThread</code> do.</p></div></details>
+
+<h3>Find the error: touching the UI from a non-UI thread</h3>
+<p>A classic exam pattern: a new thread does slow work and then updates a widget directly.</p>
+<pre><code class="language-java">// ❌ WRONG
+new Thread(new Runnable() {
+    public void run() {
+        String data = downloadData();      // slow work: OK here, we are on a worker thread
+        textView.setText(data);            // ERROR: a view is touched from a non-UI thread → exception
+    }
+}).start();</code></pre>
+<p>Fix 1 with <b><code>View.post</code></b>:</p>
+<pre><code class="language-java">// ✅ CORRECT (View.post)
+new Thread(new Runnable() {
+    public void run() {
+        final String data = downloadData();          // still on the worker thread
+        textView.post(new Runnable() {               // hand the UI update to the UI thread
+            public void run() {
+                textView.setText(data);              // now runs on the UI thread ✓
+            }
+        });
+    }
+}).start();</code></pre>
+<p>Fix 2 with <b><code>runOnUiThread</code></b> (inside an Activity):</p>
+<pre><code class="language-java">// ✅ CORRECT (Activity.runOnUiThread)
+new Thread(new Runnable() {
+    public void run() {
+        final String data = downloadData();
+        runOnUiThread(new Runnable() {               // Activity method: run this on the UI thread
+            public void run() {
+                textView.setText(data);
+            }
+        });
+    }
+}).start();</code></pre>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals: "<b>Which line has the error</b>" (the <code>setText</code>/view update inside the worker's <code>run()</code>) and "<b>correct it without using AsyncTask</b>": wrap the UI update in <code>textView.post(...)</code> or <code>runOnUiThread(...)</code>. Keep the slow work in the worker thread: moving it back to the main thread "fixes" the crash but causes ANRs.</p></div>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>The outline (p. 2) also mentions "Create Threads" and "Handlers", and the AsyncTask documentation calls AsyncTask a helper around <code>Thread</code> and <code>Handler</code>, but this deck has no Handler slides. The two fixes you must know from the slides are <code>View.post</code> and <code>runOnUiThread</code>.</p></div>
+
+<h3>AsyncTask: the idea <span class="src">pp. 14–18</span></h3>
+<ul>
+<li>The <b>AsyncTask</b> class implements a <b>best-practice pattern</b> for moving <b>time-consuming (short-lived)</b> operations onto a background thread and <b>synchronizing with the UI thread</b> for updates and when processing is complete.</li>
+<li>It offers <b>event handlers synchronized with the GUI thread</b>, so you can update Views and other UI elements to <b>report progress</b> or <b>publish results</b> when the task is complete.</li>
+<li>AsyncTask <b>handles all the thread creation, management and synchronization</b>: you only write the background processing and the UI updates (during processing and once it's complete).</li>
+<li>AsyncTasks are a good solution for <b>short-lived</b> background processing whose <b>progress and results need to be reflected on the UI</b>.</li>
+<li>A <b>structured way</b> to manage work involving background and UI threads: <b>background thread</b> → perform work; <b>UI thread</b> → setup, indicate progress, publish results <span class="src">p. 16</span>.</li>
+<li>Overview (p. 17, docs p. 18): AsyncTask enables proper and easy use of the UI thread; it allows background operations and publishing results on the UI thread <b>without having to manipulate threads and/or handlers</b>. <code>public abstract class AsyncTask extends Object</code> (<code>android.os.AsyncTask&lt;Params, Progress, Result&gt;</code>); designed as a helper around <code>Thread</code> and <code>Handler</code>, ideally for <b>short operations (a few seconds at most)</b>. For threads that run for long periods, use the <code>java.util.concurrent</code> APIs.</li>
+</ul>
+
+<h3>The three generic types <span class="src">pp. 20, 24–25</span></h3>
+<pre><code class="language-java">class AsyncTask&lt;Params, Progress, Result&gt; { … }   // a generic class with 3 type parameters</code></pre>
+<table class="compare"><thead><tr><th>Type</th><th>Meaning</th><th>Where it appears</th></tr></thead><tbody>
+<tr><td><b>Params</b></td><td>Type of the parameters <b>sent to the task upon execution</b></td><td><code>execute(Params...)</code> → <code>doInBackground(Params...)</code></td></tr>
+<tr><td><b>Progress</b></td><td>Type of the <b>progress units published</b> during the background computation</td><td><code>publishProgress(Progress...)</code> → <code>onProgressUpdate(Progress...)</code></td></tr>
+<tr><td><b>Result</b></td><td>Type of the <b>result</b> of the background computation</td><td>return value of <code>doInBackground</code> → <code>onPostExecute(Result)</code></td></tr>
+</tbody></table>
+<p>Not all types are always used. To mark a type as unused, simply use the type <b><code>Void</code></b>:</p>
+<pre><code class="language-java">private class MyTask extends AsyncTask&lt;Void, Void, Void&gt; { … }   // no params, no progress, no result</code></pre>
+<details class="explain"><summary>Explain simply: reading AsyncTask&lt;String, Integer, Bitmap&gt;</summary><div>
+<p>Read the three slots left to right as "what I get, how I report, what I give back". <code>AsyncTask&lt;String, Integer, Bitmap&gt;</code> = "I receive Strings (e.g. a URL), I report progress as Integers (e.g. 40 %), and I give back a Bitmap (the downloaded picture)". <code>Void</code> in a slot means "nothing for this slot". Note it is capital-V <code>Void</code> (a class), because generics cannot use the primitive keyword <code>void</code>.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Writing <code>AsyncTask&lt;void, void, void&gt;</code>: generics need the class <code>Void</code>.</li><li>Mixing up the order: it is always <b>Params, Progress, Result</b>.</li></ul></div>

@@ -1,0 +1,71 @@
+<h3>The Android software stack: four layers <span class="src">p. 9</span></h3>
+<p>Android is a <b>software stack</b>: layers piled on top of each other, where each layer uses the services of the layer below it. Memorise the order from top to bottom and the boxes inside each layer.</p>
+<figure class="fig"><svg viewBox="0 0 700 330" width="700" role="img" aria-label="Android software stack: Applications, Application Framework, Libraries plus Android Runtime, Linux Kernel">
+<g font-size="11">
+<rect x="10" y="10" width="680" height="62" rx="8" class="f-card"/><rect x="10" y="10" width="680" height="62" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="350" y="28" text-anchor="middle" font-weight="700" font-size="13">1. APPLICATIONS</text>
+<text x="350" y="54" text-anchor="middle">Home · Contacts · Phone · Browser · … (native + user apps, written in Java)</text>
+<rect x="10" y="80" width="680" height="88" rx="8" class="f-card"/><rect x="10" y="80" width="680" height="88" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="350" y="98" text-anchor="middle" font-weight="700" font-size="13">2. APPLICATION FRAMEWORK</text>
+<text x="80" y="124" text-anchor="middle">Activity Manager</text><text x="215" y="124" text-anchor="middle">Window Manager</text><text x="350" y="124" text-anchor="middle">Content Providers</text><text x="485" y="124" text-anchor="middle">View System</text><text x="620" y="124" text-anchor="middle">Notification Mgr</text>
+<text x="80" y="150" text-anchor="middle">Package Manager</text><text x="215" y="150" text-anchor="middle">Telephony Manager</text><text x="350" y="150" text-anchor="middle">Resource Manager</text><text x="485" y="150" text-anchor="middle">Location Manager</text>
+<rect x="10" y="176" width="450" height="80" rx="8" class="f-card"/><rect x="10" y="176" width="450" height="80" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="235" y="194" text-anchor="middle" font-weight="700" font-size="13">3a. LIBRARIES (C/C++)</text>
+<text x="235" y="216" text-anchor="middle">Surface Manager · Media Framework · SQLite</text><text x="235" y="236" text-anchor="middle">OpenGL|ES · FreeType · WebKit · SGL · SSL · libc</text>
+<rect x="470" y="176" width="220" height="80" rx="8" class="f-card"/><rect x="470" y="176" width="220" height="80" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="580" y="194" text-anchor="middle" font-weight="700" font-size="13">3b. ANDROID RUNTIME</text>
+<text x="580" y="216" text-anchor="middle">Core Libraries</text><text x="580" y="236" text-anchor="middle">Dalvik Virtual Machine</text>
+<rect x="10" y="264" width="680" height="58" rx="8" class="f-card"/><rect x="10" y="264" width="680" height="58" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="350" y="282" text-anchor="middle" font-weight="700" font-size="13">4. LINUX KERNEL</text>
+<text x="350" y="304" text-anchor="middle">Display · Camera · Flash memory · Binder (IPC) · Keypad · WiFi · Audio drivers · Power management</text>
+</g></svg><figcaption>The Android software stack (slide p. 9), top = closest to the user, bottom = closest to the hardware.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why build software in layers</summary><div>
+<p>Think of a restaurant. Customers (the <b>apps</b>) order from waiters (the <b>framework managers</b>), the waiters pass orders to the kitchen staff (<b>libraries and runtime</b>), and the kitchen uses the building's gas, water and electricity (<b>Linux kernel and drivers</b>). A customer never walks into the kitchen; each layer only talks to the one next to it. That keeps every layer simple and replaceable.</p></div></details>
+
+<h3>Layer 1: Applications <span class="src">pp. 10–12</span></h3>
+<div class="grid two">
+<div class="tile"><h4>What lives here <span class="src">p. 10</span></h4><ul>
+<li><b>All applications</b>: native (built-in) and user apps.</li>
+<li>All applications are written in the <b>Java</b> language.</li>
+<li>Apps <b>can replace built-in apps</b> (e.g. install your own SMS or home-screen app).</li></ul></div>
+<div class="tile"><h4>Core apps shipped with Android <span class="src">p. 11</span></h4><p>Email client, SMS program, Calendar, Maps, Browser, Contacts, etc.</p></div>
+<div class="tile"><h4>Kinds of apps <span class="src">p. 12</span></h4><p>Apps from the <b>Android Play Store</b>: entertainment, productivity, personalization, education, geo-communication, …</p></div>
+</div>
+
+<h3>Layer 2: Application Framework <span class="src">pp. 13–14</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>The <b>Application Framework</b> enables and simplifies the <b>reuse of components</b>. Developers have <b>full access to the same framework APIs used by the core applications</b>, and users are allowed to <b>replace components</b>. Its building blocks are called <b>managers</b> ("application libraries", the core components of Android).</p></div>
+
+<h3>The framework managers, one by one <span class="src">pp. 15–23</span></h3>
+<table class="compare"><thead><tr><th>Component</th><th>Responsibility (slide wording)</th><th>Slide example</th></tr></thead><tbody>
+<tr><td><b>Activity Manager</b> <span class="src">p. 15</span></td><td>Responsible for <b>starting, stopping and resuming</b> the various applications. <b>Manages the lifecycle</b> of applications and provides a common <b>navigation back stack</b>.</td><td>Media player activities: press Back to return to the previous screen.</td></tr>
+<tr><td><b>Window Manager</b> <span class="src">p. 16</span></td><td>Manages the <b>many windows</b> that make up an app.</td><td>Browser notifications, WiFi, time, battery remaining, main window, sub-windows.</td></tr>
+<tr><td><b>Package Manager</b> <span class="src">p. 17</span></td><td><b>Installs / removes</b> applications; keeps <b>track of app packages</b>, data sharing and services.</td><td>Installing an APK from the Play Store.</td></tr>
+<tr><td><b>Telephony Manager</b> <span class="src">p. 18</span></td><td>Allows interaction with <b>phone, SMS and MMS</b> services.</td><td>Making a call, sending SMS.</td></tr>
+<tr><td><b>View System</b> <span class="src">p. 19</span></td><td>Provides the <b>common graphical elements</b> used to build the UI: lists, grids, text boxes, buttons, embedded web browser.</td><td>Phone tab / call log tab / contacts tab.</td></tr>
+<tr><td><b>Content Provider</b> <span class="src">p. 20</span></td><td>Enables apps to <b>access data from other applications</b> or to <b>share their own data</b> (cross-app).</td><td>Address book contacts used by many apps.</td></tr>
+<tr><td><b>Resource Manager</b> <span class="src">p. 21</span></td><td>Provides access to <b>non-compiled resources</b>: strings (English, French…), graphics and layout files.</td><td><code>res/values/strings.xml</code>, images.</td></tr>
+<tr><td><b>Location Manager</b> <span class="src">p. 22</span></td><td>Lets apps receive <b>location/movement</b> information (e.g. from GPS) and do context-specific tasks.</td><td>Finding directions from the current location.</td></tr>
+<tr><td><b>Notification Manager</b> <span class="src">p. 23</span></td><td><b>Alerts the user</b> about important events; lets <b>all</b> apps show custom alerts in the <b>status bar</b>, flashing lights, vibrations, etc.</td><td>New-message icon + vibration.</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 640 200" width="640" role="img" aria-label="Which manager handles which request: lifecycle, install, calls, alerts, GPS, shared data">
+<g font-size="11.5">
+<rect x="10" y="10" width="200" height="180" rx="8" class="f-card"/><text x="110" y="32" text-anchor="middle" font-weight="700">The app asks…</text>
+<text x="22" y="60">"start / back / resume a screen"</text><text x="22" y="86">"install or remove an app"</text><text x="22" y="112">"place a call / send SMS"</text><text x="22" y="138">"alert the user in status bar"</text><text x="22" y="164">"where am I?"</text><text x="22" y="184">"read the contacts"</text>
+<line x1="212" y1="56" x2="400" y2="56" class="s-line" stroke-width="1.2"/><line x1="212" y1="82" x2="400" y2="82" class="s-line" stroke-width="1.2"/><line x1="212" y1="108" x2="400" y2="108" class="s-line" stroke-width="1.2"/><line x1="212" y1="134" x2="400" y2="134" class="s-line" stroke-width="1.2"/><line x1="212" y1="160" x2="400" y2="160" class="s-line" stroke-width="1.2"/><line x1="212" y1="180" x2="400" y2="180" class="s-line" stroke-width="1.2"/>
+<rect x="400" y="10" width="230" height="180" rx="8" class="f-card"/><rect x="400" y="10" width="230" height="180" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="515" y="32" text-anchor="middle" font-weight="700">…the manager that answers</text>
+<text x="412" y="60" class="f-accent">Activity Manager</text><text x="412" y="86" class="f-accent">Package Manager</text><text x="412" y="112" class="f-accent">Telephony Manager</text><text x="412" y="138" class="f-accent">Notification Manager</text><text x="412" y="164" class="f-accent">Location Manager</text><text x="412" y="184" class="f-accent">Content Provider</text>
+</g></svg><figcaption>Matching a request to its framework component: the typical MCQ format.</figcaption></figure>
+
+<h4>Location Manager in more detail <span class="src">p. 22</span></h4>
+<ul>
+<li>Lets developers tap into <b>location-based services</b>, whether by <b>GPS</b>, <b>local Wi-Fi databases</b> or <b>cell towers</b>.</li>
+<li>Allows <b>context-specific tasks</b>, e.g. finding directions from the current location.</li>
+<li><b>GPS</b> is the <b>most accurate</b>, but <b>slow</b>, <b>drains the battery</b>, and is <b>primarily for outdoor use</b>.</li>
+</ul>
+<details class="explain"><summary>Explain simply: the "back stack" of the Activity Manager</summary><div>
+<p>Picture a stack of plates. Every new screen you open (inbox → message → attachment) is a plate placed on top. Pressing Back removes the top plate and shows the one beneath. The Activity Manager keeps that pile in order for every app, so Back always works the same way.</p></div></details>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Recollected finals repeatedly asked <b>MCQs on the Activity Manager and Package Manager</b> ("which component installs/removes apps?" → Package Manager; "which manages the lifecycle and back stack?" → Activity Manager) and a <b>definitions table</b> with <b>Activity Manager</b> and <b>Notification Manager</b>. Learn one exact sentence per manager from the table above.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li><b>Window Manager vs View System:</b> Window Manager manages <i>windows</i> (status bar, main window, sub-windows); the View System provides <i>widgets</i> (buttons, lists, text boxes).</li>
+<li><b>Resource Manager vs Content Provider:</b> resources are your app's own non-compiled files (strings, graphics, layouts); a content provider shares <i>data</i> between apps.</li>
+<li><b>Package Manager</b> installs apps; it does <i>not</i> start or stop them (that is the Activity Manager).</li></ul></div>

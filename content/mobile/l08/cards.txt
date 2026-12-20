@@ -1,0 +1,83 @@
+@8.1
+Q: Four data-storage options in Android listed on the slides?
+A: Text files/XML, <b>shared storage</b> (files meant to be shared with other apps), <b>Shared Preferences</b> (private primitive key/value pairs) and the <b>SQLite database</b>.
+
+@8.1
+Q: What are Shared Preferences?
+A: A way to store and retrieve <b>small amounts of primitive data as key/value pairs</b> (String, int, float…) in a file on the device, <b>private</b> to the app.
+
+@8.1
+Q: Where should you save Shared Preferences data so it persists, and where restore it?
+A: Save in <code>onPause()</code> (always called before the activity goes to the background or is destroyed); restore in <code>onCreate()</code>.
+
+@8.1
+Q: Steps to write to Shared Preferences?
+A: <code>getSharedPreferences("MySharedPref", MODE_PRIVATE)</code> → <code>edit()</code> to get an Editor → <code>putString/putInt</code> → <code>apply()</code>.
+
+@8.1
+Q: What is Firebase?
+A: A Google (acquired 2014, created 2011) set of <b>backend cloud services</b>: hosted databases, services, authentication and integration for Android, iOS, web and more.
+
+@8.2
+Q: Define SQLite.
+A: A <b>small C library</b> implementing a <b>self-contained, embeddable, zero-configuration</b> SQL database engine.
+
+@8.2
+Q: Name four SQLite features.
+A: Open source &amp; embedded, implements most of SQL-92, lightweight (≈250 KB runtime memory), relaxed typing (types per value), ACID transactions even after crashes, no server/no setup, backup = copy the file.
+
+@8.2
+Q: What is the main size limit of an SQLite dataset?
+A: It <b>can't exceed the file system limit</b> (the whole DB is one file).
+
+@8.3
+Q: <code>execSQL()</code> vs <code>rawQuery()</code>?
+A: <code>execSQL</code> runs SQL that returns no rows (non-selection: CREATE, INSERT…), returns <code>void</code>. <code>rawQuery</code> runs a <b>SELECT</b> and returns a <b>Cursor</b>.
+
+@8.3
+Q: Parameters of <code>openOrCreateDatabase("StudentDB", Context.MODE_PRIVATE, null)</code>?
+A: Database name, file creation mode (MODE_PRIVATE = only this app; WORLD_READABLE/WRITEABLE are deprecated), optional <b>CursorFactory</b> (null = default).
+
+@8.3
+Q: What happens if <code>IF NOT EXISTS</code> is missing from CREATE TABLE?
+A: The app <b>crashes</b> when the table already exists (e.g. on the second launch).
+
+@8.4
+Q: Correct: <code>INSERT student VALUE ('5','Sara')</code>
+A: <code>INSERT INTO student VALUES ('5','Sara')</code>: INTO is required and the keyword is VALUES.
+
+@8.4
+Q: Correct: <code>UPDATE student marks='95' WHERE rollno='5'</code>
+A: <code>UPDATE student SET marks='95' WHERE rollno='5'</code> (SET is required, before WHERE).
+
+@8.4
+Q: Convert to a Java string (r is a variable): <code>SELECT * FROM student WHERE rollno = '7'</code>
+A: <code>"SELECT * FROM student WHERE rollno = '" + r + "'"</code>
+
+@8.4
+Q: Two ways to insert a row?
+A: <code>execSQL("INSERT INTO … VALUES(…)")</code> (raw SQL, returns nothing) or <code>insert(table, null, contentValues)</code> (returns the new row id).
+
+@8.5
+Q: What is a Cursor?
+A: An interface giving random read-write access to the <b>result set</b> of a query; a pointer to the rows, used one row at a time.
+
+@8.5
+Q: Four groups of cursor operators?
+A: Positional awareness (isFirst, isLast, isBeforeFirst, isAfterLast) · record navigation (moveToFirst/Last/Next/Previous, move(n)) · field extraction (getInt, getString…) · schema inspection (getColumnName(s), getColumnIndex, getColumnCount, getCount).
+
+@8.5
+Q: The 7 parameters of <code>query()</code> in order?
+A: table, columns, WHERE (with ?), selection args, GROUP BY, HAVING, ORDER BY (+ optional LIMIT).
+
+@8.6
+Q: What is SQLiteOpenHelper and what must you override?
+A: An <b>abstract helper class</b> managing database creation and version management; override <code>onCreate(db)</code> (create tables) and <code>onUpgrade(db, old, new)</code> (schema changes). Constructor must call <code>super(context, name, factory, version)</code>.
+
+@8.6
+Q: getWritableDatabase vs getReadableDatabase?
+A: Writable = read/write instance (can fail on disk space/permission); readable = read-only instance, a fallback for queries.
+
+@8.6
+Q: Which operations need ContentValues?
+A: <b>Insert and update</b>. Delete only needs the row (WHERE condition).

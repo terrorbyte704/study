@@ -1,0 +1,91 @@
+<h3>Geocoding vs reverse geocoding <span class="src">pp. 27–28</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Geocoding (forward)</h4><p>The process of transforming a <b>street address or other description of a location</b> into a <b>(latitude, longitude)</b> coordinate.</p><p><code>"Dammam"</code> → (26.43, 50.10)</p></div>
+<div class="tile"><h4>Reverse geocoding</h4><p>The process of transforming a <b>(latitude, longitude)</b> coordinate into a <b>(partial) address</b>.</p><p>(26.36, 50.18) → "Dammam, Saudi Arabia"</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 620 150" width="620" role="img" aria-label="Geocoding arrow from address to coordinates and reverse geocoding arrow back">
+<defs><marker id="m134a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-accent"/></marker>
+<marker id="m134b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-hot"/></marker></defs>
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="40" width="170" height="70" rx="8" class="f-card"/><rect x="10" y="40" width="170" height="70" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="95" y="66" font-weight="700">Address / place name</text><text x="95" y="88">"London", "SFO",</text><text x="95" y="102" font-size="10.5">"1600 Amphitheatre Pkwy"</text>
+<rect x="440" y="40" width="170" height="70" rx="8" class="f-card"/><rect x="440" y="40" width="170" height="70" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="525" y="66" font-weight="700">Coordinates</text><text x="525" y="88">(latitude, longitude)</text><text x="525" y="102" font-size="10.5">→ new LatLng(…)</text>
+<line x1="185" y1="58" x2="435" y2="58" class="s-accent" stroke-width="2.5" marker-end="url(#m134a)"/>
+<text x="310" y="48" class="f-accent" font-weight="700">Geocoding: getFromLocationName()</text>
+<line x1="435" y1="96" x2="185" y2="96" class="s-hot" stroke-width="2.5" marker-end="url(#m134b)"/>
+<text x="310" y="118" class="f-hot" font-weight="700">Reverse geocoding: getFromLocation()</text>
+<text x="310" y="140" font-size="10.5" class="f-muted">both handled by android.location.Geocoder · both return List&lt;Address&gt;</text>
+</g></svg><figcaption>Forward and reverse geocoding are two directions of the same translation.</figcaption></figure>
+
+<h3>The Geocoder class <span class="src">pp. 29–31</span></h3>
+<p><code>public final class Geocoder extends Object</code> (<code>java.lang.Object → android.location.Geocoder</code>): <b>a class for handling geocoding and reverse geocoding</b>. The amount of detail in a reverse-geocoded location varies: one might contain the full street address of the closest building, another only a city name and postal code. The Geocoder requires a <b>backend service</b> that is not included in the core Android framework; its query methods return an <b>empty list</b> if there is no backend service.</p>
+<table class="compare"><thead><tr><th>Member</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>Geocoder(Context context, Locale locale)</code></td><td>Constructs a Geocoder whose responses are localized for the <b>given Locale</b></td></tr>
+<tr><td><code>Geocoder(Context context)</code></td><td>Constructs a Geocoder whose responses are localized for the <b>default system Locale</b></td></tr>
+<tr><td><code>List&lt;Address&gt; getFromLocation(double latitude, double longitude, int maxResults)</code></td><td><b>Reverse</b>: addresses known to describe the area immediately surrounding the given latitude and longitude</td></tr>
+<tr><td><code>List&lt;Address&gt; getFromLocationName(String locationName, int maxResults)</code></td><td><b>Forward</b>: addresses known to describe the named location</td></tr>
+<tr><td><code>List&lt;Address&gt; getFromLocationName(String locationName, int maxResults, double lowerLeftLatitude, double lowerLeftLongitude, double upperRightLatitude, double upperRightLongitude)</code></td><td>Same, but only inside a bounding box (rectangle)</td></tr>
+<tr><td><code>static boolean isPresent()</code></td><td>Returns <b>true</b> if the Geocoder methods <code>getFromLocation</code> and <code>getFromLocationName</code> are <b>implemented</b> (a backend exists)</td></tr>
+</tbody></table>
+
+<h4>getFromLocationName(String locationName, int maxResults) in detail <span class="src">p. 31</span></h4>
+<dl class="defs">
+<dt>What it returns</dt><dd>An array (List) of <b>Addresses</b> known to describe the named location, which may be a place name such as "Dalvik, Iceland", an address such as "1600 Amphitheatre Parkway, Mountain View, CA", an airport code such as "SFO", etc. Results are localized for the Locale given to the constructor.</dd>
+<dt>Blocking</dt><dd>The query <b>will block</b>; returned values are obtained by a <b>network lookup</b>. Results are a best guess and are <b>not guaranteed to be meaningful or correct</b>. It may be useful to call this method <b>from a thread separate from your primary UI thread</b> (see Lecture 14).</dd>
+<dt>Parameters</dt><dd><code>locationName</code>: a user-supplied description of a location. <code>maxResults</code>: max number of results to return; <b>smaller numbers (1 to 5) are recommended</b>.</dd>
+<dt>Returns</dt><dd>A list of <code>Address</code> objects. Returns <b>null or an empty list</b> if no matches were found or there is no backend service available.</dd>
+<dt>Throws</dt><dd><code>IllegalArgumentException</code> if <code>locationName</code> is null; <code>IOException</code> if the network is unavailable or any other I/O problem occurs.</dd>
+</dl>
+<details class="explain"><summary>Explain simply: what "the query will block" means</summary><div>
+<p>"Block" means the line of code waits and does nothing else until the answer comes back from Google's servers over the internet. That might take a second or more. If you do that on the thread that draws the screen, the whole app freezes for that time (and Android may show "App isn't responding"). That's why the docs suggest running it on a separate background thread.</p></div></details>
+
+<h3>Searching a location: the full slide code <span class="src">pp. 34–35</span></h3>
+<pre><code class="language-java">public void onMapReady(GoogleMap googleMap) {
+    mMap = googleMap;
+    String location = "Dammam";              // text to search for (p. 35 uses "London"; also "Riyadh, Riyadh-KSA")
+    List&lt;Address&gt; addressList = null;        // must initialize (else "might not have been initialized")
+    if (location != null || !location.equals("")) {   // slide's check (see the bug below)
+        Geocoder geocoder = new Geocoder(this);       // Geocoder takes a Context (the activity)
+        try {
+            addressList = geocoder.getFromLocationName(location, 1);  // geocode: name → at most 1 Address
+        } catch (IOException e) {             // network unavailable / I/O problem
+            e.printStackTrace();
+        }
+        Address address = addressList.get(0); // take the first (best) match
+        LatLng latLng = new LatLng(address.getLatitude(), address.getLongitude()); // its coordinates
+        mMap.addMarker(new MarkerOptions().position(latLng).title(" Marker"));     // pin it
+        mMap.animateCamera(CameraUpdateFactory.newLatLng(latLng));                  // move the camera (animated)
+    }
+}</code></pre>
+<figure class="fig"><svg viewBox="0 0 680 120" width="680" role="img" aria-label="Data flow: String to Geocoder to List of Address to Address to LatLng to Marker and camera">
+<defs><marker id="m134c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-muted"/></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect x="6" y="30" width="94" height="56" rx="7" class="f-card"/><rect x="6" y="30" width="94" height="56" rx="7" fill="none" class="s-accent2" stroke-width="2"/><text x="53" y="54" font-weight="700">String</text><text x="53" y="72">"Dammam"</text>
+<rect x="120" y="30" width="110" height="56" rx="7" class="f-card"/><rect x="120" y="30" width="110" height="56" rx="7" fill="none" class="s-accent" stroke-width="2"/><text x="175" y="54" font-weight="700">Geocoder</text><text x="175" y="72" font-size="10">getFromLocationName</text>
+<rect x="250" y="30" width="100" height="56" rx="7" class="f-card"/><rect x="250" y="30" width="100" height="56" rx="7" fill="none" class="s-accent" stroke-width="2"/><text x="300" y="54" font-weight="700">List&lt;Address&gt;</text><text x="300" y="72">.get(0)</text>
+<rect x="370" y="30" width="100" height="56" rx="7" class="f-card"/><rect x="370" y="30" width="100" height="56" rx="7" fill="none" class="s-warn" stroke-width="2"/><text x="420" y="54" font-weight="700">Address</text><text x="420" y="72" font-size="10">getLatitude/Longitude</text>
+<rect x="490" y="30" width="80" height="56" rx="7" class="f-card"/><rect x="490" y="30" width="80" height="56" rx="7" fill="none" class="s-warn" stroke-width="2"/><text x="530" y="54" font-weight="700">LatLng</text><text x="530" y="72">(lat, lng)</text>
+<rect x="590" y="30" width="84" height="56" rx="7" class="f-card"/><rect x="590" y="30" width="84" height="56" rx="7" fill="none" class="s-hot" stroke-width="2"/><text x="632" y="54" font-weight="700">addMarker</text><text x="632" y="72">+ camera</text>
+<line x1="100" y1="58" x2="118" y2="58" class="s-line" stroke-width="2" marker-end="url(#m134c)"/><line x1="230" y1="58" x2="248" y2="58" class="s-line" stroke-width="2" marker-end="url(#m134c)"/><line x1="350" y1="58" x2="368" y2="58" class="s-line" stroke-width="2" marker-end="url(#m134c)"/><line x1="470" y1="58" x2="488" y2="58" class="s-line" stroke-width="2" marker-end="url(#m134c)"/><line x1="570" y1="58" x2="588" y2="58" class="s-line" stroke-width="2" marker-end="url(#m134c)"/>
+</g></svg><figcaption>The type of the value at each step of the search code.</figcaption></figure>
+
+<h4>Line-by-line meaning (the exam's "write a comment on each line")</h4>
+<table class="compare"><thead><tr><th>Code</th><th>Comment</th></tr></thead><tbody>
+<tr><td><code>Geocoder geocoder = new Geocoder(this);</code></td><td>Create a Geocoder (needs a <b>Context</b>, here the activity) to convert between place names and coordinates.</td></tr>
+<tr><td><code>addressList = geocoder.getFromLocationName(location, 1);</code></td><td><b>Geocoding</b>: look up the place name and return a list of at most <b>1</b> matching Address.</td></tr>
+<tr><td><code>catch (IOException e)</code></td><td>Handle the case where the network is unavailable or another I/O error occurs.</td></tr>
+<tr><td><code>Address address = addressList.get(0);</code></td><td>Get the first (best) result from the list.</td></tr>
+<tr><td><code>address.getLatitude()</code>, <code>address.getLongitude()</code></td><td>Read the <b>latitude</b> and <b>longitude</b> of that address.</td></tr>
+<tr><td><code>LatLng latLng = new LatLng(…, …);</code></td><td>Store the coordinates as a LatLng point.</td></tr>
+<tr><td><code>mMap.addMarker(new MarkerOptions().position(latLng).title(" Marker"));</code></td><td>Add a <b>marker</b> with a title at those coordinates on the map.</td></tr>
+<tr><td><code>mMap.animateCamera(CameraUpdateFactory.newLatLng(latLng));</code></td><td><b>Move the camera</b> (animated) so the found place is centered.</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Note: Address getters used in the past final</div><p>The slides use <code>address.getLatitude()</code> and <code>address.getLongitude()</code>. The recollected past-final code also read <code>address.getCountryName()</code>, which simply returns the <b>country name</b> of that Address (e.g. "Saudi Arabia"), used as the marker title.</p></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Find the error: bugs hidden in the slide code</div><ul>
+<li><b>Wrong logical operator:</b> <code>location != null || !location.equals("")</code> should be <code>location != null &amp;&amp; !location.equals("")</code>. With <code>||</code>, a <b>null</b> location makes the left side false, so Java evaluates <code>location.equals("")</code> → <code>NullPointerException</code>; and an <b>empty</b> string still passes (left side true).</li>
+<li><b>Unchecked result:</b> <code>addressList.get(0)</code> crashes if the lookup failed (list still <code>null</code> after an IOException) or found nothing (empty list). Safer: <code>if (addressList != null &amp;&amp; !addressList.isEmpty())</code>.</li>
+<li><b>Blocking call on the UI thread:</b> <code>getFromLocationName</code> does a network lookup and blocks; the docs suggest a separate thread (Lecture 14).</li>
+<li>The slide listing on p. 34 also has <b>one extra closing brace</b>.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals (2 marks) printed this kind of code in a table and asked you to <b>write a comment for each line</b>: Geocoder = converts an address string to coordinates; <code>getFromLocationName</code> = search the place; <code>get(0)</code> = first result; <code>getCountryName()</code> = country name; <code>getLatitude/getLongitude</code> = coordinates; <code>addMarker</code> = put a marker with a title at those coordinates. Also know the <b>definitions</b> of geocoding vs reverse geocoding.</p></div>

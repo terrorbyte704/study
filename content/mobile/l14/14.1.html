@@ -1,0 +1,56 @@
+<h3>One thread = frustrated user, many threads = happy user <span class="src">pp. 3–4</span></h3>
+<p>If everything runs on one thread, any slow job freezes the whole app. With extra (background) threads, the slow job runs elsewhere and the screen can still show something useful, like the slide's "<b>Please wait… Connecting to the gallery…</b>" spinner while the app connects in the background.</p>
+<figure class="fig"><svg viewBox="0 0 640 190" width="640" role="img" aria-label="Single thread blocked for 6 seconds causes ANR, versus main thread free while worker thread does the job">
+<g font-size="11.5">
+<text x="10" y="22" font-weight="700" class="f-hot">One thread</text>
+<text x="10" y="50">main</text>
+<rect x="60" y="38" width="40" height="18" class="f-accent2"/><rect x="100" y="38" width="360" height="18" class="f-hot"/><rect x="460" y="38" width="40" height="18" class="f-accent2"/>
+<text x="280" y="51" text-anchor="middle" font-size="10.5" class="f-card">network download (6 s): screen frozen</text>
+<line x1="140" y1="30" x2="140" y2="64" class="s-warn" stroke-width="2"/><text x="140" y="76" text-anchor="middle" font-size="10" class="f-warn">user taps</text>
+<line x1="440" y1="30" x2="440" y2="64" class="s-hot" stroke-width="2" stroke-dasharray="4 3"/><text x="440" y="76" text-anchor="middle" font-size="10" class="f-hot">5 s later → ANR</text>
+<text x="10" y="112" font-weight="700" class="f-accent">Many threads</text>
+<text x="10" y="140">main</text>
+<rect x="60" y="128" width="440" height="18" class="f-accent2"/>
+<text x="280" y="141" text-anchor="middle" font-size="10.5">handles taps, draws "Please wait…" spinner</text>
+<text x="10" y="172">worker</text>
+<rect x="100" y="160" width="360" height="18" class="f-warn"/>
+<text x="280" y="173" text-anchor="middle" font-size="10.5">network download (6 s) in the background</text>
+<line x1="140" y1="122" x2="140" y2="150" class="s-warn" stroke-width="2"/>
+<text x="520" y="141" font-size="10.5" class="f-accent">responsive ✓</text>
+</g></svg><figcaption>Same 6-second job: on the main thread it freezes the app; on a worker thread the UI stays responsive.</figcaption></figure>
+
+<h3>Background threads: why move work off the main thread <span class="src">pp. 5–6</span></h3>
+<ul>
+<li><b>Responsiveness</b> is one of the most critical attributes of a good Android application.</li>
+<li>To respond quickly to any user interaction or system event, <b>move all processing and I/O operations off the main application thread into a child thread</b>.</li>
+<li><b>All</b> Android application components (<b>Activities, Services and Broadcast Receivers</b>) <b>start on the main application thread</b>.</li>
+<li>So time-consuming processing in <b>any</b> component <b>blocks all other components</b>, including Services and the visible Activity.</li>
+</ul>
+<details class="explain"><summary>Explain simply: what a "thread" is</summary><div>
+<p>A thread is one line of workers following instructions one after another. Your app starts with <b>one</b> worker (the main thread), who both draws the screen and runs your code. If you tell that worker to download a big file, they can't also redraw the screen or react to taps until they finish. A <b>background (child/worker) thread</b> is a second worker who does the slow job while the first keeps serving the user.</p></div></details>
+
+<h3>Non-responsiveness and the ANR dialog <span class="src">pp. 7–9</span></h3>
+<p>The worst thing that can happen to your app's responsiveness is an <b>"Application Not Responding" (ANR)</b> dialog: "<i>Hello World isn't responding. Do you want to close it?</i>" with <b>Wait</b> / <b>OK</b> buttons.</p>
+<p>Application responsiveness is <b>monitored by the Activity Manager and Window Manager</b> system services. Android displays the ANR dialog when it detects one of these conditions:</p>
+<table class="compare"><thead><tr><th>Component</th><th>Considered unresponsive when…</th><th>Limit</th></tr></thead><tbody>
+<tr><td><b>Activity</b> (UI)</td><td>No response to an <b>input event</b> (key press, screen touch)</td><td><b>5 seconds</b></td></tr>
+<tr><td><b>BroadcastReceiver</b></td><td>Has not finished executing its <code>onReceive()</code> handler</td><td><b>10 seconds</b></td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Numbers are classic blanks/MCQs: input event → <b>5 s</b>; BroadcastReceiver <code>onReceive</code> → <b>10 s</b>. Also: "Which services monitor responsiveness?" → <b>Activity Manager and Window Manager</b>. Activity Manager was also an MCQ in the Android-stack chapter.</p></div>
+
+<h3>How to avoid ANRs <span class="src">p. 10</span></h3>
+<ol>
+<li>Any method that runs in the UI thread should do <b>as little work as possible</b> on that thread.</li>
+<li>In particular, activities should do as little as possible in key <b>life-cycle methods</b> such as <code>onCreate()</code> and <code>onResume()</code>.</li>
+<li>Potentially long-running operations such as <b>network</b> operations or computationally expensive calculations such as <b>resizing bitmaps</b> should be done in a <b>worker thread</b>.</li>
+</ol>
+
+<h3>Time-consuming &amp; blocking operations <span class="src">p. 11</span></h3>
+<div class="grid">
+<div class="tile"><h4>Heavy computation</h4><p>e.g. voice recognition, updating a map display</p></div>
+<div class="tile"><h4>File operations</h4><p>reading/writing big files</p></div>
+<div class="tile"><h4>Network lookups</h4><p>downloads, web services, geocoding (Lecture 13)</p></div>
+<div class="tile"><h4>Database transactions</h4><p>large SQLite queries/inserts</p></div>
+<div class="tile"><h4>Complex calculations</h4><p>e.g. resizing bitmaps, long loops</p></div>
+</div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Thinking only Activities run on the main thread: <b>Services and BroadcastReceivers also start on it</b>, so a Service does not automatically mean "background".</li><li>Swapping the limits: 5 s is for input events, 10 s for <code>onReceive</code>.</li></ul></div>

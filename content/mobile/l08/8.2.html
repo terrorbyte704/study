@@ -1,0 +1,66 @@
+<h3>Android database = SQLite + Content Providers <span class="src">pp. 20–21</span></h3>
+<ul>
+<li>Android provides <b>structured data persistence</b> through a combination of <b>SQLite</b> and <b>Content Providers</b>.</li>
+<li>An application has <b>complete control over its own database</b>.</li>
+<li><b>Content Providers</b> offer an interface for <b>using and sharing</b> data (with other apps).</li>
+</ul>
+<details class="explain"><summary>Explain simply: "structured data persistence"</summary><div>
+<p><b>Persistence</b> = the data survives after the app is closed or the phone restarts. <b>Structured</b> = the data is kept in neat tables with named columns (like a spreadsheet), not as loose text. So SQLite keeps your app's tables safe on the phone; a Content Provider is the "service window" through which other apps may ask for that data.</p></div></details>
+
+<h3>What is SQLite? <span class="src">pp. 22–25</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition (p. 23)</div><p>SQLite is a <b>small C library</b> that implements a <b>self-contained, embeddable, zero-configuration SQL database engine</b>.</p></div>
+<p>SQLite is the <b>standard database for smartphones</b> (Google Android, Apple iOS); almost every app uses it. <b>Why SQLite?</b> Development productivity · solid transactional support · lightweight runtime footprint (p. 22).</p>
+<div class="grid">
+<div class="tile"><h4>🏛️ Well-regarded RDBMS</h4><p>A relational database (tables, SQL). <b>Open source</b>, <b>embedded</b> database.</p></div>
+<div class="tile"><h4>📏 Standards-compliant</h4><p>Implements <b>most of the SQL-92</b> standard.</p></div>
+<div class="tile"><h4>🪶 Lightweight</h4><p>Very small; needs limited memory at runtime (<b>≈ 250 KByte</b>) → easy to embed into other runtimes; many apps and Internet browsers use it.</p></div>
+<div class="tile"><h4>⚙️ C library, not a server</h4><p>Implemented as a C library; <b>not an external program</b> but <b>bundled with the application</b> that uses it. <b>No additional setup/installation.</b></p></div>
+<div class="tile"><h4>🔀 Relaxed (dynamic) typing</h4><p>Types are assigned to <b>individual values</b>, not to a whole column.</p></div>
+<div class="tile"><h4>🛡️ ACID transactions</h4><p>Atomic, Consistent, Isolated, Durable, <b>even after system crashes and power failures</b>.</p></div>
+</div>
+<details class="explain"><summary>Explain simply: relaxed typing and ACID</summary><div>
+<p><b>Relaxed typing:</b> in most databases a column declared as a number refuses text. SQLite is relaxed: the <i>value</i> carries its own type. That is why the slides can declare <code>lat INTEGER</code> and later put the string <code>"75001200"</code> into it (p. 42) without an error.</p>
+<p><b>ACID:</b> a transaction is "all or nothing". If the battery dies halfway through saving an order, you never end up with half an order: either everything was saved (<b>atomic, durable</b>) or nothing was. Two operations running at once do not see each other's half-done work (<b>isolated</b>), and rules on the data stay true (<b>consistent</b>).</p></div></details>
+
+<figure class="fig"><svg viewBox="0 0 660 200" width="660" role="img" aria-label="Client server database with a separate server process compared with SQLite embedded inside the app as a library reading one file">
+<g font-size="12">
+<text x="160" y="20" text-anchor="middle" font-weight="700">Client/server DB (e.g. MySQL)</text>
+<rect x="20" y="40" width="100" height="60" rx="8" class="f-card"/><rect x="20" y="40" width="100" height="60" rx="8" fill="none" class="s-muted" stroke-width="1.5"/><text x="70" y="75" text-anchor="middle">App</text>
+<rect x="200" y="40" width="110" height="60" rx="8" class="f-card"/><rect x="200" y="40" width="110" height="60" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="255" y="66" text-anchor="middle">Server process</text><text x="255" y="83" text-anchor="middle" font-size="10" class="t-muted">users, config, admin</text>
+<line x1="120" y1="70" x2="200" y2="70" class="s-line" stroke-width="2" stroke-dasharray="5 3"/><text x="160" y="62" text-anchor="middle" font-size="10" class="t-muted">network</text>
+<rect x="215" y="130" width="80" height="45" rx="6" class="f-card"/><rect x="215" y="130" width="80" height="45" rx="6" fill="none" class="s-muted" stroke-width="1.5"/><text x="255" y="157" text-anchor="middle">data files</text>
+<line x1="255" y1="100" x2="255" y2="130" class="s-line" stroke-width="2"/>
+<text x="500" y="20" text-anchor="middle" font-weight="700">SQLite (embedded)</text>
+<rect x="400" y="40" width="200" height="80" rx="10" class="f-card"/><rect x="400" y="40" width="200" height="80" rx="10" fill="none" class="s-accent" stroke-width="2"/>
+<text x="500" y="62" text-anchor="middle" font-weight="700">Your app</text>
+<rect x="430" y="75" width="140" height="32" rx="6" class="f-accent" opacity="0.25"/><rect x="430" y="75" width="140" height="32" rx="6" fill="none" class="s-accent" stroke-width="1.5"/><text x="500" y="96" text-anchor="middle">SQLite C library</text>
+<rect x="450" y="140" width="100" height="40" rx="6" class="f-card"/><rect x="450" y="140" width="100" height="40" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="500" y="165" text-anchor="middle">StudentDB (1 file)</text>
+<line x1="500" y1="120" x2="500" y2="140" class="s-line" stroke-width="2"/>
+</g></svg><figcaption>No server process, no user accounts, no configuration: the engine is a library inside the app and the whole database is one file.</figcaption></figure>
+
+<h3>Unique features &amp; limits <span class="src">pp. 29–30</span></h3>
+<table class="compare"><thead><tr><th>Feature</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b>No configuration</b></td><td>Nothing to install or set up.</td></tr>
+<tr><td><b>No server process</b></td><td>No server to administer and <b>no user accounts</b> to manage.</td></tr>
+<tr><td><b>Easy backup/transmit</b></td><td>The database is a file: <b>just copy the file</b>.</td></tr>
+<tr><td><b>Dynamic typing</b></td><td>Dynamic typing for column values, <b>variable lengths</b> for column records.</td></tr>
+<tr><td><b>Limit</b></td><td>Datasets <b>can't exceed the file system limit</b> (the DB is a single file).</td></tr>
+</tbody></table>
+<p>More on these differences: <a href="http://www.sqlite.org/different.html">http://www.sqlite.org/different.html</a></p>
+
+<h3>Major users &amp; the SQLite Consortium <span class="src">pp. 26–28, 31</span> <span class="tag">Read-only</span></h3>
+<table class="compare"><thead><tr><th>User</th><th>Uses SQLite in…</th></tr></thead><tbody>
+<tr><td>Adobe</td><td>Photoshop and Acrobat / Adobe Reader</td></tr>
+<tr><td>Apple</td><td>Mac OS X functions (Apple Mail, Safari); iPhone/iPod Touch may contain it (unknown, closed source)</td></tr>
+<tr><td>Mozilla</td><td>Firefox, to store metadata</td></tr>
+<tr><td>Google</td><td>Google Desktop and the mobile OS <b>Android</b></td></tr>
+<tr><td>McAfee</td><td>Its various anti-virus programs</td></tr>
+<tr><td>Philips</td><td>MP3 players, to store and track metadata (accessible on the USB players)</td></tr>
+<tr><td>PHP / Python</td><td>PHP comes with SQLite 2 and 3 built in; SQLite is bundled with Python</td></tr>
+</tbody></table>
+<p>Source: <a href="http://www.sqlite.org/famous.html">http://www.sqlite.org/famous.html</a>. The <b>SQLite Consortium</b> is a membership association dedicated to developing SQLite; its goal is to keep SQLite <b>high quality and public domain</b>. Key members: <b>Adobe, Bloomberg, Mozilla, Symbian</b> (<a href="http://www.sqlite.org/consortium.html">consortium page</a>, <a href="http://www.sqlite.org/index.html">sqlite.org</a>).</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Short MCQs/blanks: "SQLite is a small ____ library" (C), "zero-configuration / serverless / embedded", runtime memory ≈ 250 KB, "types are assigned to individual values" (relaxed typing), ACID even after crashes, and "the dataset can't exceed the file-system limit".</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>SQLite is <b>not</b> a separate server program: it is bundled inside the app.</li>
+<li>Typing is assigned per <b>value</b>, not per <b>column</b>.</li>
+<li>SQLite implements <b>most</b> of SQL-92, not all of it.</li></ul></div>

@@ -1,0 +1,140 @@
+<h3>The Employee database app &amp; its four building blocks <span class="src">pp. 53–55</span></h3>
+<p>The second example, <b>EmployeeDatabaseApp</b>, has buttons <b>Add an Employee, Update an Employee, Delete an Employee, Get an Employee, Get All Employees</b>; "Add" opens a screen asking for the employee's <b>name</b> and <b>salary</b>. It is built from the four specialized Android objects:</p>
+<div class="grid">
+<div class="tile"><h4>SQLiteDatabase</h4><p>The open database: insert, update, delete, execSQL, query.</p></div>
+<div class="tile"><h4>SQLiteOpenHelper</h4><p>Creates/opens/upgrades the database for you.</p></div>
+<div class="tile"><h4>ContentValues</h4><p>One row to insert/update, as column → value pairs.</p></div>
+<div class="tile"><h4>Cursor</h4><p>The rows that come back from a query.</p></div>
+</div>
+
+<h3>SQLiteOpenHelper <span class="src">pp. 56–59, 61</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><code>SQLiteOpenHelper</code> is an <b>abstract class</b> that implements <b>best-practice patterns for creating, opening and upgrading databases</b>: a <b>helper class to manage database creation and version management</b>. It <b>hides the logic</b> and <b>caches the database after opening</b>. Import it from <code>android.database.sqlite</code>.</p></div>
+<ul>
+<li>You <b>extend</b> it and override <code>onCreate(SQLiteDatabase)</code> (create the database/tables) and <code>onUpgrade(SQLiteDatabase, int, int)</code> (update the schema any time it is modified); optionally <code>onOpen(SQLiteDatabase)</code>.</li>
+<li>The class then takes care of <b>opening the database if it exists, creating it if it does not, and upgrading it as necessary</b>. Transactions keep the database always in a sensible state (p. 58).</li>
+<li>Constructor: <code>SQLiteOpenHelper(Context context, String name, SQLiteDatabase.CursorFactory factory, int version)</code>. In your subclass's constructor, <b>call <code>super()</code></b> with the <b>database name</b> and the <b>current database version</b> (p. 57).</li>
+<li>Public methods (p. 59): <code>close()</code>, <code>getDatabaseName()</code>, <code>getReadableDatabase()</code>, <code>getWritableDatabase()</code>, <code>onConfigure()</code>…</li>
+</ul>
+<p>Reference: <a href="http://developer.android.com/intl/es/reference/android/database/sqlite/SQLiteOpenHelper.html">SQLiteOpenHelper (Android developer reference)</a></p>
+<figure class="fig"><svg viewBox="0 0 700 230" width="700" role="img" aria-label="Flow: getWritableDatabase asks whether the database file exists; if not onCreate runs; if the version number increased onUpgrade runs; then the database is opened and cached">
+<g font-size="12">
+<rect x="10" y="90" width="150" height="44" rx="8" class="f-card"/><rect x="10" y="90" width="150" height="44" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="85" y="110" text-anchor="middle" font-weight="700">getWritableDatabase()</text><text x="85" y="126" text-anchor="middle" font-size="10" class="t-muted">or getReadableDatabase()</text>
+<polygon points="250,70 320,112 250,154 180,112" class="f-card"/><polygon points="250,70 320,112 250,154 180,112" fill="none" class="s-warn" stroke-width="2"/><text x="250" y="108" text-anchor="middle" font-size="11">DB file</text><text x="250" y="122" text-anchor="middle" font-size="11">exists?</text>
+<rect x="360" y="10" width="140" height="40" rx="8" class="f-card"/><rect x="360" y="10" width="140" height="40" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="430" y="35" text-anchor="middle" font-weight="700">onCreate(db)</text>
+<polygon points="430,90 495,122 430,154 365,122" class="f-card"/><polygon points="430,90 495,122 430,154 365,122" fill="none" class="s-warn" stroke-width="2"/><text x="430" y="118" text-anchor="middle" font-size="11">version</text><text x="430" y="132" text-anchor="middle" font-size="11">increased?</text>
+<rect x="360" y="180" width="140" height="40" rx="8" class="f-card"/><rect x="360" y="180" width="140" height="40" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="430" y="205" text-anchor="middle" font-weight="700">onUpgrade(db,o,n)</text>
+<rect x="545" y="100" width="145" height="44" rx="8" class="f-card"/><rect x="545" y="100" width="145" height="44" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="617" y="120" text-anchor="middle" font-weight="700">open + cache</text><text x="617" y="136" text-anchor="middle" font-size="10" class="t-muted">return SQLiteDatabase</text>
+<line x1="160" y1="112" x2="180" y2="112" class="s-line" stroke-width="2"/>
+<line x1="250" y1="70" x2="360" y2="30" class="s-line" stroke-width="2"/><text x="290" y="42" font-size="11">no</text>
+<line x1="320" y1="112" x2="365" y2="122" class="s-line" stroke-width="2"/><text x="335" y="108" font-size="11">yes</text>
+<line x1="430" y1="154" x2="430" y2="180" class="s-line" stroke-width="2"/><text x="438" y="170" font-size="11">yes</text>
+<line x1="495" y1="122" x2="545" y2="122" class="s-line" stroke-width="2"/><text x="508" y="115" font-size="11">no</text>
+<line x1="500" y1="30" x2="580" y2="100" class="s-line" stroke-width="2"/><line x1="500" y1="200" x2="580" y2="144" class="s-line" stroke-width="2"/>
+</g></svg><figcaption>What the helper does for you behind <code>getWritableDatabase()</code>: create on first use, upgrade when the version number goes up, otherwise just open (and cache).</figcaption></figure>
+<details class="explain"><summary>Explain simply: why "version management" matters</summary><div>
+<p>Imagine version 1 of your app has a table with name and salary. In version 2 you add a phone column. Phones that already installed version 1 still have the <b>old table</b>. You bump the version number from 1 to 2; the helper notices "stored version 1 &lt; new version 2" and calls <code>onUpgrade</code>, where you change the table. New installs have no database at all, so <code>onCreate</code> builds the new table directly.</p></div></details>
+
+<h3>Constructor and onCreate <span class="src">pp. 60, 62</span></h3>
+<pre><code class="language-java">public class mySQLiteHelper extends SQLiteOpenHelper {
+    // constructor 1: fixed name and version
+    public mySQLiteHelper(Context context) {
+        super(context, DB_NAME, null, DB_VERSION);   // must call the parent constructor
+    }
+    // constructor 2: everything passed in
+    public mySQLiteHelper(Context context, String name,
+                          SQLiteDatabase.CursorFactory factory, int version) {
+        super(context, name, factory, version);
+    }
+    @Override
+    public void onCreate(SQLiteDatabase db) {        // create the tables
+        String sql_grade = "create table " + TABLE_NAME + "( " +
+            COL_ID + " integer primary key autoincrement, " +
+            COL_FIRSTNAME + " text not null, " +
+            COL_LASTNAME + " text not null, " +
+            COL_CLASS + " text not null, " +
+            COL_GRADE + " text not null);";
+        db.execSQL(sql_grade);                       // CREATE -&gt; execSQL
+    }
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // update the schema here when DB_VERSION is increased
+    }
+}</code></pre>
+<div class="callout warn"><div class="callout-title">⚠️ The slide code has errors: fix them (classic "fix the code" question)</div>
+<table class="compare"><thead><tr><th>On the slide</th><th>Correct Java</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>Public mySQLiteHelper(…)</code></td><td><code>public mySQLiteHelper(…)</code></td><td>Java keywords are lowercase</td></tr>
+<tr><td><code>Super( context, name, factory, version);</code></td><td><code>super(context, name, factory, version);</code></td><td><code>super</code> is lowercase</td></tr>
+<tr><td><code>CursorFactor factory</code></td><td><code>SQLiteDatabase.CursorFactory factory</code></td><td>The type is <code>CursorFactory</code> (nested in SQLiteDatabase)</td></tr>
+<tr><td><code>“create table “ + …</code></td><td><code>"create table " + …</code></td><td>Curly quotes are not Java string delimiters</td></tr>
+<tr><td><code>COL_GRADE + " text not null ");";</code></td><td><code>COL_GRADE + " text not null);";</code></td><td>The <code>)</code> that closes the SQL column list must be <b>inside</b> the string</td></tr>
+<tr><td><code>getWriteableDatabase()</code> (p. 63)</td><td><code>getWritableDatabase()</code></td><td>Real method name has no "e" after "Writ"</td></tr>
+</tbody></table></div>
+<div class="worked"><div class="worked-title">🧮 Worked example: the SQL produced by onCreate</div>
+<ol class="steps">
+<li><b>Given:</b> <code>TABLE_NAME = "grades"</code>, <code>COL_ID = "id"</code>, <code>COL_FIRSTNAME = "firstname"</code>, <code>COL_LASTNAME = "lastname"</code>, <code>COL_CLASS = "class"</code>, <code>COL_GRADE = "grade"</code>.</li>
+<li><b>Substitute the constants</b> into the corrected string.</li>
+<li><b>Result:</b> <code>create table grades( id integer primary key autoincrement, firstname text not null, lastname text not null, class text not null, grade text not null);</code></li>
+</ol>
+<div class="verdict">5 columns; <code>id</code> is the auto-numbered primary key and the other four may not be empty (<code>not null</code>).</div></div>
+
+<h3>Getting the database: writable vs readable <span class="src">pp. 63–64</span></h3>
+<table class="compare"><thead><tr><th></th><th><code>getWritableDatabase()</code></th><th><code>getReadableDatabase()</code></th></tr></thead><tbody>
+<tr><td>Returns</td><td>A <b>writable</b> instance (read + write)</td><td>A <b>read-only</b> instance</td></tr>
+<tr><td>Use for</td><td>insert, update, delete</td><td>queries</td></tr>
+<tr><td>Note</td><td>Can <b>fail</b> due to disk space or permission issues</td><td>Good practice: <b>fall back</b> to it for queries if the writable call fails</td></tr>
+</tbody></table>
+<pre><code class="language-java">// connect(): open the database for reading and writing
+public EmployeeDBHelper connect() throws SQLException {
+    database = dbHelper.getWritableDatabase();
+    return this;                 // lets you chain calls
+}
+// disconnect(): close the database
+public void disconnect() {
+    dbHelper.close();
+}</code></pre>
+
+<h3>ContentValues <span class="src">pp. 65–67</span></h3>
+<ul>
+<li>Used to <b>insert new rows</b> into tables. Each ContentValues object represents <b>a single table row</b> as a <b>map of column names to values</b>.</li>
+<li>The <b>key is the column</b>, the <b>value is that column's value</b> (e.g. key <code>Age</code>, value <code>25</code>).</li>
+<li>Needed for <b>Insert and Update</b> calls. <b>Delete only requires the row number</b> (a WHERE condition).</li>
+</ul>
+<pre><code class="language-java">ContentValues newValues = new ContentValues();
+newValues.put("Age", 25);    // put(column, value)</code></pre>
+
+<h3>Insert, Update, Delete methods <span class="src">pp. 68–70</span></h3>
+<pre><code class="language-java">// INSERT: returns the new row id
+public long insertEmployee(String empname, int empsal) {
+    ContentValues cv = new ContentValues();
+    cv.put(EmpName, empname);          // column EmpName = empname
+    cv.put(EmpSal, empsal);            // column EmpSal  = empsal
+    this.connect();                    // open a writable database
+    return database.insert(tablename, null, cv);
+}
+// UPDATE: true if at least one row changed
+public boolean updateEmployee(long id, String empname, int empsal) {
+    this.connect();
+    ContentValues cvalues = new ContentValues();
+    cvalues.put(EmpName, empname);
+    cvalues.put(EmpSal, empsal);
+    return database.update(tablename, cvalues, EmpId + "=" + id, null) &gt; 0;
+}
+// DELETE: only needs the row (no ContentValues)
+public boolean deleteEmployee(long id) {
+    this.connect();
+    return database.delete(tablename, EmpId + "=" + id, null) &gt; 0;
+}</code></pre>
+<table class="compare"><thead><tr><th>Call</th><th>Arguments</th><th>Returns</th><th>Equivalent SQL (id = 3)</th></tr></thead><tbody>
+<tr><td><code>insert</code></td><td>table, nullColumnHack (<code>null</code>), ContentValues</td><td><code>long</code> new row id</td><td><code>INSERT INTO tablename (EmpName, EmpSal) VALUES (…)</code></td></tr>
+<tr><td><code>update</code></td><td>table, ContentValues, WHERE string, WHERE args</td><td><code>int</code> rows changed</td><td><code>UPDATE tablename SET EmpName=…, EmpSal=… WHERE EmpId=3</code></td></tr>
+<tr><td><code>delete</code></td><td>table, WHERE string, WHERE args</td><td><code>int</code> rows deleted</td><td><code>DELETE FROM tablename WHERE EmpId=3</code></td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: what "&gt; 0" does in update/delete</summary><div>
+<p><code>update()</code> and <code>delete()</code> return <b>how many rows</b> they touched. Comparing with <code>&gt; 0</code> turns that number into a yes/no answer: <code>true</code> means "at least one employee with this id was found and changed/removed", <code>false</code> means "no such id". If id 3 exists, <code>delete</code> returns 1 → <code>1 &gt; 0</code> → <code>true</code>.</p></div></details>
+<div class="lab" data-lab="helperfix"></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Not calling <code>super(context, name, factory, version)</code> in the helper's constructor.</li>
+<li>Forgetting to override <code>onUpgrade</code>: the class is <b>abstract</b>, so both <code>onCreate</code> and <code>onUpgrade</code> must be implemented.</li>
+<li>Passing ContentValues to <code>delete()</code>: delete takes only the table and the WHERE condition.</li>
+<li>Calling insert/update on a database from <code>getReadableDatabase()</code> (read-only).</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals asked to <b>fix SQLiteOpenHelper code</b> (wrong case, missing <code>super</code>, broken SQL string in <code>onCreate</code>), and short questions such as "what is SQLiteOpenHelper / which two methods must you override?" (<code>onCreate</code>, <code>onUpgrade</code>), "difference between getWritableDatabase and getReadableDatabase", and "ContentValues is needed for which operations?" (insert and update; delete needs only the row).</p></div>

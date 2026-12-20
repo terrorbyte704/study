@@ -1,0 +1,62 @@
+<h3>What is a broadcast? <span class="src">p. 4</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Broadcasts</b> are messages sent by the <b>Android system</b> and by <b>other Android apps</b> when an <b>event of interest</b> occurs. Every broadcast is <b>wrapped in an <code>Intent</code> object</b>, and that Intent carries the event details.</p></div>
+<p>Slide example: the Intent action <code>android.intent.action.HEADSET_PLUG</code> is sent when a wired headset is <b>plugged or unplugged</b> (<a href="https://developer.android.com/reference/android/content/Intent#ACTION_HEADSET_PLUG">Intent.ACTION_HEADSET_PLUG reference</a>).</p>
+<figure class="fig"><svg viewBox="0 0 700 230" width="700" role="img" aria-label="A sender wraps an event in an Intent; Android delivers it to every receiver registered for that action">
+<defs><marker id="b1arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-accent"/></marker></defs>
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="30" width="140" height="54" rx="8" class="f-card"/><rect x="10" y="30" width="140" height="54" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="80" y="52" font-weight="700">Android system</text><text x="80" y="70" font-size="10.5">system broadcast</text>
+<rect x="10" y="130" width="140" height="54" rx="8" class="f-card"/><rect x="10" y="130" width="140" height="54" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="80" y="152" font-weight="700">An app (yours/other)</text><text x="80" y="170" font-size="10.5">custom broadcast</text>
+<rect x="200" y="70" width="170" height="80" rx="8" class="f-card"/><rect x="200" y="70" width="170" height="80" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="285" y="92" font-weight="700">Intent (the envelope)</text><text x="285" y="112" font-size="10.5">action = "…HEADSET_PLUG"</text><text x="285" y="130" font-size="10.5">extras = event details</text>
+<line x1="150" y1="57" x2="198" y2="95" class="s-accent" stroke-width="2" marker-end="url(#b1arr)"/>
+<line x1="150" y1="157" x2="198" y2="125" class="s-accent" stroke-width="2" marker-end="url(#b1arr)"/>
+<line x1="370" y1="110" x2="430" y2="110" class="s-accent" stroke-width="2" marker-end="url(#b1arr)"/><text x="400" y="100" font-size="10">delivered</text>
+<rect x="432" y="10" width="258" height="200" rx="10" fill="none" class="s-line" stroke-dasharray="5 4"/>
+<text x="561" y="28" font-size="11" class="f-muted">receivers registered for this action</text>
+<rect x="450" y="40" width="222" height="44" rx="8" class="f-accent2" opacity=".85"/><text x="561" y="67">Music app: pause playback</text>
+<rect x="450" y="94" width="222" height="44" rx="8" class="f-accent2" opacity=".85"/><text x="561" y="121">Call app: route audio</text>
+<rect x="450" y="148" width="222" height="44" rx="8" class="f-muted" opacity=".35"/><text x="561" y="175">Not registered → nothing</text>
+</g></svg><figcaption>A broadcast is "one sender, many listeners": the sender does not know who listens; only receivers registered for the Intent's action react.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what an Intent "action" is</summary><div>
+<p>Think of the Intent as an envelope and the <b>action</b> as the subject line written on it, for example "HEADSET_PLUG". Android reads only the subject line to decide who should get the envelope. Anything else (like "was it plugged in or out?") is put inside the envelope as <b>extras</b>.</p></div></details>
+
+<h3>Important system-wide broadcast Intents <span class="src">p. 5</span></h3>
+<table class="compare"><thead><tr><th>Action</th><th>When it is broadcast</th></tr></thead><tbody>
+<tr><td><code>android.intent.action.BATTERY_LOW</code></td><td>Low battery condition on the device.</td></tr>
+<tr><td><code>Intent.ACTION_POWER_CONNECTED</code></td><td>Power got connected to the device.</td></tr>
+<tr><td><code>android.intent.action.BOOT_COMPLETED</code></td><td>Broadcast <b>once</b>, after the system has finished booting.</td></tr>
+<tr><td><code>android.intent.action.DATE_CHANGED</code></td><td>The date has changed.</td></tr>
+<tr><td><code>android.intent.action.REBOOT</code></td><td>Have the device reboot.</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: two ways the same action is written</summary><div>
+<p>In Java you usually write a <b>constant</b> such as <code>Intent.ACTION_POWER_CONNECTED</code>; in the manifest (XML) you write the full <b>text</b> such as <code>android.intent.action.BOOT_COMPLETED</code>. Both name the same event: the constant is just a ready-made variable that holds that text, so you cannot misspell it.</p></div></details>
+
+<h3>Using Intents to broadcast events <span class="src">pp. 6–7</span></h3>
+<div class="grid two">
+<div class="tile"><h4>How it works</h4><ul>
+<li>Intents broadcast messages <b>anonymously</b> between components via <code>sendBroadcast()</code>.</li>
+<li>Intents can send <b>structured messages across process boundaries</b>.</li>
+<li><b>Broadcast Receivers</b> are used to <b>listen for, and respond to</b> these Broadcast Intents.</li></ul></div>
+<div class="tile"><h4>Why it exists</h4><ul>
+<li>Broadcast Intents <b>notify applications of system or application events</b>.</li>
+<li>They <b>extend the event-driven programming model between applications</b>.</li>
+<li>Android uses them extensively for system events: changes in <b>network connectivity</b>, <b>docking state</b>, and <b>incoming calls</b>.</li></ul></div>
+</div>
+<details class="explain"><summary>Explain simply: "anonymously", "across process boundaries" and "event-driven"</summary><div>
+<p><b>Anonymously</b>: the sender does not name a receiver; it is like announcing on a school loudspeaker instead of calling one student's phone.</p>
+<p><b>Across process boundaries</b>: each app runs in its own sealed box (process). A broadcast can still carry a message from one box to another.</p>
+<p><b>Event-driven</b>: instead of checking again and again "is the battery low yet?", your code sleeps and is <i>called</i> when the event happens, like a doorbell instead of opening the door every minute.</p></div></details>
+
+<h3>Types of broadcasts <span class="src">pp. 8–10</span></h3>
+<table class="compare"><thead><tr><th></th><th>System broadcast</th><th>Custom broadcast</th></tr></thead><tbody>
+<tr><td><b>Sent by</b></td><td>The <b>Android system</b>, when a system event occurs that might affect your app.</td><td><b>Your app</b> sends it out, similar to the Android system.</td></tr>
+<tr><td><b>Examples</b></td><td>An Intent with action <a href="https://developer.android.com/reference/android/content/Intent.html#ACTION_BOOT_COMPLETED"><code>ACTION_BOOT_COMPLETED</code></a> is broadcast when the device boots.<br>An Intent with action <a href="https://developer.android.com/reference/android/content/Intent.html#ACTION_POWER_CONNECTED"><code>ACTION_POWER_CONNECTED</code></a> is broadcast when the device is connected to external power.</td><td>Let other app(s) know that some <b>data has been downloaded</b> by your app and is available for their use.</td></tr>
+<tr><td><b>Action string</b></td><td>Predefined by Android (<code>android.intent.action.…</code>)</td><td>You invent a unique one (e.g. <code>com.example.MY_CUSTOM_ACTION</code>)</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals used fill-in-the-blank here: "A broadcast is wrapped in an <b>Intent</b> object (it carries the <b>event</b>)", "the two types of broadcast are <b>system</b> and <b>custom</b>", and MCQs matching an action (BOOT_COMPLETED, BATTERY_LOW, POWER_CONNECTED) to its event.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li><code>BOOT_COMPLETED</code> is sent <b>once</b> after booting, not repeatedly.</li>
+<li><code>REBOOT</code> is the action to <i>have the device reboot</i>; <code>BOOT_COMPLETED</code> reports that booting has <i>finished</i>.</li>
+<li>A broadcast is not sent to one named component: it is anonymous and any registered receiver can get it.</li></ul></div>

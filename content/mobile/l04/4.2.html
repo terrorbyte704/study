@@ -1,0 +1,116 @@
+<h3>Why externalize resources <span class="src">pp. 12–13</span></h3>
+<ul>
+<li><b>Good practice:</b> keep non-code resources (strings, images and other pieces of the application) <b>external to the code</b>.</li>
+<li>Externalizing also lets you provide <b>alternative resources</b> that support different <b>locales</b> (languages/countries) and different <b>device configurations</b> (e.g. screen sizes / orientation).</li>
+<li>Resources are organized in the project's <code>res/</code> directory, using sub-directories that group resources <b>by type and configuration</b>.</li>
+</ul>
+<details class="explain"><summary>Explain simply: what "external to the code" buys you</summary><div>
+<p>If the button text "Submit" is typed inside the Java code, translating the app to Arabic means editing and rebuilding the code. If it lives in <code>strings.xml</code>, you just add a second file with the Arabic text and Android picks the right one on each phone. Same for pictures and layouts: the code never changes, only the resource files do.</p></div></details>
+
+<h3>File hierarchy of a simple project <span class="src">p. 14</span></h3>
+<pre><code class="language-text">app/src/main
+    java/
+        hello/MainActivity.java      // Java code
+    res/
+        drawable/                    // images (default)
+        drawable-hdpi/               // images for high density (dpi = dots per inch)
+        drawable-mdpi/               // medium density
+        drawable-xhdpi/              // extra-high density
+        drawable-xxhdpi/             // extra-extra-high density
+        layout/
+            activity_main.xml        // UI layout
+        values/
+            colors.xml  dimens.xml  strings.xml  styles.xml
+    AndroidManifest.xml</code></pre>
+
+<h3>Default vs alternative resources <span class="src">pp. 15–16</span></h3>
+<figure class="fig"><svg viewBox="0 0 680 250" width="680" role="img" aria-label="Top: two devices both using default resources. Bottom: device B uses alternative resources that match its configuration">
+<g font-size="11.5">
+<text x="340" y="18" text-anchor="middle" font-weight="700">Both devices use default resources</text>
+<rect x="20" y="28" width="70" height="90" rx="8" fill="none" class="s-line" stroke-width="1.6"/><text x="55" y="132" text-anchor="middle" font-size="10">Device A (phone)</text>
+<circle cx="55" cy="50" r="8" fill="none" class="s-muted" stroke-width="1.5"/><rect x="47" y="66" width="16" height="16" fill="none" class="s-muted" stroke-width="1.5"/><polygon points="55,90 46,106 64,106" fill="none" class="s-muted" stroke-width="1.5"/>
+<rect x="250" y="40" width="180" height="60" rx="6" class="f-card"/><text x="340" y="56" text-anchor="middle" font-size="10">res/ default resources</text>
+<circle cx="300" cy="78" r="9" fill="none" class="s-muted" stroke-width="1.5"/><rect x="331" y="69" width="18" height="18" fill="none" class="s-muted" stroke-width="1.5"/><polygon points="380,69 370,87 390,87" fill="none" class="s-muted" stroke-width="1.5"/>
+<rect x="540" y="36" width="130" height="72" rx="8" fill="none" class="s-line" stroke-width="1.6"/><text x="605" y="122" text-anchor="middle" font-size="10">Device B (landscape, keyboard)</text>
+<circle cx="580" cy="60" r="7" fill="none" class="s-muted" stroke-width="1.5"/><rect x="598" y="53" width="14" height="14" fill="none" class="s-muted" stroke-width="1.5"/><polygon points="632,53 624,67 640,67" fill="none" class="s-muted" stroke-width="1.5"/>
+<line x1="250" y1="70" x2="92" y2="70" class="s-line" stroke-width="1.2"/><line x1="430" y1="70" x2="538" y2="70" class="s-line" stroke-width="1.2"/>
+<text x="340" y="152" text-anchor="middle" font-weight="700">Device B uses alternative resources</text>
+<rect x="20" y="160" width="70" height="80" rx="8" fill="none" class="s-line" stroke-width="1.6"/>
+<circle cx="55" cy="178" r="7" fill="none" class="s-muted" stroke-width="1.5"/><rect x="48" y="192" width="14" height="14" fill="none" class="s-muted" stroke-width="1.5"/><polygon points="55,214 47,228 63,228" fill="none" class="s-muted" stroke-width="1.5"/>
+<rect x="250" y="162" width="180" height="40" rx="6" class="f-card"/><text x="340" y="177" text-anchor="middle" font-size="10">default resources</text><text x="340" y="194" text-anchor="middle" font-size="10">○ □ △</text>
+<rect x="250" y="206" width="180" height="38" rx="6" class="f-card"/><rect x="250" y="206" width="180" height="38" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="340" y="221" text-anchor="middle" font-size="10">alternative resources B</text>
+<circle cx="305" cy="234" r="6" class="f-accent"/><rect x="334" y="228" width="12" height="12" class="f-accent"/><polygon points="380,228 372,240 388,240" class="f-accent"/>
+<rect x="540" y="170" width="130" height="70" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<rect x="560" y="196" width="14" height="14" class="f-accent"/><polygon points="600,196 592,210 608,210" class="f-accent"/><circle cx="635" cy="203" r="7" class="f-accent"/>
+<line x1="250" y1="182" x2="92" y2="190" class="s-line" stroke-width="1.2"/><line x1="430" y1="225" x2="538" y2="205" class="s-accent" stroke-width="1.6"/>
+</g></svg><figcaption>Redrawn from slide p. 15: when a matching alternative exists, Android loads it for that device; every other device falls back to the defaults.</figcaption></figure>
+<table class="compare"><thead><tr><th></th><th>Default resources</th><th>Alternative resources</th></tr></thead><tbody>
+<tr><td>When used</td><td><b>Regardless</b> of the device configuration, or when <b>no alternative matches</b> the current configuration</td><td>Only for a <b>specific configuration</b></td></tr>
+<tr><td>How declared</td><td>Plain directory name: <code>res/layout/</code></td><td>Append a <b>configuration qualifier</b> to the directory name: <code>res/layout-land/</code></td></tr>
+<tr><td>Slide example</td><td>Default UI layout in <code>res/layout/</code></td><td>Landscape layout in <code>res/layout-land/</code></td></tr>
+</tbody></table>
+<p>For <b>any type of resource</b> you can specify default resources <b>and multiple</b> alternatives <span class="src">p. 16</span>.</p>
+
+<h3>Resource directories (sub-directories of res/) <span class="src">pp. 17–18</span></h3>
+<table class="compare"><thead><tr><th>Directory</th><th>Contains</th></tr></thead><tbody>
+<tr><td><code>color/</code></td><td>XML files defining a <b>state list of colors</b> (e.g. button pressed, focused, or neither)</td></tr>
+<tr><td><code>drawable/</code></td><td><b>Bitmap files</b> (.png, .jpg, .gif)</td></tr>
+<tr><td><code>layout/</code></td><td>XML files defining a <b>user interface layout</b></td></tr>
+<tr><td><code>anim/</code></td><td>XML files defining <b>tween animations</b></td></tr>
+<tr><td><code>menu/</code></td><td>XML files defining <b>application menus</b>: Options Menu, Context Menu, Sub Menu</td></tr>
+<tr><td><code>raw/</code></td><td><b>Arbitrary files</b> saved in their <b>raw form</b></td></tr>
+<tr><td><code>values/</code></td><td>XML files with <b>simple values</b> (strings, integers, colors): <code>arrays.xml</code> resource arrays, <code>colors.xml</code> colors, <code>dimens.xml</code> dimensions, <code>strings.xml</code> strings, <code>styles.xml</code> styles</td></tr>
+<tr><td><code>xml/</code></td><td><b>Arbitrary XML</b> files that can be read at runtime</td></tr>
+</tbody></table>
+
+<h3>Specifying configuration-specific alternatives <span class="src">pp. 19–20</span></h3>
+<ol class="steps">
+<li>Create a new directory in <code>res/</code> named <code>&lt;resources_name&gt;-&lt;config_qualifier&gt;</code>. <code>&lt;resources_name&gt;</code> = the directory name of the matching default resources; <code>&lt;qualifier&gt;</code> = the configuration these resources are for.</li>
+<li>You can append <b>more than one qualifier</b>, separating each with a <b>dash</b>.</li>
+<li>Save the alternative resources in the new directory. The files must be <b>named exactly the same</b> as the default resource files.</li>
+</ol>
+<pre><code class="language-text">res/
+    drawable/
+        icon.png           // default images
+        background.png
+    drawable-hdpi/
+        icon.png           // SAME file names, high-density versions
+        background.png</code></pre>
+<details class="explain"><summary>Explain simply: why the file names must be identical</summary><div>
+<p>Your code only ever says <code>R.drawable.icon</code>; it never says which folder. At run time Android looks at the phone ("high-density screen") and picks <code>drawable-hdpi/icon.png</code>; on another phone it picks <code>drawable/icon.png</code>. That swap only works if both files carry the same name, so they share one ID in R.</p></div></details>
+
+<h3>Configuration qualifier names <span class="src">p. 21</span></h3>
+<table class="compare"><thead><tr><th>Configuration</th><th>Qualifier values</th><th>Example directory</th></tr></thead><tbody>
+<tr><td>Screen size</td><td><code>small</code>, <code>normal</code>, <code>large</code>, <code>xlarge</code> (e.g. tablets)</td><td><code>layout-large/</code></td></tr>
+<tr><td>Screen orientation</td><td><code>port</code>, <code>land</code></td><td><code>layout-land/</code></td></tr>
+<tr><td>Screen pixel density (dpi)</td><td><code>ldpi</code>, <code>mdpi</code>, <code>hdpi</code>, <code>xhdpi</code>, <code>nodpi</code></td><td><code>drawable-hdpi/</code></td></tr>
+<tr><td>Keyboard availability</td><td><code>keysexposed</code>, <code>keyshidden</code>, <code>keyssoft</code></td><td><code>layout-keysexposed/</code></td></tr>
+<tr><td>Platform version (API level)</td><td><code>v3</code>, <code>v4</code>, <code>v7</code>, …</td><td><code>values-v7/</code></td></tr>
+<tr><td>MCC and MNC</td><td>mobile country code / mobile network code (e.g. country-specific legal resources)</td><td>—</td></tr>
+<tr><td>Language (and region)</td><td><code>en</code>, <code>fr</code>, <code>en-rUS</code>, <code>fr-rFR</code>, <code>fr-rCA</code>, …</td><td><code>values-fr/</code></td></tr>
+</tbody></table>
+
+<h3>Applying it: the three classic exam scenarios</h3>
+<div class="worked"><div class="worked-title">🧮 Worked example: why an app has three versions of activity_main.xml</div>
+<ol class="steps"><li><b>Given:</b> the app must look right on a phone in portrait, a phone turned to landscape, and a tablet.</li>
+<li><b>Rule:</b> default resource + alternative resources with configuration qualifiers; same file name in each folder.</li>
+<li><b>Apply:</b> <code>res/layout/activity_main.xml</code> (default, e.g. portrait phone), <code>res/layout-land/activity_main.xml</code> (landscape orientation), <code>res/layout-large/activity_main.xml</code> or <code>layout-xlarge</code> (big screens such as tablets).</li>
+<li><b>Result:</b> the Java code keeps calling <code>setContentView(R.layout.activity_main)</code>; Android picks the matching file for the current device, and falls back to the default when nothing matches.</li></ol>
+<div class="verdict">Answer: three versions = one default layout + alternatives for other screen orientations/sizes, so each configuration gets a suitable UI without changing code.</div></div>
+<div class="worked"><div class="worked-title">🧮 Worked example: designing an app for a wide audience (localization)</div>
+<ol class="steps"><li><b>Given:</b> users in the US, France and Canada (French).</li>
+<li><b>Rule:</b> externalize all strings; add alternative <code>values</code> folders with a <b>language/region qualifier</b>.</li>
+<li><b>Apply:</b> <code>res/values/strings.xml</code> (default, e.g. English), <code>res/values-fr/strings.xml</code>, <code>res/values-fr-rCA/strings.xml</code>; each file defines the <b>same string names</b> with translated text. MCC/MNC qualifiers can add country-specific legal resources.</li>
+<li><b>Result:</b> the phone's locale decides which file is loaded; code and layouts use <code>@string/…</code> / <code>R.string.…</code> only.</li></ol>
+<div class="verdict">Answer: keep text out of code and provide locale-qualified alternative resources, with a complete default for unmatched locales.</div></div>
+<div class="worked"><div class="worked-title">🧮 Worked example: choosing images for the app (best practice)</div>
+<ol class="steps"><li><b>Given:</b> phones have different screen pixel densities (dpi).</li>
+<li><b>Rule:</b> images are bitmap resources in <code>drawable/</code>; provide alternatives per density qualifier.</li>
+<li><b>Apply:</b> store the same image name in <code>drawable-mdpi</code>, <code>drawable-hdpi</code>, <code>drawable-xhdpi</code>, <code>drawable-xxhdpi</code> (and a default <code>drawable/</code>); refer to it only as <code>@drawable/icon</code> / <code>R.drawable.icon</code>.</li>
+<li><b>Result:</b> each device loads the image made for its density, so icons stay sharp on high-density screens. <code>nodpi</code> marks images that must not be scaled.</li></ol>
+<div class="verdict">Answer: externalize images in res/drawable and supply density-specific versions with identical file names.</div></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Recollected finals asked: <b>"Why do you need three versions of activity_main.xml?"</b> (alternative resources for different screen sizes/orientation), <b>"How would you design an app for a wide audience?"</b> (localization with language/region qualifiers) and <b>"best practice for images"</b> (density folders). Answer with the rule + the folder names + "same file name, Android chooses at run time, default as fallback".</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Giving the alternative file a different name (<code>activity_main_land.xml</code>): it must be <b>exactly the same name</b>, only the folder changes.</li>
+<li>Forgetting the <b>default</b> folder: without it, a device that matches no qualifier has nothing to load.</li>
+<li>Separating multiple qualifiers with something other than a <b>dash</b> (correct: <code>values-fr-rCA</code>).</li></ul></div>

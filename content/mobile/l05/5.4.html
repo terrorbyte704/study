@@ -1,0 +1,135 @@
+<h3>Explicitly starting a new activity <span class="src">pp. 33, 41–42</span></h3>
+<p>With an <b>explicit intent the target component is specified</b>, so <b>only that target is invoked</b> <span class="src">p. 33</span>. Create the intent with the <b>current activity's Context</b> and the <b>class of the activity to launch</b>, then pass it to <code>startActivity</code>:</p>
+<pre><code class="language-java">Intent intent = new Intent(MyActivity.this, MyOtherActivity.class); // (who is calling, which screen to open)
+startActivity(intent);                                              // open it</code></pre>
+<ul>
+<li>After <code>startActivity()</code> the new activity is <b>created, started and resumed</b>, moving to the <b>top of the activity stack</b> <span class="src">p. 41</span>.</li>
+<li>Calling <code>finish()</code> on the new activity, or pressing the hardware <b>Back</b> button, <b>closes it and removes it from the stack</b>. Alternatively, keep navigating with more <code>startActivity</code> calls <span class="src">p. 42</span>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 620 190" width="620" role="img" aria-label="Activity stack before and after startActivity and after finish or Back">
+<g font-size="12">
+<text x="90" y="20" text-anchor="middle" font-weight="700">Before</text>
+<rect x="30" y="120" width="120" height="40" rx="6" class="f-card"/><rect x="30" y="120" width="120" height="40" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="90" y="145" text-anchor="middle">MyActivity</text>
+<line x1="165" y1="120" x2="230" y2="120" class="s-line" stroke-width="2"/><polygon points="230,115 236,120 230,125" class="f-muted"/>
+<text x="200" y="108" text-anchor="middle" font-size="10.5">startActivity</text>
+<text x="310" y="20" text-anchor="middle" font-weight="700">After</text>
+<rect x="250" y="72" width="120" height="40" rx="6" class="f-card"/><rect x="250" y="72" width="120" height="40" rx="6" fill="none" class="s-accent" stroke-width="2.4"/><text x="310" y="97" text-anchor="middle">MyOtherActivity</text>
+<rect x="250" y="120" width="120" height="40" rx="6" class="f-card"/><rect x="250" y="120" width="120" height="40" rx="6" fill="none" class="s-muted" stroke-width="2"/><text x="310" y="145" text-anchor="middle" class="f-muted">MyActivity</text>
+<text x="310" y="182" text-anchor="middle" font-size="10.5">new one on top: created → started → resumed</text>
+<line x1="385" y1="120" x2="450" y2="120" class="s-line" stroke-width="2"/><polygon points="450,115 456,120 450,125" class="f-muted"/>
+<text x="420" y="108" text-anchor="middle" font-size="10.5">finish() / Back</text>
+<text x="530" y="20" text-anchor="middle" font-weight="700">Back again</text>
+<rect x="470" y="120" width="120" height="40" rx="6" class="f-card"/><rect x="470" y="120" width="120" height="40" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="530" y="145" text-anchor="middle">MyActivity</text>
+<text x="530" y="182" text-anchor="middle" font-size="10.5">top removed from the stack</text>
+</g></svg><figcaption>An explicit startActivity pushes a new activity onto the stack; finish() or Back pops it.</figcaption></figure>
+
+<h3>Sub-activities: getting notified when the child finishes <span class="src">p. 34</span></h3>
+<ul>
+<li>With plain <code>startActivity</code>, your app receives <b>no notification</b> when the launched activity finishes its work.</li>
+<li>Instead you can launch an activity as a <b>sub-activity of a parent</b>: when the sub-activity closes, it <b>triggers an event handler in the parent</b>.</li>
+<li>In code (past-final term): the parent launches the child with <code>startActivityForResult(intent, requestCode)</code>; the child calls <code>setResult(...)</code> then <code>finish()</code>; the parent's handler <code>onActivityResult(requestCode, resultCode, data)</code> runs.</li>
+</ul>
+<pre><code class="language-java">// Parent activity
+static final int PICK_REQUEST = 1;
+Intent intent = new Intent(this, ChildActivity.class);
+startActivityForResult(intent, PICK_REQUEST);     // launch as a SUB-activity, with a request code
+
+@Override
+protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (requestCode == PICK_REQUEST &amp;&amp; resultCode == RESULT_OK) {   // which child, did it succeed?
+        String answer = data.getStringExtra("answer");                // read what the child sent back
+    }
+}
+
+// Child activity, when it is done
+Intent result = new Intent();
+result.putExtra("answer", "done");
+setResult(RESULT_OK, result);   // package the result
+finish();                       // close: this triggers onActivityResult in the parent</code></pre>
+<details class="explain"><summary>Explain simply: startActivity vs startActivityForResult</summary><div>
+<p><code>startActivity</code> is like sending a friend to the shop and forgetting about it. <code>startActivityForResult</code> is like saying "go to the shop and <b>call me when you're back</b> with what you bought". The request code is a ticket number so the parent knows which errand came back.</p></div></details>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>The slide describes the idea only; the method names are what past finals asked. Newer Android versions mark <code>startActivityForResult</code> as deprecated in favour of the Activity Result API, but the exam uses the classic names.</p></div>
+
+<h3>Ways to share data between activities <span class="src">p. 32</span></h3>
+<table class="compare"><thead><tr><th>Technique</th><th>Best for</th></tr></thead><tbody>
+<tr><td><b>Intent-based data exchange</b></td><td>simple data transfer between activities</td></tr>
+<tr><td><b>Shared Preferences</b></td><td>persistent data shared across activities, <b>even after the app is closed</b></td></tr>
+<tr><td><b>Bundle</b></td><td>like intent data exchange, but a <b>more structured way to pass multiple values</b></td></tr>
+<tr><td><b>ViewModel</b></td><td><b>larger data sets</b>, or sharing data between <b>multiple fragments within an activity</b></td></tr>
+</tbody></table>
+
+<h3>Two ways to send data with an intent <span class="src">pp. 35–37</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Data</h4><p><b>One</b> piece of information whose location can be represented by a <b>URI</b>. Set with <code>setData</code>, read with <code>getData()</code>.</p></div>
+<div class="tile"><h4>Extras</h4><p><b>One or more</b> pieces of information as a collection of <b>key-value pairs</b> in a <a href="https://developer.android.com/reference/android/os/Bundle.html">Bundle</a>. Set with <code>putExtra</code>, read with <code>get…Extra</code>.</p></div>
+</div>
+<p><b>Steps</b> <span class="src">p. 36</span>: in the <b>sending</b> activity → create the Intent → put data or extras into it → start the new activity with <code>startActivity()</code>. In the <b>receiving</b> activity → get the Intent the activity was started with (<code>getIntent()</code>) → retrieve the data or extras.</p>
+<pre><code class="language-java">// Putting a URI as intent data (p. 37)
+intent.setData(Uri.parse("http://www.google.com"));                // a web page URL
+intent.setData(Uri.fromFile(new File("/sdcard/sample.jpg")));     // a sample file URI</code></pre>
+
+<h3>Putting and getting extras <span class="src">pp. 38–40</span></h3>
+<table class="compare"><thead><tr><th>Put (sender)</th><th>Get (receiver)</th></tr></thead><tbody>
+<tr><td><code>putExtra(String name, int value)</code><br><code>intent.putExtra("level", 406);</code></td><td><code>int getIntExtra(String name, int defaultValue)</code><br><code>int level = intent.getIntExtra("level", 0);</code></td></tr>
+<tr><td><code>putExtra(String name, String[] value)</code><br><code>String[] foodList = {"Rice", "Beans", "Fruit"};</code><br><code>intent.putExtra("food", foodList);</code></td><td>(the matching array getter, see the <a href="http://developer.android.com/reference/android/content/Intent.html">documentation</a>)</td></tr>
+<tr><td><code>putExtras(bundle)</code>: if lots of data, first create a bundle and pass the bundle</td><td><code>Bundle bundle = intent.getExtras();</code> gets all the data at once</td></tr>
+<tr><td><code>setData(uri)</code></td><td><code>Uri locationUri = intent.getData();</code></td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: why getIntExtra needs a default value</summary><div>
+<p>The receiver cannot be sure the sender really attached "level". If the key is missing, Android returns the default you gave (here <code>0</code>) instead of crashing. Keys must match exactly: "level" on both sides.</p></div></details>
+<pre><code class="language-java">// Sending a String extra (p. 39)
+public static final String EXTRA_MESSAGE_KEY = "xyz";        // one shared key constant (avoids typos)
+Intent intent = new Intent(this, SecondActivity.class);       // explicit intent
+String message = "Hello Activity!";
+intent.putExtra(EXTRA_MESSAGE_KEY, message);                  // attach key → value
+startActivity(intent);
+
+// Receiving it in SecondActivity.onCreate()
+String msg = getIntent().getStringExtra(MainActivity.EXTRA_MESSAGE_KEY);   // same key</code></pre>
+
+<h3>Passing data with a Bundle <span class="src">pp. 43–46</span></h3>
+<p>A <b>Bundle</b> is generally used for passing data between activities; it <b>can hold all types of values</b> and pass them to the new activity <span class="src">p. 43</span>. Try the example at <a href="https://www.geeksforgeeks.org/how-to-send-data-from-one-activity-to-second-activity-in-android/">geeksforgeeks.org: send data from one activity to second activity</a> <span class="src">p. 44</span>.</p>
+<pre><code class="language-java">// FIRST activity (p. 45)
+Bundle b = new Bundle();                                   // 1. create a Bundle
+b.putString("myname", anystring);                          // 2. store the string under key "myname"
+Intent in = new Intent(getApplicationContext(), secondActivity.class);   // 3. explicit intent
+in.putExtras(b);                                           // 4. attach the bundle to the intent
+startActivity(in);                                         // 5. start the second activity
+
+// SECOND activity (p. 46)
+Intent in = getIntent();                                   // 1. the intent that started me
+Bundle b = in.getExtras();                                 // 2. take out the bundle
+String s = b.getString("myname");                          // 3. read the value by its key</code></pre>
+<figure class="fig"><svg viewBox="0 0 640 150" width="640" role="img" aria-label="Sender puts key value into bundle inside intent, receiver gets intent, bundle and value">
+<g font-size="11.5">
+<rect x="10" y="20" width="190" height="110" rx="8" class="f-card"/><rect x="10" y="20" width="190" height="110" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="105" y="42" text-anchor="middle" font-weight="700">FirstActivity</text>
+<text x="105" y="66" text-anchor="middle">b.putString("myname", s)</text><text x="105" y="86" text-anchor="middle">in.putExtras(b)</text><text x="105" y="106" text-anchor="middle">startActivity(in)</text>
+<rect x="240" y="45" width="160" height="60" rx="8" class="f-card"/><rect x="240" y="45" width="160" height="60" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="320" y="66" text-anchor="middle" font-weight="700">Intent</text>
+<rect x="262" y="74" width="116" height="24" rx="5" fill="none" class="s-hot" stroke-width="1.5"/><text x="320" y="91" text-anchor="middle" font-size="10.5">Bundle: myname → s</text>
+<line x1="200" y1="75" x2="236" y2="75" class="s-line" stroke-width="2"/><line x1="400" y1="75" x2="436" y2="75" class="s-line" stroke-width="2"/>
+<rect x="440" y="20" width="190" height="110" rx="8" class="f-card"/><rect x="440" y="20" width="190" height="110" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="535" y="42" text-anchor="middle" font-weight="700">SecondActivity</text>
+<text x="535" y="66" text-anchor="middle">getIntent()</text><text x="535" y="86" text-anchor="middle">in.getExtras()</text><text x="535" y="106" text-anchor="middle">b.getString("myname")</text>
+</g></svg><figcaption>The bundle travels inside the intent; the receiver unpacks it in the reverse order.</figcaption></figure>
+
+<div class="worked"><div class="worked-title">🧮 Worked example (past-final style): send "welcome back" to a child activity</div>
+<ol class="steps"><li><b>Sender:</b> create an explicit intent to the child, attach the extra, start it.</li>
+<li><b>Receiver:</b> in the child's <code>onCreate</code>, call <code>getIntent()</code> and read the extra with the <b>same key</b>.</li></ol>
+<pre><code class="language-java">// MainActivity
+Intent intent = new Intent(MainActivity.this, ChildActivity.class);
+intent.putExtra("msg", "welcome back");
+startActivity(intent);
+
+// ChildActivity.onCreate(...)
+Intent i = getIntent();
+String text = i.getStringExtra("msg");    // text = "welcome back"</code></pre>
+<div class="verdict">Key idea: <code>putExtra(key, value)</code> on the sender ↔ <code>getIntent().getStringExtra(key)</code> on the receiver.</div></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals asked you to <b>write an explicit intent that passes "welcome back" to a child activity, which reads it with getIntent()</b>, to explain <b>startActivityForResult</b> (sub-activity that reports back to the parent), and to fill blanks such as <code>in.______(b);</code> (<b>putExtras</b>) or <code>Intent in = ______();</code> (<b>getIntent</b>).</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Different keys on both sides ("myname" vs "myName"): the receiver gets <code>null</code> / the default.</li>
+<li><code>putExtra</code> (one key-value) vs <code>putExtras</code> (a whole Bundle); <code>getExtras()</code> returns the Bundle.</li>
+<li>Expecting a result from plain <code>startActivity</code>: it gives no notification when the child finishes.</li>
+</ul></div>

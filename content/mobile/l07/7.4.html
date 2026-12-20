@@ -1,0 +1,79 @@
+<h3>Static vs dynamic fragments <span class="src">Part 2 pp. 3–5</span></h3>
+<p>A <b>dynamic fragment</b> is defined in an XML layout file and <b>called using the <code>FragmentManager</code> class</b>. The FragmentManager is responsible for managing fragments; it is <b>part of the Activity</b> and its lifecycle depends on the lifecycle of its container activity. Dynamic fragments are <b>more responsive and flexible</b> than static fragments <span class="src">p. 3</span>.</p>
+<p>To modify layouts at run time (adding, removing, replacing fragments), the better approach is to create layouts with <b>container Views</b> into which fragments are placed at runtime, based on the <b>current application state</b> <span class="src">p. 4</span>.</p>
+<table class="compare"><thead><tr><th></th><th>Static fragment (7.2)</th><th>Dynamic fragment</th></tr></thead><tbody>
+<tr><td>Declared by</td><td><code>&lt;fragment android:name="…"&gt;</code> tag in the activity layout</td><td>Java class <b>extending Fragment</b>, placed into a <b>container View</b> by code</td></tr>
+<tr><td>Position / content</td><td>Fixed fragment, fixed content</td><td><b>Fixed position</b> in the activity's layout, but its <b>content can be changed</b></td></tr>
+<tr><td>Managed by</td><td>The layout inflater</td><td><b>FragmentManager</b> via <b>FragmentTransaction</b> (add, remove, replace) at runtime</td></tr>
+<tr><td>Good for</td><td>A set of static layouts for various screen sizes</td><td>UIs that change with user interaction and app state</td></tr>
+</tbody></table>
+<p>Properties of a dynamic fragment <span class="src">p. 5</span>: defined in a Java class by extending <code>Fragment</code>; fixed position but changeable content; managed by the FragmentManager (add / remove / replace via FragmentTransaction) at runtime; the fragment is <b>created when the activity is created and destroyed when the activity is destroyed</b>.</p>
+
+<h3>The Fragment Manager <span class="src">p. 6</span></h3>
+<p><b>Each Activity includes a Fragment Manager</b> to manage the fragments it contains. It provides the methods used to <b>access, add, remove and replace</b> fragments.</p>
+
+<h3>Fragment Transactions <span class="src">pp. 7–8</span></h3>
+<ul>
+<li>Fragment transactions are used to <b>add, remove and replace</b> fragments within an activity <b>at run time</b>, making layouts <b>dynamic</b>: they adapt to user interactions and application state.</li>
+<li><b>Each set of changes</b> to the activity is called a <b>Transaction</b>.</li>
+<li>A transaction can be <b>saved</b> (to the back stack) so the user can <b>navigate backward among fragments</b> with the <b>Back</b> button.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 660 190" width="660" role="img" aria-label="Activity has FragmentManager which begins a FragmentTransaction that adds or replaces fragments in fragment_container, then commits">
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="20" width="150" height="70" rx="8" class="f-card"/><rect x="10" y="20" width="150" height="70" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="85" y="44" font-weight="700">1. Acquire</text><text x="85" y="62" font-size="10.5" font-family="monospace">FragmentManager</text><text x="85" y="78" font-size="10">getSupportFragmentManager()</text>
+<rect x="180" y="20" width="150" height="70" rx="8" class="f-card"/><rect x="180" y="20" width="150" height="70" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="255" y="44" font-weight="700">2. Begin</text><text x="255" y="62" font-size="10.5" font-family="monospace">FragmentTransaction</text><text x="255" y="78" font-size="10">beginTransaction()</text>
+<rect x="350" y="20" width="150" height="70" rx="8" class="f-card"/><rect x="350" y="20" width="150" height="70" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="425" y="44" font-weight="700">3. Change</text><text x="425" y="62" font-size="10.5">add / replace / remove</text><text x="425" y="78" font-size="10">+ addToBackStack(null)</text>
+<rect x="520" y="20" width="130" height="70" rx="8" class="f-card"/><rect x="520" y="20" width="130" height="70" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="585" y="44" font-weight="700">4. commit()</text><text x="585" y="62" font-size="10.5">nothing happens</text><text x="585" y="78" font-size="10.5">before commit</text>
+<line x1="160" y1="55" x2="180" y2="55" class="s-line" stroke-width="2"/><line x1="330" y1="55" x2="350" y2="55" class="s-line" stroke-width="2"/><line x1="500" y1="55" x2="520" y2="55" class="s-line" stroke-width="2"/>
+<rect x="250" y="115" width="250" height="60" rx="8" class="f-card"/><rect x="250" y="115" width="250" height="60" rx="8" fill="none" class="s-line" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="375" y="138" font-weight="700">R.id.fragment_container</text><text x="375" y="158" font-size="10.5">FragmentOne → replaced by FragmentExample</text>
+<line x1="425" y1="90" x2="400" y2="115" class="s-hot" stroke-width="2"/>
+</g></svg><figcaption>The transaction recipe from Part 2 p. 9.</figcaption></figure>
+
+<h3>The code: add, replace, back stack, commit <span class="src">p. 9</span></h3>
+<pre><code class="language-java">// 1. ACQUIRE an instance of the FRAGMENT MANAGER
+FragmentManager man = getSupportFragmentManager();          // every activity has one
+FragmentTransaction transaction = man.beginTransaction();   // start a set of changes
+transaction.add(R.id.fragment_container, new FragmentOne()); // put FragmentOne in the container
+
+// 2. CREATE new Fragment and Transaction
+FragmentExample newFragment = new FragmentExample();        // the new fragment object
+transaction.replace(R.id.fragment_container, newFragment);  // swap what is in the container
+
+// 3. SAVE to backStack and COMMIT
+transaction.addToBackStack(null);   // Back button can return to the previous fragment
+transaction.commit();               // apply the transaction (nothing happens before this)</code></pre>
+<p><b>Removing a fragment</b> uses the same pattern: the Fragment Manager can <b>access</b> the fragment in the container, then the transaction <b>removes</b> it and is committed.</p>
+<pre><code class="language-java">FragmentManager man = getSupportFragmentManager();
+Fragment f = man.findFragmentById(R.id.fragment_container); // access the current fragment
+FragmentTransaction transaction = man.beginTransaction();
+transaction.remove(f);              // take it out of the activity
+transaction.commit();               // apply</code></pre>
+<details class="explain"><summary>Explain simply: what a "transaction" is</summary><div>
+<p>A transaction is like a shopping cart: you put several changes in it (add this fragment, replace that one), and nothing actually happens until you press "checkout" (<code>commit()</code>). Pressing <code>addToBackStack</code> before checkout is like keeping the receipt, so the Back button can undo the whole set of changes.</p></div></details>
+
+<h3>Commit and the back stack <span class="src">p. 10</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Without <code>addToBackStack()</code></h4><p>The replaced/removed fragment is <b>destroyed</b> and it is <b>not possible to navigate back</b>.</p></div>
+<div class="tile"><h4>With <code>addToBackStack()</code></h4><p>The fragment is <b>stopped</b> (not destroyed) and can be <b>resumed when the user navigates back</b>.</p></div>
+</div>
+<p>A transaction is <b>not performed until <code>commit()</code></b> is called.</p>
+
+<h3>Populating dynamic layouts <span class="src">p. 11</span></h3>
+<p>If you change the composition of fragments at run time, it is good practice to <b>define only the parent containers in the XML layout</b> and <b>populate them exclusively using fragment transactions at run time</b>. This keeps the UI <b>consistent when configuration changes</b> (such as <b>screen rotations</b>) cause the UI to be re-created.</p>
+
+<h3>Optional apps &amp; readings <span class="src">pp. 12–14</span></h3>
+<ul>
+<li><span class="tag">Optional</span> Use the <b>accelerometer</b> for motion sensing (app shows "Motion detected" with X, Y, Z values) <span class="src">p. 12</span>.</li>
+<li><span class="tag">Optional</span> <b>Text to Speech</b> app: type text ("hello students") and press "Convert to Speech" <span class="src">p. 13</span>.</li>
+<li><span class="tag">Read-only</span> Reference classes: Fragment, FragmentManager, FragmentTransaction, ListFragment, DialogFragment, LoaderManager, Loader, AsyncTaskLoader, CursorLoader. Android DialogFragment tutorial: <a href="https://www.digitalocean.com/community/tutorials/android-dialogfragment">https://www.digitalocean.com/community/tutorials/android-dialogfragment</a> <span class="src">p. 14</span>.</li>
+</ul>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>A recurring past-final question: <b>write (or complete) the code to add / remove a fragment</b>: <code>getSupportFragmentManager()</code> → <code>beginTransaction()</code> → <code>add(R.id.container, new F())</code> / <code>replace(…)</code> / <code>remove(f)</code> → <code>commit()</code>. Expect "complete the missing line" and "what happens if <code>addToBackStack</code> is not called / if <code>commit</code> is missing".</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Forgetting <code>commit()</code>: the change is never applied.</li>
+<li><code>beginTransaction()</code> is called on the <b>FragmentManager</b>, while <code>add/replace/remove/commit</code> are called on the <b>FragmentTransaction</b>.</li>
+<li>The first argument of <code>add</code>/<code>replace</code> is the <b>container's id</b> (<code>R.id.fragment_container</code>), not the fragment's layout.</li></ul></div>

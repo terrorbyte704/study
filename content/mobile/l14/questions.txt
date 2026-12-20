@@ -1,0 +1,226 @@
+=== mcq | sub=14.1 | src=gen | marks=1
+Q: Android shows an ANR dialog when an activity does not respond to an input event within:
+- 1 second || Far too short; the slide's limit is longer.
+- 10 seconds || 10 seconds is the limit for a BroadcastReceiver's onReceive.
+* 5 seconds || Correct: no response to a key press or touch within 5 seconds triggers an ANR (p. 9).
+- 30 seconds || Not a limit mentioned on the slides.
+E: Input event → 5 s; BroadcastReceiver → 10 s.
+
+=== blank | sub=14.1 | src=gen
+Q: A BroadcastReceiver that hasn't finished executing its onReceive() within ______ seconds is considered unresponsive.
+ANS: 10 | ten
+E: pp. 7, 9.
+
+=== mcq | sub=14.1 | src=gen | marks=1
+Q: Which system services monitor application responsiveness in Android?
+* Activity Manager and Window Manager || Correct: these two services monitor responsiveness (p. 9).
+- Package Manager and Content Manager || The Package Manager manages installed apps, not responsiveness.
+- Notification Manager and Location Manager || Neither is named on p. 9.
+- Telephony Manager and Resource Manager || Not the services named on the slide.
+E: Activity Manager + Window Manager decide when to show the ANR dialog.
+
+=== tf | sub=14.1 | src=gen
+Q: Services and Broadcast Receivers automatically run on their own background thread, so only Activities can cause an ANR.
+ANS: false
+FIX: All components (Activities, Services, Broadcast Receivers) start on the main application thread, so slow work in any of them blocks the others.
+E: p. 6.
+
+=== tf | sub=14.1 | src=gen
+Q: To avoid ANRs, activities should do as little as possible in key life-cycle methods such as onCreate() and onResume().
+ANS: true
+E: p. 10.
+
+=== mcq | sub=14.1 | src=gen | marks=1
+Q: Which of these is listed as a time-consuming / blocking operation that belongs on a worker thread?
+- Setting the text of a TextView || A quick UI update; it must actually stay on the UI thread.
+- Showing a Toast message || A fast UI call that belongs on the UI thread.
+- Inflating a small menu || Quick UI work, not a blocking operation.
+* A database transaction || Correct: p. 11 lists database transactions with file, network and heavy work.
+E: Blocking ops: heavy computation, file operations, network lookups, database transactions, complex calculations.
+
+=== mcq | sub=14.2 | src=gen | marks=1
+Q: When an Android application starts, the system creates a new Linux process with:
+- one thread for each declared component || All components share the main thread by default.
+* a single thread: the main (UI) thread || Correct: one thread of execution, the main/UI thread (p. 12).
+- two threads: one for UI and one for I/O || Only one thread is created at start.
+- a pool of threads managed by AsyncTask || AsyncTask threads are created later, on demand.
+E: Any additional components also run on the main thread by default.
+
+=== mcq | sub=14.2 | src=past:recollected-final Q-threads | marks=1
+Q: Which line contains the error?<pre class="q-code-block"><code>1  new Thread(new Runnable() {
+2      public void run() {
+3          String data = downloadData();
+4          textView.setText(data);
+5      }
+6  }).start();</code></pre>
+- Line 1, a Thread cannot take a Runnable || Passing a Runnable to the Thread constructor is correct.
+* Line 4, a view is set from a worker thread || Correct: only the UI thread may touch views.
+- Line 3, downloads are not allowed in run() || Slow work belongs in a worker thread; that's correct.
+- Line 6, start() should be replaced by run() || run() would execute on the main thread and block it.
+E: Recollected past-final pattern: find the error = accessing the UI from a non-UI thread, then fix it with post/runOnUiThread.
+
+=== essay | sub=14.2 | src=past:recollected-final Q-threads | marks=2
+Q: <p>The following code crashes. Identify the error and rewrite the code to correct it <b>without using AsyncTask</b>.</p><pre class="q-code-block"><code>new Thread(new Runnable() {
+    public void run() {
+        String data = downloadData();
+        textView.setText(data);
+    }
+}).start();</code></pre>
+R: Error: textView.setText(data) touches a view from a worker (non-UI) thread; only the UI thread may update the UI
+R: Keep downloadData() in the worker thread (moving it to the main thread would block it / cause ANR)
+R: Wrap the UI update in textView.post(new Runnable(){…}) or runOnUiThread(new Runnable(){…})
+R: Inside that Runnable's run(), call textView.setText(data) (data declared final)
+M: <p><b>Error:</b> line <code>textView.setText(data);</code> updates a view from the background thread. Views belong to the main (UI) thread, so this throws an exception.</p><pre><code class="language-java">new Thread(new Runnable() {
+    public void run() {
+        final String data = downloadData();      // slow work stays in the worker thread
+        runOnUiThread(new Runnable() {           // or: textView.post(new Runnable() { … });
+            public void run() {
+                textView.setText(data);          // UI update now runs on the UI thread
+            }
+        });
+    }
+}).start();</code></pre>
+E: Recollected past-final question (exact code reconstructed). Slides p. 13 give View.post(Runnable) and Activity.runOnUiThread(Runnable) as methods guaranteed to run on the UI thread.
+
+=== essay | sub=14.2 | src=twin:recollected-final Q-threads | marks=2
+Q: <p>Fix this code using <b>View.post</b> and explain why the original is wrong.</p><pre class="q-code-block"><code>new Thread(new Runnable() {
+    public void run() {
+        Bitmap b = resizeBitmap(photo);
+        imageView.setImageBitmap(b);
+    }
+}).start();</code></pre>
+R: resizeBitmap is expensive and correctly runs on a worker thread
+R: imageView.setImageBitmap(b) touches a view from the worker thread → exception (UI must be updated on the UI thread)
+R: Fix: imageView.post(new Runnable(){ public void run(){ imageView.setImageBitmap(b); } }) with b final
+M: <p>Resizing a bitmap is a computationally expensive job, so doing it in a worker thread is right. But <code>imageView.setImageBitmap(b)</code> modifies a view from that worker thread, and views may only be touched by the UI thread.</p><pre><code class="language-java">new Thread(new Runnable() {
+    public void run() {
+        final Bitmap b = resizeBitmap(photo);        // heavy work in background
+        imageView.post(new Runnable() {              // queue UI work on the UI thread
+            public void run() { imageView.setImageBitmap(b); }
+        });
+    }
+}).start();</code></pre>
+E: Twin of the find-the-error question, using the p. 10 example "resizing bitmaps".
+
+=== blank | sub=14.2 | src=gen
+Q: <code>void Activity.______(Runnable action)</code> is guaranteed to run the action in the UI thread.
+ANS: runOnUiThread
+E: p. 13; the other one is <code>boolean View.post(Runnable action)</code>.
+
+=== tf | sub=14.2 | src=gen
+Q: <code>View.post(Runnable)</code> runs the given Runnable on a new background thread.
+ANS: false
+FIX: <code>View.post(Runnable)</code> runs the Runnable on the UI thread; it is used to update views from other threads.
+E: p. 13.
+
+=== mcq | sub=14.2 | src=gen | marks=1
+Q: In <code>AsyncTask&lt;Params, Progress, Result&gt;</code>, what does <b>Progress</b> describe?
+- The type of parameters sent to the task || That is Params.
+- The type of the task's final result || That is Result.
+- The number of steps the task contains || It is a type, not a count.
+* The type of progress units published || Correct: units published during the background computation.
+E: Params → doInBackground, Progress → onProgressUpdate, Result → onPostExecute.
+
+=== mcq | sub=14.2 | src=gen | marks=1
+Q: How do you declare an AsyncTask that uses none of its three types?
+* AsyncTask&lt;Void, Void, Void&gt; || Correct: use the class Void to mark unused types (p. 25).
+- AsyncTask&lt;void, void, void&gt; || Generics cannot use the primitive void.
+- AsyncTask&lt;null, null, null&gt; || null is a value, not a type.
+- AsyncTask&lt;Object, Object, Object&gt; || Object is a real type, not "unused".
+E: <code>private class MyTask extends AsyncTask&lt;Void, Void, Void&gt;</code>.
+
+=== tf | sub=14.2 | src=gen
+Q: AsyncTask is a good solution for short-lived background processing whose progress and results need to be reflected on the UI.
+ANS: true
+E: p. 15.
+
+=== tf | sub=14.2 | src=gen
+Q: With AsyncTask the programmer must create and synchronize the background thread manually.
+ANS: false
+FIX: AsyncTask handles all the thread creation, management and synchronization.
+E: p. 15.
+
+=== essay | sub=14.3 | src=past:recollected-final Q-asynctask | marks=2
+Q: List the <b>4 steps</b> an AsyncTask goes through when it is executed, and state the thread each runs on and its purpose.
+R: onPreExecute(): UI thread, before the task; set-up such as showing a progress bar
+R: doInBackground(Params...): background thread, right after onPreExecute; long computation; receives the params and returns the result; may call publishProgress
+R: onProgressUpdate(Progress...): UI thread, after each publishProgress(); shows progress (progress bar, logs)
+R: onPostExecute(Result): UI thread, after the background computation; receives the result
+M: <ol><li><b>onPreExecute()</b>: runs on the <b>UI thread</b> before the task is executed; used to set up the task, e.g. show a progress bar.</li><li><b>doInBackground(Params...)</b>: runs on the <b>background thread</b> immediately after onPreExecute; performs the long computation, receives the task parameters, must return the result, and can call <code>publishProgress()</code>.</li><li><b>onProgressUpdate(Progress...)</b>: runs on the <b>UI thread</b> after each <code>publishProgress()</code> call (timing undefined); displays progress, e.g. animates a progress bar.</li><li><b>onPostExecute(Result)</b>: runs on the <b>UI thread</b> after the background computation finishes; receives the result as its parameter.</li></ol>
+E: Recollected past-final question "AsyncTask steps (4)"; the steps match slides pp. 28–31 exactly.
+
+=== mcq | sub=14.3 | src=gen | marks=1
+Q: Which AsyncTask method runs on the <b>background</b> thread?
+- onPreExecute() || Runs on the UI thread before the task.
+- onProgressUpdate() || Runs on the UI thread after publishProgress().
+* doInBackground() || Correct: it is the only step on the background thread.
+- onPostExecute() || Runs on the UI thread after the computation.
+E: 3 of the 4 steps run on the UI thread.
+
+=== blank | sub=14.3 | src=gen
+Q: Inside doInBackground(), calling ______ causes onProgressUpdate() to be invoked on the UI thread.
+ANS: publishProgress | publishProgress() | publishProgress(Progress...)
+E: p. 22, p. 29.
+
+=== mcq | sub=14.3 | src=gen | marks=1
+Q: Where does the value returned by <code>doInBackground()</code> go?
+- To onProgressUpdate as its values || Progress values come from publishProgress, not the return.
+- Back to execute() as its return value || execute does not return the computed result to the caller.
+- Into onPreExecute for the next run || onPreExecute runs before and takes no parameters.
+* To onPostExecute as its parameter || Correct: the result is passed back to the last step (p. 29, 31).
+E: Return → Result → onPostExecute(Result result).
+
+=== mcq | sub=14.3 | src=gen | marks=1
+Q: In <code>class MyTask extends AsyncTask&lt;String, Integer, String&gt;</code>, which signature is correct for onProgressUpdate?
+- void onProgressUpdate(String... values) || String is the Params/Result type here.
+* void onProgressUpdate(Integer... values) || Correct: the second type (Progress) is Integer.
+- String onProgressUpdate(Integer value) || It returns void and takes varargs.
+- void onProgressUpdate(Void... values) || Void would mean Progress is unused.
+E: p. 33: publishProgress(i) with an int → onProgressUpdate(Integer... values).
+
+=== tf | sub=14.3 | src=gen
+Q: The timing of onProgressUpdate()'s execution is undefined.
+ANS: true
+E: p. 30.
+
+=== tf | sub=14.3 | src=gen
+Q: An AsyncTask instance can be executed several times by calling execute() again.
+ANS: false
+FIX: A task can be executed only once; a second execution attempt throws an exception.
+E: Threading rules (p. 19).
+
+=== mcq | sub=14.3 | src=gen | marks=1
+Q: Which statement is a threading rule of AsyncTask?
+- execute() should be called from doInBackground || execute must be invoked on the UI thread.
+- Call onPostExecute() yourself when finished || Never call the callbacks manually.
+* Create the task instance on the UI thread || Correct: one of the rules on p. 19.
+- The class must be loaded on a worker thread || It must be loaded on the UI thread.
+E: Load class, create instance and call execute() on the UI thread; don't call callbacks manually; execute once.
+
+=== mcq | sub=14.3 | src=gen | marks=1
+Q: An app downloads a large file for several minutes. According to the slides, which component is a better approach than AsyncTask?
+* A Service || Correct: for longer-running background processes a Service is better (p. 32).
+- A BroadcastReceiver || Receivers must finish onReceive within 10 s.
+- A Fragment || Fragments are UI pieces tied to an Activity.
+- A ContentProvider || Providers share data; they don't run long jobs.
+E: AsyncTasks are cancelled on orientation change (not persisted across Activity restarts).
+
+=== tf | sub=14.3 | src=gen
+Q: An AsyncTask is cancelled if the device orientation changes, because the Activity is destroyed and recreated.
+ANS: true
+E: p. 32.
+
+=== calc | sub=14.3 | src=gen | marks=2
+Q: <p>Trace this task. How many times is <code>onProgressUpdate</code> called, and what value does it receive the last time?</p><pre class="q-code-block"><code>new MyTask().execute(10);
+
+protected String doInBackground(Integer... p) {
+    int n = p[0];
+    for (int i = 1; i &lt;= n; i++) {
+        if (i % 3 == 0) publishProgress(i * 100 / n);
+    }
+    return "Done " + n;
+}</code></pre>
+ANS: Calls = 3
+ANS: Last value = 90
+S: <ol class="steps"><li><b>Given:</b> <code>execute(10)</code> → <code>p[0] = 10</code>, so $n = 10$.</li><li><b>Rule:</b> each <code>publishProgress()</code> call produces one <code>onProgressUpdate()</code> on the UI thread.</li><li><b>Loop:</b> multiples of 3 between 1 and 10 are $3, 6, 9$ → 3 calls.</li><li><b>Values:</b> $3 \times 100 / 10 = 30$, $6 \times 100 / 10 = 60$, $9 \times 100 / 10 = 90$.</li><li><b>Answer:</b> 3 calls; last value 90; then onPostExecute receives "Done 10".</li></ol>
+E: publishProgress (background) → onProgressUpdate (UI); the returned string goes to onPostExecute.

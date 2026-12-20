@@ -1,0 +1,50 @@
+<h3>What is intent resolution? <span class="src">pp. 15, 28</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>You can build an intent that <b>explicitly names the Activity class</b>, or one that only includes an <b>action the target must be able to perform</b>. In the second case the run time <b>chooses an Activity dynamically</b> using a process known as <b>intent resolution</b> <span class="src">p. 15</span>.</p></div>
+<ul>
+<li>When you use an implicit intent to start an Activity, Android <b>at run time resolves it into the Activity class best suited</b> to performing the required action on the <b>type of data specified</b> <span class="src">p. 28</span>.</li>
+<li>If <b>multiple activities</b> can potentially perform the action, the <b>user is presented with a choice</b>.</li>
+<li>The process of intent resolution is determined through an <b>analysis of the registered components</b>: the slide words it as "the registered Broadcast Receivers" <span class="src">p. 28</span>; p. 22 says the runtime uses the <b>intent filters</b> that apps register in <code>AndroidManifest.xml</code>.</li>
+</ul>
+
+<h3>How does an implicit intent work? (6 steps) <span class="src">p. 22</span></h3>
+<figure class="fig"><svg viewBox="0 0 680 250" width="680" role="img" aria-label="Six steps of implicit intent resolution">
+<g font-size="11.5">
+<rect x="10" y="20" width="200" height="56" rx="8" class="f-card"/><rect x="10" y="20" width="200" height="56" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="110" y="42" text-anchor="middle" font-weight="700">1. Runtime keeps a list</text><text x="110" y="60" text-anchor="middle">of registered apps</text>
+<rect x="240" y="20" width="200" height="56" rx="8" class="f-card"/><rect x="240" y="20" width="200" height="56" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="340" y="42" text-anchor="middle" font-weight="700">2. Apps register via</text><text x="340" y="60" text-anchor="middle">AndroidManifest.xml</text>
+<rect x="470" y="20" width="200" height="56" rx="8" class="f-card"/><rect x="470" y="20" width="200" height="56" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="570" y="42" text-anchor="middle" font-weight="700">3. Runtime receives the</text><text x="570" y="60" text-anchor="middle">request, looks for matches</text>
+<rect x="470" y="130" width="200" height="56" rx="8" class="f-card"/><rect x="470" y="130" width="200" height="56" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="570" y="152" text-anchor="middle" font-weight="700">4. Matching uses</text><text x="570" y="170" text-anchor="middle">intent filters</text>
+<rect x="240" y="130" width="200" height="56" rx="8" class="f-card"/><rect x="240" y="130" width="200" height="56" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="340" y="152" text-anchor="middle" font-weight="700">5. More than one match?</text><text x="340" y="170" text-anchor="middle">show list, user chooses</text>
+<rect x="10" y="130" width="200" height="56" rx="8" class="f-card"/><rect x="10" y="130" width="200" height="56" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="110" y="152" text-anchor="middle" font-weight="700">6. Runtime starts the</text><text x="110" y="170" text-anchor="middle">requested activity</text>
+<line x1="210" y1="48" x2="236" y2="48" class="s-line" stroke-width="2"/><line x1="440" y1="48" x2="466" y2="48" class="s-line" stroke-width="2"/>
+<line x1="570" y1="76" x2="570" y2="126" class="s-line" stroke-width="2"/>
+<line x1="470" y1="158" x2="444" y2="158" class="s-line" stroke-width="2"/><line x1="240" y1="158" x2="214" y2="158" class="s-line" stroke-width="2"/>
+<text x="340" y="225" text-anchor="middle" font-size="11">Only one match → step 5 is skipped and that activity starts directly.</text>
+</g></svg><figcaption>Implicit-intent resolution, redrawn from p. 22. Memorise the order: register → receive → match with intent filters → choose → start.</figcaption></figure>
+<details class="explain"><summary>Explain simply: intent filters as "job adverts"</summary><div>
+<p>Every app puts a small "I can do this" advert in its manifest: for example, the browser's advert says "I can VIEW http: addresses". When your intent arrives, Android reads all the adverts and keeps the ones that match your action and your data. If only the browser matches, it opens straight away; if both Browser and Chrome match, you get asked which one.</p></div></details>
+
+<h3>The App Chooser <span class="src">pp. 16, 29–30</span></h3>
+<p>When the runtime finds <b>multiple registered activities</b> that can handle an implicit intent, it displays an <a href="https://developer.android.com/training/basics/intents/sending.html#AppChooser">App Chooser</a> so the <b>user selects the handler</b> <span class="src">p. 30</span> (e.g. "Complete action using: Browser / Chrome", or "Send picture using: Facebook, Gmail, Messaging…" <span class="src">p. 29</span>).</p>
+<figure class="fig"><svg viewBox="0 0 600 230" width="600" role="img" aria-label="Web page mailto link leads to an intent chooser offering Gmail Compose or Email Compose">
+<g font-size="11.5">
+<rect x="210" y="10" width="180" height="50" rx="6" class="f-card"/><rect x="210" y="10" width="180" height="50" rx="6" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="300" y="30" text-anchor="middle" font-weight="700">Web page</text><text x="300" y="47" text-anchor="middle">"email us at: sales@company.com"</text>
+<text x="400" y="85" font-size="10.5">User clicks the mailto: link</text>
+<line x1="300" y1="60" x2="300" y2="92" class="s-line" stroke-width="2"/>
+<rect x="210" y="92" width="180" height="56" rx="6" class="f-card"/><rect x="210" y="92" width="180" height="56" rx="6" fill="none" class="s-hot" stroke-width="2"/>
+<text x="300" y="112" text-anchor="middle" font-weight="700">Intent Chooser</text><text x="300" y="130" text-anchor="middle">Complete action using:</text><text x="300" y="143" text-anchor="middle" font-size="10.5">Compose · Email</text>
+<line x1="250" y1="148" x2="140" y2="180" class="s-line" stroke-width="2"/><line x1="350" y1="148" x2="460" y2="180" class="s-line" stroke-width="2"/>
+<rect x="70" y="180" width="140" height="36" rx="6" class="f-card"/><rect x="70" y="180" width="140" height="36" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<text x="140" y="203" text-anchor="middle">Gmail Compose</text>
+<rect x="390" y="180" width="140" height="36" rx="6" class="f-card"/><rect x="390" y="180" width="140" height="36" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<text x="460" y="203" text-anchor="middle">Email Compose</text>
+<text x="20" y="203" font-size="10.5">original</text><text x="540" y="203" font-size="10.5">replacement</text>
+</g></svg><figcaption>Redrawn from p. 16: one mailto: intent, two registered handlers, so the user picks one (the other is a replacement activity).</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p><b>Intent resolution</b> is a known descriptive question ("last slides of intents"). A full answer: (1) used with <b>implicit</b> intents (action + data, no class); (2) apps register what they can handle through <b>intent filters in AndroidManifest.xml</b>; (3) at <b>run time</b> Android matches the action and data type against the registered filters and picks the <b>best-suited</b> activity; (4) if <b>several</b> match, an <b>App Chooser</b> lets the user pick; (5) the chosen activity is started.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Intent resolution does <b>not</b> happen for explicit intents: the class is already named.</li><li>Resolution happens at <b>run time</b>, not at compile time.</li></ul></div>

@@ -1,0 +1,252 @@
+=== blank | sub=10.1 | src=past:recollected Q1 | marks=0.5
+Q: A broadcast is wrapped in an ______ object that carries the details of the event.
+ANS: Intent | Intent object | an Intent
+E: Recollected past-final blank (students' summary). Slide p. 4: "Broadcasts are wrapped in an Intent object", e.g. action android.intent.action.HEADSET_PLUG.
+
+=== mcq | sub=10.1 | src=gen | marks=1
+Q: Which system broadcast is sent <b>once</b>, after the system has finished booting?
+- android.intent.action.BATTERY_CHANGED || BATTERY_CHANGED reports a change in the battery level (registered dynamically on p. 35).
+- android.intent.action.DATE_CHANGED || DATE_CHANGED means the date has changed.
+* android.intent.action.BOOT_COMPLETED || Correct: p. 5, broadcast once after booting finishes.
+- android.intent.action.BATTERY_LOW || BATTERY_LOW indicates a low battery condition.
+E: Match each system action to its event: BATTERY_LOW, POWER_CONNECTED, BOOT_COMPLETED, DATE_CHANGED, REBOOT, HEADSET_PLUG.
+
+=== mcq | sub=10.1 | src=gen | marks=1
+Q: Your app finishes downloading data and wants to tell other apps the data is available. What kind of broadcast is this?
+* A custom broadcast || Correct: p. 10 uses exactly this "data downloaded" example.
+- A system broadcast || System broadcasts are sent by Android when a system event occurs.
+- A local broadcast || A local broadcast stays inside your own app, so other apps would not hear it.
+- A sticky broadcast || Not a type taught in these slides.
+E: Two types: system (sent by Android) and custom (sent by your app, like the system does).
+
+=== tf | sub=10.1 | src=gen
+Q: Broadcast Intents can send structured messages across process boundaries.
+ANS: true
+E: Slide p. 6: Intents broadcast messages anonymously via sendBroadcast() and can cross process boundaries; receivers listen and respond.
+
+=== tf | sub=10.1 | src=gen
+Q: A broadcast Intent is always addressed to one specific, named receiver component.
+ANS: false
+FIX: Broadcast Intents are sent anonymously: every receiver registered for the action can receive them.
+E: p. 6: "broadcast messages anonymously between components via sendBroadcast()".
+
+=== mcq | sub=10.1 | src=gen | marks=1
+Q: Which is given on the slides as a system event that Android announces using broadcast Intents?
+- A user tapping a Button view || Clicks are handled by listeners such as setOnClickListener.
+- An activity calling setContentView || That just loads a layout; it is not broadcast.
+- A fragment being added to a layout || Fragment transactions are not system broadcasts.
+* Changes in network connectivity || Correct: p. 7 lists network connectivity, docking state and incoming calls.
+E: Broadcast Intents extend the event-driven model between apps: network connectivity, docking state, incoming calls.
+
+=== blank | sub=10.2 | src=past:recollected Q2 | marks=0.5
+Q: To create a broadcast receiver, subclass BroadcastReceiver and override its ______ method.
+ANS: onReceive() | onReceive | onReceive(Context, Intent)
+E: Recollected past-final blank. Slides pp. 17–18, 23: extend BroadcastReceiver and override onReceive(Context context, Intent intent).
+
+=== blank | sub=10.2 | src=past:recollected Q3 | marks=0.5
+Q: Within your application, construct the Intent you want to broadcast and call ______ to send it.
+ANS: sendBroadcast() | sendBroadcast | sendBroadcast(intent)
+E: Recollected past-final blank. Slide p. 21; code p. 22 ends with sendBroadcast(intent);
+
+=== blank | sub=10.2 | src=past:recollected Q4 | marks=0.5
+Q: The Intent ______ string is used to identify the event being broadcast, so it should be a unique string.
+ANS: action | action string | ACTION
+E: Recollected past-final blank ("Intent.______ string identifies the event"). Slide p. 21: set the action (e.g. setAction("…BCS7")) so receivers can tell if they are interested.
+
+=== essay | sub=10.2 | src=past:recollected Q5 | marks=2
+Q: List the steps to create a broadcast receiver.
+R: Subclass (extend) the BroadcastReceiver class
+R: Override onReceive(Context, Intent) with the reaction to the event
+R: Register the receiver and specify an intent-filter with the action(s) it listens for
+R: Statically in AndroidManifest.xml (&lt;receiver&gt; + &lt;intent-filter&gt;) or dynamically with registerReceiver()
+M: <p>1. Create a class that <b>extends BroadcastReceiver</b> (in Android Studio: File &gt; New &gt; Other &gt; BroadcastReceiver).</p><p>2. <b>Override <code>onReceive(Context context, Intent intent)</code></b> and put the reaction there (e.g. show a Toast).</p><p>3. <b>Register</b> the receiver and specify its <b>intent-filter</b> (the action strings it listens for): <b>statically</b> with a <code>&lt;receiver&gt;</code> tag in the manifest, or <b>dynamically</b> in code with <code>registerReceiver(receiver, filter)</code>.</p>
+E: Recollected past-final question ("steps: create the receiver, register it"). Slide p. 18.
+
+=== mcq | sub=10.2 | src=gen | marks=1
+Q: On which thread does <code>onReceive()</code> run, and what happens if it takes too long?
+- A background thread; the broadcast is simply resent || onReceive is not run on a background thread.
+* The main thread; the Force Close dialog is shown || Correct: p. 26, it must finish within a few seconds.
+- The main thread; Android silently skips the receiver || The slides say the Force Close dialog is displayed.
+- A new service thread; the app runs a bit slower || No service is created automatically; you must start one yourself.
+E: onReceive is short-lived event handling on the main thread; for long processing, use a service (p. 25).
+
+=== mcq | sub=10.2 | src=gen | marks=1
+Q: What are the two parameters of <code>onReceive()</code>?
+- A Bundle and an IntentFilter || A Bundle belongs to onCreate; IntentFilter is used for registering.
+* A Context and the received Intent || Correct: p. 24, the context the receiver runs in and the Intent.
+- A View and the broadcast Intent object || A View is the parameter of click handlers such as broadcastIntent(View view).
+- A Context and an IntentFilter || The filter is given at registration time, not to onReceive.
+E: public void onReceive(Context context, Intent intent).
+
+=== tf | sub=10.2 | src=gen
+Q: Starting from Android 8.0 (API level 26), static receivers can still receive all system broadcasts.
+ANS: false
+FIX: From Android 8.0, static (manifest) receivers can't receive most system broadcasts; use a dynamic receiver. Only a few (e.g. ACTION_BOOT_COMPLETED, ACTION_TIMEZONE_CHANGED) are excepted.
+E: Slides pp. 14–15: if you register for most system broadcasts in the manifest, Android won't deliver them.
+
+=== mcq | sub=10.2 | src=gen | marks=1
+Q: Which broadcast is listed as an <b>exception</b> that apps targeting API 26+ may still register for in the manifest?
+- ACTION_BATTERY_CHANGED || The slides register this one dynamically (p. 35); it is not listed as an exception.
+- ACTION_POWER_CONNECTED || Not given as an exception on p. 15.
+- ACTION_HEADSET_PLUG || Not given as an exception on p. 15.
+* ACTION_BOOT_COMPLETED || Correct: p. 15 lists ACTION_BOOT_COMPLETED and ACTION_TIMEZONE_CHANGED.
+E: Implicit broadcast exceptions: ACTION_TIMEZONE_CHANGED, ACTION_BOOT_COMPLETED, etc.
+
+=== tf | sub=10.2 | src=gen
+Q: If heavy processing is needed when a broadcast arrives, you should consider a service instead of doing the whole operation in onReceive().
+ANS: true
+E: p. 25: event handling is expensive, runs on the main thread and should be short-lived.
+
+=== blank | sub=10.3 | src=past:recollected Q6 | marks=0.5
+Q: A broadcast receiver declared in AndroidManifest.xml is registered ______, while one registered with registerReceiver() in Java code is registered dynamically.
+ANS: statically | static | static receiver
+E: Recollected past-final blank ("register dynamically or statically"). Static = manifest-declared; dynamic = context-registered (p. 13).
+
+=== essay | sub=10.3 | src=past:recollected Q7 | marks=2
+Q: Why do you need to register a broadcast receiver, and why do you need to unregister it?
+R: Register: a receiver only responds to broadcasts it is registered for (with an intent-filter); unregistered it never responds
+R: Unregister: otherwise the receiver leaks out of the activity context and the system reports a leaked broadcast receiver
+R: Register in onCreate → unregister in onDestroy (leak)
+R: Register in onResume → unregister in onPause (to avoid registering multiple times)
+M: <p><b>Why register:</b> individual receivers must be registered to receive the specific events they are interested in; the intent-filter tells Android which action strings to deliver. An unregistered receiver will not respond to any broadcast.</p><p><b>Why unregister:</b> a receiver registered in code with the activity's context must be unregistered, otherwise it <b>leaks out of the activity context</b> after the activity is destroyed and the system reports a <b>leaked broadcast receiver</b>. Register in <code>onCreate()</code> → unregister in <code>onDestroy()</code>; register in <code>onResume()</code> → unregister in <code>onPause()</code> to avoid registering it multiple times.</p>
+E: Recollected past-final question. Slides pp. 19, 28–29.
+
+=== mcq | sub=10.3 | src=gen | marks=1
+Q: An activity registers a receiver in <code>onResume()</code>. Where should it unregister it, and why?
+* onPause(), to avoid registering it multiple times || Correct: p. 29 pairs onResume with onPause.
+- onDestroy(), to free the activity's layout resources || onDestroy pairs with onCreate, not onResume.
+- onCreate(), so it starts the activity clean || You cannot unregister before registering; onCreate runs first.
+- onStart(), to keep the receiver always active || onStart is not given as an unregister point.
+E: onCreate ↔ onDestroy (prevents leaking the receiver); onResume ↔ onPause (prevents multiple registrations).
+
+=== mcq | sub=10.3 | src=gen | marks=1
+Q: Complete the missing line of the battery example:
+<pre class="q-code-block"><code>IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+__________________________________ ;</code></pre>
+- sendBroadcast(batteryReceiver, filter) || sendBroadcast sends an Intent; it does not register receivers.
+- unregisterReceiver(batteryReceiver, filter) || unregisterReceiver takes only the receiver, stops listening, and belongs in onDestroy.
+* registerReceiver(batteryReceiver, filter) || Correct: p. 35, register dynamically with receiver + filter.
+- getIntExtra(batteryReceiver, filter) || getIntExtra reads an extra from an Intent.
+E: Dynamic registration = IntentFilter + registerReceiver(receiver, filter); no manifest receiver needed.
+
+=== tf | sub=10.3 | src=gen
+Q: A receiver registered programmatically (in code) responds to Broadcast Intents only while the application is running.
+ANS: true
+E: Slide p. 27.
+
+=== tf | sub=10.3 | src=gen
+Q: A dynamically registered receiver must also be declared with a &lt;receiver&gt; tag in the manifest.
+ANS: false
+FIX: For dynamic (context-registered) receivers no manifest receiver is needed; registerReceiver() with an IntentFilter is enough.
+E: Slide p. 35: "No Manifest receiver is needed".
+
+=== mcq | sub=10.3 | src=gen | marks=1
+Q: In the manifest, where is the <code>&lt;action&gt;</code> of a static receiver placed?
+- Directly inside the &lt;activity&gt; tag of MainActivity || A receiver has its own &lt;receiver&gt; node, not an activity.
+- Inside &lt;uses-permission&gt; in the manifest || uses-permission only declares a permission.
+- As an attribute of the &lt;application&gt; tag || The receiver is a child node of application, not an attribute.
+* Inside &lt;intent-filter&gt; in the &lt;receiver&gt; || Correct: p. 32, receiver → intent-filter → action.
+E: &lt;application&gt; → &lt;receiver android:name=".MyReceiver"&gt; → &lt;intent-filter&gt; → &lt;action android:name="…"/&gt;.
+
+=== mcq | sub=10.3 | src=gen | marks=1
+Q: In the airplane-mode receiver, what does <code>intent.getBooleanExtra("state", false)</code> return?
+- The action string of the Intent || The action is read with intent.getAction().
+* Whether airplane mode is now on || Correct: true → Toast "Airplane Mode ON", false → "OFF".
+- Whether the receiver is registered || Registration is not stored in the Intent's extras.
+- The battery level as a percentage || That is getIntExtra("level", -1) in the battery example.
+E: Extras carry the event's details; false is the default if "state" is missing.
+
+=== essay | sub=10.3 | src=gen | marks=2
+Q: Compare static and dynamic registration of broadcast receivers.
+R: Static = manifest-declared: &lt;receiver&gt; + &lt;intent-filter&gt; inside &lt;application&gt;
+R: Dynamic = context-registered in Java with registerReceiver(receiver, IntentFilter); no manifest entry
+R: Dynamic responds only while the app runs and must be unregistered (unregisterReceiver)
+R: Since Android 8.0 static receivers can't get most system broadcasts, so dynamic is preferred
+M: <p><b>Static</b> receivers (manifest-declared) are registered in AndroidManifest.xml with a <code>&lt;receiver android:name=".MyReceiver"&gt;</code> tag inside <code>&lt;application&gt;</code>, whose <code>&lt;intent-filter&gt;</code> lists the action strings. <b>Dynamic</b> receivers (context-registered) are registered in Java using the app's or activity's context: <code>registerReceiver(receiver, new IntentFilter(…))</code>; no manifest entry is needed. Dynamic receivers respond only while the app is running and must be unregistered (<code>unregisterReceiver</code>) in the matching lifecycle callback. Since Android 8.0 (API 26), static receivers can't receive most system broadcasts, so dynamic receivers are preferred (best practice).</p>
+E: Slides pp. 13–14, 27–35, 56.
+
+=== mcq | sub=10.4 | src=gen | marks=1
+Q: In the p. 44 example the user taps "Send Broadcast" once. What does the TextView show afterwards?
+- Waiting... (the text does not change) || "Waiting..." is only the starting text; onReceive replaces it.
+- Intent Detected. || That Toast text belongs to the MyReceiver example.
+* Hello! Broadcast received. || Correct: the extra "message" is read and set on the TextView.
+- MY_CUSTOM_BROADCAST || That is the action string, not the extra being displayed.
+E: Button → sendBroadcast(Intent "MY_CUSTOM_BROADCAST" + extra) → onReceive → getStringExtra("message") → setText.
+
+=== mcq | sub=10.4 | src=gen | marks=1
+Q: Which flag makes a dynamically registered receiver <b>not accessible to other apps</b>?
+* Context.RECEIVER_NOT_EXPORTED || Correct: p. 45, the receiver is not accessible to other apps.
+- Context.RECEIVER_EXPORTED || EXPORTED lets other apps as well as this app send to it.
+- Context.RECEIVER_PRIVATE_TO_APP || Not a flag in the slides.
+- Context.RECEIVER_LOCAL_ONLY || Not a flag in the slides.
+E: registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED / RECEIVER_NOT_EXPORTED).
+
+=== mcq | sub=10.4 | src=gen | marks=1
+Q: Which line restricts a broadcast so that only one specific app can receive it?
+* intent.setPackage("com.target.otherapp"); || Correct: p. 38 restricts the broadcast to this package name.
+- intent.setAction("com.target.otherapp"); || setAction names the event; any app can listen for it.
+- intent.putExtra("pkg", "com.target.otherapp"); || An extra is just data; it restricts nothing.
+- registerReceiver("com.target.otherapp"); || registerReceiver needs a receiver and a filter.
+E: Unrestricted broadcasts with sensitive data can be received by malware, so restricting is strongly recommended.
+
+=== tf | sub=10.4 | src=gen
+Q: For a custom broadcast to reach a receiver, the action in the sender's Intent must match the action in the receiver's intent-filter.
+ANS: true
+E: pp. 40–41: setAction("com.tutorialspoint.CUSTOM_INTENT") ↔ &lt;action android:name="com.tutorialspoint.CUSTOM_INTENT"&gt;.
+
+=== blank | sub=10.4 | src=gen | marks=0.5
+Q: Complete the sender: <code>Intent intent = new Intent(); intent.______("com.tutorialspoint.CUSTOM_INTENT"); sendBroadcast(intent);</code>
+ANS: setAction | setAction()
+E: Slide p. 40: setAction gives the Intent its unique action string (the event's name).
+
+=== mcq | sub=10.5 | src=gen | marks=1
+Q: Which way of sending is delivered to <b>one receiver at a time</b> and can be <b>aborted</b>?
+- Normal broadcast with sendBroadcast() || Normal broadcasts go to all at once and can't be aborted.
+- Local broadcast with LocalBroadcastManager.getInstance() || Local means same app only; the slides don't describe aborting it.
+* Ordered broadcast with sendOrderedBroadcast() || Correct: p. 47, one at a time; can propagate or abort.
+- Custom broadcast with setPackage() || setPackage restricts the receiver app; it does not order delivery.
+E: Ordered: one at a time, android:priority order, propagate result or abortBroadcast().
+
+=== mcq | sub=10.5 | src=gen | marks=1
+Q: Three receivers listen to an ordered broadcast with <code>android:priority</code> 100, 300 and 200. Which runs first?
+- The receiver with priority 100 || Lower values have lower priority, so 100 runs last.
+* The receiver with priority 300 || Correct: higher values are considered higher priority (p. 50).
+- The receiver with priority 200 || 200 is in the middle.
+- An arbitrary one of the three || Only receivers with the SAME priority run in arbitrary order.
+E: In the p. 48 SMS example the spam filter (300) runs before backup (200) and the SMS app (100).
+
+=== tf | sub=10.5 | src=gen
+Q: A normal broadcast sent with sendBroadcast() lets receivers propagate results to each other and abort the broadcast.
+ANS: false
+FIX: Normal broadcasts go to all receivers at the same time in an undefined order; receivers can't propagate results and can't abort. Only ordered broadcasts allow that.
+E: p. 51: normal broadcast is the most efficient way to send.
+
+=== mcq | sub=10.5 | src=gen | marks=1
+Q: Why does a local broadcast have <b>no security issues</b>?
+- It is encrypted before it is sent || Encryption is not mentioned on the slides.
+- It requires a permission on every send || Permissions are a separate best practice.
+- It is delivered to only one receiver at a time || That describes ordered broadcasts.
+* It involves no inter-process communication || Correct: p. 52, receivers are only within your app.
+E: LocalBroadcastManager keeps data inside your app's process: more efficient and secure than global broadcasts.
+
+=== mcq | sub=10.5 | src=gen | marks=1
+Q: Which is <b>NOT</b> one of the best practices on the slides?
+- Make sure the intent namespace is unique and yours || Listed on p. 56.
+* Prefer static receivers over dynamic receivers || Correct: the slide says the opposite, prefer dynamic.
+- Use permissions to control who receives broadcasts || Listed: sendBroadcast(intent, permission).
+- Never do long-running operations in a receiver || Listed on p. 56.
+E: Best practices: unique namespace, restrict receivers, use permissions, prefer dynamic, no long operations.
+
+=== blank | sub=10.5 | src=gen | marks=0.5
+Q: A ______ (protocol data unit) is the industry format for an SMS message; a large message may be split into many, so it arrives as an array.
+ANS: PDU | pdu
+E: Optional slides pp. 58–59; build messages with SmsMessage.createFromPdu(byte[], String).
+
+=== essay | sub=10.5 | src=gen | marks=2
+Q: Compare the three ways Android provides for sending a broadcast.
+R: Ordered: sendOrderedBroadcast(); one receiver at a time in android:priority order (higher first); can propagate result or abort
+R: Normal: sendBroadcast(); all receivers at the same time, undefined order; most efficient; no propagate/abort
+R: Local: LocalBroadcastManager.getInstance(this).sendBroadcast(); receivers in the same app only
+R: Local: no inter-process communication → no security issues, more efficient
+M: <p><b>Ordered</b> broadcasts (<code>sendOrderedBroadcast()</code>) are delivered to one receiver at a time in the order of <code>android:priority</code> (higher first; same priority = arbitrary order); a receiver can pass a result to the next or call <code>abortBroadcast()</code>. <b>Normal</b> broadcasts (<code>sendBroadcast()</code>) reach all registered receivers at the same time in an undefined order; this is the most efficient way, but receivers can't propagate results or abort. <b>Local</b> broadcasts (<code>LocalBroadcastManager.getInstance(this).sendBroadcast(intent)</code>) are delivered only to receivers inside the same app; there is no inter-process communication, so they are secure and efficient.</p>
+E: Slides pp. 46–54.

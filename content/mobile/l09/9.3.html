@@ -1,0 +1,126 @@
+<h3>Implementing queries: query() + getType() <span class="src">p. 23</span></h3>
+<ul>
+<li>To support queries, you must implement the <b><code>query</code></b> and <b><code>getType</code></b> methods. Content Resolvers use them to access the underlying data <b>without knowing its structure or implementation</b>.</li>
+<li>They let apps <b>share data across application boundaries</b> without publishing a specific interface for each data source.</li>
+<li>The most common scenario is a provider giving access to an <b>SQLite database</b>, but inside these methods you can access <b>any source of data</b>.</li>
+</ul>
+
+<h3>MIME types returned by getType() <span class="src">p. 24</span></h3>
+<p>After implementing queries you must also specify a <b>MIME type</b> to identify the data returned: override <code>getType</code> to return a string that <b>uniquely describes your data type</b>. It has <b>two forms</b>:</p>
+<table class="compare"><thead><tr><th>Request</th><th>MIME type format</th><th>Example URI</th></tr></thead><tbody>
+<tr><td><b>Single item</b> (one row)</td><td><code>vnd.android.cursor.item/vnd.&lt;companyname&gt;.&lt;contenttype&gt;</code></td><td><code>…/elements/5</code></td></tr>
+<tr><td><b>All items</b> (a directory of rows)</td><td><code>vnd.android.cursor.dir/vnd.&lt;companyname&gt;.&lt;contenttype&gt;</code></td><td><code>…/elements</code></td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: "item" vs "dir"</summary><div>
+<p>Think of a folder of files. <b>dir</b> (directory) = "the whole folder", many rows. <b>item</b> = "one file in that folder", one row. So a URI ending in a row number (<code>/elements/5</code>) returns an <b>item</b> type, and a URI without it (<code>/elements</code>) returns a <b>dir</b> type. The part after the slash (<code>vnd.paad.elemental</code>) is your own label: "vnd" means vendor-specific, then your company name and content type.</p></div></details>
+
+<h3>UriMatcher: telling the two URI forms apart <span class="src">p. 20</span></h3>
+<figure class="fig"><svg viewBox="0 0 660 190" width="660" role="img" aria-label="UriMatcher maps elements to ALLROWS and dir MIME, elements/# to SINGLE_ROW and item MIME">
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="30" width="200" height="44" rx="6" class="f-card"/><rect x="10" y="30" width="200" height="44" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="110" y="57" font-family="monospace" font-size="11">content://…/elements</text>
+<rect x="10" y="116" width="200" height="44" rx="6" class="f-card"/><rect x="10" y="116" width="200" height="44" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="110" y="143" font-family="monospace" font-size="11">content://…/elements/5</text>
+<rect x="250" y="60" width="130" height="70" rx="8" class="f-accent" opacity=".45"/><text x="315" y="90" font-weight="700">UriMatcher</text><text x="315" y="108" font-size="11">match(uri)</text>
+<rect x="420" y="30" width="230" height="44" rx="6" class="f-card"/><rect x="420" y="30" width="230" height="44" rx="6" fill="none" class="s-hot" stroke-width="2"/><text x="535" y="48" font-weight="700">ALLROWS (1)</text><text x="535" y="66" font-family="monospace" font-size="10.5">vnd.android.cursor.dir/…</text>
+<rect x="420" y="116" width="230" height="44" rx="6" class="f-card"/><rect x="420" y="116" width="230" height="44" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="535" y="134" font-weight="700">SINGLE_ROW (2)</text><text x="535" y="152" font-family="monospace" font-size="10.5">vnd.android.cursor.item/…</text>
+<g class="s-line" stroke-width="2"><line x1="210" y1="52" x2="250" y2="85"/><line x1="210" y1="138" x2="250" y2="105"/><line x1="380" y1="85" x2="420" y2="52"/><line x1="380" y1="105" x2="420" y2="138"/></g>
+<text x="330" y="182" font-size="11">"elements" → all rows; "elements/#" (# = any number) → a single row</text>
+</g></svg><figcaption>The UriMatcher decides which form a URI is, and getType returns the matching MIME type.</figcaption></figure>
+
+<h3>Putting the slide pieces together: a provider backed by SQLite <span class="src">pp. 10, 16, 20, 22–25</span></h3>
+<p>The slides give the class, the six methods, <code>CONTENT_URI</code>, the UriMatcher, <code>SQLiteQueryBuilder</code> and the MIME forms. Combined, a database-backed provider looks like this (study it line by line: "complete the missing code" is a past-exam format):</p>
+<pre><code class="language-java">public class MyContentProvider extends ContentProvider {          // 1. extend ContentProvider
+
+    // address other apps use (p. 20)
+    public static final Uri CONTENT_URI =
+        Uri.parse("content://com.paad.skeletondatabaseprovider/elements");
+
+    // UriMatcher constants: which form of URI was requested
+    private static final int ALLROWS = 1;
+    private static final int SINGLE_ROW = 2;
+    private static final UriMatcher uriMatcher;
+    static {
+        uriMatcher = new UriMatcher(UriMatcher.NO_MATCH);           // default: no match
+        uriMatcher.addURI("com.paad.skeletondatabaseprovider", "elements", ALLROWS);
+        uriMatcher.addURI("com.paad.skeletondatabaseprovider", "elements/#", SINGLE_ROW);
+    }
+
+    private MySQLiteOpenHelper myOpenHelper;                         // helper from the SQLite lecture
+
+    @Override
+    public boolean onCreate() {                                      // initialize the provider
+        myOpenHelper = new MySQLiteOpenHelper(getContext(),
+                MySQLiteOpenHelper.DATABASE_NAME, null, MySQLiteOpenHelper.DATABASE_VERSION);
+        return true;                                                 // provider loaded successfully
+    }
+
+    @Override
+    public String getType(Uri uri) {                                 // MIME type of the data (p. 24)
+        switch (uriMatcher.match(uri)) {
+            case ALLROWS:    return "vnd.android.cursor.dir/vnd.paad.elemental";   // all items
+            case SINGLE_ROW: return "vnd.android.cursor.item/vnd.paad.elemental";  // single item
+            default: throw new IllegalArgumentException("Unsupported URI: " + uri);
+        }
+    }
+
+    @Override
+    public Cursor query(Uri uri, String[] projection, String selection,
+                        String[] selectionArgs, String sortOrder) {  // returns data to the caller
+        SQLiteDatabase db = myOpenHelper.getReadableDatabase();
+        SQLiteQueryBuilder queryBuilder = new SQLiteQueryBuilder();  // helps build the SQL (p. 22)
+        queryBuilder.setTables(MySQLiteOpenHelper.DATABASE_TABLE);
+        if (uriMatcher.match(uri) == SINGLE_ROW) {                   // .../elements/5
+            String rowID = uri.getPathSegments().get(1);             // "5"
+            queryBuilder.appendWhere(MySQLiteOpenHelper.KEY_ID + "=" + rowID);
+        }
+        return queryBuilder.query(db, projection, selection, selectionArgs,
+                                  null, null, sortOrder);            // a Cursor over the result
+    }
+
+    @Override
+    public Uri insert(Uri uri, ContentValues values) {               // add a record
+        SQLiteDatabase db = myOpenHelper.getWritableDatabase();
+        long id = db.insert(MySQLiteOpenHelper.DATABASE_TABLE, null, values);
+        if (id &gt; -1) {
+            Uri insertedId = ContentUris.withAppendedId(CONTENT_URI, id); // .../elements/id
+            getContext().getContentResolver().notifyChange(insertedId, null); // tell observers
+            return insertedId;
+        }
+        return null;
+    }
+
+    @Override
+    public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
+        SQLiteDatabase db = myOpenHelper.getWritableDatabase();      // modify records
+        return db.update(MySQLiteOpenHelper.DATABASE_TABLE, values, selection, selectionArgs);
+    }
+
+    @Override
+    public int delete(Uri uri, String selection, String[] selectionArgs) {
+        SQLiteDatabase db = myOpenHelper.getWritableDatabase();      // delete records
+        return db.delete(MySQLiteOpenHelper.DATABASE_TABLE, selection, selectionArgs);
+    }
+}</code></pre>
+<details class="explain"><summary>Explain simply: what the static block with addURI does</summary><div>
+<p>It teaches the matcher two patterns, like a receptionist with a list: "if someone asks for <code>elements</code>, that is request type 1 (everything); if they ask for <code>elements/</code> followed by a number, that is type 2 (one row)". The <code>#</code> means "any number". Later, <code>uriMatcher.match(uri)</code> just returns 1 or 2 (or NO_MATCH), so <code>getType</code> and <code>query</code> can use a simple <code>switch</code>.</p></div></details>
+
+<h3>SQLiteQueryBuilder and the projection map <span class="src">p. 22</span></h3>
+<ul>
+<li><code>android.database.sqlite.SQLiteQueryBuilder</code> is a class that <b>helps build SQL queries</b> to be sent to <code>SQLiteDatabase</code> objects.</li>
+<li><code>void setProjectionMap(Map&lt;String, String&gt; columnMap)</code> sets the <b>projection map</b>: it maps from the <b>column names the caller passes into query</b> to the <b>database column names</b>.</li>
+</ul>
+
+<h3>Content provider transactions <span class="src">pp. 25–26</span></h3>
+<p>To expose <b>delete, insert and update</b> transactions, implement the corresponding <code>delete</code>, <code>insert</code> and <code>update</code> methods. Like <code>query</code>, Content Resolvers call them to change the underlying data <b>without knowing its implementation</b>, so apps can update data <b>across application boundaries</b>. Slide p. 26 shows the App calling <code>insert()</code>, <code>update()</code>, <code>delete()</code>, <code>query()</code> on the provider, which talks to the Database.</p>
+
+<h3>Storing files in a content provider <span class="src">p. 27</span></h3>
+<ul>
+<li>Do <b>not</b> store large files inside the provider: represent them in a table as <b>fully qualified URIs to a file stored elsewhere</b> on the file system.</li>
+<li>Example: do not store raw binary blobs (photos, videos, PDFs) inside the provider's SQLite database. Save the actual file on the device's file system and store only its <b>file path/URI string</b> in the table.</li>
+<li>A provider typically has <b>two tables</b>: one used only to store the external files, and another with a <b>user-facing column containing a URI reference</b> to rows in the file table.</li>
+</ul>
+<p><span class="tag">Example</span> Part I of the GeeksforGeeks tutorial "Content Providers in Android with Example" (creating the provider app) <span class="src">p. 28</span>.</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals asked for the <b>getType MIME types</b>: <code>vnd.android.cursor.dir/…</code> = <b>all items</b> vs <code>vnd.android.cursor.item/…</code> = <b>single item</b>, and gave a <b>content provider with database code with blanks</b> (3 marks): expect blanks such as <code>extends ContentProvider</code>, <code>new UriMatcher(UriMatcher.NO_MATCH)</code>, <code>addURI(…, "elements/#", SINGLE_ROW)</code>, <code>uriMatcher.match(uri)</code>, <code>getWritableDatabase()</code>, the MIME strings.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Swapping the forms: <b>dir = many</b> rows, <b>item = one</b> row.</li>
+<li>Forgetting that <code>query</code> AND <code>getType</code> are both required to support queries.</li>
+<li>Putting big blobs in the database instead of a file path/URI.</li></ul></div>

@@ -1,0 +1,75 @@
+<h3>Xcode and Swift <span class="src">pp. 3–5</span></h3>
+<div class="grid two">
+<div class="tile"><h4>1. Xcode</h4><p>Apple's IDE for iOS apps and games; download and install it together with the simulators: <a href="https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators">Installing Xcode and simulators</a>.</p></div>
+<div class="tile"><h4>2. Swift</h4><p>With <b>Xcode 6</b>, Apple made game development accessible to anyone: <b>no additional installations</b> are required, and Apple's new programming language <b>Swift</b> is at the heart of it.</p></div>
+</div>
+<p>The Swift basics covered in this lecture: <b>data types &amp; operators · statements · arrays &amp; dictionaries · functions · classes · optionals</b>.</p>
+
+<h3>Variables (<code>var</code>) and constants (<code>let</code>) <span class="src">p. 6</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Declared with a type</h4>
+<pre><code class="language-swift">var age: Int
+var height: Float
+var name: String
+var male: Bool</code></pre><p>Four basic types: <b>Int</b> (whole number), <b>Float</b> (decimal), <b>String</b> (text), <b>Bool</b> (true/false).</p></div>
+<div class="tile"><h4>Constants, type inferred</h4>
+<pre><code class="language-swift">let age = 10          // Int
+let height = 125.3    // decimal number
+let name = "The Dude" // String
+let male = true       // Bool</code></pre><p>No type written: Swift <b>infers</b> it from the value.</p></div>
+</div>
+<table class="compare"><thead><tr><th></th><th><code>var</code></th><th><code>let</code></th></tr></thead><tbody>
+<tr><td>Meaning</td><td><b>Variable</b>: value can change (mutable)</td><td><b>Constant</b>: value can't change (immutable)</td></tr>
+<tr><td>When</td><td>The value will be updated (score, health…)</td><td>The value must stay the same throughout the code</td></tr>
+<tr><td>Safety</td><td>—</td><td>Keeps the value constant even if you try to change it by accident (Xcode reports an error)</td></tr>
+</tbody></table>
+<pre><code class="language-swift">var a = 36, b = 10    // same type: several variables on one line, separated by commas
+var c = 36; var d = 10  // separate declarations on one line, separated by a semicolon</code></pre>
+<details class="explain"><summary>Explain simply: mutable vs immutable</summary><div>
+<p><b>Mutable</b> = "can be changed"; <b>immutable</b> = "cannot be changed". A <code>var</code> is like a whiteboard: write, erase, write again. A <code>let</code> is like a value carved in stone: set once. <code>let age = 10</code> followed by <code>age = 11</code> is an <b>error</b>, while <code>var age = 10</code> then <code>age = 11</code> is fine. The same idea applies to arrays: a <code>let</code> array cannot get new items.</p></div></details>
+
+<h3>Operators <span class="src">pp. 7–8</span></h3>
+<p>All examples start from <code>var a = 36, b = 10</code>.</p>
+<table class="compare"><thead><tr><th>Group</th><th>Expression</th><th>Result</th><th>Why</th></tr></thead><tbody>
+<tr><td rowspan="6">1. Arithmetic</td><td><code>a + b</code></td><td>46</td><td>36 + 10</td></tr>
+<tr><td><code>a - b</code></td><td>26</td><td>36 − 10</td></tr>
+<tr><td><code>a * b</code></td><td>360</td><td>36 × 10</td></tr>
+<tr><td><code>a / b</code></td><td><b>3</b></td><td>Int ÷ Int = <b>integer division</b>, the .6 is dropped</td></tr>
+<tr><td><code>a % b</code></td><td><b>6</b></td><td>Remainder: 36 = 3 × 10 + <b>6</b></td></tr>
+<tr><td><code>Float(a) / Float(b)</code></td><td>3.5999999</td><td>Convert to Float first → decimal division (≈ 3.6, shown with float rounding)</td></tr>
+<tr><td rowspan="2">2. Logical</td><td><code>a == b &amp;&amp; a &gt; b</code></td><td>false</td><td>AND: false &amp;&amp; true = false</td></tr>
+<tr><td><code>a == b || a &gt; b</code></td><td>true</td><td>OR: false || true = true</td></tr>
+<tr><td rowspan="5">3. Comparison</td><td><code>a == b</code></td><td>false</td><td>36 is not 10</td></tr>
+<tr><td><code>a &lt; b</code></td><td>false</td><td></td></tr>
+<tr><td><code>a &gt; b</code></td><td>true</td><td></td></tr>
+<tr><td><code>a &lt;= b</code></td><td>false</td><td></td></tr>
+<tr><td><code>a &gt;= b</code></td><td>true</td><td></td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: 4. Composite operations (p. 8), run one after another</div>
+<ol class="steps">
+<li><b>Given:</b> <code>a = 36</code>. Each line changes <code>a</code> and the next line uses the new value.</li>
+<li><code>a += 10</code> → 36 + 10 = <b>46</b></li>
+<li><code>a -= 10</code> → 46 − 10 = <b>36</b></li>
+<li><code>a *= 10</code> → 36 × 10 = <b>360</b></li>
+<li><code>a /= 10</code> → 360 ÷ 10 = <b>36</b></li>
+<li><code>a %= 10</code> → 36 mod 10 = <b>6</b></li>
+</ol>
+<div class="verdict">Results shown on the slide: 46, 36, 360, 36, 6. <code>a op= x</code> means <code>a = a op x</code>.</div></div>
+<figure class="fig"><svg viewBox="0 0 640 120" width="640" role="img" aria-label="Value of a changing through the composite operations 36, 46, 36, 360, 36, 6">
+<g font-size="12">
+<rect x="10" y="40" width="70" height="40" rx="8" class="f-card"/><rect x="10" y="40" width="70" height="40" rx="8" fill="none" class="s-muted" stroke-width="1.5"/><text x="45" y="65" text-anchor="middle" font-weight="700">36</text>
+<rect x="120" y="40" width="70" height="40" rx="8" class="f-card"/><rect x="120" y="40" width="70" height="40" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="155" y="65" text-anchor="middle" font-weight="700">46</text>
+<rect x="230" y="40" width="70" height="40" rx="8" class="f-card"/><rect x="230" y="40" width="70" height="40" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="265" y="65" text-anchor="middle" font-weight="700">36</text>
+<rect x="340" y="40" width="70" height="40" rx="8" class="f-card"/><rect x="340" y="40" width="70" height="40" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="375" y="65" text-anchor="middle" font-weight="700">360</text>
+<rect x="450" y="40" width="70" height="40" rx="8" class="f-card"/><rect x="450" y="40" width="70" height="40" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="485" y="65" text-anchor="middle" font-weight="700">36</text>
+<rect x="560" y="40" width="70" height="40" rx="8" class="f-card"/><rect x="560" y="40" width="70" height="40" rx="8" fill="none" class="s-hot" stroke-width="2"/><text x="595" y="65" text-anchor="middle" font-weight="700">6</text>
+<line x1="80" y1="60" x2="120" y2="60" class="s-line" stroke-width="2"/><line x1="190" y1="60" x2="230" y2="60" class="s-line" stroke-width="2"/><line x1="300" y1="60" x2="340" y2="60" class="s-line" stroke-width="2"/><line x1="410" y1="60" x2="450" y2="60" class="s-line" stroke-width="2"/><line x1="520" y1="60" x2="560" y2="60" class="s-line" stroke-width="2"/>
+<text x="100" y="30" text-anchor="middle" font-family="monospace">+=10</text><text x="210" y="30" text-anchor="middle" font-family="monospace">-=10</text><text x="320" y="30" text-anchor="middle" font-family="monospace">*=10</text><text x="430" y="30" text-anchor="middle" font-family="monospace">/=10</text><text x="540" y="30" text-anchor="middle" font-family="monospace">%=10</text>
+<text x="320" y="108" text-anchor="middle" font-size="11" class="t-muted">Each composite operator updates a in place: the next one starts from the new value.</text>
+</g></svg><figcaption>Tracing <code>a</code> through the composite operators of p. 8.</figcaption></figure>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li><code>36 / 10</code> with Ints is <b>3</b>, not 3.6: convert to <code>Float</code> to keep decimals.</li>
+<li><code>%</code> is the <b>remainder</b>, not a percentage.</li>
+<li>Composite operations are cumulative: don't restart from 36 on every line.</li>
+<li>Assigning to a <code>let</code> constant is an error; use <code>var</code> for values that change.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals asked which language is used for iOS apps (<b>Swift</b>), mutable vs immutable (here: <code>var</code> vs <code>let</code>), and "what is the output" of short Swift code: expect <code>a / b</code>, <code>a % b</code>, composite operators and logical expressions.</p></div>
