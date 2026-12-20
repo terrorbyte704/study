@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
-    "built":  "2026-12-20T14:24",
+    "built":  "2026-12-20T18:01",
     "subjects":  [
                      {
                          "id":  "data-mining",
@@ -1657,5 +1657,5 @@ window.SH_MANIFEST={
                                       ]
                      }
                  ],
-    "v":  "59cc2901"
+    "v":  "254429d9"
 };

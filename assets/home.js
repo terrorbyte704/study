@@ -46,12 +46,12 @@
       const cdHtml = isLive
         ? `<div class="countdown live" data-exam-at="${examAt.getTime()}" data-exam-label="${esc(dateLabel)}">${SH.fmtCountdown(ms)}<small>left</small></div>`
         : `<div class="countdown">${days == null ? "—" : isPast ? "✓" : days}<small>${days != null && !isPast ? (days === 1 ? "day" : "days") : ""}</small></div>`;
-      const whenSub = isPast ? "Exam done" : isLive ? "⏱ Live countdown" : SH.whenText(s.examDate);
+      const whenSub = isPast ? "Exam done · " + dateLabel : isLive ? "⏱ Live countdown · " + dateLabel : dateLabel;
       return `<article class="subj-card ${isPast ? "past" : ""}" style="--sc:var(--${s.accent || "accent"});animation-delay:${i * 60}ms">
         <div class="code">${esc(s.code || "")}</div>
         <h2>${esc(s.name)}</h2>
         <div class="when">${cdHtml}
-          <div class="muted when-sub">${esc(whenSub)} · ${esc(dateLabel)}</div></div>
+          <div class="muted when-sub">${esc(whenSub)}</div></div>
         <div class="muted" style="font-size:.88rem">${esc((s.exam && s.exam.format) || "Exam format not given yet")}</div>
         <div><div class="row" style="justify-content:space-between;font-size:.82rem" ><span class="muted">Lessons read</span><span>${p.n}/${p.total} · ${p.pct}%</span></div>
           <div class="bar" style="margin-top:.3rem"><i style="width:${p.pct}%"></i></div></div>
