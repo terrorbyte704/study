@@ -16,18 +16,20 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
 - **Visual-first teaching (real slide figures + SVGs):** Include **at least 1–2 purposeful visuals per sub-lesson**, and **never describe a graph/plot/diagram in text alone** — show a real cropped slide image (`tools/slides.ps1` → `img/*.jpg` or `img/*.png`) or a clean dark-mode `<svg>` right beside it.
 - **100% strict on-syllabus scope:** Only include topics, formulas, and questions present in THIS term's slides. Explicitly badge `Self-study` / `Read-only` slide items.
 
-## Workflow
-1. **Inventory first.** Your inventory folder has `pages.md` (text of every page, image count, URLs) and `png/p###.png`
-   (page renders). Read `pages.md` fully. Open the PNG of every page that has images or many vector drawings,
-   plus every page whose text looks incomplete (tables, formulas, worked examples, diagrams). Text extraction mangles
-   tables and formulas, so the PNG is the truth. Look for handwritten notes, stars, highlights and "important" marks:
-   those make a topic **tier A**.
-2. **Plan sub-lessons (HARD CAP: 4–6 sub-lessons per lecture).** Group slides into **4–6 cohesive learning units** per lecture (3–4 for short decks ≤ 30 slides; max 6–7 even for 70–85 slide decks). **Never create a separate sub-lesson for 1–2 slides** — merge closely related topics and use `<h3>` headings inside one well-structured sub-lesson instead. IDs are `<chapter>.<k>`, e.g. `4.1`–`4.6`. Every page goes into `coverage` (`lecture.json`): mapped to a sub-lesson, or `"skip"` with a reason (title, outline/agenda, "thank you", duplicate, references-only).
-3. **Write** the files below.
-4. **Verify**: `cd /home/claude/site && NODE_PATH=/home/claude/tooling/node_modules python3 tools/verify.py --sources /home/claude/src <sid>/<lec>`.
-   Fix **every** ERROR and re-run until it prints OK. Then run `python3 tools/build.py` once to be sure it builds.
-5. Reply with a ≤8-line report: sub-lessons and tiers, pages skipped and why, anything unclear (unreadable, ambiguous,
-   or a slide that seems wrong), and the verify result.
+## Workflow (Windows-Native — No Python/Node Needed)
+1. **Read the slides & past exams first.** Read every page of the lecture's PDF/PPTX in `sources/<sid>/` (for PPTX, extract media with `tools\slides.ps1 pptx`; for PDF diagrams you want to inspect or crop, use `tools\slides.ps1 render` / `crop`). Also check `sources/_exam-info/` and `sources/<sid>/_past-exams/` (if present) to calibrate exam difficulty, format, and whether formulas are given on the exam. Look for handwritten notes, stars, highlights, or repeated past-exam topics — those make a topic **tier A**.
+2. **Plan sub-lessons (HARD CAP: 4–6 sub-lessons per lecture).** Group slides into **4–6 cohesive learning units** per lecture (3–4 for short decks ≤ 30 slides; max 6 even for 70+ slide decks). **Never create a separate sub-lesson for 1–2 slides** — merge closely related topics and use `<h3>` headings inside one well-structured sub-lesson instead. IDs are `<chapter>.<k>`, e.g. `4.1`–`4.6`. Every page goes into `coverage` (`lecture.json`): mapped to a sub-lesson, or `"skip"` with a reason (title, outline/agenda, "thank you", duplicate, references-only).
+3. **Write** the files below in `content/<sid>/<lec>/` (see `content/data-mining/ch11/` or `content/ai/l04/` as finished exemplars).
+4. **Verify & Build (PowerShell 5.1 — use `;`, not `&&`):**
+   - Verify one subject (safe for parallel subagents): `powershell -ExecutionPolicy Bypass -File tools\build.ps1 -VerifyOnly -Subject <sid>`
+   - Full build (updates `subjects/<sid>/<lec>.js`, `subjects/manifest.js`, `subjects/version.json`, and cache-busting `?v=` stamps in `index.html` & `subject.html`): `powershell -ExecutionPolicy Bypass -File tools\build.ps1`
+   - Fix **every** ERROR and warning and re-run until it prints `OK` with 0 errors.
+   - Slide rendering & figure cropping:
+     - `powershell -ExecutionPolicy Bypass -File tools\slides.ps1 render -Pdf "sources\<sid>\<file>.pdf" -Pages 1,2 -Out "sources\<sid>\_png\<lec>"`
+     - `powershell -ExecutionPolicy Bypass -File tools\slides.ps1 crop -Pdf "sources\<sid>\<file>.pdf" -Pages 5 -Box 0.05,0.2,0.95,0.85 -Save "content\<sid>\<lec>\img\<name>.jpg"`
+     - `powershell -ExecutionPolicy Bypass -File tools\slides.ps1 pptx -Pptx "sources\<sid>\<file>.pptx" -Out "sources\<sid>\_png\<lec>-media"`
+   - Git binary on this machine (if not in PATH): `C:\Users\Abdulhadi\AppData\Local\GitHubDesktop\app-4.0.1\resources\app\git\cmd\git.exe`
+5. Reply with a ≤8-line report: sub-lessons and tiers, pages skipped and why, anything unclear (unreadable, ambiguous, or a slide that seems wrong), and the verify result.
 
 ## Files (in `content/<sid>/<lec>/`)
 | file | content |
@@ -37,7 +39,7 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
 | `cards.txt` | key-fact flashcards (format below). 3–6 per sub-lesson for A, 2–4 for B, 1–2 for C. |
 | `cheatsheet.html` | the lecture's one-page summary: all formulas (with when to use), comparison tables, must-know lists. Dense; no intuition boxes. |
 | `labs.js` | optional interactive practice for formulas (see Labs). |
-| `img/` | only real figures you cropped (WebP, ≤900px wide, quality 80), referenced as `src="img/name.webp"`. |
+| `img/` | only real figures you cropped via `tools\slides.ps1` (JPEG/PNG/WebP, ≤900px wide), referenced as `src="img/name.jpg"`. |
 
 ## Tiers decide depth, never inclusion
 **Other subjects:** your prompt gives that subject's exam format and blueprint. Apply the same tier logic to it.
@@ -52,10 +54,10 @@ exams yet, so tier from the blueprint and from slide emphasis (worked examples, 
     - (b) boundary/extreme cases: what happens at 0, at the maximum, with equal values, with outliers…
     - (c) a worked example with every arithmetic step
     - (d) a lab if numbers can be practised
-- **B**: core content. Explain every bullet, with a worked example for each formula. Add a symbol table only for 3+ symbols, an intuition box only if abstract.
+- **B**: core content. Explain every bullet, with a worked example for each formula. Add a symbol table for 3+ symbols and collapsed `<details class="explain">` accordions for any abstract concept (never `.callout.intuition`).
 - **C**: background, history or lists to know briefly. Use a compact table or tiles, one line each on why it matters.
 - Slide worked examples: reconstruct them **exactly** with every intermediate number. **Unsolved slide exercises: solve them fully.**
-  Double-check all arithmetic (run it in Python).
+  Double-check all arithmetic carefully.
 
 ## HTML components (styled by the engine; use these, don't invent styling)
 ```html
@@ -162,18 +164,17 @@ E: …
 - `past:<exam> Q<n>`: a real past-final question, kept as close to verbatim as possible (fix typos only). Recollected questions
   with missing options/numbers: reconstruct faithfully and say so in E:.
 - `twin:<exam> Q<n>`: a NEW question modelled on that past question (same concept/skill, new numbers or scenario, same difficulty).
-- `old:<exam> Q<n>`: a past-final question on material that is NOT in this term's slides. Answer it fully and say in E:
-  "Not in this term's slides; asked in <exam>." (Shown with an "Older syllabus" badge and excluded from the simulator.)
+- **Out-of-syllabus past questions:** **DO NOT include** past-exam questions on material that is NOT in this term's slides — strictly exclude them so students never waste time studying dropped topics.
 - `gen`: a new practice question written from the lesson.
 
 **Rules**
-- Questions may only test what the lesson teaches (or, for `old:`, what the E:/M: itself explains).
+- Questions may only test what the lesson teaches (100% on-syllabus against this term's slides).
 - Every MCQ: 4 options, exactly one `*`, and EVERY option has `|| why` (why right / why wrong, specific). Options are parallel
   and similar in length; no "all of the above" unless the past exam used it; never put explanations in option text.
   Across the file, spread correct letters evenly over A–D (~25% each) and make the correct option the longest ≤25% of the time.
 - True/False: about half false; every false one has FIX:. Blanks: the key term only; list accepted spellings.
-- Calculations: verify every number in Python; the S: solution shows Given → Formula → Substitute → Compute → Answer.
-- **Exam-provided formulas (`F:`):** Whenever a course's final exam gives students the formulas (e.g. CIS 517 Data Mining), add an `F:` line right after `Q:` on every `calc` (and formula-based) question containing the **EXACT formula as written in the slides** (`$$ ... $$`) — **NEVER invent, rewrite, or change the slide formula**.
+- Calculations: verify every number carefully; the S: solution shows Given → Formula → Substitute → Compute → Answer.
+- **Exam-provided formulas (`F:`):** ONLY when a course's final exam gives students a formula sheet (e.g. CIS 517 Data Mining), add an `F:` line right after `Q:` on every `calc` (and formula-based) question containing the **EXACT formula as written in the slides** (`$$ ... $$`) — **NEVER invent, rewrite, or change the slide formula**. If the exam does **NOT** provide formulas (e.g. ARTI 401 AI), **omit `F:`** so students practice recalling them.
 - **`ANS:` math formatting:** Always write mathematical notation in `ANS:` labels using proper KaTeX (`Manhattan ($L_1$)`, `Supremum ($L_\infty$)`, `$Q_1$`, `$\|d_1\|$`, `$F_1$ (%)`) — NEVER raw ASCII like `L_inf`, `L1`, `||d1||`, or `C1 x`.
 - Descriptive: 3–6 R: marking points, as an examiner would tick them; M: is a complete, exam-length model answer.
 - Tables/data go in the stem as HTML tables (`<table class="data">`). Figures: inline SVG, or an image in img/.
