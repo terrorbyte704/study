@@ -1,0 +1,87 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>MCQ / True-False (30 marks) + Essay (10 marks)</b>. No question in the past final (220) is tagged to this lecture, so treat it as <b>likely 2–4 MCQ / T-F marks</b>. Tier-A parts are the <b>types of parallelism</b>, <b>shared vs distributed vs hybrid memory</b>, and the <b>speedup / efficiency / FLOPS</b> calculations, which come back with Amdahl's law in Lecture 11.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Why multicore / end of the free lunch</td><td>MCQ: clock cannot rise without overheating; T/F "serial programs benefit automatically" (false)</td><td>likely</td></tr>
+<tr><td>Types of parallelism</td><td>MCQ: match technique to type (pipelining / VLIW → ILP, SIMD → data, multithreading → task)</td><td>likely</td></tr>
+<tr><td>Goals of parallelism</td><td>T/F on the power goal; short list essay</td><td>likely</td></tr>
+<tr><td>GPU, FPGA, CPU roles</td><td>MCQ: GPU = many simple cores; FPGA = customized, power-efficient</td><td>likely</td></tr>
+<tr><td>Memory architectures</td><td>MCQ example matching (laptop = shared, cloud = distributed); comparison essay</td><td>likely</td></tr>
+<tr><td>Shared-memory challenges</td><td>MCQ / blank: cache coherence (MESI) and memory bandwidth</td><td>likely</td></tr>
+<tr><td>Speedup, efficiency, scaling</td><td>Calc: $S$ and $E$; MCQ "efficiency 0.5 means?"; T/F strong scaling</td><td>likely</td></tr>
+<tr><td>FLOPS</td><td>Calc: per core → node → system → racks</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>Smaller transistors → faster → more power → more heat → <b>unreliable</b>; so manufacturers went <b>multicore</b>.</li>
+<li><b>End of the free lunch</b>: applications no longer speed up automatically; they must be rewritten.</li>
+<li><b>ILP</b> = instructions of the same stream; <b>data</b> = SIMD vector / array; <b>task</b> = separate instruction streams (threads).</li>
+<li>Main goal = performance (time or throughput). Others: power (4N units at F/4 use less than N at F), cost / scalability, dependability.</li>
+<li>Running many independent processes raises throughput but does <b>not</b> speed up a single task.</li>
+<li>Multi-core: cores on one chip share memory and L3; each has its own registers and L1/L2.</li>
+<li>Shared memory needs <b>cache coherence (MESI)</b> and enough <b>memory bandwidth</b>; distributed memory needs <b>message passing (MPI)</b> instead.</li>
+<li>Efficiency is between 0 and 1; below 1 because of communication overhead or load imbalance.</li>
+<li><b>Strong scaling</b> = fixed problem size, more processors; good scaling = efficiency barely drops.</li>
+<li>FLOPS = <b>peak theoretical</b> performance, not the run time of an application.</li>
+</ul>
+
+<h3>📐 Formulas to write from memory</h3>
+<div class="formula">$$ S = \frac{T_{\text{sequential}}}{T_{\text{parallel}}} \qquad E = \frac{S}{\text{number of threads}} $$</div>
+<div class="formula">$$ \text{FLOPS}_{\text{system}} = \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} \times \frac{\text{cores}}{\text{node}} \times \frac{\text{nodes}}{\text{system}} $$</div>
+<p>For an HPC centre multiply by the number of racks. Use the best-known algorithm on each system when measuring speedup.</p>
+<div class="worked"><div class="worked-title">🧮 Tiny examples</div>
+<ol class="steps"><li><b>Speedup / efficiency:</b> 36 s on 1 thread, 12 s on 4 → $S = 36/12 = 3$, $E = 3/4 = 0.75$.</li><li><b>FLOPS:</b> 8 FLOPs/cycle × 3 GHz = 24 GFLOPS per core; × 16 cores = 384 per node; × 50 nodes = 19,200 per system; × 2 racks = 38,400 GFLOPS.</li></ol>
+<div class="verdict">Multiply step by step and keep the unit (GFLOPS) at each level.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Shared memory (tightly coupled)</th><th>Distributed memory (loosely coupled)</th><th>Hybrid</th></tr></thead><tbody>
+<tr><td>Memory</td><td>same memory for all cores / processors</td><td>each processor has its own, connected by a network</td><td>shared-memory nodes on a network</td></tr>
+<tr><td>Sharing data</td><td>directly through memory (fast)</td><td>message passing, e.g. MPI</td><td>both</td></tr>
+<tr><td>Coherence?</td><td>yes (MESI) + bandwidth limits</td><td>not needed</td><td>inside each node</td></tr>
+<tr><td>Examples</td><td>laptops, desktops, smartphones</td><td>cloud computing, distributed rendering</td><td>networked multi-core PCs; most "distributed" systems</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Single-core</th><th>Multi-core</th><th>Multiprocessor</th></tr></thead><tbody>
+<tr><td>one core, one instruction stream at a time</td><td>several cores on one chip, sharing memory and resources</td><td>several physical processors; tightly coupled (shared) or loosely coupled (own memory)</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Serial programs automatically benefit from more cores.</td><td>They don't (in most cases); they must be rewritten.</td></tr>
+<tr><td>Thread-level speculation is explicit parallel programming.</td><td>It is the implicit / transparent way: a single thread split speculatively.</td></tr>
+<tr><td>Each core of a multi-core chip has its own memory that others cannot access.</td><td>All cores share the same physical memory on the chip.</td></tr>
+<tr><td>Distributed-memory systems need cache coherence protocols.</td><td>Each processor owns its memory; they use message passing (MPI).</td></tr>
+<tr><td>FLOPS measure the actual run time of an application.</td><td>FLOPS measure peak theoretical floating-point performance.</td></tr>
+<tr><td>Strong scaling grows the problem with the processors.</td><td>Strong scaling keeps the problem size fixed.</td></tr>
+<tr><td>Running many independent processes speeds up each task.</td><td>It raises throughput only; a single task is not faster.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Compare shared-memory, distributed-memory and hybrid systems." (3 marks)</summary><div>
+<ul>
+<li><b>Shared</b>: all cores / processors access the same memory; e.g. laptops, desktops, smartphones.</li>
+<li>Shared: fast access to shared data, but needs cache coherence (MESI) and suffers memory bandwidth limits.</li>
+<li><b>Distributed</b>: each processor has its own memory, connected over a network; e.g. cloud computing, distributed rendering.</li>
+<li>Distributed: no coherence needed; data shared by message passing (MPI).</li>
+<li><b>Hybrid</b>: shared-memory nodes joined by a network; most "distributed" networks are hybrids.</li>
+</ul></div></details>
+<details class="explain"><summary>"List the main goal and the other goals of parallel computers." (2 marks)</summary><div>
+<ul>
+<li>Main: performance (execution time or throughput), governed by Amdahl's law.</li>
+<li>Power: 4N units at F/4 use less power than N units at F.</li>
+<li>Cost efficiency, scalability, less complexity: N simple units are easier than one equally fast unit.</li>
+<li>Dependability: redundant execution in space.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Power → heat → unreliable → multicore.</li>
+<li>Free lunch over: rewrite software.</li>
+<li>ILP / data (SIMD) / task (threads).</li>
+<li>GPU = many simple cores; FPGA = customized, power-efficient.</li>
+<li>Laptop = shared; cloud = distributed; most networks = hybrid.</li>
+<li>Shared-memory challenges: MESI coherence + bandwidth.</li>
+<li>$S = T_{seq}/T_{par}$, $E = S/\text{threads}$.</li>
+<li>Strong scaling = fixed problem size.</li>
+<li>FLOPS chain: per cycle × clock × cores × nodes (× racks).</li>
+</ul>

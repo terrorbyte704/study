@@ -1,0 +1,91 @@
+@6.1
+Q: What does OpenMP stand for and what is it?
+A: <b>Open</b> specification for <b>Multi-Processing</b>: the standard API for multi-threaded <b>shared-memory</b> programs.
+
+@6.1
+Q: Three parts of the OpenMP API and their shares?
+A: Compiler directives ~80 %, library calls ~19 %, environment variables ~1 %.
+
+@6.1
+Q: 4 cores but 8 logical processors means…?
+A: <b>Hyperthreading</b> is enabled (2 threads per core). Best: threads equal to or slightly above the number of logical processors.
+
+@6.1
+Q: Three things OpenMP will NOT do?
+A: Parallelize (or detect) dependencies; guarantee speedup; provide freedom from data races.
+
+@6.2
+Q: Three components in the OpenMP hello program?
+A: Directive <code>#pragma omp parallel private(tid)</code>; runtime routine <code>omp_get_thread_num()</code> (master = 0); thread-count setting <code>omp_set_num_threads(4)</code>.
+
+@6.2
+Q: Format of an OpenMP directive?
+A: <code>#pragma omp</code> (required) + directive-name (before clauses) + optional clauses (any order, repeatable).
+
+@6.2
+Q: How do you compile OpenMP with g++?
+A: <code>g++ -fopenmp file.cpp -o prog</code> — <code>-fopenmp</code> enables OpenMP.
+
+@6.2
+Q: In a sequential part, n = omp_get_num_procs() = 4, m = omp_get_num_threads(). Relation?
+A: <b>m &lt; n</b> (m = 1: only the master thread exists in a sequential part).
+
+@6.2
+Q: Set the number of threads equal to the available processors?
+A: <code>omp_set_num_threads(omp_get_num_procs());</code>
+
+@6.3
+Q: private vs firstprivate?
+A: Both give each thread its own copy; <b>private</b> = uninitialized, <b>firstprivate</b> = initialized with the value from before the region.
+
+@6.3
+Q: What does lastprivate do?
+A: After the loop, copies the value from the <b>last iteration</b> back to the original variable (e.g. i &lt; 4 → 3).
+
+@6.3
+Q: What does <code>reduction(+:sum)</code> do?
+A: Each thread gets its own copy of sum; at the end all copies are combined (+) into the original. Ops: + * &amp; | ^ …
+
+@6.3
+Q: Why is Final shared_var 28 in the p. 24 example?
+A: 8 threads each add their ID: 0+1+…+7 = 28.
+
+@6.4
+Q: atomic vs critical?
+A: <b>atomic</b>: one scalar update (var op= expr, var++…), cheaper, often a single instruction. <b>critical</b>: any block, one thread at a time.
+
+@6.4
+Q: Named vs unnamed critical sections?
+A: Unnamed: mutually exclusive across the whole program. Named: exclusive only with critical sections of the <b>same name</b>.
+
+@6.4
+Q: Explicit lock functions?
+A: <code>omp_init_lock</code> init, <code>omp_set_lock</code> acquire, <code>omp_unset_lock</code> release, <code>omp_destroy_lock</code> destroy, <code>omp_test_lock</code> try without waiting.
+
+@6.4
+Q: What is a barrier?
+A: A point all threads must reach before any is allowed to proceed: <code>#pragma omp barrier</code>.
+
+@6.5
+Q: single vs master?
+A: <b>single</b>: any ONE thread runs the block, others <b>wait</b>. <b>master</b>: thread 0 only, others <b>do not wait</b>.
+
+@6.5
+Q: Purpose of <code>#pragma omp parallel if(n &gt; 5)</code>?
+A: Disable parallelization when the input is too small to benefit from threads.
+
+@6.5
+Q: Output of printf("This "); parallel num_threads(2){ "has " "camel " } single "a hump"?
+A: e.g. <b>This has camel has camel a hump</b>.
+
+@6.6
+Q: What happens at the end of a parallel region?
+A: Implicit barrier: threads synchronize, and only the master thread continues.
+
+@6.6
+Q: What is a thread pool and why does OpenMP use one?
+A: Threads created once and reused for many regions/tasks → avoids create/destroy overhead each time.
+
+@6.6
+Q: Nested 2 outer × 2 inner threads: how many inner lines?
+A: 2 × 2 = 4 (plus 2 outer lines). Enable with <code>omp_set_nested(1)</code>.

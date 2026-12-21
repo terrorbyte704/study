@@ -1,0 +1,71 @@
+@12.1
+Q: What does FLOPS measure?
+A: Floating point operations per second: the <b>raw arithmetic performance</b> of a system.
+
+@12.1
+Q: Formula for computational efficiency relative to the hardware?
+A: $F_c = F_e / F_h$ (measured performance of the algorithm ÷ peak performance of the hardware). $F_c = 1$ is ideal; $F_c &lt; 1$ means overhead or inefficiency.
+
+@12.1
+Q: Peak FLOPS formula and the slide example?
+A: Peak = sockets × cores per socket × clock (cycles/s) × FLOPs per cycle. Example: $2 \times 8 \times 3\times10^9 \times 8 = 384$ GFLOPS.
+
+@12.1
+Q: How many FLOPS is one exaFLOPS, and which machine was the first standalone exascale system?
+A: $10^{18}$ (1,000 PFLOPS). <b>Frontier</b> (Oak Ridge National Laboratory, Tennessee), 1.1 exaFLOPS, Nov 2022. Folding@home reached exascale in 2020 but as a distributed project.
+
+@12.1
+Q: What keeps top-500 performance growing exponentially although single-CPU performance stagnates?
+A: <b>Massive parallelism</b>.
+
+@12.2
+Q: How many floating-point operations does $n \times n$ triple-loop matrix multiplication perform?
+A: $2n^3$ (n multiplies + n adds for each of the $n^2$ entries); complexity $O(n^3)$. For $n = 4096$: $2^{37}$.
+
+@12.2
+Q: Peak of the Haswell lab machine and how much Python reached?
+A: $2.9\times10^9 \times 2 \times 9 \times 16 \approx 836$ GFLOPS (16 = 8 FMA ops × 2). Python: 21042 s ≈ 6.25 MFLOPS ≈ 0.00075% of peak.
+
+@12.2
+Q: Does including <code>&lt;omp.h&gt;</code> and <code>#define THREADS 20</code> make the C++ code parallel?
+A: No. Without an OpenMP pragma (e.g. <code>#pragma omp parallel for</code>) the loops still run sequentially.
+
+@12.3
+Q: Why is Python slower than C (and Java in between)?
+A: Python is <b>interpreted</b> (dynamic typing, late binding → overhead on every statement). Java compiles to <b>bytecode</b> run by the JVM with <b>JIT</b> compilation. C is compiled <b>directly to machine code</b>, no interpreter or runtime compilation.
+
+@12.3
+Q: How does JIT compilation work?
+A: Code is first interpreted; the runtime counts how often pieces run; frequently executed code is compiled to machine code in real time; later executions use the compiled version.
+
+@12.3
+Q: Spatial vs temporal locality?
+A: <b>Spatial</b>: accessing a nearby location (z[i] after z[i-1]). <b>Temporal</b>: accessing the same location again in the near future (sum in the loop).
+
+@12.3
+Q: Which cache level is smallest/fastest and which is largest/slowest?
+A: L1 = smallest &amp; fastest; L3 = largest &amp; slowest (still faster than main memory).
+
+@12.4
+Q: Write-through vs write-back?
+A: <b>Write-through</b>: update main memory at the time data is written to cache. <b>Write-back</b>: mark the line <b>dirty</b>; write it to memory only when the line is replaced.
+
+@12.4
+Q: What is a cache line?
+A: The <b>minimal block of data transferred between memory and cache</b>.
+
+@12.4
+Q: Fastest and slowest loop orders for row-major C matrix multiplication (n = 4096)?
+A: Fastest <b>i, k, j</b> (177.68 s); i, j, k 1155.77 s; slowest <b>j, k, i</b> (3056.63 s). Correctness is unchanged by loop order.
+
+@12.5
+Q: What is speculation?
+A: The compiler or processor <b>guesses</b> about an instruction (e.g. "z will be positive") and executes on that basis; if wrong, it goes back and recalculates (w = y).
+
+@12.5
+Q: Initially a = b = 0. P0: a = 1; ebx = b. P1: b = 1; eax = a. Can both registers end as 0?
+A: Not in any of the 6 interleavings (each gives at least one 1). Only if the compiler/processor <b>reorders</b> a store after the following independent load.
+
+@12.5
+Q: Why may a compiler swap <code>a = b + 5;</code> and <code>x = y + 4;</code>?
+A: They are independent, so the result is still correct; delaying <code>a = b + 5</code> helps if a previous instruction still needs time to produce <code>b</code> (out-of-order execution).

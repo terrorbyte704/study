@@ -1,0 +1,35 @@
+<h3>Amdahl's law (fixed problem size)</h3>
+<div class="formula">$$S_p = \frac{1}{(1-c) + \dfrac{c}{p}} \qquad \lim_{p\to\infty} S_p = \frac{1}{1-c} \qquad c = \frac{1 - 1/S}{1 - 1/p}$$</div>
+<p>$c$ = parallel fraction, $1-c$ = serial fraction, $p$ = processors. Sanity check: $1 \le S_p \le \min(p, 1/(1-c))$.</p>
+<table class="data"><thead><tr><th>Case</th><th>Answer</th></tr></thead><tbody>
+<tr><td>50% serial, 100 s: 2 / 5 / 10 cores</td><td>75 / 60 / 55 s</td></tr>
+<tr><td>70% on 8 cores</td><td>1/0.3875 = 2.58</td></tr>
+<tr><td>80% on 8 cores</td><td>1/0.30 = 3.33</td></tr>
+<tr><td>95% on 8 / 3 / 1000 cores</td><td>5.93 / 2.73 / 19.63 (slides print 5.99 and 10.62)</td></tr>
+<tr><td>95% (or 19 of 20 h), p → ∞</td><td>20× (min time 1 h)</td></tr>
+<tr><td>c = 4/5, p → ∞</td><td>5×</td></tr>
+<tr><td>80× on 100 processors</td><td>c = 99.75% (0.25% sequential)</td></tr>
+<tr><td>25% serial, 16 cores (boss wants 5×)</td><td>3.4×; limit 4× → impossible</td></tr>
+</tbody></table>
+<p>Graphs: speedup vs processors flattens at $1/(1-c)$ (25% → 1.33, 50% → 2, 90% → 10, 95% → 20). "95% parallel → never better than 20×."</p>
+
+<h3>Speedup &amp; efficiency (Lecture 3)</h3>
+<div class="formula">$$S = \frac{T_1}{T_p} \qquad E = \frac{S}{p}$$</div>
+
+<h3>Work &amp; span</h3>
+<div class="formula">$$T(n,p) \ge \frac{T(n,1)}{p} \qquad T(n,p) \ge T(n,\infty) \qquad T(n,p) = \max\left(\frac{T(n,1)}{p}, T(n,\infty)\right)$$</div>
+<div class="formula">$$\text{Parallelism} = \frac{\text{Work}}{\text{Span}} \;(\text{upper-bound speedup})$$</div>
+<ul>
+<li>Work = sum of all strand times (one processor). Span = longest path = critical path = depth (infinite processors).</li>
+<li>DAG: nodes = strands (uninterrupted operations), edges = dependencies; no dependency → can run in parallel.</li>
+<li>Intel example: work 183 ms (25 strands), span 68 ms, parallelism 2.69 → no gain beyond ~3 processors.</li>
+<li>Q5: work 500, span 100, p = 5 → T = max(100, 100) = 100 ms; upper bound 5×; more processors → no gain.</li>
+</ul>
+
+<h3>Energy &amp; memory</h3>
+<div class="formula">$$\text{Perf/Watt} = \frac{\text{FLOPS}}{\text{Watts}} \qquad B_c = \frac{B_e}{B_h}$$</div>
+<ul>
+<li>2.1 GFLOPS on 1 W → 2.1 GFLOPS/W. Titan: 8.2 MW. Faster but wasteful → impractical.</li>
+<li>Bandwidth = data rate processor ↔ RAM (GB/s). CPU 40–80 GB/s, GPU 200–300 GB/s.</li>
+<li>$B_c = 1$ → bandwidth fully used. GPUs need aligned data, regular access, uniform chunk sizes.</li>
+</ul>

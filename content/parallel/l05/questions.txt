@@ -1,0 +1,329 @@
+=== mcq | sub=5.1 | src=gen | marks=1
+Q: Which loop can have <b>all</b> its iterations computed simultaneously?
+- <code>a[i] = a[i-1] + b[i]</code> || Iteration i needs a[i-1], the result of the previous iteration: a dependency.
+- <code>s = s + a[i] * b[i]</code> || Every iteration reads and updates the same s, so iterations depend on each other.
+* <code>a[i] = b[i] + c[i] * d[i]</code> || Correct: each iteration uses only its own b, c, d values; no iteration depends on another (p. 2).
+- <code>a[i+1] = a[i] * 2</code> || Iteration i writes the value that iteration i+1 reads: a chain of dependencies.
+E: A loop is parallelizable when no iteration depends on the result of another.
+
+=== mcq | sub=5.1 | src=gen | marks=1
+Q: Which statement about threads is correct according to the lecture?
+* Threads of a process share the same memory space || Correct (p. 3): this sharing is what makes them efficient for parallel tasks.
+- Each thread has its own private memory space || Threads of one process share the same memory space.
+- A thread can contain several processes || It is the reverse: a process contains threads.
+- A program can run only one process at a time || A program can have multiple processes running simultaneously.
+E: Program → processes → threads; threads in one process share memory.
+
+=== mcq | sub=5.1 | src=gen | marks=1
+Q: Which pair correctly describes Pthreads and OpenMP?
+- Pthreads high-level (1997), OpenMP low-level (1995) || Levels and years are swapped.
+- Pthreads high-level (1995), OpenMP high-level (1997) || Pthreads is the low-level one.
+- Pthreads low-level (1997), OpenMP low-level (1995) || OpenMP is high-level, and the years are swapped.
+* Pthreads low-level (1995), OpenMP high-level (1997) || Correct (p. 4).
+E: Pthreads = POSIX, low-level, general, 1995. OpenMP = high-level API, scientific, 1997.
+
+=== tf | sub=5.1 | src=gen
+Q: Pthreads and OpenMP are both shared-memory programming models.
+ANS: true
+E: Slide p. 4: "Both are shared memory architectures."
+
+=== tf | sub=5.1 | src=gen
+Q: Mixing Pthreads and OpenMP in one program is recommended because it combines the strengths of both libraries.
+ANS: false
+FIX: Mixing them might result in poor performance because their different thread-management models interact badly.
+E: Slide p. 5.
+
+=== blank | sub=5.1 | src=gen
+Q: To use Pthreads in C you must include the header ______.
+ANS: pthread.h | &lt;pthread.h&gt; | #include &lt;pthread.h&gt;
+E: Slide p. 8.
+
+=== essay | sub=5.1 | src=gen | marks=2
+Q: Compare Pthreads and OpenMP, and state when you would choose each.
+R: Pthreads: POSIX standard, low-level, general use, 1995
+R: OpenMP: high-level API, scientific computing, 1997
+R: both are shared-memory models
+R: choose Pthreads for fine-grained control of threads, scheduling and synchronization; OpenMP for a simple way to parallelize loops/large computations
+R: mixing them can give poor performance
+M: <p><b>Pthreads</b> is the POSIX standard for thread management (1995). It is <b>low-level</b>: the programmer manually creates threads, allocates resources, divides tasks and synchronizes (mutexes, condition variables). <b>OpenMP</b> (1997) is a <b>high-level</b> API used mostly in scientific computing. Both use <b>shared memory</b>.</p><p>Choose Pthreads when you need fine-grained control over threads, task scheduling and synchronization. Choose OpenMP when you want a simple interface to parallelize loops or large blocks of computation without handling thread details. Mixing both in one program may give poor performance.</p>
+E: Level, use case, memory model, when to use, and the mixing warning.
+
+=== mcq | sub=5.2 | src=gen | marks=1
+Q: In <code>pthread_create(&amp;tid, &amp;tattr, start_routine, arg)</code>, what does passing <code>NULL</code> as the second argument do?
+- The thread receives no argument || That is the meaning of NULL in the fourth argument (arg).
+* The thread gets default properties || Correct: NULL attributes → a thread with default properties (p. 9).
+- The thread ID is not stored || The ID is stored at &amp;tid, the first argument.
+- The thread runs no function at all || The function is start_routine, the third argument.
+E: 1st = where the ID goes, 2nd = attributes, 3rd = function, 4th = argument.
+
+=== mcq | sub=5.2 | src=gen | marks=1
+Q: In <code>pthread_create(&amp;t1, NULL, &amp;print_message, NULL);</code>, what is <code>&amp;print_message</code>?
+- The address where the thread ID is stored || That is &amp;t1.
+* The address of the function the thread runs || Correct (p. 10): the thread executes print_message.
+- The argument passed to the new thread || The last NULL is the argument (none here).
+- The scheduling attributes of the thread || The attributes are the first NULL (system default).
+E: Slide p. 10 explains each argument.
+
+=== mcq | sub=5.2 | src=gen | marks=1
+Q: The Hello World program creates a child that prints "Hello World", then main prints "No more Children!" and calls <code>exit(0)</code> without waiting. What is the expected output?
+- Hello World, then No more Children! || Main does not wait, so the child usually has no time to print first.
+- A compilation error || The program compiles; the issue is timing.
+- The program never terminates || exit(0) ends the process immediately.
+* Only "No more Children!" || Correct (p. 12): main terminates the process before the child prints.
+E: Premature termination: exit(0) in main kills every thread.
+
+=== mcq | sub=5.2 | src=past:220 Q-pthreads-sleep | marks=1
+Q: What is the probable output of this code?
+<pre><code class="language-c">void *myfunc1(void *p) {
+    sleep(1);
+    printf("Good day ");
+}
+int main() {
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    sleep(2);
+    printf("The main ");
+    pthread_join(child1, NULL);
+}</code></pre>
+* Good day The main || Correct: the child wakes after 1 s and prints first; main wakes after 2 s.
+- The main Good day || Main sleeps longer (2 s), so it prints second.
+- The main || The join makes main wait; also the child has already printed at 1 s.
+- Good day || Main prints "The main " after its sleep, before joining.
+E: Recollected 2022–23 final question (option wording reconstructed). Compare the sleep times: the shorter sleeper prints first.
+
+=== mcq | sub=5.2 | src=twin:220 Q-pthreads-sleep | marks=1
+Q: What is the probable output?
+<pre><code class="language-c">void *work(void *p) {
+    sleep(3);
+    printf("Done ");
+}
+int main() {
+    pthread_create(&amp;t, NULL, work, NULL);
+    sleep(1);
+    printf("Start ");
+    pthread_join(t, NULL);
+}</code></pre>
+- Done Start || The child sleeps 3 s, longer than main's 1 s.
+- Start || The join keeps the process alive until the child prints.
+* Start Done || Correct: main prints at 1 s, then waits in join until the child prints at 3 s.
+- Done || Main prints "Start " first at 1 s.
+E: Join keeps main waiting, so the late child still prints.
+
+=== mcq | sub=5.2 | src=twin:220 Q-pthreads-sleep | marks=1
+Q: What is the probable output?
+<pre><code class="language-c">void *work(void *p) {
+    sleep(2);
+    printf("Child ");
+}
+int main() {
+    pthread_create(&amp;t, NULL, work, NULL);
+    sleep(1);
+    printf("Parent ");
+    exit(0);
+}</code></pre>
+- Child Parent || The child sleeps longer, so it cannot print first.
+- Parent Child || There is no join; exit(0) ends the process at 1 s.
+- Child || Main prints "Parent " before exiting.
+* Parent || Correct: main prints at 1 s and exit(0) kills the child before it wakes at 2 s.
+E: No join + exit(0) before the child wakes = the child's output never appears.
+
+=== tf | sub=5.2 | src=gen
+Q: On Windows, <code>Sleep(3000)</code> waits about 3 seconds, while on Unix <code>sleep(3)</code> waits 3 seconds.
+ANS: true
+E: Windows Sleep() takes milliseconds (capital S, &lt;windows.h&gt;); Unix sleep() takes seconds (&lt;unistd.h&gt;), p. 16.
+
+=== tf | sub=5.2 | src=gen
+Q: The dummy loop <code>for(int i=0; i&lt;10000000; i++);</code> in main guarantees that the child thread finishes before the program exits.
+ANS: false
+FIX: The dummy loop only keeps main active for a short time so the child usually gets to run; it is not a guarantee. pthread_join is the proper way to wait.
+E: Slide p. 13 uses the loop "to keep the main thread active for a short time".
+
+=== blank | sub=5.2 | src=gen
+Q: The Pthreads function that creates a new thread is ______.
+ANS: pthread_create | pthread_create()
+E: pthread_create(&amp;tid, attr, function, arg).
+
+=== mcq | sub=5.3 | src=past:220 Q-pthreads-join | marks=1
+Q: A programmer forgot to call <code>join</code> on the child threads. The program ___
+- will give a compilation error || Missing joins are not a syntax problem; the code compiles.
+* may not show the correct result || Correct: main may terminate before the children finish their work.
+- will surely give a wrong result || On a lucky run the children may finish in time, so it is not certain.
+- will give a runtime error || Nothing crashes; main simply does not wait.
+E: 2022–23 final (verbatim). Without join, main does not wait, so output is unreliable.
+
+=== mcq | sub=5.3 | src=twin:220 Q-pthreads-join | marks=1
+Q: Four threads each add work to a result; main prints the result <b>without</b> calling <code>pthread_join</code>. What is true?
+- The compiler rejects the program || It compiles fine.
+- The result is always complete || Nothing makes main wait for the threads.
+* The printed result may be incomplete || Correct: main may print before all threads have finished.
+- The threads run one after another || Missing joins do not serialize the threads.
+E: Join is what makes main wait for the children.
+
+=== tf | sub=5.3 | src=gen
+Q: <code>pthread_join()</code> blocks the main thread until a specific child thread finishes execution.
+ANS: true
+E: Slide p. 17.
+
+=== tf | sub=5.3 | src=gen
+Q: In the p. 18 program (create child1 and child2, join both, then print "No more Children!"), "Function1 called" is always printed before "Function2 called".
+ANS: false
+FIX: The two children run concurrently, so either may print first; only "No more Children!" is guaranteed to be last.
+E: Join controls when main continues, not the order of the children.
+
+=== mcq | sub=5.3 | src=gen | marks=1
+Q: In <code>pthread_join(child1, NULL);</code>, what does the <code>NULL</code> mean?
+* No return value is expected || Correct (p. 17).
+- Use default attributes for the thread || Attributes belong to pthread_create.
+- Do not wait for the thread || Join always waits.
+- Pass no argument to the thread || Arguments are passed in pthread_create.
+E: Second parameter of join = where a return value would go; NULL = not needed.
+
+=== blank | sub=5.3 | src=gen
+Q: To make main wait for thread <code>child1</code>, write: ______(child1, NULL);
+ANS: pthread_join
+E: Slide p. 17.
+
+=== calc | sub=5.3 | src=gen | marks=1
+Q: <p>With <code>#define NUM_THREADS 6</code>, a program creates NUM_THREADS threads in one loop, each running a function that prints "Hello Thread" <b>twice</b>, then joins all of them in a second loop and prints "Done" once. How many lines are printed in total?</p>
+ANS: Lines = 13
+S: <ol class="steps"><li><b>Given:</b> 6 threads, 2 lines each, plus 1 line from main.</li><li><b>Count:</b> threads print $6 \times 2 = 12$ lines.</li><li><b>Add main:</b> $12 + 1 = 13$.</li></ol>
+E: Joins guarantee every thread's lines appear before "Done".
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: What is a <b>race condition</b>?
+* An outcome that depends on thread timing || Correct (p. 21): e.g. two threads incrementing a shared counter at once.
+- A thread that runs faster than the others || Speed alone is not a race condition.
+- A thread that waits forever for a lock || That is a deadlock.
+- A program with more threads than cores || That causes context switching, not a race by itself.
+E: Race condition = the result depends on the timing or order of the threads' execution.
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: Which is the correct order of mutex operations?
+- lock → init → unlock → destroy || The mutex must be initialized before anyone locks it.
+- init → unlock → lock → destroy || You lock before the critical section, unlock after.
+* init → lock → unlock → destroy || Correct (pp. 22–23).
+- init → lock → destroy → unlock || Destroy comes last, after all threads are finished.
+E: pthread_mutex_init, _lock, _unlock, _destroy.
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: In the slide program, <code>pthread_mutex_unlock(&amp;lock);</code> is commented out. What happens?
+- All four jobs run, but in random order || Jobs 2–4 can never acquire the lock.
+* Only Job 1 runs, then the program freezes || Correct (p. 26): deadlock, the other jobs never start.
+- The compiler reports a missing unlock || It compiles; the problem appears at runtime.
+- All jobs run with wrong counter values || That is the no-mutex case (p. 27).
+E: Never forget to unlock: a held mutex blocks everyone else forever.
+
+=== tf | sub=5.4 | src=past:220 Q-pthreads-local
+Q: Using only local variables within the threads, the programmer needs mutexes to avoid faulty values.
+ANS: false
+FIX: Local variables are private to each thread, so no mutex is needed; mutexes are needed only for shared data such as global variables.
+E: 2022–23 final (verbatim). Races need shared data.
+
+=== tf | sub=5.4 | src=twin:220 Q-pthreads-local
+Q: Four threads that each execute <code>counter += 1;</code> on a global <code>counter</code> need a mutex to guarantee the correct final value.
+ANS: true
+E: counter is shared; without a mutex, two increments can overlap and one is lost.
+
+=== tf | sub=5.4 | src=gen
+Q: Running the counter program without a mutex always gives the same correct result, just more slowly.
+ANS: false
+FIX: Without a mutex the result is likely incorrect, because threads interfere while incrementing the shared counter.
+E: Slide p. 27.
+
+=== blank | sub=5.4 | src=gen
+Q: A thread enters a critical section by calling ______(&amp;lock);
+ANS: pthread_mutex_lock
+E: If another thread holds the lock, the caller waits.
+
+=== mcq | sub=5.4 | src=gen | marks=1
+Q: Which is a mutex <b>best practice</b> from the lecture?
+- Keep the critical section as long as possible || The opposite: minimize the time in it.
+- Lock mutexes in a different order in each thread || Always lock and unlock in the same order.
+- Unlock the mutex only when the program ends || Always unlock right after the critical section.
+* Minimize the time spent in the critical section || Correct (p. 28).
+E: Same order, short critical sections, always unlock.
+
+=== calc | sub=5.4 | src=gen | marks=1
+Q: <p>Five threads each run <code>pthread_mutex_lock(&amp;lock); total += 3; pthread_mutex_unlock(&amp;lock);</code> on a global <code>total</code> that starts at 10. Main joins all five, then prints <code>total</code>. What is printed?</p>
+ANS: total = 25
+S: <ol class="steps"><li><b>Given:</b> start 10, five threads, +3 each, protected by a mutex.</li><li><b>Mutex:</b> updates cannot overlap, so none is lost.</li><li><b>Compute:</b> $10 + 5 \times 3 = 25$.</li></ol>
+E: With a mutex and joins, the result is deterministic.
+
+=== essay | sub=5.4 | src=gen | marks=3
+Q: Explain how to solve a race condition in a Pthreads program that increments a shared counter from several threads. Mention the functions used and what happens if the unlock is forgotten.
+R: race condition: several threads modify shared data at once; result depends on timing
+R: identify the critical section (code touching the shared counter)
+R: pthread_mutex_init before creating threads; destroy at the end
+R: pthread_mutex_lock before and pthread_mutex_unlock after the critical section → one thread at a time
+R: forgetting unlock → deadlock, other threads wait forever
+R: alternative: use local variables where possible (no sharing, no race)
+M: <p>A race condition happens when several threads update shared data (e.g. a global <code>counter</code>) at the same time, so the result depends on timing and updates can be lost. The fix is to make the <b>critical section</b> mutually exclusive with a <b>mutex</b>:</p><ol><li><code>pthread_mutex_t lock; pthread_mutex_init(&amp;lock, NULL);</code> before creating the threads.</li><li>In the thread function: <code>pthread_mutex_lock(&amp;lock); counter += 1; pthread_mutex_unlock(&amp;lock);</code> — only one thread at a time can be inside.</li><li>After joining all threads: <code>pthread_mutex_destroy(&amp;lock);</code></li></ol><p>Keep the critical section short and always unlock. If the unlock is forgotten, the first thread keeps the lock and every other thread waits forever (deadlock); the program freezes. Where possible, avoid sharing by using local variables, which need no mutex.</p>
+E: Instructor note: an essay on solving race conditions is likely.
+
+=== mcq | sub=5.5 | src=past:220 Q-pthreads-pointer | marks=1
+Q: What is printed?
+<pre><code class="language-c">int i = 6;
+void *myfunc1(void *p) {
+    int *pp = (int*)p;
+    int num = *pp;
+    i++;
+    num = num + i;
+    printf("%d %d", num, i);
+}
+int main() {
+    pthread_create(&amp;child1, NULL, myfunc1, &amp;i);
+    pthread_join(child1, NULL);
+}</code></pre>
+- 13 13 || num and i are different variables; i is 7.
+* 13 7 || Correct: num = 6, i becomes 7, num = 6 + 7 = 13.
+- 12 6 || i++ makes i equal to 7.
+- 12 7 || i is incremented before the addition, so num = 6 + 7, not 6 + 6.
+E: 2022–23 final (verbatim options). num is a copy taken before i++.
+
+=== mcq | sub=5.5 | src=twin:220 Q-pthreads-pointer | marks=1
+Q: What is printed?
+<pre><code class="language-c">int g = 3;
+void *f(void *p) {
+    int v = *(int *) p;
+    g += 2;
+    v = v * g;
+    printf("%d %d", v, g);
+}
+int main() {
+    pthread_create(&amp;t, NULL, f, &amp;g);
+    pthread_join(t, NULL);
+}</code></pre>
+* 15 5 || Correct: v = 3, g = 5, v = 3 × 5 = 15.
+- 9 5 || That uses g = 3 in the multiplication; g is already 5.
+- 25 5 || v was copied before g changed, so v is 3, not 5.
+- 15 3 || g += 2 makes g equal to 5.
+E: Copy first, then update the global, then compute.
+
+=== mcq | sub=5.5 | src=twin:220 Q-pthreads-pointer | marks=1
+Q: What is printed?
+<pre><code class="language-c">int i = 6;
+void *myfunc1(void *p) {
+    int *pp = (int*)p;
+    i++;
+    int num = *pp;
+    num = num + i;
+    printf("%d %d", num, i);
+}
+int main() {
+    pthread_create(&amp;child1, NULL, myfunc1, &amp;i);
+    pthread_join(child1, NULL);
+}</code></pre>
+- 13 7 || Here *pp is read after i++, so num starts at 7.
+- 13 6 || i++ changes i to 7.
+- 12 7 || num starts at 7, not 6.
+* 14 7 || Correct: i = 7 first, num = *pp = 7, then 7 + 7 = 14.
+E: pp points to i itself, so reading *pp after i++ sees the new value.
+
+=== blank | sub=5.5 | src=gen
+Q: Complete the line that casts the <code>void</code> pointer to an int pointer and dereferences it in one step: <code>int num = ______;</code>
+ANS: *(int *) p | *(int *)p | *(int*)p | *(int*) p
+E: Slide p. 30.
+
+=== tf | sub=5.5 | src=gen
+Q: In the p. 29 program, main passes <code>&amp;i</code> (i = 4) to child1 and <code>&amp;j</code> (j = 10) to child2, so child1 prints "Function1 called - 4".
+ANS: true
+E: The thread dereferences the address it received: *(&amp;i) = 4.

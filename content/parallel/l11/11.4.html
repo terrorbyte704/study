@@ -1,0 +1,65 @@
+<h3>Performance per watt <span class="src">pp. 36–38</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Performance per watt</b> measures how efficiently a system uses <b>energy</b> while performing calculations: how much computing power we get for <b>each watt</b> used.</p></div>
+<ul>
+<li>As systems get bigger and faster, making them <b>energy-efficient</b> is a top research priority.</li>
+<li>As computers get more powerful, <b>they use more electricity</b>; with today's supercomputers the <b>power bill</b> is a big concern, so we focus not just on speed but on performance per watt.</li>
+<li>Example: the <b>Titan supercomputer</b> needs <b>8.2 megawatts</b> to operate, yet offers a relatively high amount of computing power per watt.</li>
+<li>For future, larger systems, energy efficiency is essential: <b>a system that runs faster but wastes a lot of energy might not be practical</b> for real-world use.</li>
+<li>Slide p. 37: the power needed by a <b>CPU-only exaflop supercomputer</b> would equal the power for the <b>Bay Area, CA</b> (San Francisco + San Jose) — "<b>HPC's biggest challenge: power</b>".</li>
+</ul>
+<div class="formula">$$\text{Performance per Watt} = \frac{\text{FLOPS}}{\text{Power consumption (Watts)}}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>FLOPS</td><td>rate</td><td>floating-point operations per second (G = $10^9$, T = $10^{12}$)</td></tr>
+<tr><td>Watts</td><td>power</td><td>electrical power consumed (1 MW = $10^6$ W)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Slide example (p. 38)</div>
+<ol class="steps"><li><b>Given:</b> 2.1 GFLOPS using 1 W.</li>
+<li><b>Substitute:</b> $2.1\ \text{GFLOPS} / 1\ \text{W}$.</li>
+<li><b>Result:</b> $2.1$ GFLOPS/W.</li></ol>
+<div class="verdict">The system delivers 2.1 billion floating-point operations per second for every watt.</div></div>
+<div class="worked"><div class="worked-title">🧮 Extra example: comparing two machines</div>
+<ol class="steps"><li><b>Machine A:</b> 10 TFLOPS at 2,000 W → $10{,}000\ \text{GFLOPS} / 2000\ \text{W} = 5$ GFLOPS/W.</li>
+<li><b>Machine B:</b> 12 TFLOPS at 4,000 W → $12{,}000 / 4000 = 3$ GFLOPS/W.</li></ol>
+<div class="verdict">B is faster, but A is more energy-efficient (5 vs 3 GFLOPS/W).</div></div>
+<ul><li><b>Boundary cases:</b> same FLOPS at half the power → performance per watt doubles; a faster machine whose power grows even faster has <b>lower</b> performance per watt.</li></ul>
+
+<h3>Memory bandwidth <span class="src">pp. 39–41</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Memory bandwidth</b> is the rate at which data can move between the <b>processor (CPU or GPU)</b> and <b>main memory (RAM)</b>, usually measured in <b>GB/s</b>: how fast the computer can read from or write to memory.</p></div>
+<ul>
+<li>Parallel tasks are split into many smaller jobs that access memory frequently, so memory use strongly affects overall speed.</li>
+<li>If a program can't make full use of the memory bandwidth, then <b>no matter how many cores</b> you have, the system will be slower.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 520 150" width="520" role="img" aria-label="Processor connected to RAM by a pipe whose width is memory bandwidth; CPU 40 to 80 GB/s versus GPU 200 to 300 GB/s">
+<rect x="20" y="45" width="110" height="60" rx="6" class="f-card s-accent" stroke-width="2"/><text x="75" y="72" text-anchor="middle" font-size="12">Processor</text><text x="75" y="88" text-anchor="middle" font-size="10">(many cores)</text>
+<rect x="390" y="45" width="110" height="60" rx="6" class="f-card s-accent2" stroke-width="2"/><text x="445" y="80" text-anchor="middle" font-size="12">Main memory (RAM)</text>
+<rect x="130" y="62" width="260" height="26" class="f-warn" opacity=".35"/><text x="260" y="80" text-anchor="middle" font-size="11">bandwidth = GB moved per second</text>
+<text x="260" y="122" text-anchor="middle" font-size="10">high-end CPU: 40–80 GB/s · high-end GPU: 200–300 GB/s</text>
+<text x="260" y="140" text-anchor="middle" font-size="10" class="f-hot">a narrow pipe starves the cores, however many there are</text>
+</svg><figcaption>Bandwidth is the width of the pipe between processor and memory.</figcaption></figure>
+<div class="formula">$$B_c = \frac{B_e}{B_h}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$B_c$</td><td>ratio 0–1</td><td><b>efficiency</b> of memory usage (closer to 1 = better)</td></tr>
+<tr><td>$B_e$</td><td>GB/s</td><td><b>experimental</b> bandwidth: what your program achieves in practice</td></tr>
+<tr><td>$B_h$</td><td>GB/s</td><td><b>maximum hardware</b> bandwidth: what the system could potentially achieve</td></tr>
+</tbody></table>
+<ul><li><b>Boundary cases:</b> $B_c = 1$ → the system <b>fully utilises</b> its memory bandwidth; $B_c$ near 0 → most of the available bandwidth is wasted. $B_e$ can't exceed $B_h$, so $B_c \le 1$.</li></ul>
+<div class="worked"><div class="worked-title">🧮 Worked example</div>
+<ol class="steps"><li><b>Given:</b> a GPU with hardware bandwidth $B_h = 250$ GB/s; a kernel measures $B_e = 200$ GB/s.</li>
+<li><b>Formula:</b> $B_c = B_e / B_h$.</li>
+<li><b>Substitute:</b> $200 / 250$.</li>
+<li><b>Compute:</b> $0.8$.</li></ol>
+<div class="verdict">$B_c = 0.8$: the program uses 80% of the available memory bandwidth.</div></div>
+<table class="compare"><thead><tr><th></th><th>High-end CPU</th><th>High-end GPU</th></tr></thead><tbody>
+<tr><td>Memory bandwidth</td><td><b>40–80 GB/s</b></td><td><b>200–300 GB/s</b></td></tr>
+<tr><td>Why</td><td>Fewer cores, general tasks</td><td>Built for large, parallel tasks → higher bandwidth</td></tr>
+<tr><td>Reaching full bandwidth</td><td>Easier</td><td><b>Harder</b>: depends on how data is organised and accessed</td></tr>
+</tbody></table>
+<h4>Why full bandwidth is harder on GPUs <span class="src">p. 41</span></h4>
+<ul>
+<li>Data must be <b>aligned properly</b> to allow efficient access.</li>
+<li><b>Irregular access patterns</b> or <b>varying chunk sizes</b> reduce bandwidth efficiency.</li>
+<li>In short: the way data is structured matters a lot. Organised well → the GPU processes it faster; organised badly → memory transfers slow down.</li>
+</ul>
+<details class="explain"><summary>Explain simply: why alignment and regular access matter</summary><div>
+<p>Memory delivers data in fixed-size blocks, like a delivery truck that always carries full pallets. If neighbouring threads ask for neighbouring addresses, one block serves many of them. If requests are scattered or misaligned, the truck makes many trips carrying mostly unwanted items, so the useful GB/s ($B_e$) drops.</p></div></details>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely MCQ/T-F: definitions (performance per watt, memory bandwidth), the formulas FLOPS/W and $B_c = B_e/B_h$ (what $B_c = 1$ means), the CPU vs GPU bandwidth ranges, and "a faster system that wastes energy may not be practical".</p></div>

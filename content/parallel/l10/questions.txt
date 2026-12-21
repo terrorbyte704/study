@@ -1,0 +1,228 @@
+=== mcq | sub=10.1 | src=gen | marks=1
+Q: An 8-bit processor needs two instructions to add two 16-bit integers, while a 16-bit processor needs one. Which type of parallelism is this?
+- Instruction-level parallelism || ILP overlaps several instructions in the pipeline; here the number of instructions itself shrinks.
+- Task parallelism || Task parallelism runs different functions on different threads.
+* Bit-level parallelism || Correct: a larger word size processes more bits per instruction (p. 3).
+- Data-level parallelism || DLP applies one operation to many data elements on several cores.
+E: Bit-level parallelism = increasing word size so fewer instructions are needed on large data.
+
+=== mcq | sub=10.1 | src=gen | marks=1
+Q: Which set lists techniques used to achieve <b>instruction-level parallelism</b>?
+* Pipelining, superscalar, out-of-order || Correct: slide p. 4 names exactly these three ILP techniques.
+- Sections, tasks and reductions || These are OpenMP program constructs, not CPU techniques.
+- Mutexes, joins and barriers || These are synchronisation tools for threads.
+- Static, dynamic and guided || These are OpenMP loop schedules.
+E: ILP lets the CPU reorder and group independent instructions so they run concurrently without changing the result.
+
+=== mcq | sub=10.1 | src=gen | marks=1
+Q: Two threads each perform a <b>different</b> statistical operation on the same array at the same time. This is:
+- Data-level parallelism || DLP would apply the same operation to different parts of the data.
+- Bit-level parallelism || Bit-level depends on processor word size.
+- Instruction-level parallelism || ILP happens inside one CPU pipeline.
+* Task parallelism || Correct: different threads execute different parts (tasks) of the program (p. 9).
+E: Task = different work concurrently (<code>sections</code>); data = same work on different data (<code>parallel for</code>).
+
+=== tf | sub=10.1 | src=gen
+Q: OpenMP directly leverages instruction-level parallelism to speed up programs.
+ANS: false
+FIX: ILP is low-level parallelism inside processor pipelines; OpenMP does not directly leverage it — it lets developers use multiple cores for task-level and data-level parallelism.
+E: Slide p. 6 states this explicitly below the vector-addition example.
+
+=== tf | sub=10.1 | src=gen
+Q: In a heterogeneous multicore processor, the cores are of different types of CPU.
+ANS: true
+E: Homogeneous = same type of cores; heterogeneous = different types (e.g. Core A + Core B), both on one socket (p. 7).
+
+=== blank | sub=10.1 | src=gen
+Q: In OpenMP, the ______ directive marks distinct blocks of code that run in parallel, illustrating task parallelism.
+ANS: #pragma omp section | omp section | section | sections
+E: Inside <code>#pragma omp parallel sections</code>, each <code>#pragma omp section</code> block can run on a different thread.
+
+=== mcq | sub=10.2 | src=gen | marks=1
+Q: Why do practical schedulers look for "reasonably good" rather than perfect schedules?
+- Perfect schedules need extra memory || Memory is not the reason given on the slides.
+* Almost any scheduling is NP-hard || Correct: worst-case time explodes (e.g. doubles per extra element), p. 14.
+- Processors cannot run tasks in order || They can; the issue is finding the best order quickly.
+- Compilers forbid exact scheduling || No such rule; it is a complexity problem.
+E: Do not seek perfect solutions to NP-hard problems; get good-enough ones quickly (p. 15).
+
+=== mcq | sub=10.2 | src=gen | marks=1
+Q: Self-scheduling, in which the processors themselves select which task to execute next, corresponds to which OpenMP clause?
+- schedule(static) || Static assigns all work before the loop runs.
+* schedule(guided) || Correct: the slide maps self-scheduling to <code>schedule(guided)</code> (p. 15).
+- schedule(ordered) || Not a schedule kind; <code>ordered</code> controls output order.
+- schedule(private) || <code>private</code> is a data-sharing clause.
+E: Static = before run; dynamic = during run; self-scheduling (a form of dynamic) = guided.
+
+=== mcq | sub=10.2 | src=past:220 (OpenMP output) | marks=1
+Q: <pre class="q-code-block"><code>int v;
+omp_set_num_threads(3);
+#pragma omp parallel
+{
+  #pragma omp for schedule(static, 6)
+  for (int i = 0; i &lt; 16; i++) {
+    printf("thread = %d, iteration = %d \n", omp_get_thread_num(), i);
+    v = i;
+  }
+}
+printf("\n v = %d \n", v);</code></pre>What are the potential values of v printed at the end?
+- Always 15 || That is the sequential answer; in parallel the threads race to write the shared v.
+- 5, 10 or 15 || 10 is not a last iteration: T1 runs 6–11, so its last write is 11.
+- Any value 0–15 || A thread's earlier writes are always followed by its own later ones, so only last iterations survive.
+* 5, 11 or 15 || Correct: chunks T0 = 0–5, T1 = 6–11, T2 = 12–15; the final v is the last write of whichever thread finishes last.
+E: Past final (recollected from a class demo photo showing v = 11 and v = 5 in two runs). Draw the chunk table, then take each thread's last iteration.
+
+=== mcq | sub=10.2 | src=twin:220 (OpenMP output) | marks=1
+Q: <pre class="q-code-block"><code>int v;
+omp_set_num_threads(4);
+#pragma omp parallel for schedule(static, 3)
+for (int i = 0; i &lt; 14; i++)
+  v = i;
+printf("%d", v);</code></pre>What are the potential printed values of v?
+* 5, 8, 11 or 13 || Correct: T0 = 0–2 and 12–13 (last 13), T1 = 3–5, T2 = 6–8, T3 = 9–11.
+- 2, 5, 8 or 11 || These are the last iterations of the first round only; chunk 4 (12–13) goes back to T0.
+- Always 13 || True only for a sequential loop; v is shared and written by all threads.
+- 11, 12 or 13 || These are not each thread's final iteration.
+E: Round-robin wraps around: chunk 4 (iterations 12–13) is dealt again to T0, so T0's last write is 13, not 2.
+
+=== tf | sub=10.2 | src=gen
+Q: In static scheduling, the assignment of iterations to threads is decided before the loop starts and does not change during runtime.
+ANS: true
+E: That is why static has low overhead: no runtime decisions (p. 16).
+
+=== tf | sub=10.2 | src=gen
+Q: Static scheduling is ideal when iterations have very different processing times.
+ANS: false
+FIX: Static scheduling is ideal for uniform tasks where each iteration requires roughly the same processing time; with highly varying iterations it may show high workload imbalance.
+E: Variable workloads → dynamic scheduling.
+
+=== mcq | sub=10.2 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>#pragma omp parallel for schedule (static, 8) private(tid)
+for (int i=0; i&lt;8;i++) {
+  tid = omp_get_thread_num();
+  printf("Thread name &lt;%d&gt; executing %d \n", tid, i);
+}</code></pre>How many threads execute the loop iterations?
+- One per available core || The team may have one per core, but the iterations form only one chunk.
+- Exactly eight threads || Chunk 8 puts all 8 iterations into a single chunk.
+* Only one, thread 0 || Correct: 8 iterations ÷ chunk 8 = one chunk, dealt to thread 0.
+- Two, thread 0 and 1 || There is no second chunk to give to thread 1.
+E: Slide p. 17 question: chunk ≥ number of iterations → one chunk → one working thread (static: thread 0).
+
+=== calc | sub=10.2 | src=gen | marks=2
+Q: <p><code>omp_set_num_threads(3);</code> and <code>#pragma omp parallel for schedule(static, 4)</code> on <code>for (i = 0; i &lt; 20; i++)</code>.</p><p>(a) Which thread executes iteration 13? (b) How many iterations does thread 2 execute? (c) How many iterations does thread 0 execute?</p>
+ANS: Thread of iteration 13 = 0
+ANS: Iterations of thread 2 = 4
+ANS: Iterations of thread 0 = 8
+S: <ol class="steps"><li><b>Chunks of 4:</b> C0 = 0–3, C1 = 4–7, C2 = 8–11, C3 = 12–15, C4 = 16–19.</li><li><b>Round-robin (k mod 3):</b> C0→T0, C1→T1, C2→T2, C3→T0, C4→T1.</li><li><b>(a)</b> 13 is in C3 → $\lfloor 13/4 \rfloor = 3$, $3 \bmod 3 = 0$ → thread 0.</li><li><b>(b)</b> T2 has only C2 → 4 iterations.</li><li><b>(c)</b> T0 has C0 + C3 → 8 iterations (T1 also 8).</li></ol>
+E: Even with equal-cost iterations, static chunks can leave one thread with half the work of the others.
+
+=== calc | sub=10.2 | src=twin:220 (OpenMP output) | marks=2
+Q: <p>Same code as the past final, but <code>omp_set_num_threads(2)</code> and <code>schedule(static, 5)</code> on <code>for (i = 0; i &lt; 16; i++) v = i;</code> with shared v.</p><p>Give the <b>smallest</b> and the <b>largest</b> potential final value of v.</p>
+ANS: Smallest potential v = 14
+ANS: Largest potential v = 15
+S: <ol class="steps"><li><b>Chunks of 5:</b> C0 = 0–4, C1 = 5–9, C2 = 10–14, C3 = 15.</li><li><b>Round-robin over 2 threads:</b> T0 gets C0 and C2 (0–4, 10–14); T1 gets C1 and C3 (5–9, 15).</li><li><b>Last writes:</b> T0 → 14, T1 → 15.</li><li><b>Potential v:</b> 14 or 15.</li></ol>
+E: Take every thread's last iteration after the round-robin wraps; those are the only survivors.
+
+=== mcq | sub=10.3 | src=gen | marks=1
+Q: What is the main <b>cost</b> of dynamic loop scheduling?
+- Higher workload imbalance risk || That is the weakness of static scheduling.
+- Iterations are skipped at runtime || Every iteration is still executed exactly once.
+- Threads cannot use private data || Scheduling does not affect data-sharing clauses.
+* Higher runtime management overhead || Correct: tasks are distributed on the fly, increasing runtime management (p. 18).
+E: Dynamic trades overhead for balance: threads keep getting new work as they finish.
+
+=== mcq | sub=10.3 | src=gen | marks=1
+Q: For which workload is <b>guided</b> scheduling described as best?
+- Every iteration costs the same || Uniform work suits static scheduling.
+* Heavy at first, lighter later on || Correct: shrinking chunks match a workload that starts heavy and becomes lighter (p. 20).
+- Iterations need no synchronisation || Not the criterion on the slides.
+- Work is totally unpredictable || That is the best use given for dynamic.
+E: Guided: starts with large chunks that progressively decrease; overhead varies (moderate to high).
+
+=== tf | sub=10.3 | src=gen
+Q: With <code>schedule(dynamic, 8)</code> on a loop of 8 iterations, the single chunk is always executed by thread 0.
+ANS: false
+FIX: Only one thread executes the single chunk, but with dynamic scheduling it is whichever thread requests work first, not necessarily thread 0.
+E: Static: chunk 0 always goes to thread 0. Dynamic/guided: decided at runtime.
+
+=== tf | sub=10.3 | src=gen
+Q: Dynamic scheduling reduces workload imbalance by assigning chunks to threads as they become available.
+ANS: true
+E: A thread that finishes early simply takes the next chunk from the shared queue.
+
+=== blank | sub=10.3 | src=gen
+Q: In guided scheduling, chunk sizes start ______ and progressively decrease as the remaining work shrinks.
+ANS: large | big | larger
+E: Big early chunks keep overhead low; small late chunks balance the end of the loop.
+
+=== mcq | sub=10.3 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>printf("Thread name &lt;%d&gt; executing main \n", omp_get_thread_num());
+#pragma omp parallel for schedule (guided, 8) private(tid)
+for (int i=1; i&lt;=8;i++) { ... }</code></pre>Which statement is correct?
+- The main line prints a random id || Outside a parallel region only the master thread (id 0) runs.
+- Eight threads each run one iteration || Minimum chunk 8 makes the whole loop one chunk.
+* One thread runs all 8 iterations || Correct: 8 iterations with minimum chunk 8 = one chunk for one thread.
+- The loop runs before the main line || Statements before the region execute first.
+E: Slide p. 21: "executing main" is printed by thread 0; the loop forms a single chunk.
+
+=== essay | sub=10.4 | src=past:220 (static vs dynamic) | marks=3
+Q: Compare <b>static</b> and <b>dynamic</b> loop scheduling in OpenMP in terms of how iterations are distributed, overhead, workload balance and best use.
+R: Static: iterations divided among threads once, before/at the beginning of the loop; distribution does not change at runtime
+R: Static: low overhead (predetermined allocation) but may exhibit high workload imbalance when iteration cost varies
+R: Dynamic: chunks distributed during runtime to threads as they finish (free thread takes next chunk)
+R: Dynamic: higher overhead (runtime decisions, shared work queue synchronisation) but reduces workload imbalance
+R: Best use: static for uniform iterations; dynamic for unpredictable / highly variable workloads (+ correct example)
+M: <p><b>Static scheduling</b> (<code>schedule(static[, chunk])</code>) divides the loop iterations among the threads <b>once at the beginning</b> of the loop (default chunk ⌈N/T⌉, dealt round-robin) and the distribution never changes. Because no decisions are made at runtime, its <b>overhead is low</b>. However, if iterations have different costs, some threads finish early and sit idle while others still work: it <b>may exhibit high workload imbalance</b>. It is ideal for <b>uniform</b> iterations, e.g. adding two vectors.</p><p><b>Dynamic scheduling</b> (<code>schedule(dynamic[, chunk])</code>, default chunk 1) puts chunks in a shared queue and gives the next chunk to whichever thread <b>finishes first</b>, during runtime. The system keeps making distribution decisions and threads synchronise on the queue, so the <b>overhead is higher</b>, but threads keep getting new work as they finish, which <b>reduces workload imbalance</b>. It suits <b>unpredictable or highly variable</b> workloads, e.g. iterations whose cost grows with i.</p><p>In short: static = cheap but possibly unbalanced; dynamic = balanced but more expensive to manage.</p>
+E: Instructor note: an essay on static vs dynamic scheduling is likely; the past final reused the "Static vs. Dynamic Loop Scheduling" slide (overhead vs imbalance).
+
+=== mcq | sub=10.4 | src=gen | marks=1
+Q: If no chunk size is specified, what is the default chunk size for <code>schedule(dynamic)</code>?
+* One iteration per request || Correct: each thread requests new work after every single iteration (p. 23).
+- ⌈total iterations ÷ threads⌉ || That is the static default.
+- total ÷ (2 × number of threads) || That is the slide's guided minimum.
+- The whole loop at once || That would leave other threads idle.
+E: Defaults: static ⌈N/T⌉, dynamic 1, guided min ≈ N/(2T).
+
+=== mcq | sub=10.4 | src=gen | marks=1
+Q: Which drawback does slide p. 23 attach to <b>dynamic</b> scheduling?
+* Higher synchronisation costs on the queue || Correct: threads frequently interact with the shared work queue.
+- Unpredictable distribution of the workload || That is listed for guided scheduling.
+- Imbalance when iteration costs vary || That is the static drawback.
+- Results become numerically incorrect || Scheduling does not change results of a correct loop.
+E: static → imbalance; dynamic → synchronisation cost; guided → hard to predict.
+
+=== tf | sub=10.4 | src=gen
+Q: In the benchmarking example, every array element is set to 1 so that the computation stays consistent across the three scheduling tests.
+ANS: true
+E: Same data and the same chunk size (100,000) make the timings comparable (p. 24).
+
+=== tf | sub=10.4 | src=gen
+Q: Static scheduling has higher overhead than dynamic scheduling because it must compute the assignment for every iteration while the loop runs.
+ANS: false
+FIX: Static scheduling has lower overhead: the assignment is predetermined before the loop; dynamic has higher overhead because it distributes work on the fly.
+E: Overhead: static low, guided moderate–high, dynamic higher.
+
+=== blank | sub=10.4 | src=gen
+Q: In the benchmark code, the function ______ is called before and after each loop to measure its execution time.
+ANS: omp_get_wtime | omp_get_wtime()
+E: end − start gives the wall-clock time of each scheduling strategy.
+
+=== calc | sub=10.4 | src=gen | marks=2
+Q: <p>A loop has N = 50 iterations and runs with 8 threads using <code>schedule(static)</code> (no chunk given).</p><p>(a) What chunk size does OpenMP use? (b) How many iterations does the last thread (T7) get?</p>
+ANS: Chunk size = 7
+ANS: Iterations of T7 = 1
+S: <ol class="steps"><li><b>Formula:</b> chunk $= \lceil N/T \rceil$.</li><li><b>Substitute:</b> $\lceil 50/8 \rceil = \lceil 6.25 \rceil = 7$.</li><li><b>Assign:</b> T0–T6 get 7 each $= 49$ iterations.</li><li><b>Leftover:</b> $50 - 49 = 1$ iteration for T7.</li></ol>
+E: Rounding up gives the leftovers to the last thread, which can create imbalance even with uniform iterations.
+
+=== calc | sub=10.4 | src=gen | marks=1
+Q: <p>Using the slide's rule, what is the approximate default minimum chunk size for <code>schedule(guided)</code> with N = 800 iterations and 4 threads?</p>
+ANS: Minimum chunk = 100
+S: <ol class="steps"><li><b>Formula:</b> min chunk $\approx N / (2T)$.</li><li><b>Substitute:</b> $800 / (2 \times 4) = 800/8$.</li><li><b>Compute:</b> $100$.</li></ol>
+E: Guided chunks start large and shrink, but (per the slide) not below about N/(2T) when no chunk is set.
+
+=== calc | sub=10.4 | src=gen | marks=2
+Q: <p>Six iterations with costs (time units) <b>6, 1, 1, 1, 1, 2</b> (for i = 0…5) run on 2 threads. Ignore overhead.</p><p>(a) When does the loop finish with <code>schedule(static)</code> (default chunk)? (b) With <code>schedule(dynamic, 1)</code> (free thread takes the next iteration; both start at 0)?</p>
+ANS: Static finish time = 8
+ANS: Dynamic finish time = 6
+S: <ol class="steps"><li><b>Static:</b> chunk $\lceil 6/2 \rceil = 3$ → T0 = i0–i2: $6+1+1 = 8$; T1 = i3–i5: $1+1+2 = 4$ → finish at <b>8</b>.</li><li><b>Dynamic:</b> t=0 T0←i0 (ends 6), T1←i1 (ends 1); T1←i2 (ends 2); T1←i3 (ends 3); T1←i4 (ends 4); T1←i5 (ends 6) → finish at <b>6</b>.</li><li><b>Ideal:</b> total $12 / 2 = 6$ → dynamic reaches the ideal here.</li></ol>
+E: With uneven iteration costs, dynamic removes the idle time that static creates (at the price of 6 queue requests instead of 2).

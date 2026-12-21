@@ -1,0 +1,76 @@
+<h3>The <code>default(none)</code> clause <span class="src">p. 13</span></h3>
+<pre><code class="language-c">#pragma omp parallel for default(none)</code></pre>
+<p><code>default(none)</code> switches off the automatic rules: the programmer must <b>explicitly specify the data-sharing attribute of every variable</b> used in the region (otherwise the compiler reports an error). This encourages careful thinking about each variable, reducing bugs and making code clearer.</p>
+<div class="grid">
+<div class="tile"><h4>Explicitly specify</h4><p>every variable's data-sharing attribute (shared, private, reduction…).</p></div>
+<div class="tile"><h4>Consider usage carefully</h4><p>you must decide, for each variable, who reads and who writes it.</p></div>
+<div class="tile"><h4>Reduce bugs</h4><p>no variable is silently shared by accident.</p></div>
+<div class="tile"><h4>Improve clarity</h4><p>a reader sees each variable's role in the pragma.</p></div>
+</div>
+
+<h3>default(none) example vs no default <span class="src">p. 14</span></h3>
+<div class="grid two">
+<div class="tile"><h4>First example: explicit</h4><pre><code class="language-c">int n = 10;   // total iterations
+int a = 5;    // constant value
+int b = 0;    // accumulates results
+#pragma omp parallel for default(none) \
+        shared(n, a, b) reduction(+:b)
+for (int i = 0; i &lt; n; i++) {
+    b += a + i;   // b reduced; a, n shared
+}
+printf("Final value of b: %d\n", b);</code></pre></div>
+<div class="tile"><h4>Second example: implicit</h4><pre><code class="language-c">int n = 10;
+int a = 5;
+int b;        // uninitialized!
+#pragma omp parallel for
+for (int i = 0; i &lt; n; i++) {
+    b += a + i;   // b silently shared →
+}                 // race + undefined start
+printf("Final value of b: %d\n", b);
+// may produce unpredictable results</code></pre></div>
+</div>
+<ul>
+<li>The <b>first example</b> is clear and safe: <code>default(none)</code> forces explicit data-sharing specifications, and <code>reduction(+:b)</code> makes the sum race-free.</li>
+<li>In the <b>second example</b> the programmer never said whether <code>b</code> is shared or private, so it is shared by default → <b>race condition</b>, and since <code>b</code> is uninitialized the result is <b>undefined</b>.</li>
+</ul>
+<div class="worked"><div class="worked-title">🧮 Worked example: value printed by the first example</div>
+<ol class="steps"><li><b>Given:</b> <code>n = 10</code>, <code>a = 5</code>, <code>b = 0</code>; each iteration adds <code>a + i</code>.</li>
+<li><b>Formula:</b><div class="math-line">$$ b = \sum_{i=0}^{9} (5 + i) = 10 \times 5 + (0 + 1 + \dots + 9) $$</div></li>
+<li><b>Substitute:</b><div class="math-line">$$ b = 50 + 45 $$</div></li>
+<li><b>Compute:</b> $b = 95$.</li></ol>
+<div class="verdict">Final value of b: 95 (every run, thanks to the reduction).</div></div>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>The slide lists <code>b</code> in both <code>shared(…)</code> and <code>reduction(+:b)</code>. Real compilers allow a variable in only one data-sharing clause, so in practice write <code>default(none) shared(n, a) reduction(+:b)</code>; the reduction clause itself counts as <code>b</code>'s explicit attribute.</p></div>
+
+<h3>default(none) with const variables <span class="src">p. 15</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Listing them</h4><pre><code class="language-c">const int n = 10;
+const int a = 7;
+#pragma omp parallel for default(none) shared(a, n)
+for (int i = 0; i &lt; n; i++) {
+    int b = a + i;    // b declared inside → private
+    ...
+}</code></pre></div>
+<div class="tile"><h4>Omitting them (slide's simpler form)</h4><pre><code class="language-c">const int n = 10;
+const int a = 7;
+#pragma omp parallel for default(none)
+for (int i = 0; i &lt; n; i++) {
+    int b = a + i;
+    ...
+}</code></pre></div>
+</div>
+<ul>
+<li><code>a</code> and <code>n</code> are <b>const</b> variables.</li>
+<li><b>Constant variables are implicitly shared</b> because they <b>cannot be modified</b>, so there is no race risk and <b>no need to create private copies</b>.</li>
+<li>You may <b>omit const variables from the shared clause</b>: their attribute is determined automatically. The code is simpler, compiles correctly, and keeps the benefits of <code>default(none)</code> for the other variables.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="Decision flow for a variable under default(none): const means automatically shared; otherwise list it as shared, private, firstprivate, lastprivate or reduction">
+<g font-size="12">
+<rect x="20" y="60" width="140" height="40" rx="6" class="f-card"/><rect x="20" y="60" width="140" height="40" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="90" y="85" text-anchor="middle">variable in region</text>
+<line x1="160" y1="80" x2="220" y2="80" class="s-line" stroke-width="2"/>
+<rect x="220" y="60" width="110" height="40" rx="6" class="f-warn" opacity=".85"/><text x="275" y="85" text-anchor="middle">const?</text>
+<line x1="330" y1="70" x2="400" y2="35" class="s-line" stroke-width="2"/><text x="355" y="45" font-size="11">yes</text>
+<line x1="330" y1="90" x2="400" y2="125" class="s-line" stroke-width="2"/><text x="355" y="122" font-size="11">no</text>
+<rect x="400" y="15" width="200" height="40" rx="6" class="f-accent2" opacity=".85"/><text x="500" y="40" text-anchor="middle">implicitly shared (may omit)</text>
+<rect x="400" y="105" width="200" height="50" rx="6" class="f-hot" opacity=".75"/><text x="500" y="125" text-anchor="middle">must list it: shared / private /</text><text x="500" y="143" text-anchor="middle">firstprivate / lastprivate / reduction</text>
+</g></svg><figcaption>Under <code>default(none)</code>, every non-const variable used in the region needs an explicit attribute (pp. 13–15).</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Short answers: "What does default(none) force the programmer to do?" (explicitly specify every variable's data-sharing attribute; consider usage; reduce bugs; improve clarity) and "Why can const variables be omitted?" (they cannot be modified, so they are implicitly shared and need no private copies).</p></div>

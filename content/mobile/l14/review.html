@@ -1,0 +1,97 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The exam notes name two formats from this chapter: <b>find the error (UI update from a background thread)</b> and <b>AsyncTask steps</b>. Recollected finals asked "which line has the error" (MCQ), "<b>correct it without using AsyncTask</b>" (2 marks) and "<b>list the 4 steps of AsyncTask</b>" (2 marks). Expect one of the 2-mark questions plus 1–2 blanks on the ANR limits or the AsyncTask types.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>UI from a worker thread</td><td>MCQ: which line has the error (<code>textView.setText</code> inside <code>run()</code>)</td><td>recollected final (Q-threads)</td></tr>
+<tr><td>Fix without AsyncTask</td><td>Code (2 marks): wrap the update in <code>runOnUiThread</code> / <code>view.post</code></td><td>recollected final (Q-threads)</td></tr>
+<tr><td>AsyncTask 4 steps</td><td>Short answer (2 marks): name, thread, purpose of each</td><td>recollected final (Q-asynctask)</td></tr>
+<tr><td>ANR limits</td><td>Blank / MCQ: 5 s input, 10 s onReceive; Activity Manager + Window Manager</td><td>likely</td></tr>
+<tr><td>Generic types</td><td>Blank: <code>AsyncTask&lt;Params, Progress, Result&gt;</code>, unused = <code>Void</code></td><td>likely</td></tr>
+<tr><td>publishProgress</td><td>Blank / trace: publishProgress → onProgressUpdate</td><td>likely</td></tr>
+<tr><td>AsyncTask rules</td><td>T/F: execute once, cancelled on rotation, never call callbacks yourself</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>Each app gets one <b>main (UI) thread</b>; Activities, Services and Receivers all start on it by default.</li>
+<li><b>Only the UI thread may touch views</b>; from a worker use <code>view.post(Runnable)</code> or <code>runOnUiThread(Runnable)</code>.</li>
+<li><b>ANR</b> ("Application Not Responding") appears when an input event is not handled in <b>5 s</b> or <code>onReceive</code> is not finished in <b>10 s</b>.</li>
+<li>Responsiveness is monitored by the <b>Activity Manager and Window Manager</b>.</li>
+<li>Blocking work (network, file, database, heavy computation, bitmap resizing) goes to a <b>worker thread</b>; keep onCreate / onResume light.</li>
+<li><code>AsyncTask&lt;Params, Progress, Result&gt;</code> is for <b>short-lived</b> background work whose progress and result go to the UI; it manages the thread for you.</li>
+<li>4 steps: <b>onPreExecute</b> (UI) → <b>doInBackground</b> (background) → <b>onProgressUpdate</b> (UI) → <b>onPostExecute</b> (UI).</li>
+<li><code>publishProgress()</code> inside doInBackground triggers onProgressUpdate; doInBackground's return value becomes onPostExecute's parameter.</li>
+<li>Create the task and call <code>execute()</code> on the UI thread, <b>only once</b>; it is cancelled on orientation change, so long downloads belong in a <b>Service</b>.</li>
+</ul>
+
+<h3>📐 Key code lines to write from memory</h3>
+<pre><code class="language-java">new MyTask().execute("my string paramater");
+
+private class MyTask extends AsyncTask&lt;String, Integer, String&gt; {
+    protected void onPreExecute() { }                         // UI: set-up
+    protected String doInBackground(String... params) {      // background
+        publishProgress(0);                                   // → onProgressUpdate
+        return "some string";                                 // → onPostExecute
+    }
+    protected void onProgressUpdate(Integer... values) { }   // UI: show progress
+    protected void onPostExecute(String result) { }          // UI: show result
+}</code></pre>
+<div class="worked"><div class="worked-title">🧮 Trace: <code>execute(10)</code>, loop <code>i = 1..10</code>, <code>if (i % 3 == 0) publishProgress(i * 100 / n)</code></div>
+<ol class="steps">
+<li>$n = 10$; multiples of 3 up to 10 are 3, 6, 9 → <b>3</b> publishProgress calls.</li>
+<li>Values: $3 \times 100 / 10 = 30$, $6 \times 100 / 10 = 60$, $9 \times 100 / 10 = 90$.</li>
+</ol>
+<div class="verdict">onProgressUpdate runs 3 times, last value 90; onPostExecute then receives "Done 10".</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Step</th><th>Thread</th><th>Purpose</th><th>Gets / gives</th></tr></thead><tbody>
+<tr><td>onPreExecute()</td><td>UI</td><td>Set-up, e.g. show a progress bar</td><td>Runs before the task</td></tr>
+<tr><td>doInBackground(Params...)</td><td>Background</td><td>Long computation; may call publishProgress</td><td>Gets Params, returns Result</td></tr>
+<tr><td>onProgressUpdate(Progress...)</td><td>UI</td><td>Animate progress bar, logs</td><td>After each publishProgress; timing undefined</td></tr>
+<tr><td>onPostExecute(Result)</td><td>UI</td><td>Show the result</td><td>Gets the Result</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Services and Receivers run on their own background thread.</td><td>All components start on the <b>main thread</b>.</td></tr>
+<tr><td>ANR after 10 s for input, 5 s for onReceive.</td><td>Swapped: <b>5 s input</b>, <b>10 s onReceive</b>.</td></tr>
+<tr><td><code>View.post(Runnable)</code> runs on a new background thread.</td><td>It runs the Runnable on the <b>UI thread</b>.</td></tr>
+<tr><td>Fix the crash by moving the download to the main thread.</td><td>Keep the download in the worker; post only the UI update (else ANR).</td></tr>
+<tr><td>Update a TextView inside doInBackground.</td><td>Do it in onProgressUpdate or onPostExecute.</td></tr>
+<tr><td>Call onProgressUpdate() yourself.</td><td>Call <b>publishProgress()</b>; Android calls onProgressUpdate.</td></tr>
+<tr><td>An AsyncTask can be executed again with execute().</td><td>Only once; a second call throws an exception.</td></tr>
+<tr><td><code>AsyncTask&lt;void, void, void&gt;</code></td><td>Generics need the class <code>Void</code>.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"The code crashes. Identify the error and correct it without using AsyncTask." (2 marks)</summary><div>
+<p><b>Error:</b> <code>textView.setText(data);</code> updates a view from the worker thread; only the UI thread may touch views.</p>
+<pre><code class="language-java">new Thread(new Runnable() {
+    public void run() {
+        final String data = downloadData();      // slow work stays in the worker thread
+        runOnUiThread(new Runnable() {           // or: textView.post(new Runnable() { … });
+            public void run() {
+                textView.setText(data);          // UI update now on the UI thread
+            }
+        });
+    }
+}).start();</code></pre></div></details>
+<details class="explain"><summary>"List the 4 steps an AsyncTask goes through, with the thread and purpose of each." (2 marks)</summary><div>
+<ol>
+<li><b>onPreExecute()</b>: UI thread, before the task; set-up such as showing a progress bar.</li>
+<li><b>doInBackground(Params...)</b>: background thread, right after onPreExecute; long computation; returns the result; can call publishProgress().</li>
+<li><b>onProgressUpdate(Progress...)</b>: UI thread, after each publishProgress(); shows progress.</li>
+<li><b>onPostExecute(Result)</b>: UI thread, after the computation; receives the result.</li>
+</ol></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Views only from the UI thread: post / runOnUiThread.</li>
+<li>ANR: 5 s input, 10 s onReceive.</li>
+<li>Activity Manager + Window Manager watch responsiveness.</li>
+<li>&lt;Params, Progress, Result&gt;; unused = Void.</li>
+<li>Pre (UI) → doInBackground (bg) → ProgressUpdate (UI) → PostExecute (UI).</li>
+<li>publishProgress → onProgressUpdate; return → onPostExecute.</li>
+<li>execute() once, on the UI thread; never call callbacks manually.</li>
+<li>Rotation cancels it; long downloads → Service.</li>
+</ul>

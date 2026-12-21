@@ -1,0 +1,82 @@
+<h3>First solution: the critical section <span class="src">p. 5</span></h3>
+<pre><code class="language-c">#pragma omp critical
+{
+    // code to be executed by one thread at a time
+}</code></pre>
+<ul>
+<li><code>#pragma omp critical</code> ensures that <b>only one thread at a time</b> executes the enclosed block. This prevents race conditions when threads access or modify shared resources simultaneously.</li>
+<li>The <b>entire code block</b> after the directive is executed by one thread at a time → thread-safe execution.</li>
+<li><b>Cost:</b> it can introduce <b>significant overhead due to thread contention</b>, especially if the block is accessed frequently by many threads.</li>
+<li><b>Ideal</b> when you need to protect a <b>larger block of code</b> that involves more than a simple memory update (e.g. several operations on shared data).</li>
+</ul>
+<pre><code class="language-c">#pragma omp parallel for
+for (i = 0; i &lt; N; i++) {
+    #pragma omp critical
+    {
+        sum += array[i];     // only one thread at a time may run this line
+    }
+}</code></pre>
+<figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="Threads queue at the critical section door; only one is inside at a time">
+<g font-size="12">
+<rect x="20" y="30" width="70" height="26" rx="5" class="f-accent" opacity=".85"/><text x="55" y="48" text-anchor="middle">T1 waits</text>
+<rect x="20" y="70" width="70" height="26" rx="5" class="f-accent" opacity=".85"/><text x="55" y="88" text-anchor="middle">T2 waits</text>
+<rect x="20" y="110" width="70" height="26" rx="5" class="f-accent" opacity=".85"/><text x="55" y="128" text-anchor="middle">T3 waits</text>
+<line x1="95" y1="43" x2="200" y2="80" class="s-line" stroke-width="1.5"/><line x1="95" y1="83" x2="200" y2="83" class="s-line" stroke-width="1.5"/><line x1="95" y1="123" x2="200" y2="86" class="s-line" stroke-width="1.5"/>
+<rect x="200" y="20" width="250" height="126" rx="8" class="f-card"/><rect x="200" y="20" width="250" height="126" rx="8" fill="none" class="s-hot" stroke-width="2.5"/>
+<text x="325" y="40" text-anchor="middle" font-weight="700">critical section (one at a time)</text>
+<rect x="270" y="65" width="110" height="34" rx="5" class="f-warn" opacity=".9"/><text x="325" y="87" text-anchor="middle">T0: sum += a[i]</text>
+<text x="325" y="128" text-anchor="middle" font-size="11">any block of code: many statements OK</text>
+<text x="530" y="75" text-anchor="middle" font-size="11">waiting time =</text><text x="530" y="92" text-anchor="middle" font-size="11">contention overhead</text>
+</g></svg><figcaption>A critical section is like a single-person room: correctness is guaranteed, but threads queue at the door.</figcaption></figure>
+
+<h3>Critical section applied to Pi <span class="src">p. 6</span></h3>
+<pre><code class="language-c">#pragma omp parallel for private(x)        // x: one copy per thread (fixes race 1)
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    #pragma omp critical                   // fixes race 2: one thread updates pi at a time
+    pi += 4.0 / (1.0 + x * x);
+}
+pi *= step;</code></pre>
+<p><b>Output:</b> <code>Pi = 3.141592653589874</code> (correct), time <b>0.443859 s</b>: about <b>154 times slower</b> than the serial 0.002883 s, because all one million updates queue for the same lock.</p>
+
+<h3>Second solution: atomic update <span class="src">p. 7</span></h3>
+<pre><code class="language-c">#pragma omp atomic
+expression;                 // a single memory update, e.g. sum += value;</code></pre>
+<ul>
+<li>Ensures a <b>specific memory update</b> (write, or read-modify-write) is done <b>atomically</b>, preventing race conditions.</li>
+<li><b>Only the memory update is atomic, not the entire statement.</b></li>
+<li><b>Faster than a critical section</b>: it minimizes locking overhead, and the compiler may use <b>optimized hardware instructions</b>.</li>
+<li><b>Best for simple operations</b> such as increments or accumulations in parallel regions.</li>
+</ul>
+<pre><code class="language-c">#pragma omp parallel for
+for (i = 0; i &lt; N; i++) {
+    #pragma omp atomic
+    sum += array[i];        // this update is atomic
+}</code></pre>
+<details class="explain"><summary>Explain simply: "only the memory update is atomic"</summary><div>
+<p>In <code>pi += 4.0 / (1.0 + x * x);</code> there are two kinds of work: computing the right-hand side (a division, a multiplication, an addition) and then updating <code>pi</code>. With <code>atomic</code>, threads still compute their right-hand sides at the same time; only the final "read pi, add, write pi" step is protected. It is like everybody preparing their deposit slip at their own desk, and only the moment of putting money into the shared box is one-at-a-time.</p></div></details>
+
+<h3>Atomic applied to Pi <span class="src">p. 8</span></h3>
+<pre><code class="language-c">#pragma omp parallel for private(x)
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    #pragma omp atomic                     // atomic update of the shared pi
+    pi += 4.0 / (1.0 + x * x);
+}
+pi *= step;</code></pre>
+<p><b>Output:</b> <code>Pi = 3.141592653589860</code> (correct), time <b>0.054652 s</b>: about <b>8 times faster than critical</b>, though still slower than serial because every iteration still synchronizes on <code>pi</code>.</p>
+
+<h3>atomic vs critical <span class="src">p. 9</span></h3>
+<table class="compare"><thead><tr><th></th><th><code>critical</code></th><th><code>atomic</code></th></tr></thead><tbody>
+<tr><td>What it protects</td><td>Completely general: can surround <b>any arbitrary block of code</b></td><td>Only the <b>memory update</b> (write or read-modify-write) in the <b>next instruction</b></td></tr>
+<tr><td>What it locks</td><td><b>Locks code segments</b></td><td><b>Locks data variables</b></td></tr>
+<tr><td>Execution</td><td>The whole block runs on one thread at a time</td><td>The statement is not atomic as a whole; only the update is</td></tr>
+<tr><td>Overhead</td><td>Higher (contention)</td><td><b>Much lower</b>; may use special hardware instructions</td></tr>
+<tr><td>Best for</td><td>Larger blocks with several operations on shared data</td><td>Simple increments / accumulations</td></tr>
+<tr><td>Pi time (slides)</td><td>0.443859 s</td><td>0.054652 s</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>For a <b>simple increment</b> of a shared variable, atomic and critical are <b>semantically equivalent</b> (same result), but atomic gives the compiler more opportunities for optimization (e.g. hardware instructions).</p></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Classic MCQ/T-F: "critical locks code segments, atomic locks data variables", "atomic has lower overhead", "only the memory update is atomic, not the whole statement", "use critical for larger blocks". In the race-condition essay, give critical and atomic as two of the fixes with this trade-off.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Putting several statements under <code>atomic</code>: it only covers one update statement; use <code>critical</code> for a block.</li>
+<li>Believing critical is wrong or unsafe. It is correct, just slow when contended.</li></ul></div>

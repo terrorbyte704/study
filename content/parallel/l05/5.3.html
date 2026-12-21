@@ -1,0 +1,113 @@
+<h3>Waiting for threads: <code>pthread_join</code> <span class="src">p. 17</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><code>pthread_join(thread, NULL)</code> <b>blocks the calling (main) thread until that specific child thread finishes</b> execution. It is the Pthreads way to synchronize: in a multithreaded program it is essential to wait for threads to complete before proceeding.</p></div>
+<pre><code class="language-c">pthread_join(child1, NULL);   // wait for the first child thread to finish
+pthread_join(child2, NULL);   // wait for the second child thread to finish</code></pre>
+<ul>
+<li>Main waits for both children (<code>child1</code> and <code>child2</code>) before continuing.</li>
+<li>The second parameter <code>NULL</code> means <b>no return value is expected</b> from the thread.</li>
+<li>Note: you pass the thread variable itself (<code>child1</code>), not its address — unlike <code>pthread_create(&amp;child1, …)</code>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 180" width="640" role="img" aria-label="Main thread blocked at join until both children finish">
+<g font-size="12">
+<text x="10" y="35" font-weight="700">main</text>
+<line x1="70" y1="30" x2="230" y2="30" class="s-accent" stroke-width="4"/>
+<line x1="230" y1="30" x2="470" y2="30" class="s-muted" stroke-width="4" stroke-dasharray="8 5"/>
+<text x="350" y="20" text-anchor="middle" font-size="11">blocked in pthread_join</text>
+<line x1="470" y1="30" x2="630" y2="30" class="s-accent" stroke-width="4"/>
+<rect x="490" y="40" width="130" height="20" rx="4" class="f-accent"/><text x="555" y="54" text-anchor="middle" font-size="11">"No more Children!"</text>
+<circle cx="100" cy="30" r="5" class="f-accent"/><circle cx="140" cy="30" r="5" class="f-accent"/>
+<text x="10" y="105" font-weight="700">child1</text><line x1="100" y1="35" x2="100" y2="100" class="s-muted" stroke-dasharray="3 3"/>
+<line x1="100" y1="100" x2="380" y2="100" class="s-accent2" stroke-width="4"/><text x="240" y="92" text-anchor="middle" font-size="11">"Function1 called"</text>
+<line x1="380" y1="100" x2="380" y2="30" class="s-accent2" stroke-dasharray="3 3"/>
+<text x="10" y="155" font-weight="700">child2</text><line x1="140" y1="35" x2="140" y2="150" class="s-muted" stroke-dasharray="3 3"/>
+<line x1="140" y1="150" x2="470" y2="150" class="s-warn" stroke-width="4"/><text x="300" y="142" text-anchor="middle" font-size="11">"Function2 called"</text>
+<line x1="470" y1="150" x2="470" y2="30" class="s-warn" stroke-dasharray="3 3"/>
+</g></svg><figcaption>Main resumes only after the <b>last</b> joined child ends, so its message is always printed last.</figcaption></figure>
+
+<h3>Code example for <code>pthread_join</code> <span class="src">p. 18</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+void *myfunc1(void *p) {                            // function for the first thread
+    printf("Function1 called \n");
+}
+void *myfunc2(void *p) {                            // function for the second thread
+    printf("Function2 called \n");
+}
+int main() {
+    pthread_t child1, child2;                       // declare two thread variables
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);   // create the first thread (myfunc1)
+    pthread_create(&amp;child2, NULL, myfunc2, NULL);   // create the second thread (myfunc2)
+    pthread_join(child1, NULL);                     // wait for child1 to finish
+    pthread_join(child2, NULL);                     // wait for child2 to finish
+    printf("No more Children!\n");                  // final message after all threads are done
+    return 0;
+}</code></pre>
+<table class="compare"><thead><tr><th>Part of the output</th><th>Guaranteed?</th></tr></thead><tbody>
+<tr><td>"Function1 called" and "Function2 called" both appear</td><td>✅ Yes — main waits for both</td></tr>
+<tr><td>Function1 before Function2</td><td>❌ No — the two children run concurrently; either can print first</td></tr>
+<tr><td>"No more Children!" is the <b>last</b> line</td><td>✅ Yes — it is after both joins</td></tr>
+</tbody></table>
+
+<h3>Many threads with arrays and loops <span class="src">p. 19</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+#define NUM_THREADS 4                           // number of threads
+
+void *hello(void *arg) {                        // executed by each thread
+    printf("Hello Thread\n");
+}
+int main() {
+    pthread_t tid[NUM_THREADS];                 // array to hold the thread IDs
+    for (int i = 0; i &lt; NUM_THREADS; i++)       // create NUM_THREADS threads
+        pthread_create(&amp;tid[i], NULL, hello, NULL);
+    for (int i = 0; i &lt; NUM_THREADS; i++)       // wait for all of them
+        pthread_join(tid[i], NULL);
+    return 0;
+}
+// Output: "Hello Thread" printed 4 times</code></pre>
+<p>Pattern to memorise: <b>one loop to create, a second loop to join</b>. Joining inside the creation loop would make the threads run one after another (no parallelism).</p>
+
+<h3>Multiple jobs with a shared counter <span class="src">p. 20</span></h3>
+<pre><code class="language-c">pthread_t tid[4];                 // array for 4 thread IDs
+int counter = 0;                  // GLOBAL counter: shared by all threads
+
+void *myfunc1(void *p) {
+    counter += 1;                                     // increment the job counter
+    printf("\n Job %d has started\n", counter);
+    for (int j = 0; j &lt; 10000; j++);                  // simulate work (delay loop)
+    printf("\n Job %d has finished\n", counter);      // reads counter AGAIN
+}
+int main() {
+    int i = 0;
+    while (i &lt; 4) {                                   // create 4 threads
+        pthread_create(&amp;tid[i], NULL, myfunc1, NULL);
+        i++;
+    }
+    pthread_join(tid[0], NULL);                       // wait for all threads
+    pthread_join(tid[1], NULL);
+    pthread_join(tid[2], NULL);
+    pthread_join(tid[3], NULL);
+    return 0;
+}</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/HtppJx2WU">https://onlinegdb.com/HtppJx2WU</a>. Sample output from the slide (<b>may vary</b> with system scheduling):</p>
+<pre><code class="language-text">Job 1 has started
+Job 2 has started
+Job 2 has finished
+Job 4 has started
+Job 3 has started
+Job 4 has finished
+Job 3 has finished</code></pre>
+<ul>
+<li>Threads are <b>started in order</b> but may <b>finish at different times</b> — thread execution is <b>asynchronous</b>.</li>
+<li>The number printed is the <b>current value of the shared <code>counter</code></b> at the moment of printing, not "which thread I am". That is why a "finished" line can show a different number than the same thread's "started" line, and numbers can repeat or be skipped.</li>
+<li>Several threads modify <code>counter</code> at once with no protection → this is the <b>race condition</b> that a mutex fixes (5.4).</li>
+</ul>
+<details class="explain"><summary>Explain simply: why can "Job 2 has finished" appear while job 1 is still running?</summary><div>
+<p>Think of one whiteboard with a number on it that four people keep updating. Person 1 writes "1" and starts working. Person 2 changes it to "2". When person 1 finishes and reads the board to announce "Job … finished", the board already says 2 (or more). Everyone reads the same board, so the announcements mix up.</p>
+</div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (2022–23 final)</div><p>MCQ: "A programmer forgot to call <code>join</code> on the child threads. The program ___". Answer: <b>may not show the correct result</b> — main can finish (and end the process) before the children complete. It is <b>not</b> a compilation error, not a guaranteed runtime error, and not "surely wrong" (on a lucky run the children may finish in time).</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Thinking <code>pthread_join</code> fixes races. It only makes main <b>wait</b>; it does not stop children from colliding with each other on shared data.</li>
+<li>Thinking join decides the order the children print in. It decides only when <b>main</b> continues.</li>
+</ul></div>

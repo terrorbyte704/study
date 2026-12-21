@@ -1,0 +1,303 @@
+=== mcq | sub=6.1 | src=gen | marks=1
+Q: According to the lecture, roughly what share of OpenMP use is <b>compiler directives</b>?
+- About 19 % || That is the share of library calls.
+- About 1 % || That is the share of environment variables.
+* About 80 % || Correct (p. 3): directives ~80 %, library ~19 %, env vars ~1 %.
+- Roughly 50 % || Not a figure from the slide.
+E: Directives dominate OpenMP programming.
+
+=== mcq | sub=6.1 | src=gen | marks=1
+Q: <code>CPU Get NumberOfCores, NumberOfLogicalProcessors</code> prints 4 and 8. What does this mean?
+* Hyperthreading is enabled on 4 cores || Correct (p. 7): 8 logical processors on 4 cores → 2 threads per core.
+- The CPU really has 8 physical cores || Physical cores = NumberOfCores = 4.
+- Only 4 threads can ever be created || You can create more threads; they just compete for the cores.
+- Half of the cores are disabled || Logical processors exceed cores because of hyperthreading.
+E: Keep threads equal to or slightly above the number of logical processors.
+
+=== tf | sub=6.1 | src=gen
+Q: OpenMP automatically detects dependencies in a loop and parallelizes only safe loops.
+ANS: false
+FIX: OpenMP will not parallelize (or detect) dependencies; the programmer is responsible for them.
+E: Slide p. 9: OpenMP will not detect dependencies, guarantee speedup, or provide freedom from data races.
+
+=== tf | sub=6.1 | src=gen
+Q: OpenMP lets the programmer separate a program into serial regions and parallel regions, and it hides stack management.
+ANS: true
+E: Slide p. 9 "OpenMP will" list.
+
+=== mcq | sub=6.1 | src=gen | marks=1
+Q: In the "old way" Pthreads program, why is <code>pthread_create(&amp;threads[i], NULL, run, &amp;i)</code> error-prone?
+- The function run has the wrong name || The name is fine; the problem is the argument.
+- Threads cannot receive any argument values || Threads can receive a void* argument.
+- pthread_join is called too early || The joins are in a separate loop after all creates.
+* All threads read the same changing i || Correct: main keeps changing i, so threads may read wrong or repeated IDs.
+E: Slide p. 11: "Passing &amp;i and dereferencing threadID is error-prone."
+
+=== essay | sub=6.1 | src=gen | marks=2
+Q: Why was OpenMP introduced when Pthreads already existed? Give the motivation from the lecture.
+R: Pthreads libraries are hard to use: many calls for initialization, synchronization, creation, condition variables
+R: programmer must code with multiple threads in mind
+R: synchronization adds a new dimension of program correctness
+R: Pthreads needs manual creation, error-prone argument passing (&amp;i), typecasting and memory management
+R: OpenMP is high-level: directives on serial code, threads handled by the runtime
+M: <p>Pthreads is hard to use: it needs many library calls for initialization, synchronization, thread creation and condition variables, and the programmer must write the code with multiple threads in mind; synchronization between threads adds a new dimension of correctness. Even a hello-world needs manual thread creation, error-prone argument passing (<code>&amp;i</code>), explicit typecasting and careful memory management. OpenMP avoids these complications: the programmer adds <code>#pragma omp</code> directives to serial code and the runtime creates, numbers and joins the threads.</p>
+E: Slides pp. 10–11.
+
+=== mcq | sub=6.2 | src=past:220 Q-omp-procs | marks=1
+Q: In a <b>sequential</b> part of an OpenMP program: <code>n = omp_get_num_procs(); m = omp_get_num_threads();</code> If n = 4, then…
+- m must be equal to n || In a sequential part only one thread exists.
+* m must be smaller than n || Correct: m = 1, since only the master thread runs a sequential part.
+- m must be larger than n || The team in a serial part has a single thread.
+- m cannot be determined in advance || It is always 1 outside a parallel region.
+E: 2022–23 final (options reconstructed). Sequential region → only the master thread → team size 1.
+
+=== mcq | sub=6.2 | src=twin:220 Q-omp-procs | marks=1
+Q: A machine has 8 processors. Inside <code>#pragma omp parallel num_threads(3)</code>, a thread calls <code>omp_get_num_procs()</code> and <code>omp_get_thread_num()</code>. Which pair of values is possible?
+- 3 and 10 || num_procs reports 8 processors, and ID 10 does not exist in a team of 3.
+* 8 and 2 || Correct: 8 processors are available, and 2 is a valid ID in a team of 3.
+- 3 and 8 || num_procs reports processors (8); ID 8 doesn't exist in a 3-thread team.
+- 8 and 3 || ID 3 would need at least 4 threads.
+E: num_procs = hardware processors; thread_num = my ID in 0 … team−1.
+
+=== mcq | sub=6.2 | src=gen | marks=1
+Q: In <code>#pragma omp parallel num_threads(4) shared(list)</code>, what is <code>parallel</code>?
+- A clause || num_threads(4) and shared(list) are the clauses.
+- The required prefix || The required prefix is #pragma omp.
+- An environment variable || It is part of a compiler directive.
+* The directive name || Correct (p. 16): it comes right after #pragma omp and before any clause.
+E: #pragma omp + directive-name + optional clauses.
+
+=== tf | sub=6.2 | src=gen
+Q: Clauses in an OpenMP directive can appear in any order and may be repeated unless otherwise restricted.
+ANS: true
+E: Slide p. 16.
+
+=== blank | sub=6.2 | src=gen
+Q: To compile an OpenMP program with g++, add the flag ______.
+ANS: -fopenmp | fopenmp
+E: Slide p. 18: g++ -fopenmp example.cpp -o check_openmp.
+
+=== blank | sub=6.2 | src=gen
+Q: Complete the segment that sets the number of threads equal to the available processors: <code>omp_set_num_threads(______);</code>
+ANS: omp_get_num_procs() | omp_get_num_procs
+E: Slide p. 49 practice.
+
+=== mcq | sub=6.2 | src=gen | marks=1
+Q: What does <code>omp_get_thread_num()</code> return?
+* The ID of the calling thread || Correct (p. 13): master = 0, others numbered sequentially.
+- The number of available processors || That is omp_get_num_procs().
+- The maximum number of threads || That is omp_get_max_threads().
+- The wall-clock time in seconds || That is omp_get_wtime().
+E: "Which thread am I?"
+
+=== tf | sub=6.2 | src=gen
+Q: If <code>omp_set_num_threads()</code> is not called, an OpenMP parallel region always runs with exactly one thread.
+ANS: false
+FIX: OpenMP then uses the default number of threads, typically the number recommended by the multi-core CPU (usually the number of cores).
+E: Slide p. 13.
+
+=== mcq | sub=6.3 | src=gen | marks=1
+Q: Which clause gives each thread its own copy <b>initialized with the value from before the region</b>?
+- private || private copies are uninitialized.
+- lastprivate || lastprivate copies the last iteration's value OUT after the region.
+* firstprivate || Correct (p. 21).
+- shared || shared has one copy for all threads.
+E: firstprivate = private + initialized from outside.
+
+=== mcq | sub=6.3 | src=gen | marks=1
+Q: <code>int x = 0;</code> then <code>#pragma omp parallel for lastprivate(x)</code> over <code>for (int i = 0; i &lt; 10; i++) x = i;</code>. What is x after the loop?
+- 0 || lastprivate copies the last iteration's value back.
+- 10 || The loop stops at i = 9.
+- Unpredictable || lastprivate makes it deterministic: the last iteration's value.
+* 9 || Correct: the last iteration is i = 9.
+E: Twin of slide p. 22 (i &lt; 4 → 3).
+
+=== tf | sub=6.3 | src=gen
+Q: A variable declared <code>private</code> keeps the value it had before the parallel region.
+ANS: false
+FIX: A private variable is uninitialized inside the parallel region; use firstprivate to start from the outer value.
+E: Slide p. 20.
+
+=== tf | sub=6.3 | src=gen
+Q: With <code>reduction(+:sum)</code>, each thread adds to its own copy of <code>sum</code>, and the copies are combined into the original <code>sum</code> at the end.
+ANS: true
+E: Slide p. 23.
+
+=== calc | sub=6.3 | src=gen | marks=1
+Q: <p>What does this print, regardless of the number of threads?</p><pre><code class="language-c">int sum = 0;
+#pragma omp parallel for reduction(+:sum)
+for (int i = 0; i &lt; 100; i++)
+    sum += i;
+printf("%d", sum);</code></pre>
+ANS: sum = 4950
+S: <ol class="steps"><li><b>Given:</b> i = 0 … 99, each added once.</li><li><b>Formula:</b> $N(N-1)/2$ with $N = 100$.</li><li><b>Substitute:</b> $100 \times 99 / 2$.</li><li><b>Compute:</b> $4950$.</li></ol>
+E: Reduction gives the same result as the serial loop.
+
+=== calc | sub=6.3 | src=gen | marks=1
+Q: <p>The p. 24 program (each thread adds its <code>omp_get_thread_num()</code> to <code>shared_var</code> inside <code>#pragma omp critical</code>) runs with <b>6</b> threads. What is "Final shared_var"?</p>
+ANS: shared_var = 15
+S: <ol class="steps"><li><b>Given:</b> IDs 0, 1, 2, 3, 4, 5.</li><li><b>Formula:</b> $T(T-1)/2$ with $T = 6$.</li><li><b>Compute:</b> $6 \times 5 / 2 = 15$.</li></ol>
+E: With 8 threads (slide) it is 28.
+
+=== mcq | sub=6.3 | src=gen | marks=1
+Q: <code>int x = 5;</code> then <code>#pragma omp parallel firstprivate(x) num_threads(3) { printf("%d ", x); }</code>. What is printed?
+- 0 1 2 || That would be printing thread IDs.
+* 5 5 5 || Correct: each of the 3 threads starts with its own copy initialized to 5.
+- 5 || The block runs once per thread, so three times.
+- garbage values || firstprivate initializes; private would not.
+E: firstprivate output twin (slide p. 21).
+
+=== mcq | sub=6.4 | src=gen | marks=1
+Q: Which statement about <code>#pragma omp atomic</code> is correct?
+- It protects a whole block of statements together || It protects a single update statement only.
+- It makes the evaluation of expr atomic || Only the update of the variable is atomic; expr evaluation is not.
+* It protects a single scalar variable update || Correct (p. 26): "critical sections on the cheap".
+- It works only inside for loops || It can be used with any OpenMP construct.
+E: Forms: var = var op expr, var op= expr, var++, var--.
+
+=== mcq | sub=6.4 | src=gen | marks=1
+Q: Which explicit-locking function <b>acquires</b> the lock for one thread?
+* omp_set_lock() || Correct: set = acquire (see the p. 36 code).
+- omp_init_lock() || It only initializes the lock.
+- omp_unset_lock() || It releases the lock.
+- omp_test_lock() || It only tries to set the lock without waiting.
+E: init → set → unset → destroy (slide p. 35 descriptions are shifted by one line).
+
+=== tf | sub=6.4 | src=gen
+Q: Named critical sections with the same name are mutually exclusive only among themselves, while unnamed critical sections are mutually exclusive across the whole program.
+ANS: true
+E: Slide p. 34.
+
+=== tf | sub=6.4 | src=gen
+Q: Critical sections give finer-grained control and lower overhead than explicit locks.
+ANS: false
+FIX: Critical sections are easier but global with less control and may have more overhead; explicit locks give fine-grained control and suit larger, complex synchronization.
+E: Slide p. 37 comparison.
+
+=== blank | sub=6.4 | src=gen
+Q: A point in the program that all threads must reach before any thread may proceed is a ______.
+ANS: barrier | omp barrier | #pragma omp barrier
+E: Slide p. 32.
+
+=== calc | sub=6.4 | src=gen | marks=1
+Q: <p><code>int sum = 3;</code> then a parallel region with <b>8</b> threads executes <code>#pragma omp atomic</code> <code>sum += 1;</code>. What is sum after the region?</p>
+ANS: sum = 11
+S: <ol class="steps"><li><b>Given:</b> start 3, 8 threads, +1 each, atomic.</li><li><b>Atomic:</b> no update is lost.</li><li><b>Compute:</b> $3 + 8 = 11$.</li></ol>
+E: Atomic makes the shared update safe.
+
+=== essay | sub=6.4 | src=gen | marks=3
+Q: Explain how a race condition can be solved in OpenMP. Describe at least three tools and when each is appropriate.
+R: race condition: threads update a shared variable concurrently; result depends on timing
+R: critical: one thread at a time in a block; easy, global; small sections
+R: atomic: single scalar update, cheaper (dedicated instruction); expr not atomic
+R: explicit locks: omp_init/set/unset/destroy_lock; fine-grained, complex cases
+R: reduction clause: private copies combined at the end, no lock needed for accumulations
+M: <p>A race condition occurs when several threads read and write a <b>shared</b> variable at the same time, so updates can be lost and the result depends on timing (e.g. <code>sum += 10</code> with <code>shared(sum)</code>). OpenMP offers:</p><ul><li><b><code>#pragma omp critical</code></b>: only one thread at a time executes the block; easy and global, good for small sections.</li><li><b><code>#pragma omp atomic</code></b>: protects a single scalar update such as <code>sum += 1</code>; cheaper than critical (often one instruction), but only the update is atomic.</li><li><b>Explicit locks</b>: <code>omp_init_lock</code>, <code>omp_set_lock</code> before and <code>omp_unset_lock</code> after the shared update, <code>omp_destroy_lock</code> at the end; fine-grained control for complex synchronization.</li><li><b><code>reduction(+:sum)</code></b>: each thread accumulates into a private copy and OpenMP combines the copies at the end.</li></ul>
+E: Instructor note: an essay on solving race conditions is likely.
+
+=== mcq | sub=6.5 | src=past:220 Q-omp-single | marks=1
+Q: <code>#pragma omp single</code> means that the next block…
+* will work on any one of the threads, but one thread only || Correct (p. 30): not necessarily the master; others wait.
+- will work on the master thread only, never on others || That is #pragma omp master.
+- will work on all threads of the team || That is the default inside a parallel region.
+- will work on each thread, one after another in ID order || It runs once in total, not once per thread.
+E: 2022–23 final (options reconstructed). single = any one thread; master = thread 0.
+
+=== mcq | sub=6.5 | src=past:220 Q-omp-camel | marks=1
+Q: Which output is possible?
+<pre><code class="language-c">printf("This ");
+#pragma omp parallel num_threads(2)
+{
+    printf("has ");
+    printf("camel ");
+}
+#pragma omp single
+printf("a hump");</code></pre>
+- This camel has camel has a hump || Each thread prints "has" before its "camel", so the region cannot start with "camel".
+- This has camel a hump has camel || The region ends with an implicit barrier before "a hump" is printed.
+* This has camel has camel a hump || Correct: "This" once, each of 2 threads prints "has camel", then single prints "a hump" once.
+- This has camel has camel a hump a hump || single runs the statement by one thread only, once.
+E: 2022–23 final (options reconstructed). Serial ×1, region × threads, single ×1.
+
+=== mcq | sub=6.5 | src=twin:220 Q-omp-camel | marks=1
+Q: Which output is possible?
+<pre><code class="language-c">printf("A ");
+#pragma omp parallel num_threads(3)
+{
+    printf("B ");
+}
+#pragma omp single
+printf("C");</code></pre>
+- A B C || The parallel line is printed by each of the 3 threads.
+* A B B B C || Correct: A once, B three times, C once.
+- A B B B C C C || single prints "C" only once.
+- B B B A C || "A" is serial code before the region, so it comes first.
+E: num_threads(k) → the region's text appears k times.
+
+=== tf | sub=6.5 | src=gen
+Q: With <code>#pragma omp master</code>, the other threads in the parallel region wait until the master thread finishes the block.
+ANS: false
+FIX: With master, the other threads do not wait (no synchronization); it is single whose other threads wait.
+E: Slide p. 30.
+
+=== mcq | sub=6.5 | src=gen | marks=1
+Q: What is the purpose of <code>#pragma omp parallel if(n &gt; 5)</code>?
+- Create exactly 5 threads || That would be num_threads(5).
+- Run the region only on threads with ID above 5 || The if clause tests an expression, not thread IDs.
+- Repeat the region 5 times || The region runs once (per thread in the team).
+* Disable parallelism for small inputs || Correct (p. 28): if the condition is false, the region is not multithreaded.
+E: if = granularity control; num_threads = thread count for this region.
+
+=== blank | sub=6.5 | src=gen
+Q: To run two independent computations on different threads, put each in a <code>#pragma omp section</code> inside a <code>#pragma omp ______</code> block.
+ANS: sections
+E: Slide p. 27.
+
+=== mcq | sub=6.6 | src=gen | marks=1
+Q: What happens at the end of a parallel region in the fork-join model?
+- All threads continue independently past the region || Only the master continues.
+* Implicit barrier, then only the master goes on || Correct (pp. 40–41).
+- The worker threads are destroyed at once || With a thread pool they are kept and spin waiting.
+- The master waits for thread 1 only, then continues || The barrier involves every thread in the team.
+E: Fork → team works → implicit barrier (join) → master continues.
+
+=== tf | sub=6.6 | src=gen
+Q: OpenMP implementations use a thread pool, so the full cost of creating and destroying threads is not paid for every parallel region.
+ANS: true
+E: Slide p. 43.
+
+=== tf | sub=6.6 | src=gen
+Q: Creating many more threads than CPU cores always improves performance because more work runs in parallel.
+ANS: false
+FIX: Excess threads degrade performance: frequent context switches (saving/restoring thread states), memory and resource overhead.
+E: Slides pp. 43 and 48.
+
+=== calc | sub=6.6 | src=gen | marks=1
+Q: <p>A program prints "Start" (serial), then has a parallel region with <code>num_threads(3)</code> that prints one line per thread, then prints "Middle" (serial), then a region with <code>num_threads(5)</code> printing one line per thread, then "End" (serial). How many lines are printed?</p>
+ANS: Lines = 11
+S: <ol class="steps"><li><b>Serial:</b> 3 lines.</li><li><b>Regions:</b> $3 + 5 = 8$ lines.</li><li><b>Total:</b> $3 + 8 = 11$.</li></ol>
+E: Serial ×1, region × number of threads (slide p. 39 example gives 13).
+
+=== calc | sub=6.6 | src=gen | marks=1
+Q: <p>With <code>omp_set_nested(1)</code>, an outer region with <code>num_threads(3)</code> prints "Outer" once per thread, and inside it a region with <code>num_threads(2)</code> prints "Inner" once per thread. How many "Inner" lines are printed?</p>
+ANS: Inner lines = 6
+S: <ol class="steps"><li><b>Given:</b> 3 outer threads, each forks 2 inner threads.</li><li><b>Compute:</b> $3 \times 2 = 6$.</li></ol>
+E: Nested regions multiply (slide p. 47: 2 × 2 = 4).
+
+=== mcq | sub=6.6 | src=gen | marks=1
+Q: Which is listed in the lecture as a good use case for nested parallelism?
+* QuickSort with recursive parallel calls || Correct (p. 48): each recursive call spawns new parallel tasks.
+- Printing a single message once from one thread || That needs single, not nesting.
+- A loop with only 4 iterations || Too small; nesting only adds overhead.
+- Reading one input file || That is a single-thread task.
+E: Use cases: matrix multiplication, QuickSort, multi-level simulations.
+
+=== essay | sub=6.6 | src=gen | marks=2
+Q: Describe the fork-join execution model of OpenMP and explain why OpenMP uses a thread pool.
+R: program starts with a single master thread executing serial parts
+R: at a parallel region the master forks a team and becomes its master; code duplicated, all threads execute it
+R: end of region: implicit barrier, only master continues (join)
+R: thread pool: threads created once and reused; workers spin waiting on the next fork
+R: avoids creation/destruction overhead each region; too many threads → context-switch overhead
+M: <p>An OpenMP program begins with one <b>master thread</b> that runs the serial parts. When it reaches a parallel region it <b>forks</b> a team of threads (by default one per core) and becomes the team's master; the block is duplicated and every thread executes it. At the end of the region there is an <b>implicit barrier</b>: the threads synchronize and only the master continues (<b>join</b>). This alternates serial and parallel parts.</p><p>Creating and destroying threads for every region would be expensive, so implementations keep a <b>thread pool</b>: threads are created once and reused, and worker threads spin waiting for the next fork. The pool size should not greatly exceed the cores, because excess threads cause context switches and memory overhead.</p>
+E: Slides pp. 38–44.

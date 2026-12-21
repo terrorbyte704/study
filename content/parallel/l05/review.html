@@ -1,0 +1,106 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>MCQ / True-False (30 marks) + Essay (10 marks)</b>, and the notes stress <b>Pthreads code tracing</b> ("probable output") and an essay on <b>how to solve a race condition</b>. The past final (220) asked <b>four</b> questions here: sleep-order output, forgotten <code>join</code>, local variables and mutexes, and a pointer-argument trace. Expect <b>3–5 MCQ / T-F marks</b> and possibly the race-condition essay.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Sleep order + join</td><td>MCQ "probable output": shorter sleeper prints first → <b>Good day The main</b></td><td>220 Q-pthreads-sleep</td></tr>
+<tr><td>Forgotten join</td><td>MCQ: the program <b>may not show the correct result</b></td><td>220 Q-pthreads-join</td></tr>
+<tr><td>Local variables vs mutex</td><td>T/F: only local variables → <b>no mutex needed</b> (false statement)</td><td>220 Q-pthreads-local</td></tr>
+<tr><td>Passing values by pointer</td><td>MCQ trace: global <code>i = 6</code>, copy, <code>i++</code>, add → <b>13 7</b></td><td>220 Q-pthreads-pointer</td></tr>
+<tr><td>Race condition fix</td><td>Essay: mutex init → lock → unlock → destroy; forgotten unlock = deadlock</td><td>likely (instructor note)</td></tr>
+<tr><td><code>pthread_create</code> arguments</td><td>MCQ: 2nd arg <code>NULL</code> = default attributes; 3rd = function</td><td>likely</td></tr>
+<tr><td>Pthreads vs OpenMP</td><td>MCQ / T-F: low-level 1995 vs high-level 1997; both shared memory</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>Without <code>pthread_join</code> main may finish first; <code>exit(0)</code> in main kills every thread (premature termination).</li>
+<li><code>pthread_join(t, NULL)</code> blocks main until <code>t</code> ends; <code>NULL</code> = no return value wanted.</li>
+<li>Join fixes when <b>main</b> continues, not the order of the children: children print in any order, main's line after the joins is last.</li>
+<li><b>Race condition</b> = the result depends on the timing / order of threads (e.g. shared counter).</li>
+<li>Mutex order: <b>init → lock → unlock → destroy</b>. Forgetting unlock → <b>deadlock</b> (Job 1 only, then freeze).</li>
+<li>Only <b>shared</b> data (globals) needs a mutex; local variables are private to each thread.</li>
+<li>A dummy loop or <code>sleep</code> before exit only gives the child time; it is not a guarantee.</li>
+<li>Parallelizable loop = no iteration uses another iteration's result.</li>
+<li>Threads of one process <b>share memory</b>. Pthreads (POSIX, low-level, 1995) vs OpenMP (high-level, 1997); mixing them → poor performance.</li>
+</ul>
+
+<h3>📐 API calls to write from memory</h3>
+<table class="compare"><thead><tr><th>Purpose</th><th>Call</th></tr></thead><tbody>
+<tr><td>Header</td><td><code>#include &lt;pthread.h&gt;</code></td></tr>
+<tr><td>Create</td><td><code>pthread_create(&amp;tid, NULL, func, arg);</code> (ID, attributes, function, argument)</td></tr>
+<tr><td>Thread function</td><td><code>void *func(void *p)</code></td></tr>
+<tr><td>Wait</td><td><code>pthread_join(tid, NULL);</code></td></tr>
+<tr><td>Mutex</td><td><code>pthread_mutex_t lock;</code> <code>pthread_mutex_init(&amp;lock, NULL);</code> <code>_lock</code> / <code>_unlock(&amp;lock);</code> <code>pthread_mutex_destroy(&amp;lock);</code></td></tr>
+<tr><td>Read the argument</td><td><code>int num = *(int *) p;</code></td></tr>
+<tr><td>Sleep</td><td>Unix <code>sleep(s)</code>, <code>usleep(µs)</code> in <code>&lt;unistd.h&gt;</code>; Windows <code>Sleep(ms)</code> in <code>&lt;windows.h&gt;</code></td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Pointer trace (220 final)</div>
+<ol class="steps"><li><b>Given:</b> global <code>i = 6</code>; main passes <code>&amp;i</code>.</li><li><code>num = *pp</code> copies 6.</li><li><code>i++</code> makes <code>i = 7</code> (num is still 6).</li><li><code>num = num + i = 6 + 7 = 13</code>.</li></ol>
+<div class="verdict">Prints <b>13 7</b>. If <code>i++</code> came before <code>num = *pp</code>, num would start at 7 and print 14 7.</div></div>
+
+<h3>⚖️ Output-tracing rules</h3>
+<table class="compare"><thead><tr><th>Situation</th><th>Result</th></tr></thead><tbody>
+<tr><td>main prints, <code>exit(0)</code>, no join</td><td>usually only main's text</td></tr>
+<tr><td>child <code>sleep(1)</code>, main <code>sleep(2)</code>, then join</td><td>child first: "Good day The main"</td></tr>
+<tr><td>child sleeps longer than main, but main joins</td><td>main's text, then child's ("Start Done")</td></tr>
+<tr><td>child sleeps longer, main <code>exit(0)</code> without join</td><td>only main's text ("Parent")</td></tr>
+<tr><td>shared counter, no mutex</td><td>likely wrong value</td></tr>
+<tr><td>lock without unlock</td><td>deadlock after the first job</td></tr>
+<tr><td>mutex + join: 5 threads add 3 to 10</td><td>always 25</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>With only local variables in threads, mutexes are needed to avoid faulty values.</td><td>Local variables are private; mutexes are only for shared data.</td></tr>
+<tr><td>Forgetting join gives a compilation error / surely a wrong result.</td><td>It compiles; the program <b>may not</b> show the correct result.</td></tr>
+<tr><td>After joining both children, "Function1" always prints before "Function2".</td><td>Children run concurrently; only main's final line is guaranteed last.</td></tr>
+<tr><td>A dummy loop in main guarantees the child finishes.</td><td>It only gives the child time; use <code>pthread_join</code>.</td></tr>
+<tr><td>Without a mutex the counter is correct, just slower.</td><td>Without a mutex the result is likely wrong (race condition).</td></tr>
+<tr><td>Mixing Pthreads and OpenMP is recommended.</td><td>Mixing them may give poor performance.</td></tr>
+<tr><td>Each thread has its own private memory space.</td><td>Threads of one process share the same memory.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Explain how to solve a race condition in a Pthreads program with a shared counter." (3 marks)</summary><div>
+<ul>
+<li>Race condition: several threads update shared data at once, so the result depends on timing and updates are lost.</li>
+<li>Find the critical section (the code that touches the shared counter).</li>
+<li>Initialize a mutex before creating threads; lock before and unlock after the critical section, so one thread at a time enters.</li>
+<li>Destroy the mutex after joining all threads. Keep the critical section short; lock in the same order.</li>
+<li>Forgetting unlock → deadlock: the other threads wait forever. Where possible use local variables (no sharing, no race).</li>
+</ul>
+<pre><code class="language-c">pthread_mutex_t lock;
+int counter = 0;
+void *job(void *p) {
+    pthread_mutex_lock(&amp;lock);
+    counter += 1;              /* critical section */
+    pthread_mutex_unlock(&amp;lock);
+    return NULL;
+}
+int main() {
+    pthread_t t[4];
+    pthread_mutex_init(&amp;lock, NULL);
+    for (int k = 0; k &lt; 4; k++) pthread_create(&amp;t[k], NULL, job, NULL);
+    for (int k = 0; k &lt; 4; k++) pthread_join(t[k], NULL);
+    pthread_mutex_destroy(&amp;lock);
+    printf("%d\n", counter);   /* always 4 */
+}</code></pre></div></details>
+<details class="explain"><summary>"Compare Pthreads and OpenMP and say when to choose each." (2 marks)</summary><div>
+<ul>
+<li>Pthreads: POSIX standard, low-level, general use, 1995; programmer creates threads, divides tasks and synchronizes (mutexes, condition variables).</li>
+<li>OpenMP: high-level API, scientific computing, 1997.</li>
+<li>Both are shared-memory models; mixing them may give poor performance.</li>
+<li>Choose Pthreads for fine-grained control; OpenMP for a simple way to parallelize loops and large computations.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>No join → may not show the correct result.</li>
+<li><code>exit(0)</code> in main kills children.</li>
+<li>Shorter sleep prints first; join keeps main alive.</li>
+<li>Mutex: init → lock → unlock → destroy.</li>
+<li>No unlock → deadlock.</li>
+<li>Locals need no mutex; globals do.</li>
+<li><code>*(int *) p</code> copies the value at that moment.</li>
+<li><code>pthread_create</code>: ID, attr (NULL = default), function, arg.</li>
+</ul>

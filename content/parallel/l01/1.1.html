@@ -1,0 +1,64 @@
+<h3>Why parallelism? <span class="src">p. 7</span></h3>
+<div class="grid">
+<div class="tile"><h4>Then: one at a time</h4><p>Historically, processors executed instructions <b>sequentially</b>, one after another, which led to delays.</p></div>
+<div class="tile"><h4>Now: many at once</h4><p>Modern processors are designed to execute <b>multiple instructions simultaneously</b>, improving execution speed and efficiency through parallelism.</p></div>
+<div class="tile"><h4>Multiple cores</h4><p>Modern processors often have <b>multiple cores</b>, each able to run <b>its own instruction stream</b>, so applications run in parallel across cores.</p></div>
+</div>
+<p>The slide previews three reasons that the rest of the lecture explains:</p>
+<table class="compare"><thead><tr><th>Reason</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Frequency can't grow forever</td><td>Increasing processor and memory frequencies <b>indefinitely is not feasible</b>, so parallelism is used to boost computational power.</td></tr>
+<tr><td>Power</td><td>Parallelism manages <b>power consumption</b> more efficiently, avoiding the downsides of simply increasing processor speed.</td></tr>
+<tr><td>It works and sells</td><td>Parallelism has become the <b>standard</b> in computing because it is effective and <b>commercially viable</b>.</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: what "instruction stream" and "core" mean</summary><div>
+<p>A program is a long list of small commands (load a number, multiply, store the result). That list, executed in order, is an <b>instruction stream</b>. A <b>core</b> is one complete "worker" inside the chip that can read and run one such list.</p>
+<p>A 4-core chip is like a kitchen with 4 cooks: each cook follows their own recipe at the same time, instead of one cook doing every recipe in turn.</p></div></details>
+
+<h3>Some history <span class="src">pp. 8–9</span></h3>
+<p>Parallel computing was introduced to meet the <b>increasing demand for computational power in scientific research</b>.</p>
+<figure class="fig"><svg viewBox="0 0 700 190" width="700" role="img" aria-label="Timeline of parallel machines from 1971 to 2019">
+<g font-size="11">
+<line x1="30" y1="95" x2="680" y2="95" class="s-line" stroke-width="2"/>
+<rect x="30" y="14" width="330" height="22" rx="5" class="f-accent" opacity=".18"/><text x="40" y="30" font-weight="700">1970s+: "Supercomputers" for scientific computing</text>
+<rect x="400" y="14" width="280" height="22" rx="5" class="f-accent2" opacity=".18"/><text x="410" y="30" font-weight="700">Early '90s+: databases / web services</text>
+<circle cx="60" cy="95" r="6" class="f-accent"/><text x="60" y="80" text-anchor="middle" font-weight="700">1971</text><text x="60" y="118" text-anchor="middle">C.mmp (CMU)</text><text x="60" y="132" text-anchor="middle">16 PDP-11 procs</text>
+<circle cx="200" cy="95" r="6" class="f-accent"/><text x="200" y="80" text-anchor="middle" font-weight="700">1984</text><text x="200" y="118" text-anchor="middle">Cray XMP</text><text x="200" y="132" text-anchor="middle">4 vector procs</text>
+<circle cx="320" cy="95" r="6" class="f-accent"/><text x="320" y="80" text-anchor="middle" font-weight="700">1987</text><text x="320" y="118" text-anchor="middle">Thinking Machines CM-2</text><text x="320" y="132" text-anchor="middle">65,536 1-bit procs +</text><text x="320" y="146" text-anchor="middle">2048 FP co-processors</text>
+<circle cx="460" cy="95" r="6" class="f-accent2"/><text x="460" y="80" text-anchor="middle" font-weight="700">1997</text><text x="460" y="118" text-anchor="middle">Sun Enterprise 10000</text><text x="460" y="132" text-anchor="middle">16 UltraSPARC-II</text>
+<circle cx="580" cy="95" r="6" class="f-accent2"/><text x="580" y="80" text-anchor="middle" font-weight="700">"today"</text><text x="580" y="118" text-anchor="middle">Oracle Supercluster M7</text><text x="580" y="132" text-anchor="middle">4 × 32-core SPARC M2</text>
+<circle cx="665" cy="95" r="6" class="f-hot"/><text x="665" y="80" text-anchor="middle" font-weight="700">2019</text><text x="660" y="118" text-anchor="middle" class="f-hot">RIP: killed by</text><text x="660" y="132" text-anchor="middle" class="f-hot">cloud computing</text>
+<text x="200" y="172" text-anchor="middle">Bridges (Pittsburgh Supercomputer Center): 800+ compute nodes, heterogeneous structure</text>
+</g></svg><figcaption>Two driving applications: scientific computing (1970s) and databases handling millions of transactions per second for web services (early '90s). pp. 8–9.</figcaption></figure>
+<table class="compare"><thead><tr><th>Machine</th><th>Year</th><th>Parallelism</th></tr></thead><tbody>
+<tr><td>C.mmp at CMU</td><td>1971</td><td>16 PDP-11 processors</td></tr>
+<tr><td>Cray XMP</td><td>c. 1984</td><td>4 <b>vector</b> processors</td></tr>
+<tr><td>Thinking Machines CM-2</td><td>c. 1987</td><td>65,536 1-bit processors + 2048 floating-point co-processors</td></tr>
+<tr><td>Bridges (Pittsburgh Supercomputer Center)</td><td>—</td><td>800+ compute nodes, <b>heterogeneous</b> structure</td></tr>
+<tr><td>Sun Enterprise 10000</td><td>c. 1997</td><td>16 UltraSPARC-II processors (database era)</td></tr>
+<tr><td>Oracle Supercluster M7</td><td>"today"</td><td>4 × 32-core SPARC M2 processors; line ended ("RIP") in 2019, killed by <b>cloud computing</b></td></tr>
+</tbody></table>
+
+<h3>Single-processor performance, 1985–2003 <span class="src">pp. 10–12</span></h3>
+<p>Before multiprocessors became mainstream, single processors had been getting <b>exponentially faster</b> "since forever". The slide's plot uses a <b>log scale</b>: a straight rising line means exponential growth (about 0.1 → 1000, i.e. roughly ×10,000 from 1985 to 2003).</p>
+<figure class="fig"><svg viewBox="0 0 520 230" width="520" role="img" aria-label="Log-scale plot of single processor performance rising in a straight line 1985 to 2003">
+<g font-size="11">
+<line x1="60" y1="20" x2="60" y2="190" class="s-line"/><line x1="60" y1="190" x2="500" y2="190" class="s-line"/>
+<text x="54" y="194" text-anchor="end">0.1</text><text x="54" y="160" text-anchor="end">1</text><text x="54" y="126" text-anchor="end">10</text><text x="54" y="92" text-anchor="end">100</text><text x="54" y="58" text-anchor="end">1000</text><text x="54" y="24" text-anchor="end">10000</text>
+<line x1="60" y1="156" x2="500" y2="156" class="s-muted" stroke-dasharray="3 4"/><line x1="60" y1="122" x2="500" y2="122" class="s-muted" stroke-dasharray="3 4"/><line x1="60" y1="88" x2="500" y2="88" class="s-muted" stroke-dasharray="3 4"/><line x1="60" y1="54" x2="500" y2="54" class="s-muted" stroke-dasharray="3 4"/>
+<text x="80" y="210">1985</text><text x="180" y="210">1989</text><text x="280" y="210">1993</text><text x="380" y="210">1997</text><text x="470" y="210">2003</text>
+<line x1="85" y1="176" x2="485" y2="52" class="s-accent" stroke-width="3"/>
+<circle cx="85" cy="176" r="4" class="f-accent"/><circle cx="150" cy="160" r="4" class="f-accent"/><circle cx="215" cy="138" r="4" class="f-accent"/><circle cx="280" cy="118" r="4" class="f-accent"/><circle cx="345" cy="96" r="4" class="f-accent"/><circle cx="410" cy="80" r="4" class="f-accent"/><circle cx="485" cy="52" r="4" class="f-accent"/>
+<text x="250" y="60" class="f-accent" font-weight="700">exponentially faster</text>
+</g></svg><figcaption>Straight line on a log axis = exponential growth (redrawn from p. 10; image credit on slide: Olukotun and Hammond, ACM Queue 2005).</figcaption></figure>
+<p><b>Why?</b> Four technology improvements <span class="src">p. 11</span>:</p>
+<div class="grid two">
+<div class="tile"><h4>1. Wider data paths</h4><p>4 bit → 8 bit → 16 bit → 32 bit → 64 bit. More bits handled per operation.</p></div>
+<div class="tile"><h4>2. More efficient pipelining</h4><p>e.g. 3.5 Cycles Per Instruction (CPI) → 1.1 CPI. Fewer clock cycles per instruction.</p></div>
+<div class="tile"><h4>3. Exploiting ILP</h4><p><b>"Superscalar"</b> processing: e.g. issue up to 4 instructions/cycle. <b>"Out-of-order"</b> processing: extract parallelism from the instruction stream.</p></div>
+<div class="tile"><h4>4. Faster clock rates</h4><p>e.g. 10 MHz → 200 MHz → 3 GHz. More cycles per second.</p></div>
+</div>
+<details class="explain"><summary>Explain simply: pipelining, CPI, superscalar and out-of-order</summary><div>
+<p><b>Pipelining</b> is an assembly line: while one instruction is being executed, the next is being decoded and the one after is being fetched. <b>CPI</b> (cycles per instruction) is how many clock "ticks" one instruction costs on average, so going from 3.5 to 1.1 means roughly 3× more instructions per tick.</p>
+<p><b>Superscalar</b> = the chip can start several independent instructions in the same tick (like a checkout with 4 cashiers). <b>Out-of-order</b> = if instruction 2 must wait for data, the chip runs instruction 3 first if it doesn't depend on 2, then comes back.</p></div></details>
+<p>During the 1980s and 1990s these innovations together produced <b>large exponential performance gains</b> for single processors. However, as these technologies approached their <b>limits</b>, new approaches were needed to sustain performance growth <span class="src">p. 12</span>.</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely MCQ/T-F: "which was NOT a reason single processors got faster (wider data paths, pipelining, ILP, clock rate)?", "superscalar issues several instructions per cycle", "the 1970s driver was scientific computing, the '90s driver was databases".</p></div>

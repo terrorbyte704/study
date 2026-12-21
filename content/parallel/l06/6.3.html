@@ -1,0 +1,117 @@
+<h3>Key data attributes: who owns which variable? <span class="src">pp. 19–23</span></h3>
+<p>Inside a parallel region every variable is either <b>one copy seen by all threads</b> or <b>one copy per thread</b>. Data-attribute clauses choose which, and what happens at the start and end of the region.</p>
+<figure class="fig"><svg viewBox="0 0 660 210" width="660" role="img" aria-label="shared one box for all threads versus private one box per thread">
+<g font-size="12" text-anchor="middle">
+<text x="160" y="20" font-weight="700">shared(sum)</text>
+<rect x="110" y="90" width="100" height="40" rx="6" class="f-warn" opacity=".4"/><rect x="110" y="90" width="100" height="40" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="160" y="115">sum (1 copy)</text>
+<circle cx="50" cy="45" r="16" class="f-accent2"/><text x="50" y="49">T0</text><circle cx="120" cy="45" r="16" class="f-accent2"/><text x="120" y="49">T1</text>
+<circle cx="200" cy="45" r="16" class="f-accent2"/><text x="200" y="49">T2</text><circle cx="270" cy="45" r="16" class="f-accent2"/><text x="270" y="49">T3</text>
+<line x1="50" y1="61" x2="130" y2="90" class="s-line"/><line x1="120" y1="61" x2="150" y2="90" class="s-line"/><line x1="200" y1="61" x2="170" y2="90" class="s-line"/><line x1="270" y1="61" x2="190" y2="90" class="s-line"/>
+<text x="160" y="160" font-size="11">all threads read/write the same box</text><text x="160" y="176" class="f-hot" font-size="11">→ beware race conditions</text>
+<line x1="330" y1="15" x2="330" y2="195" class="s-muted" stroke-dasharray="4 4"/>
+<text x="500" y="20" font-weight="700">private(x)</text>
+<circle cx="390" cy="45" r="16" class="f-accent2"/><text x="390" y="49">T0</text><circle cx="460" cy="45" r="16" class="f-accent2"/><text x="460" y="49">T1</text>
+<circle cx="540" cy="45" r="16" class="f-accent2"/><text x="540" y="49">T2</text><circle cx="610" cy="45" r="16" class="f-accent2"/><text x="610" y="49">T3</text>
+<rect x="365" y="90" width="50" height="34" rx="5" class="f-accent" opacity=".4"/><text x="390" y="112">x</text>
+<rect x="435" y="90" width="50" height="34" rx="5" class="f-accent" opacity=".4"/><text x="460" y="112">x</text>
+<rect x="515" y="90" width="50" height="34" rx="5" class="f-accent" opacity=".4"/><text x="540" y="112">x</text>
+<rect x="585" y="90" width="50" height="34" rx="5" class="f-accent" opacity=".4"/><text x="610" y="112">x</text>
+<line x1="390" y1="61" x2="390" y2="90" class="s-line"/><line x1="460" y1="61" x2="460" y2="90" class="s-line"/><line x1="540" y1="61" x2="540" y2="90" class="s-line"/><line x1="610" y1="61" x2="610" y2="90" class="s-line"/>
+<text x="500" y="160" font-size="11">each thread has its own box</text><text x="500" y="176" font-size="11">private: uninitialized · firstprivate: starts as the outside value</text>
+<text x="500" y="192" font-size="11">lastprivate: last iteration copied out · reduction: copies combined</text>
+</g></svg><figcaption>shared = one copy; the private family = one copy per thread, differing in how the copy starts and ends.</figcaption></figure>
+
+<table class="compare"><thead><tr><th>Clause</th><th>Copies</th><th>Value at start of region</th><th>After the region</th><th>Scope</th></tr></thead><tbody>
+<tr><td><b>shared</b></td><td>1, accessible by all threads</td><td>the existing value</td><td>whatever was written last</td><td>any construct</td></tr>
+<tr><td><b>private</b></td><td>1 per thread</td><td><b>uninitialized</b></td><td>original not updated</td><td>any construct</td></tr>
+<tr><td><b>firstprivate</b></td><td>1 per thread</td><td><b>initialized</b> with the value from before the region</td><td>original not updated</td><td>any construct</td></tr>
+<tr><td><b>lastprivate</b></td><td>1 per thread</td><td>(like private)</td><td>value of the <b>last iteration</b> copied back</td><td>mainly <b>for loops</b> / sections (need a clear "last")</td></tr>
+<tr><td><b>reduction(op:var)</b></td><td>1 per thread</td><td>own copy</td><td>copies <b>combined</b> with op into the original</td><td>mostly for loops; any parallel region</td></tr>
+</tbody></table>
+
+<h3>1 · shared <span class="src">p. 19</span></h3>
+<pre><code class="language-c">int sum = 0;
+#pragma omp parallel shared(sum)
+{
+    sum += 10;          // all threads update the SAME sum variable
+}</code></pre>
+<p>Use <code>shared</code> for variables that multiple threads need to access or modify — but <b>beware of race conditions</b>: with 4 threads you expect 40, yet two simultaneous <code>sum += 10</code> can lose an update. Complete code: <a href="https://onlinegdb.com/itcUob8QR">https://onlinegdb.com/itcUob8QR</a></p>
+
+<h3>2 · private <span class="src">p. 20</span></h3>
+<pre><code class="language-c">int x = 0;
+#pragma omp parallel private(x)
+{
+    x = omp_get_thread_num();   // each thread has its own copy of x
+}</code></pre>
+<p>Use <code>private</code> for variables that should not be shared. ⚠️ The private copy is <b>uninitialized</b> inside the region (it does <b>not</b> start at 0 here). Complete code: <a href="https://onlinegdb.com/VT_D-vBH5">https://onlinegdb.com/VT_D-vBH5</a></p>
+
+<h3>3 · firstprivate <span class="src">p. 21</span></h3>
+<pre><code class="language-c">int x = 5;
+#pragma omp parallel firstprivate(x)
+{
+    printf("%d ", x);   // each thread gets an initialized copy: 5
+}</code></pre>
+<p>Like private, but each copy is <b>initialized with the value from before the region</b>. With 4 threads the output is <code>5 5 5 5</code>. Use it when every thread needs the same starting copy. Complete code: <a href="https://onlinegdb.com/Dovzvh_C2">https://onlinegdb.com/Dovzvh_C2</a></p>
+
+<h3>4 · lastprivate <span class="src">p. 22</span></h3>
+<pre><code class="language-c">int x = 0;
+#pragma omp parallel for lastprivate(x)
+for (int i = 0; i &lt; 4; i++) {
+    x = i;              // x gets updated in each thread
+}
+// After the loop, x has the value of the LAST iteration: 3</code></pre>
+<p>After the region, the value from the <b>last iteration</b> (i = 3, the sequentially last one — not the thread that happened to finish last) is copied back to the original. Use it to retain the last iteration's value. Complete code: <a href="https://onlinegdb.com/IWiUJvfiu">https://onlinegdb.com/IWiUJvfiu</a></p>
+
+<h3>5 · reduction <span class="src">p. 23</span></h3>
+<pre><code class="language-c">int sum = 0;
+#pragma omp parallel for reduction(+:sum)
+for (int i = 0; i &lt; 100; i++) {
+    sum += i;           // each thread adds to its OWN copy of sum
+}
+// After the region all copies are summed into the original sum</code></pre>
+<p>Each thread gets its own copy; at the end the copies are <b>combined</b>. Supported operators: <code>+</code>, <code>*</code>, <code>&amp;</code>, <code>|</code>, <code>^</code>, etc. Use it to aggregate results across threads — it removes the race without a lock. Complete code: <a href="https://onlinegdb.com/IZajOShII">https://onlinegdb.com/IZajOShII</a></p>
+<div class="formula">$$\text{sum} = \sum_{i=0}^{N-1} i = \frac{N(N-1)}{2}$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$N$</td><td>integer</td><td>loop bound (<code>i &lt; N</code>), here 100</td></tr>
+<tr><td>$i$</td><td>integer</td><td>loop index 0 … N−1, each added once by whichever thread owns it</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: final sum of the slide loop</div>
+<ol class="steps"><li><b>Given:</b> <code>for (i = 0; i &lt; 100; i++) sum += i;</code> with <code>reduction(+:sum)</code>.</li>
+<li><b>Formula:</b> $\text{sum} = N(N-1)/2$.</li>
+<li><b>Substitute:</b> $100 \times 99 / 2$.</li>
+<li><b>Compute:</b> $9900 / 2 = 4950$.</li></ol>
+<div class="verdict">Answer: sum = 4950, no matter how many threads (each i is added exactly once).</div></div>
+<p><b>Boundary cases:</b> $N = 0$ → loop never runs, sum stays 0; $N = 1$ → only $i = 0$ → 0. The thread count never changes the result — that's the point of reduction.</p>
+
+<h3>Example using multiple attributes <span class="src">p. 24</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int shared_var = 0;
+    int private_var = 0;
+    #pragma omp parallel shared(shared_var) private(private_var)
+    {
+        private_var = omp_get_thread_num();     // own copy = my ID
+        #pragma omp critical                    // one thread at a time (6.4)
+        {
+            shared_var += private_var;
+        }
+        printf("Thread %d, private_var: %d\n", omp_get_thread_num(), private_var);
+    }
+    printf("Final shared_var: %d\n", shared_var);
+    return 0;
+}</code></pre>
+<p>Output on an 8-thread machine: eight "Thread k, private_var: k" lines in <b>random order</b>, then <code>Final shared_var: 28</code>. Complete code: <a href="https://onlinegdb.com/RQOsk2DfW6">https://onlinegdb.com/RQOsk2DfW6</a></p>
+<div class="worked"><div class="worked-title">🧮 Worked example: why 28?</div>
+<ol class="steps"><li><b>Given:</b> 8 threads, IDs 0 … 7; each adds its ID to <code>shared_var</code> inside a critical section.</li>
+<li><b>Formula:</b> $\sum_{k=0}^{T-1} k = T(T-1)/2$ with $T$ threads.</li>
+<li><b>Substitute:</b> $8 \times 7 / 2$.</li>
+<li><b>Compute:</b> $0+1+2+3+4+5+6+7 = 28$.</li></ol>
+<div class="verdict">Answer: Final shared_var: 28 (with 4 threads it would be 6).</div></div>
+<div class="lab" data-lab="ompvals"></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>T/F and MCQ on the five clauses: "private variables are initialized with the outside value" (False — that's firstprivate), "lastprivate keeps the last iteration's value" (True), "reduction gives each thread its own copy and combines them" (True). Output questions: firstprivate print, lastprivate final value, reduction/critical sums.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Assuming <code>private(x)</code> starts with the outer value of x.</li>
+<li>Thinking <code>lastprivate</code> copies the value of the thread that finished last; it is the <b>last iteration</b>.</li>
+<li>Using <code>shared</code> for an accumulator without critical/atomic/reduction → race.</li>
+</ul></div>

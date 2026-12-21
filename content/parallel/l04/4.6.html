@@ -1,0 +1,115 @@
+<h3>The DAG model <span class="src">pp. 32–33</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>The <b>DAG (Directed Acyclic Graph)</b> model represents the <b>dependencies between tasks</b> in an algorithm. <i>Directed</i>: edges have a direction (before → after). <i>Acyclic</i>: no task depends on itself through a loop.</p></div>
+<p>Merge sort is easy to visualize as a DAG. The slide's splitting tree: A splits into B and C, those into D–G, and those into H–O.</p>
+<figure class="fig"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="Binary DAG: A to B and C, to D E F G, to H through O, with level labels 1, 2, 4, 8 tasks">
+<g class="s-line" stroke-width="1.6">
+<line x1="320" y1="30" x2="170" y2="85"/><line x1="320" y1="30" x2="470" y2="85"/>
+<line x1="170" y1="85" x2="95" y2="140"/><line x1="170" y1="85" x2="245" y2="140"/><line x1="470" y1="85" x2="395" y2="140"/><line x1="470" y1="85" x2="545" y2="140"/>
+<line x1="95" y1="140" x2="58" y2="195"/><line x1="95" y1="140" x2="132" y2="195"/><line x1="245" y1="140" x2="208" y2="195"/><line x1="245" y1="140" x2="282" y2="195"/>
+<line x1="395" y1="140" x2="358" y2="195"/><line x1="395" y1="140" x2="432" y2="195"/><line x1="545" y1="140" x2="508" y2="195"/><line x1="545" y1="140" x2="582" y2="195"/>
+</g>
+<g font-size="12" font-weight="700" text-anchor="middle">
+<circle cx="320" cy="30" r="15" class="f-card"/><circle cx="320" cy="30" r="15" fill="none" class="s-accent" stroke-width="2"/><text x="320" y="35">A</text>
+<circle cx="170" cy="85" r="15" class="f-card"/><circle cx="170" cy="85" r="15" fill="none" class="s-accent2" stroke-width="2"/><text x="170" y="90">B</text>
+<circle cx="470" cy="85" r="15" class="f-card"/><circle cx="470" cy="85" r="15" fill="none" class="s-accent2" stroke-width="2"/><text x="470" y="90">C</text>
+<circle cx="95" cy="140" r="15" class="f-card"/><circle cx="95" cy="140" r="15" fill="none" class="s-warn" stroke-width="2"/><text x="95" y="145">D</text>
+<circle cx="245" cy="140" r="15" class="f-card"/><circle cx="245" cy="140" r="15" fill="none" class="s-warn" stroke-width="2"/><text x="245" y="145">E</text>
+<circle cx="395" cy="140" r="15" class="f-card"/><circle cx="395" cy="140" r="15" fill="none" class="s-warn" stroke-width="2"/><text x="395" y="145">F</text>
+<circle cx="545" cy="140" r="15" class="f-card"/><circle cx="545" cy="140" r="15" fill="none" class="s-warn" stroke-width="2"/><text x="545" y="145">G</text>
+<g font-size="11">
+<circle cx="58" cy="195" r="13" class="f-card"/><text x="58" y="199">H</text><circle cx="132" cy="195" r="13" class="f-card"/><text x="132" y="199">I</text>
+<circle cx="208" cy="195" r="13" class="f-card"/><text x="208" y="199">J</text><circle cx="282" cy="195" r="13" class="f-card"/><text x="282" y="199">K</text>
+<circle cx="358" cy="195" r="13" class="f-card"/><text x="358" y="199">L</text><circle cx="432" cy="195" r="13" class="f-card"/><text x="432" y="199">M</text>
+<circle cx="508" cy="195" r="13" class="f-card"/><text x="508" y="199">N</text><circle cx="582" cy="195" r="13" class="f-card"/><text x="582" y="199">O</text>
+</g></g>
+<g font-size="10.5" class="t-muted"><text x="600" y="34">level 1: 1 task</text><text x="510" y="70">level 2: 2 tasks</text><text x="575" y="122">level 3: 4</text><text x="300" y="224" text-anchor="middle">level 4: 8 tasks (can all run in parallel)</text></g>
+</svg><figcaption>Slide p. 33 DAG redrawn: tasks on the same level have no dependency on each other.</figcaption></figure>
+
+<h3>Reading a DAG: nodes, edges, independence <span class="src">p. 34</span></h3>
+<table class="compare"><thead><tr><th>Part</th><th>Meaning in merge sort</th></tr></thead><tbody>
+<tr><td><b>Nodes</b></td><td>Each node is a <b>task</b>: splitting, sorting a subarray, or merging two subarrays</td></tr>
+<tr><td><b>Edges</b></td><td><b>Dependencies</b>: e.g. before you can merge two halves, you must finish sorting each half</td></tr>
+<tr><td><b>Independent tasks</b></td><td>Tasks with no dependency on each other <b>can be executed in parallel</b>, e.g. the left and right halves of the array</td></tr>
+</tbody></table>
+
+<h3>Parallel merge sort as a DAG <span class="src">p. 35</span></h3>
+<figure class="fig"><svg viewBox="0 0 560 250" width="560" role="img" aria-label="16MB input splits into recurse left and recurse right in parallel, then merge to scratch array and copy back, time flowing downward">
+<defs><marker id="p46a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>
+<line x1="30" y1="30" x2="30" y2="235" class="s-hot" stroke-width="2" marker-end="url(#p46a)"/><text x="40" y="40" font-size="11" class="f-hot">time</text>
+<rect x="150" y="14" width="250" height="32" rx="6" class="f-warn" opacity=".3"/><text x="275" y="35" text-anchor="middle" font-size="12">16MB input (32-bit integers)</text>
+<rect x="110" y="70" width="330" height="56" rx="8" fill="none" class="s-accent2" stroke-width="1.6"/>
+<rect x="125" y="82" width="140" height="32" rx="6" class="f-warn" opacity=".3"/><text x="195" y="103" text-anchor="middle" font-size="12">Recurse(left)</text>
+<rect x="285" y="82" width="140" height="32" rx="6" class="f-warn" opacity=".3"/><text x="355" y="103" text-anchor="middle" font-size="12">Recurse(right)</text>
+<text x="460" y="96" font-size="12" font-weight="700" class="f-accent">parallel</text><text x="460" y="112" font-size="12">execution</text>
+<rect x="110" y="150" width="330" height="90" rx="8" fill="none" class="s-accent2" stroke-width="1.6"/>
+<rect x="125" y="160" width="300" height="30" rx="6" class="f-warn" opacity=".3"/><text x="275" y="180" text-anchor="middle" font-size="12">Merge to scratch array</text>
+<rect x="125" y="200" width="300" height="30" rx="6" class="f-warn" opacity=".3"/><text x="275" y="220" text-anchor="middle" font-size="12">Copy back to input array</text>
+<text x="460" y="200" font-size="12">sequential</text>
+<g class="s-hot" stroke-width="1.6"><line x1="260" y1="46" x2="200" y2="80" marker-end="url(#p46a)"/><line x1="290" y1="46" x2="350" y2="80" marker-end="url(#p46a)"/><line x1="195" y1="114" x2="260" y2="158" marker-end="url(#p46a)"/><line x1="355" y1="114" x2="290" y2="158" marker-end="url(#p46a)"/></g>
+</svg><figcaption>Slide p. 35: the two recursive halves run in parallel; the merge waits for both (dependency), then copies back.</figcaption></figure>
+
+<h3>Parallel DAG for merge sort on 2 and 4 cores <span class="src">p. 36</span></h3>
+<p>When two tasks are <b>at the same level</b>, they can be computed in parallel because there is <b>no dependency</b> between them. The DAG helps the <b>scheduler</b> understand which tasks can be executed in parallel and which tasks <b>must stall</b> (wait).</p>
+<figure class="fig"><svg viewBox="0 0 680 210" width="680" role="img" aria-label="2-core DAG: split, two sequential sorts, merge. 4-core DAG: split, two splits, four sorts, two merges, final merge">
+<defs><marker id="p46b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>
+<text x="150" y="20" text-anchor="middle" font-size="12" font-weight="700">2-core</text>
+<g font-size="10" text-anchor="middle">
+<rect x="10" y="90" width="44" height="26" rx="4" fill="none" class="s-accent2" stroke-width="1.6"/><text x="32" y="107">Split</text>
+<rect x="80" y="50" width="130" height="26" rx="4" class="f-accent" opacity=".3"/><text x="145" y="67">Sequential sort</text>
+<rect x="80" y="130" width="130" height="26" rx="4" class="f-accent" opacity=".3"/><text x="145" y="147">Sequential sort</text>
+<rect x="236" y="90" width="50" height="26" rx="4" fill="none" class="s-warn" stroke-width="1.6"/><text x="261" y="107">Merge</text>
+</g>
+<g class="s-muted" stroke-width="1.4" marker-end="url(#p46b)"><line x1="54" y1="98" x2="78" y2="66"/><line x1="54" y1="108" x2="78" y2="142"/><line x1="210" y1="66" x2="234" y2="98"/><line x1="210" y1="142" x2="234" y2="108"/></g>
+<text x="500" y="20" text-anchor="middle" font-size="12" font-weight="700">4-core</text>
+<g font-size="9.5" text-anchor="middle">
+<rect x="330" y="92" width="36" height="22" rx="4" fill="none" class="s-accent2" stroke-width="1.6"/><text x="348" y="107">Split</text>
+<rect x="390" y="52" width="36" height="22" rx="4" fill="none" class="s-accent2" stroke-width="1.6"/><text x="408" y="67">Split</text>
+<rect x="390" y="132" width="36" height="22" rx="4" fill="none" class="s-accent2" stroke-width="1.6"/><text x="408" y="147">Split</text>
+<rect x="450" y="30" width="90" height="22" rx="4" class="f-accent" opacity=".3"/><text x="495" y="45">Sort</text>
+<rect x="450" y="72" width="90" height="22" rx="4" class="f-accent" opacity=".3"/><text x="495" y="87">Sort</text>
+<rect x="450" y="112" width="90" height="22" rx="4" class="f-accent" opacity=".3"/><text x="495" y="127">Sort</text>
+<rect x="450" y="154" width="90" height="22" rx="4" class="f-accent" opacity=".3"/><text x="495" y="169">Sort</text>
+<rect x="566" y="52" width="40" height="22" rx="4" fill="none" class="s-warn" stroke-width="1.6"/><text x="586" y="67">Merge</text>
+<rect x="566" y="132" width="40" height="22" rx="4" fill="none" class="s-warn" stroke-width="1.6"/><text x="586" y="147">Merge</text>
+<rect x="628" y="92" width="44" height="22" rx="4" fill="none" class="s-warn" stroke-width="1.6"/><text x="650" y="107">Merge</text>
+</g>
+<g class="s-muted" stroke-width="1.3" marker-end="url(#p46b)">
+<line x1="366" y1="99" x2="388" y2="66"/><line x1="366" y1="107" x2="388" y2="140"/>
+<line x1="426" y1="60" x2="448" y2="42"/><line x1="426" y1="66" x2="448" y2="82"/><line x1="426" y1="140" x2="448" y2="124"/><line x1="426" y1="146" x2="448" y2="164"/>
+<line x1="540" y1="42" x2="564" y2="60"/><line x1="540" y1="82" x2="564" y2="66"/><line x1="540" y1="124" x2="564" y2="140"/><line x1="540" y1="164" x2="564" y2="146"/>
+<line x1="606" y1="66" x2="626" y2="99"/><line x1="606" y1="140" x2="626" y2="107"/></g>
+<line x1="10" y1="196" x2="670" y2="196" class="s-line" stroke-width="1.2" marker-end="url(#p46b)"/><text x="40" y="190" font-size="10" class="t-muted">time →</text>
+</svg><figcaption>Slide p. 36 redrawn: with 2 cores, two sorts at the same level run in parallel; with 4 cores, four sorts do, then merges combine pairs.</figcaption></figure>
+
+<h3>Using the DAG to estimate time <span class="tag">Practice</span></h3>
+<p>The slide's idea in numbers: tasks on the same level run at the same time on different cores; a task <b>stalls</b> until every task with an edge into it is done. So:</p>
+<ul>
+<li><b>Sequential time</b> = add up <b>every</b> task (one core does them all, one after another).</li>
+<li><b>Parallel time (enough cores)</b> = add up the tasks along the <b>longest chain of dependent tasks</b> from start to end (at each level, the slowest task decides when the next level can start).</li>
+<li>Speedup = sequential time ÷ parallel time (Lecture 3 formula).</li>
+</ul>
+<div class="worked"><div class="worked-title">🧮 Worked example: 2-core vs 4-core merge-sort DAG</div>
+<ol class="steps">
+<li><b>Given (2-core DAG):</b> Split $= 1$, each Sequential sort $= 10$, Merge $= 3$ (time units).</li>
+<li><b>Sequential:</b> <div class="math-line">$$ 1 + 10 + 10 + 3 = 24 $$</div></li>
+<li><b>Parallel (2 cores):</b> the two sorts share a level, so count one of them: <div class="math-line">$$ 1 + 10 + 3 = 14 \quad\Rightarrow\quad \text{Speedup} = \frac{24}{14} \approx 1.71 $$</div></li>
+<li><b>Given (4-core DAG):</b> Split $= 1$, each second-level Split $= 1$, each Sort $= 5$, each first Merge $= 2$, final Merge $= 3$.</li>
+<li><b>Sequential:</b> <div class="math-line">$$ 1 + (1+1) + (5+5+5+5) + (2+2) + 3 = 30 $$</div></li>
+<li><b>Parallel (4 cores):</b> one task per level on the chain: <div class="math-line">$$ 1 + 1 + 5 + 2 + 3 = 12 \quad\Rightarrow\quad \text{Speedup} = \frac{30}{12} = 2.5 $$</div></li>
+</ol>
+<div class="verdict">Answer: 2 cores → 14 units (speedup ≈ 1.71); 4 cores → 12 units vs 30 sequential (speedup 2.5). Speedup stays below the core count because splits and merges stay on the chain.</div></div>
+<details class="explain"><summary>Explain simply: why the longest chain decides the parallel time</summary><div>
+<p>Cooking dinner: rice (20 min) and salad (5 min) can be made at the same time by two people, but you can only serve when <b>both</b> are ready. So the meal is ready after the slower one, 20 minutes, not 25. In a DAG, at every level the slowest task you must wait for decides when the next step can start; following those waits from start to end gives the parallel time.</p></div></details>
+<div class="lab" data-lab="dagMerge"></div>
+
+<h3>Benchmarking merge sort: sequential vs parallel <span class="src">p. 37</span></h3>
+<p>A self-explanatory handout (group work) benchmarks sequential vs parallel merge sort. Remember:</p>
+<div class="grid two">
+<div class="tile"><h4>Small problems</h4><p>Parallelism may <b>not</b> outperform sequential code, because of <b>overhead</b>.</p></div>
+<div class="tile"><h4>Large problems</h4><p>Parallelism can <b>significantly reduce</b> execution time <b>if the workload is evenly distributed</b> among the threads.</p></div>
+</div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Edges mean <b>dependencies</b>, not data size. A merge node must wait for both sorted halves.</li>
+<li>Only tasks with <b>no dependency</b> between them (same level) can run in parallel.</li>
+<li>Parallel merge sort is not always faster: for small inputs overhead wins.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>MCQ/TF: "In a DAG, edges represent dependencies" (True); "Which merge-sort tasks can run in parallel?" (left and right halves); "Parallelism always beats sequential code for small problems" (False). Possible short essay: explain how a DAG helps the scheduler decide which tasks run in parallel and which must stall.</p></div>

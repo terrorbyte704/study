@@ -154,6 +154,7 @@ def verify_lecture(sid, lec, src_dir, katex_jobs):
     frags = [(s["id"], read(os.path.join(d, s.get("file", s["id"] + ".html")))) for s in subs if os.path.exists(os.path.join(d, s.get("file", s["id"] + ".html")))]
     if os.path.exists(os.path.join(d, "cheatsheet.html")): frags.append(("cheatsheet", read(os.path.join(d, "cheatsheet.html"))))
     else: W.append("no cheatsheet.html")
+    if os.path.exists(os.path.join(d, "review.html")): frags.append(("review", read(os.path.join(d, "review.html"))))
     cards = parse_cards(os.path.join(d, "cards.txt")) if os.path.exists(os.path.join(d, "cards.txt")) else []
     if not cards: W.append("no flashcards (cards.txt)")
     for i, c in enumerate(cards):

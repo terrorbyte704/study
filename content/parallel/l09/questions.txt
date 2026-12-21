@@ -1,0 +1,240 @@
+=== mcq | sub=9.1 | src=past:220 Q8 | marks=1
+Q: <pre class="q-code-block"><code>omp_set_num_threads(3);
+#pragma omp parallel
+{
+    #pragma omp for schedule(static, 6)
+    for (i = 0; i &lt; 16; i++)
+        v = i;          // v is a shared variable
+}
+printf("%d", v);</code></pre>What are the potential values of <code>v</code>?
+- Only 15 || Guaranteed 15 would need lastprivate(v); with a shared v any thread may write last.
+- 0, 6 or 12 || These are the FIRST iterations of each chunk; later writes in the same thread overwrite them.
+* 5, 11 or 15 || Correct: T0 {0–5}, T1 {6–11}, T2 {12–15}; each thread's last write is 5, 11 or 15.
+- Any value from 0 to 15 || Inside one thread iterations run in order, so earlier values are overwritten by that thread.
+E: Recollected 2022–23 final question (options reconstructed). Method: split by schedule → each thread's last iteration → that set.
+
+=== mcq | sub=9.1 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>int var = 100;
+#pragma omp parallel for
+for (int i = 0; i &lt; 4; i++)
+    var = i;
+printf("%d", var);</code></pre>What does the slide say about the printed value?
+* It is 0, 1, 2 or 3 (undefined) || Correct: it depends on which thread writes last (p. 2).
+- It is always 100, its initial value || var is shared, so the writes inside change it.
+- It is always 3 || Nothing forces iteration 3 to be the last write.
+- It is 6, the sum of the values 0 to 3 || The loop assigns, it does not add.
+E: Same address in all threads + unsynchronized writes = race condition.
+
+=== mcq | sub=9.1 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>int n = 10;
+int a = 7;
+#pragma omp parallel for
+for (int i = 0; i &lt; n; i++) {
+    int b = a + 1;
+}</code></pre>Which variables are <b>private</b> by the implicit rules?
+- n and a || Declared outside the region → shared.
+- only a || a is declared outside → shared.
+- all four variables || n and a are shared by default.
+* i and b || Correct: the loop index and a variable declared inside the region are private (p. 3).
+E: Outside → shared; inside → private.
+
+=== mcq | sub=9.1 | src=gen | marks=1
+Q: According to the slides, why is it often best to <b>minimize the number of shared variables</b>?
+- Shared variables cannot be read by threads || All threads can read and write shared variables.
+* Shared variables introduce overhead || Correct: one instance is shared by many threads (p. 3).
+- The compiler rejects too many shared variables || There is no such limit.
+- Shared variables are copied for each thread || Copies per thread describe private variables.
+E: Also, OpenMP does not stop races on shared variables; that is the programmer's job.
+
+=== tf | sub=9.1 | src=gen
+Q: OpenMP automatically prevents data races on shared variables.
+ANS: false
+FIX: OpenMP does not put any restriction to prevent data races between shared variables; this is the programmer's responsibility.
+E: Slide p. 3.
+
+=== tf | sub=9.1 | src=gen
+Q: In the shared-variable example, all threads print the same memory address for <code>var</code>.
+ANS: true
+E: Shared means one instance at one address (p. 2).
+
+=== blank | sub=9.1 | src=gen
+Q: By default, variables declared outside a parallel region are ______ among all threads.
+ANS: shared
+E: Variables declared inside are private.
+
+=== mcq | sub=9.2 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>omp_set_num_threads(2);
+int i = 10;
+#pragma omp parallel private(i)
+{
+    i = 1000;
+    printf("i = %d\n", i);
+}
+printf("After: i = %d\n", i);</code></pre>What is printed last?
+- After: i = 1000 || That would require the value to be copied back out (lastprivate).
+* After: i = 10 || Correct: the private copies are discarded; the original i is untouched (p. 5).
+- After: i = 2000 || Copies are not added together; this is not a reduction.
+- After: i = 0 || The original i was 10 and never changed.
+E: Inside, each thread prints i = 1000 (twice in total).
+
+=== mcq | sub=9.2 | src=gen | marks=1
+Q: With <code>private(i)</code>, what value does each thread's <code>i</code> have <b>before</b> it is assigned inside the region?
+- The outer value, 10 || Only firstprivate copies the outer value in.
+- Always 1000, the value assigned later || 1000 is assigned later in the block.
+- The thread number || Thread numbers come from omp_get_thread_num().
+* Uninitialized (garbage) || Correct: a private copy is a new variable at a new address with no value copied in.
+E: The slide's comment says it "defaults to 0", but in general a private copy is uninitialized; p. 12 calls it a garbage value.
+
+=== mcq | sub=9.2 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>int x = 2;
+int y = 10;
+#pragma omp parallel for shared(x) private(y)
+for (int i = 0; i &lt; 2; i++) {
+    #pragma omp critical
+    { x = x + 1; }
+    y = 0;
+}
+printf("Outside: x = %d, y = %d\n", x, y);</code></pre>What is printed?
+* Outside: x = 4, y = 10 || Correct: shared x gets both updates; private y leaves the original 10 (p. 7).
+- Outside: x = 2, y = 10 || x is shared, so both increments are kept.
+- Outside: x = 4, y = 0 || y is private; the zeros are written to the copies only.
+- Outside: x = 3, y = 0 || Both iterations increment the shared x.
+E: Shared variables keep updates; private variables do not leak out.
+
+=== calc | sub=9.2 | src=gen | marks=2
+Q: <pre class="q-code-block"><code>int x = 5;
+int y = 1;
+#pragma omp parallel for shared(x, y)
+for (int i = 0; i &lt; 3; i++)
+    #pragma omp critical
+    {
+        y = y * 2;
+        x = x + y;
+    }
+printf("Outside: x = %d\n", x);
+printf("Outside: y = %d\n", y);</code></pre><p>What are the printed values of x and y?</p>
+ANS: x = 19
+ANS: y = 8
+S: <ol class="steps"><li><b>Given:</b> x = 5, y = 1, both shared; the critical block runs 3 times, one thread at a time.</li><li><b>1st:</b> y = 2, x = 5 + 2 = 7.</li><li><b>2nd:</b> y = 4, x = 7 + 4 = 11.</li><li><b>3rd:</b> y = 8, x = 11 + 8 = 19.</li><li><b>Result:</b> shared variables keep the updates: x = 19, y = 8.</li></ol>
+E: Because every execution of the block is serialized and each does the same thing, the order of threads does not change the final result.
+
+=== tf | sub=9.2 | src=gen
+Q: When a variable is declared private, changes made to it by one thread do not affect the copies of other threads.
+ANS: true
+E: Slide p. 4.
+
+=== tf | sub=9.2 | src=gen
+Q: In the <code>shared(x, y)</code> + <code>critical</code> example (x = 2, y = 0, 2 iterations), the program prints <code>Outside: y = 0</code>.
+ANS: false
+FIX: y is shared and incremented once per iteration inside the critical block, so it prints Outside: y = 2 (and x = 4).
+E: Slide p. 6.
+
+=== blank | sub=9.2 | src=gen
+Q: The clause ______(list) gives each thread its own independent copy of the variables in the list.
+ANS: private
+E: OpenMP replicates the variable for each thread.
+
+=== mcq | sub=9.3 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>int var = 10;
+#pragma omp parallel for lastprivate(var)
+for (int i = 0; i &lt; 5; i++)
+    var = i + 1;
+printf("After parallel region: var = %d\n", var);</code></pre>What is printed?
+- After parallel region: var = 10 || That is the private/firstprivate behaviour.
+- After parallel region: var = 4 || That is the index of the last iteration, not var.
+* After parallel region: var = 5 || Correct: last iteration i = 4 → var = 4 + 1 = 5 (p. 11).
+- After parallel region: var = 15 || lastprivate copies, it does not sum.
+E: The value from the sequentially last iteration is copied back to the outer variable.
+
+=== mcq | sub=9.3 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>int var = 13;
+#pragma omp parallel firstprivate(var)
+{
+    printf("Inside: var = %d\n", var);
+    var = var + 5;
+}
+printf("After: var = %d\n", var);</code></pre>Which output is correct (2 threads)?
+- Inside 13, Inside 18, After 18 || Each thread has its own copy starting at 13; nothing is copied out.
+- Inside 0, Inside 0, After 13 || firstprivate initializes copies with the outer value.
+- Inside 13, Inside 13, After 23 || Values are not copied back to the outer variable.
+* Inside 13, Inside 13, After 13 || Correct: every copy starts at 13 and changes stay private (p. 9).
+E: firstprivate = value IN, not OUT.
+
+=== mcq | sub=9.3 | src=gen | marks=1
+Q: For <code>lastprivate(var)</code>, which iteration's value is copied back?
+- The iteration run by the master thread || The thread does not matter.
+* The last iteration in sequential loop order || Correct: the last logical (sequential) iteration (p. 12).
+- The iteration that finished last in time || Timing does not matter.
+- The iteration that stored the largest var value || The size of the value does not matter.
+E: e.g. for (i = 0; i &lt; 4; i++) var = i * 10; → 30.
+
+=== calc | sub=9.3 | src=gen | marks=2
+Q: <pre class="q-code-block"><code>int var = 5;
+#pragma omp parallel for lastprivate(var)
+for (int i = 0; i &lt; 6; i++) {
+    var = i * 10 + 2;
+}
+printf("After: var = %d\n", var);</code></pre><p>What value is printed after the loop?</p>
+ANS: var = 52
+S: <ol class="steps"><li><b>Given:</b> lastprivate(var); iterations i = 0 … 5.</li><li><b>Rule:</b> the value from the sequentially last iteration is copied out.</li><li><b>Substitute:</b> last iteration i = 5 → var = 5 × 10 + 2.</li><li><b>Compute:</b> 52.</li></ol>
+E: The original 5 is irrelevant: lastprivate copies start uninitialized and the outer variable is overwritten with 52.
+
+=== tf | sub=9.3 | src=gen
+Q: With <code>firstprivate(var)</code>, each thread's copy of var has a different memory address from the original variable.
+ANS: true
+E: Slide p. 10: thread addresses 1F5FE28, 1D5FE28, 65FD88, 1B5FE28 vs original 65FE3C.
+
+=== tf | sub=9.3 | src=gen
+Q: <code>lastprivate(var)</code> initializes each thread's copy with the value var had before the loop.
+ANS: false
+FIX: lastprivate copies start uninitialized (garbage, as on p. 12); it is firstprivate that copies the outer value in. lastprivate only copies the last iteration's value OUT.
+E: Slide p. 12 shows inside values 0, 8, 0, 0 although var was 5.
+
+=== blank | sub=9.3 | src=gen
+Q: The ______ clause initializes each private copy with the value from the outer scope (master thread) before the parallel region.
+ANS: firstprivate | first private
+E: firstprivate and lastprivate are special cases of private.
+
+=== mcq | sub=9.4 | src=gen | marks=1
+Q: What does <code>default(none)</code> force the programmer to do?
+- Make every variable private || You may choose shared, private, reduction… explicitly.
+- Use no clauses on the directive || It requires MORE clauses, not none.
+* Explicitly specify each variable's sharing || Correct: the data-sharing attribute of every variable must be declared (p. 13).
+- Run the region without creating any threads || default(none) is about data sharing, not thread count.
+E: Benefits: careful thought about variable usage, fewer bugs, clearer code.
+
+=== mcq | sub=9.4 | src=gen | marks=1
+Q: Under <code>default(none)</code>, why can <code>const int n = 10;</code> be left out of the <code>shared</code> list?
+* They are read-only, hence implicitly shared || Correct: no race is possible and no private copy is needed (p. 15).
+- Const variables are private by default || They are implicitly shared.
+- Const variables are invisible inside regions || They can be read inside the region.
+- The compiler makes a private copy for each thread || No private copies are needed.
+E: Omitting them keeps the code simpler while keeping default(none)'s benefits for other variables.
+
+=== calc | sub=9.4 | src=gen | marks=2
+Q: <pre class="q-code-block"><code>int n = 10;
+int a = 5;
+int b = 0;
+#pragma omp parallel for default(none) shared(n, a) reduction(+:b)
+for (int i = 0; i &lt; n; i++) {
+    b += a + i;
+}
+printf("Final value of b: %d\n", b);</code></pre><p>What is printed?</p>
+ANS: b = 95
+S: <ol class="steps"><li><b>Given:</b> n = 10, a = 5, b = 0; the reduction makes the sum race-free.</li><li><b>Formula:</b> b = Σ (5 + i) for i = 0 … 9 = 10 × 5 + (0 + 1 + … + 9).</li><li><b>Substitute:</b> 50 + 45.</li><li><b>Compute:</b> 95.</li></ol>
+E: Without default(none)/reduction (second example on p. 14) b would be shared and uninitialized → race and undefined result.
+
+=== tf | sub=9.4 | src=gen
+Q: In the slide's second example (no <code>default(none)</code>, uninitialized <code>b</code>, <code>b += a + i</code> in a parallel for), the result may be unpredictable.
+ANS: true
+E: b is shared by default (race) and starts with an undefined value.
+
+=== essay | sub=9.3 | src=gen | marks=4
+Q: Explain the difference between <code>shared</code>, <code>private</code>, <code>firstprivate</code> and <code>lastprivate</code> in OpenMP. For each, state what value the variable has inside the region and after it.
+R: shared: one copy/same address for all threads; inside it has the current value; after: the last write (race unless synchronized)
+R: private: new uninitialized copy per thread at a different address; original unchanged after
+R: firstprivate: private copy initialized with the outer (master) value; original unchanged after
+R: lastprivate: private copy; after the loop the value of the sequentially last iteration is copied to the outer variable
+R: Example or default rule: outside-declared variables are shared, inside-declared are private
+M: <p><b>shared</b>: all threads use the same variable at the same memory address (the default for variables declared outside the region). Inside, threads see and change the current value; after the region it holds whatever was written last, so unsynchronized writes are a race (e.g. var = i gives 0, 1, 2 or 3).</p><p><b>private</b>: each thread gets its own copy at a different address; the copy is uninitialized (garbage), and changes do not affect other threads or the original, which is unchanged after the region (private(i) with i = 10 → still 10).</p><p><b>firstprivate</b>: like private, but each copy is initialized with the value from the outer scope (var = 13 → every thread sees 13); changes are not copied back, so after the region the original is unchanged.</p><p><b>lastprivate</b>: like private, but after the loop the value from the sequentially last iteration is copied back to the outer variable (var = i + 1 for i &lt; 5 → 5).</p>
+E: Learn the flow: private = no value in or out; firstprivate = in; lastprivate = out; shared = one copy.

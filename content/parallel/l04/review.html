@@ -1,0 +1,91 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>MCQ / True-False (30 marks) + Essay (10 marks)</b>. The past final (220) had a question (twinned here from 220 Q9) on why <b>each core of a multicore chip can run a different task</b>; nothing else from this lecture is tagged as past. Expect <b>2–4 MCQ / T-F marks</b> on concurrency vs parallelism, data- vs task-parallel and granularity, and a possible short essay on <b>coarse vs fine grain</b>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Multicore and the Von Neumann model</td><td>MCQ: each core runs <b>its own instruction stream</b></td><td>220 Q9 (twin)</td></tr>
+<tr><td>Von Neumann bottleneck, hyper-threading</td><td>MCQ: bottleneck = slow CPU–memory transfer; hyper-threading only <b>mimics</b> parallelism</td><td>likely</td></tr>
+<tr><td>Concurrency vs parallelism</td><td>T/F: concurrency is possible on one core; parallelism requires concurrency</td><td>likely</td></tr>
+<tr><td>Data- vs task-parallel</td><td>MCQ: one kernel on all data → data-parallel → GPU; different task per thread → CPU</td><td>likely</td></tr>
+<tr><td>Timing functions</td><td>MCQ: wall-clock time in OpenMP = <code>omp_get_wtime()</code> from <code>&lt;omp.h&gt;</code></td><td>likely</td></tr>
+<tr><td>Serial optimization first</td><td>MCQ: Knuth cycle starts with <b>profile</b>; row-first loop is cache-friendly</td><td>likely</td></tr>
+<tr><td>Granularity</td><td>Calc $G$; T/F "high G = fine" (false); comparison essay</td><td>likely</td></tr>
+<tr><td>DAG and merge sort</td><td>MCQ edges = dependencies; calc sequential vs parallel time</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Granularity</b> $G = T_{comp} / T_{comm}$: high $G$ = <b>coarse</b>, low $G$ = <b>fine</b>.</li>
+<li><b>Concurrency</b> = design property, tasks <b>in progress</b> (can take turns on one core). <b>Parallelism</b> = run-time property, tasks <b>executed</b> at the same moment (needs several cores / GPU).</li>
+<li>Parallelism ⊂ concurrency: parallelism requires concurrency, not the other way round.</li>
+<li><b>Data-parallel</b>: same kernel $f$ on every piece of data → GPU. <b>Task-parallel</b>: different functions on a common data stream → CPU.</li>
+<li>Von Neumann: fetch → decode → execute, sequentially; bottleneck = CPU ↔ memory transfer speed.</li>
+<li>Parallelism inside modern CPUs: pipelining, multicore (true parallel), SIMD, hyper-threading (only mimics).</li>
+<li>Parallel computing definition: domain split into $k \ge 2$ parts, solved simultaneously by $p$ physical processors.</li>
+<li>DAG: nodes = tasks, edges = dependencies; it tells the scheduler what can run in parallel and what must stall.</li>
+<li>Optimize serial code first: <b>profile</b> (gprof, perf, valgrind) → find hotspots → optimize → repeat. Big-O alone ignores overhead and hardware, so also <b>benchmark</b>.</li>
+</ul>
+
+<h3>📐 Formulas and timing to write from memory</h3>
+<div class="formula">$$ G = \frac{T_{comp}}{T_{comm}} \qquad \text{data-parallel: } f(D) = \sum_{i=1}^{k} f(d_i) \qquad \text{task-parallel: } D(S) = \sum_{i=1}^{k} d_i(S) $$</div>
+<table class="compare"><thead><tr><th>Timer</th><th>Header</th><th>Measures</th></tr></thead><tbody>
+<tr><td><code>clock()</code> (divide by <code>CLOCKS_PER_SEC</code>)</td><td><code>&lt;ctime&gt;</code></td><td>CPU time, ms</td></tr>
+<tr><td><code>omp_get_wtime()</code></td><td><code>&lt;omp.h&gt;</code></td><td>wall-clock, OpenMP</td></tr>
+<tr><td><code>MPI_Wtime()</code></td><td><code>&lt;mpi.h&gt;</code></td><td>wall-clock, MPI</td></tr>
+<tr><td><code>gettimeofday()</code> / <code>clock_gettime()</code></td><td><code>&lt;sys/time.h&gt;</code> / <code>&lt;time.h&gt;</code></td><td>wall-clock, POSIX (µs / ns)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Tiny examples</div>
+<ol class="steps"><li><b>Granularity:</b> 24 ms compute, 4 ms communicate → $G = 6$ (coarse); 6 ms and 8 ms → $G = 0.75$ (fine).</li><li><b>2-core merge-sort DAG:</b> Split 2, sorts 12 and 12, Merge 4. Sequential = sum of all = 30 ms. Parallel = slowest task per level = $2 + 12 + 4 = 18$ ms. Speedup = $30 / 18 = 1.67$.</li></ol>
+<div class="verdict">Sequential time adds every task; parallel time adds only the slowest task of each level.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Coarse grain (high G)</th><th>Fine grain (low G)</th></tr></thead><tbody>
+<tr><td>Tasks</td><td>few, large; much work between communications</td><td>many, small, spread over many processors</td></tr>
+<tr><td>Advantage</td><td>low communication and sync overhead</td><td>work spread widely</td></tr>
+<tr><td>Disadvantage</td><td>load imbalance (some processors idle)</td><td>high communication overhead, may not scale</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Concurrency</th><th>Parallelism</th></tr></thead><tbody>
+<tr><td>Property of</td><td>design</td><td>run time</td></tr>
+<tr><td>Meaning</td><td>tasks in progress at the same time</td><td>tasks executed at the same moment</td></tr>
+<tr><td>Hardware</td><td>possible on one core (taking turns)</td><td>needs multiple cores or a GPU</td></tr>
+</tbody></table>
+<p>Coordination in cores: <b>communication</b> (e.g. partial sums), <b>load balancing</b> (even work), <b>synchronization</b> (no core runs too far ahead).</p>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>A higher granularity value indicates fine-grained parallelism.</td><td>Higher $G$ = coarse; lower $G$ = fine.</td></tr>
+<tr><td>Concurrency is only possible on multi-core hardware.</td><td>Concurrency works on one core by taking turns; parallelism needs several cores.</td></tr>
+<tr><td>Hyper-threading gives true parallelism like multicore.</td><td>It switches threads on one core, so it only mimics parallelism.</td></tr>
+<tr><td>In a task-parallel problem the same function is applied to many data pieces.</td><td>That is data-parallel. Task-parallel applies different functions to a common data stream.</td></tr>
+<tr><td>Big-O accounts for memory bandwidth and communication overhead.</td><td>Big-O ignores them; benchmarking is needed.</td></tr>
+<tr><td>Automatic serial-to-parallel translation has been very successful.</td><td>Very hard, limited success, often inefficient; rewriting is the practical way.</td></tr>
+<tr><td>Parallel merge sort always beats sequential, even for small inputs.</td><td>For small problems overhead can make it slower.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Define granularity and compare coarse-grained and fine-grained parallelism." (3 marks)</summary><div>
+<ul>
+<li>Granularity = ratio of computation to communication, $G = T_{comp} / T_{comm}$.</li>
+<li><b>Coarse</b>: large tasks, much computation between communications, high $G$.</li>
+<li>Coarse: + low communication / synchronization overhead; − load imbalance (some processors idle).</li>
+<li><b>Fine</b>: many small tasks on many processors, little computation between communications, low $G$.</li>
+<li>Fine: − high communication overhead, may not scale.</li>
+</ul></div></details>
+<details class="explain"><summary>"Why is theoretical complexity alone not enough to evaluate a parallel algorithm?" (2 marks)</summary><div>
+<ul>
+<li>Real speed depends on hardware: number of cores, clock speeds, memory bandwidth.</li>
+<li>Task management, synchronization and communication overhead reduce the actual speedup.</li>
+<li>Disk and network access can slow it regardless of complexity.</li>
+<li>So combine theory (baseline of scaling) with <b>benchmarking</b> of sequential vs parallel run times.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>$G = T_{comp}/T_{comm}$; high = coarse.</li>
+<li>Coarse risk = load imbalance; fine risk = communication overhead.</li>
+<li>Concurrency = design, in progress; parallelism = run time, executing.</li>
+<li>Data-parallel → GPU; task-parallel → CPU.</li>
+<li>Hyper-threading mimics; multicore is true parallel (own stream per core).</li>
+<li><code>omp_get_wtime()</code> in <code>&lt;omp.h&gt;</code>.</li>
+<li>Knuth: profile first; row-first loop is cache-friendly.</li>
+<li>DAG edges = dependencies; parallel time = slowest per level.</li>
+</ul>

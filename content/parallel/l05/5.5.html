@@ -1,0 +1,89 @@
+<h3>Passing a value to a thread <span class="src">p. 29</span></h3>
+<p>The 4th argument of <code>pthread_create</code> is a <code>void *</code>: we pass the <b>address</b> of a variable (<code>&amp;i</code>), and the thread converts it back to the right type.</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;stdlib.h&gt;                 // needed for exit(0)
+
+void *myfunc1(void *p) {            // executed by thread 1
+    int *pp = (int *)p;             // cast void pointer to integer pointer
+    int num = *pp;                  // dereference to get the value
+    printf("Function1 called - %d\n", num);
+    return NULL;                    // the function has a void* return type
+}
+void *myfunc2(void *p) {            // executed by thread 2
+    int *pp = (int *)p;
+    int num = *pp;
+    printf("Function2 called - %d\n", num);
+    return NULL;
+}
+int main() {
+    pthread_t child1, child2;                       // two thread variables
+    int i = 4, j = 10;
+    pthread_create(&amp;child1, NULL, myfunc1, &amp;i);     // thread 1 receives the address of i
+    pthread_create(&amp;child2, NULL, myfunc2, &amp;j);     // thread 2 receives the address of j
+    pthread_join(child1, NULL);                     // wait for both
+    pthread_join(child2, NULL);
+    printf("No more Children!\n");
+    exit(0);
+}
+// Output: Function1 called - 4
+//         Function2 called - 10
+//         No more Children!</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/7eXbvznjB">https://onlinegdb.com/7eXbvznjB</a></p>
+<figure class="fig"><svg viewBox="0 0 660 170" width="660" role="img" aria-label="Pointer passing: main's i, address passed as p, cast to int pointer pp, copied into num">
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="50" width="130" height="70" rx="8" class="f-card"/><rect x="10" y="50" width="130" height="70" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="75" y="40" font-weight="700">main's memory</text><text x="75" y="78">int i</text><text x="75" y="102" font-size="16" font-weight="700">4</text>
+<line x1="140" y1="85" x2="200" y2="85" class="s-line" stroke-width="2"/><polygon points="200,80 210,85 200,90" class="f-muted"/>
+<rect x="210" y="60" width="120" height="50" rx="8" class="f-accent2" opacity=".35"/><text x="270" y="82">void *p</text><text x="270" y="100" font-size="11">= &amp;i (address)</text>
+<line x1="330" y1="85" x2="370" y2="85" class="s-line" stroke-width="2"/><polygon points="370,80 380,85 370,90" class="f-muted"/>
+<rect x="380" y="60" width="120" height="50" rx="8" class="f-accent2" opacity=".35"/><text x="440" y="82">int *pp</text><text x="440" y="100" font-size="11">= (int *)p  cast</text>
+<line x1="500" y1="85" x2="540" y2="85" class="s-line" stroke-width="2"/><polygon points="540,80 550,85 540,90" class="f-muted"/>
+<rect x="550" y="55" width="100" height="60" rx="8" class="f-accent" opacity=".35"/><text x="600" y="80">int num</text><text x="600" y="102" font-size="11">= *pp → 4 (copy)</text>
+<text x="330" y="150" font-size="11">p and pp still POINT to main's i; num is a private copy taken at that moment.</text>
+</g></svg><figcaption>Cast, then dereference: the thread reads the value stored at the address it received.</figcaption></figure>
+<details class="explain"><summary>Explain simply: cast and dereference</summary><div>
+<p>The thread receives a <b>street address</b> written on a blank card (<code>void *</code> = "an address of something, type unknown"). <b>Casting</b> <code>(int *)p</code> writes on the card "this is the address of a house holding an int". <b>Dereferencing</b> <code>*pp</code> means walking to that house and reading the number inside. <code>num = *pp</code> copies that number into your own notebook — if the house's number changes later, your notebook doesn't.</p>
+</div></details>
+
+<h3>Same example in one line: <code>int num = *(int *) p;</code> <span class="src">p. 30</span></h3>
+<pre><code class="language-c">void *myfunc1(void *p) {
+    int num = *(int *) p;   // cast the void pointer to int pointer AND dereference, in one step
+    printf("Function1 called - %d\n", num);
+    return NULL;
+}
+// main: int i = 5, j = 10;  create(&amp;child1, ..., &amp;i), create(&amp;child2, ..., &amp;j), join both
+// Output: Function1 called - 5
+//         Function2 called - 10
+//         No more Children!</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/rD2kK5TUK">https://onlinegdb.com/rD2kK5TUK</a>. The two lines <code>int *pp = (int *)p; int num = *pp;</code> and the single line <code>int num = *(int *) p;</code> do exactly the same thing.</p>
+<div class="callout note"><div class="callout-title">📝 Order of the two "Function" lines</div><p>The slides show Function1 before Function2, but the two threads run concurrently, so they may appear in either order. Only "No more Children!" is guaranteed to be last (it comes after both joins).</p></div>
+
+<h3>Passing the address of a shared global (past final)</h3>
+<pre><code class="language-c">int i = 6;                          // GLOBAL: shared by main and the thread
+void *myfunc1(void *p) {
+    int *pp = (int *)p;             // pp points to the global i
+    int num = *pp;                  // num = 6  (copy taken NOW)
+    i++;                            // global i becomes 7
+    num = num + i;                  // num = 6 + 7 = 13
+    printf("%d %d", num, i);        // prints 13 7
+}
+int main() {
+    pthread_create(&amp;child1, NULL, myfunc1, &amp;i);   // pass the address of the global i
+    pthread_join(child1, NULL);
+}</code></pre>
+<div class="worked"><div class="worked-title">🧮 Worked trace: past final question (options 13 13 / 12 6 / 13 7 / 12 7)</div>
+<ol class="steps"><li><b>Given:</b> global <code>i = 6</code>; the thread receives <code>&amp;i</code>.</li>
+<li><b>Copy:</b> <code>num = *pp</code> → <code>num = 6</code> (a local copy; it will not follow later changes of <code>i</code>).</li>
+<li><b>Increment:</b> <code>i++</code> → <code>i = 7</code> (also <code>*pp</code> is now 7, but <code>num</code> is still 6).</li>
+<li><b>Add:</b> <code>num = num + i = 6 + 7 = 13</code>.</li>
+<li><b>Print:</b> <code>printf("%d %d", num, i)</code>.</li></ol>
+<div class="verdict">Answer: 13 7</div></div>
+<div class="callout warn"><div class="callout-title">⚠️ Traps in this question</div><ul>
+<li><b>12 7</b>: adding 6 + 6, i.e. forgetting that <code>i</code> was incremented before the addition.</li>
+<li><b>13 13</b>: thinking <code>num</code> and <code>i</code> are the same variable. <code>num</code> is a copy.</li>
+<li><b>12 6</b>: ignoring <code>i++</code> completely.</li>
+<li>If the code read <code>*pp</code> <b>after</b> <code>i++</code> (e.g. <code>num = *pp + i</code>), it would see 7 → 14. Order of lines matters!</li>
+</ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"What is the output?" tracing with <code>(int *)p</code>, <code>*pp</code>, and a global that is also modified. Do it line by line, writing the value of every variable after each line — exactly like the worked trace above. Also "complete the missing line": <code>int num = *(int *) p;</code>.</p></div>
+<div class="lab" data-lab="passval"></div>

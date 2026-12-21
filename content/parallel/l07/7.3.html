@@ -1,0 +1,126 @@
+<h3>The <code>schedule</code> clause <span class="src">p. 13</span></h3>
+<p><code>schedule(kind[, chunk])</code> controls <b>how loop iterations are divided among threads</b>. Three kinds are taught:</p>
+<table class="compare"><thead><tr><th>Kind</th><th>Directive</th><th>How work is assigned</th></tr></thead><tbody>
+<tr><td><b>static</b></td><td><code>#pragma omp parallel for schedule(static)</code></td><td>Each thread is assigned a <b>fixed chunk</b> of iterations (before the loop starts)</td></tr>
+<tr><td><b>dynamic</b></td><td><code>#pragma omp parallel for schedule(dynamic)</code></td><td>Each thread gets a chunk <b>as soon as it finishes</b> its current workload</td></tr>
+<tr><td><b>guided</b></td><td><code>#pragma omp parallel for schedule(guided)</code></td><td>Each thread gets <b>progressively smaller chunks</b>, which balances the load</td></tr>
+</tbody></table>
+<div class="callout key"><div class="callout-title">🔑 Default = static</div><p>If no schedule is given, the default is <b>static</b>: each thread is assigned a <b>contiguous range of indices in order of thread number</b>, and the number of indices per thread is <b>as equal as possible</b>.</p></div>
+
+<h3>Static scheduling <span class="src">p. 14</span></h3>
+<ul>
+<li>Each thread is assigned a <b>fixed chunk of iterations before the loop starts</b>; the workload is <b>evenly divided in terms of iteration indices</b>.</li>
+<li>It is the <b>default</b> scheduling method when no schedule type is specified.</li>
+<li>Each thread <b>knows in advance</b> which iterations it will work on; there is <b>no dynamic task assignment</b> once the loop starts (low overhead).</li>
+<li><b>Drawback:</b> if some iterations take longer than others, certain threads finish early and <b>stay idle</b> while others continue (load imbalance).</li>
+</ul>
+<pre><code class="language-c">#pragma omp parallel for schedule(static)
+for (int i = 0; i &lt; N; i++) {
+    // loop body
+}</code></pre>
+
+<h3>Dynamic scheduling <span class="src">p. 15</span></h3>
+<ul>
+<li>Each thread is assigned a chunk <b>dynamically</b>: when a thread finishes its chunk, it is given the <b>next available chunk</b>.</li>
+<li>Ensures <b>better load balancing</b> when the work per iteration varies in complexity.</li>
+<li>Threads that finish earlier pick up more work → <b>efficient utilization</b> of all threads.</li>
+<li><b>Drawback:</b> there is a <b>runtime cost</b> to dynamically assigning chunks to threads.</li>
+</ul>
+<pre><code class="language-c">#pragma omp parallel for schedule(dynamic)
+for (int i = 0; i &lt; N; i++) {
+    // loop body
+}</code></pre>
+
+<h3>Guided scheduling <span class="src">p. 16</span></h3>
+<ul>
+<li>Assigns <b>progressively smaller chunks</b> as the loop progresses: <b>larger chunks first, smaller chunks later</b>, so threads can handle uneven workloads.</li>
+<li>For <b>highly irregular</b> workloads it helps <b>avoid thread idling</b>.</li>
+<li><b>More complex than static</b>, but potentially <b>better load balancing than dynamic</b> for some cases.</li>
+</ul>
+<pre><code class="language-c">#pragma omp parallel for schedule(guided)
+for (int i = 0; i &lt; N; i++) {
+    // loop body
+}</code></pre>
+<details class="explain"><summary>Explain simply: the three ways to hand out work</summary><div>
+<p>Think of a teacher handing 12 essays to 4 graders.</p>
+<ul><li><b>Static</b>: before starting, each grader gets a pile of 3. Quick to organize, but if one pile holds the long essays, that grader works late while the others sit idle.</li>
+<li><b>Dynamic</b>: graders take 3 essays at a time from the desk and come back for more when done. Nobody sits idle, but everyone keeps walking to the desk (that walking is the "runtime cost").</li>
+<li><b>Guided</b>: the first trips take big piles, later trips take smaller and smaller piles, so near the end everyone finishes at about the same time with fewer trips than dynamic.</li></ul></div></details>
+
+<h3>Chunk size <span class="src">p. 17</span></h3>
+<p>The <b>chunk size</b> controls <b>how many iterations are assigned to a thread at a time</b>: <code>schedule(kind, chunk)</code>.</p>
+<table class="compare"><thead><tr><th></th><th>Static</th><th>Dynamic</th><th>Guided</th></tr></thead><tbody>
+<tr><td>Assignment</td><td>Fixed number of iterations per thread, assigned <b>before execution begins</b></td><td>A chunk at a time; as soon as a thread finishes it gets a <b>new chunk</b></td><td><b>Larger chunks first</b>, gradually reduced as the program progresses</td></tr>
+<tr><td>Best for</td><td><b>Predictable</b> workloads, evenly distributed work per iteration</td><td><b>Unpredictable or irregular</b> workloads</td><td><b>Highly imbalanced</b> workloads (some iterations much longer); prevents idle threads near the end</td></tr>
+<tr><td>Default chunk</td><td>iterations ÷ threads (as evenly as possible)</td><td><b>1</b></td><td>starts large and decreases over time</td></tr>
+<tr><td>Overhead</td><td>lowest</td><td>highest (runtime assignment)</td><td>between (fewer hand-outs than dynamic)</td></tr>
+</tbody></table>
+<div class="formula">$$ \text{default static chunk} = \frac{N}{T} \quad(\text{as evenly as possible}) $$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$N$</td><td>integer</td><td>number of loop iterations</td></tr>
+<tr><td>$T$</td><td>integer</td><td>number of threads in the team</td></tr>
+</tbody></table>
+<p><b>Boundary cases:</b> if $N$ is a multiple of $T$ every thread gets exactly $N/T$ iterations; if not, some threads get one extra iteration (e.g. $N = 10$, $T = 4$ → 3, 3, 2, 2). If there are more threads than iterations, some threads get no iterations at all.</p>
+
+<h3>Slide example: N = 12, chunk = 3, 4 threads <span class="src">pp. 18–21</span></h3>
+<pre><code class="language-c">#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+int main() {
+    int N = 12;          // number of iterations
+    int chunk = 3;       // chunk size
+    int a[N];
+    for (int i = 0; i &lt; N; i++) a[i] = i + 1;          // initialise (serial)
+
+    printf("Static scheduling:\n");
+    #pragma omp parallel for schedule(static, chunk) num_threads(4)
+    for (int i = 0; i &lt; N; i++) {
+        int tid = omp_get_thread_num();               // which thread am I?
+        printf("Thread %d: a[%d] = %d\n", tid, i, a[i]);
+    }
+    printf("\nDynamic scheduling:\n");
+    #pragma omp parallel for schedule(dynamic, chunk) num_threads(4)
+    for (int i = 0; i &lt; N; i++) { /* same body */ }
+    printf("\nGuided scheduling:\n");
+    #pragma omp parallel for schedule(guided, chunk) num_threads(4)
+    for (int i = 0; i &lt; N; i++) { /* same body */ }
+    return 0;
+}</code></pre>
+<p>Runnable code: <a href="https://onlinegdb.com/EGHc_zofH">https://onlinegdb.com/EGHc_zofH</a>. (The slide text says "a chunk size of 5" but the code uses <code>chunk = 3</code>; the result slides use 3.)</p>
+<div class="grid">
+<div class="tile"><h4>static, 3 <span class="src">p. 19</span></h4><p>Chunks of 3 assigned statically:<br>T0: 0, 1, 2<br>T1: 3, 4, 5<br>T2: 6, 7, 8<br>T3: 9, 10, 11</p></div>
+<div class="tile"><h4>dynamic, 3 <span class="src">p. 20</span></h4><p>Chunks of 3, handed out on demand:<br>T0: 0, 1, 2<br>T1: 3, 4, 5<br>T0: 6, 7, 8 (T0 finished first and picked the next chunk)<br>T1: 9, 10, 11</p></div>
+<div class="tile"><h4>guided, 3 <span class="src">p. 21</span></h4><p>First chunks largest, then smaller:<br>T0: 0, 1, 2<br>T1: 3, 4, 5<br>T0: 6, 7<br>T1: 8, 9<br>T0: 10<br>T1: 11</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="Iterations 0 to 11 coloured by thread for static, dynamic and guided schedules from the slide example">
+<g font-size="11">
+<text x="10" y="48" font-weight="700">static</text><text x="10" y="118" font-weight="700">dynamic</text><text x="10" y="188" font-weight="700">guided</text>
+<g transform="translate(80,30)">
+<rect x="0" y="0" width="120" height="28" class="f-accent" opacity=".85"/><rect x="120" y="0" width="120" height="28" class="f-warn" opacity=".85"/><rect x="240" y="0" width="120" height="28" class="f-accent2" opacity=".85"/><rect x="360" y="0" width="120" height="28" class="f-hot" opacity=".75"/>
+<text x="60" y="18" text-anchor="middle">T0: 0–2</text><text x="180" y="18" text-anchor="middle">T1: 3–5</text><text x="300" y="18" text-anchor="middle">T2: 6–8</text><text x="420" y="18" text-anchor="middle">T3: 9–11</text>
+</g>
+<g transform="translate(80,100)">
+<rect x="0" y="0" width="120" height="28" class="f-accent" opacity=".85"/><rect x="120" y="0" width="120" height="28" class="f-warn" opacity=".85"/><rect x="240" y="0" width="120" height="28" class="f-accent" opacity=".85"/><rect x="360" y="0" width="120" height="28" class="f-warn" opacity=".85"/>
+<text x="60" y="18" text-anchor="middle">T0: 0–2</text><text x="180" y="18" text-anchor="middle">T1: 3–5</text><text x="300" y="18" text-anchor="middle">T0: 6–8</text><text x="420" y="18" text-anchor="middle">T1: 9–11</text>
+</g>
+<g transform="translate(80,170)">
+<rect x="0" y="0" width="120" height="28" class="f-accent" opacity=".85"/><rect x="120" y="0" width="120" height="28" class="f-warn" opacity=".85"/><rect x="240" y="0" width="80" height="28" class="f-accent" opacity=".85"/><rect x="320" y="0" width="80" height="28" class="f-warn" opacity=".85"/><rect x="400" y="0" width="40" height="28" class="f-accent" opacity=".85"/><rect x="440" y="0" width="40" height="28" class="f-warn" opacity=".85"/>
+<text x="60" y="18" text-anchor="middle">T0: 0–2</text><text x="180" y="18" text-anchor="middle">T1: 3–5</text><text x="280" y="18" text-anchor="middle">T0: 6–7</text><text x="360" y="18" text-anchor="middle">T1: 8–9</text><text x="420" y="18" text-anchor="middle">10</text><text x="460" y="18" text-anchor="middle">11</text>
+</g>
+<text x="80" y="222" font-size="10">iteration index 0 → 11 (left to right). Dynamic/guided thread IDs are just one possible run.</text>
+</g></svg><figcaption>Static gives each thread a fixed block; dynamic hands the next chunk to whoever is free; guided shrinks the chunks (pp. 19–21).</figcaption></figure>
+<details class="explain"><summary>Explain simply: how to find "who runs iteration i" under static scheduling</summary><div>
+<p>Cut the iterations into pieces of size <i>chunk</i>, numbered 0, 1, 2, … from the start. Piece 0 goes to thread 0, piece 1 to thread 1, and so on in thread order. So you divide the index by the chunk size (drop the remainder) to get the piece number. If there are more pieces than threads, the dealing continues round-robin from thread 0 again (Lecture 10 shows this with <code>schedule(static, 2)</code>).</p>
+<div class="math-line">$$ \text{piece} = \left\lfloor \frac{i}{\text{chunk}} \right\rfloor, \qquad \text{thread} = \text{piece} \bmod T $$</div>
+<p>Example: iteration 7 with chunk 3 and 4 threads: piece 2, so thread 2.</p></div></details>
+<div class="worked"><div class="worked-title">🧮 Worked example: schedule(static, 6), 3 threads, 16 iterations</div>
+<ol class="steps"><li><b>Given:</b> <code>omp_set_num_threads(3)</code>, <code>#pragma omp for schedule(static, 6)</code>, <code>for (i = 0; i &lt; 16; i++)</code>.</li>
+<li><b>Cut into chunks of 6:</b> 0–5, 6–11, 12–15 (the last chunk only has 4 iterations left).</li>
+<li><b>Deal in thread order:</b> T0 → 0–5, T1 → 6–11, T2 → 12–15.</li>
+<li><b>Each thread's last iteration:</b> T0 ends with 5, T1 with 11, T2 with 15.</li></ol>
+<div class="verdict">Assignment fixed before the loop runs: T0 {0–5}, T1 {6–11}, T2 {12–15}. (Lecture 9 uses this to trace a shared variable.)</div></div>
+<div class="lab" data-lab="schedstatic"></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The instructor flagged <b>static vs dynamic scheduling</b> as a likely <b>essay</b>. Learn the comparison as four rows: <b>when</b> the work is assigned (before the loop vs at runtime), <b>overhead</b> (low vs higher), <b>load balance</b> (possible imbalance/idle threads vs better balance), <b>best for</b> (predictable vs irregular work), plus default chunk (N/T vs 1). The 2022–23 final also traced <code>schedule(static, 6)</code> with 3 threads.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Saying dynamic has lower overhead than static. It is the opposite: dynamic pays a runtime cost for every hand-out.</li>
+<li>Mixing up default chunk sizes: static = iterations ÷ threads, dynamic = <b>1</b>.</li>
+<li>Assuming the thread IDs in a dynamic/guided run are fixed. Only static assignment is known in advance.</li></ul></div>

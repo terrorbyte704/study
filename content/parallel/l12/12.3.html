@@ -1,0 +1,98 @@
+<h3>Why is Python slow and C fast? <span class="src">p. 37</span></h3>
+<table class="compare"><thead><tr><th></th><th>Python</th><th>Java</th><th>C</th></tr></thead><tbody>
+<tr><td><b>How it runs</b></td><td><b>Interpreted</b>: an interpreter processes the script at runtime</td><td>Compiled to <b>bytecode</b>, run on the <b>Java Virtual Machine (JVM)</b>, which interprets it or compiles it on the fly to native code with <b>JIT</b></td><td><b>Compiled directly to machine code</b> for the target architecture</td></tr>
+<tr><td><b>Strength</b></td><td>Great flexibility and ease of use: <b>dynamic typing</b> and <b>late binding</b> of methods and variables</td><td>Hybrid approach: optimizes performance <b>dynamically</b>, adapting to how the application behaves as it runs</td><td>Highly optimized by the compiler; <b>no interpreter overhead</b> and <b>no runtime compilation</b></td></tr>
+<tr><td><b>Cost</b></td><td>These features <b>lead to overhead</b> → slower than compiled languages</td><td>Some start-up interpretation before hot code is compiled</td><td>Less flexible (fixed types, compiled per architecture)</td></tr>
+<tr><td><b>Speed in the lab</b></td><td>Slowest</td><td>Middle</td><td>Fastest</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: interpreted vs compiled, with a cooking example</summary><div>
+<p><b>Compiled (C)</b>: a chef translates the whole recipe into their own language once, then cooks fast without looking anything up. <b>Interpreted (Python)</b>: the chef reads one line of a foreign recipe, translates it, does it, then reads the next line — every single time, even on the 1,000th repeat of the same step. <b>JIT (Java)</b>: the chef starts by translating line by line, but notices which steps repeat a lot and writes a translated copy of those, so later repeats are fast.</p>
+<p>"Dynamic typing" means a variable's kind (number, text…) is checked while running, not fixed in advance — handy, but it costs a check on every use.</p>
+</div></details>
+
+<h3>The interpreter loop <span class="src">p. 38</span></h3>
+<figure class="fig"><svg viewBox="0 0 520 210" width="520" role="img" aria-label="Interpreter loop: read next statement, interpret statement, perform statement, update state, repeat">
+<defs><marker id="l12a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-accent"/></marker></defs>
+<rect x="30" y="20" width="170" height="44" rx="10" class="f-card"/><rect x="30" y="20" width="170" height="44" rx="10" fill="none" class="s-hot" stroke-width="2"/><text x="115" y="47" text-anchor="middle" font-size="13">1. Read next statement</text>
+<rect x="320" y="20" width="170" height="44" rx="10" class="f-card"/><rect x="320" y="20" width="170" height="44" rx="10" fill="none" class="s-accent2" stroke-width="2"/><text x="405" y="47" text-anchor="middle" font-size="13">2. Interpret statement</text>
+<rect x="320" y="146" width="170" height="44" rx="10" class="f-card"/><rect x="320" y="146" width="170" height="44" rx="10" fill="none" class="s-warn" stroke-width="2"/><text x="405" y="173" text-anchor="middle" font-size="13">3. Perform statement</text>
+<rect x="30" y="146" width="170" height="44" rx="10" class="f-card"/><rect x="30" y="146" width="170" height="44" rx="10" fill="none" class="s-accent" stroke-width="2"/><text x="115" y="173" text-anchor="middle" font-size="13">4. Update state</text>
+<line x1="200" y1="42" x2="316" y2="42" class="s-accent" stroke-width="2" marker-end="url(#l12a3)"/>
+<line x1="405" y1="64" x2="405" y2="142" class="s-accent" stroke-width="2" marker-end="url(#l12a3)"/>
+<line x1="320" y1="168" x2="204" y2="168" class="s-accent" stroke-width="2" marker-end="url(#l12a3)"/>
+<line x1="115" y1="146" x2="115" y2="68" class="s-accent" stroke-width="2" marker-end="url(#l12a3)"/>
+<text x="260" y="110" text-anchor="middle" font-size="14" font-weight="700">Interpreter loop</text>
+<text x="260" y="128" text-anchor="middle" font-size="11">repeated for EVERY statement execution</text>
+</svg><figcaption>The interpreter reads, interprets and performs each statement, then updates the machine state.</figcaption></figure>
+<ul><li>Interpreters can easily support <b>high-level programming features</b> — such as <b>dynamic code alteration</b> — <b>at the cost of performance</b>.</li>
+<li>In the triple loop, <code>C[i][j] += A[i][k]*B[k][j]</code> goes round this loop $n^3$ times: the overhead is paid billions of times.</li></ul>
+
+<h3>JIT compilation <span class="src">p. 39</span></h3>
+<ol>
+<li>JIT compilers can <b>recover some of the performance lost by interpretation</b>.</li>
+<li>When code is <b>first executed, it is interpreted</b>.</li>
+<li>The runtime system <b>keeps track of how often</b> the various pieces of code are executed.</li>
+<li>Whenever a piece of code executes <b>sufficiently frequently</b>, it gets <b>compiled to machine code in real time</b>.</li>
+<li><b>Future executions</b> of that code use the more efficient compiled version.</li>
+</ol>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Short essay or MCQ: "Why does the same matrix multiplication run much faster in C than in Python?" — interpreter overhead (dynamic typing, late binding, read-interpret-perform for every statement) vs direct machine code; Java sits in the middle thanks to bytecode + JIT.</p></div>
+
+<h3>Basics of caching <span class="src">p. 40</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>cache</b> is a collection of memory locations that can be accessed in <b>less time</b> than some other memory locations. A <b>CPU cache</b> is typically on the <b>same chip</b>, or one that can be accessed much faster than ordinary memory.</p></div>
+
+<h3>Principle of locality <span class="src">pp. 41–42</span></h3>
+<p>The tendency of a processor to <b>access the same set of memory locations repetitively over a short period of time</b>.</p>
+<div class="grid two">
+<div class="tile"><h4>1. Spatial locality</h4><p>Accessing a <b>nearby</b> location (the next element in memory).</p></div>
+<div class="tile"><h4>2. Temporal locality</h4><p>Accessing the same location again <b>in the near future</b>.</p></div>
+</div>
+<pre><code class="language-c">float z[1000];
+...
+sum = 0.0;
+for (i = 0; i &lt; 1000; i++)
+   sum += z[i];    // sum: reused every iteration → temporal locality
+                   // z[i]: next to z[i-1] in memory → spatial locality</code></pre>
+<details class="explain"><summary>Explain simply: spatial vs temporal with a bookshelf</summary><div>
+<p><b>Spatial</b>: you take volume 1 of an encyclopedia from the shelf, so you'll probably want volume 2 next — it's right beside it. <b>Temporal</b>: you keep your phone in your pocket because you'll use it again in a few minutes. Caches bet on both habits: they keep things you just used, and things sitting next to them.</p>
+</div></details>
+
+<h3>Levels of cache, hits and misses <span class="src">pp. 43–46</span></h3>
+<figure class="fig"><svg viewBox="0 0 620 200" width="620" role="img" aria-label="CPU fetches x; L1 smallest fastest, L2, L3 largest slowest, then main memory; hit when x is in a cache, miss when it must come from memory">
+<rect x="10" y="80" width="70" height="44" rx="6" class="f-card"/><rect x="10" y="80" width="70" height="44" rx="6" fill="none" class="s-line" stroke-width="2"/><text x="45" y="107" text-anchor="middle" font-size="13" font-weight="700">CPU</text>
+<rect x="110" y="80" width="80" height="44" rx="6" class="f-accent" opacity=".35"/><text x="150" y="100" text-anchor="middle" font-size="13" font-weight="700">L1</text><text x="150" y="116" text-anchor="middle" font-size="10">smallest, fastest</text>
+<rect x="215" y="74" width="100" height="56" rx="6" class="f-accent2" opacity=".3"/><text x="265" y="106" text-anchor="middle" font-size="13" font-weight="700">L2</text>
+<rect x="340" y="66" width="120" height="72" rx="6" class="f-warn" opacity=".3"/><text x="400" y="100" text-anchor="middle" font-size="13" font-weight="700">L3</text><text x="400" y="116" text-anchor="middle" font-size="10">largest, slowest</text>
+<rect x="490" y="50" width="120" height="104" rx="6" class="f-muted" opacity=".35"/><text x="550" y="100" text-anchor="middle" font-size="13" font-weight="700">Main memory</text><text x="550" y="116" text-anchor="middle" font-size="10">slow</text>
+<line x1="80" y1="102" x2="110" y2="102" class="s-line" stroke-width="2"/><line x1="190" y1="102" x2="215" y2="102" class="s-line" stroke-width="2"/><line x1="315" y1="102" x2="340" y2="102" class="s-line" stroke-width="2"/><line x1="460" y1="102" x2="490" y2="102" class="s-line" stroke-width="2"/>
+<text x="150" y="30" text-anchor="middle" font-size="12" class="f-accent">✔ HIT: x found in a cache</text>
+<text x="490" y="30" text-anchor="middle" font-size="12" class="f-hot">✘ MISS: x only in main memory</text>
+<text x="310" y="180" text-anchor="middle" font-size="11">CPU ↔ cache: word transfer (fast) · cache ↔ memory: block transfer (slow)</text>
+</svg><figcaption>Pp. 43–46: L1 → L2 → L3 → main memory, getting larger and slower.</figcaption></figure>
+<dl class="defs">
+<dt>Cache hit (p. 44)</dt><dd>The CPU fetches <code>x</code> and finds it in a cache (e.g. L1 holds <code>x sum</code>) → fast.</dd>
+<dt>Cache miss (p. 45)</dt><dd><code>x</code> is in none of L1/L2/L3 (L1 holds <code>y sum</code>, L2 <code>r1 z total</code>, L3 <code>A[] radius center</code>) → it must be fetched from <b>main memory</b> → slow.</dd>
+<dt>Single vs three-level cache (p. 46)</dt><dd>(a) CPU ↔ cache ↔ main memory: <b>word transfer</b> between CPU and cache is fast, <b>block transfer</b> between cache and memory is slow. (b) CPU → L1 (fastest) → L2 (fast) → L3 (less fast) → main memory (slow).</dd>
+</dl>
+
+<h3>Cache/main-memory structure and the cache read operation <span class="src">pp. 47–48</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Structure (Fig. 1.17)</h4><ul>
+<li>Main memory has $2^n$ addressable words, grouped into <b>blocks of K words</b> (Block 0 … Block M−1).</li>
+<li>The cache has <b>C lines</b> (0 … C−1); each line holds one block (block length = K words) plus a <b>tag</b> saying which memory block it is.</li>
+<li>There are far fewer lines than blocks, so lines are reused.</li></ul></div>
+<div class="tile"><h4>Read operation (Fig. 1.18)</h4><ol>
+<li>START: receive address RA from the CPU.</li>
+<li>Is the block containing RA in the cache?</li>
+<li><b>Yes</b> → fetch the RA word and deliver it to the CPU.</li>
+<li><b>No</b> → access main memory for the block containing RA; allocate a cache slot; load the block into the slot and deliver the RA word to the CPU.</li>
+<li>DONE.</li></ol></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 560 190" width="560" role="img" aria-label="Flowchart of cache read: receive RA, block in cache? yes fetch and deliver; no access memory, allocate slot, load block and deliver">
+<rect x="10" y="78" width="110" height="36" rx="8" class="f-card"/><rect x="10" y="78" width="110" height="36" rx="8" fill="none" class="s-line"/><text x="65" y="100" text-anchor="middle" font-size="11">Receive address RA</text>
+<polygon points="180,96 240,60 300,96 240,132" class="f-card"/><polygon points="180,96 240,60 300,96 240,132" fill="none" class="s-warn" stroke-width="2"/><text x="240" y="93" text-anchor="middle" font-size="10.5">Block with RA</text><text x="240" y="107" text-anchor="middle" font-size="10.5">in cache?</text>
+<line x1="120" y1="96" x2="180" y2="96" class="s-line" stroke-width="1.5"/>
+<rect x="340" y="18" width="200" height="40" rx="8" class="f-accent" opacity=".3"/><text x="440" y="42" text-anchor="middle" font-size="11">Yes: fetch RA word → CPU (hit)</text>
+<rect x="340" y="120" width="200" height="56" rx="8" class="f-hot" opacity=".25"/><text x="440" y="140" text-anchor="middle" font-size="11">No (miss): read block from memory,</text><text x="440" y="156" text-anchor="middle" font-size="11">allocate slot, load block,</text><text x="440" y="170" text-anchor="middle" font-size="11">deliver RA word → CPU</text>
+<line x1="270" y1="78" x2="340" y2="40" class="s-accent" stroke-width="1.8"/><line x1="270" y1="114" x2="340" y2="146" class="s-hot" stroke-width="1.8"/>
+</svg><figcaption>Every miss brings a whole <b>block</b> into a cache line — that is why neighbouring data then becomes a hit.</figcaption></figure>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>L1 is the <b>smallest and fastest</b>; L3 is the <b>largest and slowest</b> cache (but still faster than main memory). Swapping these is a classic T/F trap.</li><li>A miss does not fetch only the requested word: it loads the whole block that contains it.</li></ul></div>

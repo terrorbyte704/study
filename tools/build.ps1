@@ -256,6 +256,14 @@ foreach ($s in $cfg.subjects) {
         $cheat = ($rawCheat -replace 'src="img/', "src=`"$imgBase").Trim()
       }
 
+      $reviewPath = Join-Path $lecDir "review.html"
+      $review = ""
+      if (Test-Path $reviewPath) {
+        $rawReview = Read-Utf8 $reviewPath
+        if ($shouldVerify) { Verify-HtmlFragment "review" $rawReview $lecDir $E $W }
+        $review = ($rawReview -replace 'src="img/', "src=`"$imgBase").Trim()
+      }
+
       $qPath = Join-Path $lecDir "questions.txt"
       $questions = @(Parse-Questions $qPath)
       if ($shouldVerify -and $questions.Count -gt 0) {
@@ -329,6 +337,7 @@ foreach ($s in $cfg.subjects) {
           sublessons = $subs
           cards = $cards
           cheatsheet = $cheat
+          review = $review
           questions = $questions
         }
         $key = "$($s.id)/$($lec.id)"
@@ -347,6 +356,7 @@ foreach ($s in $cfg.subjects) {
         $m["subs"] = @($subs | ForEach-Object { [ordered]@{ id = $_["id"]; title = $_["title"]; tier = $_["tier"] } })
         $m["cards"] = @($cards | ForEach-Object { $_["id"] })
         $m["qs"] = $questions.Count
+        $m["rv"] = [bool]($review.Length -gt 0)
         $built = $true
       }
     }

@@ -1,0 +1,47 @@
+@9.1
+Q: Implicit rule: variables declared outside vs inside a parallel region?
+A: Declared <b>outside</b> → <b>shared</b> (one copy). Declared <b>inside</b> (loop/block) → <b>private</b> to each thread. Loop index → private.
+
+@9.1
+Q: Who prevents data races on shared variables in OpenMP?
+A: The <b>programmer</b>. OpenMP puts no restriction on races; shared variables also add overhead, so minimize them.
+
+@9.1
+Q: Shared <code>var = 100</code>, 4 iterations each doing <code>var = i</code>: final value?
+A: Undefined: <b>0, 1, 2 or 3</b> (whichever thread wrote last). Same address in every thread → race condition.
+
+@9.1
+Q: 3 threads, <code>schedule(static, 6)</code>, <code>for i &lt; 16: v = i</code> on a shared v. Potential v values?
+A: <b>5, 11 or 15</b> (last iteration of T0 {0–5}, T1 {6–11}, T2 {12–15}).
+
+@9.2
+Q: Three things OpenMP does for a <code>private</code> variable?
+A: Replicates it per thread; gives each thread its own local copy; changes by one thread do not affect others.
+
+@9.2
+Q: <code>int i = 10;</code> then <code>parallel private(i)</code> setting <code>i = 1000</code>. Value inside before assignment, and after the region?
+A: Inside: <b>uninitialized</b> (garbage, not 10), at a different address. After: <b>10</b> (unchanged).
+
+@9.2
+Q: <code>shared(x) private(y)</code>, x = 2, y = 10, 2 iterations: x is incremented in a critical block and y = 0. Outside values?
+A: <b>x = 4</b>, <b>y = 10</b>.
+
+@9.3
+Q: firstprivate vs lastprivate?
+A: <b>firstprivate</b>: each private copy is initialized with the outer value (value goes IN). <b>lastprivate</b>: after the loop, the value of the sequentially last iteration is copied to the outer variable (value comes OUT).
+
+@9.3
+Q: <code>int var = 10;</code> <code>parallel for lastprivate(var)</code>, <code>for i &lt; 5: var = i + 1</code>. Value after?
+A: <b>5</b> (last iteration i = 4 → 4 + 1).
+
+@9.3
+Q: <code>int var = 13;</code> <code>parallel firstprivate(var)</code> with <code>var = var + 5</code> inside. Printed inside (before the add) and after?
+A: Inside: <b>13</b> on every thread. After: <b>13</b> (changes are not copied back).
+
+@9.4
+Q: What does <code>default(none)</code> force?
+A: Explicitly specifying the data-sharing attribute of every variable; careful thought about usage; fewer bugs; clearer code.
+
+@9.4
+Q: Why may const variables be omitted under <code>default(none)</code>?
+A: They cannot be modified, so they are <b>implicitly shared</b> and need no private copies.

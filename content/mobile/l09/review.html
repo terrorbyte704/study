@@ -1,0 +1,94 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>Content providers sit on top of the SQLite lecture, and SQL is part of <b>CLO 5 (Intents, Services and SQL), the biggest block at 10 of 30 marks</b>. Recollected 2018–2023 finals asked: <b>compare SQLite with a content provider (2 marks)</b>, <b>share data + manifest registration (2 marks)</b>, the <b>getType MIME types</b> (cursor.dir vs cursor.item) and a <b>provider-with-database code with blanks (3 marks)</b>. Expect one short essay plus 1–3 blanks or MCQs.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>SQLite DB vs content provider</td><td>Essay (2 marks): private vs shared, when a provider is required</td><td>2018–2023 (Q-cp-compare)</td></tr>
+<tr><td>Sharing + manifest</td><td>Essay (2 marks): extend ContentProvider, six methods, <code>&lt;provider&gt;</code> tag</td><td>2018–2023 (Q-cp-manifest)</td></tr>
+<tr><td>getType MIME types</td><td>MCQ / blank: <b>dir</b> = all items, <b>item</b> = single item</td><td>2018–2023 (Q-gettype)</td></tr>
+<tr><td>Provider code with blanks</td><td>Blanks (3 marks): extends ContentProvider, NO_MATCH, <code>"elements/#"</code>, match(uri), getWritableDatabase</td><td>2018–2023 (Q-cp-blanks)</td></tr>
+<tr><td>Content URI parts</td><td>MCQ / blank: scheme, authority, path, id</td><td>likely</td></tr>
+<tr><td>ContentResolver query</td><td>MCQ: meaning of each argument; returns a Cursor</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>An SQLite database is <b>private</b> to the app that created it; a <b>content provider</b> shares data between apps.</li>
+<li>A provider is <b>only required</b> when data must be shared with other applications.</li>
+<li>Other apps never call the provider directly; they use a <b>ContentResolver</b> with a <code>content://</code> URI.</li>
+<li>Create: <code>extends ContentProvider</code>, implement <b>onCreate, query, insert, update, delete, getType</b>.</li>
+<li>Register in the manifest with <code>&lt;provider android:name=… android:authorities=…&gt;</code>; the authority must be <b>unique</b>.</li>
+<li>URI parts: <b>content://</b> (scheme) · <b>authority</b> (which provider) · <b>path</b> (table / data type) · <b>id</b> (one record).</li>
+<li><b>UriMatcher</b>: <code>"elements"</code> → ALLROWS, <code>"elements/#"</code> → SINGLE_ROW; <code>#</code> matches any number.</li>
+<li>To support queries, implement both <b>query</b> and <b>getType</b>.</li>
+<li>Standard providers: Browser, CallLog, Contacts, MediaStore, Settings, SMS/MMS, UserDictionary.</li>
+<li>Big files: store the <b>file path / URI</b> in the table, not blobs. Do not query on the main thread (use a CursorLoader).</li>
+</ul>
+
+<h3>📐 Key code lines to write from memory</h3>
+<pre><code class="language-xml">&lt;provider android:name=".MyContentProvider"
+          android:authorities="com.paad.skeletondatabaseprovider"
+          android:exported="true" /&gt;</code></pre>
+<pre><code class="language-java">public static final Uri CONTENT_URI =
+    Uri.parse("content://com.paad.skeletondatabaseprovider/elements");
+
+uriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
+uriMatcher.addURI("com.paad.skeletondatabaseprovider", "elements", ALLROWS);
+uriMatcher.addURI("com.paad.skeletondatabaseprovider", "elements/#", SINGLE_ROW);
+
+switch (uriMatcher.match(uri)) {                       // inside getType
+  case ALLROWS:    return "vnd.android.cursor.dir/vnd.paad.elemental";
+  case SINGLE_ROW: return "vnd.android.cursor.item/vnd.paad.elemental";
+}
+
+Cursor c = getContentResolver().query(uri, projection, selection, selectionArgs, sortOrder);</code></pre>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>SQLite database</th><th>Content provider</th></tr></thead><tbody>
+<tr><td>Who can use it</td><td>Only the app that created it</td><td>Other apps too</td></tr>
+<tr><td>Access</td><td>Direct SQL in the same app</td><td>ContentResolver + content URI</td></tr>
+<tr><td>Manifest</td><td>No entry</td><td><code>&lt;provider&gt;</code> with a unique authority</td></tr>
+<tr><td>Extra</td><td>—</td><td>Encapsulates data, defines security, change notification via resolver</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>URI</th><th>Matcher pattern</th><th>getType</th></tr></thead><tbody>
+<tr><td><code>content://…/elements</code></td><td><code>"elements"</code> → ALLROWS</td><td><code>vnd.android.cursor.dir/…</code> (all items)</td></tr>
+<tr><td><code>content://…/elements/5</code></td><td><code>"elements/#"</code> → SINGLE_ROW</td><td><code>vnd.android.cursor.item/…</code> (single item)</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Any app can open another app's SQLite database directly.</td><td>It is private; other apps need a content provider.</td></tr>
+<tr><td><code>vnd.android.cursor.item</code> is for all rows.</td><td><b>dir</b> = many rows; <b>item</b> = one row.</td></tr>
+<tr><td>Two providers may share the same authority.</td><td>Each authority must be <b>unique</b>.</td></tr>
+<tr><td>Like fragments, providers need no manifest entry.</td><td>Providers <b>must</b> be registered, or the resolver cannot find them.</td></tr>
+<tr><td>Another app calls <code>new MyContentProvider().query(…)</code>.</td><td>It calls <code>getContentResolver().query(…)</code>.</td></tr>
+<tr><td>Store photos as blobs in the provider's table.</td><td>Store the file and keep only its URI / path.</td></tr>
+<tr><td>Projection chooses the rows.</td><td>Projection = <b>columns</b>; selection = <b>rows</b>.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Compare an SQLite database with a content provider. When must you use a content provider?" (2 marks)</summary><div>
+<ul>
+<li>An SQLite database is visible and usable <b>only by the app that created it</b>, accessed directly with SQL.</li>
+<li>A content provider wraps that data and <b>publishes it to other apps</b> through a standard interface.</li>
+<li>Other apps query, insert, update and delete through a <b>ContentResolver</b> using a <code>content://</code> URI.</li>
+<li>The provider is registered in the manifest and defines data security.</li>
+<li>Use it <b>only when data must be shared between applications</b>.</li>
+</ul></div></details>
+<details class="explain"><summary>"How do you make your app's data available to other apps? Include the manifest registration." (2 marks)</summary><div>
+<ul>
+<li>Write <code>public class MyContentProvider extends ContentProvider</code> and implement onCreate, query, insert, update, delete, getType.</li>
+<li>Register: <code>&lt;provider android:name=".MyContentProvider" android:authorities="com.paad.skeletondatabaseprovider" android:exported="true" /&gt;</code>.</li>
+<li>Why: the ContentResolver can only discover registered providers and uses the authority as the address.</li>
+<li>Publish <code>CONTENT_URI = Uri.parse("content://…/elements")</code> so other apps know where to query.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>SQLite = private; provider = shared through a ContentResolver.</li>
+<li>Six methods: onCreate, query, insert, update, delete, getType.</li>
+<li>Manifest: name + unique authorities (+ exported).</li>
+<li>content:// authority / path / id.</li>
+<li>NO_MATCH, <code>"elements"</code> ALLROWS, <code>"elements/#"</code> SINGLE_ROW.</li>
+<li>cursor.dir = all, cursor.item = one.</li>
+<li>Resolver query(uri, projection, selection, selectionArgs, sortOrder) returns a Cursor.</li>
+</ul>

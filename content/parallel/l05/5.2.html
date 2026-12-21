@@ -1,0 +1,141 @@
+<h3>Creating a thread: <code>pthread_create</code> <span class="src">p. 9</span></h3>
+<pre><code class="language-c">pthread_create(&amp;tid, &amp;tattr, start_routine, arg);</code></pre>
+<table class="compare"><thead><tr><th>Argument</th><th>Meaning</th><th>Typical value</th></tr></thead><tbody>
+<tr><td><code>&amp;tid</code></td><td><b>Thread identifier</b>: address of a <code>pthread_t</code> variable where the new thread's ID is stored</td><td><code>&amp;child1</code></td></tr>
+<tr><td><code>&amp;tattr</code></td><td><b>Thread attributes</b></td><td><code>NULL</code> → a thread with <b>default properties</b> is created</td></tr>
+<tr><td><code>start_routine</code></td><td>The <b>function</b> the thread will execute</td><td><code>myfunc1</code> or <code>&amp;print_message</code></td></tr>
+<tr><td><code>arg</code></td><td>The <b>argument</b> passed to that function</td><td><code>NULL</code> if there are no arguments (values: see 5.5)</td></tr>
+</tbody></table>
+<p>The slide example (Linux/Ubuntu) <span class="src">p. 10</span>:</p>
+<pre><code class="language-c">pthread_t t1;                                       // variable that will hold the thread's ID
+pthread_create(&amp;t1, NULL, &amp;print_message, NULL);    // create thread t1</code></pre>
+<ul>
+<li><code>&amp;t1</code>: we pass the <b>address</b> of the new thread variable so the system can fill in its ID.</li>
+<li><code>NULL</code> attributes: left to the <b>system default</b> setting for scheduling the thread.</li>
+<li><code>&amp;print_message</code>: the <b>address of the function</b> the thread will execute.</li>
+<li>Last <code>NULL</code>: the thread receives <b>no argument</b>.</li>
+</ul>
+<details class="explain"><summary>Explain simply: why does every thread function look like void *f(void *p)?</summary><div>
+<p>Pthreads must be able to start <i>any</i> function with <i>any</i> kind of data. So it agrees on one universal shape: the function receives one "pointer to anything" (<code>void *p</code>) and returns one "pointer to anything" (<code>void *</code>). It's like a universal parcel box: whatever you send, it travels in the same box, and the receiver unpacks it (5.5 shows how).</p>
+</div></details>
+
+<h3>Hello World with Pthreads — and why it often prints nothing from the child <span class="src">pp. 11–12</span></h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;          // needed for all pthread_ functions
+
+void *myfunc1(void *p) {      // the child thread's job
+    printf("Hello World \n");
+}
+
+void main() {
+    pthread_t child1;                               // declares a thread variable
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);   // child starts running myfunc1
+    printf("No more Children!\n");                  // main keeps going immediately
+    exit(0);                                        // ends the WHOLE process (all threads)
+}   // Expected output: No more Children!</code></pre>
+<p>Slide code has typos (<code>Void</code>, a curly quote) — corrected above. Complete code: <a href="https://onlinegdb.com/xL4ZHn8qw">https://onlinegdb.com/xL4ZHn8qw</a></p>
+<ul>
+<li>The <b>main thread</b> (running <code>main</code>) creates a <b>child thread</b> and terminates.</li>
+<li>The child runs its function and immediately terminates.</li>
+<li>Main <b>does not wait</b> for the child, so it may terminate <b>before</b> the child prints — depending on how threads are scheduled on the available processors. This is <b>premature termination</b> of the main thread. Output: <code>No more Children!</code> only.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 170" width="640" role="img" aria-label="Timeline: main exits before the child prints">
+<g font-size="12">
+<text x="10" y="45" font-weight="700">main</text>
+<line x1="70" y1="40" x2="330" y2="40" class="s-accent" stroke-width="4"/>
+<circle cx="120" cy="40" r="6" class="f-accent"/><text x="95" y="25" font-size="11">create</text>
+<rect x="190" y="30" width="110" height="20" rx="4" class="f-accent2"/><text x="245" y="44" text-anchor="middle" font-size="11">printf "No more…"</text>
+<line x1="330" y1="22" x2="330" y2="150" class="s-hot" stroke-width="3" stroke-dasharray="6 4"/><text x="336" y="20" class="f-hot" font-size="11" font-weight="700">exit(0): process ends</text>
+<text x="10" y="115" font-weight="700">child</text>
+<line x1="120" y1="46" x2="120" y2="108" class="s-muted" stroke-dasharray="3 3"/>
+<line x1="120" y1="110" x2="330" y2="110" class="s-muted" stroke-width="4"/>
+<text x="140" y="130" font-size="11">waiting to be scheduled…</text>
+<rect x="360" y="100" width="130" height="20" rx="4" class="f-muted" opacity=".35"/><text x="425" y="114" text-anchor="middle" font-size="11">printf "Hello World"</text>
+<text x="500" y="114" class="f-hot" font-size="16" font-weight="700">✗ never runs</text>
+</g></svg><figcaption>Main reaches <code>exit(0)</code> before the child gets the CPU, so the child is killed with the process.</figcaption></figure>
+
+<h3>"Improved" version: a dummy loop keeps main alive <span class="src">p. 13</span></h3>
+<pre><code class="language-c">main() {
+    pthread_t child1;
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    printf("No more Children!\n");
+    for (int i = 0; i &lt; 10000000; i++);   // dummy (busy) loop: burns time so the child can run
+    exit(0);
+}
+// Output: No more Children!
+//         Hello World</code></pre>
+<p>The main thread may terminate before the child prints "Hello World". To prevent this, a <b>dummy loop</b> keeps the main thread active for a short time. It works in practice but is <b>not a guarantee</b> (a slow machine may still need more time) — the proper tool is <code>pthread_join</code> (5.3).</p>
+
+<h3>Two threads example <span class="src">p. 14</span></h3>
+<pre><code class="language-c">void *myfunc1(void *p) { printf("Function1 called \n"); }
+void *myfunc2(void *p) { printf("Function2 called \n"); }
+int main() {
+    pthread_t child1;
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);   // thread 1 runs myfunc1
+    pthread_t child2;
+    pthread_create(&amp;child2, NULL, myfunc2, NULL);   // thread 2 runs myfunc2
+    printf("No more Children!\n");
+    exit(0);                                        // no waiting at all
+}
+// Output: No more Children!</code></pre>
+<p>Two threads, each running a different function. <code>main()</code> terminates after printing "No more Children!" <b>without waiting</b>, so the functions' messages typically never appear.</p>
+
+<h3>Adding delays with <code>usleep</code> <span class="src">p. 15</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;unistd.h&gt;                  // for POSIX usleep / sleep
+void *myfunc1(void *p) { printf("Function1 called\n"); }
+void *myfunc2(void *p) { printf("Function2 called\n"); }
+int main() {
+    pthread_t child1, child2;
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    usleep(3000);                    // pause main: child1 gets time to print
+    pthread_create(&amp;child2, NULL, myfunc2, NULL);
+    usleep(3000);                    // pause again: child2 gets time to print
+    printf("No more Children!\n");
+    exit(0);
+}
+// Output: Function1 called
+//         Function2 called
+//         No more Children!</code></pre>
+<ul>
+<li><code>usleep()</code> <b>delays</b> the main thread, which lets us <b>control when threads are created and executed</b> (simulating asynchronous behaviour).</li>
+<li>Because main pauses after each <code>pthread_create</code>, each child prints before the next step → the order above.</li>
+</ul>
+
+<h3>Cross-platform sleep <span class="src">p. 16</span></h3>
+<table class="compare"><thead><tr><th>System</th><th>Header</th><th>Call</th><th>Unit</th></tr></thead><tbody>
+<tr><td>Windows</td><td><code>&lt;windows.h&gt;</code></td><td><code>Sleep(ms)</code> — capital <b>S</b></td><td><b>milliseconds</b>: <code>Sleep(3000)</code> = 3 s</td></tr>
+<tr><td>Mac / Unix</td><td><code>&lt;unistd.h&gt;</code></td><td><code>sleep(s)</code></td><td><b>seconds</b>: <code>sleep(3)</code> = 3 s</td></tr>
+<tr><td>Mac / Unix</td><td><code>&lt;unistd.h&gt;</code></td><td><code>usleep(us)</code></td><td><b>microseconds</b>: <code>usleep(3000)</code> = 3 ms</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Note on the slides</div><p>The slides write <code>usleep(3000); // Wait for 3 seconds</code> and "usleep(seconds)". The rule to remember from p. 16 is: <b>Windows <code>Sleep()</code> takes milliseconds, Unix <code>sleep()</code> takes seconds</b>. (Strictly, <code>usleep</code> counts microseconds, so 3000 is 3 ms — still enough to let a child print.)</p></div>
+
+<h3>Tracing output with <code>sleep</code> (past final) <span class="src">exam</span></h3>
+<pre><code class="language-c">void *myfunc1(void *p) {
+    sleep(1);                 // child waits 1 second
+    printf("Good day ");
+}
+int main() {
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    sleep(2);                 // main waits 2 seconds
+    printf("The main ");
+    pthread_join(child1, NULL);
+}</code></pre>
+<figure class="fig"><svg viewBox="0 0 640 140" width="640" role="img" aria-label="Timeline: child prints at 1 second, main prints at 2 seconds">
+<g font-size="12">
+<line x1="80" y1="120" x2="620" y2="120" class="s-line"/>
+<text x="80" y="136" text-anchor="middle">0 s</text><text x="280" y="136" text-anchor="middle">1 s</text><text x="480" y="136" text-anchor="middle">2 s</text>
+<text x="10" y="45" font-weight="700">main</text><line x1="80" y1="40" x2="480" y2="40" class="s-muted" stroke-width="4" stroke-dasharray="8 4"/><text x="280" y="32" text-anchor="middle" font-size="11">sleep(2)</text>
+<rect x="485" y="30" width="90" height="20" rx="4" class="f-accent"/><text x="530" y="44" text-anchor="middle" font-size="11">"The main "</text>
+<text x="10" y="90" font-weight="700">child</text><line x1="80" y1="85" x2="280" y2="85" class="s-muted" stroke-width="4" stroke-dasharray="8 4"/><text x="180" y="77" text-anchor="middle" font-size="11">sleep(1)</text>
+<rect x="285" y="75" width="90" height="20" rx="4" class="f-accent2"/><text x="330" y="89" text-anchor="middle" font-size="11">"Good day "</text>
+</g></svg><figcaption>The child wakes at 1 s, main at 2 s → probable output <b>"Good day The main"</b>.</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (2022–23 final)</div><p>Asked as "What is the <b>probable</b> output?" Compare the sleep times: the shorter sleeper prints first. Answer: <b>Good day The main</b>. "Probable" because scheduling is never 100% guaranteed, but a 1-second head start makes it practically certain. Watch for twins where the times are swapped, or where main has <b>no join</b> and calls <code>exit</code> before the child wakes (then the child's text never appears).</p></div>
+<div class="lab" data-lab="sleeptrace"></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Assuming the order of <code>pthread_create</code> calls = order of output. Threads run when the scheduler decides.</li>
+<li>Forgetting that <code>exit(0)</code> (or returning from <code>main</code>) kills <b>all</b> threads of the process.</li>
+<li>Mixing units: <code>Sleep(3000)</code> (Windows, ms) ≈ <code>sleep(3)</code> (Unix, s).</li>
+</ul></div>

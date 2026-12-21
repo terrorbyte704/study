@@ -1,0 +1,47 @@
+@8.1
+Q: Define a race condition.
+A: When <b>multiple threads access and modify shared data at the same time</b>, leading to <b>unpredictable results</b>.
+
+@8.1
+Q: Why does the naive <code>#pragma omp parallel for</code> Pi program print 0.9016 instead of 3.1416?
+A: <code>x</code> and <code>pi</code> are declared outside the loop, so they are <b>shared</b>; threads overwrite <code>x</code> and lose updates to <code>pi</code> (race condition).
+
+@8.1
+Q: What does the Pi program compute?
+A: The area under $4/(1+x^2)$ from 0 to 1 (= π) using rectangles of width <code>step = 1/num_steps</code> at midpoints <code>x = (i+0.5)*step</code>; then <code>pi *= step</code>.
+
+@8.2
+Q: What does <code>#pragma omp critical</code> guarantee, and what is its cost?
+A: Only <b>one thread at a time</b> executes the enclosed block. Cost: <b>significant overhead from thread contention</b> (Pi: 0.44 s, slowest).
+
+@8.2
+Q: critical vs atomic: what does each lock?
+A: <b>critical locks code segments</b> (any block); <b>atomic locks data variables</b> (only the memory update of the next statement).
+
+@8.2
+Q: Why is atomic faster than critical?
+A: Only the memory update is protected, with minimal locking; the compiler may use <b>special hardware instructions</b>. Best for simple increments/accumulations.
+
+@8.3
+Q: How does <code>reduction(+:sum)</code> avoid a race?
+A: Each thread gets a <b>private copy</b> of <code>sum</code>; at the end of the region all copies are <b>combined</b> with + into the single result.
+
+@8.3
+Q: Operators supported by reduction (slide list)?
+A: Arithmetic <code>+ - * /</code>; logical <code>&amp;&amp;</code> and logical OR; <code>min</code>, <code>max</code>.
+
+@8.3
+Q: Does <code>num_threads(2)</code> guarantee 2 threads?
+A: No. It is a request; an implementation may give fewer. Check with <code>omp_get_num_threads()</code> inside the region. The team never decreases during the region.
+
+@8.3
+Q: Rank the Pi fixes from fastest to slowest.
+A: reduction (0.0037 s; 0.0022 s with 2 threads) → atomic (0.055 s) → critical (0.44 s).
+
+@8.4
+Q: Exercise 1: where is the race?
+A: In the second loop, <code>sum += data[i]</code> on the shared <code>sum</code>. The first loop is safe (each thread writes a different <code>data[i]</code>; <code>rec</code> is local). Correct sum = 49.5.
+
+@8.4
+Q: Exercise 2: correct average of A[i] = i+1 for i &lt; 1000?
+A: 500500 / 1000 = <b>500.5</b>; fix with <code>reduction(+:ave)</code> (or atomic / critical).

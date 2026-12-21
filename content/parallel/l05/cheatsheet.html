@@ -1,0 +1,29 @@
+<div class="grid two">
+<div class="tile"><h4>Basics</h4><ul>
+<li>Parallelizable loop = iterations <b>independent</b> (no iteration uses another's result).</li>
+<li>Program → processes → threads; threads of a process <b>share memory</b>.</li>
+<li>Pthreads: POSIX, <b>low-level</b>, general, 1995, <code>#include &lt;pthread.h&gt;</code>, fine-grained control (creation, mutexes, condition variables), manual resource allocation / sync / task division.</li>
+<li>OpenMP: <b>high-level</b> API, scientific, 1997. Both shared memory. Mixing them → poor performance.</li></ul></div>
+<div class="tile"><h4>API</h4><ul>
+<li><code>pthread_t t;</code> <code>pthread_create(&amp;t, NULL, func, arg);</code> (NULL attr = default; arg NULL = none)</li>
+<li>Thread function: <code>void *func(void *p)</code></li>
+<li><code>pthread_join(t, NULL);</code> blocks main until t ends (NULL = no return value).</li>
+<li>Mutex: <code>pthread_mutex_t lock;</code> init → lock → unlock → destroy.</li>
+<li>Value: <code>int num = *(int *) p;</code></li>
+<li>Sleep: Windows <code>Sleep(ms)</code> &lt;windows.h&gt; · Unix <code>sleep(s)</code>, <code>usleep(µs)</code> &lt;unistd.h&gt;.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>Situation</th><th>Result</th></tr></thead><tbody>
+<tr><td>main creates thread, prints, <code>exit(0)</code>, no join</td><td>Usually only main's text; child killed (premature termination)</td></tr>
+<tr><td>Dummy loop / sleep in main before exit</td><td>Child gets time → its text appears (not guaranteed)</td></tr>
+<tr><td>Forgot join</td><td><b>May not show the correct result</b></td></tr>
+<tr><td>Join both children, then print</td><td>Children in any order; main's line <b>last</b></td></tr>
+<tr><td>Child sleep(1) prints A; main sleep(2) prints B; join</td><td><b>A B</b> ("Good day The main")</td></tr>
+<tr><td>Shared counter, no mutex</td><td>Race condition → likely wrong values</td></tr>
+<tr><td>lock but no unlock</td><td><b>Deadlock</b>: Job 1 only, then freeze</td></tr>
+<tr><td>Only local variables in threads</td><td>No mutex needed</td></tr>
+<tr><td>global i=6; num=*pp; i++; num=num+i</td><td>prints <b>13 7</b></td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Why mutex</h4><ul><li>Avoid race conditions (result depends on timing/order)</li><li>Prevent data corruption</li><li>Ensure thread safety</li></ul></div>
+<div class="tile"><h4>Best practices / uses</h4><ul><li>Same lock order; short critical sections; always unlock</li><li>Uses: job counters, shared arrays/lists, printing in consistent order</li></ul></div>
+</div>

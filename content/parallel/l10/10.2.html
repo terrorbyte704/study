@@ -1,0 +1,115 @@
+<h3>Theory behind scheduling <span class="src">pp. 14–15</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Scheduling</b> assigns tasks to processors to be run <b>in a particular order</b> or <b>at particular times</b>.</p></div>
+<ul>
+<li>The main lesson of the large scheduling literature: <b>almost any scheduling of activities on processors is an NP-hard problem</b>.</li>
+<li>Practical meaning of NP-hard: the worst-case time grows so fast (e.g. <b>doubling when you add one element</b> to the input) that even a modest problem may not be solved "before the sun burns out".</li>
+<li>So: <b>do not seek perfect solutions</b>. Look for ways to <b>quickly</b> get solutions that are <b>reasonably good most of the time</b>.</li>
+</ul>
+<details class="explain"><summary>Explain simply: why "doubling per element" is hopeless</summary><div>
+<p>If 1 extra task doubles the time, then 10 extra tasks multiply it by about a thousand, and 40 extra tasks by about a trillion. A schedule for a big loop could take longer than the universe has existed. So OpenMP uses simple, fast rules instead of the perfect answer.</p>
+<div class="math-line">$$2^{10} \approx 10^3, \qquad 2^{40} \approx 10^{12}$$</div></div></details>
+<table class="compare"><thead><tr><th>Scheduling kind</th><th>When work is assigned</th><th>OpenMP clause</th></tr></thead><tbody>
+<tr><td><b>Static</b></td><td><b>Before</b> the tasks run</td><td><code>schedule(static)</code></td></tr>
+<tr><td><b>Dynamic</b></td><td><b>During</b> execution</td><td><code>schedule(dynamic)</code></td></tr>
+<tr><td><b>Self-scheduling</b> (a form of dynamic)</td><td>The <b>processors themselves</b> select which task to execute next</td><td><code>schedule(guided)</code></td></tr>
+</tbody></table>
+
+<h3>Static loop scheduling <span class="src">p. 16</span></h3>
+<div class="grid">
+<div class="tile"><h4>Overhead: low</h4><p>Minimal management overhead because the workload allocation is <b>predetermined</b> (decided once, before the loop starts).</p></div>
+<div class="tile"><h4>Balance: may be poor</h4><p>May exhibit <b>high workload imbalance</b>, especially when task complexity <b>varies significantly</b>.</p></div>
+<div class="tile"><h4>Best use</h4><p><b>Uniform tasks</b>: every iteration needs roughly the <b>same processing time</b>.</p></div>
+</div>
+<p><b>How <code>schedule(static, chunk)</code> assigns iterations:</b> cut the iterations into consecutive chunks of size <code>chunk</code>, then deal the chunks to threads <b>round-robin</b>: chunk 0 → thread 0, chunk 1 → thread 1, …, wrapping back to thread 0.</p>
+<div class="formula">$$\text{thread}(i) = \left\lfloor \frac{i}{\text{chunk}} \right\rfloor \bmod T$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$i$</td><td>integer</td><td>loop iteration number counted from the first iteration (0, 1, 2, …)</td></tr>
+<tr><td>$\text{chunk}$</td><td>integer ≥ 1</td><td>chunk size given in <code>schedule(static, chunk)</code></td></tr>
+<tr><td>$T$</td><td>integer</td><td>number of threads in the team</td></tr>
+<tr><td>$\lfloor \cdot \rfloor$, mod</td><td>operators</td><td>round down; remainder after division (the "wrap-around")</td></tr>
+</tbody></table>
+<ul>
+<li><b>Boundary cases:</b> chunk $= 1$ → iterations are dealt one by one (0→T0, 1→T1, …). Chunk $\ge N$ (all iterations) → <b>one chunk, so only thread 0 works</b>. If there are fewer chunks than threads, some threads get <b>nothing</b>.</li>
+<li>The mapping is <b>deterministic</b>: run the program again and the same thread gets the same iterations (only the print order may change).</li>
+</ul>
+<details class="explain"><summary>Explain simply: dealing chunks like playing cards</summary><div>
+<p>Put the iterations in a row and cut them into packets of <code>chunk</code> cards. Then deal the packets around the table: first packet to player 0, next to player 1, and so on, starting over when everyone has one. Because the dealing is decided before anyone plays, nobody needs to ask for more work later — that is why static has low overhead.</p></div></details>
+
+<h4>Slide code: <code>schedule(static, 2)</code>, 4 threads, 8 iterations <span class="src">p. 16</span></h4>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;time.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+  int tid;
+  omp_set_num_threads(4);                       // team of 4 threads
+  #pragma omp parallel for schedule (static, 2) private(tid) ordered
+  for (int i=0; i&lt;8;i++){                      // 8 iterations → 4 chunks of 2
+    tid = omp_get_thread_num();                 // tid is private: each thread has its own copy
+    #pragma omp ordered                         // print in loop order 0,1,2,...
+    printf("Thread name &lt;%d&gt; executing %d \n", tid, i);}
+}</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/kzC6kxGRy">https://onlinegdb.com/kzC6kxGRy</a></p>
+<div class="worked"><div class="worked-title">🧮 Trace: which thread prints which iteration?</div>
+<table class="data"><thead><tr><th>Chunk</th><th>Iterations</th><th>Thread ($k \bmod 4$)</th></tr></thead><tbody>
+<tr><td>0</td><td>0, 1</td><td>0</td></tr><tr><td>1</td><td>2, 3</td><td>1</td></tr><tr><td>2</td><td>4, 5</td><td>2</td></tr><tr><td>3</td><td>6, 7</td><td>3</td></tr>
+</tbody></table>
+<div class="verdict">Output (always, thanks to <code>ordered</code>): &lt;0&gt; 0, &lt;0&gt; 1, &lt;1&gt; 2, &lt;1&gt; 3, &lt;2&gt; 4, &lt;2&gt; 5, &lt;3&gt; 6, &lt;3&gt; 7.</div></div>
+<details class="explain"><summary>Explain simply: what <code>ordered</code> and <code>private(tid)</code> do here</summary><div>
+<p><code>private(tid)</code> gives every thread its own <code>tid</code> box, so one thread cannot overwrite another's id. The <code>ordered</code> clause plus <code>#pragma omp ordered</code> makes the <code>printf</code> lines happen in normal loop order (0, 1, 2…), even though threads run at the same time. Without it the lines could appear in any order, but the thread↔iteration pairs would be the same.</p></div></details>
+
+<h4>Slide question: <code>schedule(static, 8)</code> <span class="src">p. 17</span></h4>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+int tid;
+#pragma omp parallel for schedule (static, 8) private(tid)   // no thread count set
+for (int i=0; i&lt;8;i++)
+{
+tid = omp_get_thread_num();
+printf("Thread name &lt;%d&gt; executing %d \n", tid, i);
+}
+}</code></pre>
+<div class="worked"><div class="worked-title">🧮 "How many threads will be running the parallel section?"</div>
+<ol class="steps"><li><b>Team size:</b> no <code>omp_set_num_threads</code>, so the team gets the <b>default</b> number of threads (usually one per core).</li>
+<li><b>Chunks:</b> 8 iterations ÷ chunk 8 = <b>1 chunk</b> (iterations 0–7).</li>
+<li><b>Round-robin:</b> chunk 0 → thread 0. The other threads receive <b>no chunk</b>.</li></ol>
+<div class="verdict">Answer: only <b>one thread (thread 0)</b> executes all 8 iterations; every line prints <code>Thread name &lt;0&gt;</code>. The other team threads are idle — an extreme load imbalance.</div></div>
+
+<h3>🔥 Past final: <code>schedule(static, 6)</code> — "What are the potential v values?"</h3>
+<pre><code class="language-c">int v;                                   // shared: declared outside the parallel region
+omp_set_num_threads(3);
+#pragma omp parallel
+{
+  #pragma omp for schedule(static, 6)
+  for (int i = 0; i &lt; 16; i++) {
+    printf("thread = %d, iteration = %d \n", omp_get_thread_num(), i);
+    v = i;                               // every thread writes the SAME v
+  }
+}
+printf("\n v = %d \n", v);</code></pre>
+<div class="worked"><div class="worked-title">🧮 Chunk-assignment table (16 iterations, chunk 6, 3 threads)</div>
+<table class="data"><thead><tr><th>Chunk</th><th>Iterations</th><th>Thread</th><th>Thread's last write to v</th></tr></thead><tbody>
+<tr><td>0</td><td>0 – 5 (6 its)</td><td>T0</td><td><b>5</b></td></tr>
+<tr><td>1</td><td>6 – 11 (6 its)</td><td>T1</td><td><b>11</b></td></tr>
+<tr><td>2</td><td>12 – 15 (4 its, last chunk is short)</td><td>T2</td><td><b>15</b></td></tr>
+</tbody></table>
+<ol class="steps"><li>Each thread runs its own iterations <b>in increasing order</b>, so its <b>last</b> write is its largest i.</li>
+<li>The three threads run <b>at the same time</b>; whichever thread writes <b>last in time</b> decides the final v.</li>
+<li>That last write must be some thread's final write: 5, 11 or 15.</li></ol>
+<div class="verdict">Potential values: v = 5, 11 or 15. (The class demo printed v = 11 in one run and v = 5 in another.)</div></div>
+<figure class="fig"><svg viewBox="0 0 560 140" width="560" role="img" aria-label="Three thread timelines for static chunk 6 over 16 iterations">
+<text x="10" y="18" font-size="12" font-weight="700">schedule(static, 6), 3 threads, i = 0..15</text>
+<text x="10" y="48" font-size="11">T0</text><text x="10" y="80" font-size="11">T1</text><text x="10" y="112" font-size="11">T2</text>
+<rect x="40" y="34" width="276" height="22" class="f-accent" opacity=".3"/><text x="178" y="49" text-anchor="middle" font-size="11">0 1 2 3 4 5  → last v = 5</text>
+<rect x="40" y="66" width="276" height="22" class="f-accent2" opacity=".3"/><text x="178" y="81" text-anchor="middle" font-size="11">6 7 8 9 10 11  → last v = 11</text>
+<rect x="40" y="98" width="184" height="22" class="f-warn" opacity=".3"/><text x="132" y="113" text-anchor="middle" font-size="11">12 13 14 15 → last v = 15</text>
+<rect x="224" y="98" width="92" height="22" class="s-muted" fill="none" stroke-dasharray="4 3"/><text x="270" y="113" text-anchor="middle" font-size="10" class="f-muted">idle</text>
+<text x="330" y="60" font-size="10">Threads run concurrently:</text><text x="330" y="74" font-size="10">the final v is whichever</text><text x="330" y="88" font-size="10">thread finishes writing last.</text>
+<text x="330" y="112" font-size="10" class="f-hot">T2 has only 4 iterations →</text><text x="330" y="126" font-size="10" class="f-hot">it often finishes first (static imbalance)</text>
+</svg><figcaption>Static chunks of 6: T0 = 0–5, T1 = 6–11, T2 = 12–15. Since T2 has less work it usually finishes first, which is why 15 is often overwritten by 5 or 11.</figcaption></figure>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Answering "v = 15 always" — that is only true for the <b>sequential</b> loop. In parallel, v is a <b>shared</b> variable written by all threads (a race), so the final value depends on timing.</li>
+<li>Giving chunk sizes of 16/3: with an explicit chunk the size is <b>exactly 6</b> (last chunk gets the leftovers: 4).</li>
+<li>Listing values like 3 or 9: a thread's earlier writes are always followed by its own later writes, so only each thread's <b>last</b> iteration can survive.</li>
+</ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The 2022–2023 final showed this exact code (3 threads, <code>schedule(static, 6)</code>, 16 iterations) and asked "What are the potential v values?". Draw the chunk table first, then take each thread's last iteration: <b>5, 11, 15</b>. Expect twins with other chunk sizes / thread counts.</p></div>

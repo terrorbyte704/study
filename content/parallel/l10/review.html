@@ -1,0 +1,98 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>This lecture holds <b>both</b> of the instructor's hot topics: the likely essay <b>static vs dynamic loop scheduling</b> and OpenMP output tracing. The 2022–23 final showed the <b><code>schedule(static, 6)</code>, 3 threads, 16 iterations</b> code and asked "what are the potential v values?", and reused the "Static vs. Dynamic Loop Scheduling" slide. Expect <b>2–4 MCQ/T-F items</b> (types of parallelism, chunk traces, defaults) and possibly the essay.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Shared v in <code>schedule(static, 6)</code></td><td>MCQ: potential values of v → 5, 11, 15</td><td>2022–23 final</td></tr>
+<tr><td>Static vs dynamic</td><td>Essay: distribution, overhead, balance, best use</td><td>2022–23 final</td></tr>
+<tr><td>Static chunk trace</td><td>MCQ/calc: which thread runs iteration i; how many iterations per thread</td><td>2022–23 (twins)</td></tr>
+<tr><td>Chunk ≥ N</td><td>MCQ: how many threads run the loop? → one</td><td>likely</td></tr>
+<tr><td>Types of parallelism</td><td>MCQ: bit-level / ILP / task / data; T/F: OpenMP directly uses ILP (False)</td><td>likely</td></tr>
+<tr><td>Scheduling theory</td><td>MCQ: scheduling is NP-hard; static / dynamic / self-scheduling = guided</td><td>likely</td></tr>
+<tr><td>Default chunk sizes</td><td>MCQ/blank: static $\lceil N/T \rceil$, dynamic 1, guided min ≈ $N/(2T)$</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Static</b>: iterations divided once, before the loop; <b>low overhead</b>; <b>may be highly imbalanced</b>; best for uniform iterations.</li>
+<li><b>Dynamic</b>: chunks handed out at runtime from a shared queue to whichever thread is free; <b>higher overhead</b>; <b>reduces imbalance</b>; best for unpredictable work.</li>
+<li><b>Guided</b>: large chunks first that shrink (self-scheduling); moderate–high overhead; efficient when the initial workload is heavy; hard to predict.</li>
+<li>Almost any scheduling problem is <b>NP-hard</b> → seek quick, reasonably good solutions.</li>
+<li>Static chunks are dealt <b>round-robin</b>; the mapping is deterministic. Dynamic/guided thread ids vary per run.</li>
+<li>Chunk ≥ number of iterations → <b>one chunk, one working thread</b> (static: thread 0; dynamic/guided: whoever grabs it).</li>
+<li><b>Bit-level</b> = wider word size; <b>ILP</b> = pipelining, superscalar, out-of-order; <b>task</b> = <code>parallel sections</code>; <b>data</b> = <code>parallel for</code>.</li>
+<li>OpenMP does <b>not directly</b> leverage ILP; it uses cores for task- and data-level parallelism.</li>
+</ul>
+
+<h3>📐 Rules to write from memory</h3>
+<div class="formula">$$\text{thread}(i) = \left\lfloor \frac{i}{\text{chunk}} \right\rfloor \bmod T$$</div>
+<table class="compare"><thead><tr><th>Schedule</th><th>Default chunk</th></tr></thead><tbody>
+<tr><td><code>static</code></td><td>$\lceil N/T \rceil$</td></tr>
+<tr><td><code>dynamic</code></td><td>1</td></tr>
+<tr><td><code>guided</code></td><td>minimum ≈ $N/(2T)$</td></tr>
+</tbody></table>
+<div class="callout warn"><div class="callout-title">⚠️ The two slide decks disagree on the static default</div><p>Lecture 7 (p. 17) says the default static chunk is N ÷ T "as evenly as possible"; Lecture 10 (p. 23) says $\lceil N/T \rceil$. When T divides N evenly (e.g. 12 iterations on 4 threads → 3 each) both give the same answer, which is what an exam question will most likely use. If it does not divide evenly (10 iterations on 4 threads), "as evenly as possible" gives 3, 3, 2, 2 and $\lceil N/T \rceil$ gives 3, 3, 3, 1: quote the rule from the lecture the question comes from.</p></div>
+
+<div class="worked"><div class="worked-title">🧮 Past-final trace: <code>schedule(static, 6)</code>, 3 threads, <code>i = 0..15</code>, shared <code>v = i</code></div>
+<ol class="steps">
+<li>Chunks of 6: 0–5, 6–11, 12–15 (last chunk takes the 4 leftovers).</li>
+<li>Round-robin: T0 → 0–5, T1 → 6–11, T2 → 12–15.</li>
+<li>Each thread's last write: 5, 11, 15. Any thread may write last.</li>
+<li>Wrap-around check (twin): 4 threads, chunk 3, 14 iterations → chunk 4 (12–13) goes back to T0, so T0's last write is 13.</li>
+</ol>
+<div class="verdict">Potential v = 5, 11 or 15 (the class demo printed 11 in one run and 5 in another).</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Static</th><th>Dynamic</th><th>Guided</th></tr></thead><tbody>
+<tr><td>Who decides</td><td>fixed before the loop</td><td>runtime: free thread takes next chunk</td><td>runtime, shrinking chunks</td></tr>
+<tr><td>Overhead</td><td>low</td><td>higher</td><td>moderate–high</td></tr>
+<tr><td>Balance</td><td>may be highly imbalanced</td><td>reduces imbalance</td><td>efficient with big initial load</td></tr>
+<tr><td>Best for</td><td>uniform iterations</td><td>unpredictable / variable work</td><td>heavy start, lighter end</td></tr>
+<tr><td>Downside</td><td>imbalance</td><td>sync cost on the shared queue</td><td>hard to predict</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Type of parallelism</th><th>Idea</th><th>OpenMP</th></tr></thead><tbody>
+<tr><td>Bit-level</td><td>more bits per operation (16-bit add: 2 instr. on 8-bit CPU, 1 on 16-bit)</td><td>hardware</td></tr>
+<tr><td>Instruction-level</td><td>several instructions in the pipeline (IF, ID, EX, MA, WB)</td><td>not directly used</td></tr>
+<tr><td>Task</td><td>different tasks at the same time</td><td><code>parallel sections</code> / <code>section</code></td></tr>
+<tr><td>Data</td><td>same operation, different data</td><td><code>parallel for</code></td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Static scheduling is ideal when iterations have very different costs.</td><td>Variable workloads → dynamic; static suits uniform work.</td></tr>
+<tr><td>Static balances work at runtime.</td><td>The split is fixed before the loop and never changes.</td></tr>
+<tr><td>Dynamic is always faster.</td><td>Only when costs vary; for uniform work its overhead makes it slower or equal.</td></tr>
+<tr><td>The shared v ends as 15 every run.</td><td>That is the sequential answer; in parallel it is any thread's last write.</td></tr>
+<tr><td>With <code>schedule(static, 8)</code> on 8 iterations, all threads share the work.</td><td>One chunk → only thread 0 works.</td></tr>
+<tr><td>OpenMP directly leverages ILP.</td><td>ILP is inside the CPU pipeline; OpenMP uses task and data parallelism.</td></tr>
+<tr><td>Dynamic's default chunk is $\lceil N/T \rceil$.</td><td>That is static; dynamic's default is 1.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Compare static and dynamic loop scheduling in OpenMP (distribution, overhead, workload balance, best use)." (essay)</summary><div>
+<ul>
+<li><b>Static</b> (<code>schedule(static[, chunk])</code>): iterations divided among threads <b>once, at the beginning</b> of the loop (default chunk $\lceil N/T \rceil$, dealt round-robin); the distribution never changes at runtime.</li>
+<li>Static: <b>low overhead</b> (allocation is predetermined) but <b>may exhibit high workload imbalance</b> when iteration cost varies: early threads sit idle.</li>
+<li><b>Dynamic</b> (<code>schedule(dynamic[, chunk])</code>, default chunk 1): chunks sit in a shared queue and go to whichever thread finishes first, <b>during runtime</b>.</li>
+<li>Dynamic: <b>higher overhead</b> (runtime decisions, synchronisation on the queue) but <b>reduces workload imbalance</b>.</li>
+<li><b>Best use:</b> static for uniform iterations (e.g. adding two vectors); dynamic for unpredictable or highly variable work (e.g. cost grows with i).</li>
+<li>One-line summary: static = cheap but possibly unbalanced; dynamic = balanced but more expensive to manage.</li>
+</ul></div></details>
+<details class="explain"><summary>"What are the potential values of v?" (tracing method)</summary><div>
+<ul>
+<li>Cut iterations into chunks of the given size; the last chunk takes the leftovers.</li>
+<li>Deal chunks round-robin to threads 0, 1, …, wrapping back to thread 0.</li>
+<li>Each thread's last write is its largest iteration.</li>
+<li>Answer: the set of those last iterations; explain that v is shared, so the final value depends on which thread writes last.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Static: before, low overhead, may be imbalanced, uniform work.</li>
+<li>Dynamic: runtime, higher overhead, reduces imbalance, variable work.</li>
+<li>Guided: shrinking chunks, self-scheduling, heavy start.</li>
+<li>Defaults: $\lceil N/T \rceil$, 1, ≈ $N/(2T)$.</li>
+<li>thread(i) = ⌊i ÷ chunk⌋ mod T; wrap round-robin.</li>
+<li>Chunk ≥ N → one working thread.</li>
+<li>Scheduling is NP-hard → good-enough rules.</li>
+<li>Bit / ILP / task (sections) / data (parallel for).</li>
+</ul>

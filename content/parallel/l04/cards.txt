@@ -1,0 +1,75 @@
+@4.1
+Q: What is the Von Neumann bottleneck?
+A: The CPU executes fetch–decode–execute <b>sequentially</b>, and the <b>speed of data transfer between the CPU and memory</b> becomes the limiting factor.
+
+@4.1
+Q: Four ways modern Von Neumann CPUs gain parallelism?
+A: <b>Pipelining</b> (stages overlap), <b>multicore</b> (true parallel, each core its own task), <b>SIMD</b> (one instruction, many data), <b>hyper-threading</b> (switches threads on one core; only mimics parallelism).
+
+@4.1
+Q: Concurrency vs parallelism?
+A: Concurrency: <b>design-level</b> property of a program, tasks <b>in progress</b> at the same time (may take turns on one core). Parallelism: <b>run-time</b> property, tasks <b>executed</b> simultaneously on multiple cores.
+
+@4.1
+Q: Relation between concurrency (C) and parallelism (P)?
+A: $P \subset C$: parallelism requires concurrency, but concurrency does not require parallelism.
+
+@4.2
+Q: Formal definition of parallel computing?
+A: Solving a problem of size $n$ by dividing its domain into $k \ge 2$ parts and solving them with $p$ <b>physical</b> processors <b>simultaneously</b>.
+
+@4.2
+Q: Data-parallel vs task-parallel problem?
+A: Data-parallel: domain of data, apply <b>one kernel</b> $f$ to every piece: $\sum f(d_i)$ → <b>GPU</b>. Task-parallel: domain of functions, apply <b>each function</b> to a <b>common stream</b> $S$: $\sum d_i(S)$ → <b>CPU</b>.
+
+@4.2
+Q: Why are data-parallel problems ideal for GPUs?
+A: The GPU works best when <b>all threads execute the same instructions on different data</b> (e.g. computational physics).
+
+@4.3
+Q: What is benchmarking?
+A: Measuring the <b>actual execution time</b> of sequential and parallel versions to see real performance (speedup, overhead, processor utilization).
+
+@4.3
+Q: Which timer gives OpenMP wall-clock time, and which measures CPU time?
+A: <code>omp_get_wtime()</code> (<code>&lt;omp.h&gt;</code>) = wall-clock. <code>clock()</code> (<code>&lt;ctime&gt;</code>) = CPU time, milliseconds.
+
+@4.3
+Q: Why is theoretical complexity alone not enough?
+A: It ignores hardware (cores, clock speed), parallel overhead (sync, communication), memory bandwidth and disk/network I/O. Combine it with benchmarking.
+
+@4.4
+Q: Knuth's optimization cycle?
+A: Profile (gprof, perf, valgrind) → find the critical code (hotspot) → optimize → repeat. Don't optimize non-bottlenecks ("premature optimization is the root of all evil").
+
+@4.4
+Q: Which access pattern causes cache thrashing in C++?
+A: Column-first <code>matrix[j][i]</code> in the inner loop (poor access pattern). Row-first <code>matrix[i][j]</code> is cache-friendly (≈10× faster on the slide).
+
+@4.4
+Q: Why is automatic serial-to-parallel translation limited?
+A: Very difficult, limited success; recognized constructs often give <b>very inefficient</b> programs. Sometimes you need an entirely new algorithm.
+
+@4.5
+Q: Granularity formula?
+A: $G = T_{comp} / T_{comm}$: computation time ÷ communication time. Higher G → coarse-grained; lower G → fine-grained.
+
+@4.5
+Q: Coarse grain: advantage and risk?
+A: Large tasks, much computation between communication events → <b>low communication/synchronization overhead</b>, but possible <b>load imbalance</b>.
+
+@4.5
+Q: Three kinds of coordination between cores?
+A: <b>Communication</b> (send partial sums), <b>load balancing</b> (share work evenly), <b>synchronization</b> (don't let cores get too far ahead).
+
+@4.6
+Q: In the DAG model, what are nodes and edges?
+A: Nodes = <b>tasks</b> (split, sort subarray, merge). Edges = <b>dependencies</b> (e.g. both halves sorted before merging).
+
+@4.6
+Q: Which tasks in a DAG can run in parallel?
+A: Tasks with <b>no dependency</b> on each other (same level), e.g. left and right halves of merge sort. The DAG tells the scheduler which can run in parallel and which must stall.
+
+@4.6
+Q: When does parallel merge sort fail to beat sequential?
+A: For <b>small problems</b>, because of overhead. For large problems it helps if the workload is evenly distributed.

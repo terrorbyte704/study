@@ -1,0 +1,98 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>Recollected finals asked two descriptive questions from this lecture: <b>"why three versions of activity_main.xml?"</b> and <b>"how do you design an app for a wide audience / choose images?"</b> (localization and density folders). The four-step activity code also feeds the <b>"complete the missing line"</b> and <b>"comment each line"</b> formats that the finals use. Expect <b>1–2 MCQs or blanks plus one 2-mark descriptive answer</b>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Alternative layouts</td><td>Descriptive: why <code>layout/</code>, <code>layout-land/</code>, <code>layout-large/</code>?</td><td>recollected Q-resources</td></tr>
+<tr><td>Localization and images</td><td>Descriptive: wide audience in many countries; best practice for images</td><td>recollected Q-localization</td></tr>
+<tr><td>Accessing resources</td><td>Complete the line: <code>getStringArray</code>, <code>@string/submit</code>, <code>setImageResource</code></td><td>2023 format (complete the line)</td></tr>
+<tr><td>Implementing an activity</td><td>Complete the line / comment each line; MAIN + LAUNCHER</td><td>2023 format (comments, complete the line)</td></tr>
+<tr><td>Application components</td><td>MCQ: match Service / Content Provider / Intent / Receiver to a description</td><td>likely</td></tr>
+<tr><td>Manifest</td><td>Blank: <code>AndroidManifest.xml</code>; MCQ: missing activity → "Activity Not Found"</td><td>likely</td></tr>
+<tr><td>Process priority (reading)</td><td>MCQ: which process is killed first (empty)</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Activity</b> = presentation layer, usually one screen; <b>Service</b> = no UI, background (music, download).</li>
+<li><b>Content Provider</b> = shareable data, identified by a <b>URI + MIME type</b>; <b>Broadcast Receiver</b> = intent listener; <b>Intent</b> = inter-app message (VIEW, CALL, PLAY).</li>
+<li><code>AndroidManifest.xml</code> is required in the root; it declares components, permissions and external libraries (e.g. Maps).</li>
+<li>An activity missing from the manifest → <b>"Activity Not Found"</b> error.</li>
+<li>Alternative resource folder = <code>&lt;type&gt;-&lt;qualifier&gt;</code>, file name <b>exactly the same</b>; the default folder is the fallback.</li>
+<li>Qualifiers: <code>port</code>/<code>land</code>, <code>small</code>…<code>xlarge</code>, <code>ldpi</code>/<code>mdpi</code>/<code>hdpi</code>/<code>xhdpi</code>, <code>en</code>, <code>fr-rCA</code>; several qualifiers are joined with dashes.</li>
+<li><b>aapt</b> generates R: one subclass per resource type, one static int per resource.</li>
+<li>Java uses <code>R.string.x</code>; XML uses <code>@string/x</code>; arrays use <code>R.array.x</code>.</li>
+<li>Process order (killed last → first): <b>foreground, visible, started service, background (LRU), empty</b>.</li>
+</ul>
+
+<h3>📐 Key code lines to write from memory</h3>
+<pre><code class="language-java">public class MainActivity extends AppCompatActivity {     // step 2: activity class
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);               // parent first
+        setContentView(R.layout.activity_main);           // step 3: connect the layout
+    }
+}
+String s = getString(R.string.submit);
+String[] planets = getResources().getStringArray(R.array.planets_array);
+imageView.setImageResource(R.drawable.myimage);</code></pre>
+<pre><code class="language-xml">&lt;activity android:name=".MainActivity"&gt;                  &lt;!-- step 4 --&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+&lt;Button android:text="@string/submit" /&gt;</code></pre>
+<p>Four steps: <b>1</b> layout XML → <b>2</b> class extends AppCompatActivity → <b>3</b> setContentView in onCreate → <b>4</b> declare in the manifest.</p>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Need</th><th>Folder</th><th>Same file name</th></tr></thead><tbody>
+<tr><td>Default layout</td><td><code>res/layout/</code></td><td>activity_main.xml</td></tr>
+<tr><td>Landscape</td><td><code>res/layout-land/</code></td><td>activity_main.xml</td></tr>
+<tr><td>Large screen (tablet)</td><td><code>res/layout-large/</code></td><td>activity_main.xml</td></tr>
+<tr><td>French / French in Canada</td><td><code>res/values-fr/</code>, <code>res/values-fr-rCA/</code></td><td>strings.xml</td></tr>
+<tr><td>High-density images</td><td><code>res/drawable-hdpi/</code>, <code>drawable-xhdpi/</code></td><td>same image name</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Default resources are used only in portrait.</td><td>Defaults are used whatever the configuration, or when <b>no alternative matches</b>.</td></tr>
+<tr><td>The landscape file can be named activity_main_land.xml.</td><td>Only the folder changes; the file name must be <b>identical</b>.</td></tr>
+<tr><td>An activity must fill the screen and cannot return a value.</td><td>It can be faceless, floating, or return a value.</td></tr>
+<tr><td>App priority = its lowest-priority component.</td><td>App priority = its <b>highest</b>-priority component.</td></tr>
+<tr><td>A partially covered activity is in the foreground process.</td><td>It is a <b>visible</b> process; the cover is in the foreground.</td></tr>
+<tr><td>Every activity needs the MAIN / LAUNCHER filter.</td><td>Only the main activity; others still need a plain <code>&lt;activity&gt;</code> entry.</td></tr>
+<tr><td>A string array is read with <code>R.string</code>.</td><td>Use <code>R.array</code> with <code>getStringArray()</code>.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Why do you need three versions of activity_main.xml?" (2 marks)</summary><div>
+<ul>
+<li>Android supports <b>default</b> and <b>alternative</b> resources for different device configurations.</li>
+<li>Portrait phone, landscape phone and large tablet need different screen arrangements.</li>
+<li>Files go in <code>layout/</code> (default), <code>layout-land/</code> (orientation) and <code>layout-large/</code> (screen size), with <b>exactly the same name</b>.</li>
+<li>Code always calls <code>setContentView(R.layout.activity_main)</code>; Android picks the matching file at run time and falls back to the default.</li>
+</ul></div></details>
+<details class="explain"><summary>"Designing an app for a wide audience: how do resources help, and how do you choose images?" (2 marks)</summary><div>
+<ul>
+<li>Keep strings and images <b>external</b> to the code, in <code>res/</code>.</li>
+<li>Default strings in <code>res/values/strings.xml</code>; translations in <code>values-fr/</code>, <code>values-fr-rCA/</code> with the same string names; the phone's locale decides; MCC/MNC for country-specific resources.</li>
+<li>Images: same name in <code>drawable-mdpi</code>, <code>-hdpi</code>, <code>-xhdpi</code>, <code>-xxhdpi</code>; each device loads its density; code uses only <code>R.drawable.name</code>.</li>
+</ul></div></details>
+<details class="explain"><summary>"Write a comment on each line of the MainActivity code" (2 marks)</summary><div>
+<ul>
+<li>Class line: declares MainActivity, which extends AppCompatActivity, so it is an activity.</li>
+<li><code>onCreate</code>: overridden; runs when the activity is created, with saved state in the Bundle.</li>
+<li><code>super.onCreate(savedInstanceState)</code>: calls the parent's version first.</li>
+<li><code>setContentView(R.layout.activity_main)</code>: inflates <code>res/layout/activity_main.xml</code> into the window. The activity must also be in the manifest.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Service = no UI; Content Provider = URI + MIME; Receiver = intent listener.</li>
+<li>Manifest required; missing activity → Activity Not Found.</li>
+<li><code>layout-land</code>, <code>layout-large</code>, <code>values-fr-rCA</code>, <code>drawable-hdpi</code>.</li>
+<li>Same file name; default is the fallback.</li>
+<li>Java <code>R.string.x</code> vs XML <code>@string/x</code>; arrays via <code>getStringArray</code>.</li>
+<li>Four activity steps; MAIN + LAUNCHER only on the main activity.</li>
+<li>Empty process killed first; background list is LRU.</li>
+</ul>

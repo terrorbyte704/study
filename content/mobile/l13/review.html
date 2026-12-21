@@ -1,0 +1,95 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The exam notes list <b>Geocoder and addMarker</b> as high-yield, and name "comment each line (Maps/Geocoder)" as a common code format. Recollected finals printed a <b>Geocoder → getFromLocationName → getCountryName → addMarker listing</b> and asked for a <b>comment on each line (2 marks)</b>, plus what the addMarker line does. Expect that 2-mark question plus 1–2 MCQs on markers, map types or permissions.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Comment the Geocoder code</td><td>Essay (2 marks): one comment per numbered line</td><td>recollected final (Q-maps)</td></tr>
+<tr><td>addMarker line</td><td>MCQ / comment: adds a marker with a title at the coordinates</td><td>recollected final (Q-maps)</td></tr>
+<tr><td>Geocoding vs reverse</td><td>Definition / MCQ</td><td>likely</td></tr>
+<tr><td>Find the error</td><td><code>||</code> vs <code>&amp;&amp;</code>, unchecked <code>get(0)</code>, comma in a method chain</td><td>likely</td></tr>
+<tr><td>Map types</td><td>MCQ: which type shows satellite + streets (HYBRID)</td><td>likely</td></tr>
+<tr><td>Permissions</td><td>MCQ: COARSE = approximate, FINE = precise; where the tag goes</td><td>likely</td></tr>
+<tr><td>GoogleMap rules</td><td>T/F: cannot <code>new</code> it; main thread only</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Geocoding</b>: address / place name → (latitude, longitude). <b>Reverse geocoding</b>: (lat, lng) → a (partial) address.</li>
+<li><code>getFromLocationName(name, max)</code> is forward, <code>getFromLocation(lat, lng, max)</code> is reverse; both return <code>List&lt;Address&gt;</code>.</li>
+<li><code>getFromLocationName</code> blocks on a network lookup, so it is better off the UI thread; results are a best guess, not guaranteed.</li>
+<li><code>new LatLng(lat, lng)</code> is immutable, in degrees.</li>
+<li><code>addMarker(new MarkerOptions().position(p).title("…"))</code> puts a titled marker; <code>.snippet()</code> = extra text when tapped.</li>
+<li><code>moveCamera</code> centers instantly; <code>animateCamera</code> moves smoothly.</li>
+<li><code>addCircle</code> radius is in <b>meters</b>; default stroke is <b>black</b>; <code>clear()</code> removes everything.</li>
+<li><b>GoogleMap</b> comes from <code>onMapReady(GoogleMap)</code>; you cannot <code>new</code> it, and it is used on the main thread only.</li>
+<li>Maps <b>intent</b> needs no API key; the Maps <b>SDK</b> needs a key in a manifest <code>&lt;meta-data&gt;</code> tag.</li>
+<li><code>&lt;uses-permission&gt;</code> is a direct child of <code>&lt;manifest&gt;</code>; <code>setMyLocationEnabled(true)</code> needs location permissions.</li>
+</ul>
+
+<h3>📐 Key code lines to write from memory</h3>
+<pre><code class="language-java">Geocoder geocoder = new Geocoder(this);
+List&lt;Address&gt; list = geocoder.getFromLocationName("Dammam", 1);
+Address address = list.get(0);
+LatLng latLng = new LatLng(address.getLatitude(), address.getLongitude());
+mMap.addMarker(new MarkerOptions().position(latLng).title(address.getCountryName()));
+mMap.animateCamera(CameraUpdateFactory.newLatLng(latLng));
+
+mMap.addCircle(new CircleOptions().center(latLng).radius(5000)
+        .strokeColor(Color.RED).fillColor(Color.GREEN));   // dots only, radius in meters
+mMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);</code></pre>
+<pre><code class="language-xml">&lt;meta-data android:name="com.google.android.geo.API_KEY" android:value="…" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /&gt;</code></pre>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Map type</th><th>Value</th><th>Look</th></tr></thead><tbody>
+<tr><td>MAP_TYPE_NONE</td><td>0</td><td>No base tiles</td></tr>
+<tr><td>MAP_TYPE_NORMAL</td><td>1</td><td>Basic road map</td></tr>
+<tr><td>MAP_TYPE_SATELLITE</td><td>2</td><td>Satellite, no labels</td></tr>
+<tr><td>MAP_TYPE_TERRAIN</td><td>3</td><td>Terrain</td></tr>
+<tr><td>MAP_TYPE_HYBRID</td><td>4</td><td>Satellite + major streets</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Maps intent</th><th>Maps SDK</th></tr></thead><tbody>
+<tr><td>API key</td><td>Not needed</td><td>Needed (manifest meta-data)</td></tr>
+<tr><td>Result</td><td>Opens the installed Google Maps app</td><td>Map inside your app, controlled via GoogleMap</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Create the map with <code>new GoogleMap()</code> in onCreate.</td><td>You receive it in <code>onMapReady(GoogleMap)</code>.</td></tr>
+<tr><td>A circle's default stroke is red.</td><td>Default stroke is <b>black</b> (<code>0xff000000</code>).</td></tr>
+<tr><td><code>&lt;uses-permission&gt;</code> goes inside <code>&lt;application&gt;</code>.</td><td>It is a direct child of <code>&lt;manifest&gt;</code>.</td></tr>
+<tr><td>Geocoder results are always correct.</td><td>They are a best guess; check for null / empty.</td></tr>
+<tr><td><code>if (location != null || !location.equals(""))</code> is safe.</td><td>Use <code>&amp;&amp;</code>; with <code>||</code> a null location throws NullPointerException.</td></tr>
+<tr><td><code>.radius(5000)</code> draws a 5000 km circle.</td><td>Radius is in meters: 5 km.</td></tr>
+<tr><td>SATELLITE shows satellite images with streets.</td><td>That is <b>HYBRID</b>; SATELLITE has no labels.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Write a comment that explains each numbered line of the following Geocoder code." (2 marks)</summary><div>
+<table class="compare"><thead><tr><th>Line</th><th>Comment</th></tr></thead><tbody>
+<tr><td><code>new Geocoder(this)</code></td><td>Create a Geocoder (Context = this activity) that converts place names to coordinates.</td></tr>
+<tr><td><code>getFromLocationName("Dammam", 1)</code></td><td>Geocoding: search "Dammam" and return a list of at most 1 matching Address.</td></tr>
+<tr><td><code>list.get(0)</code></td><td>Take the first (best) result.</td></tr>
+<tr><td><code>getCountryName()</code></td><td>Get the country name of that address.</td></tr>
+<tr><td><code>new LatLng(getLatitude(), getLongitude())</code></td><td>Store the address's latitude and longitude as a point.</td></tr>
+<tr><td><code>addMarker(…position(latLng).title(country))</code></td><td>Put a marker titled with the country name at those coordinates.</td></tr>
+<tr><td><code>animateCamera(…newLatLng(latLng))</code></td><td>Move the camera smoothly to that point.</td></tr>
+</tbody></table></div></details>
+<details class="explain"><summary>"What could make <code>list.get(0)</code> crash, and how do you prevent it?" (2 marks)</summary><div>
+<ul>
+<li>The lookup failed (IOException, list still null) or found nothing (empty list).</li>
+<li>Prevent: <code>if (list != null &amp;&amp; !list.isEmpty())</code> before <code>get(0)</code>.</li>
+<li>Also run <code>getFromLocationName</code> off the UI thread because it blocks on the network.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Geocoding = name → coordinates; reverse = coordinates → address.</li>
+<li>getFromLocationName(name, max) → List&lt;Address&gt; → get(0).</li>
+<li>LatLng → addMarker(MarkerOptions.position.title) → moveCamera / animateCamera.</li>
+<li>Circle radius in meters; default stroke black; clear() wipes all.</li>
+<li>HYBRID = satellite + streets (4).</li>
+<li>COARSE approximate, FINE precise; uses-permission under manifest.</li>
+<li>GoogleMap from onMapReady; main thread only.</li>
+<li>API key in manifest meta-data; Maps intent needs none.</li>
+</ul>

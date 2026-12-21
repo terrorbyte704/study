@@ -1,0 +1,106 @@
+<h3>Atomic execution <span class="src">p. 26</span></h3>
+<p><code>#pragma omp atomic</code> is a <b>critical section "on the cheap"</b>:</p>
+<ul>
+<li>It protects a <b>single variable update</b>.</li>
+<li>It can be <b>much more efficient</b> than critical (a dedicated assembly instruction on some architectures).</li>
+<li>Scope: can be used with any OpenMP construct, not only for loops.</li>
+</ul>
+<pre><code class="language-c">#pragma omp atomic
+update_statement</code></pre>
+<table class="compare"><thead><tr><th>Rule</th><th>Detail</th></tr></thead><tbody>
+<tr><td>Allowed update forms</td><td><code>var = var op expr</code>, <code>var op= expr</code>, <code>var++</code>, <code>var--</code></td></tr>
+<tr><td>Variable</td><td>must be a <b>scalar</b></td></tr>
+<tr><td>Operators</td><td><code>+ - * / ^ &amp; | &lt;&lt; &gt;&gt;</code></td></tr>
+<tr><td>Caution</td><td>the <b>evaluation of <code>expr</code> is not atomic</b> — only the final update of <code>var</code> is</td></tr>
+</tbody></table>
+<pre><code class="language-c">int sum = 0;
+#pragma omp parallel
+{
+    #pragma omp atomic
+    sum += 1;           // every thread adds 1 safely → sum = number of threads
+}</code></pre>
+<details class="explain"><summary>Explain simply: what "atomic" means</summary><div>
+<p>"Atomic" means <b>indivisible</b>: the read–add–write of <code>sum += 1</code> happens as one unbreakable step, so no other thread can sneak in between the read and the write. It's like a turnstile that counts one person at a time — two people can't be counted as one.</p>
+</div></details>
+
+<h3>Barrier: wait for all threads <span class="src">p. 32</span></h3>
+<p>A <b>barrier</b> is a point in a program that <b>all threads must reach before any thread is allowed to proceed</b>. <code>#pragma omp barrier</code> performs barrier synchronization between all threads of a team at that point.</p>
+<pre><code class="language-c">#pragma omp parallel
+{
+    int result = heavy_computation_part1();
+    #pragma omp atomic
+    sum += result;                     // each thread adds its partial result safely
+    #pragma omp barrier                // wait until EVERY thread has added
+    heavy_computation_part2(sum);      // now sum is complete for everyone
+}</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/jRIb9R0ad">https://onlinegdb.com/jRIb9R0ad</a></p>
+<figure class="fig"><svg viewBox="0 0 640 170" width="640" role="img" aria-label="Threads arrive at a barrier at different times and leave together">
+<g font-size="12">
+<line x1="380" y1="15" x2="380" y2="150" class="s-hot" stroke-width="4"/><text x="380" y="165" text-anchor="middle" class="f-hot" font-weight="700">barrier</text>
+<text x="10" y="35">T0</text><line x1="40" y1="30" x2="300" y2="30" class="s-accent" stroke-width="4"/><line x1="300" y1="30" x2="380" y2="30" class="s-muted" stroke-dasharray="4 4" stroke-width="3"/>
+<text x="10" y="70">T1</text><line x1="40" y1="65" x2="380" y2="65" class="s-accent" stroke-width="4"/>
+<text x="10" y="105">T2</text><line x1="40" y1="100" x2="200" y2="100" class="s-accent" stroke-width="4"/><line x1="200" y1="100" x2="380" y2="100" class="s-muted" stroke-dasharray="4 4" stroke-width="3"/>
+<text x="10" y="140">T3</text><line x1="40" y1="135" x2="250" y2="135" class="s-accent" stroke-width="4"/><line x1="250" y1="135" x2="380" y2="135" class="s-muted" stroke-dasharray="4 4" stroke-width="3"/>
+<line x1="380" y1="30" x2="600" y2="30" class="s-accent2" stroke-width="4"/><line x1="380" y1="65" x2="600" y2="65" class="s-accent2" stroke-width="4"/><line x1="380" y1="100" x2="600" y2="100" class="s-accent2" stroke-width="4"/><line x1="380" y1="135" x2="600" y2="135" class="s-accent2" stroke-width="4"/>
+<text x="210" y="15" text-anchor="middle" font-size="11">part 1 (dashed = waiting)</text><text x="490" y="15" text-anchor="middle" font-size="11">part 2 starts together</text>
+</g></svg><figcaption>Early threads wait at the barrier until the slowest one (T1) arrives.</figcaption></figure>
+
+<h3>Critical sections <span class="src">p. 34</span></h3>
+<pre><code class="language-c">#pragma omp critical [name]</code></pre>
+<ul>
+<li>Standard critical-section functionality: <b>only one thread executes the block at a time</b>.</li>
+<li>Critical sections are <b>global in the program</b>; they can protect a shared resource used in <b>different functions</b>.</li>
+<li>Use them for <b>simple</b> thread synchronization where you don't need fine-grained control.</li>
+<li><b>Unnamed</b> critical sections are mutually exclusive across the <b>whole program</b> (all unnamed ones share one lock).</li>
+<li><b>Named</b> critical sections with the <b>same name</b> are mutually exclusive <b>only among themselves</b>.</li>
+</ul>
+
+<h3>Explicit locking <span class="src">pp. 35–36</span></h3>
+<p>Used for <b>fine-grained</b> synchronization: you pass and manage <b>lock variables</b> explicitly, and can build more involved synchronization constructs. Use it for complex cases needing precise control.</p>
+<table class="compare"><thead><tr><th>Function</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>omp_init_lock(&amp;l)</code></td><td><b>Initialize</b> a lock</td></tr>
+<tr><td><code>omp_set_lock(&amp;l)</code></td><td><b>Set (acquire)</b> the lock for one thread — others wait</td></tr>
+<tr><td><code>omp_unset_lock(&amp;l)</code></td><td><b>Release</b> the lock</td></tr>
+<tr><td><code>omp_destroy_lock(&amp;l)</code></td><td><b>Destroy</b> the lock</td></tr>
+<tr><td><code>omp_test_lock(&amp;l)</code></td><td><b>Try</b> to set the lock <b>without waiting</b></td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Slide p. 35 has its descriptions shifted by one line</div><p>The slide lists "omp_destroy_lock(): Set (lock)…, omp_set_lock(): Release…, omp_unset_lock(): Destroy…". The function names tell the truth (and the code on p. 36 agrees): <b>set = acquire, unset = release, destroy = destroy</b>.</p></div>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int sum = 0;
+    omp_lock_t my_lock;
+    omp_init_lock(&amp;my_lock);              // initialize the lock
+    #pragma omp parallel for
+    for (int i = 0; i &lt; 100; i++) {
+        omp_set_lock(&amp;my_lock);           // set the lock before modifying the shared resource
+        sum += i;
+        omp_unset_lock(&amp;my_lock);         // release the lock after the modification
+    }
+    omp_destroy_lock(&amp;my_lock);           // destroy the lock
+    printf("Final sum: %d\n", sum);       // 4950
+    return 0;
+}</code></pre>
+<p>Same life cycle as a Pthreads mutex (Lecture 5): <b>init → set (lock) → unset (unlock) → destroy</b>. Final sum = 0 + 1 + … + 99 = 4950.</p>
+
+<h3>Critical sections vs explicit locking <span class="src">p. 37</span></h3>
+<table class="compare"><thead><tr><th>Feature</th><th>Critical sections</th><th>Explicit locking</th></tr></thead><tbody>
+<tr><td>Ease of use</td><td><b>Easier</b>: just <code>#pragma omp critical</code></td><td>More control with functions (<code>omp_set_lock</code>, …)</td></tr>
+<tr><td>Granularity</td><td>Less control, <b>global</b> in scope</td><td><b>Fine-grained</b> control over locking behaviour</td></tr>
+<tr><td>Performance</td><td>May have <b>more overhead</b> due to implicit behaviour</td><td><b>Optimized</b> for specific critical sections</td></tr>
+<tr><td>Use case</td><td>Protecting <b>small sections</b> of code</td><td><b>Larger, complex</b> synchronization needs</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 640 120" width="640" role="img" aria-label="Spectrum from atomic to critical to explicit locks">
+<g font-size="12" text-anchor="middle">
+<line x1="40" y1="60" x2="600" y2="60" class="s-line" stroke-width="2"/><polygon points="600,54 614,60 600,66" class="f-muted"/>
+<circle cx="110" cy="60" r="10" class="f-accent"/><text x="110" y="35" font-weight="700">atomic</text><text x="110" y="90" font-size="11">one scalar update,</text><text x="110" y="104" font-size="11">cheapest</text>
+<circle cx="320" cy="60" r="10" class="f-accent2"/><text x="320" y="35" font-weight="700">critical [name]</text><text x="320" y="90" font-size="11">any block, easy,</text><text x="320" y="104" font-size="11">global in scope</text>
+<circle cx="530" cy="60" r="10" class="f-warn"/><text x="530" y="35" font-weight="700">explicit locks</text><text x="530" y="90" font-size="11">fine-grained,</text><text x="530" y="104" font-size="11">complex needs</text>
+<text x="600" y="82" font-size="10.5" text-anchor="end">more control →</text>
+</g></svg><figcaption>Choosing a mutual-exclusion tool in OpenMP.</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (instructor note)</div><p>Essay likely: <b>how to solve a race condition</b>. In OpenMP the tools are: <code>#pragma omp critical</code> (block, one thread at a time), <code>#pragma omp atomic</code> (single scalar update, cheaper), <b>explicit locks</b> (<code>omp_set_lock</code>/<code>omp_unset_lock</code>), and the <code>reduction</code> clause (6.3, private copies combined at the end). A <b>barrier</b> doesn't stop a race by itself — it only makes threads wait for each other.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Using <code>atomic</code> on a whole block — it covers only one update statement.</li>
+<li>Thinking two critical sections with <b>different names</b> exclude each other — they don't.</li>
+<li>Believing the shifted slide text: <code>omp_set_lock</code> <b>acquires</b>, it does not release.</li>
+</ul></div>

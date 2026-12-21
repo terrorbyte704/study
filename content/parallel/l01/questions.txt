@@ -1,0 +1,189 @@
+=== mcq | sub=1.1 | src=gen | marks=1
+Q: Which of the following was <b>NOT</b> one of the reasons single processors became exponentially faster during the 1980s and 1990s?
+- Wider data paths || Data paths grew from 4 bit to 64 bit, so this was a reason.
+- More efficient pipelining || CPI dropped from about 3.5 to 1.1, so this was a reason.
+* More cores per chip || Correct: multi-core came AFTER 2004, when the single-processor techniques hit their limits.
+- Faster clock rates || Clocks went from 10 MHz to about 3 GHz, so this was a reason.
+E: The four single-processor trends: wider data paths, pipelining, ILP (superscalar/out-of-order), faster clocks.
+
+=== mcq | sub=1.1 | src=gen | marks=1
+Q: A processor that can issue up to 4 instructions per clock cycle from the same instruction stream is called:
+* Superscalar || Correct: superscalar processing issues several instructions per cycle (p. 11).
+- Multi-core || Multi-core means several cores, each running its own stream.
+- Data-parallel || Data-parallel describes a programming abstraction over many data elements.
+- Heterogeneous || Heterogeneous means mixing different kinds of processors.
+E: Superscalar and out-of-order execution are the two ways the slides list for exploiting ILP.
+
+=== mcq | sub=1.1 | src=gen | marks=1
+Q: According to the slides, which application drove parallel machines starting in the early 1990s?
+- Scientific simulation || That was the 1970s "supercomputers" driver.
+- Mobile games || Mobile chips are a modern example, not the '90s driver.
+- Image processing || Image processing is a GPU example from Theme 2.
+* Database transactions || Correct: databases handling millions of transactions per second for web services.
+E: 1970s: supercomputers for scientific computing. Early '90s: databases (Sun Enterprise 10000, Oracle Supercluster).
+
+=== tf | sub=1.1 | src=gen
+Q: Pipelining improvements reduced the average Cycles Per Instruction (CPI), for example from 3.5 CPI to 1.1 CPI.
+ANS: true
+E: Slide p. 11: "More efficient pipelining, e.g., 3.5 CPI → 1.1 CPI".
+
+=== tf | sub=1.1 | src=gen
+Q: Out-of-order processing extracts parallelism from several different programs running on different cores.
+ANS: false
+FIX: Out-of-order processing extracts parallelism from within a single instruction stream (it is a way of exploiting ILP).
+E: Running different programs/threads on different cores is thread-level parallelism, not out-of-order execution.
+
+=== mcq | sub=1.2 | src=gen | marks=1
+Q: What was the main reason Intel shifted from raising clock speed to building multi-core processors around 2004?
+- Transistors became too expensive || Transistor counts kept rising; after 2004 "transistors are free".
+* Heat and power density limits || Correct: Intel hit the power density ("thermal") wall: higher clocks meant excessive heat and power.
+- Programs stopped using memory || Memory has nothing to do with the thermal wall.
+- Compilers could not use pipelines || Pipelining kept working; the limit was power and heat.
+E: p. 13–14: the thermal wall forced Intel to stamp multiple processors on one chip (and cancel Tejas and Jayhawk).
+
+=== mcq | sub=1.2 | src=gen | marks=1
+Q: In the "Intel CPU trends" chart, which quantity <b>kept increasing</b> after about 2005?
+- Clock frequency || Clock rate stopped increasing ("end of frequency scaling").
+* Transistor density || Correct: transistor counts kept climbing (Pentium 4 → Dual-Core Itanium 2).
+- Instruction-level parallelism || ILP flattened: "no further benefit from ILP".
+- Power consumption || Power flattened because chips reached the power limit.
+E: More transistors but no more clock or ILP gains → use the transistors for more cores.
+
+=== mcq | sub=1.2 | src=gen | marks=1
+Q: A CPU executes an addition, a multiplication and a memory load from the <b>same thread</b> at the same time because they are independent. This is:
+- Thread-level (TLP) || TLP needs different threads, not one thread.
+- Multi-core execution || Multi-core runs different instruction streams on different cores.
+- Data-center clustering || Clusters are many machines running many small tasks.
+* Instruction-level (ILP) || Correct: ILP = multiple instructions of a single thread executing simultaneously (p. 16 example).
+E: Key words: "single thread" → ILP; "different threads (same or different programs)" → TLP.
+
+=== mcq | sub=1.2 | src=gen | marks=1
+Q: Which slogan describes the <b>multi-core era</b>?
+* Power is expensive, transistors are free || Correct: the "power wall": chips hold more transistors than can be powered at once.
+- Power is free, transistors are expensive || That is the single-core era slogan.
+- Power and transistors are both free || Power is the scarce resource after 2004.
+- Transistors are expensive, clocks are free || Clock scaling is exactly what stopped being free.
+E: Single-core era: "power is free, transistors are expensive". Multi-core era: "power wall: power is expensive, transistors are free".
+
+=== tf | sub=1.2 | src=gen
+Q: Thread-level parallelism refers to the parallel execution of different threads, which may belong to the same or different programs.
+ANS: true
+E: Slide p. 16 definition; example: one core handles user input while another does background calculations.
+
+=== tf | sub=1.2 | src=gen
+Q: Before 2004, the usual answer to "how do I make my program faster?" was to write parallel software.
+ANS: false
+FIX: Before 2004 the answer was "just wait 6 months and buy a new machine"; writing fast/parallel software became necessary after 2004.
+E: Parallel computing was a niche interest before 2004 because processor speeds were rising quickly.
+
+=== tf | sub=1.2 | src=gen
+Q: In the multi-core era, a chip can contain more transistors than can be powered simultaneously, making power efficiency a critical part of performance.
+ANS: true
+E: Slide p. 25 (power wall).
+
+=== blank | sub=1.2 | src=gen
+Q: When further increases in clock speed gave diminishing returns because of excessive heat and power, Intel was said to have hit the "______ wall".
+ANS: thermal | power density | power | heat
+E: Also called the power density wall (p. 13).
+
+=== essay | sub=1.2 | src=gen | marks=3
+Q: Explain why the computer industry moved from faster single-core processors to multi-core processors around 2004. Define ILP and TLP in your answer.
+R: 1980s–90s gains came from wider data paths, pipelining, ILP and faster clocks
+R: ~2004 power density / thermal wall: higher clock speed → excessive heat and power, diminishing returns
+R: ILP also tapped out (no further benefit), while transistor counts kept rising
+R: Intel shifted strategy to multiple cores on one chip; performance now needs parallel software
+R: ILP = multiple independent instructions of one thread at once; TLP = different threads in parallel (e.g. on different cores)
+M: <p>During the 1980s and 1990s single processors became exponentially faster through wider data paths, better pipelining (lower CPI), instruction-level parallelism (superscalar and out-of-order execution) and faster clock rates. Around 2004 Intel hit the <b>power density (thermal) wall</b>: raising the clock further produced excessive heat and power consumption with diminishing returns. At the same time ILP was tapped out: real programs have only a limited number of independent instructions, so extra hardware gave no further benefit. Transistor counts, however, kept growing. The industry therefore used the extra transistors to place <b>multiple cores on one chip</b>.</p><p><b>ILP</b> is the ability of a CPU to execute several independent instructions of a <b>single thread</b> at the same time (e.g. an add, a multiply and a load). <b>TLP</b> is the parallel execution of <b>different threads</b>, from the same or different programs, for example one core handling user input while another runs background calculations. After 2004, speedups come from TLP, so programmers must write parallel software.</p>
+E: Structure: what worked before → why it stopped (heat + ILP) → the shift → definitions.
+
+=== mcq | sub=1.3 | src=gen | marks=1
+Q: Compared with supercomputers, data-center clusters typically use:
+- Customized, reliability-optimized hardware || That describes supercomputers.
+- A minimal run-time system || Supercomputers have a minimal run-time; clusters' run-time provides reliability.
+* Consumer-grade, low-cost hardware || Correct: clusters are optimized for low cost with consumer-grade parts.
+- Static scheduling of a few big tasks || Supercomputers do static scheduling of few big tasks.
+E: Learn the p. 23 table row by row: supercomputer vs cluster.
+
+=== mcq | sub=1.3 | src=gen | marks=1
+Q: In a data-center cluster, who manages the resources?
+- The application programmer || That is the supercomputer model (programmer manages resources).
+- The hardware vendor || The table does not assign this to vendors.
+- The operating system kernel only || The slide names the run-time system, which also provides reliability.
+* The run-time system || Correct: high-level, data-centric model where the run-time system manages resources.
+E: Supercomputers: low-level, processor-centric, programmer manages. Clusters: high-level, data-centric, run-time manages.
+
+=== tf | sub=1.3 | src=gen
+Q: Supercomputers use dynamic allocation of tasks, while data-center clusters use static scheduling.
+ANS: false
+FIX: Supercomputers use static scheduling; data-center clusters use dynamic allocation.
+E: Few big tasks can be planned in advance; many small tasks are assigned as they arrive.
+
+=== tf | sub=1.3 | src=gen
+Q: Power constraints heavily influence the design of mobile parallel systems such as the Apple A12 and NVIDIA Tegra K1.
+ANS: true
+E: Slide p. 21. That is why phones combine fast and low-power cores plus GPUs and special engines.
+
+=== blank | sub=1.3 | src=gen
+Q: The amount of work completed per unit of time is called ______, while the time a single operation takes is its latency.
+ANS: throughput
+E: Clusters use throughput-optimized interconnects; supercomputers use low-latency interconnects.
+
+=== mcq | sub=1.3 | src=gen | marks=1
+Q: The Intel Coffee Lake Core i9 (2019) shown in the slides integrates on one chip:
+- 24 major GPU processing blocks || That is the NVIDIA GTX 1660 Ti.
+* 6 CPU cores + a multi-core GPU || Correct: "6-core CPU + multi-core GPU integrated on one chip" (p. 19).
+- Two 22-core CPUs and six GPUs || That is one node of the Summit supercomputer.
+- 4 CPU cores and a neural engine || That is the Apple A12.
+E: Match each example chip with its parallel resources (pp. 18–22).
+
+=== mcq | sub=1.4 | src=gen | marks=1
+Q: A program achieves a 2× speedup on a computer with 10 processors. What is its efficiency?
+- 2% || 2% would be 0.02; efficiency is 2 / 10.
+- 50% || 50% would need a speedup of 5 on 10 processors.
+* 20% || Correct: E = S / p = 2 / 10 = 0.2.
+- 500% || That divides processors by speedup (10 / 2), which is the wrong way round.
+E: Fast ≠ efficient: the program is faster, but 80% of the machine's capacity is wasted.
+
+=== calc | sub=1.4 | src=gen | marks=2
+Q: A program runs in 120 s on 1 processor and in 20 s on 8 processors. Compute the speedup and the efficiency (as a percentage).
+ANS: Speedup S = 6
+ANS: Efficiency E (%) = 75 ; tol=0.5
+S: <ol class="steps"><li><b>Given:</b> $T_1 = 120$ s, $T_p = 20$ s, $p = 8$.</li><li><b>Speedup:</b> <div class="math-line">$$ S = \frac{T_1}{T_p} = \frac{120}{20} = 6 $$</div></li><li><b>Efficiency:</b> <div class="math-line">$$ E = \frac{S}{p} = \frac{6}{8} = 0.75 $$</div></li><li><b>Answer:</b> $S = 6$, $E = 75\%$.</li></ol>
+E: Ideal would be S = 8 (E = 100%); communication and idle time explain the gap.
+
+=== tf | sub=1.4 | src=gen
+Q: If a program runs faster on a parallel computer, it is necessarily using the hardware efficiently.
+ANS: false
+FIX: A faster program does not necessarily use the hardware efficiently; efficiency means fully using the machine's capabilities without waste (fast ≠ efficient).
+E: Theme 3, p. 29.
+
+=== mcq | sub=1.4 | src=gen | marks=1
+Q: According to Theme 1, what is the <b>first</b> step in parallel thinking?
+* Decompose the task || Correct: break a large task into smaller, independent pieces (e.g. image sections).
+- Synchronize the processors || Synchronization comes after the work is split and assigned.
+- Buy a machine with more cores || Theme 1 is about designing programs, not hardware purchases.
+- Assign tasks to processors || Assignment is the second step, after decomposition.
+E: Decompose → assign → communicate &amp; synchronize.
+
+=== mcq | sub=1.4 | src=gen | marks=1
+Q: According to Theme 2, which kind of workload do GPUs excel at?
+* Massive simple parallel work || Correct: e.g. image processing (p. 28).
+- Complex logic with heavy branching || That is where CPUs are better.
+- Single-threaded control programs || Single-thread control flow suits CPUs.
+- Tasks with very few data elements || GPUs need lots of data parallelism to shine.
+E: GPU: many simple parallel operations. CPU: complex logic and control flow.
+
+=== blank | sub=1.4 | src=gen
+Q: Even though parallel computation can theoretically speed up processing, ______ overhead can significantly limit this speedup.
+ANS: communication
+E: Slide p. 26 (matrix multiplication handout).
+
+=== essay | sub=1.4 | src=gen | marks=3
+Q: "Fast ≠ efficient." Explain this statement using the slide's example of a 2× speedup on a computer with 10 processors, and state what limits efficiency.
+R: efficiency = making the best use of the hardware with minimal waste, not just speed
+R: E = S / p = 2 / 10 = 0.2 (20%), ideal would be S = 10
+R: so the program is faster but wastes about 80% of the machine
+R: causes: communication overhead / synchronization / idle processors
+R: programmers write optimal code; hardware designers build balanced systems
+M: <p>Speed alone does not show whether the parallel machine is used well. Efficiency compares the speedup with the resources used: $E = S/p$. With a 2× speedup on 10 processors, $E = 2/10 = 0.2$, so only 20% of the machine's capacity does useful work; the ideal would be a 10× speedup. The program is faster, but not efficient.</p><p>The lost 80% typically goes to communication overhead between processors, synchronization and processors sitting idle. Achieving true efficiency needs both programmers (optimal, well-decomposed code with little communication) and hardware designers (balanced system capabilities).</p>
+E: Always back the statement with the number: 2 / 10 = 20%.

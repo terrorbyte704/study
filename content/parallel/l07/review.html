@@ -1,0 +1,98 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>30 marks of MCQ / True-False plus a 10-mark essay</b>, and OpenMP code tracing is the instructor's stated emphasis. The 2022–23 final traced <b><code>schedule(static, 6)</code> with 3 threads</b> (Q8) and asked about <b>static vs dynamic scheduling</b> (Q10). Expect <b>2–4 MCQ/T-F items</b> on parallel loops and clauses, plus a likely <b>static vs dynamic essay</b> (shared with Lecture 10).</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td><code>parallel for</code> = <code>parallel</code> + <code>omp for</code></td><td>MCQ: which pair is equivalent; T/F: <code>omp for</code> works without a parallel region (False)</td><td>likely</td></tr>
+<tr><td>Output counting</td><td>MCQ: how many lines print (iterations vs threads vs serial; braces or no braces)</td><td>likely</td></tr>
+<tr><td>Implicit barrier</td><td>MCQ: what happens at the end of <code>omp for</code></td><td>likely</td></tr>
+<tr><td>Default sharing, <code>private</code></td><td>MCQ/T-F: loop index private, everything else shared</td><td>likely</td></tr>
+<tr><td><code>nowait</code>, nested parallelism</td><td>T/F: nowait removes the barrier; unsupported nesting runs the inner loop serially</td><td>likely</td></tr>
+<tr><td>Static chunk trace</td><td>MCQ: which iterations does thread k run with <code>schedule(static, c)</code></td><td>2022–23 Q8 (twin)</td></tr>
+<tr><td>Static vs dynamic (vs guided)</td><td>MCQ: which is true of dynamic; essay: compare them</td><td>2022–23 Q10</td></tr>
+<tr><td>Default chunk sizes</td><td>MCQ/blank: static N ÷ T, dynamic 1</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><code>#pragma omp parallel for</code> = <code>#pragma omp parallel { #pragma omp for … }</code>: create the team, then split the iterations.</li>
+<li><code>omp for</code> only shares work if a <b>parallel region already exists</b>.</li>
+<li>Each iteration runs <b>once</b>; threads get independent sets of iterations; a <b>barrier is implied</b> at the end of the loop.</li>
+<li>Output rule: loop body → once per <b>iteration</b>; parallel region → once per <b>thread</b>; serial code → once.</li>
+<li><code>#pragma omp parallel</code> without braces owns <b>only the next statement</b>.</li>
+<li>Default: <b>all variables shared, loop index private</b>; <code>private(v)</code> gives each thread its own copy.</li>
+<li><code>nowait</code> removes the end-of-loop barrier; safe <b>only for independent loops</b>.</li>
+<li>Default schedule is <b>static</b>: contiguous ranges in thread order, as equal as possible.</li>
+<li>Static = fixed before the loop, low overhead, possible imbalance; dynamic = next chunk at runtime, better balance, runtime cost; guided = large chunks first, then smaller.</li>
+<li>Nested parallelism is supported but not required; if unsupported the inner loop runs serially. <code>omp_set_nested(1)</code> enables it.</li>
+</ul>
+
+<h3>📐 Rules and directives to write from memory</h3>
+<table class="compare"><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
+<tr><td>Static default chunk</td><td>$N / T$ (as evenly as possible)</td></tr>
+<tr><td>Dynamic default chunk</td><td>1</td></tr>
+<tr><td>Guided chunk</td><td>starts large, decreases</td></tr>
+<tr><td>Who runs iteration $i$ (static, chunk $c$)</td><td>piece $= \lfloor i / c \rfloor$, thread $=$ piece mod $T$</td></tr>
+<tr><td>Nesting</td><td><code>omp_get_nested()</code> (0/1), <code>omp_set_nested(1)</code></td></tr>
+</tbody></table>
+<div class="callout warn"><div class="callout-title">⚠️ The two slide decks disagree on the static default</div><p>Lecture 7 (p. 17) says the default static chunk is N ÷ T "as evenly as possible"; Lecture 10 (p. 23) says $\lceil N/T \rceil$. When T divides N evenly (e.g. 12 iterations on 4 threads → 3 each) both give the same answer, which is what an exam question will most likely use. If it does not divide evenly (10 iterations on 4 threads), "as evenly as possible" gives 3, 3, 2, 2 and $\lceil N/T \rceil$ gives 3, 3, 3, 1: quote the rule from the lecture the question comes from.</p></div>
+
+<div class="worked"><div class="worked-title">🧮 Static trace in brief: <code>schedule(static, 6)</code>, 3 threads, <code>i = 0..15</code></div>
+<ol class="steps">
+<li>Cut chunks of 6 from index 0: 0–5, 6–11, 12–15 (last chunk has 4).</li>
+<li>Deal in thread order: T0 → 0–5, T1 → 6–11, T2 → 12–15.</li>
+<li>If there are more chunks than threads, wrap round-robin back to T0.</li>
+</ol>
+<div class="verdict">Thread 2 runs 12 to 15. Each thread's last iteration is 5, 11, 15.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>static (default)</th><th>dynamic</th><th>guided</th></tr></thead><tbody>
+<tr><td>When assigned</td><td>before the loop, fixed</td><td>at runtime, next free chunk</td><td>at runtime, shrinking chunks</td></tr>
+<tr><td>Overhead</td><td>lowest</td><td>runtime cost per chunk</td><td>more complex than static</td></tr>
+<tr><td>Load balance</td><td>idle threads if work is uneven</td><td>better</td><td>good for highly irregular work</td></tr>
+<tr><td>Default chunk</td><td>N ÷ threads</td><td>1</td><td>large → small</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Example 1: no braces</th><th>Example 2: braces</th></tr></thead><tbody>
+<tr><td>Loop line (N = 12)</td><td>12</td><td>12</td></tr>
+<tr><td>"....1" in the region</td><td>once per thread</td><td>once per thread</td></tr>
+<tr><td>"...2" after it</td><td>once (outside the region)</td><td>once per thread (inside)</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td><code>omp for</code> can split a loop with no parallel region.</td><td>A parallel region must already have been started.</td></tr>
+<tr><td><code>parallel for</code> prints the body threads × iterations times.</td><td>Once per iteration; the iterations are split, not repeated.</td></tr>
+<tr><td><code>nowait</code> adds a barrier to make the loop safer.</td><td>It <b>removes</b> the implicit barrier; only for independent loops.</td></tr>
+<tr><td>Dynamic has lower overhead than static.</td><td>Dynamic pays a runtime cost for every hand-out; static is cheapest.</td></tr>
+<tr><td>With dynamic, each thread knows its iterations before the loop.</td><td>Only static assignment is known in advance.</td></tr>
+<tr><td>Dynamic's default chunk is N ÷ T.</td><td>That is static; dynamic's default chunk is 1.</td></tr>
+<tr><td>Lines from different threads print in a fixed order.</td><td>Order across threads is not guaranteed; order within one thread is.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Compare static and dynamic loop scheduling in OpenMP. Where does guided fit?" (essay)</summary><div>
+<ul>
+<li><b>Static</b> (default): iterations cut into fixed chunks and assigned <b>before the loop starts</b>; default chunk N ÷ T, contiguous ranges in thread order.</li>
+<li>Static: <b>low overhead</b> (no runtime assignment), but if iterations differ in cost some threads finish early and <b>stay idle</b> (load imbalance). Best for predictable, even work.</li>
+<li><b>Dynamic</b>: when a thread finishes its chunk it gets the <b>next available chunk at runtime</b>; default chunk 1.</li>
+<li>Dynamic: <b>better load balance</b> for irregular work, but a <b>runtime cost</b> for each assignment (higher overhead).</li>
+<li><b>Guided</b>: large chunks first, progressively smaller; for highly imbalanced loops, avoids idle threads near the end; more complex than static, can balance better than dynamic.</li>
+</ul></div></details>
+<details class="explain"><summary>"How many lines does this print with 8 threads?" (tracing method)</summary><div>
+<ul>
+<li>Count loop-body lines = number of iterations (e.g. 12).</li>
+<li>Count lines inside <code>#pragma omp parallel</code> = number of threads (8); without braces only the next statement is inside.</li>
+<li>Serial lines = 1 each.</li>
+<li>State that lines from different threads may interleave in any order.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li><code>parallel for</code> = <code>parallel</code> + <code>omp for</code>; barrier at the end.</li>
+<li>Iterations → once each; region → once per thread; no braces → next statement only.</li>
+<li>Loop index private, rest shared; <code>private(v)</code> for temporaries declared outside.</li>
+<li><code>nowait</code> = no barrier, independent loops only.</li>
+<li>Static: before, cheap, maybe imbalanced. Dynamic: runtime, balanced, costly.</li>
+<li>Default chunks: static N ÷ T, dynamic 1, guided large → small.</li>
+<li>Static trace: piece = ⌊i ÷ c⌋, thread = piece mod T.</li>
+<li>Nesting unsupported → inner loop serial.</li>
+</ul>

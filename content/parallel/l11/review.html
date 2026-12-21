@@ -1,0 +1,92 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The instructor said to <b>practise Amdahl's law, speedup and efficiency calculations</b>, so expect numeric MCQs in the 30-mark MCQ/T-F part. No question in the 2022–23 final is tagged to this lecture, so the rows below are <b>likely</b>, based on the question bank: expect <b>2–4 items</b> (an Amdahl calculation, the infinite-processor limit, work/span, and a definition) and possibly a short "explain Amdahl's law" answer.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Amdahl speedup</td><td>MCQ/calc: X% parallel on p cores → max speedup</td><td>likely</td></tr>
+<tr><td>Infinite processors</td><td>MCQ/T-F: limit $1/(1-c)$; "95% parallel → never better than 20×"</td><td>likely</td></tr>
+<tr><td>Working backwards</td><td>Calc: what fraction may be sequential for speedup S on p processors</td><td>likely</td></tr>
+<tr><td>"Is the boss right?"</td><td>Calc: compare the target with the limit $1/(1-c)$</td><td>likely</td></tr>
+<tr><td>Speedup and efficiency</td><td>Calc: $S = T_1/T_p$, $E = S/p$</td><td>likely</td></tr>
+<tr><td>Work and span</td><td>Calc: minimum time = max of both bounds; parallelism = work ÷ span; T/F: span = sum of strands (False)</td><td>likely</td></tr>
+<tr><td>Perf/watt, bandwidth</td><td>MCQ/T-F: definitions, $B_c = 1$ meaning, CPU vs GPU ranges</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Amdahl's law</b> predicts the maximum speedup of a <b>fixed-size</b> problem when only part of it is parallel.</li>
+<li>$c$ = <b>parallel</b> fraction, $1-c$ = serial fraction; only $c$ is divided by $p$.</li>
+<li>As $p \to \infty$ the speedup tends to $1/(1-c)$: the <b>serial part caps the speedup</b> (diminishing returns).</li>
+<li>More processors raise speedup but <b>lower efficiency</b>.</li>
+<li><b>Work</b> $T(n,1)$ = sum of all strand times; <b>span</b> $T(n,\infty)$ = longest path = critical path = depth.</li>
+<li>Minimum time on $p$ processors = the <b>max</b> of work ÷ p and span; <b>parallelism</b> = work ÷ span = upper bound on speedup.</li>
+<li>DAG: nodes = strands (uninterrupted operations), edges = dependencies; no dependency → can run in parallel.</li>
+<li><b>Performance per watt</b> = FLOPS ÷ watts; a faster system that wastes energy may not be practical.</li>
+<li><b>Memory bandwidth</b> = data rate processor ↔ RAM in GB/s; CPU 40–80 GB/s, GPU 200–300 GB/s; $B_c = 1$ → fully used.</li>
+</ul>
+
+<h3>📐 Formulas to write from memory</h3>
+<div class="formula">$$S_p = \frac{1}{(1-c) + \dfrac{c}{p}} \qquad \lim_{p\to\infty} S_p = \frac{1}{1-c} \qquad c = \frac{1 - 1/S}{1 - 1/p}$$</div>
+<div class="formula">$$S = \frac{T_1}{T_p} \qquad E = \frac{S}{p} \qquad T(n,p) = \max\left(\frac{T(n,1)}{p},\ T(n,\infty)\right) \qquad \text{Parallelism} = \frac{\text{Work}}{\text{Span}}$$</div>
+<div class="formula">$$\text{Perf/Watt} = \frac{\text{FLOPS}}{\text{Watts}} \qquad B_c = \frac{B_e}{B_h}$$</div>
+<p>Sanity check: $1 \le S_p \le$ the smaller of $p$ and $1/(1-c)$.</p>
+<div class="worked"><div class="worked-title">🧮 Slide example: 95% parallel on 8 cores</div>
+<ol class="steps">
+<li><b>Given:</b> $c = 0.95$, $1-c = 0.05$, $p = 8$.</li>
+<li><b>Divide first:</b> $0.95 / 8 = 0.11875$.</li>
+<li><b>Denominator:</b> $0.05 + 0.11875 = 0.16875$.</li>
+<li><b>Invert:</b> $1 / 0.16875 = 5.93$; efficiency $5.93 / 8 = 0.74$.</li>
+</ol>
+<div class="verdict">S ≈ 5.93 (limit 20). Other slide answers: 70% on 8 → 2.58; 80% on 8 → 3.33; 95% on 3 → 2.73; 95% on 1000 → 19.63.</div></div>
+<table class="compare"><thead><tr><th>Slide case</th><th>Answer</th></tr></thead><tbody>
+<tr><td>50% serial, 100 s on 2 / 5 / 10 cores</td><td>75 / 60 / 55 s</td></tr>
+<tr><td>20 h with 1 h serial, unlimited threads</td><td>min 1 h, max 20×</td></tr>
+<tr><td>80× on 100 processors</td><td>c = 99.75% (0.25% sequential)</td></tr>
+<tr><td>25% serial, 16 cores, boss wants 5×</td><td>3.4×; limit 4× → impossible</td></tr>
+<tr><td>Intel DAG: work 183 ms, span 68 ms</td><td>parallelism 2.69 → no gain beyond ~3 processors</td></tr>
+<tr><td>Q5: work 500, span 100, p = 5</td><td>T = max(100, 100) = 100 ms; upper bound 5×</td></tr>
+</tbody></table>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Work $T(n,1)$</th><th>Span $T(n,\infty)$</th></tr></thead><tbody>
+<tr><td>Meaning</td><td>time on one processor, all operations</td><td>longest chain of dependent operations</td></tr>
+<tr><td>In a DAG</td><td>sum of all strand times</td><td>longest path (critical path, depth)</td></tr>
+<tr><td>Law</td><td>$T(n,p) \ge T(n,1)/p$</td><td>$T(n,p) \ge T(n,\infty)$</td></tr>
+<tr><td>Dominates when</td><td>p is small</td><td>p is large</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Doubling the processors always halves the time.</td><td>Only the parallel part shrinks: 100 → 75 → 60 → 55 s.</td></tr>
+<tr><td>In Amdahl's formula $c$ is the serial fraction.</td><td>$c$ is the parallel fraction; serial = $1-c$.</td></tr>
+<tr><td>Adding processors increases efficiency.</td><td>Efficiency falls; the serial part leaves processors idle.</td></tr>
+<tr><td>The span is the sum of all strand times.</td><td>That is the work; span is the longest path.</td></tr>
+<tr><td>Minimum time = min of work ÷ p and span.</td><td>Take the <b>max</b>: both are lower bounds.</td></tr>
+<tr><td>With unlimited processors the Intel program runs 183 ms.</td><td>It runs for the span, 68 ms.</td></tr>
+<tr><td>A faster system is always more practical, even if it wastes energy.</td><td>Energy efficiency matters; it may not be practical.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Explain Amdahl's law and why adding processors gives diminishing returns. Use the 20-hour example." (3 marks)</summary><div>
+<ul>
+<li>Formula $S_p = 1 / ((1-c) + c/p)$: $c$ = parallel fraction, $1-c$ = serial fraction, $p$ = processors, fixed problem size.</li>
+<li>Only the parallel part is divided by $p$; the serial part's time never shrinks, it just becomes dominant.</li>
+<li>As $p \to \infty$ the speedup tends to $1/(1-c)$, the reciprocal of the serial fraction.</li>
+<li>Example: 20 h with 1 h serial → $c = 0.95$; minimum time 1 h; maximum speedup $1/0.05 = 20$×.</li>
+</ul></div></details>
+<details class="explain"><summary>"Work = 500 ms, span = 100 ms, 5 processors: find the minimum runtime and the upper-bound speedup." (calc)</summary><div>
+<ul>
+<li>Work law: $T \ge 500/5 = 100$ ms. Span law: $T \ge 100$ ms.</li>
+<li>Minimum runtime $= \max(100, 100) = 100$ ms.</li>
+<li>Parallelism $= 500/100 = 5$ = upper-bound speedup; more than 5 processors gives no gain.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>$c$ = parallel; divide only $c$ by $p$; then invert.</li>
+<li>Limit $1/(1-c)$: 50% → 2, 90% → 10, 95% → 20.</li>
+<li>Backwards: $c = (1 - 1/S) / (1 - 1/p)$.</li>
+<li>$E = S/p$ falls as $p$ grows.</li>
+<li>Work = sum; span = longest path; time = max of the two bounds.</li>
+<li>Parallelism = work ÷ span (183 ÷ 68 = 2.69).</li>
+<li>Perf/watt = FLOPS ÷ W; $B_c = B_e / B_h$, 1 = fully used.</li>
+</ul>

@@ -1,0 +1,67 @@
+<h3>Techniques for exploiting independent operations: what is it? what is the benefit? <span class="src">p. 41</span></h3>
+<table class="compare"><thead><tr><th>Technique</th><th>What it is / benefit</th></tr></thead><tbody>
+<tr><td><b>1. Superscalar execution</b></td><td>Processor executes <b>multiple instructions per clock</b>. It exploits <b>instruction-level parallelism (ILP)</b>: when instructions in the <b>same thread of control are independent</b>, they can be executed in parallel on a superscalar processor.</td></tr>
+<tr><td><b>2. SIMD execution</b></td><td>Processor executes the <b>same instruction on multiple pieces of data at once</b> (e.g. one operation on vector registers). The cost of fetching and decoding the instruction is <b>amortized over many arithmetic operations</b>.</td></tr>
+<tr><td><b>3. Multi-core execution</b></td><td>A chip contains <b>multiple (mainly) independent processing cores</b>, each capable of executing <b>independent instruction streams</b>.</td></tr>
+<tr><td><b>4. Multi-threaded execution</b></td><td>Processor maintains <b>execution contexts</b> (state: e.g. a PC, registers, virtual memory mappings) for <b>multiple threads</b>. Execution of thread instructions is <b>interleaved on the core over time</b>. Multi-threading <b>reduces processor stalls</b> by automatically <b>switching to execute other threads when one thread is blocked</b> waiting for a long-latency operation to complete.</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="Multi-threaded core interleaving threads: while thread 1 stalls on memory, the core runs thread 2, then thread 3">
+<g font-size="11">
+<text x="10" y="40" font-weight="700">Thread 1</text><text x="10" y="80" font-weight="700">Thread 2</text><text x="10" y="120" font-weight="700">Thread 3</text>
+<rect x="80" y="26" width="80" height="22" class="f-accent" opacity=".7"/><rect x="160" y="26" width="250" height="22" class="f-hot" opacity=".25"/><text x="285" y="42" text-anchor="middle">stalled (waiting for memory)</text><rect x="410" y="26" width="80" height="22" class="f-accent" opacity=".7"/>
+<rect x="160" y="66" width="120" height="22" class="f-accent2" opacity=".7"/><rect x="280" y="66" width="200" height="22" class="f-hot" opacity=".25"/><text x="380" y="82" text-anchor="middle">stalled</text>
+<rect x="280" y="106" width="130" height="22" class="f-warn" opacity=".7"/>
+<line x1="80" y1="150" x2="600" y2="150" class="s-line"/><text x="595" y="166" text-anchor="end">time →</text>
+<text x="80" y="145" font-size="10">core always runs SOME ready thread: stall time is filled with useful work</text>
+</g></svg><figcaption>Multi-threaded execution: one core holds several execution contexts and switches to another thread when the current one blocks on a long-latency operation.</figcaption></figure>
+<details class="explain"><summary>Explain simply: multi-threading as a chef with several pots</summary><div>
+<p>A chef puts pasta on to boil (a long wait, like a memory load). Instead of staring at the pot, the chef chops vegetables for another dish, then stirs a sauce. The chef (the core) is always busy because there are several dishes (threads) to switch between. The core keeps each thread's "recipe position" (its PC and registers) so it can switch back instantly.</p></div></details>
+
+<h3>Who is responsible for mapping? <span class="src">p. 42</span></h3>
+<table class="compare"><thead><tr><th>Technique</th><th>Who maps the work onto the hardware</th></tr></thead><tbody>
+<tr><td>1. Superscalar</td><td><b>Usually not a programmer responsibility</b>: ILP is <b>automatically detected by processor hardware or by the compiler (or both)</b>. (But <b>manual loop unrolling</b> by a programmer can help.)</td></tr>
+<tr><td>2. SIMD</td><td>In simple cases, data parallelism is <b>automatically detected by the compiler</b> (e.g. "assignment 1 saxpy"). In practice, the <b>programmer explicitly describes SIMD execution</b> using <b>vector instructions</b> or by specifying independent execution in a <b>high-level language</b> (e.g. ISPC gangs, CUDA).</td></tr>
+<tr><td>3. Multi-core</td><td><b>Programmer defines independent threads of control</b>, e.g. <b>pthreads, ISPC tasks, openMP #pragma</b>.</td></tr>
+<tr><td>4. Multi-threaded</td><td><b>Programmer defines independent threads of control</b>, but the programmer must <b>create more threads than processing cores</b>.</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: why multi-threading needs more threads than cores</summary><div>
+<p>Switching away from a stalled thread only helps if there is another thread waiting to run on that same core. With exactly one thread per core, a stalled core has nothing to switch to. So to hide stalls, you need extra threads: more threads than cores.</p></div></details>
+
+<h3>Frequently discussed processor examples <span class="src">p. 43</span></h3>
+<table class="compare"><thead><tr><th>Processor</th><th>Cores</th><th>Each core</th></tr></thead><tbody>
+<tr><td><b>Intel Core i7 CPU</b></td><td>4</td><td>Supports <b>2 threads ("Hyper-Threading")</b>; can issue <b>8-wide SIMD (AVX)</b> or <b>4-wide SIMD (SSE)</b>; can execute <b>multiple instructions per clock (superscalar)</b></td></tr>
+<tr><td><b>NVIDIA GTX 980 GPU</b></td><td>16 "cores" (called <b>SMM</b> core by NVIDIA)</td><td>Supports up to <b>64 warps</b> (a warp is a group of <b>32 "CUDA threads"</b>); issues <b>32-wide SIMD</b> instructions (same instruction for all 32 "CUDA threads" in a warp); also issues multiple instructions per clock</td></tr>
+<tr><td><b>Intel Xeon Phi</b></td><td>61</td><td>Supports <b>4 threads</b>, issues <b>16-wide SIMD</b> instructions</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: Intel Core i7 parallel resources</div>
+<ol class="steps"><li><b>Given:</b> 4 cores, 2 hardware threads per core, 8-wide AVX SIMD.</li>
+<li><b>Hardware threads (execution contexts):</b> $4 \times 2 = 8$.</li>
+<li><b>Float lanes executing one SIMD instruction per core at once:</b> $4 \times 8 = 32$.</li></ol>
+<div class="verdict">Answer: 8 threads can be resident; up to 32 float operations per SIMD instruction across the chip (before counting superscalar issue).</div></div>
+
+<h3>Summary: parallel execution <span class="src">p. 44</span></h3>
+<p>Several forms of parallel execution exist in modern processors:</p>
+<figure class="fig"><svg viewBox="0 0 620 220" width="620" role="img" aria-label="Nested view: a chip contains multiple cores; each core has superscalar fetch/decode, multiple SIMD ALUs and multiple thread contexts">
+<g font-size="11">
+<rect x="10" y="10" width="600" height="200" rx="8" class="f-card"/><rect x="10" y="10" width="600" height="200" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="20" y="28" font-weight="700">CHIP — multi-core: several cores, each its own instruction stream (TLP)</text>
+<rect x="25" y="40" width="280" height="160" rx="6" class="f-card"/><rect x="25" y="40" width="280" height="160" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<text x="35" y="58" font-weight="700">Core 1</text>
+<rect x="35" y="66" width="125" height="26" rx="3" class="f-hot" opacity=".55"/><text x="97" y="83" text-anchor="middle">Fetch/Decode 1</text>
+<rect x="170" y="66" width="125" height="26" rx="3" class="f-hot" opacity=".55"/><text x="232" y="83" text-anchor="middle">Fetch/Decode 2</text>
+<text x="165" y="106" text-anchor="middle" font-size="10">superscalar: ILP within ONE stream</text>
+<g class="f-warn" opacity=".65"><rect x="35" y="114" width="28" height="18"/><rect x="67" y="114" width="28" height="18"/><rect x="99" y="114" width="28" height="18"/><rect x="131" y="114" width="28" height="18"/><rect x="163" y="114" width="28" height="18"/><rect x="195" y="114" width="28" height="18"/><rect x="227" y="114" width="28" height="18"/><rect x="259" y="114" width="28" height="18"/></g>
+<text x="165" y="146" text-anchor="middle" font-size="10">SIMD: many ALUs, same instruction</text>
+<rect x="35" y="154" width="80" height="36" rx="3" class="f-accent2" opacity=".35"/><text x="75" y="176" text-anchor="middle">ctx thread A</text>
+<rect x="125" y="154" width="80" height="36" rx="3" class="f-accent2" opacity=".35"/><text x="165" y="176" text-anchor="middle">ctx thread B</text>
+<text x="250" y="170" text-anchor="middle" font-size="10">multi-</text><text x="250" y="182" text-anchor="middle" font-size="10">threaded</text>
+<rect x="320" y="40" width="280" height="160" rx="6" class="f-card"/><rect x="320" y="40" width="280" height="160" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<text x="460" y="125" text-anchor="middle" font-weight="700">Core 2 … Core N</text><text x="460" y="143" text-anchor="middle">(same structure)</text>
+</g></svg><figcaption>The four forms nest: multi-core across cores; superscalar, SIMD and multi-threading inside each core.</figcaption></figure>
+<table class="compare"><thead><tr><th>Form</th><th>Uses</th><th>Key points (p. 44)</th></tr></thead><tbody>
+<tr><td><b>Multi-core</b></td><td>multiple processing <b>cores</b></td><td>Provides <b>thread-level parallelism</b>: simultaneously execute a <b>completely different instruction stream on each core</b>. <b>Software decides when to create threads</b> (e.g. via the pthreads API).</td></tr>
+<tr><td><b>SIMD</b></td><td>multiple <b>ALUs</b> controlled by the <b>same instruction stream</b> (within a core)</td><td>Efficient design for <b>data-parallel workloads</b>: control amortized over many ALUs. Vectorization can be done by the <b>compiler (explicit SIMD)</b> or at <b>runtime by hardware</b>. [Lack of] dependencies is <b>known prior to execution</b> (usually declared by the programmer, but can be inferred by loop analysis by an advanced compiler).</td></tr>
+<tr><td><b>Superscalar</b></td><td><b>ILP</b> within an instruction stream</td><td>Process <b>different instructions from the <u>same</u> instruction stream</b> in parallel (within a core). Parallelism is <b>automatically and dynamically discovered by the hardware</b> during execution (<b>not programmer visible</b>).</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>This table is the lecture in one page. Common MCQs: "which technique is not programmer visible?" → <b>superscalar</b>; "which uses multiple ALUs controlled by the same instruction stream?" → <b>SIMD</b>; "which reduces stalls by switching threads?" → <b>multi-threaded</b>; "which needs more threads than cores?" → <b>multi-threaded</b>; "pthreads / OpenMP #pragma map work onto?" → <b>multi-core</b>. A comparison essay (superscalar vs SIMD vs multi-core) is very likely.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Superscalar and SIMD both work <b>within a core</b>, but superscalar runs <b>different</b> instructions of one stream, while SIMD runs the <b>same</b> instruction on different data.</li><li>Multi-threading interleaves threads <b>over time on one core</b>; multi-core runs threads <b>simultaneously on different cores</b>.</li></ul></div>

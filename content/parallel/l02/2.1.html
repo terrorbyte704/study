@@ -1,0 +1,100 @@
+<h3>Part 1: parallel execution — the example program <span class="src">pp. 2–3</span></h3>
+<p>The whole lecture uses one running example: compute $\sin(x)$ with a <b>Taylor expansion</b> for <b>each element of an array of N floating-point numbers</b>.</p>
+<div class="formula">$$ \sin(x) = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \dots $$</div>
+<table class="symbols"><thead><tr><th>Symbol / variable</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$x$ / <code>x[i]</code></td><td>float</td><td>the input angle (one array element)</td></tr>
+<tr><td><code>numer</code></td><td>float</td><td>numerator of the current term: $x^3, x^5, x^7, \dots$</td></tr>
+<tr><td><code>denom</code></td><td>int</td><td>denominator: $3! = 6$, then $5! = 120$, $7! = 5040$, …</td></tr>
+<tr><td><code>sign</code></td><td>int</td><td>alternates $-1, +1, -1, \dots$</td></tr>
+<tr><td><code>terms</code></td><td>int</td><td>how many correction terms to add (more terms = more accurate)</td></tr>
+</tbody></table>
+<pre><code class="language-c">void sinx(int N, int terms, float* x, float* result)
+{
+   for (int i=0; i&lt;N; i++)                 // one iteration per array element
+   {
+      float value = x[i];                  // first term: x
+      float numer = x[i] * x[i] * x[i];    // x^3
+      int denom = 6;  // 3!
+      int sign = -1;                       // the x^3 term is subtracted
+
+      for (int j=1; j&lt;=terms; j++)
+      {
+         value += sign * numer / denom;    // add the next term
+         numer *= x[i] * x[i];             // x^3 -> x^5 -> x^7 ...
+         denom *= (2*j+2) * (2*j+3);       // 3! -> 5! (6*4*5=120) -> 7! (120*6*7=5040)
+         sign *= -1;                       // flip the sign
+      }
+
+      result[i] = value;                   // store the answer for element i
+   }
+}</code></pre>
+<details class="explain"><summary>Explain simply: how the inner loop builds each term from the previous one</summary><div>
+<p>Instead of computing $x^5$ and $5!$ from scratch, the loop reuses the previous term. Multiplying the numerator by $x \cdot x$ turns $x^3$ into $x^5$. Multiplying the denominator by $(2j+2)(2j+3)$ turns $3!$ into $5!$ when $j = 1$:</p>
+<div class="math-line">$$ 6 \times (4 \times 5) = 120 = 5! $$</div>
+<p>and $7!$ when $j = 2$:</p>
+<div class="math-line">$$ 120 \times (6 \times 7) = 5040 = 7! $$</div>
+<p>The sign flips each time, giving minus, plus, minus…</p></div></details>
+<div class="worked"><div class="worked-title">🧮 Worked example: one element, $x = 1$, terms $= 2$</div>
+<ol class="steps"><li><b>Start:</b> value $= 1$, numer $= 1$, denom $= 6$, sign $= -1$.</li>
+<li><b>j = 1:</b> value $= 1 - 1/6 = 0.8333$; numer $= 1$; denom $= 6 \times 4 \times 5 = 120$; sign $= +1$.</li>
+<li><b>j = 2:</b> value $= 0.8333 + 1/120 = 0.8417$; denom $= 120 \times 6 \times 7 = 5040$; sign $= -1$.</li>
+<li><b>Store:</b> result[i] $= 0.8417$ (true value $\sin 1 \approx 0.8415$).</li></ol>
+<div class="verdict">Key observation for later: every array element is computed <b>independently</b> of the others.</div></div>
+
+<h3>Compile the program <span class="src">p. 4</span></h3>
+<p>The compiler turns the loop body (one element) into an <b>instruction stream</b>: load <code>x[i]</code>, a series of arithmetic instructions, then store <code>result[i]</code>.</p>
+<pre><code class="language-nasm">ld   r0, addr[r1]    ; load x[i] into register r0
+mul  r1, r0, r0      ; r1 = x * x
+mul  r1, r1, r0      ; r1 = x * x * x   (numer)
+...                  ; inner-loop arithmetic
+st   addr[r2], r0    ; store the result into result[i]</code></pre>
+
+<h3>Execute the program on a very simple processor <span class="src">pp. 5–8</span></h3>
+<figure class="fig"><svg viewBox="0 0 560 230" width="560" role="img" aria-label="Simple processor with fetch/decode, ALU and execution context; program counter steps through ld, mul, mul">
+<g font-size="12">
+<rect x="20" y="10" width="200" height="210" rx="6" class="f-card"/><rect x="20" y="10" width="200" height="210" rx="6" fill="none" class="s-line"/>
+<rect x="45" y="25" width="150" height="45" rx="4" class="f-hot" opacity=".55"/><text x="120" y="52" text-anchor="middle" font-weight="700">Fetch/Decode</text>
+<rect x="45" y="80" width="150" height="45" rx="4" class="f-warn" opacity=".6"/><text x="120" y="100" text-anchor="middle" font-weight="700">ALU</text><text x="120" y="115" text-anchor="middle">(Execute)</text>
+<rect x="45" y="135" width="150" height="75" rx="4" class="f-accent2" opacity=".35"/><text x="120" y="155" text-anchor="middle" font-weight="700">Execution Context</text><text x="120" y="172" text-anchor="middle" font-size="10">(registers, state)</text>
+<text x="300" y="30" font-weight="700">Instruction stream</text>
+<rect x="300" y="42" width="170" height="22" class="f-hot" opacity=".55"/><text x="308" y="58">ld  r0, addr[r1]</text>
+<rect x="300" y="66" width="170" height="22" class="f-card"/><text x="308" y="82">mul r1, r0, r0</text>
+<rect x="300" y="90" width="170" height="22" class="f-card"/><text x="308" y="106">mul r1, r1, r0</text>
+<rect x="300" y="114" width="170" height="22" class="f-card"/><text x="308" y="130">...</text>
+<rect x="300" y="138" width="170" height="22" class="f-card"/><text x="308" y="154">st  addr[r2], r0</text>
+<polygon points="270,45 292,53 270,61" class="f-hot"/><text x="262" y="57" text-anchor="end" font-weight="700">PC</text>
+<text x="300" y="190" font-size="11">clock 1: ld · clock 2: mul · clock 3: mul …</text>
+<text x="300" y="208" font-size="11">one instruction per clock</text>
+</g></svg><figcaption>"My very simple processor: executes one instruction per clock." The program counter (PC) moves to the next instruction each clock (pp. 5–8).</figcaption></figure>
+<dl class="defs">
+<dt>Fetch/Decode</dt><dd>Determines <b>what instruction to run next</b> (reads it from memory at the PC and works out what it means).</dd>
+<dt>ALU (Execute)</dt><dd>The arithmetic logic unit: <b>executes</b> the operation (add, multiply…).</dd>
+<dt>Execution context</dt><dd>The <b>state</b> of the running instruction stream: registers (and the PC) the instructions read and write.</dd>
+<dt>PC (program counter)</dt><dd>Points to the <b>current instruction</b>; it advances by one instruction per clock on this simple processor.</dd>
+</dl>
+
+<h3>Superscalar processor <span class="src">p. 9</span></h3>
+<p>Recall <b>instruction-level parallelism (ILP)</b> from Lecture 1. A <b>superscalar</b> processor has <b>two fetch/decode units and two execution units</b>, so it can <b>decode and execute two instructions per clock (if possible)</b>, sharing one execution context.</p>
+<figure class="fig"><svg viewBox="0 0 560 200" width="560" role="img" aria-label="Superscalar core with two fetch/decode units and two execution units; first three instructions are dependent so no ILP">
+<g font-size="12">
+<rect x="20" y="10" width="220" height="180" rx="6" class="f-card"/><rect x="20" y="10" width="220" height="180" rx="6" fill="none" class="s-line"/>
+<rect x="35" y="22" width="90" height="42" rx="4" class="f-hot" opacity=".55"/><text x="80" y="40" text-anchor="middle">Fetch/</text><text x="80" y="55" text-anchor="middle">Decode 1</text>
+<rect x="135" y="22" width="90" height="42" rx="4" class="f-hot" opacity=".55"/><text x="180" y="40" text-anchor="middle">Fetch/</text><text x="180" y="55" text-anchor="middle">Decode 2</text>
+<rect x="35" y="72" width="90" height="36" rx="4" class="f-warn" opacity=".6"/><text x="80" y="95" text-anchor="middle">Exec 1</text>
+<rect x="135" y="72" width="90" height="36" rx="4" class="f-warn" opacity=".6"/><text x="180" y="95" text-anchor="middle">Exec 2</text>
+<rect x="35" y="116" width="190" height="64" rx="4" class="f-accent2" opacity=".35"/><text x="130" y="152" text-anchor="middle" font-weight="700">Execution Context</text>
+<rect x="300" y="30" width="170" height="22" class="f-card"/><text x="308" y="46">ld  r0, addr[r1]</text>
+<rect x="300" y="54" width="170" height="22" class="f-card"/><text x="308" y="70">mul r1, r0, r0</text>
+<rect x="300" y="78" width="170" height="22" class="f-card"/><text x="308" y="94">mul r1, r1, r0</text>
+<ellipse cx="385" cy="65" rx="100" ry="46" fill="none" class="s-hot" stroke-width="2.5"/>
+<text x="300" y="135" font-size="11" class="f-hot">Note: no ILP in this region:</text>
+<text x="300" y="151" font-size="11">each mul needs the result of the</text>
+<text x="300" y="167" font-size="11">previous instruction (dependency)</text>
+</g></svg><figcaption>Two instructions per clock is only possible when they are independent. In the circled region every instruction depends on the one before it, so the second pipeline sits idle (p. 9).</figcaption></figure>
+<details class="explain"><summary>Explain simply: why the circled instructions cannot run together</summary><div>
+<p><code>mul r1, r0, r0</code> needs <code>r0</code>, which the <code>ld</code> just loaded. The next <code>mul r1, r1, r0</code> needs <code>r1</code> from the first <code>mul</code>. It is a chain: each link waits for the previous one. Having two workers does not help when the second worker has to wait for the first worker's result every time.</p></div></details>
+
+<h3>Aside: Pentium 4 <span class="src">p. 10</span></h3>
+<figure class="fig"><img src="img/pentium4.jpg" alt="Block diagram of the Intel Pentium 4: bus interface unit, instruction fetch unit and L1 instruction cache, instruction decoder with two simple and one complex decoder, branch target buffer, register alias table, reorder buffer and retirement unit, reservation station, and an execution unit with SIMD FP, floating-point, two integer and memory interface units"><figcaption>Real superscalar, out-of-order CPU (Pentium 4). Highlighted: the <b>instruction decoder</b> (3 decoders: two simple, one complex), the <b>branch target buffer</b>, the <b>reorder buffer / retirement unit</b>, the <b>retirement register file</b> and the <b>execution unit</b> with several units (SIMD FP, FPU, 2 integer, memory interface) that can work at once.</figcaption></figure>
+<p>Most of this chip's logic exists to make a <b>single instruction stream</b> run fast: decoding several instructions, predicting branches, and reordering and retiring instructions out of order.</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Know the three parts of a core (<b>fetch/decode, ALU, execution context</b>) and that a superscalar core gains nothing on a <b>chain of dependent instructions</b>: "a superscalar processor always executes two instructions per clock" is <b>false</b> (only "if possible", i.e. when ILP exists).</p></div>

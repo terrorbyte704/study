@@ -1,0 +1,115 @@
+<h3>Summary: static vs dynamic vs guided <span class="src">p. 22</span></h3>
+<table class="compare"><thead><tr><th></th><th>Static</th><th>Dynamic</th><th>Guided</th></tr></thead><tbody>
+<tr><td><b>Overhead</b></td><td><b>Low</b> — minimal management, workload allocation is predetermined</td><td><b>Higher</b> — on-the-fly distribution increases runtime management</td><td><b>Moderate to high</b> — varies: large chunks that progressively decrease need continuous management</td></tr>
+<tr><td><b>Workload balance</b></td><td><b>May show high imbalance</b>, especially if task complexity varies significantly</td><td><b>Reduces imbalance</b>: tasks go to threads as they become available</td><td>Most efficient when there is a <b>significant initial workload</b></td></tr>
+<tr><td><b>Best use</b></td><td><b>Uniform</b> tasks (each iteration takes about the same time)</td><td><b>Unpredictable / highly variable</b> workload; better utilisation of resources</td><td>Tasks that <b>start heavy and get lighter</b>; gradual decrease in chunk size</td></tr>
+<tr><td><b>Who decides</b></td><td>Fixed before the loop starts</td><td>Runtime: free thread takes next chunk</td><td>Runtime, with shrinking chunks (self-scheduling)</td></tr>
+<tr><td><b>Default chunk</b> <span class="src">p. 23</span></td><td>$\lceil N / T \rceil$</td><td>1</td><td>min ≈ $N / (2T)$</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 560 200" width="560" role="img" aria-label="Trade-off: static low overhead high imbalance, dynamic higher overhead low imbalance, guided in between">
+<text x="10" y="18" font-size="12" font-weight="700">The trade-off: management overhead vs load imbalance</text>
+<line x1="60" y1="170" x2="520" y2="170" class="s-line" stroke-width="1.5"/><line x1="60" y1="170" x2="60" y2="30" class="s-line" stroke-width="1.5"/>
+<text x="290" y="192" text-anchor="middle" font-size="11">scheduling overhead →</text>
+<text x="20" y="100" font-size="11" transform="rotate(-90 20 100)">risk of load imbalance →</text>
+<circle cx="120" cy="55" r="34" class="f-accent" opacity=".3"/><text x="120" y="52" text-anchor="middle" font-size="11" font-weight="700">static</text><text x="120" y="66" text-anchor="middle" font-size="9">low / high</text>
+<circle cx="300" cy="110" r="34" class="f-warn" opacity=".3"/><text x="300" y="107" text-anchor="middle" font-size="11" font-weight="700">guided</text><text x="300" y="121" text-anchor="middle" font-size="9">moderate–high</text>
+<circle cx="450" cy="140" r="30" class="f-accent2" opacity=".3"/><text x="450" y="137" text-anchor="middle" font-size="11" font-weight="700">dynamic</text><text x="450" y="151" text-anchor="middle" font-size="9">higher / low</text>
+<text x="170" y="40" font-size="10">uniform iterations → pick static</text>
+<text x="330" y="170" font-size="10" dy="-36">variable iterations → pick dynamic</text>
+</svg><figcaption>No schedule wins everywhere: static saves management time, dynamic buys balance with extra runtime decisions, guided sits between.</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus: likely essay</div><p>The instructor flagged <b>static vs dynamic scheduling</b> as a likely essay, and the past final used the slide "Static vs. Dynamic Loop Scheduling": static = iterations divided among threads <b>once at the beginning</b> (distribution does not change at runtime) → <b>low overhead</b>, <b>may have high workload imbalance</b>; dynamic = iterations distributed <b>during runtime</b> → <b>higher overhead</b> (system keeps making decisions), <b>can reduce imbalance</b> (threads keep getting new work as they finish). Always state <b>overhead + balance + best use</b> for both, plus an example.</p></div>
+
+<h3>Loop scheduling and chunk size <span class="src">p. 23</span></h3>
+<h4>static(chunk)</h4>
+<ul>
+<li>Iterations are divided among threads <b>before the loop starts</b>. With a chunk size, each thread receives a <b>fixed number of iterations</b> (the chunk) per turn.</li>
+<li><b>No chunk given:</b> OpenMP divides the total by the number of threads: chunk $= \lceil N / T \rceil$ (one block per thread).</li>
+<li>Downside: <b>potential workload imbalance</b> if iterations vary in complexity or computational load.</li>
+</ul>
+<div class="formula">$$\text{chunk}_{\text{static, default}} = \left\lceil \frac{N}{T} \right\rceil$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$N$</td><td>integer</td><td>total loop iterations</td></tr>
+<tr><td>$T$</td><td>integer</td><td>number of threads</td></tr>
+<tr><td>$\lceil \cdot \rceil$</td><td>operator</td><td>ceiling: round <b>up</b> to the next whole number</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: <code>schedule(static)</code>, N = 10, T = 4</div>
+<ol class="steps"><li><b>Given:</b> 10 iterations (0–9), 4 threads, no chunk.</li>
+<li><b>Formula:</b> chunk $= \lceil N/T \rceil$.</li>
+<li><b>Substitute:</b> $\lceil 10/4 \rceil = \lceil 2.5 \rceil = 3$.</li>
+<li><b>Assign:</b> T0 = 0–2, T1 = 3–5, T2 = 6–8, T3 = 9 (leftover, 1 iteration).</li></ol>
+<div class="verdict">Thread 3 gets 1 iteration while the others get 3: imbalance even with equal-cost iterations.</div></div>
+<ul><li><b>Boundary cases:</b> $N$ divisible by $T$ → perfectly equal blocks. $N &lt; T$ → chunk 1 and some threads get nothing.</li></ul>
+
+<h4>dynamic([chunk])</h4>
+<ul>
+<li>Chunks are assigned to threads <b>as they finish their current batch</b>.</li>
+<li><b>Default chunk = 1</b>: each thread asks for new work after <b>every single iteration</b>.</li>
+<li>Downside: <b>increased synchronisation costs</b>, since threads frequently interact with the <b>shared work queue</b>.</li>
+</ul>
+<h4>guided([chunk])</h4>
+<ul>
+<li>Starts with <b>large chunks</b> and <b>reduces the chunk size</b> each time a new chunk is requested, based on the <b>remaining work</b> ("start large, shrink exponentially").</li>
+<li>If no minimum chunk size is set, the slide gives it as approximately $N / (2T)$.</li>
+<li>Downside: it is <b>harder to predict</b> how the workload will be distributed, because the algorithm adapts over time.</li>
+</ul>
+<div class="formula">$$\text{min chunk}_{\text{guided, default}} \approx \frac{N}{2T}$$</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: default chunk sizes for N = 1000, T = 4</div>
+<ol class="steps"><li><b>static:</b> $\lceil 1000/4 \rceil = 250$ iterations per thread (4 blocks).</li>
+<li><b>dynamic:</b> chunk 1 → 1000 separate requests to the work queue.</li>
+<li><b>guided (slide rule):</b> $1000 / (2 \times 4) = 1000/8 = 125$.</li></ol>
+<div class="verdict">static: 250 · dynamic: 1 · guided min ≈ 125.</div></div>
+
+<h3>Why imbalance matters: a timing example</h3>
+<p>Suppose 8 iterations where iteration $i$ costs $i+1$ time units (work grows along the loop), 2 threads, and we ignore overhead.</p>
+<div class="worked"><div class="worked-title">🧮 static (default) vs dynamic (chunk 1)</div>
+<table class="data"><thead><tr><th>Schedule</th><th>T0 iterations (cost)</th><th>T1 iterations (cost)</th><th>Loop finishes at</th></tr></thead><tbody>
+<tr><td>static, chunk $\lceil 8/2 \rceil = 4$</td><td>0–3: 1+2+3+4 = 10</td><td>4–7: 5+6+7+8 = 26</td><td><b>26</b></td></tr>
+<tr><td>dynamic, 1</td><td>0, 2, 4, 6: 1+3+5+7 = 16</td><td>1, 3, 5, 7: 2+4+6+8 = 20</td><td><b>20</b></td></tr>
+</tbody></table>
+<ol class="steps"><li><b>Dynamic trace:</b> t=0 T0←i0, T1←i1 · t=1 T0←i2 (ends 4) · t=2 T1←i3 (ends 6) · t=4 T0←i4 (ends 9) · t=6 T1←i5 (ends 12) · t=9 T0←i6 (ends 16) · t=12 T1←i7 (ends 20).</li>
+<li><b>Ideal:</b> total work 36 ÷ 2 threads = 18.</li></ol>
+<div class="verdict">Static leaves T0 idle from 10 to 26; dynamic finishes at 20 (closer to the ideal 18) — but needed 8 queue requests instead of 2.</div></div>
+<div class="lab" data-lab="loopSched"></div>
+
+<h3>Benchmarking the three strategies <span class="src">p. 24</span></h3>
+<pre><code class="language-c">#include &lt;omp.h&gt;
+#define SIZE 1000000
+int main() {
+  int array[SIZE];
+  for (int i = 0; i &lt; SIZE; i++) array[i] = 1;   // every element = 1: equal work per iteration
+  double sum = 0.0, start, end;
+  omp_set_num_threads(4);                          // use 4 threads
+  // Static scheduling
+  start = omp_get_wtime();                         // wall-clock time before the loop
+  #pragma omp parallel for schedule(static, 100000) reduction(+:sum)
+  for (int i = 0; i &lt; SIZE; i++) sum += array[i]; // private partial sums, combined at the end
+  end = omp_get_wtime();
+  printf("Static: Time = %f seconds\n", end - start);
+  // Dynamic scheduling
+  start = omp_get_wtime();
+  #pragma omp parallel for schedule(dynamic, 100000) reduction(+:sum)
+  for (int i = 0; i &lt; SIZE; i++) sum += array[i];
+  end = omp_get_wtime();
+  printf("Dynamic: Time = %f seconds\n", end - start);
+  // Guided scheduling
+  start = omp_get_wtime();
+  #pragma omp parallel for schedule(guided, 100000) reduction(+:sum)
+  for (int i = 0; i &lt; SIZE; i++) sum += array[i];
+  end = omp_get_wtime();
+  printf("Guided: Time = %f seconds\n", end - start);
+  return 0;
+}</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/FTlOgB3f1">https://onlinegdb.com/FTlOgB3f1</a></p>
+<ol>
+<li>An array of <b>one million integers</b>, each set to <b>1</b>, keeps the computation <b>consistent</b> across tests.</li>
+<li>OpenMP's <code>parallel for</code> with a <code>reduction</code> clause sums the elements.</li>
+<li>Static, dynamic and guided are tested with the <b>same chunk size of 100,000</b> to compare <b>overhead and efficiency</b>.</li>
+<li><code>omp_get_wtime()</code> measures each strategy's execution time (<b>benchmarking</b>).</li>
+</ol>
+<details class="explain"><summary>Explain simply: what result should you expect here?</summary><div>
+<p>Every iteration does the same tiny job (add 1), so the work is <b>uniform</b>. Then static has nothing to fix and pays the least management cost, so it is typically the fastest or equal; dynamic and guided add runtime decisions without any balancing benefit. 1,000,000 ÷ 100,000 = 10 chunks for 4 threads.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Saying dynamic is "always faster" — it only wins when iteration costs <b>vary</b>; for uniform work its extra overhead makes it slower or equal.</li>
+<li>Mixing up the defaults: static = $\lceil N/T \rceil$, dynamic = <b>1</b>, guided min ≈ $N/(2T)$.</li>
+<li>Thinking static "balances work at runtime" — the split is fixed <b>before</b> the loop and never changes.</li>
+</ul></div>

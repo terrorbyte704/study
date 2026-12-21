@@ -1,0 +1,104 @@
+<h3>What is OpenMP? <span class="src">p. 3</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>OpenMP</b> = <b>Open</b> specification for <b>M</b>ulti-<b>P</b>rocessing: the "standard" API for writing <b>multi-threaded, shared-memory</b> programs.</p></div>
+<p>It is a <b>high-level API</b> made of three parts:</p>
+<table class="compare"><thead><tr><th>Part</th><th>Share of OpenMP use</th><th>Example</th></tr></thead><tbody>
+<tr><td><b>Preprocessor (compiler) directives</b></td><td>~ <b>80 %</b></td><td><code>#pragma omp parallel</code></td></tr>
+<tr><td><b>Library calls</b></td><td>~ <b>19 %</b></td><td><code>omp_get_thread_num()</code></td></tr>
+<tr><td><b>Environment variables</b></td><td>~ <b>1 %</b></td><td>number of threads setting</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 640 150" width="640" role="img" aria-label="Master thread forks into a data parallel section and joins back to serial code">
+<g font-size="12">
+<line x1="20" y1="75" x2="160" y2="75" class="s-accent" stroke-width="4"/><text x="20" y="62" font-weight="700">master thread</text>
+<polyline points="160,75 210,35 390,35 440,75" fill="none" class="s-accent2" stroke-width="3"/>
+<polyline points="160,75 210,55 390,55 440,75" fill="none" class="s-accent2" stroke-width="3"/>
+<polyline points="160,75 210,95 390,95 440,75" fill="none" class="s-accent2" stroke-width="3"/>
+<polyline points="160,75 210,115 390,115 440,75" fill="none" class="s-accent2" stroke-width="3"/>
+<line x1="440" y1="75" x2="600" y2="75" class="s-accent" stroke-width="4"/><polygon points="600,69 614,75 600,81" class="f-accent"/>
+<text x="160" y="140" text-anchor="middle">create (fork)</text><text x="300" y="140" text-anchor="middle" font-weight="700">data parallel section</text><text x="440" y="140" text-anchor="middle">join</text>
+<text x="520" y="62" text-anchor="middle">serial code</text><text x="610" y="100" text-anchor="end">time →</text>
+</g></svg><figcaption>Redrawn from p. 3: one master thread, a team of threads for the parallel section, then back to one thread.</figcaption></figure>
+
+<h3>The OpenMP solution stack <span class="src">p. 4</span></h3>
+<figure class="fig"><svg viewBox="0 0 640 270" width="640" role="img" aria-label="OpenMP solution stack layers">
+<g font-size="12" text-anchor="middle">
+<text x="30" y="45" font-size="11" transform="rotate(-90 30 45)">User layer</text>
+<rect x="60" y="15" width="560" height="26" rx="4" class="f-hot" opacity=".55"/><text x="340" y="33">End User</text>
+<rect x="60" y="45" width="560" height="26" rx="4" class="f-hot" opacity=".4"/><text x="340" y="63">Application</text>
+<text x="30" y="105" font-size="11" transform="rotate(-90 30 105)">Prog. layer</text>
+<rect x="60" y="85" width="175" height="40" rx="4" class="f-accent2" opacity=".55"/><text x="147" y="104">Directives,</text><text x="147" y="119">Compiler</text>
+<rect x="252" y="85" width="175" height="40" rx="4" class="f-accent2" opacity=".55"/><text x="340" y="110">OpenMP library</text>
+<rect x="445" y="85" width="175" height="40" rx="4" class="f-accent2" opacity=".55"/><text x="532" y="104">Environment</text><text x="532" y="119">variables</text>
+<text x="30" y="170" font-size="11" transform="rotate(-90 30 170)">System layer</text>
+<rect x="60" y="140" width="560" height="26" rx="4" class="f-accent" opacity=".45"/><text x="340" y="158">OpenMP Runtime library</text>
+<rect x="60" y="170" width="560" height="26" rx="4" class="f-accent" opacity=".3"/><text x="340" y="188">OS/system support for shared memory and threading</text>
+<text x="30" y="240" font-size="11" transform="rotate(-90 30 240)">HW</text>
+<rect x="80" y="210" width="70" height="22" rx="3" class="f-card"/><rect x="80" y="210" width="70" height="22" rx="3" fill="none" class="s-line"/><text x="115" y="226">Proc1</text>
+<rect x="170" y="210" width="70" height="22" rx="3" class="f-card"/><rect x="170" y="210" width="70" height="22" rx="3" fill="none" class="s-line"/><text x="205" y="226">Proc2</text>
+<rect x="260" y="210" width="70" height="22" rx="3" class="f-card"/><rect x="260" y="210" width="70" height="22" rx="3" fill="none" class="s-line"/><text x="295" y="226">Proc3</text>
+<text x="400" y="226" font-size="16">• • •</text>
+<rect x="480" y="210" width="70" height="22" rx="3" class="f-card"/><rect x="480" y="210" width="70" height="22" rx="3" fill="none" class="s-line"/><text x="515" y="226">ProcN</text>
+<rect x="80" y="240" width="470" height="22" rx="3" class="f-muted" opacity=".5"/><text x="315" y="256">Shared Address Space</text>
+</g></svg><figcaption>Redrawn from p. 4: the programmer works with directives, the library and environment variables; the runtime and OS map threads onto processors that share one address space.</figcaption></figure>
+
+<h3>How many CPUs does my system have? <span class="src">pp. 5–8</span></h3>
+<div class="grid">
+<div class="tile"><h4>Windows (GUI)</h4><p>Run <code>dxdiag</code> or <b>Task Manager → Performance</b>. The slide's machine shows "Intel Core i7-7700 … (8 CPUs)".</p></div>
+<div class="tile"><h4>Mac</h4><p>Apple logo → <b>About this Mac</b> → <b>System Report</b> → <b>Hardware</b>; read "Total Number of Cores".</p></div>
+<div class="tile"><h4>Windows (command line)</h4><p><code>cmd</code> → <code>wmic</code> → <code>CPU Get NumberOfCores</code> (physical cores) → <code>CPU Get NumberOfCores, NumberOfLogicalProcessors</code>.</p></div>
+</div>
+<pre><code class="language-text">wmic:root\cli&gt;CPU Get NumberOfCores, NumberOfLogicalProcessors
+NumberOfCores  NumberOfLogicalProcessors
+4              8</code></pre>
+<ul>
+<li><b>4 physical cores</b>, <b>8 logical processors</b> → <b>hyperthreading is enabled</b>: each core can take two threads (or more) to multitask.</li>
+<li>Assigning more than two threads per core still works, but because of <b>context switching</b> and <b>resource contention</b> you may not see a <b>linear</b> performance gain.</li>
+<li>Rule of thumb: keep the number of threads <b>equal to or slightly above the number of logical processors</b>.</li>
+</ul>
+<details class="explain"><summary>Explain simply: physical cores vs logical processors</summary><div>
+<p>A physical core is one real cashier. Hyperthreading lets each cashier serve two queues by switching quickly whenever one customer is digging for coins. So 4 cashiers look like 8 "logical" checkouts. If you open 30 queues for 4 cashiers, they spend their time walking between queues (context switching) instead of serving — more queues stop helping.</p>
+</div></details>
+
+<h3>A programmer's view of OpenMP <span class="src">p. 9</span></h3>
+<p>OpenMP is a <b>portable, threaded, shared-memory</b> programming specification with <b>"light" syntax</b>. Its exact behaviour <b>depends on the OpenMP implementation</b>, and it <b>requires compiler support</b> (C or Fortran).</p>
+<table class="compare"><thead><tr><th>OpenMP <b>will</b>…</th><th>OpenMP will <b>not</b>…</th></tr></thead><tbody>
+<tr><td>Let the programmer separate a program into <b>serial regions</b> and <b>parallel regions</b> (rather than T concurrently-executing threads)</td><td><b>Parallelize (or detect!) dependencies</b></td></tr>
+<tr><td><b>Hide stack management</b></td><td><b>Guarantee speedup</b></td></tr>
+<tr><td>Provide <b>synchronization constructs</b></td><td>Provide <b>freedom from data races</b></td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Classic T/F traps: "OpenMP automatically detects loop dependencies" (False), "OpenMP guarantees speedup" (False), "OpenMP makes programs free from data races" (False — you still need critical/atomic/reduction, see 6.3–6.4).</p></div>
+
+<h3>Motivation: why not Pthreads only? <span class="src">pp. 10–11</span></h3>
+<ul>
+<li>Pthreads libraries are <b>hard to use</b>: many library calls for initialization, synchronization, thread creation, condition variables, etc.</li>
+<li>The programmer must <b>code with multiple threads in mind</b>.</li>
+<li>Synchronization between threads introduces a <b>new dimension of program correctness</b>.</li>
+</ul>
+<pre><code class="language-c">#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+#define NUM_THREADS 4
+void* run(void* threadID) {
+    int tid = *((int*)threadID);                 // dereference the received thread ID
+    printf("Hello, world from pthread %d\n", tid);
+    pthread_exit(NULL);                          // end this thread
+}
+int main() {
+    pthread_t threads[NUM_THREADS];
+    int thread_ids[NUM_THREADS];
+    for (int i = 0; i &lt; NUM_THREADS; i++) {
+        thread_ids[i] = i;
+        pthread_create(&amp;threads[i], NULL, run, &amp;i);   // passing the address of i (!)
+    }
+    for (int i = 0; i &lt; NUM_THREADS; i++)
+        pthread_join(threads[i], NULL);
+    return 0;
+}</code></pre>
+<div class="grid two">
+<div class="tile"><h4>"The old way: tedious, right?"</h4><ul>
+<li>Manually handling thread creation.</li>
+<li>Passing <code>&amp;i</code> and dereferencing <code>threadID</code> is <b>error-prone</b>.</li>
+<li>Explicit typecasting and careful memory management required.</li></ul></div>
+<div class="tile"><h4>Why <code>&amp;i</code> is error-prone</h4><p>All threads get the address of the <b>same</b> loop variable <code>i</code>, which main keeps changing. A thread may read it after it became 2, 3 or even 4, so IDs can repeat or be wrong. Passing <code>&amp;thread_ids[i]</code> would give each thread its own value. OpenMP avoids these complications with a higher-level approach (6.2).</p></div>
+</div>
+<div class="callout note"><div class="callout-title">📝 Reference links from the title slide <span class="src">p. 1</span></div><ul>
+<li>OpenMP in C tutorial: <a href="https://curc.readthedocs.io/en/latest/programming/OpenMP-C.html">https://curc.readthedocs.io/en/latest/programming/OpenMP-C.html</a></li>
+<li>Introduction to OpenMP – Tim Mattson (Intel), YouTube: <a href="https://www.youtube.com/playlist?list=PLLX-Q6B8xqZ8n8bwjGdzBJ25X2utwnoEG">playlist</a></li></ul></div>

@@ -1,0 +1,110 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The <b>activity lifecycle diagram</b> is on the course's high-yield list, and recollected finals asked <b>"draw the activity lifecycle and name the states"</b> more than once (about <b>4 marks</b>). The rest of the lecture gives quick MCQ / blank items (callback order, lifetimes, <code>Toast…show()</code>, MAIN / LAUNCHER). Expect <b>one drawing or callback-order question plus 1–2 MCQs</b>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Lifecycle diagram + states</td><td>Draw it and name Running, Paused, Stopped, Killed (4 marks)</td><td>recollected Q-lifecycle-draw (repeated)</td></tr>
+<tr><td>Callback order in a scenario</td><td>List callbacks for launch → phone call → return → Back</td><td>twin of Q-lifecycle-draw</td></tr>
+<tr><td>Four states</td><td>MCQ / T-F: visible without focus = Paused; hidden = Stopped</td><td>likely</td></tr>
+<tr><td>Callbacks</td><td>Blank: "onCreate is always followed by ___"; "first sign the user is leaving"</td><td>likely</td></tr>
+<tr><td>Three lifetimes</td><td>MCQ / short definition: entire, visible, foreground</td><td>likely</td></tr>
+<tr><td>Toast</td><td>Complete the line: <code>.show()</code></td><td>twin of complete-the-line</td></tr>
+<tr><td>Manifest tags</td><td>MCQ: LAUNCHER category, ACTION_MAIN, tag nesting</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>Activities live on an <b>activity stack</b>; a new activity goes <b>on top</b> and runs; the one below waits until it exits.</li>
+<li><b>Running</b> = top, has focus; <b>Paused</b> = lost focus but <b>still visible</b>, fully alive; <b>Stopped</b> = completely hidden, keeps state, often killed; <b>Killed / Inactive</b> = killed or not launched.</li>
+<li>State changes are <b>nondeterministic</b>, driven by the memory manager.</li>
+<li><code>onCreate</code> runs <b>once</b>, gets the saved-state Bundle, and is always followed by <code>onStart</code>.</li>
+<li><code>onPause</code> is the <b>first indication</b> that the user is leaving.</li>
+<li><code>onStop</code> = no longer visible (a full-screen activity covers it, or it is finishing).</li>
+<li>Back from stopped: <b>onRestart → onStart → onResume</b>.</li>
+<li><code>onDestroy</code> reasons: <b>finishing</b> (finish() / dismissed) or a <b>configuration change</b>.</li>
+<li>Declarative UI = XML layouts and resources; programmatic = Java events; recommended text = <code>@string/…</code>.</li>
+<li><code>&lt;intent-filter&gt;</code> sits inside <code>&lt;activity&gt;</code>; <code>&lt;action&gt;</code> and <code>&lt;category&gt;</code> sit inside the filter.</li>
+</ul>
+
+<h3>🧭 Drawing the lifecycle diagram (the 4-mark question)</h3>
+<ol class="steps">
+<li><b>Spine</b> (top to bottom): Activity launched → <code>onCreate()</code> → <code>onStart()</code> → <code>onResume()</code> → <b>Activity running</b> → <code>onPause()</code> → <code>onStop()</code> → <code>onDestroy()</code> → <b>Activity shut down</b>.</li>
+<li><b>Arrow labels</b> on the spine: "another activity comes into the foreground" (before onPause), "no longer visible" (before onStop), "finishing or being destroyed by the system" (before onDestroy).</li>
+<li><b>Return 1:</b> onPause → <code>onResume()</code> ("user returns to the activity").</li>
+<li><b>Return 2:</b> onStop → <code>onRestart()</code> → <code>onStart()</code> ("user navigates to the activity").</li>
+<li><b>Return 3:</b> paused or stopped → <b>App process killed</b> ("apps with higher priority need memory") → user navigates back → <code>onCreate()</code>.</li>
+<li><b>Name the states</b> beside the boxes: Running, Paused, Stopped, Killed.</li>
+</ol>
+<table class="compare"><thead><tr><th>Event</th><th>Callbacks in order</th></tr></thead><tbody>
+<tr><td>Launch</td><td>onCreate → onStart → onResume</td></tr>
+<tr><td>Partly covered (dialog) / back</td><td>onPause / onResume</td></tr>
+<tr><td>Fully covered / come back</td><td>onPause → onStop / onRestart → onStart → onResume</td></tr>
+<tr><td>Back or finish()</td><td>onPause → onStop → onDestroy</td></tr>
+<tr><td>Process killed, user returns</td><td>onCreate → onStart → onResume</td></tr>
+</tbody></table>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Lifetime</th><th>From</th><th>To</th></tr></thead><tbody>
+<tr><td>Entire</td><td>first <code>onCreate()</code></td><td>final <code>onDestroy()</code></td></tr>
+<tr><td>Visible</td><td><code>onStart()</code></td><td><code>onStop()</code></td></tr>
+<tr><td>Foreground</td><td><code>onResume()</code></td><td><code>onPause()</code></td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Paused</th><th>Stopped</th></tr></thead><tbody>
+<tr><td>Visible?</td><td>yes (partly covered)</td><td>no (completely obscured)</td></tr>
+<tr><td>Focus?</td><td>no</td><td>no</td></tr>
+<tr><td>State kept?</td><td>yes, attached to the window manager</td><td>yes</td></tr>
+<tr><td>Killed when</td><td>only in extreme low memory</td><td>often, when memory is needed</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>A paused activity is not visible.</td><td>It is <b>still visible</b> but has lost focus.</td></tr>
+<tr><td>onCreate runs each time the user returns to a stopped activity.</td><td>onCreate runs once; return = <b>onRestart → onStart → onResume</b>.</td></tr>
+<tr><td>onRestart → onResume.</td><td>onRestart → <b>onStart</b> → onResume.</td></tr>
+<tr><td>onStop is called when a new activity covers half the screen.</td><td>Half covered = <b>paused</b>; onStop needs the whole screen covered.</td></tr>
+<tr><td>The bottom activity of the stack is the one the user sees.</td><td>Only the <b>top</b> activity is visible and interactive.</td></tr>
+<tr><td>Visible lifetime = onResume to onPause.</td><td>That is the <b>foreground</b> lifetime; visible = onStart to onStop.</td></tr>
+<tr><td><code>&lt;intent-filter&gt;</code> is a child of <code>&lt;action&gt;</code>.</td><td>It is a child of <code>&lt;activity&gt;</code>; action and category are its children.</td></tr>
+<tr><td><code>Toast.makeText(…)</code> alone shows the toast.</td><td>You must call <code>.show()</code>.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Draw the activity lifecycle diagram and name the states" (4 marks)</summary><div>
+<ul>
+<li>Spine: launched → onCreate → onStart → onResume → <b>Running</b> → onPause (<b>Paused</b>) → onStop (<b>Stopped</b>) → onDestroy → shut down.</li>
+<li>Returns: onPause → onResume; onStop → onRestart → onStart; process killed → onCreate.</li>
+<li>Labels: another activity in front; no longer visible; finishing or destroyed by the system; apps with higher priority need memory.</li>
+<li>States: Running (focus), Paused (visible, no focus), Stopped (hidden, keeps state), Killed / Inactive.</li>
+</ul></div></details>
+<details class="explain"><summary>"A phone call interrupts the e-mail app; the user returns, then presses Back. List the callbacks" (3 marks)</summary><div>
+<ol>
+<li>Launch: onCreate → onStart → onResume → Running.</li>
+<li>Call covers the screen: onPause → onStop → Stopped.</li>
+<li>Return after the call: onRestart → onStart → onResume → Running (no onCreate).</li>
+<li>Back: onPause → onStop → onDestroy → shut down.</li>
+</ol></div></details>
+<details class="explain"><summary>"Define the entire, visible and foreground lifetimes" (2 marks)</summary><div>
+<ul>
+<li><b>Entire</b>: first onCreate() to the single final onDestroy().</li>
+<li><b>Visible</b>: onStart() to the matching onStop(); the user can see it.</li>
+<li><b>Foreground</b>: onResume() to the matching onPause(); on top and interacting.</li>
+</ul></div></details>
+<pre><code class="language-java">Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+TextView t = findViewById(R.id.mytextview);</code></pre>
+<pre><code class="language-xml">&lt;activity android:name=".MainActivity" android:label="@string/app_name"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Four states: Running, Paused (visible), Stopped (hidden), Killed.</li>
+<li>Seven callbacks in spine order, plus onRestart.</li>
+<li>Three return arrows: onResume, onRestart → onStart, killed → onCreate.</li>
+<li>Lifetimes: Create–Destroy, Start–Stop, Resume–Pause.</li>
+<li>onPause = first sign of leaving; onDestroy = finishing or config change.</li>
+<li>New activity on top of the stack.</li>
+<li>Toast needs <code>.show()</code>; inputType textEmailAddress adds @.</li>
+<li>ACTION_MAIN (no data) + CATEGORY_LAUNCHER.</li>
+</ul>

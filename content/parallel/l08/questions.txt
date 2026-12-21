@@ -1,0 +1,212 @@
+=== mcq | sub=8.1 | src=gen | marks=1
+Q: Which description matches a <b>race condition</b>?
+- Threads run slower than the serial version || Slowness is a performance issue, not the definition of a race.
+- Threads each work on their own private copy || Private copies are one way of AVOIDING races.
+* Threads modify shared data at the same time || Correct: concurrent access and modification of shared data gives unpredictable results (p. 2).
+- A thread waits at the end of a loop barrier || Waiting at a barrier is synchronization, not a race.
+E: Definition (p. 2): multiple threads access and modify shared data at the same time, leading to unpredictable results.
+
+=== mcq | sub=8.1 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>double x, pi = 0.0;
+#pragma omp parallel for
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    pi += 4.0 / (1.0 + x * x);
+}</code></pre>Which variables cause race conditions?
+* Both <code>x</code> and <code>pi</code> || Correct: both are declared outside the loop (shared) and written by every thread.
+- Only <code>i</code> || The loop index is private by default.
+- Only <code>step</code> || step is only read inside the loop, never written.
+- Only <code>num_steps</code> || num_steps is a read-only bound.
+E: The slides fix x with private(x) and pi with critical, atomic or reduction(+:pi).
+
+=== mcq | sub=8.1 | src=gen | marks=1
+Q: Shared <code>sum = 10</code>. Thread A runs <code>sum += 1</code>, thread B runs <code>sum += 2</code>. Both <b>read</b> sum before either writes; A writes first, then B. What is the final sum?
+- 13 || 13 is the correct total, but A's update is overwritten.
+- 11 || A wrote 11, but B wrote afterwards.
+- 10 || Both threads did write a new value.
+* 12 || Correct: B read 10 and writes 10 + 2 = 12 over A's 11 (lost update).
+E: The last writer wins; the other update is lost. This is why the result of a race is unpredictable.
+
+=== tf | sub=8.1 | src=gen
+Q: In the serial Pi program the iterations are independent and there is no race condition on the sum.
+ANS: true
+E: Slide p. 3: sequential summation has no race.
+
+=== tf | sub=8.1 | src=gen
+Q: Adding <code>#pragma omp parallel for</code> to the Pi loop made it faster and still produced the correct value of π.
+ANS: false
+FIX: The naive parallel version printed Pi = 0.9016 (wrong, due to the race) and took 0.014863 s, slower than the serial 0.002883 s.
+E: Slide p. 4.
+
+=== blank | sub=8.1 | src=gen
+Q: In the Pi program, the benchmark time is measured with the OpenMP function ______().
+ANS: omp_get_wtime
+E: start_time = omp_get_wtime(); … end_time - start_time.
+
+=== mcq | sub=8.2 | src=gen | marks=1
+Q: What does <code>#pragma omp critical</code> guarantee?
+- The block runs on the master thread only || critical does not pick a specific thread.
+* Only one thread runs the block at a time || Correct: the enclosed block is executed by one thread at a time (p. 5).
+- The block runs exactly once in total || That is "single"-style behaviour, not critical.
+- The memory update uses a hardware instruction || That describes atomic.
+E: Every thread still executes the block, but never two at the same time.
+
+=== mcq | sub=8.2 | src=gen | marks=1
+Q: Which statement about <b>atomic</b> is correct?
+- It makes the whole statement atomic || Only the memory update is atomic, not the entire statement.
+* Only the memory update is made atomic || Correct: the write / read-modify-write is atomic (pp. 7, 9).
+- It can protect any block of many lines || That is critical; atomic covers one update.
+- It has higher overhead than critical || Atomic has much lower overhead.
+E: atomic may use special hardware instructions, so it is faster than critical.
+
+=== mcq | sub=8.2 | src=gen | marks=1
+Q: According to the slides, "A critical locks ______, while atomic locks ______."
+- data variables; code segments || Reversed.
+- threads; processors || Neither directive locks hardware.
+- loops; functions || The slide contrasts code segments with data variables.
+* code segments; data variables || Correct: slide p. 9, in red.
+E: critical = any arbitrary block; atomic = a memory update of a variable.
+
+=== mcq | sub=8.2 | src=gen | marks=1
+Q: You must protect a block that updates two shared variables and prints them. Which construct fits?
+* <code>#pragma omp critical</code> || Correct: critical suits larger blocks with several operations on shared data (p. 5).
+- <code>#pragma omp atomic</code> || atomic covers a single memory update only.
+- <code>reduction(+:x)</code> || Reduction combines one accumulator; it cannot protect prints.
+- <code>nowait</code> || nowait removes a barrier and protects nothing.
+E: critical is completely general.
+
+=== tf | sub=8.2 | src=gen
+Q: For a simple increment of a shared variable, atomic and critical are semantically equivalent, but atomic gives the compiler more chances to optimize.
+ANS: true
+E: Slide p. 9.
+
+=== tf | sub=8.2 | src=gen
+Q: Because critical is correct, it is always the fastest way to fix a race on a sum.
+ANS: false
+FIX: Critical is correct but the slowest: Pi took 0.443859 s with critical vs 0.054652 s with atomic and 0.003733 s with reduction.
+E: Contention for the critical section causes significant overhead.
+
+=== blank | sub=8.2 | src=gen
+Q: Complete the line so only the update of <code>pi</code> is protected using a hardware-friendly directive: <code>#pragma omp ______</code>
+ANS: atomic
+E: #pragma omp atomic before pi += 4.0 / (1.0 + x * x);
+
+=== mcq | sub=8.3 | src=gen | marks=1
+Q: How does the <code>reduction</code> clause prevent a race on <code>sum</code>?
+- It locks sum each time it is updated || That is how atomic/critical work; reduction avoids them.
+- It runs the loop on one thread only || The loop stays parallel.
+* Private copy per thread, combined at the end || Correct: copies are combined into one result at the end of the region (p. 10).
+- It makes sum a read-only constant || sum is still updated, but privately.
+E: Highly efficient: threads compute independently and combine once.
+
+=== mcq | sub=8.3 | src=gen | marks=1
+Q: Which pragma correctly sums an array with a reduction?
+- <code>#pragma omp parallel for reduction(sum:+)</code> || The order is operator:variable.
+- <code>#pragma omp parallel for reduction(sum)</code> || The operator is missing.
+- <code>#pragma omp parallel for reduce(+,sum)</code> || The clause is named reduction and uses a colon.
+* <code>#pragma omp parallel for reduction(+:sum)</code> || Correct syntax: reduction(operator:variable).
+E: double sum = 0.0; #pragma omp parallel for reduction(+:sum) for (…) sum += array[i];
+
+=== mcq | sub=8.3 | src=gen | marks=1
+Q: Rank the correct Pi versions from <b>fastest to slowest</b> (slide timings).
+- critical, atomic, reduction || This is slowest to fastest.
+* reduction, atomic, critical || Correct: 0.003733 s, 0.054652 s, 0.443859 s.
+- atomic, reduction, critical || Reduction (0.0037 s) beat atomic (0.055 s).
+- reduction, critical, atomic || Critical was the slowest.
+E: Reduction avoids locking; atomic locks one update; critical serializes a block.
+
+=== mcq | sub=8.3 | src=gen | marks=1
+Q: A program uses <code>#pragma omp parallel num_threads(2)</code>. Which statement is true?
+- Exactly 2 threads are always created || The implementation may allocate fewer than requested.
+- The team may shrink during the region || Once established, the team size will not decrease.
+* The implementation may give fewer threads || Correct: num_threads is a request (p. 12).
+- omp_get_num_threads() returns the request || It returns the actual number of threads in the team.
+E: Always check the actual number with omp_get_num_threads() inside the region.
+
+=== mcq | sub=8.3 | src=gen | marks=1
+Q: On the "Reduction vs. Atomic vs. Critical" slide, which version is labelled as <b>using a built-in hardware instruction</b>?
+* The atomic version || Correct: #pragma omp atomic uses a built-in hardware instruction (p. 15).
+- The reduction version || Labelled simply "Reduction".
+- The critical version || Labelled "Disables the scheduler interrupts during the critical section".
+- The shared(dx) version || shared(dx) appears in all three versions.
+E: Slide p. 15.
+
+=== tf | sub=8.3 | src=gen
+Q: The reduction clause supports min and max as well as arithmetic operators such as + and *.
+ANS: true
+E: Supported: + - * /, logical AND/OR, min, max (p. 10).
+
+=== tf | sub=8.3 | src=gen
+Q: Inside a parallel region, <code>omp_get_thread_num()</code> returns the total number of threads in the team.
+ANS: false
+FIX: omp_get_thread_num() returns the calling thread's ID (0 to nthrds-1); omp_get_num_threads() returns the actual number of threads in the team.
+E: Slide p. 13 diagram.
+
+=== blank | sub=8.3 | src=gen
+Q: To find how many threads were actually created, call ______() inside the parallel region.
+ANS: omp_get_num_threads
+E: Requested vs received can differ.
+
+=== mcq | sub=8.4 | src=gen | marks=1
+Q: In Exercise 1, the first loop is <code>#pragma omp parallel for</code> with <code>data[i] = add(i);</code> where <code>add</code> uses a local <code>rec</code>. Is there a race in this loop?
+* No: each thread writes a different element || Correct: data[i] differs per i and rec is local to each call.
+- Yes: data is a shared global array || Shared is fine when threads write different elements.
+- Yes: rec is shared by all threads || rec is a local variable of add(), so each call has its own.
+- No: because the loop has only 10 iterations || The size of the loop does not decide whether a race exists.
+E: The race in Exercise 1 is in the second loop: sum += data[i].
+
+=== calc | sub=8.4 | src=gen | marks=2
+Q: <p>Exercise 1 (slide p. 16): <code>data[i] = i * 1.1</code> for <code>i = 0..9</code>, then the second loop sums them into <code>sum</code>. After fixing the race, what value is printed for <code>sum</code>?</p>
+ANS: sum = 49.5 ; tol=0.001
+S: <ol class="steps"><li><b>Given:</b> data[i] = 1.1 × i for i = 0 … 9.</li><li><b>Formula:</b> sum = 1.1 × (0 + 1 + … + 9).</li><li><b>Substitute:</b> 0 + 1 + … + 9 = 45.</li><li><b>Compute:</b> 1.1 × 45 = 49.5.</li></ol>
+E: With critical, atomic or reduction(+:sum) the output is "sum: 49.500000".
+
+=== calc | sub=8.4 | src=gen | marks=2
+Q: <p>Exercise 2 (slide p. 17): <code>A[i] = i + 1</code> for <code>i = 0 … 999</code>, and the loop computes <code>ave += A[i]</code>, then <code>ave = ave / MAX</code> with <code>MAX = 1000</code>. What average is printed once the race is fixed?</p>
+ANS: Average = 500.5 ; tol=0.001
+S: <ol class="steps"><li><b>Given:</b> A = 1, 2, …, 1000.</li><li><b>Formula:</b> sum = n(n+1)/2 with n = 1000.</li><li><b>Substitute:</b> 1000 × 1001 / 2 = 500500.</li><li><b>Compute:</b> 500500 / 1000 = 500.5.</li></ol>
+E: Best fix: #pragma omp parallel for reduction(+:ave).
+
+=== tf | sub=8.4 | src=gen
+Q: In Exercise 2, adding <code>reduction(+:ave)</code> to the parallel for removes the race on <code>ave</code>.
+ANS: true
+E: Each thread sums into its own private ave; the copies are added at the end, then the serial line divides by MAX.
+
+=== essay | sub=8.4 | src=gen | marks=10
+Q: <p><b>(10 marks)</b> What is a <b>race condition</b>? Using the following code, explain why it gives wrong results and describe <b>three OpenMP techniques</b> to solve it (write the corrected code for each). Compare the techniques in terms of overhead and when each should be used.</p><pre class="q-code-block"><code>double x, pi = 0.0;
+step = 1.0 / (double)num_steps;
+#pragma omp parallel for
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    pi += 4.0 / (1.0 + x * x);
+}
+pi *= step;</code></pre>
+R: Definition: multiple threads access and modify shared data at the same time → unpredictable results (1 mark)
+R: Identifies the shared variables: pi (concurrent read-modify-write → lost updates) and x (declared outside, overwritten); explains the lost update (2 marks)
+R: Fix x with private(x) (1 mark)
+R: Critical: #pragma omp critical before pi += …; one thread at a time; general (any block); high contention overhead; for larger blocks (2 marks)
+R: Atomic: #pragma omp atomic before pi += …; only the memory update is atomic; hardware instructions; lower overhead; for simple updates (2 marks)
+R: Reduction: reduction(+:pi); private copy per thread combined at the end; minimal overhead; best for sums/products/min/max (1 mark)
+R: Comparison/ranking: reduction fastest, then atomic, then critical (Pi: 0.0037 s, 0.055 s, 0.44 s); critical locks code, atomic locks data (1 mark)
+M: <p><b>Definition.</b> A race condition occurs when multiple threads access and modify shared data at the same time, so the result depends on timing and is unpredictable.</p>
+<p><b>Why the code is wrong.</b> In a <code>parallel for</code> all variables except the loop index are shared. <code>x</code> and <code>pi</code> are declared before the loop, so they are shared. The statement <code>pi += …</code> is really read pi → add → write pi; when two threads interleave, both read the same old value and one write overwrites the other (a lost update). Also one thread can overwrite <code>x</code> before another uses it. The slide run printed Pi = 0.9016 instead of 3.1416.</p>
+<p><b>Step 0 for all fixes:</b> make the temporary private: <code>#pragma omp parallel for private(x)</code>.</p>
+<p><b>1. Critical section.</b></p><pre><code class="language-c">#pragma omp parallel for private(x)
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    #pragma omp critical
+    pi += 4.0 / (1.0 + x * x);
+}</code></pre><p>Only one thread at a time executes the block. It is completely general (it can protect any block of code), so it is ideal for larger blocks with several operations, but threads queue for it (contention), so overhead is high: 0.44 s for Pi.</p>
+<p><b>2. Atomic.</b></p><pre><code class="language-c">#pragma omp parallel for private(x)
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    #pragma omp atomic
+    pi += 4.0 / (1.0 + x * x);
+}</code></pre><p>Only the memory update (read-modify-write of pi) is atomic, not the whole statement; the compiler may use special hardware instructions, so overhead is much lower (0.055 s). It is best for simple increments or accumulations. Critical locks code segments, atomic locks data variables.</p>
+<p><b>3. Reduction.</b></p><pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi)
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    pi += 4.0 / (1.0 + x * x);
+}</code></pre><p>Each thread gets a private copy of pi and adds into it independently; at the end of the region the copies are combined with + into one result. No locking during the loop, so overhead is minimal (0.0037 s; 0.0022 s with <code>num_threads(2)</code>). Best for parallel reductions such as sums, products, min and max.</p>
+<p><b>Comparison.</b> All three give the correct π. Speed: reduction &gt; atomic &gt; critical. Use reduction for accumulations, atomic for a single simple update, and critical when a whole block of several statements on shared data must be protected.</p>
+E: The instructor flagged "how to solve a race condition" as a likely essay. A strong answer always has: definition, the shared variable, three fixes with code, and the trade-off.

@@ -1,0 +1,67 @@
+@5.1
+Q: Why is the loop <code>a[i] = b[i] + c[i] * d[i]</code> parallelizable?
+A: No iteration depends on the result of another, so all iterations can be computed <b>simultaneously</b> and distributed across threads/processors.
+
+@5.1
+Q: Program, process, thread: how do they relate?
+A: A program can run several processes; each process can create several threads; threads <b>share the same memory space</b> within their process.
+
+@5.1
+Q: Pthreads vs OpenMP: control level, use case, year, memory model?
+A: Pthreads: <b>low-level</b>, general, POSIX standard, 1995. OpenMP: <b>high-level</b> API, scientific computing, 1997. <b>Both shared memory.</b>
+
+@5.1
+Q: Why shouldn't you mix Pthreads and OpenMP?
+A: They manage threads with different models; mixing them might give <b>poor performance</b>.
+
+@5.2
+Q: The four arguments of <code>pthread_create(&amp;tid, &amp;tattr, start_routine, arg)</code>?
+A: Address where the thread ID is stored; attributes (<code>NULL</code> = default); the function to run; the argument for it (<code>NULL</code> = none).
+
+@5.2
+Q: Why does the Hello World program often print only "No more Children!"?
+A: Main does not wait: it calls <code>exit(0)</code>, which ends the whole process before the child thread gets to print (premature termination).
+
+@5.2
+Q: Windows vs Unix sleep units?
+A: Windows <code>Sleep(ms)</code> (&lt;windows.h&gt;, capital S) = <b>milliseconds</b>; Unix <code>sleep(s)</code> (&lt;unistd.h&gt;) = <b>seconds</b>.
+
+@5.3
+Q: What does <code>pthread_join(child1, NULL)</code> do?
+A: <b>Blocks the calling (main) thread</b> until <code>child1</code> finishes. <code>NULL</code> = no return value expected.
+
+@5.3
+Q: Forgot to call join on the child threads → the program…?
+A: <b>may not show the correct result</b> (main may end before the children finish). Not a compile error.
+
+@5.3
+Q: With two children joined, which output line is guaranteed to be last?
+A: The line main prints after the joins (e.g. "No more Children!"). The children's own order is not guaranteed.
+
+@5.4
+Q: What is a mutex and why use one?
+A: A mutual-exclusion lock letting only one thread at a time into a critical section. Uses: avoid race conditions, prevent data corruption, ensure thread safety.
+
+@5.4
+Q: The four mutex calls in order?
+A: <code>pthread_mutex_init</code> → <code>pthread_mutex_lock</code> → <code>pthread_mutex_unlock</code> → <code>pthread_mutex_destroy</code>.
+
+@5.4
+Q: What happens if a thread locks the mutex and never unlocks it?
+A: <b>Deadlock</b>: other threads wait forever, the program freezes (slide: only Job 1 starts and finishes).
+
+@5.4
+Q: Do threads that only use local variables need mutexes?
+A: <b>No</b> — each thread has its own copy, so there is no shared data to race on.
+
+@5.4
+Q: Three mutex best practices?
+A: Lock/unlock in the same order; minimize time in the critical section; always unlock after it.
+
+@5.5
+Q: How does a thread read an int passed as <code>void *p</code>?
+A: Cast then dereference: <code>int num = *(int *) p;</code> (or <code>int *pp = (int *)p; int num = *pp;</code>).
+
+@5.5
+Q: Past final: global <code>i = 6</code>, thread gets <code>&amp;i</code>: <code>num = *pp; i++; num = num + i;</code> prints?
+A: <b>13 7</b> (num copied as 6, i becomes 7, 6 + 7 = 13).

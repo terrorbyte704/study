@@ -1,0 +1,107 @@
+<h3>Exercise 1: find and fix the race, then benchmark <span class="src">p. 16</span></h3>
+<p>The slide asks you to: (1) trace the code and identify the race; (2) fix it with <b>critical</b>, <b>atomic</b> and <b>reduction</b>; (3) benchmark the three fixes and find the best; (4) discuss with your group; (5) write your observations. Full solution below.</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;time.h&gt;
+#include "omp.h"
+double data[1000000];
+double add(int i) {
+    double rec;                 // local variable of the function → private to the calling thread
+    rec = i * 1.1;
+    return rec;
+}
+int main() {
+    #pragma omp parallel for
+    for (int i = 0; i &lt; 10; i++) {
+        data[i] = add(i);       // each thread writes a DIFFERENT element → no race
+    }
+    for (int i = 0; i &lt; 10; i++) {
+        printf("value: %f \n", data[i]);   // serial print
+    }
+    double sum = 0.0;           // declared outside the next loop → shared
+    #pragma omp parallel for
+    for (int i = 0; i &lt; 10; i++) {
+        sum += data[i];         // RACE: all threads read-modify-write the same sum
+    /* the slide's code is missing the closing brace of this loop here */
+    printf("sum: %f \n", sum);
+    return 0;
+}</code></pre>
+<div class="worked"><div class="worked-title">🧮 Step 1: trace the code and identify the race</div>
+<ol class="steps"><li><b>First parallel loop:</b> iteration <code>i</code> writes only <code>data[i]</code>; <code>rec</code> lives inside <code>add()</code>, so every call has its own copy. <b>No race.</b></li>
+<li><b>Values printed:</b> <code>data[i] = 1.1 × i</code> → 0.000000, 1.100000, 2.200000, …, 9.900000.</li>
+<li><b>Second parallel loop:</b> <code>sum</code> is declared before the loop, so it is <b>shared</b>; every thread does read-add-write on it at the same time → <b>race condition on <code>sum</code></b> (lost updates, unpredictable total).</li>
+<li><b>Correct total:</b><div class="math-line">$$ \text{sum} = 1.1 \times (0+1+\dots+9) = 1.1 \times 45 = 49.5 $$</div></li>
+<li><b>Syntax:</b> the loop's closing <code>}</code> is missing on the slide; add it before the <code>printf("sum…")</code> so the sum is printed once, after the loop.</li></ol>
+<div class="verdict">The race is on the shared variable <code>sum</code> in the second loop. Correct output: <code>sum: 49.500000</code>.</div></div>
+<h4>Step 2: the three fixes (with Step 3 benchmarking)</h4>
+<div class="grid">
+<div class="tile"><h4>Critical</h4><pre><code class="language-c">double sum = 0.0;
+double t0 = omp_get_wtime();
+#pragma omp parallel for
+for (int i = 0; i &lt; 10; i++) {
+    #pragma omp critical
+    sum += data[i];
+}
+double t1 = omp_get_wtime();
+printf("sum: %f time: %f\n",
+       sum, t1 - t0);</code></pre></div>
+<div class="tile"><h4>Atomic</h4><pre><code class="language-c">double sum = 0.0;
+double t0 = omp_get_wtime();
+#pragma omp parallel for
+for (int i = 0; i &lt; 10; i++) {
+    #pragma omp atomic
+    sum += data[i];
+}
+double t1 = omp_get_wtime();
+printf("sum: %f time: %f\n",
+       sum, t1 - t0);</code></pre></div>
+<div class="tile"><h4>Reduction</h4><pre><code class="language-c">double sum = 0.0;
+double t0 = omp_get_wtime();
+#pragma omp parallel for reduction(+:sum)
+for (int i = 0; i &lt; 10; i++) {
+    sum += data[i];
+}
+double t1 = omp_get_wtime();
+printf("sum: %f time: %f\n",
+       sum, t1 - t0);</code></pre></div>
+</div>
+<p>All three print <code>sum: 49.500000</code>. Timing is done with <code>omp_get_wtime()</code> before and after the loop, exactly as in the Pi examples.</p>
+<div class="callout note"><div class="callout-title">📝 Step 5: expected observations</div><ul>
+<li><b>Correctness:</b> all three fixes give 49.5 every run; the unfixed loop can give different wrong totals.</li>
+<li><b>Speed ranking</b> (as in the Pi benchmarks): <b>reduction</b> fastest, <b>atomic</b> next, <b>critical</b> slowest, because critical locks a code block, atomic locks one variable update (hardware instruction), and reduction needs no locking until the final combine.</li>
+<li><b>Small loops:</b> with only 10 iterations the times are tiny and dominated by thread start-up, so the differences may be hard to see; a serial loop may even be fastest. Increase the loop size (the array has room for 1,000,000) to see the ranking clearly.</li></ul></div>
+
+<h3>Exercise 2: the average of an array <span class="src">p. 17</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+#define MAX 1000
+int main() {
+    double ave = 0.0, A[MAX];
+    for (int i = 0; i &lt; MAX; i++) {
+        A[i] = i + 1;            // A = 1, 2, ..., 1000
+    }
+    #pragma omp parallel for     // introduce a race condition
+    for (int i = 0; i &lt; MAX; i++) {
+        ave += A[i];             // race: shared ave updated by all threads
+    }
+    ave = ave / MAX;             // calculate the average
+    printf("Average: %f\n", ave);
+    return 0;
+}</code></pre>
+<div class="worked"><div class="worked-title">🧮 Solution: identify, compute and fix</div>
+<ol class="steps"><li><b>Race:</b> <code>ave</code> is shared and updated with <code>ave += A[i]</code> by all threads simultaneously.</li>
+<li><b>Correct sum:</b><div class="math-line">$$ 1 + 2 + \dots + 1000 = \frac{1000 \times 1001}{2} = 500500 $$</div></li>
+<li><b>Correct average:</b><div class="math-line">$$ \frac{500500}{1000} = 500.5 $$</div></li>
+<li><b>Fix with critical:</b> put <code>#pragma omp critical</code> before <code>ave += A[i];</code></li>
+<li><b>Fix with atomic:</b> put <code>#pragma omp atomic</code> before <code>ave += A[i];</code></li>
+<li><b>Fix with reduction (best):</b> <code>#pragma omp parallel for reduction(+:ave)</code></li></ol>
+<div class="verdict">Correct output: <code>Average: 500.500000</code>. With the race, the printed average is usually smaller and changes between runs (lost additions).</div></div>
+<figure class="fig"><svg viewBox="0 0 620 120" width="620" role="img" aria-label="Decision guide: simple update of one variable use atomic; accumulating a sum, product, min or max use reduction; several statements on shared data use critical">
+<g font-size="12">
+<rect x="10" y="15" width="190" height="90" rx="8" class="f-card"/><rect x="10" y="15" width="190" height="90" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="105" y="38" text-anchor="middle" font-weight="700">sum / product / min / max</text><text x="105" y="62" text-anchor="middle">over a loop?</text><text x="105" y="88" text-anchor="middle" font-weight="700">→ reduction</text>
+<rect x="215" y="15" width="190" height="90" rx="8" class="f-card"/><rect x="215" y="15" width="190" height="90" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="310" y="38" text-anchor="middle" font-weight="700">one simple update</text><text x="310" y="62" text-anchor="middle">(x++, x += v)?</text><text x="310" y="88" text-anchor="middle" font-weight="700">→ atomic</text>
+<rect x="420" y="15" width="190" height="90" rx="8" class="f-card"/><rect x="420" y="15" width="190" height="90" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="515" y="38" text-anchor="middle" font-weight="700">several statements on</text><text x="515" y="62" text-anchor="middle">shared data?</text><text x="515" y="88" text-anchor="middle" font-weight="700">→ critical</text>
+</g></svg><figcaption>Choosing a fix: each technique is "best for" a different situation (pp. 5, 7, 10).</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect "find the race in this code" and "rewrite the pragma to fix it". The essay "How do you solve a race condition?" is best answered with: definition → example (shared sum) → private for temporaries → critical → atomic → reduction → comparison of overhead and when to use each.</p></div>

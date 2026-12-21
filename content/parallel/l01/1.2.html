@@ -1,0 +1,73 @@
+<h3>The power density wall: an inflection point (2004) <span class="src">p. 13</span></h3>
+<p>As processors became faster and more powerful, they also <b>consumed more power and generated more heat</b>. Around 2004 this reached a point where <b>further increases in clock speed gave diminishing returns</b> because of excessive heat and power consumption, often called hitting the <b>"thermal wall"</b> (Intel hits the <b>Power Density Wall</b>).</p>
+<figure class="fig"><img src="img/power-density-wall.jpg" alt="Intel chart: power density in watts per square centimetre rising from about 2 for the 4004 to about 1000 for Pentium IV era designs, compared with a hot plate, a nuclear reactor, a rocket nozzle and the Sun's surface"><figcaption>Power density (W/cm², log scale) of Intel chips 1970–2010. Pentium-era chips passed a <b>hot plate</b>; the trend pointed at a <b>nuclear reactor</b>, a <b>rocket nozzle</b> and the <b>Sun's surface</b> (p. 13, source: Intel).</figcaption></figure>
+<details class="explain"><summary>Explain simply: why a faster clock means more heat</summary><div>
+<p>Every clock tick flips millions of tiny switches (transistors), and every flip uses a little energy that turns into heat. Tick faster and you flip more often per second, so more heat comes out of the same small square of silicon. "Power density" is how much heat comes out of each square centimetre.</p>
+<p>A chip cannot run at the heat level of a rocket nozzle: it would melt or need impossible cooling. So making one core tick faster stopped being an option.</p></div></details>
+
+<h3>The strategic shift <span class="src">p. 14</span></h3>
+<p>The New York Times (John Markoff, May 17, 2004), "Intel's Big Shift After Hitting Technical Wall", reported:</p>
+<ul>
+<li>Hobbyists who test chip speeds found Intel's newest microprocessor running <b>slower and hotter</b> than its predecessor, a major threat to Intel's long-standing approach of <b>relentlessly raising the clock speed</b> of its chips.</li>
+<li>Intel publicly acknowledged it had hit a <b>"thermal wall"</b>, changed its product strategy and <b>abandoned two advanced chip projects</b>, code-named <b>Tejas and Jayhawk</b>.</li>
+<li>Intel joined rivals in <b>obtaining more computing power by stamping multiple processors on a single chip</b> rather than straining to increase the speed of a single processor.</li>
+</ul>
+
+<h3>ILP tapped out + end of frequency scaling <span class="src">p. 15</span></h3>
+<figure class="fig"><img src="img/intel-cpu-trends.jpg" alt="Intel CPU trends 1970-2010: transistor density keeps rising, clock frequency and power flatten around 2005, instruction-level parallelism flattens even earlier"><figcaption>Intel CPU trends (image credit on slide: Herb Sutter, "The Free Lunch is Over", Dr. Dobbs 2005). Transistor density keeps climbing, but <b>processor clock rate stops increasing</b> and there is <b>no further benefit from ILP</b>.</figcaption></figure>
+<table class="compare"><thead><tr><th>Curve</th><th>Trend after ~2004</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Transistor density</td><td>Still rising (Pentium → Pentium 4 → Dual-Core Itanium 2)</td><td>We keep getting more transistors per chip</td></tr>
+<tr><td>Clock frequency</td><td><b>Flat</b></td><td>End of frequency scaling</td></tr>
+<tr><td>Power</td><td><b>Flat</b> (capped)</td><td>Chips are at the power/heat limit</td></tr>
+<tr><td>ILP</td><td><b>Flat</b></td><td>ILP is "tapped out": no further benefit</td></tr>
+</tbody></table>
+<p><b>"Do we still need ILP?"</b> Yes: ILP still runs inside every core (superscalar, out-of-order); it just <b>stopped giving additional gains</b>, so extra transistors are spent on more cores instead.</p>
+
+<h3>ILP vs TLP <span class="src">p. 16</span></h3>
+<table class="compare"><thead><tr><th></th><th>Instruction-Level Parallelism (ILP)</th><th>Thread-Level Parallelism (TLP)</th></tr></thead><tbody>
+<tr><td>Definition</td><td>Ability of a CPU to execute <b>multiple instructions simultaneously within a single thread</b> of a program</td><td>Parallel execution of <b>different threads</b>, which may belong to the <b>same or different programs</b></td></tr>
+<tr><td>How achieved</td><td>The techniques of p. 11: pipelining, superscalar issue, out-of-order execution</td><td>Multiple cores (each runs its own thread)</td></tr>
+<tr><td>Slide example</td><td>An addition, a multiplication and a memory load executed at the same time, <b>provided they are independent</b></td><td>One core runs a thread handling <b>user input</b> while another core runs a thread doing <b>background calculations</b></td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 640 200" width="640" role="img" aria-label="ILP inside one thread versus TLP across two threads on two cores">
+<g font-size="12">
+<text x="150" y="20" text-anchor="middle" font-weight="700">ILP: one thread, one core</text>
+<rect x="30" y="34" width="240" height="150" rx="8" class="f-card"/><rect x="30" y="34" width="240" height="150" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="50" y="58">Cycle 1:</text>
+<rect x="105" y="45" width="50" height="22" rx="4" class="f-accent" opacity=".85"/><text x="130" y="60" text-anchor="middle">add</text>
+<rect x="160" y="45" width="50" height="22" rx="4" class="f-accent" opacity=".85"/><text x="185" y="60" text-anchor="middle">mul</text>
+<rect x="215" y="45" width="45" height="22" rx="4" class="f-accent" opacity=".85"/><text x="237" y="60" text-anchor="middle">load</text>
+<text x="50" y="100" font-size="11">independent instructions</text><text x="50" y="116" font-size="11">of the SAME thread run</text><text x="50" y="132" font-size="11">together (hardware finds them)</text>
+<text x="50" y="164" font-size="11" class="f-hot">dependent ones must wait</text>
+<text x="470" y="20" text-anchor="middle" font-weight="700">TLP: several threads, several cores</text>
+<rect x="340" y="34" width="130" height="150" rx="8" class="f-card"/><rect x="340" y="34" width="130" height="150" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<rect x="490" y="34" width="130" height="150" rx="8" class="f-card"/><rect x="490" y="34" width="130" height="150" rx="8" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="405" y="56" text-anchor="middle" font-weight="700">Core 1</text><text x="555" y="56" text-anchor="middle" font-weight="700">Core 2</text>
+<text x="405" y="90" text-anchor="middle">Thread A:</text><text x="405" y="108" text-anchor="middle">user input</text>
+<text x="555" y="90" text-anchor="middle">Thread B:</text><text x="555" y="108" text-anchor="middle">background calc</text>
+<line x1="405" y1="122" x2="405" y2="172" class="s-accent2" stroke-width="3"/><line x1="555" y1="122" x2="555" y2="172" class="s-accent2" stroke-width="3"/>
+<text x="480" y="196" text-anchor="middle" font-size="11">same or different programs</text>
+</g></svg><figcaption>ILP = parallelism hidden inside one instruction stream; TLP = separate instruction streams (threads) running on separate cores.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what "independent" means for ILP</summary><div>
+<p>Two instructions are independent when neither needs the other's result. <code>a = b + c</code> and <code>d = e * f</code> are independent, so they can run together. But <code>a = b + c</code> followed by <code>g = a * 2</code> are dependent: the second must wait for <code>a</code>. ILP only helps when the program happens to contain many independent instructions close together, and real programs only have a limited amount, which is why ILP "tapped out".</p></div></details>
+
+<h3>Summary of the story <span class="src">p. 17</span></h3>
+<ol class="steps">
+<li><b>1980s–1990s:</b> processors became exponentially faster thanks to data paths, pipelining, ILP and clock rates.</li>
+<li><b>~2004:</b> Intel hit a <b>thermal wall</b>: higher clock speed caused excessive heat and power consumption.</li>
+<li>Intel <b>shifted strategy</b> from increasing clock speeds to developing <b>multi-core processors</b>, a major turning point for the industry.</li>
+<li>Multi-core allowed <b>continued performance improvements</b> through <b>parallel processing within a single chip</b>, overcoming single-core limits.</li>
+</ol>
+
+<h3>The programmer's perspective <span class="src">pp. 24–25</span></h3>
+<p><b>Question:</b> How do you make your program run faster?</p>
+<table class="compare"><thead><tr><th></th><th>Before 2004 (single-core era)</th><th>After 2004 (multi-core era)</th></tr></thead><tbody>
+<tr><td>Answer</td><td>"Just <b>wait 6 months and buy a new machine</b>!"</td><td>"You need to <b>write fast/parallel software</b>."</td></tr>
+<tr><td>Why</td><td>Processor speeds were rising rapidly, so upgrading hardware was the simplest fix. Parallel computing was a <b>niche</b> interest, not mainstream.</td><td>Processor speed improvements <b>plateaued</b> ("Moore's Law slowdown", covered in later lectures), so software optimization became essential; parallelism became <b>crucial</b>.</td></tr>
+<tr><td>Slogan</td><td><b>"Power is free, transistors are expensive."</b> Power consumption was not a major concern; transistors were limited and costly.</td><td><b>"Power wall: power is expensive, transistors are free."</b> Chips can hold <b>more transistors than can be powered simultaneously</b>, so <b>power efficiency</b> is critical to performance engineering.</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Classic T/F traps: swapping the two slogans ("power is free, transistors are expensive" belongs to the <b>single-core</b> era), saying ILP runs threads of different programs (that is <b>TLP</b>), or giving the wrong year (the wall was hit around <b>2004</b>). An MCQ may ask "why did Intel switch to multi-core?" → heat/power density (thermal wall), not a lack of transistors.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Thinking transistor counts stopped growing in 2004. They kept growing; it was <b>clock frequency, power and ILP</b> that flattened.</li>
+<li>Thinking multi-core makes old sequential programs faster automatically. Only software written to run in parallel benefits ("write parallel software").</li>
+</ul></div>

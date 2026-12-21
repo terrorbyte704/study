@@ -1,0 +1,192 @@
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: Which pair of directives is equivalent to <code>#pragma omp parallel for</code>?
+- <code>omp for</code> with a <code>critical</code> inside || critical serializes code; it does not create a team or split a loop.
+- <code>parallel</code> with a <code>single</code> inside || single makes one thread run the block; the loop would not be shared.
+* <code>parallel</code> with an <code>omp for</code> inside || Correct: parallel creates the team and omp for splits the loop among it (p. 7).
+- <code>omp for</code> with a <code>nowait</code> clause || Without a parallel region there is no team to share the loop with.
+E: "parallel for can be separated into two directives": #pragma omp parallel { #pragma omp for … }.
+
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: What happens at the end of an <code>omp for</code> work-sharing loop (no extra clauses)?
+* All threads wait at an implicit barrier || Correct: threads must wait at the end of the work-sharing construct (p. 4).
+- Each thread exits as soon as it finishes || That is the behaviour with nowait, not the default.
+- The master thread repeats any missed work || OpenMP never re-runs iterations; each runs exactly once.
+- The loop restarts with a new team || The team simply synchronizes and continues.
+E: A barrier is implied at the end of a parallel for / omp for loop.
+
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>int N = 12;
+#pragma omp parallel for
+for (int i = 1; i &lt; N+1; i++)
+    printf("Hello World!\n");</code></pre>On a machine with 8 threads, how many lines are printed?
+- 8 || That would be one line per thread, as in a plain parallel region.
+- 96 || The 12 iterations are split among threads, not repeated by each.
+- 20 || There is no reason to add threads and iterations.
+* 12 || Correct: the body runs once per iteration, whatever the thread count (p. 8).
+E: parallel for distributes the iterations; each iteration executes once.
+
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>#pragma omp parallel
+printf("A\n");
+printf("B\n");</code></pre>With 4 threads, what is printed?
+- A and B, four times each || That needs braces around both printf calls.
+* A four times, then B once || Correct: without braces the region is only the next statement (p. 9).
+- A once and B four times || The pragma applies to the first statement, not the second.
+- A and B once each || A is inside the parallel region, so every thread prints it.
+E: Slide p. 9: "No more Children....1" printed once per thread, "...2" once.
+
+=== mcq | sub=7.1 | src=gen | marks=1
+Q: According to the slides, OpenMP loop-level parallelism means that…
+- every statement in main runs on all threads || That describes a whole-program parallel region, not loop-level.
+* only the specified loops are parallelized || Correct: serial code runs between the parallel loops (p. 2).
+- loops are converted into separate processes || OpenMP uses threads in one shared address space.
+- each loop gets its own private memory space || Threads share memory (SMP).
+E: Loop-level: specified loops are parallelized; this is the approach taken by automatic parallelization tools.
+
+=== tf | sub=7.1 | src=gen
+Q: In OpenMP the threads spawned by a process share the same memory address space, which is why it is called shared-memory (SMP) programming.
+ANS: true
+E: Slide p. 2.
+
+=== tf | sub=7.1 | src=gen
+Q: <code>#pragma omp for</code> can distribute loop iterations even when no parallel region has been started.
+ANS: false
+FIX: A parallel region must have been started (#pragma omp parallel) for #pragma omp for to share iterations among threads.
+E: Slide p. 6: "Parallel region must have been started".
+
+=== tf | sub=7.1 | src=gen
+Q: In Example 2 (a parallel region with braces around two printf statements), the lines printed by different threads can appear interleaved in any order.
+ANS: true
+E: Within one thread line 1 precedes line 2, but threads run concurrently, so the global order varies (p. 10).
+
+=== blank | sub=7.1 | src=gen
+Q: The compiler takes care of generating code that ______/joins threads and allocates the iterations to threads.
+ANS: forks | fork
+E: Slide p. 3.
+
+=== mcq | sub=7.2 | src=gen | marks=1
+Q: In a <code>parallel for</code> region with no data-sharing clauses, which variable is private by default?
+- The shared array being written || Arrays declared outside are shared.
+- Every scalar declared before the loop || Scalars declared outside are shared by default.
+- The variable named in printf || Using a variable in printf does not change its sharing.
+* The loop index variable || Correct: all variables are shared except the loop index (p. 5).
+E: "Loop index is private, so each thread has its own copy."
+
+=== mcq | sub=7.2 | src=gen | marks=1
+Q: <pre class="q-code-block"><code>int i2;
+#pragma omp parallel for
+for (int i = 0; i &lt; size; i++) {
+    i2 = 2 * i;
+    j[i] = shared_init + i2;
+}</code></pre>What is the problem and fix?
+* i2 is shared; add <code>private(i2)</code> || Correct: all threads write one i2 location, so a race occurs (p. 5).
+- j is shared; add <code>private(j)</code> || Writing different elements of shared j is fine; making j private would lose results.
+- i is shared; add <code>private(i)</code> || The loop index is already private.
+- shared_init is shared; add <code>nowait</code> || shared_init is only read; nowait is about barriers.
+E: The private clause creates a separate memory location for i2 for each thread.
+
+=== mcq | sub=7.2 | src=gen | marks=1
+Q: When is it safe to add <code>nowait</code> to an <code>omp for</code> loop?
+- Whenever the loop has more than one thread || The thread count says nothing about whether waiting is needed.
+- Only when the loop uses a reduction || nowait is unrelated to reductions in the slides.
+* When later code does not need the loop's results || Correct: it is only possible if the loops are independent (p. 12).
+- Only in nested parallel regions || nowait applies to any work-sharing for loop.
+E: nowait removes the implicit barrier; use it only if you do not need synchronization after the loop.
+
+=== mcq | sub=7.2 | src=gen | marks=1
+Q: A program uses a <code>parallel for</code> inside another <code>parallel for</code>, but the implementation does not support nesting. What happens?
+- Compilation fails with an error || Nesting is "supported but not required", so it still compiles.
+- The outer loop runs serially || It is the inner construct that is affected.
+- Both loops run on one thread || The outer loop is still parallel.
+* The inner loop runs serially || Correct: if not supported, the inner loop runs single-threaded (p. 22).
+E: Use omp_set_nested(1) to enable nested parallelism; omp_get_nested() reports whether it is on.
+
+=== tf | sub=7.2 | src=gen
+Q: <code>nowait</code> adds an extra barrier at the end of a parallel loop to make it safer.
+ANS: false
+FIX: nowait removes the implicit barrier at the end of the loop, so threads do not wait for each other.
+E: Slide p. 12.
+
+=== tf | sub=7.2 | src=gen
+Q: Threads writing different elements of a shared array (each using its own loop index) do not cause a race condition.
+ANS: true
+E: Slide p. 5: shared is fine if threads access different elements; the problem is writing the same scalar or element.
+
+=== blank | sub=7.2 | src=gen
+Q: The function ______(1) enables nested parallelism.
+ANS: omp_set_nested
+E: omp_get_nested() returns whether it is enabled.
+
+=== mcq | sub=7.3 | src=gen | marks=1
+Q: Which schedule is used when a <code>parallel for</code> has no <code>schedule</code> clause?
+- dynamic, chunk size 1 || Dynamic has default chunk 1 but is not the default schedule.
+* static, contiguous ranges || Correct: default is static, contiguous ranges in thread order, as equal as possible (p. 13).
+- guided, shrinking chunks || Guided must be requested explicitly.
+- runtime, chosen by the OS || The slides give static as the default.
+E: Default static: each thread gets a contiguous range of indices in order of thread number.
+
+=== mcq | sub=7.3 | src=twin:220 Q10 | marks=1
+Q: The work per iteration of a loop is unpredictable. Which statement about <b>dynamic</b> scheduling is correct?
+- It assigns all chunks before the loop starts || That is static scheduling.
+- It has lower overhead than static scheduling || Dynamic pays a runtime cost for each assignment.
+* It gives better load balance at a runtime cost || Correct: free threads pick up new chunks, but assignment costs time (p. 15).
+- Its default chunk size is iterations ÷ threads || Dynamic's default chunk is 1.
+E: Static: low overhead, possible imbalance. Dynamic: better balance, higher overhead.
+
+=== mcq | sub=7.3 | src=gen | marks=1
+Q: What is the default chunk size for <code>schedule(dynamic)</code>?
+* 1 iteration || Correct: dynamic default chunk = 1 (p. 17).
+- iterations ÷ threads || That is the static default.
+- half of the iterations || No schedule uses this default.
+- large first, then smaller || That describes guided.
+E: Static N/T; dynamic 1; guided starts large and decreases.
+
+=== mcq | sub=7.3 | src=twin:220 Q8 | marks=1
+Q: <code>omp_set_num_threads(3);</code> then <code>#pragma omp parallel for schedule(static, 6)</code> over <code>for (i = 0; i &lt; 16; i++)</code>. Which iterations does thread 2 execute?
+* 12 to 15 || Correct: chunks 0–5, 6–11, 12–15 go to T0, T1, T2.
+- 10 to 15 || Chunks start at multiples of 6: 0, 6, 12.
+- 6 to 11 || That is thread 1's chunk.
+- 0 to 5 || That is thread 0's chunk.
+E: Static with chunk 6: chunks are cut from index 0 and dealt in thread order; the last chunk has only 4 iterations.
+
+=== mcq | sub=7.3 | src=gen | marks=1
+Q: Which schedule gives larger chunks first and progressively smaller chunks later?
+- static || Static gives fixed chunks.
+- dynamic || Dynamic keeps the same chunk size for every hand-out.
+* guided || Correct: guided shrinks the chunks to balance highly irregular workloads (p. 16).
+- nowait || nowait is a clause that removes a barrier, not a schedule.
+E: Guided: more complex than static, potentially better balance than dynamic for some cases.
+
+=== tf | sub=7.3 | src=gen
+Q: With static scheduling, if some iterations take longer than others, some threads may finish early and stay idle.
+ANS: true
+E: Slide p. 14: the drawback of static scheduling is load imbalance.
+
+=== tf | sub=7.3 | src=gen
+Q: In dynamic scheduling, each thread knows before the loop starts exactly which iterations it will execute.
+ANS: false
+FIX: That is static scheduling. In dynamic scheduling a thread receives the next available chunk only when it finishes its current one.
+E: Slides pp. 14–15.
+
+=== blank | sub=7.3 | src=gen
+Q: <code>#pragma omp parallel for schedule(static, chunk)</code> with N = 12, chunk = 3 and 4 threads: thread 3 executes iterations 9, 10 and ______.
+ANS: 11
+E: Slide p. 19: T0 0–2, T1 3–5, T2 6–8, T3 9–11.
+
+=== calc | sub=7.3 | src=gen | marks=2
+Q: <p><code>omp_set_num_threads(4);</code> then <code>#pragma omp parallel for schedule(static, 4)</code> over <code>for (i = 0; i &lt; 22; i++)</code>. Chunks are dealt to threads in order, round-robin.</p><p>(a) Which thread executes iteration 17? (b) How many iterations does thread 1 execute in total?</p>
+ANS: (a) Thread = 0
+ANS: (b) Iterations of thread 1 = 6
+S: <ol class="steps"><li><b>Given:</b> 22 iterations (0–21), 4 threads, chunk 4.</li><li><b>Chunks:</b> 0–3, 4–7, 8–11, 12–15, 16–19, 20–21 (sizes 4, 4, 4, 4, 4, 2).</li><li><b>Deal:</b> chunk 0 → T0, 1 → T1, 2 → T2, 3 → T3, 4 → T0, 5 → T1.</li><li><b>(a)</b> iteration 17: chunk ⌊17/4⌋ = 4 → 4 mod 4 = <b>T0</b>.</li><li><b>(b)</b> T1 has chunks 1 (4–7, 4 iterations) and 5 (20–21, 2 iterations) → <b>6</b>.</li></ol>
+E: Chunk number = i ÷ chunk rounded down; thread = chunk number mod T.
+
+=== essay | sub=7.3 | src=twin:220 Q10 | marks=5
+Q: Compare <b>static</b> and <b>dynamic</b> loop scheduling in OpenMP (how work is assigned, overhead, load balance, best use, default chunk size). Mention where guided scheduling fits.
+R: Static: iterations divided into fixed chunks assigned to threads before the loop starts (default schedule; contiguous ranges in thread order)
+R: Static: low overhead / no runtime assignment, but uneven iterations can leave threads idle (load imbalance); best for predictable even work
+R: Dynamic: when a thread finishes its chunk it gets the next available chunk at runtime
+R: Dynamic: better load balance for irregular work, but has a runtime cost (higher overhead)
+R: Default chunk: static = iterations ÷ threads, dynamic = 1
+R: Guided: large chunks first, smaller later; for highly imbalanced loops; more complex than static, can balance better than dynamic
+M: <p><b>Static scheduling</b> (the default) divides the iterations into fixed chunks and assigns them to the threads <b>before the loop starts</b>; by default each thread gets one contiguous range of about N/T iterations in order of thread number. Every thread knows its work in advance, so the overhead is <b>low</b>. However, if some iterations take longer than others, some threads finish early and <b>stay idle</b> while others are still working (load imbalance). It is best for predictable workloads where every iteration costs about the same.</p><p><b>Dynamic scheduling</b> assigns chunks <b>at runtime</b>: when a thread finishes its chunk it is given the next available one (default chunk size 1). Threads that finish early pick up more work, giving <b>better load balancing</b> and utilization for irregular or unpredictable workloads, but each assignment has a <b>runtime cost</b>, so the overhead is higher.</p><p><b>Guided scheduling</b> is in between: it hands out large chunks first and progressively smaller ones later, which suits highly imbalanced loops and avoids idle threads near the end; it is more complex than static but can balance better than dynamic in some cases.</p>
+E: The 2022–23 final summary listed exactly these contrasts (divided once at start / low overhead / imbalance vs runtime / higher overhead / reduced imbalance).

@@ -1,0 +1,101 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>Logical agents sit in <b>CLO 4 (7 of 35 marks)</b> and knowledge representation in <b>CLO 1 (5 marks)</b>. Past finals asked short MCQs here: the KR triple (2023 Q4), the frames scheme (2024 Q3), the <code>is-a</code> link, the role of inference, validity and "which is a proposition". Expect <b>2–3 MCQs</b> and possibly a short truth-table or KR comparison question.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Role of inference</td><td>MCQ: <b>derive conclusions from existing knowledge</b></td><td>2024-223 Q27</td></tr>
+<tr><td>KR elements</td><td>MCQ: Representation = <b>Syntax + Semantics + Reasoning</b></td><td>2023 Q4</td></tr>
+<tr><td>KR schemes</td><td>MCQ: structured = <b>frames</b> (twin: procedural = production rules)</td><td>2024 Q3</td></tr>
+<tr><td>Valid sentence</td><td>MCQ: true under <b>all</b> interpretations</td><td>Q&amp;A bank p. 22</td></tr>
+<tr><td>What is a proposition</td><td>MCQ: pick the declarative true/false statement ("The reactor is on.")</td><td>past final Q1</td></tr>
+<tr><td>Semantic networks</td><td>MCQ: <code>is-a</code> = <b>class hierarchy and inheritance</b></td><td>2024-223 Q3</td></tr>
+<tr><td>Wumpus World</td><td>MCQ / short: PEAS, 6 properties, deduce pit and Wumpus</td><td>likely</td></tr>
+<tr><td>Entailment, equivalences</td><td>Truth table for $KB \models \alpha$; De Morgan, contraposition</td><td>likely</td></tr>
+<tr><td>Frames, production rules</td><td>MCQ: typical <code>*</code> values, Match → Resolve → Act</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>KB agent</b> = <b>knowledge base</b> (domain-specific facts and rules) + <b>inference engine</b> (domain-independent reasoning).</li>
+<li>KB-AGENT loop each step: <b>TELL</b> percept → <b>ASK</b> action → <b>TELL</b> executed action → $t \leftarrow t+1$.</li>
+<li>Three levels: <b>Knowledge</b> (what it knows) → <b>Logical</b> (formal sentences) → <b>Implementation</b> (physical execution).</li>
+<li><b>Declarative</b> ("knowing that") = easy to modify and read, slower; <b>procedural</b> ("knowing how") = fast, hard to modify or explain.</li>
+<li>Wumpus World is <b>partially observable, deterministic, sequential, static, discrete, single-agent</b>.</li>
+<li>Breeze and Stench appear in rooms <b>adjacent, never diagonal</b>; Glitter only in the gold's own room.</li>
+<li>4 KR schemes: <b>Logical</b> (propositional/predicate), <b>Network</b> (semantic nets), <b>Structured</b> (frames), <b>Procedural</b> (production rules).</li>
+<li>$KB \models \alpha$: $\alpha$ is true in <b>every model where KB is true</b>, i.e. $M(KB) \subseteq M(\alpha)$.</li>
+<li><b>Valid</b> = true in all models; <b>satisfiable</b> = true in at least one; <b>unsatisfiable</b> = true in none.</li>
+<li>Frames: <b>typical values (<code>*</code>)</b> can be overridden; <b>definitional</b> values cannot.</li>
+</ul>
+
+<h3>📐 Rules and equivalences to write from memory</h3>
+<table class="compare"><thead><tr><th>Item</th><th>What to write</th></tr></thead><tbody>
+<tr><td>Number of models</td><td>$n$ symbols → $2^n$ models (e.g. $n = 4$ gives $16$)</td></tr>
+<tr><td>Implication</td><td>$P \Rightarrow Q$ is False <b>only</b> when $P = T$, $Q = F$</td></tr>
+<tr><td>Biconditional</td><td>$P \Leftrightarrow Q$ is True only when $P$ and $Q$ have the same value</td></tr>
+<tr><td>Implication elimination</td><td>$(\alpha \Rightarrow \beta) \equiv (\neg \alpha \lor \beta)$</td></tr>
+<tr><td>Contraposition</td><td>$(\alpha \Rightarrow \beta) \equiv (\neg \beta \Rightarrow \neg \alpha)$</td></tr>
+<tr><td>De Morgan</td><td>$\neg(\alpha \land \beta) \equiv \neg\alpha \lor \neg\beta$ and $\neg(\alpha \lor \beta) \equiv \neg\alpha \land \neg\beta$</td></tr>
+<tr><td>Wumpus score</td><td>gold + safe return $+1000$, death $-1000$, move $-1$, arrow $-10$</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Entailment check: does $P \Rightarrow Q$ entail $\neg P$?</div>
+<ol class="steps">
+<li>Rows where $KB = P \Rightarrow Q$ is True: $(F,F)$, $(F,T)$, $(T,T)$. Ignore $(T,F)$.</li>
+<li>Check $\alpha = \neg P$ in those rows: T, T, <b>F</b>.</li>
+<li>Row $(T,T)$ has $KB = T$ and $\alpha = F$, a counterexample.</li>
+</ol>
+<div class="verdict">$KB \not\models \neg P$. One row with KB true and $\alpha$ false is enough to say no.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Method</th><th>Scheme</th><th>Structure</th><th>How it reasons</th></tr></thead><tbody>
+<tr><td><b>Semantic network</b></td><td>Network</td><td>Nodes + labelled links (<code>is-a</code>, <code>MemberOf</code>, <code>SubsetOf</code>)</td><td>Inheritance up the hierarchy; an instance can override a default (John <code>Legs = 1</code>)</td></tr>
+<tr><td><b>Frames</b></td><td>Structured</td><td>One node with slots, fillers, facets, procedures, inheritance</td><td>Typical <code>*</code> values are defaults (Penguin <code>CanFly = no</code>); multiple inheritance allowed</td></tr>
+<tr><td><b>Production rules</b></td><td>Procedural</td><td><code>IF condition THEN action</code> pairs</td><td><b>Match → Resolve</b> (pick one from the conflict set) <b>→ Act</b></td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>KB-AGENT never TELLs the KB which action it executed.</td><td>Step 3 TELLs the executed action so the KB keeps its history.</td></tr>
+<tr><td>The knowledge base is domain-independent.</td><td>The <b>inference engine</b> is domain-independent; the KB is domain-specific.</td></tr>
+<tr><td>Rooms diagonal to a pit have a Breeze.</td><td>Only horizontally or vertically adjacent rooms.</td></tr>
+<tr><td>Wumpus World is multi-agent and dynamic.</td><td>The Wumpus is part of the environment and never moves: single-agent, static.</td></tr>
+<tr><td>A valid sentence is not satisfiable.</td><td>Every valid sentence is also satisfiable.</td></tr>
+<tr><td>$F \Rightarrow T$ is False.</td><td>An implication with a false premise is always True.</td></tr>
+<tr><td>$\neg(\alpha \land \beta) \equiv \neg\alpha \land \neg\beta$.</td><td>Flip the connective: $\neg\alpha \lor \neg\beta$.</td></tr>
+<tr><td>An inherited property two levels up is verified faster.</td><td>Properties stored at the node itself are fastest; deeper inheritance is slower.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Define entailment and distinguish valid, satisfiable and unsatisfiable sentences" (2 marks)</summary><div>
+<ul>
+<li>A model assigns True/False to every symbol; $n$ symbols give $2^n$ models.</li>
+<li>$KB \models \alpha$ iff $\alpha$ is true in all models where KB is true ($M(KB) \subseteq M(\alpha)$).</li>
+<li>Valid: true in all models, e.g. $A \lor \neg A$.</li>
+<li>Satisfiable: true in at least one model, e.g. $A \land B$.</li>
+<li>Unsatisfiable: false in every model, e.g. $\neg A \land A$.</li>
+</ul></div></details>
+<details class="explain"><summary>"Give the PEAS description of the Wumpus World" (2 marks)</summary><div>
+<ul>
+<li><b>P:</b> $+1000$ gold and safe return, $-1000$ death, $-1$ per move, $-10$ for the arrow.</li>
+<li><b>E:</b> $4 \times 4$ cave, start $[1,1]$ facing right; Wumpus, gold and 3 pits anywhere except $[1,1]$.</li>
+<li><b>A:</b> Move forward, Turn left, Turn right, Shoot, Grab, Release.</li>
+<li><b>S:</b> Breeze, Stench, Glitter, Scream, Bump.</li>
+</ul></div></details>
+<details class="explain"><summary>"Compare semantic networks, frames and production rules" (3 marks)</summary><div>
+<ul>
+<li>Semantic network (network scheme): nodes and labelled links; <code>is-a</code> gives inheritance; an instance can override a class default.</li>
+<li>Frames (structured scheme): all facts about one object in slots, fillers, facets and procedures; typical <code>*</code> values can be overridden, definitional values cannot.</li>
+<li>Production rules (procedural scheme): <code>IF–THEN</code> pairs run by Match → Resolve → Act.</li>
+<li>Digitalis example: Rule 3 (raised intraocular pressure → high blood pressure) → Rule 2 (+ left quadratic pain → heart-attack risk) → Rule 1 (+ previous heart attack → give Digitalis).</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Inference = derive conclusions from existing knowledge.</li>
+<li>KB-AGENT: TELL → ASK → TELL.</li>
+<li>KR = Syntax + Semantics + Reasoning.</li>
+<li>Frames = structured; semantic nets = network; production rules = procedural.</li>
+<li>Wumpus: 5 sensors, 6 actuators, no diagonal clues.</li>
+<li>$2^n$ models; entailment checks only rows where KB is true.</li>
+<li>Only $T \Rightarrow F$ is false.</li>
+<li><code>is-a</code> = class hierarchy and inheritance.</li>
+</ul>

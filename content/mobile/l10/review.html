@@ -1,0 +1,100 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The exam notes list broadcast receivers (onReceive, sendBroadcast, static vs dynamic registration) as <b>high-yield</b>. Recollected finals asked <b>five 0.5-mark blanks</b> (Intent, onReceive, sendBroadcast, action string, statically) and <b>two 2-mark short answers</b>: the steps to create a receiver, and why to register and unregister it. Expect several blanks plus one short answer or "complete the line".</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>What carries a broadcast</td><td>Blank: wrapped in an <b>Intent</b> object</td><td>recollected Q1</td></tr>
+<tr><td>Receiver method</td><td>Blank: subclass BroadcastReceiver, override <b>onReceive()</b></td><td>recollected Q2</td></tr>
+<tr><td>Sending</td><td>Blank: build the Intent, call <b>sendBroadcast()</b></td><td>recollected Q3</td></tr>
+<tr><td>Event identity</td><td>Blank: the Intent <b>action</b> string identifies the event</td><td>recollected Q4</td></tr>
+<tr><td>Steps to create a receiver</td><td>Short answer (2 marks)</td><td>recollected Q5</td></tr>
+<tr><td>Static vs dynamic</td><td>Blank: manifest = <b>statically</b>, registerReceiver() = dynamically</td><td>recollected Q6</td></tr>
+<tr><td>Register / unregister</td><td>Short answer (2 marks): why both</td><td>recollected Q7</td></tr>
+<tr><td>Ordered / normal / local</td><td>MCQ: which can abort, which is most efficient, which is same-app</td><td>likely</td></tr>
+<tr><td>Missing line</td><td>Code: setAction, sendBroadcast, registerReceiver, unregisterReceiver</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>A <b>broadcast</b> is a message from the system or an app when an event occurs, <b>wrapped in an Intent</b>; the <b>action string</b> names the event and must be unique.</li>
+<li>Two types: <b>system</b> (BOOT_COMPLETED once after boot, POWER_CONNECTED, BATTERY_LOW, DATE_CHANGED, HEADSET_PLUG) and <b>custom</b> (sent by your app).</li>
+<li>Broadcasts are sent <b>anonymously</b> with <code>sendBroadcast()</code> and can cross process boundaries.</li>
+<li>Create a receiver: <b>extend BroadcastReceiver</b>, override <code>onReceive(Context, Intent)</code>, then <b>register</b> it with an intent-filter.</li>
+<li><code>onReceive()</code> runs on the <b>main thread</b> and must finish in a few seconds, else the <b>Force Close</b> dialog; long work → a service.</li>
+<li>Static = <code>&lt;receiver&gt;</code> in the manifest; dynamic = <code>registerReceiver(receiver, filter)</code>, active only while the app runs.</li>
+<li>Pairs: onCreate ↔ onDestroy (avoid a <b>leak</b>); onResume ↔ onPause (avoid <b>multiple registration</b>).</li>
+<li>From <b>Android 8.0 (API 26)</b>, manifest receivers miss most system broadcasts (BOOT_COMPLETED, TIMEZONE_CHANGED are exceptions).</li>
+<li>Sender's action must <b>exactly match</b> the receiver's intent-filter action.</li>
+</ul>
+
+<h3>📐 Key code lines to write from memory</h3>
+<pre><code class="language-java">public class MyReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        Toast.makeText(context, "Intent Detected.", Toast.LENGTH_LONG).show();
+    }
+}
+
+// send a custom broadcast
+Intent intent = new Intent();
+intent.setAction("com.tutorialspoint.CUSTOM_INTENT");
+sendBroadcast(intent);
+
+// dynamic registration
+IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+registerReceiver(batteryReceiver, filter);   // in onCreate
+unregisterReceiver(batteryReceiver);         // in onDestroy</code></pre>
+<pre><code class="language-xml">&lt;receiver android:name=".MyReceiver" android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.AIRPLANE_MODE" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/receiver&gt;   &lt;!-- inside &lt;application&gt; --&gt;</code></pre>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Static (manifest)</th><th>Dynamic (code)</th></tr></thead><tbody>
+<tr><td>How</td><td><code>&lt;receiver&gt;</code> + <code>&lt;intent-filter&gt;</code> inside <code>&lt;application&gt;</code></td><td><code>registerReceiver(receiver, new IntentFilter(…))</code></td></tr>
+<tr><td>Active</td><td>Declared with the app</td><td>Only while the app runs</td></tr>
+<tr><td>Manifest entry</td><td>Yes</td><td>No</td></tr>
+<tr><td>Must unregister</td><td>No</td><td>Yes, <code>unregisterReceiver()</code></td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Send type</th><th>Method</th><th>Key facts</th></tr></thead><tbody>
+<tr><td>Ordered</td><td><code>sendOrderedBroadcast(intent, perm)</code></td><td>One receiver at a time by <code>android:priority</code> (higher first); can propagate results or <code>abortBroadcast()</code></td></tr>
+<tr><td>Normal</td><td><code>sendBroadcast(intent)</code></td><td>All at once, undefined order; <b>most efficient</b>; no propagate, no abort</td></tr>
+<tr><td>Local</td><td><code>LocalBroadcastManager…sendBroadcast(i)</code></td><td>Same app only; no IPC, so no security issues</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>A broadcast is addressed to one named receiver.</td><td>It is sent <b>anonymously</b>; every registered receiver for the action can get it.</td></tr>
+<tr><td>A dynamic receiver also needs a <code>&lt;receiver&gt;</code> tag.</td><td>No manifest entry; registerReceiver() with an IntentFilter is enough.</td></tr>
+<tr><td>Long work is fine inside onReceive().</td><td>It runs on the main thread; long work causes Force Close. Use a service.</td></tr>
+<tr><td>Since API 26, static receivers still get all system broadcasts.</td><td>They miss most; only exceptions like BOOT_COMPLETED, TIMEZONE_CHANGED.</td></tr>
+<tr><td>A normal broadcast can be aborted.</td><td>Only <b>ordered</b> broadcasts can be aborted or propagate results.</td></tr>
+<tr><td>Register in onResume, unregister in onDestroy.</td><td>onResume ↔ <b>onPause</b>; onCreate ↔ onDestroy.</td></tr>
+<tr><td>BOOT_COMPLETED makes the device reboot.</td><td>It reports booting finished (sent once); <b>REBOOT</b> asks for a reboot.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"List the steps to create a broadcast receiver." (2 marks)</summary><div>
+<ol>
+<li>Create a class that <b>extends BroadcastReceiver</b>.</li>
+<li><b>Override <code>onReceive(Context context, Intent intent)</code></b> with the reaction to the event (e.g. show a Toast).</li>
+<li><b>Register</b> it with an <b>intent-filter</b> naming the action(s) it listens for: <b>statically</b> with <code>&lt;receiver&gt;</code> in the manifest, or <b>dynamically</b> with <code>registerReceiver()</code> in code.</li>
+</ol></div></details>
+<details class="explain"><summary>"Why do you need to register a broadcast receiver, and why do you need to unregister it?" (2 marks)</summary><div>
+<ul>
+<li><b>Register:</b> a receiver only gets the events it is registered for; the intent-filter tells Android which action strings to deliver. Unregistered, it never responds.</li>
+<li><b>Unregister:</b> a receiver registered with the activity's context must be unregistered, otherwise it <b>leaks out of the activity context</b> and the system reports a <b>leaked broadcast receiver</b>.</li>
+<li>Pairs: register in onCreate → unregister in onDestroy; register in onResume → unregister in onPause (avoids registering multiple times).</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Broadcast = Intent; action string = event name.</li>
+<li>System vs custom broadcasts.</li>
+<li>extends BroadcastReceiver + onReceive(Context, Intent).</li>
+<li>Send: setAction → sendBroadcast(intent).</li>
+<li>Statically (manifest) vs dynamically (registerReceiver).</li>
+<li>Unregister to avoid a leaked receiver; match lifecycle pairs.</li>
+<li>onReceive on main thread, few seconds, else Force Close.</li>
+<li>Ordered = priority + abort; normal = most efficient; local = same app.</li>
+</ul>

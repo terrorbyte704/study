@@ -1,0 +1,124 @@
+<h3>Work sharing: <code>sections</code> <span class="src">p. 27</span></h3>
+<p>Two computations that don't depend on each other can run on different threads:</p>
+<pre><code class="language-c">answer1 = long_computation_1();
+answer2 = long_computation_2();
+if (answer1 != answer2) { ... }</code></pre>
+<pre><code class="language-c">#pragma omp sections
+{
+    #pragma omp section
+    answer1 = long_computation_1();    // done by one thread
+    #pragma omp section
+    answer2 = long_computation_2();    // done (possibly) by another thread
+}
+if (answer1 != answer2) { ... }        // runs after both sections finish</code></pre>
+<p>Each <code>section</code> is executed <b>once</b>, by one thread of the team. Complete code: <a href="https://onlinegdb.com/rmVJkg1nL">https://onlinegdb.com/rmVJkg1nL</a></p>
+<figure class="fig"><svg viewBox="0 0 640 120" width="640" role="img" aria-label="Two sections run on two threads then continue">
+<g font-size="12" text-anchor="middle">
+<line x1="20" y1="60" x2="120" y2="60" class="s-accent" stroke-width="4"/>
+<polyline points="120,60 160,30 420,30 460,60" fill="none" class="s-accent2" stroke-width="4"/>
+<polyline points="120,60 160,90 360,90 460,60" fill="none" class="s-warn" stroke-width="4"/>
+<text x="290" y="22">thread A: long_computation_1()</text><text x="260" y="110">thread B: long_computation_2()</text>
+<line x1="460" y1="60" x2="620" y2="60" class="s-accent" stroke-width="4"/><text x="540" y="50">compare answers</text>
+</g></svg><figcaption>Independent sections run simultaneously.</figcaption></figure>
+
+<h3>Controlling granularity: <code>if</code> and <code>num_threads</code> <span class="src">p. 28</span></h3>
+<table class="compare"><thead><tr><th>Clause</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>#pragma omp parallel if (expression)</code></td><td><b>Disable parallelization</b> in some cases, e.g. when the input is too small to benefit from multithreading (false → the region runs on one thread)</td><td><code>#pragma omp parallel if(n &gt; 5)</code></td></tr>
+<tr><td><code>num_threads (expression)</code></td><td>Control the <b>number of threads for this parallel region</b></td><td><code>#pragma omp parallel num_threads(3)</code></td></tr>
+</tbody></table>
+<p>Complete code: <a href="https://onlinegdb.com/pP9-2DmDb">https://onlinegdb.com/pP9-2DmDb</a></p>
+
+<h3>The master thread <span class="src">p. 29</span></h3>
+<ul>
+<li>The thread with <b>ID = 0</b>.</li>
+<li>The <b>only thread that exists in sequential regions</b>.</li>
+<li>Depending on the implementation, may have a special purpose inside parallel regions; some special directives affect <b>only</b> the master thread.</li>
+</ul>
+<pre><code class="language-c">#pragma omp parallel
+{
+    int thread_id = omp_get_thread_num();             // all threads execute this
+    printf("Thread %d is executing this part.\n", thread_id);
+    #pragma omp master                                 // only thread 0 executes this block
+    {
+        printf("Master thread (ID = 0) is executing this part.\n");
+    }
+}</code></pre>
+
+<h3><code>single</code> vs <code>master</code> <span class="src">p. 30</span></h3>
+<table class="compare"><thead><tr><th></th><th><code>#pragma omp single</code></th><th><code>#pragma omp master</code></th></tr></thead><tbody>
+<tr><td>Who runs the block?</td><td><b>Only one thread</b> — <b>any</b> thread, not necessarily the master</td><td><b>The master thread</b> (ID 0) only</td></tr>
+<tr><td>Do the others wait?</td><td><b>Yes</b> — other threads wait until the single thread completes</td><td><b>No</b> — others do not wait; no synchronization</td></tr>
+<tr><td>Typical use</td><td>"we only want to see the output once", e.g. <code>read_input()</code></td><td>e.g. <code>notify_input_consumed()</code></td></tr>
+</tbody></table>
+<pre><code class="language-c">#pragma omp parallel
+{
+    do_preprocessing();          // everyone
+    #pragma omp single
+    read_input();                // one thread; the rest WAIT here
+    #pragma omp master
+    notify_input_consumed();     // thread 0 only; the rest do NOT wait
+    do_processing();             // everyone
+}</code></pre>
+<figure class="fig"><svg viewBox="0 0 640 170" width="640" role="img" aria-label="single: one thread works while others wait; master: thread 0 works while others continue">
+<g font-size="12">
+<text x="150" y="16" text-anchor="middle" font-weight="700">single</text>
+<text x="10" y="45">T0</text><line x1="40" y1="40" x2="270" y2="40" class="s-muted" stroke-dasharray="4 4" stroke-width="3"/>
+<text x="10" y="80">T1</text><rect x="60" y="70" width="210" height="20" rx="4" class="f-accent"/><text x="165" y="84" text-anchor="middle" font-size="11">read_input()</text>
+<text x="10" y="115">T2</text><line x1="40" y1="110" x2="270" y2="110" class="s-muted" stroke-dasharray="4 4" stroke-width="3"/>
+<line x1="270" y1="25" x2="270" y2="125" class="s-hot" stroke-width="3"/><text x="150" y="150" text-anchor="middle" font-size="11">any ONE thread runs it, others wait (dashed)</text>
+<text x="470" y="16" text-anchor="middle" font-weight="700">master</text>
+<text x="330" y="45">T0</text><rect x="360" y="30" width="210" height="20" rx="4" class="f-warn"/><text x="465" y="44" text-anchor="middle" font-size="11">notify_input_consumed()</text>
+<text x="330" y="80">T1</text><line x1="360" y1="75" x2="620" y2="75" class="s-accent2" stroke-width="4"/><text x="490" y="69" text-anchor="middle" font-size="10.5">do_processing() at once</text>
+<text x="330" y="115">T2</text><line x1="360" y1="110" x2="620" y2="110" class="s-accent2" stroke-width="4"/>
+<text x="470" y="150" text-anchor="middle" font-size="11">only thread 0 runs it, others don't wait</text>
+</g></svg><figcaption>The key difference: implicit wait after <code>single</code>, none after <code>master</code>.</figcaption></figure>
+
+<h3>Example: single vs master output <span class="src">p. 31</span></h3>
+<pre><code class="language-c">#pragma omp parallel
+{
+    int thread_id = omp_get_thread_num();                  // all threads
+    printf("Thread %d is preprocessing\n", thread_id);
+    #pragma omp single                                     // one thread only
+    {
+        printf("Single thread (Thread %d) is reading input\n", thread_id);
+    }
+    #pragma omp master                                     // master thread only
+    {
+        printf("Master thread (Thread %d) is notifying input consumed\n", thread_id);
+    }
+    printf("Thread %d is processing\n", thread_id);        // all threads
+}</code></pre>
+<pre><code class="language-text">Thread 4 is preprocessing        (8 lines, any order)
+...
+Thread 2 is preprocessing
+Single thread (Thread 4) is reading input      ← thread 4 was chosen, not 0
+Thread 2 is processing
+Thread 6 is processing
+...
+Master thread (Thread 0) is notifying input consumed   ← always thread 0
+Thread 0 is processing
+Thread 4 is processing
+Thread 5 is processing</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/A9xR4WnDy">https://onlinegdb.com/A9xR4WnDy</a>. Notice: all "preprocessing" lines come <b>before</b> the single line (everyone waits after <code>single</code>), while "processing" lines from other threads can appear <b>before</b> the master line (no wait after <code>master</code>).</p>
+
+<h3>Output tracing with <code>num_threads</code> and <code>single</code> (past final)</h3>
+<pre><code class="language-c">printf("This ");
+#pragma omp parallel num_threads(2)
+{
+    printf("has ");
+    printf("camel ");
+}
+#pragma omp single
+printf("a hump");</code></pre>
+<div class="worked"><div class="worked-title">🧮 Worked trace</div>
+<ol class="steps"><li><b>Serial part:</b> only the master runs → <code>This </code> printed once, first.</li>
+<li><b>Parallel region, 2 threads:</b> each thread prints <code>has </code> then <code>camel </code> → two "has" and two "camel"; within one thread "has" always comes before its "camel".</li>
+<li><b>Implicit barrier/join</b> at the end of the region → both threads finish before anything after it.</li>
+<li><b>single</b> after the region: executed by one thread only → <code>a hump</code> once, last.</li></ol>
+<div class="verdict">A possible output: This has camel has camel a hump</div></div>
+<p>Also possible: "This has has camel camel a hump" (the threads interleave). <b>Impossible:</b> anything starting with "camel" (each thread prints "has" first), "a hump" before the region ends, or "a hump" twice.</p>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (2022–23 final)</div><p>(1) "<code>#pragma omp single</code> → the next block will work <b>on any one of the threads, but one thread only</b>." (2) The camel output question above: answer <b>"This has camel has camel a hump"</b>; reject options like "This camel has camel has a hump". Twins change <code>num_threads(k)</code> → the parallel text appears k times.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>"single = master thread". No: single = <b>any</b> one thread (+ others wait); master = thread 0 (no wait).</li>
+<li>Counting the serial <code>printf</code> once per thread — serial code runs once.</li>
+</ul></div>

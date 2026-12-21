@@ -1,0 +1,223 @@
+=== mcq | sub=3.1 | src=gen | marks=1
+Q: According to the "little physics lesson", what is the final consequence of making transistors smaller and processors faster?
+- Lower power consumption per chip || Faster processors increase power consumption, they don't lower it.
+- Cheaper memory for every core || Memory cost is not part of the chain on slide p. 4.
+* Heat that makes processors unreliable || Correct: more power → more heat → unreliable processors.
+- Fewer transistors on each chip || Transistor density keeps increasing; that is how chips got faster.
+E: Smaller transistors = faster processors = more power = more heat = unreliable processors.
+
+=== mcq | sub=3.1 | src=gen | marks=1
+Q: What does "the end of the free lunch" refer to?
+* Apps no longer speed up with clock rate || Correct: with multicore, unchanged applications don't get faster automatically.
+- Processors are no longer cheap to buy || The phrase is about software speed, not hardware price.
+- Moore's law has been officially repealed || Moore's law is slowing, but this phrase is about software.
+- Compilers stopped supporting serial code || Serial code still compiles; it just doesn't benefit from more cores.
+E: To exploit multiple cores, apps must be rewritten with parallel programming techniques.
+
+=== tf | sub=3.1 | src=gen
+Q: Serial programs automatically benefit from adding more cores to a processor.
+ANS: false
+FIX: Serial programs don't benefit from multicore (in most cases); programs must be rewritten to use the extra cores.
+E: Slide p. 7: adding processors doesn't help if programmers aren't aware of them or don't know how to use them.
+
+=== tf | sub=3.1 | src=gen
+Q: Manufacturers turned to multicore because more transistors fit in the same space but clock speed cannot be increased without overheating.
+ANS: true
+E: Slide p. 20: chip makers gave up making processors run faster and harness multiple processors on a single task instead.
+
+=== mcq | sub=3.2 | src=gen | marks=1
+Q: Which technique belongs to <b>data</b> parallelism?
+- Out-of-order execution in a pipeline || That is instruction-level parallelism.
+- Multithreading across many cores || That is task-level parallelism.
+- Thread-level speculation of a loop || Speculation partitions a thread: task creation, not data parallelism.
+* SIMD vector and array processing || Correct: the same operation is applied to different pieces of data.
+E: ILP → pipelining, OoO, speculative, VLIW. Data → SIMD (vector, array). Task → multithreading, multiprocessing.
+
+=== mcq | sub=3.2 | src=gen | marks=1
+Q: Which parallelism level executes <b>separate instruction streams</b> in parallel?
+- Bit-level parallelism || Bit-level processes multiple bits of data at once.
+* Task-level parallelism || Correct: task-level runs separate instruction streams.
+- Instruction-level parallelism || ILP executes different instructions of the <b>same</b> stream.
+- Pipeline-level parallelism || Not one of the three levels on slide p. 12.
+E: Bit-level → bits; instruction-level → same stream; task-level → separate streams.
+
+=== mcq | sub=3.2 | src=gen | marks=1
+Q: Running many independent processes together (batch simulations, different users) has which limitation?
+- It requires thread-level speculation || Speculation is the implicit way to partition a single thread.
+* It does not speed up a single task || Correct: throughput rises, but each individual task runs no faster.
+- It only works on a single-core CPU || It works best with many cores.
+- It needs natural task boundaries || That concerns partitioning one problem explicitly.
+E: Slide p. 10: easy when there are many processes, but no performance gain for one task.
+
+=== tf | sub=3.2 | src=gen
+Q: According to the slides, 4N units running at frequency F/4 consume less power than N units running at frequency F.
+ANS: true
+E: This is the "reduce power consumption" goal; the same work is done with lower-frequency (and lower-voltage) units.
+
+=== tf | sub=3.2 | src=gen
+Q: Thread-level speculation is an explicit form of parallel programming written by the programmer.
+ANS: false
+FIX: Thread-level speculation is the transparent/implicit way: a single thread is partitioned speculatively without the programmer writing parallel code.
+E: Explicit = parallel programming; implicit = thread-level speculation.
+
+=== blank | sub=3.2 | src=gen
+Q: Pipelining, out-of-order execution, speculative execution and VLIW exploit ______ parallelism.
+ANS: instruction-level | instruction level | ILP
+E: Different instructions within one stream execute in parallel.
+
+=== essay | sub=3.2 | src=gen | marks=2
+Q: List the main goal and the other goals of building parallel computers.
+R: Main goal: improve performance (execution time or task throughput), governed by Amdahl's law
+R: Reduce power consumption: 4N units at F/4 use less power than N units at F
+R: Improve cost efficiency and scalability / reduce complexity: easier to build N simple units than one equally fast unit
+R: Improve dependability through redundant execution in space
+M: <p>The main goal of parallelism is to <b>improve performance</b>: lower execution time or higher task throughput (execution time is governed by Amdahl's law). Other goals: <b>reduce power</b>, because 4N units at frequency F/4 consume less power than N units at F; <b>improve cost efficiency and scalability and reduce complexity</b>, because it is harder to design a single unit that performs as well as N simpler units; and <b>improve dependability</b> through redundant execution in space.</p>
+E: Four goals: performance, power, cost/scalability/complexity, dependability.
+
+=== mcq | sub=3.3 | src=gen | marks=1
+Q: How do GPUs achieve massive parallelism?
+- A few complex superscalar cores || That describes CPUs.
+- Custom gates for one task only || That describes FPGAs.
+- Many nodes joined by a network || That describes computer clusters.
+* Many simple cores in one chip || Correct: e.g. the GTX 680 has 1536 CUDA cores.
+E: Slide p. 15: rather than a few complex superscalar cores, GPUs use many simple cores.
+
+=== mcq | sub=3.3 | src=gen | marks=1
+Q: Which processor type is described as highly power-efficient because it can be customized to perform only the needed tasks?
+* FPGA || Correct: Field-Programmable Gate Arrays are customized to the task.
+- CPU || CPUs balance performance and power for everyday tasks.
+- GPU || GPUs are known for data-parallel throughput.
+- Cluster || A cluster is a group of computers, not a customizable chip.
+E: Slide p. 14, "Efficiency and Power Consumption".
+
+=== mcq | sub=3.3 | src=gen | marks=1
+Q: In the slide's supercomputer example, how are CPUs and GPUs used together?
+- GPUs schedule tasks, CPUs crunch data || The roles are reversed.
+- CPUs and GPUs both run identical tasks || The point is specialization, not duplication.
+* CPUs coordinate, GPUs crunch the data || Correct: each task goes to the best-suited processor.
+- GPUs handle storage and the network || Not a role given on the slide.
+E: Heterogeneous HPC maximizes overall performance by matching tasks to processors.
+
+=== tf | sub=3.3 | src=gen
+Q: The GPU was born from combining the needs of computational science and the video-game industry.
+ANS: true
+E: Science needed huge problems solved fast; games needed real-time photo-realistic graphics on consumer hardware (graphics accelerator).
+
+=== blank | sub=3.3 | src=gen
+Q: The video-game industry's need for realistic graphics led to the invention of the graphics ______, a small parallel processor with hardware-implemented functions.
+ANS: accelerator | graphics accelerator
+E: Slide p. 17.
+
+=== mcq | sub=3.4 | src=gen | marks=1
+Q: Which is an example of a <b>distributed memory</b> parallel system according to the slides?
+- A modern laptop || Laptops are shared-memory examples.
+- A smartphone || Smartphones are shared-memory examples.
+- A desktop computer || Desktops are shared-memory examples.
+* Cloud computing || Correct: processors with their own memory connected over a network.
+E: Shared: laptops, desktops, smartphones. Distributed: cloud computing, distributed rendering, shared resource systems.
+
+=== mcq | sub=3.4 | src=gen | marks=1
+Q: Which challenge does a <b>loosely coupled</b> (distributed-memory) multiprocessor NOT have?
+- Sharing data across the network || It must share data, by message passing.
+* Keeping caches coherent || Correct: each processor has its own memory, so no coherence mechanism is needed.
+- Sending messages via MPI || MPI is exactly how it exchanges data.
+- Communication overhead || Messaging adds communication overhead.
+E: Tightly coupled → coherence + bandwidth; loosely coupled → message passing instead.
+
+=== mcq | sub=3.4 | src=gen | marks=1
+Q: In a multi-core system, cores stall because memory cannot supply data fast enough. What is this problem called?
+- Cache coherence || Coherence is about keeping copies up to date, not supply speed.
+- Load imbalance || Load imbalance is uneven work between cores.
+* Memory bandwidth bottleneck || Correct: more cores demand more bandwidth.
+- Thread-level speculation || That is a way of creating tasks.
+E: Slide p. 26: the two shared-memory challenges are cache coherence and memory bandwidth.
+
+=== tf | sub=3.4 | src=gen
+Q: Most "distributed memory" networks are actually hybrid systems.
+ANS: true
+E: Slide p. 24: e.g. thousands of multi-core desktops and laptops connected in a network.
+
+=== tf | sub=3.4 | src=gen
+Q: In a multi-core processor, each core has its own separate physical memory that other cores cannot access.
+ANS: false
+FIX: In a multi-core processor all cores share the same physical memory and resources on the same chip (shared-memory architecture).
+E: Slide p. 22. Private memory per processor describes distributed-memory multiprocessors.
+
+=== blank | sub=3.4 | src=gen
+Q: The ______ protocol (Modified, Exclusive, Shared, Invalid) is used to manage cache coherence.
+ANS: MESI
+E: Slide p. 26.
+
+=== essay | sub=3.4 | src=gen | marks=3
+Q: Compare shared-memory, distributed-memory and hybrid parallel systems. For each give its defining feature, one challenge or advantage, and an example.
+R: Shared: all cores/processors access the same memory; e.g. laptops, desktops, smartphones
+R: Shared challenge: cache coherence (MESI) and memory bandwidth; advantage: fast access to shared data
+R: Distributed: each processor has its own memory, connected over a network; e.g. cloud computing, distributed rendering
+R: Distributed: no cache coherence needed but data shared by message passing (MPI)
+R: Hybrid: combines both; most distributed networks are hybrids (networked multi-core machines)
+M: <p><b>Shared memory:</b> multiple cores/processors access the same memory (laptops, desktops, smartphones). Access to shared data is fast, but local caches must be kept coherent (MESI) and memory bandwidth can become a bottleneck as cores are added.</p><p><b>Distributed memory:</b> each processor has its own memory and they are connected over a network (cloud computing, distributed rendering). No cache coherence is needed, but data must be exchanged by message passing such as MPI.</p><p><b>Hybrid:</b> shared-memory machines connected in a distributed network, e.g. thousands of multi-core desktops working on one problem. Most "distributed memory" systems are actually hybrids.</p>
+E: Know definition + example + main issue for each.
+
+=== mcq | sub=3.5 | src=gen | marks=1
+Q: How is speedup calculated?
+* Sequential time divided by parallel time || Correct: $T_{\text{sequential}} / T_{\text{parallel}}$.
+- Parallel time divided by sequential time || That gives the inverse (below 1 when parallel is faster).
+- Speedup divided by the number of threads || That is efficiency.
+- FLOPs per cycle times cycles per second || That is single-core FLOPS.
+E: Time with 1 processor ÷ time with N processors.
+
+=== mcq | sub=3.5 | src=gen | marks=1
+Q: A parallel program has an efficiency of 0.5. What does this mean?
+* Half the potential benefit is realized || Correct: the threads deliver half of the ideal speedup.
+- The program runs half as fast as sequential || Efficiency 0.5 can still mean a speedup above 1.
+- Half of the threads crashed during the run || Efficiency says nothing about crashes.
+- The speedup is exactly 0.5 seconds || Speedup is a ratio, not a time.
+E: Slide p. 31: 1.0 = threads fully utilized; 0.5 = only half the potential benefit.
+
+=== mcq | sub=3.5 | src=gen | marks=1
+Q: In <b>strong scaling</b>, what is kept constant as processors are added?
+- The time per processor || Time is what should decrease.
+- The number of threads || Threads are what is increased.
+* The problem size || Correct: fixed problem, more processors, time should fall proportionally.
+- The efficiency value || Efficiency usually drops as you scale.
+E: Slide p. 32.
+
+=== tf | sub=3.5 | src=gen
+Q: To calculate parallel speedup fairly, you should use the best-known algorithm for each system with N processors.
+ANS: true
+E: Slide p. 30: otherwise a weak sequential baseline inflates the speedup.
+
+=== tf | sub=3.5 | src=gen
+Q: FLOPS measure the actual run time of a specific application on a system.
+ANS: false
+FIX: FLOPS measure the peak theoretical performance of a core, microprocessor or system using floating-point operations.
+E: Slide p. 33: FLOPs counted ÷ time; used to compare peak performance in HPC.
+
+=== blank | sub=3.5 | src=gen
+Q: Efficiency = Speedup ÷ the number of ______.
+ANS: threads | processors | threads used | cores
+E: Slide p. 31.
+
+=== calc | sub=3.5 | src=gen | marks=2
+Q: A program takes $60$ s on one processor and $10$ s on $8$ threads. Compute the speedup and the efficiency.
+ANS: Speedup = 6
+ANS: Efficiency = 0.75 ; tol=0.01
+S: <ol class="steps"><li><b>Given:</b> $T_{seq} = 60$ s, $T_{par} = 10$ s, $N = 8$.</li><li><b>Formula:</b> Speedup $= T_{seq}/T_{par}$; Efficiency $=$ Speedup $/N$.</li><li><b>Substitute:</b> Speedup $= 60/10 = 6$.</li><li><b>Compute:</b> Efficiency $= 6/8 = 0.75$.</li></ol>
+E: 75% of the 8 threads' potential is used.
+
+=== calc | sub=3.5 | src=gen | marks=2
+Q: <p>A strong-scaling test of one program gave:</p><table class="data"><thead><tr><th>Threads</th><th>1</th><th>4</th></tr></thead><tbody><tr><td>Time (s)</td><td>36</td><td>12</td></tr></tbody></table><p>Compute the speedup and efficiency on 4 threads, and the efficiency (as a decimal) if the time on 4 threads had been $9$ s.</p>
+ANS: Speedup = 3
+ANS: Efficiency = 0.75 ; tol=0.01
+ANS: Efficiency at 9 s = 1 ; tol=0.01
+S: <ol class="steps"><li><b>Speedup:</b> $36/12 = 3$.</li><li><b>Efficiency:</b> $3/4 = 0.75$.</li><li><b>If 9 s:</b> speedup $36/9 = 4$, efficiency $4/4 = 1$ (perfect, all threads fully used).</li></ol>
+E: Efficiency 1 is the ideal case where speedup equals the number of threads.
+
+=== calc | sub=3.5 | src=gen | marks=3
+Q: A system's cores each perform $8$ FLOPs per cycle at $3$ GHz. Each node has $16$ cores and the system has $50$ nodes. The HPC centre has $2$ identical racks of this system. Compute FLOPS per core, per node, per system and for the racks (all in GFLOPS).
+ANS: Core (GFLOPS) = 24
+ANS: Node (GFLOPS) = 384
+ANS: System (GFLOPS) = 19200
+ANS: Racks (GFLOPS) = 38400
+S: <ol class="steps"><li><b>Core:</b> $8 \times 3\times10^9 = 24\times10^9$ → $24$ GFLOPS.</li><li><b>Node:</b> $24 \times 16 = 384$ GFLOPS.</li><li><b>System:</b> $384 \times 50 = 19{,}200$ GFLOPS ($19.2$ TFLOPS).</li><li><b>Racks:</b> $2 \times 19{,}200 = 38{,}400$ GFLOPS ($38.4$ TFLOPS).</li></ol>
+E: Each level multiplies by one more "per" factor: cores/node, nodes/system, racks.

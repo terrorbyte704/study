@@ -1,0 +1,75 @@
+<h3>A shared variable in parallel execution <span class="src">p. 2</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main(void) {
+    int var = 100;                               // declared OUTSIDE the region → shared
+    printf("Before parallelism, var's address is %p, and value is %d \n", &amp;var, var);
+    #pragma omp parallel for
+    for (int i = 0; i &lt; 4; i++) {
+        printf("var's address in thread %d is %p, and value is %d\n",
+               omp_get_thread_num(), &amp;var, var); // every thread prints the SAME address
+        var = i;                                 // unsynchronized write to the shared var
+    }
+    printf("After parallelism, var's address is %p, and value is %d\n", &amp;var, var);
+    return 0;
+}</code></pre>
+<p>Runnable code: <a href="https://onlinegdb.com/NZGqAxEo6">https://onlinegdb.com/NZGqAxEo6</a></p>
+<h4>What is happening?</h4>
+<ul>
+<li><b>All threads see the same memory address</b> for <code>var</code>; the address before and after the region is the same (<code>0x000000000065FE3C</code> on the slide).</li>
+<li>Each thread reads the initial value (100 in the slide's run) but <b>modifies it without synchronization</b> (no <code>critical</code> or <code>atomic</code>).</li>
+<li>So the <b>final value of var is undefined</b>: it could be <b>0, 1, 2 or 3</b>, depending on which thread wrote last.</li>
+<li>Same variable address, different values because of concurrent modification without synchronization: this is a <b>race condition</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 600 190" width="600" role="img" aria-label="Four threads all write to one shared var cell at address 0x65FE3C; the last write wins">
+<g font-size="12">
+<rect x="20" y="20" width="110" height="30" rx="5" class="f-accent" opacity=".85"/><text x="75" y="40" text-anchor="middle">T0: var = 0</text>
+<rect x="160" y="20" width="110" height="30" rx="5" class="f-warn" opacity=".85"/><text x="215" y="40" text-anchor="middle">T1: var = 1</text>
+<rect x="330" y="20" width="110" height="30" rx="5" class="f-accent2" opacity=".85"/><text x="385" y="40" text-anchor="middle">T2: var = 2</text>
+<rect x="470" y="20" width="110" height="30" rx="5" class="f-hot" opacity=".75"/><text x="525" y="40" text-anchor="middle">T3: var = 3</text>
+<line x1="75" y1="50" x2="280" y2="120" class="s-line" stroke-width="1.6"/><line x1="215" y1="50" x2="290" y2="120" class="s-line" stroke-width="1.6"/><line x1="385" y1="50" x2="310" y2="120" class="s-line" stroke-width="1.6"/><line x1="525" y1="50" x2="320" y2="120" class="s-line" stroke-width="1.6"/>
+<rect x="220" y="120" width="160" height="40" rx="6" class="f-card"/><rect x="220" y="120" width="160" height="40" rx="6" fill="none" class="s-hot" stroke-width="2.5"/><text x="300" y="138" text-anchor="middle" font-weight="700">var @ 0x65FE3C</text><text x="300" y="153" text-anchor="middle" font-size="11">one shared cell</text>
+<text x="300" y="182" text-anchor="middle" font-size="11">final value = whichever thread wrote LAST → 0, 1, 2 or 3</text>
+</g></svg><figcaption>One address, many writers: the result depends on timing (p. 2).</figcaption></figure>
+
+<h3>The implicit data-sharing rules <span class="src">p. 3</span></h3>
+<pre><code class="language-c">int n = 10;                     // outside the region → shared
+int a = 7;                      // outside the region → shared
+#pragma omp parallel for
+for (int i = 0; i &lt; n; i++) {   // loop index → private
+    int b = a + 1;              // declared INSIDE the region → private to each thread
+    // parallel work here
+}</code></pre>
+<table class="compare"><thead><tr><th>Where the variable is declared</th><th>Default attribute</th><th>In the example</th></tr></thead><tbody>
+<tr><td><b>Outside</b> the parallel region</td><td><b>Shared</b> (one copy for all threads)</td><td><code>n</code>, <code>a</code></td></tr>
+<tr><td><b>Inside</b> the region (in the loop or a block scope)</td><td><b>Private</b> (one copy per thread)</td><td><code>b</code></td></tr>
+<tr><td>Loop index of the parallel loop</td><td>Private</td><td><code>i</code></td></tr>
+</tbody></table>
+<ul>
+<li>OpenMP <b>automatically determines</b> how variables are shared based on their <b>scope</b>.</li>
+<li>OpenMP puts <b>no restriction</b> to prevent data races on shared variables: avoiding them is the <b>programmer's responsibility</b>.</li>
+<li>Shared variables add <b>overhead</b> (one instance is shared by many threads), so it is often best to <b>minimize the number of shared variables</b> for good performance.</li>
+</ul>
+<details class="explain"><summary>Explain simply: shared vs private in everyday terms</summary><div>
+<p>A <b>shared</b> variable is the office whiteboard: everyone sees the same board, so if two people write at once, one erases the other. A <b>private</b> variable is each person's own notepad: what you scribble there never affects anybody else. OpenMP decides by location: anything that existed before the team was formed (declared outside) is the whiteboard; anything created inside the parallel code is a personal notepad.</p></div></details>
+
+<h3>Past-final trace: a shared <code>v</code> with <code>schedule(static, 6)</code></h3>
+<pre><code class="language-c">omp_set_num_threads(3);
+#pragma omp parallel
+{
+    #pragma omp for schedule(static, 6)
+    for (i = 0; i &lt; 16; i++)
+        v = i;              // v declared before the region → SHARED
+}
+printf("%d", v);            // what are the potential values of v?</code></pre>
+<div class="worked"><div class="worked-title">🧮 Worked solution</div>
+<ol class="steps"><li><b>Who runs what</b> (static, chunk 6, 3 threads, see Lecture 7): T0 → 0–5, T1 → 6–11, T2 → 12–15.</li>
+<li><b>Inside one thread</b> the iterations run in order, so each thread's <b>last</b> write is its last iteration: T0 writes 5 last, T1 writes 11 last, T2 writes 15 last.</li>
+<li><b>Across threads</b> there is no ordering: any thread may be the last one to touch the shared <code>v</code>.</li>
+<li><b>After the barrier</b> <code>v</code> holds the final write of whichever thread finished last.</li></ol>
+<div class="verdict">Potential values of v: <b>5, 11 or 15</b> (a race on a shared variable, exactly like <code>var</code> on p. 2).</div></div>
+<div class="lab" data-lab="lastwrite"></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The 2022–23 final asked "What are the potential v values?" for this code. The method: (1) split the iterations by the schedule, (2) take each thread's last iteration, (3) the answer is that set. Also expect T/F items: "variables declared outside the parallel region are shared by default", "OpenMP does not prevent data races; the programmer must".</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Answering "v = 15 always" because 15 is the last loop index. That is what <code>lastprivate</code> would guarantee, not a plain shared variable.</li>
+<li>Answering "any value 0–15". Values like 3 are overwritten later by the same thread (T0 still writes 4 and 5 after 3).</li></ul></div>

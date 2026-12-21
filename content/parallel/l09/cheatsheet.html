@@ -1,0 +1,22 @@
+<table class="compare"><thead><tr><th>Attribute</th><th>Copies</th><th>Value at start inside</th><th>Value after the region</th></tr></thead><tbody>
+<tr><td>shared (default for outside vars)</td><td>1, same address</td><td>current value</td><td>last write (race if unsynchronized)</td></tr>
+<tr><td>private</td><td>1 per thread, new address</td><td><b>uninitialized</b> (garbage)</td><td>original, unchanged</td></tr>
+<tr><td>firstprivate</td><td>1 per thread</td><td><b>outer value</b> copied in</td><td>original, unchanged</td></tr>
+<tr><td>lastprivate</td><td>1 per thread</td><td>uninitialized</td><td>value of the <b>sequentially last iteration</b></td></tr>
+<tr><td>reduction(op:v)</td><td>1 per thread</td><td>own private copy</td><td>copies combined with op</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Implicit rules</h4><ul>
+<li>Declared outside → shared; inside → private; loop index → private.</li>
+<li>OpenMP does not prevent races: programmer's job. Minimize shared variables (overhead).</li>
+<li>Shared var=i over 4 iterations → 0, 1, 2 or 3 (undefined).</li>
+<li>static,6 / 3 threads / 16 iters, shared v=i → <b>5, 11, 15</b>.</li></ul></div>
+<div class="tile"><h4>Slide outputs</h4><ul>
+<li>private(i), i=10, inside i=1000 → after: 10.</li>
+<li>shared(x,y)+critical, x=2,y=0, 2 iters → 3/1, 4/2; outside 4, 2.</li>
+<li>shared(x) private(y), y=10 → outside x=4, y=10.</li>
+<li>firstprivate var=13 → inside 13, after 13. var=5 → all threads 5, after 5.</li>
+<li>lastprivate var=i+1, i&lt;5 → 5. var=i*10, i&lt;4 → 30 (inside: garbage).</li>
+<li>default(none) … reduction(+:b), b += 5+i, n=10 → <b>95</b>.</li>
+<li>default(none): list every variable; const vars implicitly shared.</li></ul></div>
+</div>

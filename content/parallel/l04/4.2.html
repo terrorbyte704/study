@@ -1,0 +1,90 @@
+<h3>A formal definition of parallel computing <span class="src">p. 10</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Parallel computing</b> is the act of solving a problem of size $n$ by dividing its domain into $k \ge 2$ parts (with $k \in \mathbb{N}$) and solving them with $p$ <b>physical</b> processors, <b>simultaneously</b>.</p></div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$n$</td><td>integer</td><td>Size of the problem</td></tr>
+<tr><td>$k$</td><td>natural number, at least 2</td><td>Number of parts the domain is divided into</td></tr>
+<tr><td>$p$</td><td>integer</td><td>Number of physical processors solving the parts at the same time</td></tr>
+</tbody></table>
+
+<h3>Decomposing a problem <span class="src">p. 11</span></h3>
+<p>Identifying the <b>type of problem</b> is essential when formulating a parallel algorithm. Let $P_D$ be a problem with domain $D$. If $P_D$ is parallelizable, $D$ can be decomposed into $k$ sub-problems:</p>
+<div class="formula">$$ D = d_1 + d_2 + \cdots + d_k = \sum_{i=1}^{k} d_i $$</div>
+<p>There are two kinds, depending on what the pieces $d_i$ are:</p>
+
+<h3>Data-parallel vs task-parallel problems <span class="src">pp. 12–13</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Data-parallel</h4><p>$D$ is composed of <b>data elements</b>; solving it applies <b>one kernel function</b> $f$ to the whole domain:</p>
+<div class="math-line">$$ f(D) = f(d_1) + f(d_2) + \cdots + f(d_k) = \sum_{i=1}^{k} f(d_i) $$</div></div>
+<div class="tile"><h4>Task-parallel</h4><p>$D$ is composed of <b>functions</b>; solving it applies <b>each function</b> to a <b>common stream of data</b> $S$:</p>
+<div class="math-line">$$ D(S) = d_1(S) + d_2(S) + \cdots + d_k(S) = \sum_{i=1}^{k} d_i(S) $$</div></div>
+</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$d_i$</td><td>data chunk (data-parallel) or function (task-parallel)</td><td>The $i$-th piece of the domain</td></tr>
+<tr><td>$f(\cdot)$</td><td>function</td><td>The kernel: the <b>same</b> operation applied to every data chunk</td></tr>
+<tr><td>$S$</td><td>data stream</td><td>The <b>common</b> input that every function $d_i$ processes</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 680 200" width="680" role="img" aria-label="Data parallel: one function f applied to four data chunks. Task parallel: four different functions applied to one stream S">
+<text x="165" y="20" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">Data-parallel: same f, different data</text>
+<g font-size="11" text-anchor="middle">
+<rect x="20" y="40" width="60" height="28" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="50" y="59">d1</text>
+<rect x="95" y="40" width="60" height="28" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="125" y="59">d2</text>
+<rect x="170" y="40" width="60" height="28" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="200" y="59">d3</text>
+<rect x="245" y="40" width="60" height="28" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="275" y="59">d4</text>
+<rect x="20" y="100" width="60" height="28" rx="5" class="f-accent" opacity=".3"/><text x="50" y="119">f</text>
+<rect x="95" y="100" width="60" height="28" rx="5" class="f-accent" opacity=".3"/><text x="125" y="119">f</text>
+<rect x="170" y="100" width="60" height="28" rx="5" class="f-accent" opacity=".3"/><text x="200" y="119">f</text>
+<rect x="245" y="100" width="60" height="28" rx="5" class="f-accent" opacity=".3"/><text x="275" y="119">f</text>
+<line x1="50" y1="68" x2="50" y2="100" class="s-line"/><line x1="125" y1="68" x2="125" y2="100" class="s-line"/><line x1="200" y1="68" x2="200" y2="100" class="s-line"/><line x1="275" y1="68" x2="275" y2="100" class="s-line"/>
+<text x="165" y="160" class="f-accent">→ ideal for the GPU</text>
+</g>
+<text x="515" y="20" text-anchor="middle" font-size="13" font-weight="700" class="f-warn">Task-parallel: different functions, one stream</text>
+<g font-size="11" text-anchor="middle">
+<rect x="395" y="40" width="240" height="28" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="515" y="59">common data stream S</text>
+<rect x="380" y="100" width="56" height="28" rx="5" class="f-warn" opacity=".3"/><text x="408" y="119">d1(S)</text>
+<rect x="446" y="100" width="56" height="28" rx="5" class="f-warn" opacity=".3"/><text x="474" y="119">d2(S)</text>
+<rect x="512" y="100" width="56" height="28" rx="5" class="f-warn" opacity=".3"/><text x="540" y="119">d3(S)</text>
+<rect x="578" y="100" width="56" height="28" rx="5" class="f-warn" opacity=".3"/><text x="606" y="119">d4(S)</text>
+<line x1="515" y1="68" x2="408" y2="100" class="s-line"/><line x1="515" y1="68" x2="474" y2="100" class="s-line"/><line x1="515" y1="68" x2="540" y2="100" class="s-line"/><line x1="515" y1="68" x2="606" y2="100" class="s-line"/>
+<text x="515" y="160" class="f-warn">→ best suited for the CPU</text>
+</g>
+</svg><figcaption>Data-parallel = many data pieces, one kernel; task-parallel = many functions, one shared data stream.</figcaption></figure>
+<details class="explain"><summary>Explain simply: the two sums</summary><div>
+<p><b>Data-parallel:</b> 1,000 exam papers to mark with the <b>same</b> answer key. Split the pile into 4 stacks and give each stack to a marker. Every marker does the same job (the kernel <i>f</i>) on different papers.</p>
+<p><b>Task-parallel:</b> one video file (the stream <i>S</i>) needs a thumbnail, subtitles, compression and a virus scan. Four <b>different</b> jobs each take the same file.</p>
+<p>The "+" just means "put the partial results together".</p></div></details>
+<div class="worked"><div class="worked-title">🧮 Worked example: classify the problem</div>
+<ol class="steps">
+<li><b>Brighten every pixel of a 4K image:</b> the domain is data (pixels), one kernel "add brightness" applied to every chunk → <b>data-parallel</b> (GPU).</li>
+<li><b>On one stock-price stream, compute the average, the maximum and a trend line:</b> the domain is three functions applied to the same stream → <b>task-parallel</b> (CPU).</li>
+<li><b>Simulate the motion of millions of particles with the same physics law:</b> computational physics, one law per particle → <b>data-parallel</b> (GPU).</li>
+</ol>
+<div class="verdict">Ask: "Are the pieces data with one function, or functions with one data stream?"</div></div>
+
+<h3>CPU or GPU? <span class="src">p. 14</span></h3>
+<table class="compare"><thead><tr><th></th><th>Data-parallel problems</th><th>Task-parallel problems</th></tr></thead><tbody>
+<tr><td>Best hardware</td><td><b>GPU</b></td><td><b>CPU</b></td></tr>
+<tr><td>Why</td><td>GPU architecture works best when <b>all threads execute the same instructions on different data</b></td><td>CPU architecture allows <b>different tasks to be executed on each thread</b></td></tr>
+<tr><td>Typical example</td><td><b>Computational physics</b> problems (often data-parallel → massive GPU parallelization)</td><td>Different independent jobs on the same data</td></tr>
+</tbody></table>
+
+<h3>Parallel programming: the fork–join picture <span class="src">p. 15</span></h3>
+<figure class="fig"><svg viewBox="0 0 680 170" width="680" role="img" aria-label="Master thread runs sequential parts, forks into parallel regions of several threads, joins back; one region contains a nested parallel region">
+<line x1="10" y1="85" x2="670" y2="85" class="s-hot" stroke-width="3"/>
+<text x="40" y="75" font-size="10.5" class="f-hot">master thread</text>
+<g fill="none" class="s-accent" stroke-width="2">
+<path d="M120 85 L150 55 L230 55 L260 85"/><path d="M120 85 L150 70 L230 70 L260 85"/><path d="M120 85 L150 100 L230 100 L260 85"/><path d="M120 85 L150 115 L230 115 L260 85"/>
+<path d="M330 85 L360 50 L460 50 L490 85"/><path d="M330 85 L360 68 L460 68 L490 85"/><path d="M330 85 L360 102 L460 102 L490 85"/><path d="M330 85 L360 120 L460 120 L490 85"/>
+</g>
+<g fill="none" class="s-warn" stroke-width="1.6"><path d="M380 50 L395 38 L425 38 L440 50"/><path d="M380 50 L395 28 L425 28 L440 50"/></g>
+<rect x="110" y="40" width="160" height="90" rx="8" fill="none" class="s-muted" stroke-dasharray="4 3"/>
+<rect x="320" y="20" width="180" height="110" rx="8" fill="none" class="s-muted" stroke-dasharray="4 3"/>
+<text x="190" y="150" text-anchor="middle" font-size="11">parallel region</text><text x="410" y="150" text-anchor="middle" font-size="11">parallel region</text>
+<text x="452" y="34" font-size="10" class="f-warn">nested</text>
+<g font-size="10.5" text-anchor="middle" class="t-muted"><text x="60" y="110">sequential</text><text x="295" y="110">sequential</text><text x="580" y="110">sequential</text></g>
+</svg><figcaption>Slide p. 15: a master thread (red) runs the sequential parts and forks a team of threads for each parallel region; regions can be nested.</figcaption></figure>
+<p>A parallel program alternates <b>sequential parts</b> (only the master thread) and <b>parallel regions</b> (a team of threads), and a parallel region may contain a <b>nested parallel region</b>. This is exactly the OpenMP model used later in the course.</p>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Swapping the formulas: data-parallel applies <b>one</b> $f$ to many $d_i$; task-parallel applies many $d_i$ (functions) to <b>one</b> $S$.</li>
+<li>Assigning task-parallel problems to the GPU: the slide says they are best suited for the <b>CPU</b>.</li>
+<li>Forgetting $k \ge 2$ and <b>physical</b> processors in the definition.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>MCQ: "A problem where one kernel is applied to every data element is…" → data-parallel; "Which hardware suits task-parallel problems and why?" → CPU, because different tasks can run on each thread. T/F on the definition ($k \ge 2$ parts, $p$ physical processors, simultaneously).</p></div>

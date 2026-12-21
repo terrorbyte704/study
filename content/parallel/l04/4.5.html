@@ -1,0 +1,77 @@
+<h3>Granularity: computation vs communication <span class="src">p. 29</span></h3>
+<p><b>Granularity</b> is the ratio of <b>computation</b> (the actual work done by each process or thread) to <b>communication</b> (the overhead of coordination, data sharing or synchronization between processes or threads).</p>
+<p>Formally: the ratio of <b>computation time</b> (time to perform a task's computation) to <b>communication time</b> (time to exchange data between processors):</p>
+<div class="formula">$$ G = \frac{T_{comp}}{T_{comm}} $$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$G$</td><td>ratio (no unit)</td><td>Granularity of the task</td></tr>
+<tr><td>$T_{comp}$</td><td>time (s)</td><td>Computation time: useful work (calculations, processing data)</td></tr>
+<tr><td>$T_{comm}$</td><td>time (s)</td><td>Communication time: sending data between threads, waiting for synchronization</td></tr>
+</tbody></table>
+
+<h3>Measuring granularity in practice <span class="src">p. 30</span></h3>
+<p>Quantify (1) <b>computation time</b> and (2) <b>communication time</b> by <b>profiling</b>. Tools: <code>MPI_Wtime()</code>, OpenMP timers, and profilers such as <b>Vampir, Intel VTune, Valgrind</b>.</p>
+<ul>
+<li><b>Higher $G$</b> → more time on computation relative to communication → typically <b>better parallel performance</b> (less synchronization/data-transfer overhead).</li>
+<li>Higher value → <b>coarse-grained</b> parallelism (computation dominates). Lower value → <b>fine-grained</b> parallelism (communication plays a larger role).</li>
+</ul>
+<h4>Boundary cases</h4>
+<table class="compare"><thead><tr><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$G$ much larger than 1</td><td>Computation dominates: coarse-grained, little overhead</td></tr>
+<tr><td>$G = 1$</td><td>As much time communicating as computing: half of each task's time is overhead</td></tr>
+<tr><td>$G$ below 1</td><td>Communication dominates: very fine-grained, overhead outweighs the work</td></tr>
+<tr><td>$T_{comm} \to 0$</td><td>$G$ grows without limit: tasks almost never need to talk (ideal for parallelism)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Worked example: compare two decompositions</div>
+<ol class="steps">
+<li><b>Given:</b> Version A: each task computes for $40$ ms and communicates for $5$ ms. Version B: each task computes for $3$ ms and communicates for $6$ ms.</li>
+<li><b>Formula:</b> $G = T_{comp} / T_{comm}$.</li>
+<li><b>Substitute:</b> <div class="math-line">$$ G_A = \frac{40}{5} = 8 \qquad G_B = \frac{3}{6} = 0.5 $$</div></li>
+<li><b>Interpret:</b> A is <b>coarse-grained</b> (computation dominates); B is <b>fine-grained</b> (it spends twice as long communicating as computing).</li>
+</ol>
+<div class="verdict">Answer: $G_A = 8$ (coarse), $G_B = 0.5$ (fine). A will typically give better parallel performance.</div></div>
+<details class="explain"><summary>Explain simply: granularity with a group project</summary><div>
+<p>Splitting a report among friends: if each friend writes a whole chapter alone (lots of work, one short meeting), work dominates talking: <b>coarse grain</b>, high $G$. If each friend writes one sentence and must check with the others after every sentence, the group spends more time talking than writing: <b>fine grain</b>, low $G$.</p></div></details>
+<div class="lab" data-lab="granularity"></div>
+
+<h3>Coarse grain vs fine grain <span class="src">p. 31</span></h3>
+<p>Granularity is a <b>qualitative</b> measure of the ratio of computation to communication.</p>
+<figure class="fig"><svg viewBox="0 0 660 190" width="660" role="img" aria-label="Timeline: coarse grain has long compute blocks with few communication events; fine grain has many short compute blocks with frequent communication">
+<text x="20" y="22" font-size="12" font-weight="700" class="f-accent">Coarse grain: large tasks, rare communication</text>
+<rect x="20" y="34" width="250" height="26" class="f-accent" opacity=".45"/><rect x="270" y="34" width="20" height="26" class="f-hot" opacity=".7"/><rect x="290" y="34" width="250" height="26" class="f-accent" opacity=".45"/><rect x="540" y="34" width="20" height="26" class="f-hot" opacity=".7"/>
+<text x="145" y="52" text-anchor="middle" font-size="11">compute</text><text x="415" y="52" text-anchor="middle" font-size="11">compute</text>
+<text x="20" y="102" font-size="12" font-weight="700" class="f-warn">Fine grain: many small tasks, frequent communication</text>
+<g>
+<rect x="20" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="60" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="80" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="120" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="140" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="180" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="200" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="240" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="260" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="300" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="320" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="360" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="380" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="420" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="440" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="480" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+<rect x="500" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="540" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
+</g>
+<rect x="20" y="164" width="14" height="12" class="f-accent" opacity=".45"/><text x="40" y="174" font-size="11">computation</text>
+<rect x="140" y="164" width="14" height="12" class="f-hot" opacity=".7"/><text x="160" y="174" font-size="11">communication / synchronization</text>
+</svg><figcaption>Same total work: fine grain pays the communication cost many more times.</figcaption></figure>
+<table class="compare"><thead><tr><th></th><th>Coarse grain</th><th>Fine grain</th></tr></thead><tbody>
+<tr><td>Work between communication events</td><td><b>Relatively large</b></td><td><b>Relatively small</b></td></tr>
+<tr><td>How the program is split</td><td>Into <b>large tasks</b>; a large amount of computation in each processor</td><td>Into a <b>large number of small tasks</b>, assigned individually to many processors</td></tr>
+<tr><td>Granularity $G$</td><td>High</td><td>Low</td></tr>
+<tr><td>Advantage</td><td><b>Low communication and synchronization overhead</b></td><td>Work spread over many processors (easier to balance the load)</td></tr>
+<tr><td>Disadvantage</td><td>Possible <b>load imbalance</b>: some tasks process the bulk of the data while others are idle</td><td>High communication overhead; may <b>not scale</b> (Lecture 3, scalability)</td></tr>
+</tbody></table>
+
+<h3>Coordination in cores <span class="src">p. 38</span></h3>
+<p>Cores usually need to <b>coordinate</b> their work. Three kinds of coordination:</p>
+<div class="grid">
+<div class="tile"><h4>Communication</h4><p>One or more cores <b>send their current partial sums</b> to another core.</p></div>
+<div class="tile"><h4>Load balancing</h4><p><b>Share the work evenly</b> among the cores so that one is not heavily loaded.</p></div>
+<div class="tile"><h4>Synchronization</h4><p>Each core works at its own pace, so make sure cores <b>do not get too far ahead</b> of the rest.</p></div>
+</div>
+<p>Tools like <b>timing outputs</b> and <b>profiling</b> help identify performance bottlenecks related to these issues and suggest improvements.</p>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Higher $G$ = <b>coarse</b>, lower $G$ = <b>fine</b>. Don't flip the formula: computation is on top.</li>
+<li>Coarse grain's risk is <b>load imbalance</b>; its benefit is <b>low overhead</b>.</li>
+<li>Load balancing = even work; synchronization = keeping pace; communication = sending partial results.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Very likely: "Compare coarse-grained and fine-grained parallelism" (essay), "$T_{comp}$ = 20 ms, $T_{comm}$ = 4 ms → G?" (5, coarse), T/F "a higher granularity value indicates fine-grained parallelism" (False), and matching the three coordination terms.</p></div>

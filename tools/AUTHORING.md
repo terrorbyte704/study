@@ -38,6 +38,7 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
 | `<id>.html` | one HTML fragment per sub-lesson (no `<html>`/`<body>`, no `<h1>`, no `.callout.intuition`; start directly with `<h3>`). |
 | `cards.txt` | key-fact flashcards (format below). 3–6 per sub-lesson for A, 2–4 for B, 1–2 for C. |
 | `cheatsheet.html` | the lecture's one-page summary: all formulas (with when to use), comparison tables, must-know lists. Dense; no intuition boxes. |
+| `review.html` | optional chapter review shown on the ⚡ Chapter Review page: how the chapter is examined (with past-final ids), one-line must-knows, formulas/code to memorise, comparisons, True/False traps, answer templates for likely essays, a 60-second checklist. Uses only facts already in the lecture. `<h3>` sections only (each gets a 🔖 bookmark button). Model: `content/ai/l04/review.html`. |
 | `labs.js` | optional interactive practice for formulas (see Labs). |
 | `img/` | only real figures you cropped via `tools\slides.ps1` (JPEG/PNG/WebP, ≤900px wide), referenced as `src="img/name.jpg"`. |
 

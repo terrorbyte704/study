@@ -1,0 +1,44 @@
+<div class="grid two">
+<div class="tile"><h4>Basics</h4><ul>
+<li>OpenMP = Open spec for Multi-Processing; shared-memory, high-level, portable, "light" syntax, needs compiler support (C/Fortran).</li>
+<li>Directives ~80 % · library calls ~19 % · env vars ~1 %.</li>
+<li>Will: serial/parallel regions, hide stack management, sync constructs. Will NOT: detect dependencies, guarantee speedup, prevent data races.</li>
+<li>Cores vs logical processors: 4 / 8 → hyperthreading; threads ≈ logical processors.</li>
+<li>Compile: <code>g++ -fopenmp f.cpp -o f</code>; <code>_OPENMP</code> macro defined when enabled.</li>
+<li><code>#pragma omp directive [clause …]</code>; parallel pragma → every thread runs the whole block.</li></ul></div>
+<div class="tile"><h4>Runtime routines</h4><ul>
+<li><code>omp_get_thread_num()</code> my ID (master 0) · <code>omp_get_num_threads()</code> team size (1 in serial part)</li>
+<li><code>omp_set_num_threads(n)</code> · <code>omp_get_num_procs()</code> processors · <code>omp_get_max_threads()</code></li>
+<li><code>omp_set_dynamic / omp_get_dynamic</code> · <code>omp_set_nested(1)</code> · <code>omp_in_parallel()</code></li>
+<li><code>omp_get_wtime()</code>: elapsed = end − start (seconds)</li>
+<li><code>omp_set_num_threads(omp_get_num_procs());</code></li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>Clause</th><th>Copies</th><th>Start</th><th>End</th></tr></thead><tbody>
+<tr><td>shared</td><td>1</td><td>existing</td><td>last write (race risk)</td></tr>
+<tr><td>private</td><td>per thread</td><td><b>uninitialized</b></td><td>not copied out</td></tr>
+<tr><td>firstprivate</td><td>per thread</td><td><b>outer value</b></td><td>not copied out</td></tr>
+<tr><td>lastprivate</td><td>per thread</td><td>uninitialized</td><td><b>last iteration</b> copied out</td></tr>
+<tr><td>reduction(op:v)</td><td>per thread</td><td>own copy</td><td>copies <b>combined</b> (+ * &amp; | ^)</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Construct</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>atomic</code></td><td>one scalar update; var op= expr, var++, var--; expr not atomic; cheapest</td></tr>
+<tr><td><code>critical [name]</code></td><td>one thread at a time; global; unnamed = whole program, named = same name only</td></tr>
+<tr><td>locks</td><td>init → set (acquire) → unset (release) → destroy; test = try without waiting; fine-grained</td></tr>
+<tr><td><code>barrier</code></td><td>all threads wait until every thread arrives</td></tr>
+<tr><td><code>sections / section</code></td><td>independent blocks, each run once by one thread</td></tr>
+<tr><td><code>parallel if(expr)</code> · <code>num_threads(k)</code></td><td>disable parallelism for small inputs · k threads for this region</td></tr>
+<tr><td><code>single</code></td><td><b>any one</b> thread; others <b>wait</b></td></tr>
+<tr><td><code>master</code></td><td><b>thread 0</b>; others <b>don't wait</b></td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Fork-join &amp; pools</h4><ul>
+<li>Master forks a team at a parallel region; implicit barrier at the end; only master continues.</li>
+<li>Default threads = cores. Workers spin waiting for next fork.</li>
+<li>Thread pool: created once, reused (queue → pool → execute → free again). Excess threads → context-switch overhead.</li>
+<li>Lines: serial ×1, region × threads. Slide p. 39 → 13 lines.</li></ul></div>
+<div class="tile"><h4>Nested &amp; numbers</h4><ul>
+<li><code>omp_set_nested(1)</code>; inner IDs restart at 0; inner lines = outer × inner.</li>
+<li>Use for matrix multiplication, QuickSort, multi-level simulations; too many levels → more joins, contention.</li>
+<li>reduction sum of 0..N−1 = N(N−1)/2 (100 → 4950). Sum of IDs = T(T−1)/2 (8 → 28).</li>
+<li>Camel: "This has camel has camel a hump".</li></ul></div>
+</div>

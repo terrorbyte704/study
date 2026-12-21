@@ -1,0 +1,66 @@
+<h3>Why parallel computers? <span class="src">pp. 8–9</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Parallelism</b> = doing multiple things at a time. The "things" can be <b>instructions, operations, or tasks</b>.</p></div>
+<table class="compare"><thead><tr><th>Goal</th><th>What the slide says</th></tr></thead><tbody>
+<tr><td><b>Main goal: improve performance</b></td><td>Reduce <b>execution time</b> or raise <b>task throughput</b>. The execution time of a program is governed by <b>Amdahl's Law</b> (covered in Lecture 11).</td></tr>
+<tr><td>Reduce power consumption</td><td><b>4N units at frequency F/4</b> consume less power than <b>N units at frequency F</b>.</td></tr>
+<tr><td>Improve cost efficiency &amp; scalability, reduce complexity</td><td>It is <b>harder to design a single unit</b> that performs as well as <b>N simpler units</b>.</td></tr>
+<tr><td>Improve dependability</td><td><b>Redundant execution in space</b> (several units compute the same thing, so one failure can be detected or tolerated).</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: the slide asks "why?" — why do many slow units use less power?</summary><div>
+<p>Both set-ups do the same amount of work per second: four times as many units, each running at a quarter of the speed.</p>
+<div class="math-line">$$ 4N \times \tfrac{F}{4} = N \times F $$</div>
+<p>But a chip's power does not grow in step with its speed: to run faster, a chip also needs a higher voltage, and power rises with the <b>square</b> of the voltage. So one fast unit pays a big "speed penalty" in power, while many slow units can run at a low voltage. It is like four people walking calmly versus one person sprinting the same total distance: the sprinter burns far more energy.</p></div></details>
+
+<h3>Task-level parallelism: creating tasks <span class="src">pp. 10, 13</span></h3>
+<p>There are two ways to get tasks to run in parallel (slide p. 13 repeats p. 10):</p>
+<figure class="fig"><svg viewBox="0 0 680 210" width="680" role="img" aria-label="Two ways to create tasks: partition one problem into threads, or run many independent processes">
+<rect x="10" y="10" width="320" height="190" rx="10" class="f-card"/><rect x="10" y="10" width="320" height="190" rx="10" fill="none" class="s-accent" stroke-width="2"/>
+<text x="170" y="32" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">① Partition ONE problem</text>
+<rect x="110" y="44" width="120" height="30" rx="6" fill="none" class="s-line" stroke-width="2"/><text x="170" y="64" text-anchor="middle" font-size="12">single problem</text>
+<line x1="140" y1="74" x2="70" y2="100" class="s-line" stroke-width="1.6"/><line x1="170" y1="74" x2="170" y2="100" class="s-line" stroke-width="1.6"/><line x1="200" y1="74" x2="270" y2="100" class="s-line" stroke-width="1.6"/>
+<rect x="35" y="100" width="70" height="26" rx="5" fill="none" class="s-accent" stroke-width="1.6"/><text x="70" y="118" text-anchor="middle" font-size="11">thread 1</text>
+<rect x="135" y="100" width="70" height="26" rx="5" fill="none" class="s-accent" stroke-width="1.6"/><text x="170" y="118" text-anchor="middle" font-size="11">thread 2</text>
+<rect x="235" y="100" width="70" height="26" rx="5" fill="none" class="s-accent" stroke-width="1.6"/><text x="270" y="118" text-anchor="middle" font-size="11">thread 3</text>
+<text x="170" y="150" text-anchor="middle" font-size="11">Explicit: parallel programming</text>
+<text x="170" y="166" text-anchor="middle" font-size="11">Implicit: thread-level speculation</text>
+<text x="170" y="188" text-anchor="middle" font-size="11" class="f-accent">✔ speeds up the single task</text>
+<rect x="350" y="10" width="320" height="190" rx="10" class="f-card"/><rect x="350" y="10" width="320" height="190" rx="10" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="510" y="32" text-anchor="middle" font-size="13" font-weight="700" class="f-accent2">② Run MANY independent tasks</text>
+<rect x="375" y="52" width="80" height="26" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="415" y="70" text-anchor="middle" font-size="11">process A</text>
+<rect x="470" y="52" width="80" height="26" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="510" y="70" text-anchor="middle" font-size="11">process B</text>
+<rect x="565" y="52" width="80" height="26" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="605" y="70" text-anchor="middle" font-size="11">process C</text>
+<text x="510" y="110" text-anchor="middle" font-size="11">batch simulations, different users,</text>
+<text x="510" y="126" text-anchor="middle" font-size="11">cloud computing workloads</text>
+<text x="510" y="188" text-anchor="middle" font-size="11" class="f-hot">✘ does NOT speed up a single task</text>
+</svg><figcaption>Slide p. 10: partition a problem into related threads, or run many independent processes together.</figcaption></figure>
+<table class="compare"><thead><tr><th>Approach</th><th>How</th><th>Easy when…</th><th>Hard / limitation</th></tr></thead><tbody>
+<tr><td rowspan="2"><b>Partition a single problem</b> into multiple <b>related</b> tasks (threads)</td><td><b>Explicitly</b>: parallel programming</td><td>Tasks are natural in the problem, e.g. <b>web/database queries</b></td><td>Difficult when natural task boundaries are unclear</td></tr>
+<tr><td><b>Transparently/implicitly</b>: <b>thread-level speculation</b></td><td colspan="2">Partition a single thread <b>speculatively</b> (hardware/compiler guesses which parts are independent)</td></tr>
+<tr><td><b>Run many independent tasks</b> (processes) together</td><td>Just run them side by side</td><td>There are many processes: batch simulations, different users, cloud workloads</td><td><b>Does not improve the performance of a single task</b></td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: "thread-level speculation"</summary><div>
+<p>"Speculation" means guessing ahead. The system takes one ordinary sequential program and <b>guesses</b> that two parts of it don't depend on each other, so it runs them at the same time. If the guess turns out wrong, it throws away the wrong work and redoes it. The programmer didn't write any parallel code: the splitting happened behind the scenes, which is why it is called implicit or transparent.</p></div></details>
+
+<h3>Types of parallelism and how to exploit them <span class="src">p. 11</span></h3>
+<table class="compare"><thead><tr><th>Type</th><th>What runs in parallel</th><th>How it is exploited</th></tr></thead><tbody>
+<tr><td><b>Instruction-Level Parallelism (ILP)</b></td><td>Different <b>instructions within a stream</b></td><td>Pipelining, out-of-order execution, speculative execution, VLIW</td></tr>
+<tr><td><b>Data Parallelism</b></td><td>Different <b>pieces of data</b> operated on in parallel</td><td><b>SIMD</b>: vector processing, array processing</td></tr>
+<tr><td><b>Task-Level Parallelism</b></td><td>Different <b>tasks/threads</b></td><td><b>Multithreading</b>, <b>multiprocessing</b></td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: the three types with a kitchen</summary><div>
+<ul><li><b>Instruction-level:</b> one cook overlaps the steps of a single recipe (chops onions while the water boils).</li>
+<li><b>Data:</b> the <b>same</b> action on many items at once: one machine peels 8 potatoes in one go (SIMD = Single Instruction, Multiple Data).</li>
+<li><b>Task:</b> different cooks prepare <b>different dishes</b> at the same time (threads or processes).</li></ul></div></details>
+
+<h3>Parallelism granularity (levels) <span class="src">p. 12</span></h3>
+<p>Parallelism can be implemented at various levels, from smallest to largest:</p>
+<div class="grid">
+<div class="tile"><h4>Bit-level</h4><p>Processing <b>multiple bits of data</b> at once (e.g. a 64-bit adder adds 64 bits in one step).</p></div>
+<div class="tile"><h4>Instruction-level</h4><p>Executing different instructions <b>from the same instruction stream</b> in parallel.</p></div>
+<div class="tile"><h4>Task-level</h4><p>Executing <b>separate instruction streams</b> in parallel.</p></div>
+</div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Instruction-level = <b>same</b> stream; task-level = <b>separate</b> streams. Swapping these is the classic trap.</li>
+<li>SIMD/vector processing belongs to <b>data</b> parallelism, not task parallelism.</li>
+<li>Running many independent processes raises throughput but <b>does not speed up one single task</b>.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect MCQs matching a technique to its type (pipelining/VLIW → ILP; vector/array processing → data; multithreading → task), "which level executes separate instruction streams?" → task-level, and T/F on the power goal (4N units at F/4 use less power than N at F).</p></div>

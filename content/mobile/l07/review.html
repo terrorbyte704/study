@@ -1,0 +1,101 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is 30 marks, mostly MCQ, fill-in-the-blank and short code. Recollected 2018–2023 finals asked fragments every time in small pieces: <b>definitions</b> (onCreateView, the Fragment subclass list), <b>onAttach / onDetach blanks</b>, and a <b>2-mark "add / remove a fragment" code question</b>. Expect <b>2–3 one-mark items plus one short code answer</b>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>onCreateView</td><td>Definition: <b>creates and returns the fragment's view hierarchy</b></td><td>2018–2023 (Q-defs)</td></tr>
+<tr><td>Fragment subclasses</td><td>Definitions table / MCQ: DialogFragment, ListFragment, PreferenceFragment, WebViewFragment</td><td>2018–2023 (Q-defs)</td></tr>
+<tr><td>onAttach</td><td>Blank: called once the fragment is <b>associated with its activity</b></td><td>2018–2023 (Q-onattach)</td></tr>
+<tr><td>onDetach</td><td>Blank: called <b>immediately prior to</b> the fragment no longer being associated with its activity</td><td>2018–2023 (Q-ondetach)</td></tr>
+<tr><td>Add / remove at run time</td><td>Code (2 marks): FragmentManager → beginTransaction → add / remove → commit, comment each line</td><td>2018–2023 (Q-fragadd)</td></tr>
+<tr><td>Complete the line</td><td>Blank: <code>inflater.inflate(...)</code>, <code>man.beginTransaction()</code>, missing <code>commit()</code></td><td>likely (twin questions)</td></tr>
+<tr><td>Lifecycle order</td><td>MCQ / essay: callbacks in order with one line each</td><td>likely</td></tr>
+<tr><td>Static vs dynamic</td><td>Short essay (2 marks)</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>A <b>fragment</b> is a modular, reusable portion of an activity's UI ("sub activity") with its <b>own lifecycle, own layout, own input events</b>.</li>
+<li>Primary advantage: easy creation of <b>dynamic, flexible UI designs</b> (tablet = two panes in one activity; handset = two activities, one fragment each).</li>
+<li>Introduced in <b>Android 3.0 (API level 11)</b>.</li>
+<li>Its lifecycle is <b>partially connected</b> to the activity: activity paused / stopped / destroyed ⇒ its fragments too.</li>
+<li>Fragments can be <b>added or removed while the activity runs</b> and reused in several activities.</li>
+<li>Fragments are <b>not declared in the manifest</b>; a fragment can also be an invisible worker with no UI.</li>
+<li>Four steps: <b>extend Fragment</b> → provide appearance (XML/Java) → <b>override onCreateView</b> → use it in XML or Java.</li>
+<li>Static = <code>&lt;fragment android:name="pkg.Class"&gt;</code> in the layout; dynamic = empty container filled by a <b>FragmentTransaction</b>.</li>
+<li>A transaction does nothing until <b>commit()</b>; without <b>addToBackStack()</b> a replaced fragment is <b>destroyed</b>.</li>
+</ul>
+
+<h3>📐 Key code lines and callbacks to write from memory</h3>
+<pre><code class="language-java">// inside onCreateView
+return inflater.inflate(R.layout.my_fragment, container, false);
+
+// dynamic fragment
+FragmentManager man = getSupportFragmentManager();
+FragmentTransaction t = man.beginTransaction();
+t.add(R.id.fragment_container, new FragmentOne());     // or replace(...) / remove(f)
+t.addToBackStack(null);                                 // optional: Back can resume it
+t.commit();                                             // nothing happens before this</code></pre>
+<table class="compare"><thead><tr><th>Creation callback</th><th>Meaning</th><th>Teardown pair</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>onAttach</td><td>associated with the activity</td><td>onDetach</td><td>just before no longer associated</td></tr>
+<tr><td>onCreate</td><td>initial creation</td><td>onDestroy</td><td>final cleanup of state</td></tr>
+<tr><td>onCreateView</td><td>create + return view hierarchy</td><td>onDestroyView</td><td>clean up view resources</td></tr>
+<tr><td>onActivityCreated</td><td>activity's onCreate done (deprecated → onViewCreated)</td><td>—</td><td>—</td></tr>
+<tr><td>onStart</td><td>visible</td><td>onStop</td><td>not visible</td></tr>
+<tr><td>onResume</td><td>interacting</td><td>onPause</td><td>not interacting</td></tr>
+</tbody></table>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Static fragment</th><th>Dynamic fragment</th></tr></thead><tbody>
+<tr><td>Where</td><td><code>&lt;fragment&gt;</code> tag in the activity layout XML</td><td>Java class placed into a container (e.g. FrameLayout) at run time</td></tr>
+<tr><td>Managed by</td><td>Layout inflation (becomes a ViewGroup)</td><td>FragmentManager + FragmentTransaction</td></tr>
+<tr><td>Change at run time</td><td>No, fixed</td><td>Yes: add / replace / remove, back stack</td></tr>
+<tr><td>Good for</td><td>Static layouts per screen size</td><td>Flexible UIs; stays consistent on rotation</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>A fragment's lifecycle is completely independent of its activity.</td><td>It is <b>partially connected</b>: activity paused ⇒ fragments paused.</td></tr>
+<tr><td>Every fragment must be declared in AndroidManifest.xml.</td><td>Fragments are <b>not</b> registered in the manifest.</td></tr>
+<tr><td>A fragment's UI is built in onCreate, like an activity.</td><td>The UI is built in <b>onCreateView</b> and destroyed in <b>onDestroyView</b>.</td></tr>
+<tr><td>The order is onCreate → onAttach → onCreateView.</td><td><b>onAttach</b> comes first; <b>onDetach</b> comes last.</td></tr>
+<tr><td>onDestroyView does the final cleanup of the fragment's state.</td><td>That is <b>onDestroy</b>; onDestroyView cleans up view resources.</td></tr>
+<tr><td>After replace(), the old fragment can always come back with Back.</td><td>Only with <b>addToBackStack()</b>; otherwise it is destroyed.</td></tr>
+<tr><td><code>android:name</code> in the tag is the fragment's layout file.</td><td>It is the <b>full class name</b> of the fragment.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Write the code to add FragmentOne to R.id.fragment_container at run time, then remove it. Comment each line." (2 marks)</summary><div>
+<pre><code class="language-java">FragmentManager man = getSupportFragmentManager();          // get the activity's fragment manager
+FragmentTransaction t = man.beginTransaction();             // begin a set of changes
+t.add(R.id.fragment_container, new FragmentOne());          // put FragmentOne into the container
+t.commit();                                                 // apply the transaction
+Fragment f = man.findFragmentById(R.id.fragment_container); // get the fragment in the container
+FragmentTransaction t2 = man.beginTransaction();            // new transaction
+t2.remove(f);                                               // remove it from the activity
+t2.commit();                                                // apply</code></pre>
+<ul><li>beginTransaction is called on the <b>manager</b>; add / remove / commit on the <b>transaction</b>.</li>
+<li>The first argument of add is the <b>container id</b>, not the fragment's layout.</li></ul></div></details>
+<details class="explain"><summary>"What is a fragment? Why does Android need fragments? List its properties." (2 marks)</summary><div>
+<ul>
+<li>A modular, reusable portion of an activity's UI and behaviour (a "sub activity").</li>
+<li>Why: an activity is only a container for views and a phone design looks too simple on a tablet; fragments let the same pieces form a multi-pane tablet UI or separate phone screens.</li>
+<li>Properties: own lifecycle (partially tied to the activity), own layout, own input events, can be added or removed while the activity runs.</li>
+<li>Reusable in several activities; the activity is structured as a collection of fragments.</li>
+</ul></div></details>
+<details class="explain"><summary>"List the fragment lifecycle callbacks in order and state what each does." (3 marks)</summary><div>
+<ul>
+<li>onAttach (associated) → onCreate (initial creation) → onCreateView (returns view hierarchy) → onActivityCreated (deprecated, use onViewCreated) → onStart (visible) → onResume (interacting).</li>
+<li>onPause (not interacting) → onStop (not visible) → onDestroyView (clean up view) → onDestroy (final cleanup) → onDetach (unlinked from the activity).</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Fragment = reusable UI portion; API 11; own lifecycle, layout, input events.</li>
+<li>Subclasses: Dialog-, List-, Preference-, WebViewFragment.</li>
+<li>onAttach first, onDetach last; UI in onCreateView.</li>
+<li>onStart visible / onResume interacting; onPause / onStop reverse them.</li>
+<li><code>inflater.inflate(R.layout.x, container, false)</code>.</li>
+<li>getSupportFragmentManager → beginTransaction → add/replace/remove → commit.</li>
+<li>No addToBackStack ⇒ destroyed; no commit ⇒ nothing happens.</li>
+<li>Not in the manifest.</li>
+</ul>

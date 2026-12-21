@@ -1,0 +1,99 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>Problem-solving agents open <b>CLO 2 (18 of 35 marks)</b>, the biggest block of the final. Past finals asked the <b>definition of search</b> (2024 Q25), <b>what distinguishes strategies</b> (2024 Q24) and a <b>3-mark "formulate the Rubik's Cube problem"</b> question (2023 D3). Expect <b>1–2 MCQs plus a possible formulation question</b>; this vocabulary is also needed for every search trace in L4–L5.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Definition of search</td><td>MCQ: looking for a <b>sequence of actions that reaches the goal</b></td><td>2024 Q25</td></tr>
+<tr><td>What makes strategies differ</td><td>MCQ: the <b>order in which nodes are expanded</b></td><td>2024 Q24</td></tr>
+<tr><td>Problem formulation</td><td>Descriptive: give initial state, actions / transition model, goal test, path cost</td><td>2023 D3 (3 marks)</td></tr>
+<tr><td>State abstraction</td><td>Essay: why simplify the real world, with a slide example</td><td>past final (2 marks)</td></tr>
+<tr><td>Vacuum World, 8-puzzle, route finding</td><td>MCQ / calc: number of states, no-effect actions, environment properties</td><td>likely</td></tr>
+<tr><td>Tree vs. graph search, 4 properties, taxonomy</td><td>MCQ / T-F: closed list, complete vs. optimal, UCS is uninformed</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>A <b>problem-solving agent</b> is a <b>goal-based</b> agent that plans a sequence of actions before acting.</li>
+<li>Four phases in order: <b>goal formulation → problem formulation → search → execution</b>.</li>
+<li><b>Search</b> = looking for a sequence of actions that reaches the goal; the state space is the environment, the search algorithm is the navigator.</li>
+<li>Goal formulation says <b>what</b> to reach, never <b>how</b>.</li>
+<li>Strategies differ only in the <b>order of node expansion</b>.</li>
+<li><b>Graph search</b> keeps a <b>closed list (visited set)</b> and never re-expands a state; tree search can (Arad again).</li>
+<li><b>Complete</b> = finds a solution if one exists; <b>optimal</b> = finds the lowest-path-cost one.</li>
+<li>Uninformed (blind): BFS, UCS, DFS, DLS, IDDFS, bidirectional. Informed (heuristic): best-first, A*.</li>
+</ul>
+
+<h3>📐 Formulation template and numbers to write from memory</h3>
+<table class="compare"><thead><tr><th>Component</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Initial state</td><td>Where the agent starts</td></tr>
+<tr><td>Actions / operators</td><td>Moves possible in a state, $\text{Action}(s)$</td></tr>
+<tr><td>Transition model</td><td>$\text{Result}(s, a)$ = the state after doing $a$ in $s$</td></tr>
+<tr><td>Goal test</td><td>True / false: is this a goal state?</td></tr>
+<tr><td>Path cost</td><td>A number used to compare solutions</td></tr>
+</tbody></table>
+<p>Graph mapping: nodes = states, edges = actions, root = initial state, goal node = goal state.</p>
+<div class="worked"><div class="worked-title">🧮 Vacuum World state count</div>
+<div class="math-line">$$\text{states} = n \cdot 2^n$$</div>
+<ul><li>$n = 2$: $2 \times 2^2 = 8$ states; goals = {S7, S8} (both squares clean).</li>
+<li>$n = 3$: $3 \times 8 = 24$ states.</li></ul>
+<div class="verdict">Multiply by $n$ for the agent's position; $2^n$ alone only counts the dirt patterns.</div></div>
+<p>8-puzzle: 181,440 states; blank has 2 moves in a corner, 3 on an edge, 4 in the centre; cost 1 per step. Route finding: fully observable, single-agent, deterministic, sequential, static, discrete.</p>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Tree search</th><th>Graph (state-space) search</th></tr></thead><tbody>
+<tr><td>Visited states</td><td>Not remembered, duplicates re-expanded</td><td><b>Closed list</b>, each state expanded once</td></tr>
+<tr><td>Loops</td><td>Can fall into them, tree can explode</td><td>Handled safely</td></tr>
+<tr><td>Cost</td><td>Simpler to implement</td><td>Extra memory for the visited set</td></tr>
+<tr><td>Use</td><td>Small, simple problems</td><td>Complex real-world problems</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Problem formulation</th><th>State space</th></tr></thead><tbody>
+<tr><td>What it is</td><td>Compact 5-part description (the rules)</td><td>All reachable configurations as a graph</td></tr>
+<tr><td>8-puzzle</td><td>Initial board, blank moves, goal board, cost 1</td><td>181,440 boards</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Toy problems</th><th>Real-world problems</th></tr></thead><tbody>
+<tr><td>Vacuum World, 8-puzzle, 8-queens</td><td>Route finding, touring, travelling salesman, robot navigation</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>The goal test assigns a numeric cost to a solution.</td><td>That is the <b>path cost</b>; the goal test only answers yes / no.</td></tr>
+<tr><td>Tree search prevents repeated states.</td><td>Only <b>graph search</b> (closed list) does.</td></tr>
+<tr><td>UCS is an informed search.</td><td>UCS uses path costs from the problem, no heuristic: it is <b>uninformed</b>.</td></tr>
+<tr><td>All four blank moves are always legal in the 8-puzzle.</td><td>Only a subset, depending on where the blank is.</td></tr>
+<tr><td>Vacuum World with $n$ squares has $2^n$ states.</td><td>It has $n \cdot 2^n$.</td></tr>
+<tr><td>Route finding is episodic and dynamic.</td><td>It is <b>sequential</b> and <b>static</b>.</td></tr>
+<tr><td>Problem formulation comes before goal formulation.</td><td>Goal formulation comes <b>first</b>.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Formulate the Rubik's Cube as a search problem" (3 marks)</summary><div>
+<ul>
+<li><b>States:</b> arrangement of the coloured squares on the 6 faces.</li>
+<li><b>Initial state:</b> the given scrambled configuration.</li>
+<li><b>Actions / transition model:</b> rotate any of the 6 faces clockwise or counter-clockwise by 90°; Result returns the new configuration.</li>
+<li><b>Goal test:</b> every face shows one uniform colour.</li>
+<li><b>Path cost:</b> 1 per turn, so total = number of turns.</li>
+</ul>
+<p>The same five lines work for Vacuum World (L, R, Suck; goal = all clean; 1 per step) and the 8-puzzle (move the blank; goal board; 1 per step).</p></div></details>
+<details class="explain"><summary>"Why must the agent simplify (abstract) the real world?" (2 marks)</summary><div>
+<ul>
+<li>Real details (traffic, weather, exact dust positions) would make the state space explode and search intractable.</li>
+<li>The state must keep <b>enough information to make valid decisions</b> and drop the rest.</li>
+<li>Example: academic route finding keeps only cities and road distances, so the environment is static and deterministic.</li>
+</ul></div></details>
+<details class="explain"><summary>"Define the four properties used to evaluate search algorithms" (2 marks)</summary><div>
+<ul>
+<li>Completeness: guaranteed to find a solution if one exists.</li>
+<li>Optimality: guaranteed to find the lowest-cost solution.</li>
+<li>Time complexity: how long the algorithm takes to finish. Space complexity: maximum memory needed.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Phases: goal → problem → search → execution.</li>
+<li>Search = sequence of actions that reaches the goal.</li>
+<li>Five components: initial, actions, transition, goal test, path cost.</li>
+<li>Strategies differ by order of node expansion.</li>
+<li>Graph search = closed list; tree search re-expands.</li>
+<li>Vacuum: $n \cdot 2^n$, 8 states for 2 squares; 8-puzzle 181,440.</li>
+<li>Complete ≠ optimal; UCS is blind, A* is informed.</li>
+</ul>

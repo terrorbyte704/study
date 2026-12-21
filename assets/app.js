@@ -1,5 +1,5 @@
 /* Study Hub — subject page engine.
-   Routes (hash): #/  overview · #/learn/<lec>/<sub|all> · #/cards · #/cheat · #/practice · #/sim */
+   Routes (hash): #/  overview · #/learn/<lec>/<sub|all> · #/cards · #/cheat · #/review/<lec|all> · #/bookmarks · #/practice · #/sim */
 (function () {
   const SH = window.SH, esc = SH.esc;
   const $ = (s, r = document) => r.querySelector(s);
@@ -21,6 +21,62 @@
   const K = (k) => SID + ":" + k;
   let done = SH.store.get(K("done"), {});
   let navDir = null;
+
+  /* ---------------- bookmarks ---------------- */
+  const stripTxt = (h) => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").replace(/\s+/g, " ").trim(); };
+  const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "section";
+  function qLec(qid) {
+    const l = BUILT.find((x) => { const D = SH.data[SID + "/" + x.id]; return D && (D.questions || []).some((q) => q.id === qid); });
+    return l ? l.id : null;
+  }
+  let bmToastT = null;
+  function bmToast(msg) {
+    let el = document.getElementById("bmToast");
+    if (!el) { el = document.createElement("div"); el.id = "bmToast"; el.className = "bm-toast no-print"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.innerHTML = msg; el.classList.add("show");
+    clearTimeout(bmToastT); bmToastT = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+  const BM = {
+    all: () => SH.store.get(K("bm"), {}),
+    has: (k) => !!BM.all()[k],
+    toggle(k, info) {
+      const b = BM.all(), on = !b[k];
+      if (on) b[k] = Object.assign({ k, t: Date.now() }, info); else delete b[k];
+      SH.store.set(K("bm"), b); updateBmCount();
+      bmToast(on ? '🔖 Bookmarked · <a href="#/bookmarks">see all</a>' : "Bookmark removed");
+      if (parse().mode === "bookmarks") setTimeout(route, 0);
+      return on;
+    },
+    toggleQ(q) { BM.toggle("q:" + q.id, { type: "q", lec: qLec(q.id), sub: q.sub, qid: q.id, title: stripTxt(q.q).slice(0, 160) }); },
+  };
+  SH.bm = BM;
+  function updateBmCount() { const el = $("#bmCount"); if (el) { const n = Object.keys(BM.all()).length; el.textContent = n ? " " + n : ""; } }
+  updateBmCount();
+  /* add a 🔖 toggle to every h3 inside root; kind = "sec" (lesson) or "rsec" (review) */
+  function addSectionBookmarks(root, kind, lec, sub) {
+    $$("h3", root).forEach((h) => {
+      if (h.querySelector(".bm-sec")) return;
+      const title = h.textContent.replace(/\s+/g, " ").trim();
+      const sl = slug(title);
+      h.dataset.slug = sl;
+      const k = kind === "rsec" ? `rsec:${lec.id}/${sl}` : `sec:${lec.id}/${sub}/${sl}`;
+      const b = document.createElement("button");
+      b.className = "bm-sec no-print" + (BM.has(k) ? " on" : "");
+      b.title = "Bookmark this section"; b.setAttribute("aria-label", "Bookmark this section"); b.textContent = "🔖";
+      b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const on = BM.toggle(k, kind === "rsec" ? { type: "rsec", lec: lec.id, slug: sl, title } : { type: "sec", lec: lec.id, sub, slug: sl, title });
+        b.classList.toggle("on", on);
+      };
+      h.appendChild(b);
+    });
+  }
+  function jumpToSection(root, sl) {
+    if (!sl) return;
+    const h = $$("h3", root).find((x) => x.dataset.slug === sl);
+    if (!h) return;
+    setTimeout(() => { h.scrollIntoView({ block: "start", behavior: "smooth" }); h.classList.add("flash"); setTimeout(() => h.classList.remove("flash"), 2200); }, 80);
+  }
 
   /* ---------------- data loading (script injection: works on Pages and file://) ---------------- */
   const pending = {};
@@ -88,9 +144,16 @@
     { id: "learn", icon: "📖", label: "Lessons", desc: "0-to-100 lessons, lecture by lecture", href: () => learnHref() },
     { id: "cards", icon: "🔁", label: "Flashcards", desc: "Key facts with spaced repetition" , href: "#/cards" },
     { id: "cheat", icon: "📋", label: "Cheat Sheet", desc: "Formulas, tables, must-know facts", href: "#/cheat" },
+    { id: "review", icon: "⚡", label: "Chapter Review", desc: "Exam-day review of each lecture: traps, answer templates", href: () => reviewHref(), soon: !BUILT.some((l) => l.rv) },
+    { id: "bookmarks", icon: "🔖", label: "Bookmarks", desc: "Sub-lessons, sections, questions & cards you saved", href: "#/bookmarks" },
     { id: "practice", icon: "🔥", label: "Practice Bank", desc: "Past finals, exam twins & practice — every format", href: "#/practice", soon: !BUILT.some((l) => l.qs) },
     { id: "sim", icon: "🎯", label: "Exam Simulator", desc: "Timed mock final, weighted by the blueprint", href: "#/sim", soon: !BUILT.some((l) => l.qs) },
   ];
+  function reviewHref() {
+    const last = SH.store.get(K("lastRv"), null);
+    const l = BUILT.find((x) => x.id === last && x.rv) || BUILT.find((x) => x.rv);
+    return l ? `#/review/${l.id}` : "#/review";
+  }
   function learnHref() {
     const last = SH.store.get(K("last"), null);
     if (last && BUILT.find((l) => l.id === last.lec)) return `#/learn/${last.lec}/${last.sub}`;
@@ -155,7 +218,7 @@
   }
 
   function renderModeMenu(cur) {
-    modeMenu.innerHTML = `<div class="mode-grid">${MODES.map((m) => {
+    modeMenu.innerHTML = `<div class="mode-grid">${MODES.filter((m) => !(m.id === "review" && m.soon)).map((m) => {
       const href = typeof m.href === "function" ? m.href() : m.href;
       return `<a class="mode-item ${m.id === cur ? "cur" : ""} ${m.soon ? "soon" : ""}" href="${href}"><span style="font-size:1.35rem">${m.icon}</span><span><b>${m.label}</b><small>${m.desc}</small></span></a>`;
     }).join("")}</div>
@@ -203,6 +266,7 @@
         <div class="ld-subs">${l.subs.map((x) => `<a class="ld-sub ${isCur && r.b === x.id ? "cur" : ""}" href="#/learn/${l.id}/${x.id}">
           <span class="ok">${done[l.id + "/" + x.id] ? "✓" : ""}</span><span class="tdot ${x.tier}" title="Tier ${x.tier}"></span><span>${esc(x.id)} ${esc(x.title)}</span></a>`).join("")}
           <a class="ld-sub" href="#/learn/${l.id}/all"><span class="ok"></span><span>📜 Whole lecture on one page</span></a>
+          ${l.rv ? `<a class="ld-sub" href="#/review/${l.id}"><span class="ok"></span><span>⚡ Lecture ${l.n} chapter review</span></a>` : ""}
           ${l.qs ? `<a class="ld-sub" href="#/practice/${l.id}"><span class="ok"></span><span>🎯 Lecture ${l.n} Final Quiz (${l.qs} Qs)</span></a>` : ""}</div></div>`;
     }).join("") + `<div class="faint" style="font-size:.75rem;padding:.5rem .6rem 0"><span class="tdot A"></span> A = high-yield · <span class="tdot B"></span> B = core · <span class="tdot C"></span> C = know briefly</div>`;
     $$(".ld-lec[data-lec] .ld-head", lecDrawer).forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
@@ -218,7 +282,7 @@
   /* ---------------- router ---------------- */
   function parse() {
     const h = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    return { mode: h[0] || "overview", a: h[1], b: h[2] };
+    return { mode: h[0] || "overview", a: h[1], b: h[2], c: h[3] };
   }
   async function route() {
     closeDrawers();
@@ -232,7 +296,10 @@
     const cls = navDir ? "view slide-" + navDir : "view";
     navDir = null;
     try {
-      if (r.mode === "learn") await viewLearn(r.a, r.b, cls);
+      if (r.mode === "learn") await viewLearn(r.a, r.b, cls, r.c);
+      else if (r.mode === "review" && m.soon) viewSoon(m, cls);
+      else if (r.mode === "review") await viewReview(r.a, cls, r.b);
+      else if (r.mode === "bookmarks") await viewBookmarks(cls);
       else if (r.mode === "cards") await viewCards(cls);
       else if (r.mode === "cheat") await viewCheat(cls);
       else if ((r.mode === "practice" || r.mode === "sim") && m.soon) viewSoon(m, cls);
@@ -264,7 +331,7 @@
       <div class="hero"><div><div class="crumb">${esc(S.code || "")}</div><h1>${esc(S.name)}</h1></div>
         <div class="row">${BUILT.length ? `<a class="btn primary" href="${learnHref()}">▶ ${SH.store.get(K("last")) ? "Continue" : "Start"} lessons</a>` : ""}
         ${BUILT.some((l) => l.qs) ? `<a class="btn" href="#/practice">🔥 Practice bank</a><a class="btn" href="#/sim">🎯 Final exam simulator</a>` : ""}
-        ${c.total ? `<a class="btn" href="#/cards">🔁 ${c.due} flashcards due</a>` : ""}<a class="btn" href="#/cheat">📋 Cheat sheet</a></div></div>
+        ${c.total ? `<a class="btn" href="#/cards">🔁 ${c.due} flashcards due</a>` : ""}<a class="btn" href="#/cheat">📋 Cheat sheet</a>${BUILT.some((l) => l.rv) ? `<a class="btn" href="${reviewHref()}">⚡ Chapter reviews</a>` : ""}</div></div>
       <div class="exam-box">
         <div class="panel"><div class="muted" style="font-size:.82rem;margin-bottom:.35rem">FINAL EXAM</div>
           ${isLive ? `<div class="countdown live" id="ovCd">${SH.fmtCountdown(ms)}<small>left</small></div>`
@@ -296,7 +363,7 @@
           <div class="row" style="font-size:.78rem;gap:.8rem"><span><span class="tdot A"></span> ${t.A} A</span><span><span class="tdot B"></span> ${t.B} B</span><span><span class="tdot C"></span> ${t.C} C</span><span class="faint">${l.subs.length} sub-lessons · ${(l.cards || []).length} cards</span></div>
           <div class="bar"><i style="width:${pc}%"></i></div>
           <div class="lc-foot"><a class="btn small primary" href="#/learn/${l.id}/${(l.subs.find((x) => !done[l.id + "/" + x.id]) || l.subs[0]).id}">${dn ? (dn === l.subs.length ? "Review" : "Continue") : "Start"}</a>
-            <a class="btn small" href="#/learn/${l.id}/all">Whole lecture</a>${l.qs ? `<a class="btn small" href="#/practice/${l.id}">🎯 ${l.qs} Qs</a>` : ""}<span class="spacer"></span><span class="faint" style="font-size:.8rem">${dn}/${l.subs.length}</span></div></div>`;
+            <a class="btn small" href="#/learn/${l.id}/all">Whole lecture</a>${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.qs ? `<a class="btn small" href="#/practice/${l.id}">🎯 ${l.qs} Qs</a>` : ""}<span class="spacer"></span><span class="faint" style="font-size:.8rem">${dn}/${l.subs.length}</span></div></div>`;
       }).join("")}</div>
       ${hy.length ? `<h2>🔥 High-yield sub-lessons (tier A)</h2><div class="panel"><ol class="hy-list">${hy.map(({ l, x }) =>
         `<li><a href="#/learn/${l.id}/${x.id}">${esc(x.id)} ${esc(x.title)}</a> ${done[l.id + "/" + x.id] ? "✓" : ""}</li>`).join("")}</ol></div>` : ""}`;
@@ -311,7 +378,7 @@
   }
 
   /* ---------------- learn ---------------- */
-  async function viewLearn(lecId, subId, cls) {
+  async function viewLearn(lecId, subId, cls, secSlug) {
     const lec = BUILT.find((l) => l.id === lecId) || BUILT[0];
     if (!lec) { view.className = cls; view.innerHTML = '<div class="empty"><div class="big">⏳</div>No lectures built yet.</div>'; return; }
     view.className = cls;
@@ -333,9 +400,11 @@
     const hasComp = !whole && myQs.length > 0;
     const isDone = sub && done[lec.id + "/" + sub.id];
 
-    const subHtml = (s) => `<div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="tier ${s.tier}"><span class="tdot ${s.tier}"></span>Tier ${s.tier}</span>
-        <span class="pages-ref">Slides ${esc(fmtPages(s.pages))}</span></div>
-      <h2 class="sub-title">${esc(s.id)} · ${esc(s.title)}</h2>${s.html}`;
+    const subHtml = (s) => { const bk = BM.has(`sub:${lec.id}/${s.id}`);
+      return `<div class="sub-body" data-sub="${esc(s.id)}"><div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="tier ${s.tier}"><span class="tdot ${s.tier}"></span>Tier ${s.tier}</span>
+        <span class="pages-ref">Slides ${esc(fmtPages(s.pages))}</span><span class="spacer"></span>
+        <button class="btn small bm-sub no-print ${bk ? "on" : ""}" data-bmsub="${esc(s.id)}" title="Bookmark this sub-lesson">🔖 ${bk ? "Bookmarked" : "Bookmark"}</button></div>
+      <h2 class="sub-title">${esc(s.id)} · ${esc(s.title)}</h2>${s.html}</div>`; };
 
     view.innerHTML = `
       <div class="lesson-head"><div><div class="crumb">Lecture ${lec.n} · ${esc(D.sources.join(" + "))}</div>
@@ -345,6 +414,7 @@
         ${D.inExam === false ? '<span class="badge hot">Not in the final</span>' : ""}</div>
       <nav class="sub-chips">${subs.map((s) => `<a class="chip ${sub && s.id === sub.id ? "cur" : ""} ${done[lec.id + "/" + s.id] ? "done" : ""}" href="#/learn/${lec.id}/${s.id}"><span class="tdot ${s.tier}"></span>${esc(s.id)} ${esc(s.title)}</a>`).join("")}
         <a class="chip ${whole ? "cur" : ""}" href="#/learn/${lec.id}/all">📜 Whole lecture</a>
+        ${lec.rv ? `<a class="chip" href="#/review/${lec.id}">⚡ Lecture ${lec.n} review</a>` : ""}
         ${lecHasQs ? `<a class="chip" href="#/practice/${lec.id}">🎯 Lecture ${lec.n} Final Quiz (${D.questions.length} Qs)</a>` : ""}</nav>
       <div class="learn-grid ${!hasComp || hideComp ? "wide" : ""}">
         <article class="article" id="article">
@@ -361,6 +431,12 @@
       </div>`;
 
     enhance($("#article"), D);
+    $$(".sub-body", $("#article")).forEach((sb) => addSectionBookmarks(sb, "sec", lec, sb.dataset.sub));
+    $$(".bm-sub", $("#article")).forEach((b) => (b.onclick = () => {
+      const s = subs.find((x) => x.id === b.dataset.bmsub);
+      const on = BM.toggle(`sub:${lec.id}/${s.id}`, { type: "sub", lec: lec.id, sub: s.id, title: s.title });
+      b.classList.toggle("on", on); b.textContent = on ? "🔖 Bookmarked" : "🔖 Bookmark";
+    }));
     const comp = $(".companion"); if (comp) typeset(comp);
     $$("[data-dir]").forEach((a) => a.addEventListener("click", () => (navDir = a.dataset.dir)));
     const bc = $("#btnComp"); if (bc) bc.onclick = () => { SH.store.set("hideCompanion", !hideComp); route(); };
@@ -376,6 +452,7 @@
     }
     const chip = $(".chip.cur"); if (chip) chip.scrollIntoView({ block: "nearest", inline: "center" });
     window.scrollTo({ top: 0 });
+    if (secSlug) jumpToSection((sub && $(`.sub-body[data-sub="${CSS.escape(sub.id)}"]`)) || $("#article"), secSlug.replace(/^~/, ""));
   }
   function fmtPages(p) {
     if (!p || !p.length) return "—";
@@ -419,7 +496,8 @@
         ${cur ? `<div class="flashcard" id="fc"><div class="fc-meta">Lecture ${cur.lec.n} · ${esc(cur.sub || "")} · box ${(st[cur.key] || { box: 0 }).box} · ${queue.length} left</div>
             <div class="fc-q">${cur.q}</div>${shown ? `<div class="fc-a">${cur.a}</div>` : ""}</div>
           <div class="fc-actions">${shown ? `<button class="btn" id="fcAgain">✗ Again <kbd>1</kbd></button><button class="btn primary" id="fcGood">✓ Got it <kbd>2</kbd></button>
-              <a class="btn ghost" href="#/learn/${cur.lec.id}/${cur.sub}">Open lesson ${esc(cur.sub || "")}</a>`
+              <a class="btn ghost" href="#/learn/${cur.lec.id}/${cur.sub}">Open lesson ${esc(cur.sub || "")}</a>
+              <button class="btn ghost ${BM.has("card:" + cur.key) ? "on" : ""}" id="fcBm" title="Bookmark this card">🔖</button>`
             : `<button class="btn primary" id="fcShow">Show answer <kbd>Space</kbd></button>`}</div>`
           : `<div class="empty"><div class="big">🎉</div>Nothing due${filter !== "all" ? " in this lecture" : ""}. ${onlyDue ? 'Untick “Due only” to review everything.' : ""}</div>`}
       </div>`;
@@ -427,6 +505,7 @@
       $("#fcDue").onchange = (e) => { onlyDue = e.target.checked; SH.store.set(K("cardDue"), onlyDue); build(); };
       if ($("#fcShow")) $("#fcShow").onclick = () => { shown = true; paint(); };
       if ($("#fcAgain")) { $("#fcAgain").onclick = () => grade(false); $("#fcGood").onclick = () => grade(true); }
+      if ($("#fcBm")) $("#fcBm").onclick = () => { BM.toggle("card:" + cur.key, { type: "card", lec: cur.lec.id, sub: cur.sub, cid: cur.id, title: stripTxt(cur.q).slice(0, 160) }); paint(); };
       typeset(view);
     }
     view._keys = (e) => {
@@ -446,6 +525,83 @@
       <button class="btn no-print" onclick="window.print()">🖨 Print / save as PDF</button></div>
       ${BUILT.map((l) => { const D = SH.data[SID + "/" + l.id]; return D.cheatsheet ? `<section class="panel cheat-sec" id="cheat-${l.id}"><h2>Lecture ${l.n} · ${esc(D.title)}</h2>${D.cheatsheet}</section>` : ""; }).join("")}`;
     enhance(view, null);
+  }
+
+  /* ---------------- chapter review ---------------- */
+  async function viewReview(lecId, cls, secSlug) {
+    const RV = BUILT.filter((l) => l.rv);
+    view.className = cls; view.innerHTML = '<div class="empty">Loading…</div>';
+    const allMode = lecId === "all";
+    const lec = allMode ? null : RV.find((l) => l.id === lecId) || RV.find((l) => l.id === SH.store.get(K("lastRv"))) || RV[0];
+    if (lec) SH.store.set(K("lastRv"), lec.id);
+    const list = allMode ? RV : [lec];
+    await Promise.all(list.map((l) => loadLecture(l.id)));
+    const chips = `<nav class="sub-chips">${RV.map((l) => `<a class="chip ${lec && l.id === lec.id ? "cur" : ""}" href="#/review/${l.id}">L${l.n} ${esc(l.title)}</a>`).join("")}
+      <a class="chip ${allMode ? "cur" : ""}" href="#/review/all">📜 All chapters on one page</a></nav>`;
+    const block = (l) => { const D = SH.data[SID + "/" + l.id];
+      return `<section class="review-sec" data-lec="${l.id}"><div class="crumb">Lecture ${l.n} · chapter review</div><h2 class="sub-title">⚡ ${esc(D.title)}</h2>${D.review}
+        <div class="row no-print" style="margin-top:1.2rem"><a class="btn small" href="#/learn/${l.id}/${l.subs[0].id}">📖 Full lessons</a>${l.qs ? `<a class="btn small" href="#/practice/${l.id}">🎯 ${l.qs} practice questions</a>` : ""}</div></section>`; };
+    view.innerHTML = `<div class="lesson-head"><div><div class="crumb">${esc(S.code || "")} · Chapter review</div><h1 style="margin:.1em 0 0">${allMode ? "⚡ All chapter reviews" : `⚡ Lecture ${lec.n} review`}</h1></div><span class="spacer"></span>
+        <button class="btn small no-print" onclick="window.print()">🖨 Print / save as PDF</button></div>
+      ${chips}<article class="article review" id="article">${list.map(block).join("")}</article>`;
+    enhance($("#article"), null);
+    $$(".review-sec", $("#article")).forEach((sec) => addSectionBookmarks(sec, "rsec", BUILT.find((l) => l.id === sec.dataset.lec)));
+    const chip = $(".chip.cur"); if (chip) chip.scrollIntoView({ block: "nearest", inline: "center" });
+    window.scrollTo({ top: 0 });
+    if (secSlug) jumpToSection($("#article"), secSlug.replace(/^~/, ""));
+  }
+
+  /* ---------------- bookmarks ---------------- */
+  const BM_TYPES = { sub: "📖 Sub-lessons", sec: "§ Lesson sections", rsec: "⚡ Review sections", q: "❓ Questions", card: "🔑 Flashcards" };
+  async function viewBookmarks(cls) {
+    view.className = cls; view.innerHTML = '<div class="empty">Loading…</div>';
+    await loadAll();
+    let filt = SH.store.get(K("bmFilter"), "all");
+    const lecOf = (id) => BUILT.find((l) => l.id === id);
+    function hrefOf(b) {
+      if (b.type === "sub") return `#/learn/${b.lec}/${b.sub}`;
+      if (b.type === "sec") return `#/learn/${b.lec}/${b.sub}/~${b.slug}`;
+      if (b.type === "rsec") return `#/review/${b.lec}/~${b.slug}`;
+      return `#/learn/${b.lec}/${b.sub}`;
+    }
+    function paint() {
+      const all = Object.values(BM.all()).filter((b) => lecOf(b.lec));
+      const counts = {}; all.forEach((b) => (counts[b.type] = (counts[b.type] || 0) + 1));
+      const items = all.filter((b) => filt === "all" || b.type === filt)
+        .sort((a, b) => (lecOf(a.lec).n - lecOf(b.lec).n) || String(a.sub || "").localeCompare(String(b.sub || ""), undefined, { numeric: true }) || a.t - b.t);
+      let n = 0;
+      const row = (b) => {
+        const l = lecOf(b.lec), D = SH.data[SID + "/" + l.id];
+        const rm = `<button class="btn small ghost" data-rm="${esc(b.k)}" title="Remove bookmark">✕</button>`;
+        if (b.type === "q") {
+          const q = (D.questions || []).find((x) => x.id === b.qid);
+          if (!q) return `<div class="bm-item"><span class="faint">Question no longer exists</span><span class="spacer"></span>${rm}</div>`;
+          return SH.quiz.html(q, ++n, { showWhere: whereOf({ l, D, q }) });
+        }
+        if (b.type === "card") {
+          const c = (D.cards || []).find((x) => x.id === b.cid);
+          if (!c) return `<div class="bm-item"><span class="faint">Card no longer exists</span><span class="spacer"></span>${rm}</div>`;
+          return `<div class="bm-item"><div class="bm-main"><div class="bm-where">Lecture ${l.n} · ${esc(c.sub || "")} · 🔑 key fact</div><div class="bm-t">${c.q}</div>
+            <details class="reveal"><summary>Show answer</summary><div>${c.a}</div></details></div>${rm}</div>`;
+        }
+        const s = D.sublessons.find((x) => x.id === b.sub);
+        const where = b.type === "rsec" ? `Lecture ${l.n} · chapter review` : `Lecture ${l.n} · ${esc(b.sub)} ${s ? esc(s.title) : ""}`;
+        const ttl = b.type === "sub" ? `${esc(b.sub)} · ${esc(b.title)}` : esc(b.title);
+        return `<div class="bm-item"><div class="bm-main"><div class="bm-where">${BM_TYPES[b.type].split(" ")[0]} ${where}</div><a class="bm-t" href="${hrefOf(b)}">${ttl}</a></div>
+          <a class="btn small" href="${hrefOf(b)}">Open →</a>${rm}</div>`;
+      };
+      const opt = (v, t) => `<option value="${v}" ${filt === v ? "selected" : ""}>${t}</option>`;
+      view.innerHTML = `<div class="hero"><div><h1>🔖 Bookmarks</h1><div class="muted">${all.length} saved in ${esc(S.name)}. Use the 🔖 buttons on sub-lessons, section headings, questions and flashcards.</div></div>
+        ${all.length ? `<div class="row no-print"><select id="bmF" class="btn">${opt("all", "Everything")}${Object.entries(BM_TYPES).map(([k, v]) => opt(k, `${v} (${counts[k] || 0})`)).join("")}</select>
+          <button class="btn small ghost" id="bmClear">Clear all</button></div>` : ""}</div>
+        ${items.length ? `<div class="bm-list">${items.map((b) => row(b)).join("")}</div>`
+          : `<div class="empty"><div class="big">🔖</div>${all.length ? "Nothing of this type saved." : "No bookmarks yet. Tap 🔖 next to a sub-lesson, a section heading, a question or a flashcard to save it here."}</div>`}`;
+      const f = $("#bmF"); if (f) f.onchange = (e) => { filt = e.target.value; SH.store.set(K("bmFilter"), filt); paint(); };
+      const c = $("#bmClear"); if (c) c.onclick = () => { if (confirm("Remove all " + all.length + " bookmarks for " + S.name + "?")) { SH.store.del(K("bm")); updateBmCount(); paint(); } };
+      $$("[data-rm]", view).forEach((b) => (b.onclick = () => { const B = BM.all(); delete B[b.dataset.rm]; SH.store.set(K("bm"), B); updateBmCount(); paint(); }));
+      enhance(view, null);
+    }
+    paint();
   }
 
   /* ---------------- questions: practice bank & simulator ---------------- */
@@ -609,6 +765,7 @@
       D.sublessons.forEach((s) => index.push({ title: `${s.id} ${s.title}`, sub: `Lecture ${l.n} · ${D.title}`, text: strip(s.html), href: `#/learn/${l.id}/${s.id}` }));
       (D.questions || []).forEach((q) => index.push({ title: "❓ " + strip(q.q).slice(0, 110), sub: `Question · Lecture ${l.n} · ${q.sub}`, text: strip((q.options || []).map((o) => o.t).join(" ") + " " + (q.e || "")), href: `#/practice/${l.id}/${q.sub}` }));
       (D.cards || []).forEach((c) => index.push({ title: "🔑 " + strip(c.q), sub: `Key fact · Lecture ${l.n}`, text: strip(c.a), href: `#/learn/${l.id}/${c.sub}` }));
+      if (D.review) index.push({ title: `⚡ Lecture ${l.n} chapter review`, sub: `Review · ${D.title}`, text: strip(D.review), href: `#/review/${l.id}` });
     });
     index.forEach((e) => { e.lt = e.title.toLowerCase(); e.lx = e.text.toLowerCase(); });
     return index;

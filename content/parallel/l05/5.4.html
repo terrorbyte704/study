@@ -1,0 +1,137 @@
+<h3>What is a mutex? <span class="src">p. 21</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>mutex</b> ("<b>mut</b>ual <b>ex</b>clusion") is a synchronization primitive that prevents multiple threads from accessing shared resources or <b>critical sections</b> simultaneously. It ensures <b>data integrity</b> by allowing <b>only one thread</b> at a time to execute code that accesses shared data.</p></div>
+<div class="grid">
+<div class="tile"><h4>1 · Avoid race conditions</h4><p>When several threads modify shared data concurrently (e.g. two threads increment a global counter at the same time) the final value might be wrong. A <b>race condition</b> = the outcome depends on the <b>timing or order</b> of the threads' execution.</p></div>
+<div class="tile"><h4>2 · Prevent data corruption</h4><p>The mutex ensures shared data is updated correctly — no corrupted or unpredictable results.</p></div>
+<div class="tile"><h4>3 · Ensure thread safety</h4><p>Controls access to shared resources so only one thread can modify the resource at a time → the program is <b>thread-safe</b>.</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 660 230" width="660" role="img" aria-label="Lost update: two threads both read 0 and both write 1">
+<g font-size="12">
+<text x="330" y="18" text-anchor="middle" font-weight="700">Race on counter += 1 (read → add → write)</text>
+<text x="20" y="50" font-weight="700">Thread A</text><text x="20" y="160" font-weight="700">Thread B</text>
+<rect x="100" y="35" width="110" height="24" rx="4" class="f-accent2"/><text x="155" y="51" text-anchor="middle">read 0</text>
+<rect x="330" y="35" width="110" height="24" rx="4" class="f-accent2"/><text x="385" y="51" text-anchor="middle">write 0+1 = 1</text>
+<rect x="215" y="145" width="110" height="24" rx="4" class="f-warn"/><text x="270" y="161" text-anchor="middle">read 0</text>
+<rect x="445" y="145" width="110" height="24" rx="4" class="f-warn"/><text x="500" y="161" text-anchor="middle">write 0+1 = 1</text>
+<rect x="250" y="90" width="160" height="28" rx="6" class="f-card"/><rect x="250" y="90" width="160" height="28" rx="6" fill="none" class="s-line"/><text x="330" y="109" text-anchor="middle">shared counter</text>
+<text x="590" y="109" text-anchor="middle" class="f-hot" font-weight="700">= 1 ✗</text>
+<text x="590" y="128" text-anchor="middle" font-size="11">(expected 2)</text>
+<text x="330" y="205" text-anchor="middle" font-size="11">Both threads read the old value before either wrote → one increment is lost.</text>
+<text x="330" y="222" text-anchor="middle" font-size="11">With a mutex, B must wait until A has unlocked, so B reads 1 and writes 2.</text>
+</g></svg><figcaption>Why <code>counter += 1</code> is not safe: it is three steps, and threads can interleave between them.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what a mutex really is</summary><div>
+<p>A mutex is the single key to a one-person bathroom. Whoever holds the key goes in (lock); everyone else waits in line. When the person comes out and hangs the key back (unlock), the next one can enter. If someone walks off with the key and never returns it, everyone waits forever — that is a <b>deadlock</b>.</p>
+</div></details>
+
+<h3>The four mutex functions: init → lock → unlock → destroy <span class="src">pp. 22–23</span></h3>
+<table class="compare"><thead><tr><th>Step</th><th>Call</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1 · Initiate</td><td><code>pthread_mutex_t lock;</code><br><code>pthread_mutex_init(&amp;lock, NULL);</code></td><td>The mutex must be <b>initialized before any thread can use it</b>.</td></tr>
+<tr><td>2 · Lock</td><td><code>pthread_mutex_lock(&amp;lock);</code></td><td>A thread that needs the critical section locks the mutex. If <b>another thread holds the lock, the current thread waits</b>.</td></tr>
+<tr><td>3 · Unlock</td><td><code>pthread_mutex_unlock(&amp;lock);</code></td><td>After the critical section, the thread unlocks, allowing other threads to access the shared resource.</td></tr>
+<tr><td>4 · Destroy</td><td><code>pthread_mutex_destroy(&amp;lock);</code></td><td>Once all threads have finished and the mutex is no longer needed, destroy it to <b>free up resources</b>.</td></tr>
+</tbody></table>
+
+<h3>Using a mutex in a critical section <span class="src">pp. 24–25</span></h3>
+<p>A <b>critical section</b> is the part of a program where <b>shared resources are accessed</b>. If several threads are inside it at once, data becomes inconsistent. With a mutex, only one thread can enter at a time.</p>
+<pre><code class="language-c">#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+pthread_t tid[4];
+int counter;                       // shared (global) counter
+pthread_mutex_t lock;              // the mutex protecting counter
+
+void* trythis(void* arg) {
+    pthread_mutex_lock(&amp;lock);                        // ENTER critical section (others wait here)
+    counter += 1;
+    printf("\n Job %d has started\n", counter);
+    for (int j = 0; j &lt; 10000; j++) ;                 // simulate work
+    printf("\n Job %d has finished\n", counter);
+    pthread_mutex_unlock(&amp;lock);                      // LEAVE critical section
+    return NULL;
+}
+int main(void) {
+    int i = 0;
+    int error;
+    if (pthread_mutex_init(&amp;lock, NULL) != 0) {       // 1. initialize (0 = success)
+        printf("\n mutex init has failed\n");
+        return 1;
+    }
+    while (i &lt; 4) {                                   // create 4 threads
+        pthread_create(&amp;(tid[i]), NULL, &amp;trythis, NULL);
+        i++;
+    }
+    pthread_join(tid[0], NULL);                       // wait for all 4
+    pthread_join(tid[1], NULL);
+    pthread_join(tid[2], NULL);
+    pthread_join(tid[3], NULL);
+    pthread_mutex_destroy(&amp;lock);                     // 4. destroy
+    return 0;
+}</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/F9PgoZpoO">https://onlinegdb.com/F9PgoZpoO</a>. Output (p. 25) — every job starts and finishes <b>before the next one starts</b>:</p>
+<pre><code class="language-text">Job 1 has started
+Job 1 has finished
+Job 2 has started
+Job 2 has finished
+Job 3 has started
+Job 3 has finished
+Job 4 has started
+Job 4 has finished</code></pre>
+
+<h3>Forgetting to unlock → deadlock <span class="src">p. 26</span></h3>
+<pre><code class="language-c">void* trythis(void* arg) {
+    pthread_mutex_lock(&amp;lock);
+    counter += 1;
+    printf("\n Job %d has started\n", counter);
+    for (int j = 0; j &lt; 10000; j++) ;
+    printf("\n Job %d has finished\n", counter);
+    // pthread_mutex_unlock(&amp;lock);     &lt;-- commented out: the lock is never released
+    return NULL;
+}
+// Output: Job 1 has started
+//         Job 1 has finished
+//         ... then the program freezes</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/KBflX60yT">https://onlinegdb.com/KBflX60yT</a></p>
+<ul>
+<li>Job 1 locks the mutex but <b>never releases it</b> → a <b>deadlock</b> situation.</li>
+<li>No other thread can proceed; the other jobs <b>never start</b> (they wait at <code>pthread_mutex_lock</code> forever, and main waits at <code>pthread_join</code> forever).</li>
+<li><b>Mutex deadlock</b>: failing to unlock prevents other threads from accessing the critical section, effectively <b>freezing</b> the program's execution.</li>
+</ul>
+
+<h3>Without a mutex <span class="src">p. 27</span></h3>
+<p>Same program with both <code>//pthread_mutex_lock(&amp;lock);</code> and <code>//pthread_mutex_unlock(&amp;lock);</code> commented out. The result would <b>likely be incorrect</b>: threads interfere with each other while incrementing the shared <code>counter</code> (job lines interleave, numbers repeat or skip, as in 5.3). Complete code: <a href="https://onlinegdb.com/AjdAYx6uf">https://onlinegdb.com/AjdAYx6uf</a></p>
+<figure class="fig"><svg viewBox="0 0 660 150" width="660" role="img" aria-label="Three outcomes: correct with mutex, deadlock without unlock, wrong without mutex">
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="20" width="200" height="115" rx="8" class="f-card"/><rect x="10" y="20" width="200" height="115" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="110" y="42" font-weight="700">lock + unlock</text><text x="110" y="66">one job at a time</text><text x="110" y="86">Job 1 start/finish, 2, 3, 4</text><text x="110" y="115" class="f-accent" font-weight="700">✓ correct</text>
+<rect x="230" y="20" width="200" height="115" rx="8" class="f-card"/><rect x="230" y="20" width="200" height="115" rx="8" fill="none" class="s-hot" stroke-width="2"/>
+<text x="330" y="42" font-weight="700">lock, no unlock</text><text x="330" y="66">Job 1 only, then</text><text x="330" y="86">everyone waits forever</text><text x="330" y="115" class="f-hot" font-weight="700">✗ deadlock (freeze)</text>
+<rect x="450" y="20" width="200" height="115" rx="8" class="f-card"/><rect x="450" y="20" width="200" height="115" rx="8" fill="none" class="s-warn" stroke-width="2"/>
+<text x="550" y="42" font-weight="700">no mutex</text><text x="550" y="66">jobs overlap, counter</text><text x="550" y="86">read/written at once</text><text x="550" y="115" class="f-warn" font-weight="700">✗ likely wrong values</text>
+</g></svg><figcaption>The three versions of the slide program (pp. 24–27).</figcaption></figure>
+
+<h3>Mutex best practices and uses <span class="src">p. 28</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Best practices</h4><ul>
+<li>Always lock and unlock mutexes in the <b>same order</b>.</li>
+<li><b>Minimize the time</b> spent in the critical section.</li>
+<li>Always <b>unlock after the critical section</b>, otherwise other threads are blocked indefinitely.</li></ul></div>
+<div class="tile"><h4>Uses of mutexes</h4><ul>
+<li>Keeping track of how many jobs a program has completed (<b>counters</b>).</li>
+<li>Modifying an <b>array or list</b> that multiple threads update or read.</li>
+<li><b>Printing results in a consistent order</b> from multiple threads (avoid overriding and wrong outputs).</li></ul></div>
+</div>
+
+<h3>Shared vs local variables — when is a mutex needed?</h3>
+<table class="compare"><thead><tr><th></th><th>Global variable (e.g. <code>counter</code>)</th><th>Local variable inside the thread function</th></tr></thead><tbody>
+<tr><td>Copies</td><td><b>One</b> copy in the process memory, seen by every thread</td><td>Each thread's call gets its <b>own</b> copy</td></tr>
+<tr><td>Race possible?</td><td>Yes, if two threads write it</td><td>No — no other thread can touch it</td></tr>
+<tr><td>Mutex needed?</td><td><b>Yes</b> around every update</td><td><b>No</b></td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (2022–23 final + instructor note)</div><p>T/F: "Using <b>only local variables</b> within the threads, the programmer needs mutexes to avoid faulty values" → <b>False</b>: local variables are not shared, so there is nothing to protect. Essay (likely): <b>how to solve a race condition</b> — identify the critical section that touches shared data, then wrap it in <code>pthread_mutex_lock</code> / <code>pthread_mutex_unlock</code> (init before, destroy after), or avoid sharing by using local variables. Also expect "what happens if unlock is missing?" → deadlock.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Calling it a "compile error" when unlock is missing — it compiles; the program <b>hangs</b> at runtime.</li>
+<li>Locking too much (e.g. the whole thread function including slow work) — correct but slow; keep critical sections short.</li>
+<li>Forgetting <code>pthread_mutex_init</code> before creating the threads that use the lock.</li>
+</ul></div>

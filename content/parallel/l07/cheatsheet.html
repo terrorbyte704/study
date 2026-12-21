@@ -1,0 +1,22 @@
+<div class="grid two">
+<div class="tile"><h4>Parallel loops</h4><ul>
+<li>Goal: distribute work among threads sharing one address space (SMP).</li>
+<li><code>#pragma omp parallel for</code> = <code>parallel</code> { <code>omp for</code> } (fork team + split iterations).</li>
+<li><code>omp for</code> needs an existing parallel region; independent iteration sets; <b>implicit barrier</b> at the end.</li>
+<li>Output tracing: loop body → once per <b>iteration</b>; parallel region → once per <b>thread</b>; serial → once.</li>
+<li>No braces after <code>#pragma omp parallel</code> → region = next statement only.</li>
+<li>Order across threads is not guaranteed; order within one thread is.</li></ul></div>
+<div class="tile"><h4>Clauses</h4><ul>
+<li>Default: all variables <b>shared</b>, loop index <b>private</b>.</li>
+<li><code>private(v)</code>: one copy per thread (use for temporaries declared before the loop).</li>
+<li><code>nowait</code>: drop the end-of-loop barrier; only for independent loops.</li>
+<li>Nested parallel: optional; unsupported → inner loop serial. <code>omp_get_nested()</code>, <code>omp_set_nested(1)</code>.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>static (default)</th><th>dynamic</th><th>guided</th></tr></thead><tbody>
+<tr><td>When assigned</td><td>before the loop, fixed</td><td>at runtime, next free chunk</td><td>at runtime, shrinking chunks</td></tr>
+<tr><td>Overhead</td><td>lowest</td><td>runtime cost per chunk</td><td>more complex than static</td></tr>
+<tr><td>Load balance</td><td>idle threads if work uneven</td><td>better</td><td>good for highly irregular</td></tr>
+<tr><td>Best for</td><td>predictable, even work</td><td>unpredictable work</td><td>highly imbalanced work</td></tr>
+<tr><td>Default chunk</td><td>N ÷ threads</td><td>1</td><td>large → small</td></tr>
+</tbody></table>
+<p><b>static, chunk:</b> chunk number = ⌊i ÷ chunk⌋, thread = chunk number mod T. Slide: N=12, chunk 3, 4 threads → T0 0–2, T1 3–5, T2 6–8, T3 9–11.</p>

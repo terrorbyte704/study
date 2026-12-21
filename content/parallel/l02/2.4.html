@@ -1,0 +1,74 @@
+<h3>Part 2: accessing memory — terminology <span class="src">pp. 35–36</span></h3>
+<table class="compare"><thead><tr><th></th><th>Memory latency</th><th>Memory bandwidth</th></tr></thead><tbody>
+<tr><td>Definition</td><td>The <b>amount of time</b> for a memory request (e.g. load, store) from a processor <b>to be serviced</b> by the memory system</td><td>The <b>rate</b> at which the memory system can <b>provide data</b> to a processor</td></tr>
+<tr><td>Example</td><td><b>100 cycles, 100 nsec</b></td><td><b>20 GB/s</b></td></tr>
+<tr><td>Unit</td><td>time (cycles, ns)</td><td>data per time (GB/s)</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: latency vs bandwidth with a water pipe</summary><div>
+<p>Turn on a garden hose: <b>latency</b> is how long you wait until the first water comes out of the end. <b>Bandwidth</b> is how many litres per second flow once it is running. A long thin hose has high latency and low bandwidth; a short fat hose has low latency and high bandwidth. They are different things: you can improve one without the other.</p></div></details>
+
+<h3>Stalls <span class="src">p. 37</span></h3>
+<p>A processor <b>"stalls"</b> when it <b>cannot run the next instruction</b> in an instruction stream because of a <b>dependency on a previous instruction</b>.</p>
+<pre><code class="language-nasm">ld  r0 mem[r2]     ; load from memory (takes ~100s of cycles)
+ld  r1 mem[r3]     ; load from memory
+add r0, r0, r1     ; Dependency: cannot execute 'add' until data at
+                   ; mem[r2] and mem[r3] have been loaded from memory</code></pre>
+<ul>
+<li><b>Accessing memory is a major source of stalls.</b></li>
+<li>Memory access times ≈ <b>100's of cycles</b>. Memory "access time" is a measure of <b>latency</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 600 130" width="600" role="img" aria-label="Timeline: two loads are issued, then the add waits a long stall until data returns">
+<g font-size="11">
+<line x1="20" y1="100" x2="580" y2="100" class="s-line"/><text x="575" y="118" text-anchor="end">time (cycles) →</text>
+<rect x="20" y="30" width="40" height="26" class="f-accent" opacity=".6"/><text x="40" y="47" text-anchor="middle">ld r0</text>
+<rect x="62" y="30" width="40" height="26" class="f-accent" opacity=".6"/><text x="82" y="47" text-anchor="middle">ld r1</text>
+<rect x="104" y="30" width="420" height="26" class="f-hot" opacity=".3"/><text x="314" y="47" text-anchor="middle" font-weight="700">STALL: waiting ~100s of cycles for memory (latency)</text>
+<rect x="526" y="30" width="50" height="26" class="f-warn" opacity=".7"/><text x="551" y="47" text-anchor="middle">add</text>
+<text x="314" y="80" text-anchor="middle">the ALU sits idle; no useful work</text>
+</g></svg><figcaption>Without help, every load that goes to DRAM leaves the core idle for hundreds of cycles.</figcaption></figure>
+
+<h3>Why do modern processors have caches? <span class="src">pp. 38–39</span></h3>
+<figure class="fig"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="Memory hierarchy: cores 1 to N each with private L1 32 KB and L2 256 KB caches, shared L3 8 MB, connected at 25 GB/s to DDR3 DRAM memory of gigabytes">
+<g font-size="11">
+<text x="18" y="62" font-weight="700">Core 1</text>
+<rect x="60" y="20" width="110" height="80" rx="4" class="f-card"/><rect x="60" y="20" width="110" height="80" rx="4" fill="none" class="s-line"/>
+<rect x="68" y="28" width="94" height="14" class="f-hot" opacity=".55"/><g class="f-warn" opacity=".65"><rect x="68" y="46" width="20" height="10"/><rect x="92" y="46" width="20" height="10"/><rect x="116" y="46" width="20" height="10"/><rect x="140" y="46" width="20" height="10"/></g><rect x="68" y="62" width="94" height="30" class="f-accent2" opacity=".35"/>
+<rect x="176" y="20" width="64" height="26" rx="3" class="f-accent" opacity=".3"/><text x="208" y="31" text-anchor="middle">L1 cache</text><text x="208" y="42" text-anchor="middle">(32 KB)</text>
+<rect x="176" y="50" width="64" height="50" rx="3" class="f-accent" opacity=".2"/><text x="208" y="72" text-anchor="middle">L2 cache</text><text x="208" y="85" text-anchor="middle">(256 KB)</text>
+<text x="150" y="120" text-anchor="middle" font-size="14">⋮</text>
+<text x="18" y="172" font-weight="700">Core N</text>
+<rect x="60" y="130" width="110" height="80" rx="4" class="f-card"/><rect x="60" y="130" width="110" height="80" rx="4" fill="none" class="s-line"/>
+<rect x="68" y="138" width="94" height="14" class="f-hot" opacity=".55"/><g class="f-warn" opacity=".65"><rect x="68" y="156" width="20" height="10"/><rect x="92" y="156" width="20" height="10"/><rect x="116" y="156" width="20" height="10"/><rect x="140" y="156" width="20" height="10"/></g><rect x="68" y="172" width="94" height="30" class="f-accent2" opacity=".35"/>
+<rect x="176" y="130" width="64" height="26" rx="3" class="f-accent" opacity=".3"/><text x="208" y="141" text-anchor="middle">L1 cache</text><text x="208" y="152" text-anchor="middle">(32 KB)</text>
+<rect x="176" y="160" width="64" height="50" rx="3" class="f-accent" opacity=".2"/><text x="208" y="182" text-anchor="middle">L2 cache</text><text x="208" y="195" text-anchor="middle">(256 KB)</text>
+<rect x="255" y="20" width="100" height="190" rx="4" class="f-muted" opacity=".35"/><text x="305" y="110" text-anchor="middle" font-weight="700">L3 cache</text><text x="305" y="126" text-anchor="middle">(8 MB, shared)</text>
+<line x1="365" y1="115" x2="470" y2="115" class="s-line" stroke-width="6"/><polygon points="365,105 355,115 365,125" class="f-muted"/><polygon points="470,105 480,115 470,125" class="f-muted"/><text x="418" y="100" text-anchor="middle" font-weight="700">25 GB/sec</text>
+<rect x="485" y="70" width="140" height="90" rx="4" class="f-card"/><rect x="485" y="70" width="140" height="90" rx="4" fill="none" class="s-line"/><text x="555" y="102" text-anchor="middle" font-weight="700">Memory</text><text x="555" y="120" text-anchor="middle">DDR3 DRAM</text><text x="555" y="138" text-anchor="middle">(Gigabytes)</text>
+<text x="150" y="226" text-anchor="middle" font-size="10">small + fast, close to the core  ←</text><text x="555" y="226" text-anchor="middle" font-size="10">→ big + slow</text>
+</g></svg><figcaption>Each core has a private L1 (32 KB) and L2 (256 KB); all cores share an 8 MB L3; main memory (DDR3 DRAM, gigabytes) is reached at 25 GB/sec (pp. 38–39).</figcaption></figure>
+<ul>
+<li><b>Caches reduce the length of stalls (reduce latency):</b> processors run efficiently when data is <b>resident in caches</b>, because caches reduce memory access latency.</li>
+<li>Caches <b>also provide high-bandwidth data transfer</b> to the CPU.</li>
+</ul>
+<details class="explain"><summary>Explain simply: what a cache is</summary><div>
+<p>Main memory (DRAM) is like a warehouse across town: huge, but every trip takes a long time. A cache is a small shelf right next to your desk holding the things you used recently. If the item you need is on the shelf (a <b>cache hit</b>), you grab it instantly; only if it isn't (a <b>miss</b>) do you make the slow trip. L1 is the tiny shelf on the desk, L2 a bigger shelf in the room, L3 a cupboard shared by the whole office.</p></div></details>
+
+<h3>Prefetching reduces stalls (hides latency) <span class="src">p. 40</span></h3>
+<ul>
+<li><b>All modern CPUs have logic for prefetching data into caches.</b> The hardware <b>dynamically analyzes the program's access patterns</b> and <b>predicts what it will access soon</b>.</li>
+<li>It <b>reduces stalls</b> because the data is <b>already resident in cache when accessed</b>.</li>
+</ul>
+<pre><code class="language-nasm">predict value of r2, initiate load   ; prefetcher guesses the address early
+predict value of r3, initiate load
+...                                  ; other work runs meanwhile
+...                                  ; data arrives in cache
+ld  r0 mem[r2]                       ; these loads are now cache hits
+ld  r1 mem[r3]
+add r0, r0, r1</code></pre>
+<div class="callout note"><div class="callout-title">📝 Note</div><p>Prefetching can also <b>reduce performance if the guess is wrong</b>: it <b>hogs bandwidth</b> and <b>pollutes caches</b> (fills them with data that is not needed, evicting useful data). More detail later in the course.</p></div>
+<table class="compare"><thead><tr><th></th><th>Caches</th><th>Prefetching</th></tr></thead><tbody>
+<tr><td>Effect on latency</td><td><b>Reduce</b> latency (shorter stalls)</td><td><b>Hide</b> latency (the wait overlaps with other work)</td></tr>
+<tr><td>How</td><td>Keep recently used data close to the core</td><td>Predict future accesses and load them early</td></tr>
+<tr><td>Risk</td><td>—</td><td>Wrong guesses hog bandwidth and pollute caches</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Definitions are prime MCQ/T-F material: latency = <b>time</b> to service a request (100 cycles), bandwidth = <b>rate</b> of data (20 GB/s); a stall = can't run the next instruction because of a dependency; memory is a major source of stalls; caches <b>reduce</b> latency, prefetching <b>hides</b> latency; wrong prefetches hurt. Multi-threaded execution (next sub-lesson) is the third way to fight stalls.</p></div>

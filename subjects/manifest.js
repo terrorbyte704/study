@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-20T20:22",
+ "built": "2026-12-21T15:44",
  "subjects": [
   {
    "id": "data-mining",
@@ -75,7 +75,7 @@ window.SH_MANIFEST={
      "title": "Getting to Know Your Data",
      "inExam": true,
      "built": true,
-     "v": "ae46cb9f",
+     "v": "6ada33e9",
      "subs": [
       {
        "id": "2.1",
@@ -132,7 +132,8 @@ window.SH_MANIFEST={
       "fc3cf0f8",
       "a2f45002"
      ],
-     "qs": 33
+     "qs": 33,
+     "rv": false
     },
     {
      "id": "ch03",
@@ -140,7 +141,7 @@ window.SH_MANIFEST={
      "title": "Data Warehousing and OLAP",
      "inExam": true,
      "built": true,
-     "v": "1baceea9",
+     "v": "9f97bba9",
      "subs": [
       {
        "id": "3.1",
@@ -195,7 +196,8 @@ window.SH_MANIFEST={
       "3af75c86",
       "b949db1f"
      ],
-     "qs": 34
+     "qs": 34,
+     "rv": false
     },
     {
      "id": "ch04",
@@ -203,7 +205,7 @@ window.SH_MANIFEST={
      "title": "Pattern Mining: Basic Concepts and Methods",
      "inExam": true,
      "built": true,
-     "v": "873be8d4",
+     "v": "478ea137",
      "subs": [
       {
        "id": "4.1",
@@ -255,7 +257,8 @@ window.SH_MANIFEST={
       "1ac5b5dc",
       "9bf5de6c"
      ],
-     "qs": 40
+     "qs": 40,
+     "rv": false
     },
     {
      "id": "ch06",
@@ -263,7 +266,7 @@ window.SH_MANIFEST={
      "title": "Classification: Basic Concepts & Evaluation",
      "inExam": true,
      "built": true,
-     "v": "38b515b9",
+     "v": "6e25c980",
      "subs": [
       {
        "id": "6.1",
@@ -330,7 +333,8 @@ window.SH_MANIFEST={
       "912c90c2",
       "ec6f9a0b"
      ],
-     "qs": 46
+     "qs": 46,
+     "rv": false
     },
     {
      "id": "ch08",
@@ -338,7 +342,7 @@ window.SH_MANIFEST={
      "title": "Cluster Analysis: Basic Concepts and Methods",
      "inExam": true,
      "built": true,
-     "v": "70a1eedd",
+     "v": "cfb5354d",
      "subs": [
       {
        "id": "8.1",
@@ -394,7 +398,8 @@ window.SH_MANIFEST={
       "6fce0e85",
       "5e4212c3"
      ],
-     "qs": 38
+     "qs": 38,
+     "rv": false
     },
     {
      "id": "ch11",
@@ -402,7 +407,7 @@ window.SH_MANIFEST={
      "title": "Outlier Detection",
      "inExam": true,
      "built": true,
-     "v": "335768c0",
+     "v": "ecd75c3f",
      "subs": [
       {
        "id": "11.1",
@@ -458,7 +463,8 @@ window.SH_MANIFEST={
       "dc31d85b",
       "ce69cebd"
      ],
-     "qs": 49
+     "qs": 49,
+     "rv": false
     }
    ]
   },
@@ -518,7 +524,7 @@ window.SH_MANIFEST={
      "title": "Introduction to Artificial Intelligence",
      "inExam": true,
      "built": true,
-     "v": "573bf681",
+     "v": "18d72bb6",
      "subs": [
       {
        "id": "1.1",
@@ -573,7 +579,8 @@ window.SH_MANIFEST={
       "ec970af3",
       "08a12f0f"
      ],
-     "qs": 30
+     "qs": 30,
+     "rv": true
     },
     {
      "id": "l02",
@@ -581,7 +588,7 @@ window.SH_MANIFEST={
      "title": "Intelligent Agents",
      "inExam": true,
      "built": true,
-     "v": "4d8efd4b",
+     "v": "f618d4ac",
      "subs": [
       {
        "id": "2.1",
@@ -629,7 +636,8 @@ window.SH_MANIFEST={
       "12cd060a",
       "f4386886"
      ],
-     "qs": 30
+     "qs": 30,
+     "rv": true
     },
     {
      "id": "l03",
@@ -637,7 +645,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "15f39988",
+     "v": "8ee98fad",
      "subs": [
       {
        "id": "3.1",
@@ -685,7 +693,8 @@ window.SH_MANIFEST={
       "507514d9",
       "58f4a6cd"
      ],
-     "qs": 30
+     "qs": 30,
+     "rv": true
     },
     {
      "id": "l04",
@@ -693,7 +702,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 2) — Uninformed Search",
      "inExam": true,
      "built": true,
-     "v": "7d379e82",
+     "v": "ce6a2fa2",
      "subs": [
       {
        "id": "4.1",
@@ -745,7 +754,8 @@ window.SH_MANIFEST={
       "b2e4275a",
       "899ef92d"
      ],
-     "qs": 34
+     "qs": 34,
+     "rv": true
     },
     {
      "id": "l05",
@@ -753,7 +763,7 @@ window.SH_MANIFEST={
      "title": "Informed Search Algorithms",
      "inExam": true,
      "built": true,
-     "v": "d53f5fd1",
+     "v": "11b6664d",
      "subs": [
       {
        "id": "5.1",
@@ -798,7 +808,8 @@ window.SH_MANIFEST={
       "a94df42b",
       "7d2fe095"
      ],
-     "qs": 32
+     "qs": 32,
+     "rv": true
     },
     {
      "id": "l06",
@@ -806,7 +817,7 @@ window.SH_MANIFEST={
      "title": "Knowledge Representation (First-Order Logic)",
      "inExam": true,
      "built": true,
-     "v": "5c644b5b",
+     "v": "2f8714ea",
      "subs": [
       {
        "id": "6.1",
@@ -848,7 +859,8 @@ window.SH_MANIFEST={
       "c6b708a4",
       "59b66355"
      ],
-     "qs": 32
+     "qs": 32,
+     "rv": true
     },
     {
      "id": "l07",
@@ -856,7 +868,7 @@ window.SH_MANIFEST={
      "title": "Logical Agents",
      "inExam": true,
      "built": true,
-     "v": "16f18f31",
+     "v": "1c497c57",
      "subs": [
       {
        "id": "7.1",
@@ -912,7 +924,8 @@ window.SH_MANIFEST={
       "99ecf9fb",
       "4642b319"
      ],
-     "qs": 34
+     "qs": 34,
+     "rv": true
     },
     {
      "id": "l08",
@@ -920,7 +933,7 @@ window.SH_MANIFEST={
      "title": "Expert Systems",
      "inExam": true,
      "built": true,
-     "v": "984afd98",
+     "v": "70d720c4",
      "subs": [
       {
        "id": "8.1",
@@ -982,7 +995,8 @@ window.SH_MANIFEST={
       "796d8053",
       "6f0e459b"
      ],
-     "qs": 36
+     "qs": 36,
+     "rv": true
     },
     {
      "id": "l09",
@@ -990,7 +1004,7 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "c3e245f1",
+     "v": "f78c3314",
      "subs": [
       {
        "id": "9.1",
@@ -1040,7 +1054,8 @@ window.SH_MANIFEST={
       "d13de7ee",
       "e8f66f3f"
      ],
-     "qs": 28
+     "qs": 28,
+     "rv": true
     },
     {
      "id": "l10",
@@ -1048,7 +1063,7 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 2)",
      "inExam": true,
      "built": true,
-     "v": "4235b5c4",
+     "v": "0e49cff0",
      "subs": [
       {
        "id": "10.1",
@@ -1100,7 +1115,8 @@ window.SH_MANIFEST={
       "8c0997d3",
       "47958263"
      ],
-     "qs": 35
+     "qs": 35,
+     "rv": true
     },
     {
      "id": "l11",
@@ -1108,7 +1124,7 @@ window.SH_MANIFEST={
      "title": "Fuzzy Logic",
      "inExam": true,
      "built": true,
-     "v": "b0fe8ae2",
+     "v": "e64de01b",
      "subs": [
       {
        "id": "11.1",
@@ -1154,7 +1170,8 @@ window.SH_MANIFEST={
       "c9b36e8d",
       "aaa50b3f"
      ],
-     "qs": 32
+     "qs": 32,
+     "rv": true
     },
     {
      "id": "l12",
@@ -1162,7 +1179,7 @@ window.SH_MANIFEST={
      "title": "Introduction to Data Science and Machine Learning",
      "inExam": true,
      "built": true,
-     "v": "6e457f93",
+     "v": "4392df4d",
      "subs": [
       {
        "id": "12.1",
@@ -1221,7 +1238,8 @@ window.SH_MANIFEST={
       "e55bf003",
       "f4d656d0"
      ],
-     "qs": 35
+     "qs": 35,
+     "rv": true
     }
    ]
   },
@@ -1287,7 +1305,7 @@ window.SH_MANIFEST={
      "title": "Mobile Application Trends & Android OS",
      "inExam": true,
      "built": true,
-     "v": "a58ea187",
+     "v": "bb307cc4",
      "subs": [
       {
        "id": "1.1",
@@ -1324,7 +1342,8 @@ window.SH_MANIFEST={
       "784d3943",
       "6a6af0df"
      ],
-     "qs": 22
+     "qs": 22,
+     "rv": true
     },
     {
      "id": "l02",
@@ -1332,7 +1351,7 @@ window.SH_MANIFEST={
      "title": "Building the User Interface",
      "inExam": true,
      "built": true,
-     "v": "70d2488c",
+     "v": "6441ef2a",
      "subs": [
       {
        "id": "2.1",
@@ -1369,7 +1388,8 @@ window.SH_MANIFEST={
       "ca2da568",
       "98271ee3"
      ],
-     "qs": 24
+     "qs": 24,
+     "rv": true
     },
     {
      "id": "l03",
@@ -1377,7 +1397,7 @@ window.SH_MANIFEST={
      "title": "Android Architecture Stack & Intro to UI",
      "inExam": true,
      "built": true,
-     "v": "1a207485",
+     "v": "a63a7aa3",
      "subs": [
       {
        "id": "3.1",
@@ -1409,7 +1429,8 @@ window.SH_MANIFEST={
       "80b98540",
       "b24db5f4"
      ],
-     "qs": 28
+     "qs": 28,
+     "rv": true
     },
     {
      "id": "l04",
@@ -1417,7 +1438,7 @@ window.SH_MANIFEST={
      "title": "Creating Applications and Activities",
      "inExam": true,
      "built": true,
-     "v": "aa1e968b",
+     "v": "f737a14f",
      "subs": [
       {
        "id": "4.1",
@@ -1464,7 +1485,8 @@ window.SH_MANIFEST={
       "5f49bf7c",
       "e1000d1a"
      ],
-     "qs": 33
+     "qs": 33,
+     "rv": true
     },
     {
      "id": "l05",
@@ -1472,7 +1494,7 @@ window.SH_MANIFEST={
      "title": "Intents",
      "inExam": true,
      "built": true,
-     "v": "0defc3f9",
+     "v": "3ab97ad8",
      "subs": [
       {
        "id": "5.1",
@@ -1512,7 +1534,8 @@ window.SH_MANIFEST={
       "b6f99468",
       "34c4ec75"
      ],
-     "qs": 31
+     "qs": 31,
+     "rv": true
     },
     {
      "id": "l06",
@@ -1520,7 +1543,7 @@ window.SH_MANIFEST={
      "title": "Activity Lifecycle",
      "inExam": true,
      "built": true,
-     "v": "52fe47ba",
+     "v": "a232c420",
      "subs": [
       {
        "id": "6.1",
@@ -1559,7 +1582,8 @@ window.SH_MANIFEST={
       "9579d583",
       "ee0aa086"
      ],
-     "qs": 31
+     "qs": 31,
+     "rv": true
     },
     {
      "id": "l07",
@@ -1567,7 +1591,7 @@ window.SH_MANIFEST={
      "title": "Fragments",
      "inExam": true,
      "built": true,
-     "v": "c4494186",
+     "v": "a0db5aef",
      "subs": [
       {
        "id": "7.1",
@@ -1607,7 +1631,8 @@ window.SH_MANIFEST={
       "bd342947",
       "4de238d9"
      ],
-     "qs": 31
+     "qs": 31,
+     "rv": true
     },
     {
      "id": "l08",
@@ -1615,7 +1640,7 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "b366fbb0",
+     "v": "4e6356da",
      "subs": [
       {
        "id": "8.1",
@@ -1671,7 +1696,8 @@ window.SH_MANIFEST={
       "cd0fa436",
       "00df7e53"
      ],
-     "qs": 35
+     "qs": 35,
+     "rv": true
     },
     {
      "id": "l09",
@@ -1679,7 +1705,7 @@ window.SH_MANIFEST={
      "title": "Content Providers",
      "inExam": true,
      "built": true,
-     "v": "7482f443",
+     "v": "7df715ed",
      "subs": [
       {
        "id": "9.1",
@@ -1719,7 +1745,8 @@ window.SH_MANIFEST={
       "c716da39",
       "7d33ffa3"
      ],
-     "qs": 26
+     "qs": 26,
+     "rv": true
     },
     {
      "id": "l10",
@@ -1727,7 +1754,7 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "c79121d6",
+     "v": "03fb5186",
      "subs": [
       {
        "id": "10.1",
@@ -1775,7 +1802,8 @@ window.SH_MANIFEST={
       "8f21da30",
       "729f6d76"
      ],
-     "qs": 36
+     "qs": 36,
+     "rv": true
     },
     {
      "id": "l13",
@@ -1783,7 +1811,7 @@ window.SH_MANIFEST={
      "title": "Maps & Location-Based Services",
      "inExam": true,
      "built": true,
-     "v": "07be9c60",
+     "v": "f8c0cd12",
      "subs": [
       {
        "id": "13.1",
@@ -1825,7 +1853,8 @@ window.SH_MANIFEST={
       "fc6f5fc8",
       "8debc706"
      ],
-     "qs": 30
+     "qs": 30,
+     "rv": true
     },
     {
      "id": "l14",
@@ -1833,7 +1862,7 @@ window.SH_MANIFEST={
      "title": "Threads in Android",
      "inExam": true,
      "built": true,
-     "v": "5f1ec88e",
+     "v": "d4c44ae4",
      "subs": [
       {
        "id": "14.1",
@@ -1867,7 +1896,8 @@ window.SH_MANIFEST={
       "9490b058",
       "0d997615"
      ],
-     "qs": 27
+     "qs": 27,
+     "rv": true
     },
     {
      "id": "l15",
@@ -1875,7 +1905,7 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "0679c0bf",
+     "v": "a7d03a90",
      "subs": [
       {
        "id": "15.1",
@@ -1913,7 +1943,8 @@ window.SH_MANIFEST={
       "3d82a8e0",
       "eb32a4d2"
      ],
-     "qs": 27
+     "qs": 27,
+     "rv": true
     }
    ]
   },
@@ -1951,120 +1982,633 @@ window.SH_MANIFEST={
      "n": 1,
      "title": "Why Parallel Computing?",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "1294ebb1",
+     "subs": [
+      {
+       "id": "1.1",
+       "title": "Why parallelism? History & the single-processor boom",
+       "tier": "B"
+      },
+      {
+       "id": "1.2",
+       "title": "The power wall, the multi-core shift, ILP vs TLP",
+       "tier": "A"
+      },
+      {
+       "id": "1.3",
+       "title": "Parallel machines today: CPUs, GPUs, mobile, supercomputers vs clusters",
+       "tier": "B"
+      },
+      {
+       "id": "1.4",
+       "title": "Course themes: scaling, communication, hardware and efficiency",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "f00dac06",
+      "01b17b1d",
+      "5820f8a0",
+      "bd868976",
+      "a0bbd3be",
+      "6691cafd",
+      "3365907d",
+      "d1d4eaa3",
+      "ca8e3061",
+      "c533ab92",
+      "29d6e861",
+      "a76a2181",
+      "60bd3d80",
+      "916c45f9"
+     ],
+     "qs": 27,
+     "rv": true
     },
     {
      "id": "l02",
      "n": 2,
-     "title": "Basic Architecture",
+     "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "f9fee05c",
+     "subs": [
+      {
+       "id": "2.1",
+       "title": "A simple processor, the sinx program and superscalar execution",
+       "tier": "B"
+      },
+      {
+       "id": "2.2",
+       "title": "Multi-core (idea #1): more, simpler cores",
+       "tier": "A"
+      },
+      {
+       "id": "2.3",
+       "title": "SIMD (idea #2), conditional execution and coherent execution",
+       "tier": "A"
+      },
+      {
+       "id": "2.4",
+       "title": "Accessing memory: latency, bandwidth, stalls, caches, prefetching",
+       "tier": "A"
+      },
+      {
+       "id": "2.5",
+       "title": "Summary: four ways to exploit parallelism + processor examples",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "18a7745a",
+      "d6cb3da7",
+      "db283822",
+      "4c11cb7d",
+      "e69ac132",
+      "f350793e",
+      "bc03c91d",
+      "c3bd9a76",
+      "21ef4f9e",
+      "f8995b55",
+      "181ed189",
+      "dba9b91c",
+      "1f924e5b",
+      "b01b9668",
+      "b67cc949",
+      "d343af49"
+     ],
+     "qs": 34,
+     "rv": true
     },
     {
      "id": "l03",
      "n": 3,
      "title": "More on Introduction",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "68629911",
+     "subs": [
+      {
+       "id": "3.1",
+       "title": "Why parallel? Heat, Moore's law & the end of the free lunch",
+       "tier": "B"
+      },
+      {
+       "id": "3.2",
+       "title": "Multiprocessing fundamentals: goals & types of parallelism",
+       "tier": "A"
+      },
+      {
+       "id": "3.3",
+       "title": "Many kinds of processors & the birth of the GPU",
+       "tier": "B"
+      },
+      {
+       "id": "3.4",
+       "title": "Multi-core vs multiprocessor & memory architectures",
+       "tier": "A"
+      },
+      {
+       "id": "3.5",
+       "title": "Measuring performance: speedup, efficiency, scalability, FLOPS",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "1fb97083",
+      "0ec78407",
+      "84618110",
+      "e88339de",
+      "b8fa2436",
+      "842a66c6",
+      "36c5be08",
+      "f5cc6041",
+      "870b1107",
+      "25cdf21e",
+      "7fae17c1",
+      "1a0cbb36",
+      "eca4145e",
+      "243d0b09",
+      "d922ed24",
+      "d7503af0",
+      "409eacb0",
+      "0088d1d7"
+     ],
+     "qs": 32,
+     "rv": true
     },
     {
      "id": "l04",
      "n": 4,
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "415992aa",
+     "subs": [
+      {
+       "id": "4.1",
+       "title": "Von Neumann bottleneck & concurrency vs parallelism",
+       "tier": "A"
+      },
+      {
+       "id": "4.2",
+       "title": "Parallel computing: data-parallel vs task-parallel problems",
+       "tier": "A"
+      },
+      {
+       "id": "4.3",
+       "title": "Complexity vs benchmarking: timing parallel code",
+       "tier": "B"
+      },
+      {
+       "id": "4.4",
+       "title": "Serial code optimization before parallelizing",
+       "tier": "B"
+      },
+      {
+       "id": "4.5",
+       "title": "Granularity: coarse vs fine & coordination in cores",
+       "tier": "A"
+      },
+      {
+       "id": "4.6",
+       "title": "The DAG model & parallel merge sort",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "3366c653",
+      "34521a8a",
+      "20fdd0bd",
+      "7019a131",
+      "f34dece3",
+      "79608307",
+      "9e3a8176",
+      "7ea275a2",
+      "09229ce2",
+      "0e0d888e",
+      "8e6a1569",
+      "8fe19872",
+      "bfaca229",
+      "5e913a5c",
+      "4f48e517",
+      "8e1a175c",
+      "9434f00b",
+      "beedf11b",
+      "b42f64b8"
+     ],
+     "qs": 36,
+     "rv": true
     },
     {
      "id": "l05",
      "n": 5,
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "956235e8",
+     "subs": [
+      {
+       "id": "5.1",
+       "title": "Parallelizable code, threads & Pthreads vs OpenMP",
+       "tier": "B"
+      },
+      {
+       "id": "5.2",
+       "title": "Creating threads, premature exit & sleep",
+       "tier": "A"
+      },
+      {
+       "id": "5.3",
+       "title": "Waiting for threads with pthread_join",
+       "tier": "A"
+      },
+      {
+       "id": "5.4",
+       "title": "Mutexes, critical sections & deadlock",
+       "tier": "A"
+      },
+      {
+       "id": "5.5",
+       "title": "Passing values to threads",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "9786d9b6",
+      "524f19bf",
+      "aa42ed05",
+      "8af17cc5",
+      "40e7eb3c",
+      "3380e52b",
+      "3471068c",
+      "7da261f9",
+      "2fcc2d4c",
+      "68af7d9f",
+      "5d42472f",
+      "1d21d3e2",
+      "537b1273",
+      "23ab3e83",
+      "629a01dd",
+      "6f38c795",
+      "daaaf75e"
+     ],
+     "qs": 38,
+     "rv": true
     },
     {
      "id": "l06",
      "n": 6,
      "title": "OpenMP (A)",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "97f00572",
+     "subs": [
+      {
+       "id": "6.1",
+       "title": "What OpenMP is, CPUs & why not only Pthreads",
+       "tier": "B"
+      },
+      {
+       "id": "6.2",
+       "title": "First program, #pragma syntax, compiling & runtime routines",
+       "tier": "A"
+      },
+      {
+       "id": "6.3",
+       "title": "Data attributes: shared, private, firstprivate, lastprivate, reduction",
+       "tier": "A"
+      },
+      {
+       "id": "6.4",
+       "title": "Synchronization: atomic, barrier, critical & explicit locks",
+       "tier": "A"
+      },
+      {
+       "id": "6.5",
+       "title": "Sections, if/num_threads, master & single",
+       "tier": "A"
+      },
+      {
+       "id": "6.6",
+       "title": "Fork-join model, thread pool & nested parallelism",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "0f246e7d",
+      "7bad7702",
+      "c9ea902a",
+      "8bf68a59",
+      "a3221775",
+      "97da9a0b",
+      "3c15d24b",
+      "b0c96e1b",
+      "7e1ade3a",
+      "afbbffa2",
+      "4adac85b",
+      "26d1e07e",
+      "46600a4c",
+      "91a6c682",
+      "d728bafb",
+      "cc2b2c20",
+      "af892556",
+      "d9b8dab4",
+      "56ce0490",
+      "7b2bd3f4",
+      "6efe92fd",
+      "a261638d",
+      "ea15cd7a"
+     ],
+     "qs": 41,
+     "rv": true
     },
     {
      "id": "l07",
      "n": 7,
-     "title": "OpenMP (B)",
+     "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "9ea8dc71",
+     "subs": [
+      {
+       "id": "7.1",
+       "title": "Loop-level parallelism: parallel for, omp for & output tracing",
+       "tier": "A"
+      },
+      {
+       "id": "7.2",
+       "title": "Loop clauses: private, nowait & nested parallelism",
+       "tier": "A"
+      },
+      {
+       "id": "7.3",
+       "title": "schedule(): static, dynamic, guided & chunk size",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "3269d7cb",
+      "c1cc76e6",
+      "3c1a6902",
+      "2e40cf37",
+      "cbbd6a7e",
+      "73e537ef",
+      "d4c9b238",
+      "4f99b28c",
+      "3d2a1d4e",
+      "0a464a19",
+      "011e8972",
+      "b91a56a5"
+     ],
+     "qs": 26,
+     "rv": true
     },
     {
      "id": "l08",
      "n": 8,
-     "title": "OpenMP: Race Conditions",
+     "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "00b0554e",
+     "subs": [
+      {
+       "id": "8.1",
+       "title": "Race conditions & the parallel Pi bug",
+       "tier": "A"
+      },
+      {
+       "id": "8.2",
+       "title": "Fix 1 & 2: critical section vs atomic",
+       "tier": "A"
+      },
+      {
+       "id": "8.3",
+       "title": "Fix 3: reduction, num_threads & choosing a fix",
+       "tier": "A"
+      },
+      {
+       "id": "8.4",
+       "title": "Exercises: find, fix & benchmark the race",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "ca332760",
+      "5d7d0bda",
+      "d472d270",
+      "73576088",
+      "76275d88",
+      "1c4c8a80",
+      "fb36b563",
+      "9523edb2",
+      "5fc0989a",
+      "2140b407",
+      "7c2dcffa",
+      "8df5f717"
+     ],
+     "qs": 26,
+     "rv": true
     },
     {
      "id": "l09",
      "n": 9,
-     "title": "OpenMP: Data Sharing",
+     "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "9372e036",
+     "subs": [
+      {
+       "id": "9.1",
+       "title": "Shared variables & the implicit data-sharing rules",
+       "tier": "A"
+      },
+      {
+       "id": "9.2",
+       "title": "private & shared clauses (with critical) in action",
+       "tier": "A"
+      },
+      {
+       "id": "9.3",
+       "title": "firstprivate & lastprivate",
+       "tier": "A"
+      },
+      {
+       "id": "9.4",
+       "title": "default(none) & const variables",
+       "tier": "B"
+      }
+     ],
+     "cards": [
+      "5f81090d",
+      "d000c8dd",
+      "aef0ae07",
+      "4c3f65cc",
+      "b3ba9216",
+      "487d7063",
+      "e5c5763f",
+      "3a63be93",
+      "fdce4ae6",
+      "261df735",
+      "46d18f18",
+      "07ba9410"
+     ],
+     "qs": 26,
+     "rv": true
     },
     {
      "id": "l10",
      "n": 10,
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "81b848f5",
+     "subs": [
+      {
+       "id": "10.1",
+       "title": "Types of parallelism: bit, instruction, task & data",
+       "tier": "B"
+      },
+      {
+       "id": "10.2",
+       "title": "Scheduling theory & static loop scheduling",
+       "tier": "A"
+      },
+      {
+       "id": "10.3",
+       "title": "Dynamic & guided loop scheduling",
+       "tier": "A"
+      },
+      {
+       "id": "10.4",
+       "title": "Static vs dynamic vs guided, chunk sizes & benchmarking",
+       "tier": "A"
+      }
+     ],
+     "cards": [
+      "435d7d15",
+      "d7a15ea8",
+      "f82fd229",
+      "019f1eed",
+      "68c553f5",
+      "586b0f32",
+      "296d1976",
+      "25a6b619",
+      "44f505e3",
+      "d4c9e625",
+      "f9dbf240",
+      "16f6662b",
+      "74802555",
+      "7db59497"
+     ],
+     "qs": 30,
+     "rv": true
     },
     {
      "id": "l11",
      "n": 11,
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "3de9c165",
+     "subs": [
+      {
+       "id": "11.1",
+       "title": "Amdahl's law: formula, limit & graphs",
+       "tier": "A"
+      },
+      {
+       "id": "11.2",
+       "title": "Amdahl calculations, speedup & efficiency",
+       "tier": "A"
+      },
+      {
+       "id": "11.3",
+       "title": "Work, span, the DAG & parallelism",
+       "tier": "A"
+      },
+      {
+       "id": "11.4",
+       "title": "Performance per watt & memory bandwidth",
+       "tier": "B"
+      }
+     ],
+     "cards": [
+      "05a72bed",
+      "3afea504",
+      "9ef8b456",
+      "a626ba28",
+      "61f0ceeb",
+      "d75a4ce2",
+      "19dff437",
+      "4483135b",
+      "c01caa68",
+      "09df8627",
+      "a46e6332",
+      "7b0dfebf",
+      "b4fc848d",
+      "b69ce0ab",
+      "b8697c62"
+     ],
+     "qs": 43,
+     "rv": true
     },
     {
      "id": "l12",
      "n": 12,
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
-     "built": false,
-     "subs": [],
-     "cards": [],
-     "qs": 0
+     "built": true,
+     "v": "5b51d284",
+     "subs": [
+      {
+       "id": "12.1",
+       "title": "FLOPS, peak performance & the supercomputer race",
+       "tier": "A"
+      },
+      {
+       "id": "12.2",
+       "title": "Matrix multiplication in Python, Java & C++: code, operation count & timings",
+       "tier": "A"
+      },
+      {
+       "id": "12.3",
+       "title": "Why Python is slow & how caches work (locality, hit/miss, cache read)",
+       "tier": "A"
+      },
+      {
+       "id": "12.4",
+       "title": "Write policies, cache lines & the loop-order experiment",
+       "tier": "A"
+      },
+      {
+       "id": "12.5",
+       "title": "Making it faster: reordering, interleaving & speculation",
+       "tier": "B"
+      }
+     ],
+     "cards": [
+      "0e64d1a3",
+      "afe985f4",
+      "9eb332ad",
+      "3cc89d71",
+      "db67ceb8",
+      "d2209c15",
+      "281b2716",
+      "df68d86c",
+      "fea32a52",
+      "a87ed4a8",
+      "6f2a046e",
+      "309666ce",
+      "d8267d82",
+      "ee144f5c",
+      "5675bbb5",
+      "147faf41",
+      "188e5685",
+      "9df0f020"
+     ],
+     "qs": 36,
+     "rv": true
     },
     {
      "id": "l13",
@@ -2089,5 +2633,5 @@ window.SH_MANIFEST={
    ]
   }
  ],
- "v": "06479346"
+ "v": "fc9546e2"
 };

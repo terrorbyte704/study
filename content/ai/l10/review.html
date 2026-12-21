@@ -1,0 +1,99 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>NLP is part of <b>CLO 4 (7 of 35 marks)</b>, and this lecture is where the <b>written NLP marks</b> come from. 2024 asked a <b>3-mark parse tree</b> (Essay 1) and a <b>2-mark "two ways to divide a string"</b> (Essay 2); 223 asked a <b>3-mark "which parse tree is more accurate"</b> (Q33) and a <b>2-mark predicate-logic translation</b> (Q34). Expect <b>one 2–3 mark tree or translation question plus 1–2 MCQs</b>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Draw a PSG parse tree</td><td>Essay: "Ali swims in streams and pools."</td><td>2024 Essay 1 (3 marks)</td></tr>
+<tr><td>Ways to divide a string</td><td>Essay: <b>sequential</b> vs <b>hierarchical</b> breaking + example</td><td>2024 Essay 2 (2 marks)</td></tr>
+<tr><td>PP attachment</td><td>Essay: pick the accurate tree, name parsing and labeling type</td><td>223 Q33 (3 marks)</td></tr>
+<tr><td>Predicate logic → English</td><td>Essay: translate $\forall x\,(\dots \rightarrow \dots)$</td><td>223 Q34 (2 marks)</td></tr>
+<tr><td>Pragmatics</td><td>MCQ: context and speaker intention</td><td>223 Q25</td></tr>
+<tr><td>Tokenization, syntactic analysis</td><td>MCQ: lexer splits words; grammar rules = syntax</td><td>223 Q28, Q&amp;A p. 17</td></tr>
+<tr><td>Labeling types, WSD, anaphora</td><td>MCQ / blank: functional labeling, dictionary lookup first</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>A <b>parser</b> checks a sentence against a finite set of grammar rules and, if valid, outputs a parse tree.</li>
+<li>Tree layers: <b>non-terminals</b> (S, NP, VP) → <b>pre-terminals</b> (POS tags) → <b>terminals</b> (the words).</li>
+<li>$X \rightarrow Y$ means "rewrite X as Y"; key rules: <code>S → NP VP</code>, <code>PP → P NP</code>, <code>NP → DET ADJ N</code>.</li>
+<li>Main purpose of POS tagging is <b>disambiguation</b> from context ("books" N or V; "light" N, ADJ or V).</li>
+<li><b>Sequential</b> breaking = flat left-to-right tokens; <b>hierarchical</b> = nested phrases first, then words.</li>
+<li>Labeling: <b>morphological</b> (stem + affixes, no POS), <b>categorical</b> (POS and phrase tags), <b>functional</b> (subject, object, agent, instrument).</li>
+<li>Only <b>functional</b> labeling resolves "They called her a taxi."</li>
+<li>An <b>instrument</b> PP attaches to the <b>VP</b>, never inside the object NP.</li>
+<li>First step of semantic processing = <b>dictionary (lexicon) lookup</b>; then WSD picks the sense.</li>
+<li><b>Anaphora</b> = an expression whose meaning depends on another; "it" can refer to an object or an event.</li>
+</ul>
+
+<h3>📐 Parse-tree recipe and model answers</h3>
+<ol class="steps">
+<li>Split into subject NP and VP: <code>S → NP VP</code>.</li>
+<li>Give every word its POS pre-terminal (N, PropN, V, DET, ADJ, P, CONJ); never hang a bare word under NP or VP.</li>
+<li>Put a PP saying <b>where / how</b> the action happened <b>inside the VP</b>.</li>
+<li>Join coordinated nouns as one NP: <code>NP → N CONJ N</code>.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 2024 Essay 1: "Ali swims in streams and pools."</div>
+<pre><code>S
+├── NP ── PropN: Ali
+└── VP
+    ├── V: swims
+    └── PP
+        ├── P: in
+        └── NP
+            ├── N: streams
+            ├── CONJ: and
+            └── N: pools</code></pre>
+<div class="verdict">Rules used: S → NP VP; NP → PropN; VP → V PP; PP → P NP; NP → N CONJ N.</div></div>
+<div class="worked"><div class="worked-title">🧮 223 Q34: $\forall x\,(\text{Person}(x) \land \text{Likes}(x, \text{IceCream}) \rightarrow \text{Happy}(x))$</div>
+<ol class="steps">
+<li>$\forall x$ = for every $x$; $\land$ = and; $\rightarrow$ = then.</li>
+<li>Condition: $x$ is a person and $x$ likes ice cream. Conclusion: $x$ is happy.</li>
+</ol>
+<div class="verdict">"Every person who likes ice cream is happy." Pattern: $\forall x\,(\text{Cond}(x) \rightarrow \text{Conc}(x))$ = "Every Cond is Conc."</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Sequential breaking</th><th>Hierarchical breaking</th></tr></thead><tbody>
+<tr><td>How</td><td>Flat, left-to-right tokens; only begin/end boundaries</td><td>Nested phrases first, then words (S = NP VP)</td></tr>
+<tr><td>Output</td><td>Mary | ate | the | apple</td><td>PSG parse tree</td></tr>
+<tr><td>Ambiguity</td><td>Solves whitespace/punctuation, mostly sentence boundaries; not lexical, syntactic or pragmatic</td><td>Separates groupings: [Old [men and women]] vs [[Old men] and women]</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>"I saw a man with a telescope."</th><th>VP attachment</th><th>NP attachment</th></tr></thead><tbody>
+<tr><td>Meaning</td><td>I used the telescope (instrument)</td><td>The man had the telescope (attribute)</td></tr>
+<tr><td>Context cue</td><td>"…last night"</td><td>"…and the woman with binoculars"</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>One reading of "I saw a man with a telescope" is ungrammatical.</td><td>Both trees are grammatical; that is what syntactic ambiguity means.</td></tr>
+<tr><td>Morphological analysis tells you the part of speech.</td><td>It only splits stem + affixes; POS comes from categorical labeling.</td></tr>
+<tr><td>Categorical (POS) labeling resolves "They called her a taxi."</td><td>Only <b>functional</b> labeling (direct vs indirect object) does.</td></tr>
+<tr><td>Penn tag <code>IN</code> means interjection.</td><td><code>IN</code> is a <b>preposition</b>.</td></tr>
+<tr><td>"it" can only refer to a physical object.</td><td>It can refer to an event ("the act of lying").</td></tr>
+<tr><td>Pre-terminals are phrase labels such as NP and VP.</td><td>Pre-terminals are POS tags; NP and VP are non-terminals.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Which parse tree of 'The artist used a pencil to draw the girl.' is more accurate, and what parsing and labeling are used?" (3 marks)</summary><div>
+<ul>
+<li>The tree that attaches "to draw the girl" <b>directly to the VP</b> (beside V "used" and NP "a pencil") is more accurate.</li>
+<li>Reason: drawing the girl is the purpose of the verb "used"; nesting it inside NP "a pencil" wrongly makes it describe the pencil.</li>
+<li>Parsing: <b>constituency / phrase-structure parsing</b> (hierarchical breaking).</li>
+<li>Labeling: <b>POS / categorical labeling</b> (S, NP, VP, V); functional labeling can add roles such as agent and instrument.</li>
+</ul></div></details>
+<details class="explain"><summary>"What are the two ways to divide a string in grammatical analysis?" (2 marks)</summary><div>
+<ul>
+<li><b>Sequential:</b> straight left to right into flat units, no phrase structure. Example: Mary | ate | the | apple.</li>
+<li><b>Hierarchical:</b> nested phrases first, then words, giving a tree. Example: S = NP VP, or [Old [men and women]].</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>S → NP VP; every word gets a POS tag in the tree.</li>
+<li>Location or instrument PP goes under the VP.</li>
+<li>"streams and pools" = one NP with CONJ.</li>
+<li>Sequential = flat; hierarchical = nested.</li>
+<li>Morphological, categorical, functional: only functional fixes role ambiguity.</li>
+<li>$\forall x\,(A \land B \rightarrow C)$ = "Every A that B is C."</li>
+<li>Semantics starts with dictionary lookup; WSD picks the sense.</li>
+<li>Pragmatics = context and speaker intention.</li>
+</ul>

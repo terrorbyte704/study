@@ -1,0 +1,47 @@
+@7.1
+Q: What does <code>#pragma omp parallel for</code> do?
+A: Forks a team of threads <b>and</b> distributes the loop's iterations among them; the compiler generates the fork/join code. A <b>barrier is implied</b> at the end of the loop.
+
+@7.1
+Q: Which two directives are equivalent to <code>#pragma omp parallel for</code>?
+A: <code>#pragma omp parallel</code> with <code>#pragma omp for</code> inside its block. <code>omp for</code> only shares work if a parallel region has already been started.
+
+@7.1
+Q: With <code>#pragma omp parallel for</code> over 12 iterations, how many times is the loop body's printf executed?
+A: <b>12</b> times (once per iteration), regardless of the number of threads.
+
+@7.1
+Q: <code>#pragma omp parallel</code> with no braces, followed by two printf lines: how many times does each print on 8 threads?
+A: The first printf (the only statement in the region) prints <b>8</b> times; the second is serial and prints <b>once</b>.
+
+@7.2
+Q: Default data sharing in a <code>parallel for</code> region?
+A: All variables are <b>shared</b> except the <b>loop index</b>, which is private.
+
+@7.2
+Q: What does the <code>private(x)</code> clause do?
+A: Creates a <b>separate memory location</b> (own copy) of <code>x</code> for each thread, so threads do not overwrite each other.
+
+@7.2
+Q: What does <code>nowait</code> do and when is it allowed?
+A: Removes the <b>implicit barrier</b> at the end of a work-sharing for loop; only when the loops are <b>independent</b> and no synchronization is needed after the loop.
+
+@7.2
+Q: What happens to nested parallel for loops if nested parallelism is not supported?
+A: The <b>inner loop runs serially</b> (single-threaded). Control it with <code>omp_get_nested()</code> / <code>omp_set_nested(1)</code>.
+
+@7.3
+Q: Default schedule and default chunk sizes?
+A: Default schedule = <b>static</b>. Default chunk: static = iterations ÷ threads; dynamic = <b>1</b>; guided = starts large and decreases.
+
+@7.3
+Q: Static vs dynamic scheduling in one line each?
+A: <b>Static</b>: fixed chunks assigned before the loop, low overhead, may leave threads idle. <b>Dynamic</b>: next chunk given at runtime to whichever thread finishes, better load balance, runtime cost.
+
+@7.3
+Q: When is guided scheduling a good choice?
+A: For <b>highly imbalanced/irregular</b> workloads: large chunks first, smaller later, so threads do not sit idle near the end.
+
+@7.3
+Q: <code>schedule(static, 3)</code>, 12 iterations, 4 threads: who runs what?
+A: T0: 0–2, T1: 3–5, T2: 6–8, T3: 9–11.

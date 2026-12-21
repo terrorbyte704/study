@@ -1,0 +1,252 @@
+=== mcq | sub=4.1 | src=gen | marks=1
+Q: What is the <b>Von Neumann bottleneck</b>?
+- Too few registers inside the ALU || Register count is not the bottleneck described on slide p. 3.
+- Too many cores sharing one clock || Multicore is a modern adaptation, not the bottleneck.
+* Slow CPU–memory data transfer || Correct: sequential fetch–decode–execute waits on memory transfers.
+- Decoding is slower than executing || The slide names transfer speed, not decode speed.
+E: Sequential fetch–decode–execute + the CPU↔memory data transfer rate = the Von Neumann bottleneck.
+
+=== mcq | sub=4.1 | src=gen | marks=1
+Q: Which technique only <b>mimics</b> parallelism by switching between tasks on a single core?
+* Hyper-threading || Correct: threads run one after the other, switched efficiently on one core.
+- Pipelining || Pipelining really overlaps stages of different instructions.
+- Multicore processing || Multicore gives true parallel execution on separate cores.
+- SIMD instructions || SIMD truly processes multiple data points at once.
+E: Slide p. 4: hyper-threading mimics parallelism even though threads are executed one after the other.
+
+=== mcq | sub=4.1 | src=twin:220 Q9 | marks=1
+Q: Why can each core of a multicore processor work on a <b>different</b> task at the same time?
+- All cores must decode the same instruction || Then they could not run different tasks.
+- The cores share one program counter || Each core follows its own fetch–decode–execute cycle.
+- Hyper-threading splits a single core in two || Hyper-threading only mimics parallelism on one core.
+* Each core runs its own instruction stream || Correct: each core follows the Von Neumann model independently.
+E: Twin of the past question on why coherent execution is not needed across cores: each core fetches/decodes its own instruction stream.
+
+=== mcq | sub=4.1 | src=gen | marks=1
+Q: Which statement correctly describes <b>concurrency</b>?
+- Tasks always run at the exact same moment || That is parallelism; concurrent tasks may take turns.
+* A design-level property of programs || Correct: two or more tasks can be in progress simultaneously.
+- It requires a multi-core CPU or a GPU || Concurrency also works on a single core.
+- It is a run-time property of execution || Parallelism is the run-time property.
+E: Concurrency = how the program is designed; parallelism = how it actually executes.
+
+=== tf | sub=4.1 | src=gen
+Q: Parallelism requires concurrency, but concurrency does not require parallelism.
+ANS: true
+E: $P \subset C$ (slide p. 9).
+
+=== tf | sub=4.1 | src=gen
+Q: Concurrency is only possible on hardware with multiple cores.
+ANS: false
+FIX: Concurrency is possible on a single core: tasks are in progress at the same time by taking turns. It is parallelism that requires multiple cores.
+E: Slide p. 7.
+
+=== tf | sub=4.1 | src=gen
+Q: Pipelining splits the fetch–decode–execute cycle into stages so that different instructions are processed at different stages simultaneously.
+ANS: true
+E: This increases throughput (slide p. 4).
+
+=== blank | sub=4.1 | src=gen
+Q: Being "in progress" without necessarily being executed at the same moment describes ______.
+ANS: concurrency
+E: Parallelism = tasks actually being executed simultaneously.
+
+=== mcq | sub=4.2 | src=gen | marks=1
+Q: A problem applies the same kernel function $f$ to every element of its data domain. What type is it?
+- Task-parallel problem || Task-parallel applies different functions to one common stream.
+* Data-parallel problem || Correct: $f(D) = \sum f(d_i)$.
+- Sequential-only problem || It is clearly parallelizable.
+- Hybrid-memory problem || Hybrid memory is an architecture, not a problem type.
+E: Data-parallel → GPU; task-parallel → CPU.
+
+=== mcq | sub=4.2 | src=gen | marks=1
+Q: Why are task-parallel problems best suited to the CPU?
+- CPUs have thousands of simple cores || That describes GPUs.
+- CPUs apply one kernel to all data items || That favours GPUs (data-parallel).
+- CPUs have no memory bandwidth limits || Not a reason given on slide p. 14.
+* Each thread can run a different task || Correct: the CPU architecture allows different tasks per thread.
+E: GPU = same instructions, different data; CPU = different tasks on each thread.
+
+=== mcq | sub=4.2 | src=gen | marks=1
+Q: In the formal definition of parallel computing, the domain is divided into $k$ parts solved by $p$ processors. Which condition is required?
+* $k \ge 2$, solved simultaneously || Correct: at least two parts, physical processors, at the same time.
+- $k = 1$ and $p \ge 2$ || One part cannot be split among processors.
+- $p$ virtual processors || The definition says physical processors.
+- Parts solved one after another || They must be solved simultaneously.
+E: Slide p. 10.
+
+=== tf | sub=4.2 | src=gen
+Q: Computational physics problems are often data-parallel and are therefore good candidates for massive parallelization on the GPU.
+ANS: true
+E: Slide p. 14.
+
+=== tf | sub=4.2 | src=gen
+Q: In a task-parallel problem, the same function is applied to many different pieces of data.
+ANS: false
+FIX: In a task-parallel problem, different functions are applied to a common stream of data $S$: $D(S) = \sum d_i(S)$.
+E: Same function on many data pieces is the data-parallel case.
+
+=== blank | sub=4.2 | src=gen
+Q: In a data-parallel problem, the function $f$ applied to every piece of the domain is called the ______ function.
+ANS: kernel
+E: $f(D) = f(d_1) + \cdots + f(d_k)$.
+
+=== mcq | sub=4.3 | src=gen | marks=1
+Q: Which timing function measures wall-clock time and is provided by <code>&lt;omp.h&gt;</code>?
+- <code>clock_gettime()</code> || <code>clock_gettime()</code> is POSIX, in <code>&lt;time.h&gt;</code>; <code>clock()</code> is in <code>&lt;ctime&gt;</code> and measures CPU time.
+- <code>gettimeofday()</code> || That is POSIX, in <code>&lt;sys/time.h&gt;</code>.
+* <code>omp_get_wtime()</code> || Correct: high precision wall-clock time, OpenMP-supported.
+- <code>MPI_Wtime()</code> || That is in <code>&lt;mpi.h&gt;</code>.
+E: Slide p. 20 timing table.
+
+=== mcq | sub=4.3 | src=gen | marks=1
+Q: What is <b>benchmarking</b> in parallel computing?
+- Counting operations with Big-O notation || That is theoretical time complexity.
+- Converting serial code to parallel code || That is rewriting/translation.
+- Choosing the number of threads at random || Not related.
+* Measuring actual run times of both || Correct: actual sequential vs parallel execution times.
+E: Slide p. 18: accounts for speedup, overhead and processor utilization.
+
+=== tf | sub=4.3 | src=gen
+Q: Big-O notation accounts for memory bandwidth, communication overhead and disk access when estimating a parallel algorithm's speed.
+ANS: false
+FIX: Big-O ignores constants, lower-order terms and practical considerations such as memory bandwidth, overhead and disk/network access; benchmarking is needed for those.
+E: Slides pp. 17, 21.
+
+=== blank | sub=4.3 | src=gen
+Q: In the slide's code, elapsed seconds = (end − start) / ______.
+ANS: CLOCKS_PER_SEC | clocks_per_sec
+E: <code>clock()</code> returns ticks; dividing by <code>CLOCKS_PER_SEC</code> converts to seconds.
+
+=== essay | sub=4.3 | src=gen | marks=2
+Q: Explain why theoretical complexity alone is not enough to evaluate a parallel algorithm, and what practitioners should do instead.
+R: Performance depends on hardware: number of cores, clock speeds, memory bandwidth
+R: Overhead of managing tasks, synchronization and communication reduces actual speedup
+R: Disk / network access can slow an algorithm regardless of its complexity
+R: Combine theoretical analysis (baseline of scaling) with benchmarking to find real bottlenecks
+M: <p>Big-O shows how an algorithm scales with input size but ignores practical factors. A parallel algorithm's real speed depends on the hardware (number of cores, clock speeds, memory bandwidth), on overhead (managing tasks, synchronizing data, communication between processors) and on disk or network access, which can slow it down whatever its complexity. Therefore practitioners should use theoretical complexity as a baseline for choosing algorithms and combine it with benchmarking (measuring sequential and parallel run times) to find bottlenecks that Big-O misses.</p>
+E: Theory = baseline; benchmarking = reality.
+
+=== mcq | sub=4.4 | src=gen | marks=1
+Q: What is the <b>first</b> step of Knuth's performance-optimization cycle?
+- Rewrite every function || Knuth warns against premature optimization.
+* Profile the program || Correct: find where the time goes with gprof, perf or valgrind.
+- Add more threads || Parallelizing is not the first step of the serial cycle.
+- Repeat the measurements || Repeat is the last step.
+E: Profile → find critical code → optimize → repeat.
+
+=== mcq | sub=4.4 | src=gen | marks=1
+Q: <p>Which loop is <b>cache-friendly</b> for <code>int matrix[1024][1024]</code> in C++?</p><pre class="q-code-block"><code>for (int i = 0; i &lt; 1024; i++)
+    for (int j = 0; j &lt; 1024; j++)
+        /* ??? */ = i + j;</code></pre>
+- <code>matrix[j][i]</code>, columns first || That jumps a whole row each step: cache thrashing.
+- Both are equally cache-friendly || The slide shows about a 10× time difference.
+* <code>matrix[i][j]</code>, rows first || Correct: consecutive memory accesses reuse the cache line.
+- Neither, only a 1D array helps || The row-first 2D loop is already friendly.
+E: Slide p. 27: 0.123456 s (columns first) vs 0.012345 s (rows first).
+
+=== tf | sub=4.4 | src=gen
+Q: Writing translation programs that automatically convert serial programs into parallel programs has had very great success.
+ANS: false
+FIX: Automatic translation is very difficult and its success has been limited; results are often very inefficient programs.
+E: Slides pp. 24, 28.
+
+=== tf | sub=4.4 | src=gen
+Q: Following Knuth's advice, you should not attempt to optimize parts of the code that are not performance bottlenecks.
+ANS: true
+E: "Premature optimization is the root of all evil" (slides pp. 25–26).
+
+=== blank | sub=4.4 | src=gen
+Q: Critical parts of the code where most run time is spent, which may be parallelizable or serial, are called ______.
+ANS: hotspots | hot spots | hotspot
+E: Slide p. 25.
+
+=== mcq | sub=4.5 | src=gen | marks=1
+Q: How is granularity $G$ defined?
+* Computation time ÷ communication time || Correct: $G = T_{comp}/T_{comm}$.
+- Communication time ÷ computation time || That is the inverse ratio.
+- Number of tasks ÷ number of cores || Not the slide's formula.
+- Speedup ÷ number of threads || That is efficiency.
+E: Higher G = more computation relative to communication.
+
+=== mcq | sub=4.5 | src=gen | marks=1
+Q: What is the main <b>risk</b> of coarse-grained parallelism?
+* Load imbalance, some processors idle || Correct: large tasks may leave some processors with the bulk of the data.
+- Very high communication overhead costs || Coarse grain has low communication overhead.
+- Too many tiny tasks to schedule || That describes fine grain.
+- Frequent synchronization events || Coarse grain synchronizes rarely.
+E: Slide p. 31: advantage = low overhead; risk = load imbalance.
+
+=== mcq | sub=4.5 | src=gen | marks=1
+Q: "Each core works at its own pace, so make sure cores do not get too far ahead of the rest." This describes:
+- Core communication || Communication = sending partial sums to another core.
+- Load balancing || Load balancing = sharing work evenly.
+* Synchronization || Correct: keeping cores in step.
+- Profiling || Profiling is a tool to find bottlenecks.
+E: Slide p. 38: communication, load balancing, synchronization.
+
+=== tf | sub=4.5 | src=gen
+Q: A higher granularity value indicates fine-grained parallelism.
+ANS: false
+FIX: A higher granularity value indicates coarse-grained parallelism (computation dominates); a lower value indicates fine-grained parallelism.
+E: Slide p. 30.
+
+=== calc | sub=4.5 | src=gen | marks=2
+Q: Profiling a parallel program shows each task computes for $24$ ms and spends $4$ ms communicating. A redesigned version computes for $6$ ms per task and communicates for $8$ ms. Compute $G$ for both versions.
+ANS: $G$ (original) = 6
+ANS: $G$ (redesigned) = 0.75 ; tol=0.01
+S: <ol class="steps"><li><b>Formula:</b> $G = T_{comp}/T_{comm}$.</li><li><b>Original:</b> $24/4 = 6$ → coarse-grained.</li><li><b>Redesigned:</b> $6/8 = 0.75$ → fine-grained (communication exceeds computation).</li></ol>
+E: The original design has less overhead and will typically perform better in parallel.
+
+=== essay | sub=4.5 | src=gen | marks=3
+Q: Define granularity and compare coarse-grained and fine-grained parallelism (task size, granularity value, advantage, disadvantage).
+R: Granularity = ratio of computation to communication, $G = T_{comp}/T_{comm}$
+R: Coarse: large tasks, much computation between communication events, high G
+R: Coarse advantage: low communication/synchronization overhead; disadvantage: load imbalance
+R: Fine: many small tasks assigned to many processors, little computation between communications, low G
+R: Fine disadvantage: high communication overhead, may not scale
+M: <p><b>Granularity</b> is the ratio of computation time to communication time of a task, $G = T_{comp}/T_{comm}$. In <b>coarse-grained</b> parallelism the program is split into a few large tasks with much computation between communication events, so $G$ is high; it has low communication and synchronization overhead but may suffer from load imbalance, with some processors doing the bulk of the work while others are idle. In <b>fine-grained</b> parallelism the program is broken into many small tasks assigned to many processors, with little computation between communication events, so $G$ is low; communication plays a larger role, which adds overhead and can limit scalability.</p>
+E: Higher G = coarse, lower G = fine.
+
+=== mcq | sub=4.6 | src=gen | marks=1
+Q: In the DAG model of merge sort, what do the <b>edges</b> represent?
+- The size of each subarray || Size is not what edges encode.
+* Dependencies between tasks || Correct: e.g. both halves must be sorted before merging.
+- The core assigned to each task || Assignment is the scheduler's job.
+- The order of array elements || Edges connect tasks, not elements.
+E: Nodes = tasks; edges = dependencies.
+
+=== mcq | sub=4.6 | src=gen | marks=1
+Q: In parallel merge sort, which tasks can run in parallel?
+- A merge and the sorts that feed it || The merge depends on both sorts, so it must wait.
+- Merging and copying back the array || Copy-back must wait for the merge.
+- Splitting and then merging the halves || Merging depends on everything before it.
+* Sorting the left and right halves || Correct: they have no dependency on each other.
+E: Only independent tasks (same level, no edge between them) can run in parallel.
+
+=== tf | sub=4.6 | src=gen
+Q: For small problems, a parallel merge sort always outperforms the sequential version.
+ANS: false
+FIX: For small problems parallelism may not outperform sequential code because of overhead; for large evenly distributed workloads it can significantly reduce execution time.
+E: Slide p. 37.
+
+=== tf | sub=4.6 | src=gen
+Q: A DAG helps the scheduler understand which tasks can be executed in parallel and which tasks must stall.
+ANS: true
+E: Slide p. 36.
+
+=== calc | sub=4.6 | src=gen | marks=3
+Q: <p>A 2-core merge-sort DAG has these task times (ms): Split $= 2$, Sequential sort (left) $= 12$, Sequential sort (right) $= 12$, Merge $= 4$. The two sorts are at the same level. Compute the sequential time, the parallel time on 2 cores, and the speedup (2 decimals).</p>
+ANS: Sequential time (ms) = 30
+ANS: Parallel time (ms) = 18
+ANS: Speedup = 1.67 ; tol=0.01
+S: <ol class="steps"><li><b>Sequential:</b> one core runs every task: $2 + 12 + 12 + 4 = 30$ ms.</li><li><b>Parallel:</b> the two sorts overlap (same level, no dependency), the merge waits for both: $2 + 12 + 4 = 18$ ms.</li><li><b>Speedup:</b> $30/18 \approx 1.67$.</li></ol>
+E: Split and merge stay sequential, so the speedup is below 2 even with 2 cores.
+
+=== calc | sub=4.6 | src=gen | marks=3
+Q: <p>A 4-core merge-sort DAG: first Split $= 1$; two second-level Splits $= 1$ each; four Sorts $= 6, 6, 6, 8$; two Merges $= 2$ each; final Merge $= 4$ (time units). Compute the sequential time, the parallel time with 4 cores, and the speedup.</p>
+ANS: Sequential time = 37
+ANS: Parallel time = 16
+ANS: Speedup = 2.31 ; tol=0.01
+S: <ol class="steps"><li><b>Sequential:</b> $1 + (1+1) + (6+6+6+8) + (2+2) + 4 = 1 + 2 + 26 + 4 + 4 = 37$.</li><li><b>Parallel:</b> each level costs its slowest task: $1 + 1 + \max(6,6,6,8) + 2 + 4 = 1 + 1 + 8 + 2 + 4 = 16$.</li><li><b>Speedup:</b> $37/16 = 2.3125 \approx 2.31$.</li></ol>
+E: The slowest sort (8) makes the others stall before their merges; uneven work lowers the speedup (load balancing).

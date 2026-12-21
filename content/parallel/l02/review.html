@@ -1,0 +1,90 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>MCQ / True-False (30 marks) + Essay (10 marks)</b>. The past final (220) asked one MCQ from this lecture: <b>why coherent execution is NOT needed across cores</b>. Expect <b>2–4 MCQ / T-F marks</b> on the four techniques (superscalar, SIMD, multi-core, multi-threaded) and memory terms, and possibly a short comparison essay.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Coherent vs divergent execution</td><td>MCQ / T-F: coherence is needed for <b>SIMD</b>, not across cores, because each core has its <b>own fetch/decode</b></td><td>220 Qarch</td></tr>
+<tr><td>Superscalar and dependencies</td><td>MCQ: a chain <code>ld → mul → mul</code> runs one at a time (no ILP)</td><td>likely</td></tr>
+<tr><td>Idea #1: more, simpler cores</td><td>Calc: $2 \times 0.75 = 1.5$; sequential program = 0.75 (slower)</td><td>likely (twin calc)</td></tr>
+<tr><td>Idea #2: SIMD</td><td>MCQ: one instruction broadcast to many ALUs; AVX = 8 floats; 16 cores × 8 lanes = 128 elements</td><td>likely</td></tr>
+<tr><td>Branches on SIMD (masking)</td><td>MCQ / calc: worst case <b>1/8 of peak</b> on 8-wide SIMD</td><td>likely</td></tr>
+<tr><td>Memory terms</td><td>MCQ / T-F / blank: latency, bandwidth, stall, caches reduce latency, prefetching hides it</td><td>likely</td></tr>
+<tr><td>Four techniques summary</td><td>MCQ "which is not programmer visible?" → superscalar; comparison essay</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>Simple core = <b>Fetch/Decode + ALU + Execution context</b> (registers / state); 1 instruction per clock.</li>
+<li><b>Superscalar</b>: 2 instructions per clock from the <b>same stream</b> only if they are independent (ILP).</li>
+<li><b>Idea #1</b>: spend transistors on more, simpler cores instead of single-stream tricks (big cache, out-of-order, branch predictor).</li>
+<li><b>Idea #2 (SIMD)</b>: one instruction broadcast to many ALUs; amortizes fetch/decode cost.</li>
+<li><b>Coherent</b> = same instruction sequence for all elements; <b>divergent</b> = lack of it. Not the same as cache coherence.</li>
+<li><b>Latency</b> = time to service a request (e.g. 100 cycles); <b>bandwidth</b> = rate of data (e.g. 20 GB/s).</li>
+<li><b>Stall</b> = cannot run the next instruction because of a dependency; memory is a major source.</li>
+<li>Caches <b>reduce</b> latency; prefetching <b>hides</b> it (wrong guess hogs bandwidth, pollutes caches); multi-threading also hides stalls.</li>
+<li><code>forall</code> only declares that iterations are independent; it does not create threads itself.</li>
+</ul>
+
+<h3>📐 Numbers and calculations to know</h3>
+<table class="compare"><thead><tr><th>Item</th><th>Value / rule</th></tr></thead><tbody>
+<tr><td>Simpler cores</td><td>speedup = cores × per-core speed ($2 \times 0.75 = 1.5$); sequential code = per-core speed (0.75)</td></tr>
+<tr><td>SSE / AVX width</td><td>SSE 128-bit: 4 × 32-bit or 2 × 64-bit. AVX 256-bit: 8 × 32-bit or 4 × 64-bit</td></tr>
+<tr><td>Cores × SIMD</td><td>16 cores × 8-wide = 128 elements in parallel, 16 instruction streams</td></tr>
+<tr><td>Divergent branch</td><td>both paths run on all lanes; worst case 1/8 peak (8-wide)</td></tr>
+<tr><td>Cache sizes (slide)</td><td>L1 32 KB + L2 256 KB per core, L3 8 MB shared, DRAM 25 GB/s</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Masked branch on 8-wide SIMD</div>
+<ol class="steps"><li><b>Given:</b> lanes T T F T F F F F (3 true, 5 false); if = 3 instructions, else = 2.</li><li><b>Total lane-slots:</b> $(3 + 2) \times 8 = 40$.</li><li><b>Useful:</b> $3 \times 3 + 2 \times 5 = 19$.</li><li><b>Useful share:</b> $19 / 40 = 47.5\%$.</li></ol>
+<div class="verdict">Divergence wasted more than half of the ALU work.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Technique</th><th>What it does</th><th>Who maps the work</th></tr></thead><tbody>
+<tr><td><b>Superscalar</b></td><td>several instructions per clock from one stream (ILP)</td><td>hardware, automatically; <b>not programmer visible</b></td></tr>
+<tr><td><b>SIMD</b></td><td>same instruction on many data; fetch/decode amortized</td><td>compiler (simple cases) or programmer: vector instructions, ISPC, CUDA</td></tr>
+<tr><td><b>Multi-core</b></td><td>independent cores, each its own stream (TLP)</td><td>programmer threads: pthreads, ISPC tasks, OpenMP <code>#pragma</code></td></tr>
+<tr><td><b>Multi-threaded</b></td><td>several thread contexts on one core; switch on stall</td><td>programmer; needs <b>more threads than cores</b></td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Core i7</th><th>GTX 980</th><th>Xeon Phi</th></tr></thead><tbody>
+<tr><td>Cores</td><td>4</td><td>16 SMM</td><td>61</td></tr>
+<tr><td>Threads per core</td><td>2 (Hyper-Threading)</td><td>64 warps × 32 CUDA threads</td><td>4</td></tr>
+<tr><td>SIMD width</td><td>8 (AVX) / 4 (SSE)</td><td>32</td><td>16</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Coherent execution is necessary across cores because all cores run the same instruction.</td><td>Not necessary across cores: each core fetches/decodes its own stream. Needed for SIMD only.</td></tr>
+<tr><td>A superscalar processor always executes two instructions per clock.</td><td>Only if possible, i.e. when the instructions are independent.</td></tr>
+<tr><td>The gcc-compiled sinx program automatically uses all cores.</td><td>It runs as one thread on one core; with 0.75× cores it is slower.</td></tr>
+<tr><td>Two simpler cores give a 2× speedup.</td><td>Each is 0.75× as fast, so 1.5×.</td></tr>
+<tr><td>Prefetching can never hurt performance.</td><td>A wrong guess hogs bandwidth and pollutes caches.</td></tr>
+<tr><td>Core i7: 4 threads per core and 16-wide SIMD.</td><td>Core i7: 2 threads, 8-wide AVX. 4 threads + 16-wide is Xeon Phi.</td></tr>
+<tr><td>Superscalar and SIMD are the same idea.</td><td>Superscalar: different instructions of one stream. SIMD: one instruction on different data.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Define coherent and divergent execution. Why is coherence needed for SIMD but not across cores?" (3 marks)</summary><div>
+<ul>
+<li><b>Coherent</b>: the same instruction sequence applies to all elements operated on at once.</li>
+<li><b>Divergent</b>: lack of instruction stream coherence, e.g. lanes take different branches.</li>
+<li>SIMD ALUs share <b>one</b> fetch/decode, so divergent lanes are masked and ALUs are wasted (worst case 1/8 peak on 8-wide).</li>
+<li>Each core has its <b>own</b> fetch/decode and can run a different stream, so divergence across cores wastes nothing.</li>
+<li>Not to be confused with cache coherence.</li>
+</ul></div></details>
+<details class="explain"><summary>"Compare superscalar, SIMD, multi-core and multi-threaded execution." (4 marks)</summary><div>
+<ul>
+<li><b>Superscalar</b>: several instructions per clock from the same stream (ILP); found by hardware, not programmer visible.</li>
+<li><b>SIMD</b>: one instruction on many data; amortizes fetch/decode; compiler or programmer (vector instructions, ISPC, CUDA).</li>
+<li><b>Multi-core</b>: independent cores, each its own stream (TLP); programmer creates threads (pthreads, OpenMP).</li>
+<li><b>Multi-threaded</b>: several thread contexts interleaved on one core to hide stalls; programmer must create more threads than cores.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Core = fetch/decode + ALU + execution context.</li>
+<li>Dependent chain → no superscalar gain.</li>
+<li>2 × 0.75 = 1.5; sequential = 0.75.</li>
+<li>AVX = 8 floats; SSE = 4 floats.</li>
+<li>Coherence: SIMD yes, across cores no.</li>
+<li>Worst-case branch = 1/8 peak.</li>
+<li>Latency = time; bandwidth = rate; caches reduce, prefetching hides.</li>
+<li>Not programmer visible: superscalar. More threads than cores: multi-threaded.</li>
+</ul>

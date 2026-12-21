@@ -1,0 +1,104 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>SQL is part of <b>CLO 5 (Intents, Services and SQL), the biggest block at 10 of 30 marks</b>. Recollected finals asked the same three code questions again and again: <b>"correct or incorrect? fix the SQL" (3 marks)</b>, <b>"convert this SQL into a Java statement" (2 marks)</b> and <b>"fix this SQLiteOpenHelper code" (3 marks)</b>. Expect one of these plus a few MCQs or blanks on SQLite facts and Cursors.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>SQL syntax</td><td>Essay (3 marks): INSERT / UPDATE / SELECT, say correct or incorrect and rewrite</td><td>recollected finals (SQL-syntax)</td></tr>
+<tr><td>SQL inside Java</td><td>Essay (2 marks): turn an INSERT into <code>db.execSQL("…" + var + "…")</code></td><td>recollected finals (SQL-to-Java)</td></tr>
+<tr><td>SQLiteOpenHelper</td><td>Essay (3 marks): rewrite helper code with wrong case, wrong type, wrong method</td><td>recollected finals (fix-helper)</td></tr>
+<tr><td>execSQL vs rawQuery</td><td>MCQ: non-selection vs selection (SELECT)</td><td>likely</td></tr>
+<tr><td>Cursor</td><td>Blank: queries return <b>Cursor</b> objects; classify cursor methods</td><td>likely</td></tr>
+<tr><td>Shared Preferences</td><td>MCQ / blank: primitive key/value, MODE_PRIVATE, apply(), save in onPause</td><td>likely</td></tr>
+<tr><td>SQLite facts</td><td>MCQ / T-F: small C library, zero-configuration, ACID, relaxed typing</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>execSQL()</b> runs non-selection SQL (CREATE, DROP, INSERT, UPDATE, DELETE) and returns void; <b>rawQuery()</b> / <b>query()</b> run SELECT and return a <b>Cursor</b>.</li>
+<li><code>openOrCreateDatabase(name, MODE_PRIVATE, null)</code>; MODE_PRIVATE is the default, world modes are deprecated.</li>
+<li>Text values in SQL need <b>single quotes</b>; in Java, cut the string at each value and join with <code>+</code>, keeping the spaces.</li>
+<li><b>SQLiteOpenHelper</b> is an abstract helper for creation and version management: <b>extend</b> it, call <code>super(context, name, factory, version)</code>, override <b>onCreate</b> and <b>onUpgrade</b>.</li>
+<li><code>getWritableDatabase()</code> can fail (disk, permission); <code>getReadableDatabase()</code> is the read-only fallback.</li>
+<li><b>ContentValues</b> = one row (column → value) for <b>insert and update</b>; delete needs only the WHERE condition.</li>
+<li>insert returns the new <b>row id</b> (long); update / delete return the <b>number of rows</b> changed (int).</li>
+<li>SQLite: small <b>C library</b>, self-contained, embedded, serverless, zero-configuration, ≈250 KB, ACID even after crashes, typing per value.</li>
+<li>Shared Preferences: private <b>primitive key/value</b> data; <code>edit()</code> → <code>putX</code> → <code>apply()</code>; save in onPause, restore in onCreate.</li>
+</ul>
+
+<h3>📐 SQL and Java lines to write from memory</h3>
+<table class="compare"><thead><tr><th>Statement</th><th>Correct shape</th></tr></thead><tbody>
+<tr><td>CREATE</td><td><code>CREATE TABLE IF NOT EXISTS t (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(40))</code></td></tr>
+<tr><td>INSERT</td><td><code>INSERT INTO t (c1, c2) VALUES ('v1', 'v2')</code></td></tr>
+<tr><td>UPDATE</td><td><code>UPDATE t SET c1 = 'v1', c2 = 'v2' WHERE id = 5</code></td></tr>
+<tr><td>SELECT</td><td><code>SELECT c1, c2 FROM t WHERE …</code></td></tr>
+<tr><td>DELETE</td><td><code>DELETE FROM t WHERE id = 5</code></td></tr>
+</tbody></table>
+<pre><code class="language-java">db.execSQL("INSERT INTO student VALUES('" + roll + "','" + name + "','" + marks + "');");
+Cursor c = db.rawQuery("SELECT * FROM student WHERE rollno = '" + r + "'", null);
+int i = c.getColumnIndex("name");
+while (c.moveToNext()) { String n = c.getString(i); }</code></pre>
+<p><code>query(table, cols, "c=?", new String[]{"5"}, groupBy, having, orderBy)</code>; <code>null</code> means all / none.</p>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>execSQL()</th><th>rawQuery() / query()</th></tr></thead><tbody>
+<tr><td>Use</td><td>CREATE, DROP, INSERT, UPDATE, DELETE</td><td>SELECT</td></tr>
+<tr><td>Returns</td><td>void</td><td>Cursor</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Cursor group</th><th>Methods</th></tr></thead><tbody>
+<tr><td>Positional</td><td>isFirst, isLast, isBeforeFirst, isAfterLast</td></tr>
+<tr><td>Record navigation</td><td>moveToFirst, moveToLast, moveToNext, moveToPrevious, move(n)</td></tr>
+<tr><td>Field extraction</td><td>getInt, getString, getFloat, getBlob</td></tr>
+<tr><td>Schema inspection</td><td>getColumnName(s), getColumnIndex, getColumnCount, getCount</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td><code>INSERT student VALUES (…)</code> is valid.</td><td><code>INSERT INTO student VALUES (…)</code>; also VALUES, not VALUE.</td></tr>
+<tr><td><code>SELECT name marks FROM …</code> is valid.</td><td>Columns need a comma: <code>SELECT name, marks FROM …</code></td></tr>
+<tr><td><code>DELETE * FROM t WHERE id = 3</code> is valid.</td><td><code>DELETE FROM t WHERE id = 3</code> (no <code>*</code>).</td></tr>
+<tr><td><code>"SELECT * FROM" + t</code> is fine.</td><td>Missing space gives <code>FROMstudent</code>; keep a space at every <code>+</code>.</td></tr>
+<tr><td>ContentValues are needed for insert, update and delete.</td><td>Only insert and update; delete needs only the WHERE condition.</td></tr>
+<tr><td>MODE_WORLD_READABLE is the default database mode.</td><td><b>MODE_PRIVATE</b> is the default; world modes are deprecated.</td></tr>
+<tr><td>Shared Preferences alone are the best place for passwords.</td><td>Not the best choice by itself for sensitive data.</td></tr>
+<tr><td>An SQLite database can exceed the file-system limit.</td><td>It is one local file, so it cannot.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Correct or incorrect? If incorrect, write the correct statement." (3 marks)</summary><div>
+<ol>
+<li><code>INSERT student VALUES ('1', 'john', '89');</code> → Incorrect, INTO missing: <code>INSERT INTO student VALUES ('1', 'john', '89');</code></li>
+<li><code>UPDATE student SET marks = '95' WHERE rollno = '1';</code> → Correct.</li>
+<li><code>SELECT name marks FROM student WHERE rollno = '1';</code> → Incorrect, comma missing: <code>SELECT name, marks FROM student WHERE rollno = '1';</code></li>
+</ol>
+<p>Check list: keyword (INTO, VALUES, SET, FROM), clause order (SET before WHERE), commas between columns, quotes around text.</p></div></details>
+<details class="explain"><summary>"Convert INSERT INTO student VALUES ('1', 'john', '89') into Java, values in Strings roll, name, marks." (2 marks)</summary><div>
+<pre><code class="language-java">db.execSQL("INSERT INTO student VALUES('" + roll + "','" + name + "','" + marks + "');");</code></pre>
+<ul><li>Whole SQL in a Java string passed to <b>execSQL</b> (no rows come back).</li>
+<li>Variables joined with <code>+</code> outside the literal; single quotes kept around each text value.</li></ul></div></details>
+<details class="explain"><summary>"The following SQLiteOpenHelper code contains errors. Rewrite it correctly." (3 marks)</summary><div>
+<pre><code class="language-java">public class mySQLiteHelper extends SQLiteOpenHelper {
+  public mySQLiteHelper(Context context, String name,
+                        SQLiteDatabase.CursorFactory factory, int version) {
+    super(context, name, factory, version);
+  }
+  @Override
+  public void onCreate(SQLiteDatabase db) {
+    db.execSQL("create table emp (id integer primary key autoincrement, name text not null);");
+  }
+  @Override
+  public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) { }
+}</code></pre>
+<ul><li><code>implements</code> → <code>extends</code>; <code>Public</code> → <code>public</code>; <code>Super</code> → <code>super</code>; <code>CursorFactor</code> → <code>SQLiteDatabase.CursorFactory</code>.</li>
+<li>CREATE runs with <b>execSQL</b>, not rawQuery; the <code>)</code> closing the column list goes inside the string; straight quotes only.</li>
+<li>Add the missing <b>onUpgrade</b> override (the class is abstract).</li></ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>execSQL = no result; rawQuery / query = Cursor.</li>
+<li>INSERT INTO … VALUES; UPDATE … SET … WHERE; DELETE FROM (no *).</li>
+<li>Commas between columns, single quotes around text, spaces at every <code>+</code>.</li>
+<li>Helper: extends, super(…), onCreate + onUpgrade, getWritableDatabase (no extra "e").</li>
+<li>ContentValues: insert and update only.</li>
+<li>Cursor loop: getColumnIndex, then <code>while (c.moveToNext())</code>.</li>
+<li>SQLite: C library, serverless, zero-config, ACID, typing per value.</li>
+<li>Shared Preferences: MODE_PRIVATE, apply(), onPause / onCreate.</li>
+</ul>

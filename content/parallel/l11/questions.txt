@@ -1,0 +1,303 @@
+=== mcq | sub=11.1 | src=gen | marks=1
+Q: In parallel computing, Amdahl's law is mainly used to predict:
+- The energy used per operation || That is performance per watt (FLOPS/W).
+- The memory bandwidth efficiency || That is $B_c = B_e/B_h$.
+* The theoretical maximum speedup || Correct: it gives the maximum expected improvement when only part of the system is improved (p. 5).
+- The longest dependency chain || That is the span of a DAG.
+E: Amdahl: maximum speedup with multiple processors when only the parallel part benefits.
+
+=== mcq | sub=11.1 | src=gen | marks=1
+Q: In the slides' formula $S_p = 1/\big((1-c) + c/p\big)$, what does $c$ represent?
+* The fraction that runs in parallel || Correct: $c$ is the parallel fraction (as a/b or a real number), p. 6.
+- The number of processors || That is $p$.
+- The fraction that must run serially || The serial fraction is $1-c$.
+- The overall speedup that is achieved || The speedup is $S_p$.
+E: Watch the convention: some books use the serial fraction; in this course $c$ = parallel.
+
+=== mcq | sub=11.1 | src=gen | marks=1
+Q: A program is 90% parallel. What is the maximum speedup with an unlimited number of processors?
+- 9 times || $0.9/0.1 = 9$ is not the formula; use $1/(1-c)$.
+- 90 times || That would need the serial part to be about 1.1%.
+- 0.9 times || A speedup below 1 would be a slowdown.
+* 10 times || Correct: $1/(1-0.9) = 1/0.1 = 10$.
+E: Limit: $S = 1/(1-c)$, the reciprocal of the serial fraction.
+
+=== mcq | sub=11.1 | src=gen | marks=1
+Q: Amdahl's law describes speedup as a function of the number of processors while keeping:
+- The run time per processor fixed || Run time is what changes with p.
+* The problem size n fixed || Correct: it is for a fixed-size problem (pp. 6, 9).
+- The energy budget fixed || Energy is not part of Amdahl's law.
+- The serial part growing with p || The serial fraction is constant in the formula.
+E: "Amdahl's law is useful for algorithms that need to scale with the number of processors, fixing the problem size n."
+
+=== tf | sub=11.1 | src=gen
+Q: According to Amdahl's law, doubling the number of processors always halves the execution time.
+ANS: false
+FIX: Only the parallel part is divided by the number of processors; the serial part stays the same, so the time shrinks less than half and eventually stops improving (e.g. 100 s → 75 s on 2 cores for 50% serial code).
+E: Slide p. 4: 100 s, 75 s, 60 s, 55 s for 1, 2, 5, 10 cores.
+
+=== tf | sub=11.1 | src=gen
+Q: If 95% of a program is parallel, no number of processors can give a speedup larger than 20.
+ANS: true
+E: $1/(1-0.95) = 1/0.05 = 20$ — the "famous quote" on p. 21.
+
+=== blank | sub=11.1 | src=gen
+Q: As the number of processors approaches infinity, the maximum speedup equals the reciprocal of the ______ fraction of the program.
+ANS: serial | sequential | serial (sequential) | non-parallel
+E: $S = 1/(1-c)$, where $1-c$ is the serial fraction.
+
+=== calc | sub=11.1 | src=gen | marks=2
+Q: <p>A program needs <b>50 hours</b> on a single thread, and a <b>2.5-hour</b> portion cannot be parallelised. With unlimited threads, find (a) the minimum execution time and (b) the maximum speedup.</p>
+ANS: Minimum time (hours) = 2.5
+ANS: Maximum speedup = 20
+S: <ol class="steps"><li><b>Given:</b> $T_1 = 50$ h, serial part $= 2.5$ h → $1-c = 2.5/50 = 0.05$, $c = 0.95$.</li><li><b>Minimum time:</b> the serial 2.5 h can never shrink → $T_{min} = 2.5$ h.</li><li><b>Formula:</b> $S = 1/(1-c)$.</li><li><b>Compute:</b> $1/0.05 = 20$ (check: $50 / 2.5 = 20$).</li></ol>
+E: Same structure as the slide's 20-hour / 1-hour example.
+
+=== calc | sub=11.1 | src=gen | marks=2
+Q: <p>A program takes <b>200 s</b> on one core: <b>40%</b> of the time is serial and <b>60%</b> parallel. Following the slide's reasoning (p. 4), how long does it take on <b>4 cores</b>, and what is the speedup?</p>
+ANS: Time on 4 cores (s) = 110
+ANS: Speedup = 1.82 ; tol=0.01
+S: <ol class="steps"><li><b>Given:</b> serial $= 0.4 \times 200 = 80$ s; parallel $= 0.6 \times 200 = 120$ s.</li><li><b>On 4 cores:</b> $80 + 120/4 = 80 + 30 = 110$ s.</li><li><b>Speedup:</b> $200/110 = 1.82$.</li><li><b>Check with Amdahl:</b> $1/(0.4 + 0.6/4) = 1/0.55 = 1.82$ ✓.</li></ol>
+E: Time view and formula view always agree.
+
+=== mcq | sub=11.2 | src=gen | marks=1
+Q: 70% of a program's execution can run in parallel. What is the maximum speedup on 8 cores (slide p. 13)?
+- 3.57 || $1/0.28 = 3.57$ copies the slide's typo; the denominator is $0.3 + 0.0875 = 0.3875$.
+* 2.58 || Correct: $1/(0.3 + 0.0875) = 1/0.3875 = 2.58 \approx 2.6$.
+- 3.33 || That is the 80%-parallel result.
+- 5.60 || $0.7 \times 8$ ignores the serial part.
+E: Compute $c/p$ first, add the serial fraction, then invert.
+
+=== mcq | sub=11.2 | src=gen | marks=1
+Q: 95% of a program is parallel. What is the speedup on 1000 cores?
+- 10.62 || That value printed on slide p. 17 is an arithmetic slip; the result must be close to the 20× limit.
+- 20.00 || 20 is the limit for infinitely many cores, not 1000.
+- 950.0 || $0.95 \times 1000$ ignores the serial 5%.
+* 19.63 || Correct: $1/(0.05 + 0.00095) = 1/0.05095 = 19.63$.
+E: Sanity check: $1 \le S \le \min(p, 1/(1-c)) = \min(1000, 20)$.
+
+=== mcq | sub=11.2 | src=gen | marks=1
+Q: Code is 25% inherently serial and runs on 16 cores. The boss expects 5× speedup. Who is right (p. 22)?
+* The friend: the maximum is about 3.4× || Correct: $1/(0.25 + 0.75/16) = 1/0.296875 = 3.37$.
+- The boss: 16 cores give 16× || That ignores the 25% serial part.
+- The boss: more cores will surely reach 5× || Even infinite cores give only $1/0.25 = 4$×.
+- Nobody: it gives exactly 5× || 5× would need the serial part cut to about 14.7%.
+E: Amdahl: 3.4× on 16 cores; the absolute ceiling is 4× — 5× is impossible.
+
+=== mcq | sub=11.2 | src=gen | marks=1
+Q: To reach an 80× speedup with 100 processors, what fraction of the computation time can be sequential?
+- 20% || That would cap the speedup at 5×.
+- 1.25% || $1/80 = 1.25\%$ is the new run time, not the serial fraction.
+* 0.25% || Correct: $c = 0.9875/0.99 = 99.75\%$ parallel, so 0.25% sequential (p. 18).
+- 0.80% || Not the result of solving the equation.
+E: Solve $1/S = (1-c) + c/p$ for $c$.
+
+=== mcq | sub=11.2 | src=gen | marks=1
+Q: A parallel run has an efficiency of 0.5. What does this mean?
+- The program is half serial || Efficiency is not the serial fraction.
+- The speedup is exactly 0.5 || $E = S/p$; $S$ itself is larger than 1 here.
+- Half of the threads crashed at runtime || Efficiency measures utilisation, not failures.
+* Half the potential benefit is realised || Correct: speedup is half the number of processors (Lecture 3 definition).
+E: $E = S/p$; 1 = threads fully utilised, 0.5 = half the potential realised.
+
+=== tf | sub=11.2 | src=gen
+Q: For 95% parallel code, going from 8 to 3 cores reduces the Amdahl speedup from about 5.93 to about 2.73.
+ANS: true
+E: $1/(0.05 + 0.95/8) = 5.93$ and $1/(0.05 + 0.95/3) = 2.73$ (pp. 15–16).
+
+=== tf | sub=11.2 | src=gen
+Q: Adding more processors to a program with a serial part increases its efficiency.
+ANS: false
+FIX: Adding processors increases the speedup only slowly while $p$ grows, so efficiency $E = S/p$ decreases (e.g. 95% parallel: 91% on 3 cores, 74% on 8, about 2% on 1000).
+E: The serial part leaves more and more processors idle.
+
+=== calc | sub=11.2 | src=gen | marks=2
+Q: <p>60% of a program can run in parallel. Find the Amdahl speedup on <b>4 cores</b> and the efficiency.</p>
+ANS: Speedup = 1.82 ; tol=0.01
+ANS: Efficiency = 0.45 ; tol=0.01
+S: <ol class="steps"><li><b>Given:</b> $c = 0.6$, $1-c = 0.4$, $p = 4$.</li><li><b>Substitute:</b> $c/p = 0.15$; denominator $= 0.4 + 0.15 = 0.55$.</li><li><b>Speedup:</b> $1/0.55 = 1.82$.</li><li><b>Efficiency:</b> $E = 1.82/4 = 0.45$.</li></ol>
+E: Low parallel fraction → poor speedup and under 50% efficiency even on 4 cores.
+
+=== calc | sub=11.2 | src=gen | marks=2
+Q: <p>90% of a program is parallel. Find (a) the speedup on <b>10 cores</b> and (b) the maximum speedup with infinite cores.</p>
+ANS: Speedup on 10 cores = 5.26 ; tol=0.01
+ANS: Maximum speedup = 10
+S: <ol class="steps"><li><b>(a)</b> $c/p = 0.9/10 = 0.09$; denominator $= 0.1 + 0.09 = 0.19$; $S = 1/0.19 = 5.26$.</li><li><b>(b)</b> $S_\infty = 1/(1-0.9) = 1/0.1 = 10$.</li></ol>
+E: 10 cores already give over half of the theoretical maximum.
+
+=== calc | sub=11.2 | src=gen | marks=2
+Q: <p>You want a <b>10×</b> speedup using <b>20</b> processors. What percentage of the program must be parallel, and what percentage can stay sequential?</p>
+ANS: Parallel part (%) = 94.74 ; tol=0.02
+ANS: Sequential part (%) = 5.26 ; tol=0.02
+S: <ol class="steps"><li><b>Set up:</b> $1/10 = (1-c) + c/20$ ⇒ $0.1 = 1 - 0.95c$.</li><li><b>Solve:</b> $0.95c = 0.9$ ⇒ $c = 0.9/0.95 = 0.9474$.</li><li><b>Answer:</b> 94.74% parallel, 5.26% sequential.</li></ol>
+E: Same method as the slide's 80×/100-processor example.
+
+=== calc | sub=11.2 | src=gen | marks=2
+Q: <p>Your manager has code that is <b>20% inherently serial</b> and wants <b>6× speedup</b> on a <b>32-core</b> machine. (a) What speedup does Amdahl's law predict on 32 cores? (b) What is the maximum with infinite cores?</p>
+ANS: Speedup on 32 cores = 4.44 ; tol=0.01
+ANS: Maximum speedup = 5
+S: <ol class="steps"><li><b>Given:</b> $1-c = 0.2$, $c = 0.8$, $p = 32$.</li><li><b>(a)</b> $0.8/32 = 0.025$; denominator $= 0.2 + 0.025 = 0.225$; $S = 1/0.225 = 4.44$.</li><li><b>(b)</b> $1/0.2 = 5$.</li><li><b>Verdict:</b> 6× is impossible on any number of cores.</li></ol>
+E: Twin of the thought experiment: compare the target with the limit $1/(1-c)$ first.
+
+=== calc | sub=11.2 | src=gen | marks=2
+Q: <p>A program runs in <b>120 s</b> on 1 processor and <b>20 s</b> on 8 processors. Compute the speedup and the efficiency.</p>
+ANS: Speedup = 6
+ANS: Efficiency = 0.75 ; tol=0.01
+S: <ol class="steps"><li><b>Speedup:</b> $S = T_1/T_p = 120/20 = 6$.</li><li><b>Efficiency:</b> $E = S/p = 6/8 = 0.75$ (75%).</li></ol>
+E: Measured speedup ÷ processors gives how well the processors are used.
+
+=== mcq | sub=11.3 | src=gen | marks=1
+Q: The span of a parallel program is also called:
+- The total work on one CPU || That is the work $T(n,1)$.
+* The critical path or depth || Correct: span = longest chain of dependent operations (p. 25).
+- The memory bandwidth it uses || Unrelated to the DAG.
+- The number of DAG strands || The strand count is not a time measure.
+E: Span $T(n,\infty)$ = how long with infinite processors.
+
+=== mcq | sub=11.3 | src=gen | marks=1
+Q: In the Intel Cilk Plus example, work = 183 ms and span = 68 ms. What is the parallelism?
+- 0.37 || That is span/work, the inverse.
+- 115 || That is work − span.
+* 2.69 || Correct: $183/68 = 2.69$, so beyond about 3 processors there is no benefit.
+- 251 || That is work + span.
+E: Parallelism = work/span = upper-bound speedup.
+
+=== mcq | sub=11.3 | src=gen | marks=1
+Q: Using both the work law and the span law, the running time on $p$ processors is bounded by:
+* The maximum of $T(n,1)/p$ and $T(n,\infty)$ || Correct: combined lower bound (p. 26).
+- The minimum of $T(n,1)/p$ and $T(n,\infty)$ || Both are lower bounds, so the larger one wins.
+- The sum of $T(n,1)/p$ and $T(n,\infty)$ || The slides combine them with max, not addition.
+- The product of $T(n,1)$ and $p$ || That has the wrong units/meaning.
+E: $T(n,p) = \max(T(n,1)/p,\ T(n,\infty))$.
+
+=== mcq | sub=11.3 | src=gen | marks=1
+Q: In a parallel program DAG, what do the <b>edges</b> represent?
+* Dependencies between operations || Correct: an edge means one strand must wait for another (p. 29).
+- Pieces of uninterrupted work || Those are the nodes (strands).
+- The processors assigned to each strand || A DAG does not show processors.
+- Memory transfers between cores || Not part of the DAG model on the slides.
+E: Nodes = strands; edges = dependencies; no path between two nodes → they can run in parallel.
+
+=== tf | sub=11.3 | src=gen
+Q: The span of a DAG is the sum of all strand times.
+ANS: false
+FIX: The work is the sum of all strand times; the span is the longest path (critical path) in the DAG.
+E: Intel example: work 183 ms (all strands), span 68 ms (longest path).
+
+=== tf | sub=11.3 | src=gen
+Q: If two nodes of a DAG have no dependency between them, they can run in parallel.
+ANS: true
+E: Slide p. 29 (highlighted in red).
+
+=== tf | sub=11.3 | src=gen
+Q: With an unlimited number of processors and no scheduling overhead, the Intel example program would run for 183 ms.
+ANS: false
+FIX: With unlimited processors it would run for the span, 68 ms; 183 ms is its run time on a single processor (the work).
+E: Span law: you cannot beat the critical path.
+
+=== blank | sub=11.3 | src=gen
+Q: Parallelism = work / ______, and it is the upper bound on the speedup.
+ANS: span | critical path | depth
+E: $183/68 = 2.69$ in the Intel example.
+
+=== calc | sub=11.3 | src=gen | marks=3
+Q: <p>A parallel program has a work of <b>600 ms</b> and a span of <b>40 ms</b> and runs on <b>10</b> processors. Find (a) the minimum runtime $T(n,10)$, (b) the parallelism, (c) the best speedup on 10 processors.</p>
+ANS: Minimum runtime (ms) = 60
+ANS: Parallelism = 15
+ANS: Speedup on 10 processors = 10
+S: <ol class="steps"><li><b>Work law:</b> $600/10 = 60$ ms. <b>Span law:</b> $40$ ms.</li><li><b>(a)</b> $\max(60, 40) = 60$ ms (work law dominates).</li><li><b>(b)</b> $600/40 = 15$.</li><li><b>(c)</b> $600/60 = 10$: since $p = 10 &lt; 15$, more processors would still help.</li></ol>
+E: When p is below the parallelism the work term dominates.
+
+=== calc | sub=11.3 | src=gen | marks=3
+Q: <p>Work = <b>240 ms</b>, span = <b>80 ms</b>, run on <b>8</b> processors. Find (a) the minimum runtime, (b) the parallelism, (c) the best speedup.</p>
+ANS: Minimum runtime (ms) = 80
+ANS: Parallelism = 3
+ANS: Speedup on 8 processors = 3
+S: <ol class="steps"><li><b>Work law:</b> $240/8 = 30$ ms; <b>span law:</b> $80$ ms.</li><li><b>(a)</b> $\max(30, 80) = 80$ ms (span dominates).</li><li><b>(b)</b> $240/80 = 3$.</li><li><b>(c)</b> $240/80 = 3$; 5 of the 8 processors bring no benefit.</li></ol>
+E: When p exceeds the parallelism, extra processors are wasted.
+
+=== calc | sub=11.3 | src=gen | marks=2
+Q: <p>A DAG has strands A (3 ms) → then two independent branches: B (6 ms), and C (2 ms) → D (5 ms) → both branches join into E (4 ms). Compute the work, the span and the parallelism.</p>
+ANS: Work (ms) = 20
+ANS: Span (ms) = 14
+ANS: Parallelism = 1.43 ; tol=0.01
+S: <ol class="steps"><li><b>Work:</b> sum of all strands $3 + 6 + 2 + 5 + 4 = 20$ ms.</li><li><b>Paths:</b> A→B→E $= 3+6+4 = 13$; A→C→D→E $= 3+2+5+4 = 14$.</li><li><b>Span:</b> longest path $= 14$ ms.</li><li><b>Parallelism:</b> $20/14 = 1.43$.</li></ol>
+E: Work = sum of everything; span = longest chain.
+
+=== calc | sub=11.3 | src=gen | marks=3
+Q: <p>Slide exercise Q5 (p. 35): work = <b>500 ms</b>, span = <b>100 ms</b>, <b>5</b> processors. Find (a) the work-law bound, (b) the span-law bound, (c) the minimum achievable runtime, (d) the upper-bound speedup.</p>
+ANS: Work-law bound (ms) = 100
+ANS: Span-law bound (ms) = 100
+ANS: Minimum runtime (ms) = 100
+ANS: Upper-bound speedup = 5
+S: <ol class="steps"><li><b>Realistic?</b> Yes: span (100) ≤ work (500).</li><li><b>(a)</b> $T(n,5) \ge 500/5 = 100$ ms.</li><li><b>(b)</b> $T(n,5) \ge 100$ ms.</li><li><b>(c)</b> $\max(100, 100) = 100$ ms.</li><li><b>(d)</b> $500/100 = 5$; already reached with 5 processors → more processors give no further gain.</li></ol>
+E: Both bounds meet at p = parallelism = 5.
+
+=== essay | sub=11.1 | src=gen | marks=3
+Q: Explain Amdahl's law and why adding more processors gives diminishing returns. Use the slide's 20-hour example.
+R: Formula $S_p = 1/((1-c) + c/p)$ with c = parallel fraction, 1−c serial, p processors, fixed problem size
+R: Only the parallel part is divided by p; the serial part's time never shrinks
+R: As p → ∞ the speedup tends to 1/(1−c), the reciprocal of the serial fraction
+R: Example: 20 h with 1 h serial → c = 0.95, minimum time 1 h, max speedup 20×
+M: <p>Amdahl's law gives the theoretical maximum speedup of a fixed-size program when only part of it can be parallelised: $S_p = 1/((1-c) + c/p)$, where $c$ is the parallel fraction, $1-c$ the serial fraction and $p$ the number of processors. Adding processors only shrinks the term $c/p$; the serial part $1-c$ is untouched. Therefore, as $p$ grows, $c/p$ approaches 0 and the speedup approaches $1/(1-c)$, so each extra processor brings less benefit (diminishing returns). Example: a program needs 20 hours on one thread, and 1 hour cannot be parallelised. Then $c = 0.95$; however many threads we use, the run can't take less than 1 hour, so the speedup is at most $1/0.05 = 20$×.</p>
+E: The serial part "does not go away and does not get smaller; it just gets more dominant" (p. 10).
+
+=== essay | sub=11.3 | src=gen | marks=2
+Q: Define the work law and the span law and explain why each one is a lower bound on $T(n,p)$.
+R: Work law: $T(n,p) \ge T(n,1)/p$ — all work must be done; p processors can at best share it perfectly
+R: Span law: $T(n,p) \ge T(n,\infty)$ — the critical path of dependent operations must run in sequence even with unlimited processors
+R: Combined: $T(n,p) = \max(T(n,1)/p, T(n,\infty))$; balanced work per processor helps
+M: <p>The <b>work law</b> says $T(n,p) \ge T(n,1)/p$: the program must execute all of its work, and $p$ processors can at best divide it equally, so the time is at least 1/p of the work (parallel algorithms run faster when work per processor is balanced). The <b>span law</b> says $T(n,p) \ge T(n,\infty)$: the longest chain of dependent operations must be executed one step after another, so even an infinite number of processors cannot finish faster than the span. Both must hold, so $T(n,p) = \max(T(n,1)/p,\ T(n,\infty))$.</p>
+E: Work = sum of strands; span = longest path.
+
+=== mcq | sub=11.4 | src=gen | marks=1
+Q: Performance per watt is calculated as:
+- Watts divided by FLOPS || That is the inverse (energy per operation rate).
+- FLOPS multiplied by the power in watts || The product has no useful meaning here.
+* FLOPS divided by power in watts || Correct: computing power delivered per watt (p. 38).
+- Bandwidth divided by watts || Bandwidth is a memory measure, not performance per watt.
+E: 2.1 GFLOPS on 1 W → 2.1 GFLOPS/W.
+
+=== mcq | sub=11.4 | src=gen | marks=1
+Q: Why is reaching full memory bandwidth harder on GPUs than on CPUs?
+- GPUs have far lower bandwidth || GPUs have higher bandwidth (200–300 GB/s).
+* Data must be aligned and regular || Correct: misalignment, irregular patterns and varying chunk sizes reduce efficiency (p. 41).
+- GPUs cannot access main memory || They do access memory; the issue is efficiency.
+- GPUs can only write to the RAM, not read || Not stated and not true.
+E: On GPUs, the way the data is structured matters a lot.
+
+=== mcq | sub=11.4 | src=gen | marks=1
+Q: According to the slides, what memory bandwidth do high-end CPUs typically have?
+- 200 to 300 GB/s || That is the range for high-end GPUs.
+- 2 to 8 GB/s || Far too low for high-end CPUs.
+- 8.2 to 10 GB/s || 8.2 is Titan's power in megawatts, not bandwidth.
+* 40 to 80 GB/s || Correct: high-end CPUs 40–80 GB/s (p. 40).
+E: GPUs have higher bandwidth because they handle large parallel tasks.
+
+=== tf | sub=11.4 | src=gen
+Q: If the memory efficiency $B_c = 1$, the system is fully utilising its memory bandwidth.
+ANS: true
+E: $B_c = B_e/B_h$; equal experimental and hardware bandwidth means full use.
+
+=== tf | sub=11.4 | src=gen
+Q: A system that runs faster is always more practical, even if it wastes a lot of energy.
+ANS: false
+FIX: A system that runs faster but wastes a lot of energy might not be practical for real-world use; energy efficiency (performance per watt) is essential.
+E: Highlighted in red on slide p. 36.
+
+=== blank | sub=11.4 | src=gen
+Q: Memory bandwidth, the rate at which data moves between the processor and main memory, is usually measured in ______.
+ANS: GB/s | gigabytes per second | GBps
+E: Slide p. 39.
+
+=== calc | sub=11.4 | src=gen | marks=1
+Q: <p>A system performs <b>500 GFLOPS</b> while consuming <b>250 W</b>. What is its performance per watt (GFLOPS/W)?</p>
+ANS: Performance per watt (GFLOPS/W) = 2
+S: <ol class="steps"><li><b>Formula:</b> FLOPS / Watts.</li><li><b>Substitute:</b> $500 / 250$.</li><li><b>Compute:</b> $2$ GFLOPS/W.</li></ol>
+E: 2 billion floating-point operations per second for every watt.
+
+=== calc | sub=11.4 | src=gen | marks=1
+Q: <p>A program achieves <b>48 GB/s</b> on a CPU whose maximum hardware bandwidth is <b>80 GB/s</b>. Compute the memory efficiency $B_c$.</p>
+ANS: $B_c$ = 0.6
+S: <ol class="steps"><li><b>Formula:</b> $B_c = B_e / B_h$.</li><li><b>Substitute:</b> $48 / 80$.</li><li><b>Compute:</b> $0.6$ (60% of the bandwidth used).</li></ol>
+E: Closer to 1 means better use of memory bandwidth.

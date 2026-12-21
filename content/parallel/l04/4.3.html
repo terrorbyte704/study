@@ -1,0 +1,76 @@
+<h3>Complexity of sequential algorithms <span class="src">pp. 16–17</span></h3>
+<p>For sequential algorithms, performance grows (e.g. linearly or quadratically) with input size but <b>cannot leverage multiple processors</b>; analysis focuses on <b>theoretical time complexity</b>.</p>
+<ul>
+<li><b>Time complexity</b> = number of operations an algorithm performs relative to the input size.</li>
+<li>Performance scales directly with input size, without parallel resources.</li>
+<li><b>Big-O notation</b> expresses how execution time scales with input size, <b>ignoring constants and lower-order terms</b>.</li>
+<li>Example, array of size $n$: <b>Merge sort</b> takes $O(n \log n)$; <b>Bubble sort</b> takes $O(n^2)$.</li>
+<li>Big-O <b>ignores practical considerations</b> (hardware, overhead…).</li>
+</ul>
+
+<h3>Complexity of parallel algorithms &amp; benchmarking <span class="src">p. 18</span></h3>
+<p>Parallel algorithms can achieve significant speedup, but need <b>careful benchmarking</b> to evaluate the real gain: the problem is broken into smaller tasks that run simultaneously on several processors/threads, then performance is <b>compared to the sequential version</b>.</p>
+<table class="compare"><thead><tr><th></th><th>Sequential analysis</th><th>Parallel analysis</th></tr></thead><tbody>
+<tr><td>Main tool</td><td>Theoretical time complexity (Big-O)</td><td><b>Benchmarking</b> + actual parallel execution time</td></tr>
+<tr><td>Time complexity considers</td><td>Number of operations vs input size</td><td>The <b>actual parallel execution time</b>: how tasks are divided and the <b>communication overhead</b> between processors</td></tr>
+</tbody></table>
+<div class="callout key"><div class="callout-title">🔑 Benchmarking</div><p><b>Measuring the actual execution time</b> of both sequential and parallel versions to give insight into real-world performance. It is critical for understanding the real impact of parallelism, accounting for <b>speedup, overhead and processor utilization</b> (see Lecture 3's performance measures).</p></div>
+
+<h3>Benchmarking code: timing with <code>clock()</code> <span class="src">p. 19</span></h3>
+<pre><code class="language-cpp">#include &lt;ctime&gt;    // For clock(), CLOCKS_PER_SEC
+
+// --- Run the Sequential Version ---
+clock_t start = clock();              // CPU clock ticks before the work
+sequentialSum(arr, SIZE);             // Run the sequential sum
+clock_t end = clock();                // ticks after the work
+double sequential_elapsed = double(end - start) / CLOCKS_PER_SEC;  // ticks → seconds
+printf("Sequential Time taken: %.6f seconds\n", sequential_elapsed); // print with 6 decimals</code></pre>
+<ul>
+<li>Do the same for the parallel version, but be careful with <b>false sharing</b> and <b>race conditions</b> (covered later in the course).</li>
+<li>Remember: <b>BAD parallelism does not SCALE!</b></li>
+<li>Complete code: <a href="https://onlinegdb.com/GfNpQJA8V">onlinegdb.com/GfNpQJA8V</a> (use C++14 and the <code>-fopenmp</code> flag).</li>
+</ul>
+<details class="explain"><summary>Explain simply: what <code>clock()</code> and CLOCKS_PER_SEC do</summary><div>
+<p><code>clock()</code> returns how many "ticks" of processor time the program has used so far. Take a reading before and after the work, subtract, and you have the ticks the work cost. <code>CLOCKS_PER_SEC</code> says how many ticks make one second, so dividing turns ticks into seconds, like converting a number of minutes into hours by dividing by 60.</p></div></details>
+
+<h3>Different timing methods <span class="src">p. 20</span></h3>
+<table class="compare"><thead><tr><th>Method</th><th>Header</th><th>Precision</th><th>Measures</th><th>Portability</th></tr></thead><tbody>
+<tr><td><code>clock()</code></td><td><code>&lt;ctime&gt;</code></td><td>Milliseconds</td><td><b>CPU time</b></td><td>Cross-platform</td></tr>
+<tr><td><code>std::chrono</code></td><td><code>&lt;chrono&gt;</code></td><td>Nanoseconds</td><td>Wall-clock / CPU time</td><td>Cross-platform</td></tr>
+<tr><td><code>gettimeofday()</code></td><td><code>&lt;sys/time.h&gt;</code></td><td>Microseconds</td><td>Wall-clock time</td><td>POSIX</td></tr>
+<tr><td><code>clock_gettime()</code></td><td><code>&lt;time.h&gt;</code></td><td>Nanoseconds</td><td>Wall-clock time</td><td>POSIX</td></tr>
+<tr><td><code>omp_get_wtime()</code></td><td><code>&lt;omp.h&gt;</code></td><td>High precision</td><td>Wall-clock time</td><td>OpenMP-supported</td></tr>
+<tr><td><code>MPI_Wtime()</code></td><td><code>&lt;mpi.h&gt;</code></td><td>High precision</td><td>Wall-clock time</td><td>MPI-supported</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: CPU time vs wall-clock time</summary><div>
+<p><b>Wall-clock time</b> is what a stopwatch on the wall shows from start to finish. <b>CPU time</b> adds up the time processors were busy. If 4 threads each work 1 second at the same time, the wall clock shows about 1 second but the CPU time can add up to about 4 seconds. That is why wall-clock timers such as <code>omp_get_wtime()</code> are the natural choice for measuring a parallel speedup.</p></div></details>
+
+<h3>Why theoretical complexity alone isn't enough <span class="src">p. 21</span></h3>
+<div class="grid">
+<div class="tile"><h4>Hardware</h4><p>Performance depends on number of cores, memory bandwidth, etc.</p></div>
+<div class="tile"><h4>Overhead</h4><p>Managing tasks, synchronizing data and communicating between processors reduce the actual speedup.</p></div>
+<div class="tile"><h4>Bottlenecks</h4><p>Real optimization means identifying bottlenecks in the parallel implementation and improving them.</p></div>
+<div class="tile"><h4>Clock speeds</h4><p>Different processors have different clock speeds, affecting how fast instructions execute.</p></div>
+<div class="tile"><h4>Memory bandwidth</h4><p>Parallel algorithms can be bottlenecked by how fast data moves between memory and processors.</p></div>
+<div class="tile"><h4>Disk / network I/O</h4><p>Heavy disk or network access can make an algorithm much slower regardless of its theoretical complexity.</p></div>
+</div>
+<p>So theoretical complexity <b>ignores most practical considerations</b> that real-time systems need to perform with acceptable speed.</p>
+
+<h3>Seeking a balance <span class="src">p. 22</span></h3>
+<figure class="fig"><svg viewBox="0 0 620 150" width="620" role="img" aria-label="Theory (Big-O) plus benchmarking gives real understanding">
+<rect x="20" y="30" width="200" height="80" rx="10" class="f-card"/><rect x="20" y="30" width="200" height="80" rx="10" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="120" y="60" text-anchor="middle" font-size="13" font-weight="700">Theoretical complexity</text><text x="120" y="82" text-anchor="middle" font-size="11">baseline: how it scales</text>
+<text x="250" y="78" text-anchor="middle" font-size="24" font-weight="700">+</text>
+<rect x="280" y="30" width="170" height="80" rx="10" class="f-card"/><rect x="280" y="30" width="170" height="80" rx="10" fill="none" class="s-warn" stroke-width="2"/>
+<text x="365" y="60" text-anchor="middle" font-size="13" font-weight="700">Benchmarking</text><text x="365" y="82" text-anchor="middle" font-size="11">real hardware, overhead</text>
+<text x="475" y="78" text-anchor="middle" font-size="24" font-weight="700">=</text>
+<rect x="500" y="30" width="110" height="80" rx="10" class="f-accent" opacity=".25"/>
+<text x="555" y="64" text-anchor="middle" font-size="12" font-weight="700">real</text><text x="555" y="82" text-anchor="middle" font-size="12" font-weight="700">performance</text>
+<text x="310" y="138" text-anchor="middle" font-size="11" class="t-muted">Big-O alone misses bottlenecks; benchmarks alone miss how it scales.</text>
+</svg><figcaption>Slide p. 22: combine theoretical analysis with benchmarking.</figcaption></figure>
+<p>Theoretical complexity gives a <b>baseline</b> of how an algorithm scales, crucial for <b>algorithm selection and optimization</b>. But hardware limits, parallelization overhead and specific optimizations can change actual performance a lot. Practitioners should <b>combine theoretical analysis with benchmarking</b> to see bottlenecks and inefficiencies that Big-O alone misses.</p>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li><code>clock()</code> measures <b>CPU time</b> (milliseconds); the OpenMP and MPI timers measure <b>wall-clock time</b>.</li>
+<li><code>gettimeofday()</code> and <code>clock_gettime()</code> are <b>POSIX</b>, not cross-platform.</li>
+<li>Big-O ignores constants and lower-order terms, so two $O(n \log n)$ programs can differ greatly in real time.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>MCQ on the timing table (which function/header gives wall-clock time in OpenMP → <code>omp_get_wtime()</code>, <code>&lt;omp.h&gt;</code>), "what is benchmarking?", and "why is theoretical complexity alone not enough?" (overhead, memory bandwidth, hardware, I/O).</p></div>

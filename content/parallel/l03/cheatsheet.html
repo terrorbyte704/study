@@ -1,0 +1,48 @@
+<div class="grid two">
+<div class="tile"><h4>Why parallel (3.1)</h4><ul>
+<li>Smaller transistors → faster → more power → more heat → <b>unreliable</b>.</li>
+<li>Clock speed stalled (overheating) → manufacturers went <b>multicore</b>.</li>
+<li><b>End of the free lunch</b>: apps no longer speed up automatically; must be rewritten.</li>
+<li>Serial programs don't benefit (most cases). Moore's law: slowing; quantum as alternative.</li></ul></div>
+<div class="tile"><h4>Goals of parallelism (3.2)</h4><ul>
+<li>Main: performance (time / throughput), governed by Amdahl's law.</li>
+<li>Power: 4N units at F/4 &lt; N units at F.</li>
+<li>Cost efficiency, scalability, less complexity (N simple units).</li>
+<li>Dependability: redundant execution in space.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th>Type</th><th>Parallel unit</th><th>Exploited by</th></tr></thead><tbody>
+<tr><td>Instruction-level</td><td>instructions of the <b>same</b> stream</td><td>pipelining, out-of-order, speculative, VLIW</td></tr>
+<tr><td>Data</td><td>pieces of data</td><td>SIMD: vector / array processing</td></tr>
+<tr><td>Task</td><td><b>separate</b> instruction streams (threads)</td><td>multithreading, multiprocessing</td></tr>
+<tr><td>Bit-level</td><td>multiple bits</td><td>wide words</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Creating tasks</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Partition one problem — explicit (parallel programming)</td><td>easy when tasks are natural (web/DB queries); hard when boundaries unclear</td></tr>
+<tr><td>Partition one problem — implicit (thread-level speculation)</td><td>split a single thread speculatively</td></tr>
+<tr><td>Run many independent processes</td><td>easy (batch, users, cloud) but no speedup of a single task</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Processors (3.3)</h4><ul>
+<li>CPU: balance of performance/power; coordination &amp; scheduling.</li>
+<li>GPU: many simple cores (GTX 680 = 1536 CUDA cores); data crunching; thousands of threads; desktop cost.</li>
+<li>FPGA: customized → power-efficient. Clusters.</li>
+<li>GPU born from science (supercomputers) + video games (graphics accelerator).</li></ul></div>
+<div class="tile"><h4>Architectures (3.4)</h4><ul>
+<li>Single-core: 1 instruction stream. Multi-core: many cores on 1 chip, shared memory/L3. Multiprocessor: many physical processors.</li>
+<li>Core → chip (≤64 cores) → node (2 sockets + memory + I/O) → supercomputer (many nodes + network + storage).</li>
+<li>Shared-memory challenges: <b>cache coherence (MESI)</b>, <b>memory bandwidth</b>.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>Shared memory (tightly coupled)</th><th>Distributed memory (loosely coupled)</th><th>Hybrid</th></tr></thead><tbody>
+<tr><td>Memory</td><td>same memory for all</td><td>own memory per processor, network</td><td>shared nodes on a network</td></tr>
+<tr><td>Issues</td><td>coherence, bandwidth; fast shared access</td><td>no coherence; message passing (MPI)</td><td>most "distributed" systems</td></tr>
+<tr><td>Examples</td><td>laptops, desktops, smartphones</td><td>cloud, distributed rendering</td><td>networked multi-core PCs</td></tr>
+</tbody></table>
+<h4>Performance formulas (3.5)</h4>
+<div class="formula">$$ \text{Speedup} = \frac{T_{\text{sequential}}}{T_{\text{parallel}}} \qquad \text{Efficiency} = \frac{\text{Speedup}}{\text{Number of threads}} $$</div>
+<div class="formula">$$ \text{FLOPS}_{\text{system}} = \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} \times \frac{\text{cores}}{\text{node}} \times \frac{\text{nodes}}{\text{system}}, \qquad \text{FLOPS}_{\text{HPC}} = \text{racks} \times \text{FLOPS}_{\text{system}} $$</div>
+<ul>
+<li>Speedup steps: run sequential (no <code>#pragma omp parallel</code>), run parallel, compare. Use best-known algorithm on each system.</li>
+<li>Efficiency 0–1: 1 = fully used; 0.5 = half the benefit; &lt; 1 due to communication overhead or load imbalance.</li>
+<li>Scalability: run with 1, 2, 4, 8 threads; good = efficiency barely drops. <b>Strong scaling</b> = fixed problem size. Limits: fine-grained communication overhead, high data dependency.</li>
+<li>Metric list: speedup, efficiency, scalability, load balancing, communication overhead/latency/bandwidth (MPI), Amdahl, Gustafson, overhead, throughput, FLOPs, power (perf-per-watt, DVFS).</li>
+</ul>

@@ -1,0 +1,97 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The instructor named <b>"how to solve a race condition"</b> as an expected essay, so this lecture is the best candidate for the <b>10-mark essay</b>. No question in the 2022–23 final is tagged to this lecture, so the MCQ/T-F rows below are <b>likely</b>, based on the question bank: expect <b>2–4 items</b> on critical vs atomic vs reduction and <code>num_threads</code>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Race condition definition and fixes</td><td>Essay: define, find the shared variable, give critical / atomic / reduction with code, compare</td><td>likely (instructor flag)</td></tr>
+<tr><td>Naive parallel Pi</td><td>T/F: it was faster and correct (False: 0.9016, slower)</td><td>likely</td></tr>
+<tr><td>critical vs atomic</td><td>MCQ/T-F: critical locks code, atomic locks data; atomic lower overhead</td><td>likely</td></tr>
+<tr><td>Reduction</td><td>MCQ: private copy per thread, combined at the end; operators include min, max</td><td>likely</td></tr>
+<tr><td>Speed ranking</td><td>MCQ: fastest → slowest = reduction → atomic → critical</td><td>likely</td></tr>
+<tr><td>Thread count functions</td><td>Blank/T-F: <code>omp_get_num_threads()</code> vs <code>omp_get_thread_num()</code>; you may get fewer threads</td><td>likely</td></tr>
+<tr><td>Slide exercises</td><td>Calc: sum = 49.5, average = 500.5 after fixing the race</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Race condition</b>: multiple threads access and modify shared data at the same time → unpredictable results.</li>
+<li><code>sum += x</code> is read, add, write; interleaving causes a <b>lost update</b>.</li>
+<li>Naive parallel Pi has <b>two</b> races: <code>x</code> (declared outside → shared) and <code>pi</code>. Fix <code>x</code> with <code>private(x)</code>.</li>
+<li><code>critical</code>: one thread at a time runs the whole block; general but high contention overhead.</li>
+<li><code>atomic</code>: only the memory update is atomic, not the whole statement; uses hardware instructions; much lower overhead.</li>
+<li><code>reduction(op:var)</code>: private copy per thread, combined at the end; minimal overhead.</li>
+<li>Reduction operators: <code>+ - * /</code>, logical AND/OR, <code>min</code>, <code>max</code>.</li>
+<li><code>num_threads(n)</code> / <code>omp_set_num_threads(n)</code> are <b>requests</b>; check <code>omp_get_num_threads()</code> inside the region.</li>
+<li>A team's size never decreases during a region; it may increase if the implementation allows.</li>
+</ul>
+
+<h3>📐 Fix lines and timings to write from memory</h3>
+<pre><code class="language-c">#pragma omp parallel for private(x)                 // critical / atomic versions
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    #pragma omp critical      // or: #pragma omp atomic
+    pi += 4.0 / (1.0 + x * x);
+}
+
+#pragma omp parallel for private(x) reduction(+:pi)   // reduction version
+for (i = 0; i &lt; num_steps; i++) {
+    x = (i + 0.5) * step;
+    pi += 4.0 / (1.0 + x * x);
+}
+pi *= step;</code></pre>
+<table class="compare"><thead><tr><th>Version</th><th>Pi printed</th><th>Time (s)</th></tr></thead><tbody>
+<tr><td>Serial</td><td>3.141592653589764</td><td>0.002883</td></tr>
+<tr><td>Naive parallel for</td><td>0.901646994934745 (wrong)</td><td>0.014863</td></tr>
+<tr><td>critical</td><td>correct</td><td>0.443859 (slowest)</td></tr>
+<tr><td>atomic</td><td>correct</td><td>0.054652</td></tr>
+<tr><td>reduction</td><td>correct</td><td>0.003733</td></tr>
+<tr><td>reduction + <code>num_threads(2)</code></td><td>correct</td><td>0.002192 (only one faster than serial)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Exercise answers in brief</div>
+<ul>
+<li><b>Exercise 1:</b> race on shared <code>sum</code> in the second loop; $1.1 \times 45 = 49.5$ → prints <code>sum: 49.500000</code>.</li>
+<li><b>Exercise 2:</b> race on shared <code>ave</code>; $500500 / 1000 = 500.5$ → best fix <code>reduction(+:ave)</code>.</li>
+</ul>
+<div class="verdict">Always name the shared variable, then give the fix.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>critical</th><th>atomic</th><th>reduction</th></tr></thead><tbody>
+<tr><td>Syntax</td><td><code>#pragma omp critical</code> + block</td><td><code>#pragma omp atomic</code> + one update</td><td><code>reduction(op:var)</code> clause</td></tr>
+<tr><td>Mechanism</td><td>locks a code segment</td><td>locks a data variable; hardware instruction</td><td>private copies combined at the end</td></tr>
+<tr><td>Overhead</td><td>high (contention)</td><td>much lower</td><td>minimal</td></tr>
+<tr><td>Best for</td><td>larger blocks, several operations</td><td>simple increments / accumulations</td><td>sum, product, min, max of a loop</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Adding <code>parallel for</code> to the Pi loop made it faster and correct.</td><td>It printed 0.9016 and was slower (0.014863 s).</td></tr>
+<tr><td>Critical is always the fastest fix because it is correct.</td><td>Critical is correct but the slowest; contention causes heavy overhead.</td></tr>
+<tr><td>Atomic makes the whole statement atomic.</td><td>Only the memory update is atomic; the right-hand side runs in parallel.</td></tr>
+<tr><td><code>omp_get_thread_num()</code> returns the team size.</td><td>It returns my ID; <code>omp_get_num_threads()</code> returns the team size.</td></tr>
+<tr><td><code>num_threads(n)</code> guarantees n threads.</td><td>It is a request; you may get fewer.</td></tr>
+<tr><td>Fixing <code>pi</code> is enough for the Pi race.</td><td><code>x</code> is also shared; add <code>private(x)</code>.</td></tr>
+<tr><td>The syntax is <code>reduction(sum:+)</code>.</td><td>Operator first: <code>reduction(+:sum)</code>.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"What is a race condition? Explain why this code gives wrong results and describe three OpenMP techniques to solve it." (10 marks)</summary><div>
+<ul>
+<li><b>Definition:</b> multiple threads access and modify shared data at the same time, leading to unpredictable results.</li>
+<li><b>Cause in the code:</b> <code>pi</code> is shared and every thread does read-add-write on it → lost updates; <code>x</code> is declared outside the loop so it is shared and overwritten → fix with <code>private(x)</code>.</li>
+<li><b>Critical:</b> <code>#pragma omp critical</code> before <code>pi += …</code>; one thread at a time runs the block; general (any block); high contention overhead; use for larger blocks.</li>
+<li><b>Atomic:</b> <code>#pragma omp atomic</code> before <code>pi += …</code>; only the memory update is atomic; hardware instructions; lower overhead; use for simple updates.</li>
+<li><b>Reduction:</b> <code>reduction(+:pi)</code> on the loop; private copy per thread, combined at the end; minimal overhead; best for sum, product, min, max.</li>
+<li><b>Comparison:</b> reduction fastest, then atomic, then critical (Pi: 0.003733 s, 0.054652 s, 0.443859 s); critical locks code, atomic locks data.</li>
+</ul></div></details>
+<details class="explain"><summary>"Compare critical and atomic." (short answer)</summary><div>
+<p>Critical can surround any block and locks a code segment, so the whole block runs on one thread at a time, with high contention overhead. Atomic protects only the memory update in the next statement and locks the data variable, may use hardware instructions and has much lower overhead. For a simple increment both give the same result, but atomic is faster.</p></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Definition: multiple threads, shared data, same time, unpredictable result.</li>
+<li>Pi races: <code>x</code> → <code>private(x)</code>; <code>pi</code> → critical / atomic / reduction.</li>
+<li>Critical locks code; atomic locks data.</li>
+<li>Ranking: reduction → atomic → critical.</li>
+<li><code>reduction(+:var)</code>: operator before the colon.</li>
+<li><code>num_threads</code> is a request; team size never shrinks mid-region.</li>
+<li>Exercises: 49.5 and 500.5.</li>
+</ul>

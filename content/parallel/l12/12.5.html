@@ -1,0 +1,66 @@
+<h3>Make it faster <span class="src">p. 63</span></h3>
+<p>Various approaches can speed up matrix multiplication: a <b>parallel version</b> (split the work over threads/cores) and <b>optimization</b> (loop order, compiler and processor optimizations). This last part shows what compilers and processors already do behind your back — and why it matters for parallel code.</p>
+
+<h3>Compiler/processor optimizations: reordering <span class="src">p. 64</span></h3>
+<pre><code class="language-c">a = b + 5;
+x = y + 4;
+/* could be compiled to execute in reverse order: */
+x = y + 4;
+a = b + 5;     // still logically correct: the two statements are independent</code></pre>
+<ul>
+<li>The compiler (or processor) <b>might reorder instructions</b> for optimization purposes.</li>
+<li>It may be advantageous to <b>delay</b> <code>a = b + 5</code> because a previous instruction still running needs more time to produce the value of <code>b</code>.</li>
+<li>It is <b>very common</b> for modern processors to execute machine instructions <b>out of order</b> for increased speed.</li>
+</ul>
+<details class="explain"><summary>Explain simply: why reorder at all?</summary><div>
+<p>Imagine making tea while the kettle boils: you don't stand waiting — you get the cup and teabag ready first. If <code>b</code> is not ready yet, the processor does the independent job (<code>x = y + 4</code>) first instead of sitting idle. For one thread this is invisible; with several threads sharing memory, other threads may notice the different order.</p>
+</div></details>
+
+<h3>Interleaving <span class="src">p. 65</span></h3>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Interleaving</b> is a process or methodology to make a system more efficient, fast and reliable by <b>arranging data</b>. For threads, an interleaving is one possible merged order in which the steps of different threads actually execute.</p></div>
+
+<h3>Guess the outputs: two threads, two shared variables <span class="src">pp. 66–72</span></h3>
+<div class="grid two">
+<div class="tile"><h4>thread-a / Processor 0</h4><pre><code class="language-c">a = 1;     // (1) store  — mov 1, a
+c = b;     // (2) load   — mov b, %ebx</code></pre></div>
+<div class="tile"><h4>thread-b / Processor 1</h4><pre><code class="language-c">b = 1;     // (3) store  — mov 1, b
+d = a;     // (4) load   — mov a, %eax</code></pre></div>
+</div>
+<p>Initially <code>a = b = 0</code>. Here <code>c</code> = Processor 0's <code>%ebx</code> and <code>d</code> = Processor 1's <code>%eax</code>. The candidate outputs (p. 67) are (c, d) = (0,0), (1,0), (0,1), (1,1). <b>Question (p. 68):</b> can <code>%ebx</code> and <code>%eax</code> <b>both</b> be 0 after both processors finish?</p>
+<p>Each processor keeps its own order (1 before 2, 3 before 4), so there are $\binom{4}{2} = 6$ interleavings:</p>
+<table class="data"><thead><tr><th>Interleaving</th><th>1,2,3,4</th><th>1,3,2,4</th><th>1,3,4,2</th><th>3,1,2,4</th><th>3,1,4,2</th><th>3,4,1,2</th></tr></thead><tbody>
+<tr><td><b>%eax</b> (d = a)</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td><b>%ebx</b> (c = b)</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Trace two columns step by step</div>
+<ol class="steps"><li><b>Order 1,2,3,4:</b> a = 1 → ebx = b = 0 → b = 1 → eax = a = 1. Result eax = 1, ebx = 0.</li>
+<li><b>Order 3,4,1,2:</b> b = 1 → eax = a = 0 → a = 1 → ebx = b = 1. Result eax = 0, ebx = 1.</li>
+<li><b>Any order where both stores come before both loads</b> (e.g. 1,3,2,4) gives eax = ebx = 1.</li></ol>
+<div class="verdict">No interleaving gives eax = ebx = 0: in every order, some store happens before the other thread's load. (0,0) appears only if a processor or compiler <b>reorders</b> a store after the following independent load (p. 64) — that is why p. 67 lists it as "possible".</div></div>
+<figure class="fig"><svg viewBox="0 0 600 170" width="600" role="img" aria-label="Timeline of two processors: if each load is moved before its store, both loads read 0">
+<text x="20" y="22" font-size="12" font-weight="700">Program order (no reordering)</text>
+<rect x="20" y="32" width="120" height="26" rx="5" class="f-accent" opacity=".35"/><text x="80" y="50" text-anchor="middle" font-size="11">P0: a = 1</text>
+<rect x="150" y="32" width="120" height="26" rx="5" class="f-accent" opacity=".35"/><text x="210" y="50" text-anchor="middle" font-size="11">P0: ebx = b</text>
+<rect x="320" y="32" width="120" height="26" rx="5" class="f-accent2" opacity=".35"/><text x="380" y="50" text-anchor="middle" font-size="11">P1: b = 1</text>
+<rect x="450" y="32" width="120" height="26" rx="5" class="f-accent2" opacity=".35"/><text x="510" y="50" text-anchor="middle" font-size="11">P1: eax = a</text>
+<text x="300" y="78" text-anchor="middle" font-size="11">all 6 interleavings: at least one of eax/ebx = 1</text>
+<text x="20" y="108" font-size="12" font-weight="700" class="f-hot">With reordering (load moved before store)</text>
+<rect x="20" y="118" width="120" height="26" rx="5" class="f-hot" opacity=".3"/><text x="80" y="136" text-anchor="middle" font-size="11">P0: ebx = b (0)</text>
+<rect x="150" y="118" width="120" height="26" rx="5" class="f-hot" opacity=".3"/><text x="210" y="136" text-anchor="middle" font-size="11">P1: eax = a (0)</text>
+<rect x="320" y="118" width="120" height="26" rx="5" class="f-card"/><text x="380" y="136" text-anchor="middle" font-size="11">P0: a = 1</text>
+<rect x="450" y="118" width="120" height="26" rx="5" class="f-card"/><text x="510" y="136" text-anchor="middle" font-size="11">P1: b = 1</text>
+<text x="300" y="164" text-anchor="middle" font-size="11">→ eax = ebx = 0, a result no interleaving of the original code can give</text>
+</svg><figcaption>Reordering that is harmless for one thread can create "impossible" results between threads.</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Output-tracing MCQs like the Pthreads/OpenMP finals: "Which outputs are possible?" List the interleavings that keep each thread's own order, evaluate each, then remember that compiler/processor reordering can add (0, 0). This links to race conditions on shared variables.</p></div>
+
+<h3>Speculation <span class="src">pp. 73–74</span></h3>
+<p>To use <b>multiple issue</b> (several instructions per cycle), the system must find instructions that can be executed <b>simultaneously</b>. In <b>speculation</b>, the compiler or the processor <b>makes a guess</b> about an instruction and then executes the instruction on the basis of that guess.</p>
+<pre><code class="language-c">z = x + y;
+if (z &gt; 0)      // guess: "z will be positive"
+   w = x;       // executed early, before z is known
+else
+   w = y;       // if the guess was wrong: go back and recalculate w = y</code></pre>
+<details class="explain"><summary>Explain simply: speculation as a guess at a fork in the road</summary><div>
+<p>You are driving to a friend's house and are not sure whether to turn left or right. Instead of stopping, you guess "left" and keep driving. If the friend texts that left was right, you saved time. If not, you turn back and take the other road — you lose a little time, but on average guessing is faster than stopping every time.</p>
+</div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Speculation does not give wrong final results: a wrong guess is detected and the work is redone (w = y recalculated). The cost of a wrong guess is time, not correctness.</li></ul></div>

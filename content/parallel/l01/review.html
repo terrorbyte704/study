@@ -1,0 +1,89 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>This is the motivation lecture. The final is <b>MCQ / True-False (30 marks) + Essay (10 marks)</b>, and no question in the past final (220) is tagged to this lecture, so treat it as a source of <b>1–3 quick MCQ or T/F marks</b>. Tier-A parts are the <b>2004 power wall + ILP vs TLP</b> and <b>fast ≠ efficient</b> (2× on 10 processors = 20%).</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Why single CPUs got faster (1985–2003)</td><td>MCQ "which was NOT a reason": wider data paths, pipelining, ILP, clock rate (not more cores)</td><td>likely</td></tr>
+<tr><td>Why the switch to multi-core (~2004)</td><td>MCQ: <b>power density / thermal wall</b> (heat), not lack of transistors</td><td>likely</td></tr>
+<tr><td>Intel CPU trends chart</td><td>MCQ: what kept rising? <b>transistor density</b>; clock, power, ILP flatten</td><td>likely</td></tr>
+<tr><td>ILP vs TLP</td><td>MCQ scenario: add + mul + load of one thread = <b>ILP</b>; UI thread + background thread = <b>TLP</b></td><td>likely</td></tr>
+<tr><td>The two slogans</td><td>T/F swap trap: which era is "power is expensive, transistors are free"?</td><td>likely</td></tr>
+<tr><td>Supercomputers vs clusters</td><td>T/F row by row (hardware, scheduling, who manages resources)</td><td>likely</td></tr>
+<tr><td>Fast ≠ efficient</td><td>MCQ / calc: $E = S/p$; short essay on the 2× on 10 processors example</td><td>likely</td></tr>
+<tr><td>Theme 1 steps</td><td>MCQ: first step = <b>decompose</b>, then assign, then communicate/synchronize</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>~<b>2004</b> Intel hit the <b>power density ("thermal") wall</b>: faster clocks gave too much heat, so it cancelled Tejas and Jayhawk and went <b>multi-core</b>.</li>
+<li>After 2004: <b>transistor density keeps rising</b>; clock frequency, power and ILP are flat ("ILP tapped out").</li>
+<li><b>ILP</b> = several independent instructions of <b>one thread</b> at once; <b>TLP</b> = <b>different threads</b> (same or different programs) in parallel.</li>
+<li>ILP is exploited by <b>superscalar</b> issue (e.g. 4 instructions/cycle) and <b>out-of-order</b> execution.</li>
+<li>Single-core era: "power is free, transistors are expensive" / "wait 6 months". Multi-core era: "power is expensive, transistors are free" / "write parallel software".</li>
+<li><b>Fast ≠ efficient</b>: $E = S/p$; 2× on 10 processors is only 20%.</li>
+<li><b>Communication overhead</b> can significantly limit the speedup of parallel computation.</li>
+<li>GPU = massive simple parallel work (image processing); CPU = complex logic and control flow.</li>
+<li>Mobile designs are driven by <b>power constraints</b>; supercomputing today = clusters of multi-core CPUs + GPUs.</li>
+</ul>
+
+<h3>📐 Formulas and lists to write from memory</h3>
+<div class="formula">$$ S = \frac{T_1}{T_p} \qquad\qquad E = \frac{S}{p} $$</div>
+<p>$T_1$ = time on 1 processor, $T_p$ = time on $p$ processors, $S$ = speedup, $E$ = efficiency (0–1 or %). Ideal: $S = p$, $E = 100\%$.</p>
+<div class="worked"><div class="worked-title">🧮 Tiny example</div>
+<ol class="steps"><li><b>Given:</b> $T_1 = 120$ s, $T_p = 20$ s, $p = 8$.</li><li><b>Speedup:</b> $S = 120 / 20 = 6$.</li><li><b>Efficiency:</b> $E = 6 / 8 = 0.75$.</li></ol>
+<div class="verdict">$S = 6$, $E = 75\%$. Divide speedup by processors, never the other way round.</div></div>
+<table class="compare"><thead><tr><th>List</th><th>Items in order</th></tr></thead><tbody>
+<tr><td>4 reasons single CPUs got faster</td><td>wider data paths (4 → 64 bit), pipelining (3.5 → 1.1 CPI), ILP (superscalar, out-of-order), clock (10 MHz → 3 GHz)</td></tr>
+<tr><td>Theme 1: programs that scale</td><td>decompose → assign → communicate &amp; synchronize</td></tr>
+<tr><td>Driving applications</td><td>1970s scientific computing (supercomputers); early '90s databases / web transactions</td></tr>
+</tbody></table>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Feature</th><th>Supercomputers</th><th>Data-center clusters</th></tr></thead><tbody>
+<tr><td>Applications</td><td>few, big tasks</td><td>many small tasks</td></tr>
+<tr><td>Hardware</td><td>customized, optimized for reliability</td><td>consumer grade, optimized for low cost</td></tr>
+<tr><td>Interconnect</td><td>low latency</td><td>throughput optimized</td></tr>
+<tr><td>Run-time system</td><td>minimal, <b>static</b> scheduling</td><td>provides reliability, <b>dynamic</b> allocation</td></tr>
+<tr><td>Programming</td><td>low-level, processor-centric; <b>programmer</b> manages resources</td><td>high-level, data-centric; <b>run-time</b> manages resources</td></tr>
+</tbody></table>
+<p><b>Latency</b> = time per operation. <b>Throughput</b> = work per unit time.</p>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Intel went multi-core because transistors became too expensive.</td><td>Because of heat and power density (thermal wall); transistor counts kept rising.</td></tr>
+<tr><td>Out-of-order execution extracts parallelism from different programs on different cores.</td><td>It works inside <b>one</b> instruction stream (ILP). Different threads on cores = TLP.</td></tr>
+<tr><td>Before 2004, the answer to "make it faster" was writing parallel software.</td><td>Before 2004: "wait 6 months and buy a new machine". Parallel software became necessary after 2004.</td></tr>
+<tr><td>"Power is free, transistors are expensive" describes the multi-core era.</td><td>That is the single-core era. Multi-core era: power is expensive, transistors are free.</td></tr>
+<tr><td>Supercomputers use dynamic allocation; clusters use static scheduling.</td><td>Supercomputers: static scheduling. Clusters: dynamic allocation.</td></tr>
+<tr><td>A program that runs faster in parallel is using the hardware efficiently.</td><td>Fast ≠ efficient: 2× on 10 processors wastes 80%.</td></tr>
+<tr><td>Multi-core automatically speeds up old sequential programs.</td><td>Only software written to run in parallel benefits.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Explain why the industry moved from faster single cores to multi-core around 2004. Define ILP and TLP." (3 marks)</summary><div>
+<ul>
+<li>1980s–90s gains: wider data paths, pipelining (lower CPI), ILP (superscalar, out-of-order), faster clocks.</li>
+<li>~2004: power density / thermal wall; higher clocks gave excessive heat and power with diminishing returns.</li>
+<li>ILP tapped out (no further benefit) while transistor counts kept rising.</li>
+<li>Intel cancelled Tejas and Jayhawk and put multiple cores on one chip; speed now needs parallel software.</li>
+<li><b>ILP</b>: multiple independent instructions of a single thread at once (add, mul, load). <b>TLP</b>: different threads in parallel, e.g. one core on user input, another on background work.</li>
+</ul></div></details>
+<details class="explain"><summary>"Fast ≠ efficient. Explain using a 2× speedup on 10 processors." (3 marks)</summary><div>
+<ul>
+<li>Efficiency = best use of the hardware with minimal waste, not just speed.</li>
+<li>$E = S/p = 2/10 = 0.2$ (20%); the ideal would be $S = 10$.</li>
+<li>So the program is faster but wastes about 80% of the machine.</li>
+<li>Causes: communication overhead, synchronization, idle processors.</li>
+<li>Fix needs both sides: programmers write optimal code; hardware designers build balanced systems.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Wall year ~2004; cause = heat / power density.</li>
+<li>Rising after 2004: transistors only.</li>
+<li>ILP = one thread; TLP = many threads.</li>
+<li>Superscalar = several instructions per cycle.</li>
+<li>Multi-core slogan: power expensive, transistors free.</li>
+<li>Supercomputer: custom, static, programmer manages. Cluster: consumer grade, dynamic, run-time manages.</li>
+<li>$E = S/p$; 2 / 10 = 20%.</li>
+<li>Theme 1: decompose → assign → communicate/synchronize.</li>
+</ul>

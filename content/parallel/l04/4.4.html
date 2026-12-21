@@ -1,0 +1,91 @@
+<h3>Approaches to the serial problem <span class="src">pp. 23–24</span></h3>
+<p>Before parallelizing, optimize the serial code. To get from serial to parallel there are two approaches:</p>
+<table class="compare"><thead><tr><th>Approach</th><th>Status</th></tr></thead><tbody>
+<tr><td><b>Rewrite</b> serial programs so that they're parallel</td><td>The practical path (done by the programmer)</td></tr>
+<tr><td>Write <b>translation programs</b> that automatically convert serial programs into parallel programs</td><td><b>Very difficult</b> to do; <b>success has been limited</b></td></tr>
+</tbody></table>
+
+<h3>More problems with automatic conversion <span class="src">p. 28</span></h3>
+<ul>
+<li>Some coding constructs <b>can</b> be recognized by an automatic program generator and converted to a parallel construct.</li>
+<li>However, the result is likely to be a <b>very inefficient program</b>.</li>
+<li>Sometimes the best parallel solution is to <b>step back and devise an entirely new algorithm</b>.</li>
+</ul>
+
+<h3>Knuth: "Premature optimization is the root of all evil" <span class="src">p. 25</span></h3>
+<p>Donald Knuth's statement means we should <b>not</b> optimize code from the beginning; instead follow a deliberate, structured, <b>incremental</b> process:</p>
+<ol>
+<li>Assume we have the <b>best algorithm implementation</b>.</li>
+<li>Then follow <b>Knuth's cycle</b>: an iterative process that identifies the <b>hotspots</b> of the code and optimizes them incrementally.</li>
+</ol>
+<div class="callout key"><div class="callout-title">🔑 Hotspots</div><p>Critical parts of your code (where most time is spent). They can be <b>parallelizable or serial</b>; whether they can be parallelized depends on the <b>nature of the tasks</b> they perform.</p></div>
+
+<h3>Knuth's optimization cycle <span class="src">p. 26</span></h3>
+<figure class="fig"><svg viewBox="0 0 560 250" width="560" role="img" aria-label="Cycle: profile, find critical code, optimize, repeat">
+<defs><marker id="p44a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>
+<rect x="200" y="10" width="160" height="50" rx="10" class="f-card"/><rect x="200" y="10" width="160" height="50" rx="10" fill="none" class="s-accent" stroke-width="2"/>
+<text x="280" y="32" text-anchor="middle" font-size="13" font-weight="700">1. Profile</text><text x="280" y="49" text-anchor="middle" font-size="10.5">gprof, perf, valgrind</text>
+<rect x="380" y="100" width="170" height="50" rx="10" class="f-card"/><rect x="380" y="100" width="170" height="50" rx="10" fill="none" class="s-warn" stroke-width="2"/>
+<text x="465" y="122" text-anchor="middle" font-size="13" font-weight="700">2. Find critical code</text><text x="465" y="139" text-anchor="middle" font-size="10.5">the hotspot (e.g. 80%)</text>
+<rect x="200" y="190" width="160" height="50" rx="10" class="f-card"/><rect x="200" y="190" width="160" height="50" rx="10" fill="none" class="s-hot" stroke-width="2"/>
+<text x="280" y="212" text-anchor="middle" font-size="13" font-weight="700">3. Optimize</text><text x="280" y="229" text-anchor="middle" font-size="10.5">rewrite that function</text>
+<rect x="10" y="100" width="170" height="50" rx="10" class="f-card"/><rect x="10" y="100" width="170" height="50" rx="10" fill="none" class="s-accent2" stroke-width="2"/>
+<text x="95" y="122" text-anchor="middle" font-size="13" font-weight="700">4. Repeat</text><text x="95" y="139" text-anchor="middle" font-size="10.5">re-profile, new bottleneck?</text>
+<path d="M360 40 Q450 50 462 98" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
+<path d="M462 152 Q450 205 362 214" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
+<path d="M198 214 Q110 205 98 152" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
+<path d="M98 98 Q110 50 198 38" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
+</svg><figcaption>Knuth's cycle applied to the slide's air-pressure simulation (p. 26).</figcaption></figure>
+<table class="compare"><thead><tr><th>Step</th><th>What to do (slide example: weather simulation)</th></tr></thead><tbody>
+<tr><td><b>1. Profile</b></td><td>Run with profiling tools to see which part takes the most time, e.g. a function computing <b>air pressure at each grid point consumes 80%</b> of the runtime. C/C++ tools: <b>gprof, perf, valgrind</b>.</td></tr>
+<tr><td><b>2. Find the critical code</b></td><td>Focus on that function: is there a redundant calculation? Is it doing more work than necessary?</td></tr>
+<tr><td><b>3. Optimize</b></td><td>Rewrite the function for efficiency.</td></tr>
+<tr><td><b>4. Repeat</b></td><td>Re-run the profile to see the improvement; if a new bottleneck appears, repeat.</td></tr>
+</tbody></table>
+<div class="callout note"><div class="callout-title">📝 Rule</div><p><b>Do not optimize parts that are not performance bottlenecks.</b> That is exactly Knuth's advice against premature optimization.</p></div>
+<details class="explain"><summary>Explain simply: profiling and hotspots</summary><div>
+<p>A profiler is like a fitness tracker for your program: it reports how long each function took. If one function eats 80% of the time, speeding it up by half saves 40% of the total, while perfecting a function that takes 1% can never save more than 1%. So you fix the big eater first, then measure again.</p></div></details>
+
+<h3>Cache thrashing: a serial-code trap <span class="src">p. 27</span></h3>
+<p><b>Cache thrashing</b> often comes from <b>poor array access patterns</b>. In C++, the order in which you access a (multi-dimensional) array makes code either cache-friendly or cache-thrashing.</p>
+<pre><code class="language-cpp">int matrix[1024][1024];
+// Poor access pattern (cache unfriendly)
+for (int i = 0; i &lt; 1024; i++) {
+    for (int j = 0; j &lt; 1024; j++) {
+        matrix[j][i] = i + j;  // Accessing columns first: jumps 1024 ints each step
+    }
+}
+// Better access pattern (cache friendly)
+for (int i = 0; i &lt; 1024; i++) {
+    for (int j = 0; j &lt; 1024; j++) {
+        matrix[i][j] = i + j;  // Accessing rows first: neighbours in memory
+    }
+}</code></pre>
+<p>Slide output: cache-unfriendly <b>0.123456 s</b>, cache-friendly <b>0.012345 s</b>. Complete code: <a href="https://onlinegdb.com/Swt1jE66D8">onlinegdb.com/Swt1jE66D8</a> (or use Coda Lab).</p>
+<figure class="fig"><svg viewBox="0 0 640 170" width="640" role="img" aria-label="Row-major memory: row-first access walks consecutive cells; column-first jumps a whole row each step">
+<text x="20" y="20" font-size="12" font-weight="700">C++ stores a 2D array row by row in memory:</text>
+<g font-size="10" text-anchor="middle">
+<rect x="20" y="34" width="600" height="28" class="f-card"/>
+<rect x="20" y="34" width="150" height="28" fill="none" class="s-accent" stroke-width="2"/><text x="95" y="53">row 0: [0][0] [0][1] [0][2] …</text>
+<rect x="170" y="34" width="150" height="28" fill="none" class="s-line"/><text x="245" y="53">row 1: [1][0] [1][1] …</text>
+<rect x="320" y="34" width="150" height="28" fill="none" class="s-line"/><text x="395" y="53">row 2: [2][0] [2][1] …</text>
+<rect x="470" y="34" width="150" height="28" fill="none" class="s-line"/><text x="545" y="53">row 3 …</text>
+</g>
+<path d="M30 80 l30 0 l30 0 l30 0" fill="none" class="s-accent" stroke-width="2.5"/><text x="140" y="85" font-size="11" class="f-accent">matrix[i][j]: next cell is next door → cache hits</text>
+<path d="M30 120 C80 100 160 100 190 120 C240 100 320 100 340 120 C390 100 470 100 490 120" fill="none" class="s-hot" stroke-width="2.5"/>
+<text x="30" y="150" font-size="11" class="f-hot">matrix[j][i]: each step jumps a whole row (1024 ints) → loads new cache lines, evicts old ones</text>
+</svg><figcaption>Row-first access uses each loaded cache line fully; column-first keeps throwing lines away (thrashing).</figcaption></figure>
+<div class="worked"><div class="worked-title">🧮 Worked example: how much did fixing the access pattern help?</div>
+<ol class="steps">
+<li><b>Given:</b> unfriendly $0.123456$ s, friendly $0.012345$ s.</li>
+<li><b>Formula:</b> improvement factor = old time ÷ new time (same idea as speedup).</li>
+<li><b>Substitute:</b> <div class="math-line">$$ \frac{0.123456}{0.012345} \approx 10.0 $$</div></li>
+</ol>
+<div class="verdict">Answer: about 10× faster, with no extra cores, just a better serial access pattern.</div></div>
+<details class="explain"><summary>Explain simply: what is "thrashing"?</summary><div>
+<p>The cache is a small desk next to you; memory is a far bookshelf. When you fetch a book, the librarian brings the whole shelf section (a cache line). Reading row-first, you use every book in that section before needing another. Reading column-first, you need just one book from each section, so the desk fills up and old sections are thrown out before you use them. Constantly fetching and throwing away is thrashing.</p></div></details>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>In C/C++, <code>matrix[i][j]</code> with <code>j</code> in the inner loop is the <b>friendly</b> one (rows first).</li>
+<li>Knuth's rule is not "never optimize": it is "don't optimize <b>prematurely</b>; profile and fix hotspots first".</li>
+<li>Automatic serial-to-parallel translation exists in limited form, but usually gives <b>inefficient</b> programs.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>T/F: "Automatic translation of serial to parallel programs has been very successful" (False). MCQ: "Which loop is cache-friendly?" (row-first <code>matrix[i][j]</code>), "What is the first step of Knuth's cycle?" (profile), "What are hotspots?"</p></div>

@@ -1,0 +1,21 @@
+<div class="callout key"><div class="callout-title">🔑 Race condition</div><p>Multiple threads access and modify <b>shared data</b> at the same time → <b>unpredictable</b> results (lost updates from interleaved read-add-write).</p></div>
+<table class="compare"><thead><tr><th></th><th>critical</th><th>atomic</th><th>reduction</th></tr></thead><tbody>
+<tr><td>Syntax</td><td><code>#pragma omp critical</code> { block }</td><td><code>#pragma omp atomic</code> + one update</td><td><code>reduction(op:var)</code> clause on the loop</td></tr>
+<tr><td>Mechanism</td><td>one thread at a time in the block; locks code</td><td>memory update done atomically; locks data; hardware instruction</td><td>private copy per thread, combined at the end</td></tr>
+<tr><td>Overhead</td><td>high (contention)</td><td>much lower</td><td>minimal</td></tr>
+<tr><td>Best for</td><td>larger blocks, several operations</td><td>simple increments / accumulations</td><td>sum, product, min, max of a loop</td></tr>
+<tr><td>Pi time</td><td>0.443859 s</td><td>0.054652 s</td><td>0.003733 s (2 threads: 0.002192)</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Pi program</h4><ul>
+<li>step = 1/num_steps; x = (i+0.5)*step; pi += 4/(1+x*x); pi *= step.</li>
+<li>Serial 3.141592653589764 in 0.002883 s.</li>
+<li>Naive parallel: 0.9016 (wrong), races on <b>x</b> and <b>pi</b>.</li>
+<li>Fix: <code>private(x)</code> + critical / atomic / <code>reduction(+:pi)</code>.</li></ul></div>
+<div class="tile"><h4>Threads</h4><ul>
+<li><code>omp_set_num_threads(n)</code> or <code>num_threads(n)</code> = request.</li>
+<li>May get fewer; check <code>omp_get_num_threads()</code> inside the region.</li>
+<li>Team size never decreases in a region; may increase if allowed.</li>
+<li>Reduction operators: + - * / , logical AND/OR, min, max.</li>
+<li>Exercises: sum = 49.5; average = 500.5.</li></ul></div>
+</div>

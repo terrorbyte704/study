@@ -88,7 +88,7 @@
     const cls = !a ? "" : a.ok === true ? "is-ok" : a.ok === false ? "is-bad" : "is-self";
     return `<article class="qcard ${cls} ${opts.compact ? "compact" : ""}" data-qid="${q.id}">
       <header class="qhead"><b>QUESTION ${n}</b><span class="qtype">${TYPE[q.type] || q.type}</span>${q.marks ? `<span class="faint">${esc(q.marks)} mark${q.marks == 1 ? "" : "s"}</span>` : ""}
-        ${srcBadge(q)}<span class="spacer"></span>${status(q, a)}<button class="qflag ${f ? "on" : ""}" data-act="flag" title="Flag for review">🚩</button></header>
+        ${srcBadge(q)}<span class="spacer"></span>${status(q, a)}<button class="qbm ${SH.bm && SH.bm.has("q:" + q.id) ? "on" : ""}" data-act="bm" title="Bookmark this question" aria-label="Bookmark this question">🔖</button><button class="qflag ${f ? "on" : ""}" data-act="flag" title="Flag for review">🚩</button></header>
       ${opts.showWhere ? `<div class="qwhere">${opts.showWhere}</div>` : ""}
       <div class="qstem">${q.q}</div>
       ${q.formula ? `<div class="qformula"><div class="qflabel">📐 Given formula (from slides)</div><div class="qfbody">${q.formula}</div></div>` : ""}
@@ -124,7 +124,8 @@
       const card = b.closest(".qcard"); if (!card) return;
       const q = reg[card.dataset.qid]; if (!q) return;
       const A = getA(), act = b.dataset.act;
-      if (act === "flag") { const F = getF(); if (F[q.id]) delete F[q.id]; else F[q.id] = true; setF(F); }
+      if (act === "bm") { if (SH.bm) SH.bm.toggleQ(q); }
+      else if (act === "flag") { const F = getF(); if (F[q.id]) delete F[q.id]; else F[q.id] = true; setF(F); }
       else if (act === "mcq") { const i = +b.dataset.i; if (A[q.id] && A[q.id].sel === i) delete A[q.id]; else A[q.id] = { sel: i, ok: !!q.options[i].ok, t: Date.now() }; setA(A); }
       else if (act === "tf") { const v = b.dataset.v === "true"; if (A[q.id] && A[q.id].sel === v) delete A[q.id]; else A[q.id] = { sel: v, ok: v === q.ans, t: Date.now() }; setA(A); }
       else if (act === "blank") { const v = card.querySelector('[data-k="blank"]').value; A[q.id] = { val: v, ok: blankOk(q, v), t: Date.now() }; setA(A); }

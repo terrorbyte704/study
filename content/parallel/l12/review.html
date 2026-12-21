@@ -1,0 +1,95 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>This is the last examined lecture (CUDA and quantum are not examined). No question in the 2022–23 final is tagged to it, so everything below is <b>likely</b>, based on the question bank: expect <b>2–4 MCQ/T-F items</b> on peak FLOPS and $F_c$, the $2n^3$ count, cache facts, the fastest/slowest loop order and the two-thread interleaving question. A short "why is C faster than Python" or "does loop order matter" answer is possible.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Peak FLOPS, $F_c$</td><td>Calc MCQ: sockets × cores × clock × FLOPs/cycle; $F_e / F_h$ as a %</td><td>likely</td></tr>
+<tr><td>FLOPS units, exascale</td><td>T/F: 1 EFLOPS = 1,000 TFLOPS (False); Frontier vs Folding@home</td><td>likely</td></tr>
+<tr><td>Matrix multiplication count</td><td>Calc: $2n^3$ FLOPs; rate = FLOPs ÷ time; constant inputs → $6n$</td><td>likely</td></tr>
+<tr><td>Python vs Java vs C</td><td>MCQ/short essay: interpreter vs JIT vs compiled</td><td>likely</td></tr>
+<tr><td>Caches</td><td>MCQ/T-F: locality, hit/miss, L1 vs L3, cache line, write-through vs write-back</td><td>likely</td></tr>
+<tr><td>Loop order</td><td>MCQ: fastest i,k,j, slowest j,k,i; T/F: order changes C (False)</td><td>likely</td></tr>
+<tr><td>Reordering, interleaving, speculation</td><td>MCQ: which (eax, ebx) outputs are possible; define speculation</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>FLOPS</b> = floating-point operations per second; G $10^9$ → T $10^{12}$ → P $10^{15}$ → E $10^{18}$, each step ×1,000.</li>
+<li>$F_c = F_e / F_h$ (measured ÷ peak): 1 = ideal; below 1 = overhead or inefficiency.</li>
+<li>Top-500 performance grows exponentially despite stagnating single-CPU speed, thanks to <b>massive parallelism</b>.</li>
+<li>Frontier (ORNL, Nov 2022, 1.1 EFLOPS) = first <b>standalone</b> exascale; Folding@home (2020) = distributed exascale.</li>
+<li>Matrix multiplication is $O(n^3)$ with $2n^3$ FLOPs; doubling $n$ → 8× work.</li>
+<li>Python is interpreted (dynamic typing, late binding = overhead); Java runs bytecode on the JVM with <b>JIT</b>; C is compiled to machine code.</li>
+<li>Locality: <b>spatial</b> (nearby location) and <b>temporal</b> (same location again soon). A miss loads the whole block into a line.</li>
+<li>C is row-major: the <b>innermost</b> index should walk along a row → i,k,j fastest, j,k,i slowest; the result is unchanged.</li>
+<li>Write-through updates memory immediately; write-back marks the line <b>dirty</b> and writes it when the line is replaced.</li>
+<li><b>Speculation</b>: guess and execute; a wrong guess costs time, not correctness.</li>
+</ul>
+
+<h3>📐 Formulas to write from memory</h3>
+<div class="formula">$$\text{Peak} = \text{sockets} \times \text{cores} \times \text{clock} \times \text{FLOPs/cycle} \qquad F_c = \frac{F_e}{F_h} \qquad \text{FLOPs} = 2n^3$$</div>
+<div class="worked"><div class="worked-title">🧮 Slide examples in brief</div>
+<ol class="steps">
+<li><b>Peak (p. 16):</b> $2 \times 8 \times 3\,\text{GHz} \times 8 = 384$ GFLOPS.</li>
+<li><b>Haswell (p. 20):</b> $2.9\,\text{GHz} \times 2 \times 9 \times 16 \approx 836$ GFLOPS (16 = 8 FMA × 2).</li>
+<li><b>$F_c$ (p. 4):</b> $5 \times 10^{14} / 10^{15} = 0.5$ → 50%.</li>
+<li><b>Python, n = 4096:</b> $2^{37}$ FLOPs in 21042 s ≈ 6.25 MFLOPS ≈ 0.00075% of peak.</li>
+<li><b>C++ no-parallel:</b> A = 2, B = 3 → every $c_{ij} = 6n$; n = 1000 in 7.475 s ≈ 267.5 MFLOPS.</li>
+</ol>
+<div class="verdict">Watch the units: GHz = $10^9$, and FMA counts as 2 operations.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Python</th><th>Java</th><th>C</th></tr></thead><tbody>
+<tr><td>Execution</td><td>interpreted (read → interpret → perform → update state)</td><td>bytecode on JVM + JIT</td><td>compiled to machine code</td></tr>
+<tr><td>Why that speed</td><td>dynamic typing, late binding = overhead</td><td>hot code compiled at runtime</td><td>compiler-optimized, no runtime overhead</td></tr>
+<tr><td>Lab speed</td><td>slowest</td><td>middle</td><td>fastest</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Loop order (n = 4096)</th><th>Inner index</th><th>Time</th></tr></thead><tbody>
+<tr><td>i, k, j</td><td>j: C and B walk rows</td><td>177.68 s (fastest)</td></tr>
+<tr><td>i, j, k</td><td>k: A by row, B by column</td><td>1155.77 s</td></tr>
+<tr><td>j, k, i</td><td>i: C and A walk columns</td><td>3056.63 s (slowest, ≈ 17× slower)</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Write-through</th><th>Write-back</th></tr></thead><tbody>
+<tr><td>Rule</td><td>update main memory when the cache is written</td><td>mark the line dirty (1); write it when replaced, then reset to 0</td></tr>
+<tr><td>Memory up to date?</td><td>always</td><td>only after the dirty line is evicted</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>One exaFLOPS equals 1,000 teraFLOPS.</td><td>1 EFLOPS = 1,000 PFLOPS = $10^{18}$.</td></tr>
+<tr><td>Frontier was the first machine ever to reach exascale.</td><td>First standalone; Folding@home (distributed) did it in 2020.</td></tr>
+<tr><td>Including <code>&lt;omp.h&gt;</code> and <code>THREADS 20</code> makes the loop run on 20 threads.</td><td>Without a pragma the code is still sequential.</td></tr>
+<tr><td>L3 is the smallest and fastest cache.</td><td>L1 is smallest and fastest; L3 largest and slowest.</td></tr>
+<tr><td>Write-back updates memory on every cache write.</td><td>That is write-through.</td></tr>
+<tr><td>Changing the loop order changes C.</td><td>Correctness is unchanged; only speed changes.</td></tr>
+<tr><td>Some interleaving of the two threads gives eax = ebx = 0.</td><td>None of the 6 does; (0,0) needs reordering.</td></tr>
+<tr><td>Speculation can leave a wrong result.</td><td>A wrong guess is detected and redone (w = y).</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Does the order of loops matter in matrix multiplication? Explain with memory layout and caches." (3 marks)</summary><div>
+<ul>
+<li>Correctness: no change; every product $a_{ik} b_{kj}$ is still added to $c_{ij}$ exactly once.</li>
+<li>C stores matrices in row-major order; one cache line brings several neighbouring row elements.</li>
+<li>The innermost loop sets the access pattern: walking a row = stride 1 = good spatial locality (hits); walking a column jumps n elements (misses).</li>
+<li>Result (n = 4096): i,k,j fastest (177.68 s), i,j,k medium (1155.77 s), j,k,i slowest (3056.63 s).</li>
+</ul></div></details>
+<details class="explain"><summary>"Why does the same matrix multiplication run much faster in C than in Python? Where does Java fit?" (3 marks)</summary><div>
+<ul>
+<li>Python is interpreted: each statement is read, interpreted and performed at runtime.</li>
+<li>Dynamic typing and late binding give flexibility but add overhead on every operation, paid about $n^3$ times.</li>
+<li>Java compiles to bytecode on the JVM; JIT compiles frequently executed code to machine code → middle speed.</li>
+<li>C is compiled directly to optimized machine code with no interpreter → fastest.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Peak = sockets × cores × clock × FLOPs/cycle (384 GFLOPS example).</li>
+<li>$F_c = F_e / F_h$; 0.5 = 50%.</li>
+<li>Units ×1,000: G, T, P, E.</li>
+<li>Matrix multiply: $2n^3$ FLOPs, $O(n^3)$.</li>
+<li>Python interpreted, Java JIT, C compiled.</li>
+<li>Spatial vs temporal locality; L1 small and fast.</li>
+<li>Write-through vs write-back (dirty flag).</li>
+<li>Fastest i,k,j; slowest j,k,i; same C.</li>
+<li>6 interleavings, never (0,0) without reordering.</li>
+</ul>

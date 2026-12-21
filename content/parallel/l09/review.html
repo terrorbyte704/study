@@ -1,0 +1,82 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The exam stresses <b>OpenMP code tracing</b> ("possible / probable output"), and this lecture is mostly output-tracing examples. The 2022–23 final (Q8) asked for the <b>potential values of a shared <code>v</code></b> written inside <code>schedule(static, 6)</code> with 3 threads. Expect <b>2–4 MCQ/T-F items</b> such as "what is printed after the region?", and possibly a short essay comparing the data-sharing clauses.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Shared variable written by a parallel loop</td><td>MCQ: potential values of <code>v</code> (each thread's last iteration)</td><td>2022–23 Q8</td></tr>
+<tr><td>Implicit rules</td><td>Blank/T-F: outside → shared, inside → private, loop index private; OpenMP does not prevent races</td><td>likely</td></tr>
+<tr><td><code>private</code></td><td>Output: uninitialized inside, original printed after</td><td>likely</td></tr>
+<tr><td><code>shared</code> + <code>critical</code></td><td>Output: Inside/Outside values of x and y</td><td>likely</td></tr>
+<tr><td><code>firstprivate</code> / <code>lastprivate</code></td><td>Output and T/F: value in vs value out; sequentially last iteration</td><td>likely</td></tr>
+<tr><td><code>default(none)</code>, const</td><td>Short answer: what it forces; why const variables can be omitted; b = 95</td><td>likely</td></tr>
+<tr><td>Compare the four attributes</td><td>Essay: value inside and after the region for each</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>Declared <b>outside</b> the region → <b>shared</b> (one copy, one address); declared <b>inside</b> → <b>private</b>; the loop index → private.</li>
+<li>OpenMP <b>does not prevent</b> races on shared variables: that is the programmer's job. Minimize shared variables (overhead).</li>
+<li>A shared variable written by every thread ends with <b>whichever thread wrote last</b>: undefined.</li>
+<li><code>private</code>: new copy per thread at a new address, <b>uninitialized</b>; the original is unchanged after.</li>
+<li><code>firstprivate</code>: private copy <b>initialized with the outer value</b>; nothing copied back.</li>
+<li><code>lastprivate</code>: private copy (uninitialized); after the loop the value of the <b>sequentially last iteration</b> is copied out.</li>
+<li><code>shared</code> + <code>critical</code>: updates are serialized and kept after the region.</li>
+<li><code>default(none)</code>: you must give every variable an explicit attribute; const variables are implicitly shared and may be omitted.</li>
+</ul>
+
+<h3>📐 Tracing rules to write from memory</h3>
+<table class="compare"><thead><tr><th>Attribute</th><th>Copies</th><th>Value at start inside</th><th>Value after the region</th></tr></thead><tbody>
+<tr><td><b>shared</b></td><td>1, same address</td><td>current value</td><td>last write (race if unsynchronized)</td></tr>
+<tr><td><b>private</b></td><td>1 per thread, new address</td><td>garbage</td><td>original, unchanged</td></tr>
+<tr><td><b>firstprivate</b></td><td>1 per thread</td><td>outer value copied in</td><td>original, unchanged</td></tr>
+<tr><td><b>lastprivate</b></td><td>1 per thread</td><td>garbage</td><td>value of the last iteration</td></tr>
+<tr><td><b>reduction(op:v)</b></td><td>1 per thread</td><td>own private copy</td><td>copies combined with op</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 2022–23 Q8 in brief: 3 threads, <code>schedule(static, 6)</code>, <code>i = 0..15</code>, shared <code>v = i</code></div>
+<ol class="steps">
+<li>Split: T0 → 0–5, T1 → 6–11, T2 → 12–15.</li>
+<li>Inside one thread iterations run in order, so its last write is its last iteration: 5, 11, 15.</li>
+<li>Across threads there is no order: any of them may write last.</li>
+</ol>
+<div class="verdict">Potential v = 5, 11 or 15. Not "always 15" (that needs <code>lastprivate</code>), not "any 0–15".</div></div>
+<p>Slide outputs to recognize: <code>private(i)</code> with i = 10 → 10 after; <code>shared(x, y)</code> + critical, x = 2, y = 0, 2 iterations → Outside x = 4, y = 2; <code>shared(x) private(y)</code>, y = 10 → Outside x = 4, y = 10; <code>firstprivate</code> var = 13 → 13 inside and after; <code>lastprivate</code> var = i + 1, i &lt; 5 → 5; var = i * 10, i &lt; 4 → 30; <code>default(none)</code> example → b = 95.</p>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>firstprivate</th><th>lastprivate</th></tr></thead><tbody>
+<tr><td>Direction</td><td>value goes <b>in</b> at the start</td><td>value comes <b>out</b> at the end</td></tr>
+<tr><td>Inside, before first write</td><td>outer value</td><td>garbage</td></tr>
+<tr><td>Outer variable after</td><td>unchanged</td><td>value of the sequentially last iteration</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>OpenMP automatically prevents races on shared variables.</td><td>It puts no restriction; avoiding races is the programmer's job.</td></tr>
+<tr><td>A private copy starts with the outer value.</td><td>It starts uninitialized; only <code>firstprivate</code> copies the value in.</td></tr>
+<tr><td>After <code>private(y)</code> the outer y holds the inside value.</td><td>Inside writes are discarded; the original is printed.</td></tr>
+<tr><td><code>lastprivate</code> copies in the value from before the loop.</td><td>Inside values are garbage (0, 8, … on the slide).</td></tr>
+<tr><td><code>lastprivate</code> takes the value from the thread that finished last.</td><td>It takes the last iteration in loop order.</td></tr>
+<tr><td><code>firstprivate</code> copies changes back out.</td><td>The outer value stays the same.</td></tr>
+<tr><td>A shared v written by <code>v = i</code> is always 15 at the end.</td><td>It is any thread's last write: 5, 11 or 15 in Q8.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Explain shared, private, firstprivate and lastprivate. State the value inside the region and after it." (essay)</summary><div>
+<ul>
+<li>Default rule: variables declared outside the region are shared; declared inside (and the loop index) are private.</li>
+<li><b>shared:</b> one copy at one address for all threads; inside it has the current value; after the region it holds the last write (a race unless synchronized, e.g. with critical).</li>
+<li><b>private:</b> each thread gets a new, uninitialized copy at a different address; changes do not affect other threads; the original is unchanged after.</li>
+<li><b>firstprivate:</b> private copy initialized with the outer (master) value; the original is unchanged after.</li>
+<li><b>lastprivate:</b> private copy; after the loop the value from the sequentially last iteration is copied to the outer variable.</li>
+</ul></div></details>
+<details class="explain"><summary>"What does default(none) do, and why can const variables be omitted?" (short answer)</summary><div>
+<p><code>default(none)</code> turns off the automatic rules: the programmer must explicitly specify the data-sharing attribute of every variable used in the region, or the compiler reports an error. This forces careful thought about each variable, reduces bugs (nothing is shared by accident) and improves clarity. Const variables cannot be modified, so they are implicitly shared with no race risk and need no private copies.</p></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Outside → shared; inside → private; loop index → private.</li>
+<li>Shared + many writers → last writer wins: list each thread's last iteration.</li>
+<li>private: garbage in, nothing out.</li>
+<li>firstprivate: value in, nothing out.</li>
+<li>lastprivate: garbage in, last iteration out.</li>
+<li>shared + critical: updates kept and serialized.</li>
+<li><code>default(none)</code>: list every non-const variable.</li>
+</ul>

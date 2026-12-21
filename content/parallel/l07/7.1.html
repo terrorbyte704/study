@@ -1,0 +1,155 @@
+<h3>OpenMP basics: the goal is to share work among threads <span class="src">p. 2</span></h3>
+<ul>
+<li><b>Goal:</b> distribute work among <b>threads</b>.</li>
+<li><b>Multiple threads:</b> a process spawns additional tasks (threads) that use the <b>same memory address space</b>.</li>
+<li>That is <b>shared memory</b>, also called <b>Symmetric Multiprocessing (SMP)</b>: CPU 0–3 all read and write one common memory.</li>
+<li>This lecture focuses on <b>loop-level</b> parallelism: only the <b>specified loops</b> are parallelized, while the code between them stays serial. This is the approach taken by <b>automatic parallelization tools</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 210" width="640" role="img" aria-label="Left: four CPUs sharing one memory. Right: loop-level parallelism alternates serial parts and parallel loops">
+<g font-size="12">
+<rect x="20" y="15" width="60" height="30" rx="5" class="f-card"/><rect x="20" y="15" width="60" height="30" rx="5" fill="none" class="s-accent" stroke-width="2"/><text x="50" y="35" text-anchor="middle">CPU 0</text>
+<rect x="90" y="15" width="60" height="30" rx="5" class="f-card"/><rect x="90" y="15" width="60" height="30" rx="5" fill="none" class="s-accent" stroke-width="2"/><text x="120" y="35" text-anchor="middle">CPU 1</text>
+<rect x="160" y="15" width="60" height="30" rx="5" class="f-card"/><rect x="160" y="15" width="60" height="30" rx="5" fill="none" class="s-accent" stroke-width="2"/><text x="190" y="35" text-anchor="middle">CPU 2</text>
+<rect x="230" y="15" width="60" height="30" rx="5" class="f-card"/><rect x="230" y="15" width="60" height="30" rx="5" fill="none" class="s-accent" stroke-width="2"/><text x="260" y="35" text-anchor="middle">CPU 3</text>
+<line x1="50" y1="45" x2="50" y2="65" class="s-line" stroke-width="1.6"/><line x1="120" y1="45" x2="120" y2="65" class="s-line" stroke-width="1.6"/><line x1="190" y1="45" x2="190" y2="65" class="s-line" stroke-width="1.6"/><line x1="260" y1="45" x2="260" y2="65" class="s-line" stroke-width="1.6"/>
+<line x1="50" y1="65" x2="260" y2="65" class="s-line" stroke-width="1.6"/><line x1="155" y1="65" x2="155" y2="85" class="s-line" stroke-width="1.6"/>
+<rect x="60" y="85" width="190" height="40" rx="6" class="f-accent2" opacity=".85"/><text x="155" y="110" text-anchor="middle" font-weight="700">MEM (shared)</text>
+<text x="155" y="150" text-anchor="middle" font-size="11">one address space = SMP</text>
+<text x="470" y="18" text-anchor="middle" font-weight="700">Loop-level parallelism</text>
+<line x1="470" y1="25" x2="470" y2="45" class="s-line" stroke-width="2"/><text x="480" y="40" font-size="11">serial</text>
+<line x1="470" y1="45" x2="410" y2="55" class="s-hot" stroke-width="2"/><line x1="470" y1="45" x2="450" y2="55" class="s-hot" stroke-width="2"/><line x1="470" y1="45" x2="490" y2="55" class="s-hot" stroke-width="2"/><line x1="470" y1="45" x2="530" y2="55" class="s-hot" stroke-width="2"/>
+<line x1="410" y1="55" x2="410" y2="95" class="s-hot" stroke-width="2"/><line x1="450" y1="55" x2="450" y2="95" class="s-hot" stroke-width="2"/><line x1="490" y1="55" x2="490" y2="95" class="s-hot" stroke-width="2"/><line x1="530" y1="55" x2="530" y2="95" class="s-hot" stroke-width="2"/>
+<text x="545" y="80" font-size="11">loop</text>
+<line x1="410" y1="95" x2="470" y2="105" class="s-hot" stroke-width="2"/><line x1="450" y1="95" x2="470" y2="105" class="s-hot" stroke-width="2"/><line x1="490" y1="95" x2="470" y2="105" class="s-hot" stroke-width="2"/><line x1="530" y1="95" x2="470" y2="105" class="s-hot" stroke-width="2"/>
+<line x1="470" y1="105" x2="470" y2="125" class="s-line" stroke-width="2"/><text x="480" y="120" font-size="11">serial</text>
+<line x1="470" y1="125" x2="420" y2="135" class="s-hot" stroke-width="2"/><line x1="470" y1="125" x2="470" y2="135" class="s-hot" stroke-width="2"/><line x1="470" y1="125" x2="520" y2="135" class="s-hot" stroke-width="2"/>
+<line x1="420" y1="135" x2="420" y2="170" class="s-hot" stroke-width="2"/><line x1="470" y1="135" x2="470" y2="170" class="s-hot" stroke-width="2"/><line x1="520" y1="135" x2="520" y2="170" class="s-hot" stroke-width="2"/>
+<text x="545" y="158" font-size="11">loop</text>
+<line x1="420" y1="170" x2="470" y2="180" class="s-hot" stroke-width="2"/><line x1="470" y1="170" x2="470" y2="180" class="s-hot" stroke-width="2"/><line x1="520" y1="170" x2="470" y2="180" class="s-hot" stroke-width="2"/>
+<line x1="470" y1="180" x2="470" y2="200" class="s-line" stroke-width="2"/><text x="480" y="198" font-size="11">serial</text>
+</g></svg><figcaption>Threads share one memory (SMP). In loop-level parallelism only the marked loops fork into threads; the parts between them run serially (p. 2).</figcaption></figure>
+
+<h3>Parallel for loops <span class="src">p. 3</span></h3>
+<p>C programs often express <b>data-parallel</b> operations as <code>for</code> loops. OpenMP makes it easy to say that the <b>iterations may execute in parallel</b>; the <b>compiler</b> generates the code that <b>forks/joins</b> the threads and <b>allocates the iterations</b> to them.</p>
+<pre><code class="language-c">#pragma omp parallel for                     // fork threads + split the iterations
+for (i = first; i &lt; size; i += prime)
+    marked[i] = 1;                           // each iteration touches a different element
+                                             // barrier implied at the end of the loop</code></pre>
+<div class="worked"><div class="worked-title">🧮 Slide example: who gets which iterations?</div>
+<ol class="steps"><li><b>Given:</b> <code>first = 1</code>, <code>size = 1000</code> (step 1 in the slide's picture), 4 threads.</li>
+<li><b>Split:</b> the iterations are cut into equal contiguous blocks in thread order.</li>
+<li><b>Result:</b> Thread 0 gets <code>i = 1</code> to <code>250</code>, Thread 1 gets <code>251</code> to <code>500</code>, and so on (Thread 2: 501–750, Thread 3: 751–999).</li></ol>
+<div class="verdict">A <b>barrier is implied at the end of the loop</b>: no thread continues past it until all threads finish their block.</div></div>
+
+<h3>The <code>omp for</code> work-sharing construct <span class="src">p. 4</span></h3>
+<div class="grid two">
+<div class="tile"><h4>Independent iterations</h4><p>Threads are assigned an <b>independent set of iterations</b> (no two threads run the same <code>i</code>).</p></div>
+<div class="tile"><h4>Implicit barrier</h4><p>Threads <b>must wait at the end</b> of the work-sharing construct until every thread is done.</p></div>
+</div>
+<pre><code class="language-c">// assume N = 12
+#pragma omp parallel for
+for (i = 1; i &lt; N+1; i++)
+    c[i] = a[i] + b[i];      // element-wise add: iterations do not depend on each other</code></pre>
+<figure class="fig"><svg viewBox="0 0 520 250" width="520" role="img" aria-label="omp parallel forks three threads; omp for gives thread 0 iterations 1-4, thread 1 iterations 5-8, thread 2 iterations 9-12; all meet at an implicit barrier">
+<g font-size="12">
+<line x1="260" y1="5" x2="260" y2="30" class="s-line" stroke-width="2"/>
+<rect x="150" y="30" width="220" height="24" rx="12" class="f-card"/><rect x="150" y="30" width="220" height="24" rx="12" fill="none" class="s-warn" stroke-width="2"/><text x="260" y="47" text-anchor="middle" font-weight="700">#pragma omp parallel</text>
+<rect x="165" y="62" width="190" height="24" rx="12" class="f-card"/><rect x="165" y="62" width="190" height="24" rx="12" fill="none" class="s-warn" stroke-width="2"/><text x="260" y="79" text-anchor="middle" font-weight="700">#pragma omp for</text>
+<rect x="120" y="98" width="80" height="96" rx="8" class="f-accent" opacity=".85"/><text x="160" y="118" text-anchor="middle">i = 1</text><text x="160" y="138" text-anchor="middle">i = 2</text><text x="160" y="158" text-anchor="middle">i = 3</text><text x="160" y="178" text-anchor="middle">i = 4</text>
+<rect x="220" y="98" width="80" height="96" rx="8" class="f-warn" opacity=".85"/><text x="260" y="118" text-anchor="middle">i = 5</text><text x="260" y="138" text-anchor="middle">i = 6</text><text x="260" y="158" text-anchor="middle">i = 7</text><text x="260" y="178" text-anchor="middle">i = 8</text>
+<rect x="320" y="98" width="80" height="96" rx="8" class="f-accent2" opacity=".85"/><text x="360" y="118" text-anchor="middle">i = 9</text><text x="360" y="138" text-anchor="middle">i = 10</text><text x="360" y="158" text-anchor="middle">i = 11</text><text x="360" y="178" text-anchor="middle">i = 12</text>
+<text x="160" y="92" text-anchor="middle" font-size="10">T0</text><text x="260" y="92" text-anchor="middle" font-size="10">T1</text><text x="360" y="92" text-anchor="middle" font-size="10">T2</text>
+<rect x="110" y="202" width="300" height="20" rx="10" class="f-hot" opacity=".8"/><text x="260" y="216" text-anchor="middle" font-weight="700">implicit barrier (all wait here)</text>
+<line x1="260" y1="222" x2="260" y2="248" class="s-line" stroke-width="2"/>
+</g></svg><figcaption>N = 12 iterations split among 3 threads; nobody leaves until the slowest thread reaches the barrier (p. 4).</figcaption></figure>
+<details class="explain"><summary>Explain simply: what a barrier is</summary><div>
+<p>A barrier is a "wait for everyone" point. Picture three friends each painting one third of a fence: nobody goes to lunch until all three thirds are painted. Fast painters stand idle and wait for the slowest one. That waiting guarantees the whole fence (the whole array <code>c</code>) is finished before the next line of code uses it.</p></div></details>
+
+<h3>Two ways to write a parallel loop <span class="src">pp. 6–7</span></h3>
+<p>Loops are used for <b>work sharing</b>. The <code>omp for</code> directive only shares work if a <b>parallel region has already been started</b>.</p>
+<table class="compare"><thead><tr><th></th><th>Separate directives</th><th>Combined directive</th></tr></thead><tbody>
+<tr><td>Code</td><td><code>#pragma omp parallel</code> then, inside it, <code>#pragma omp for</code></td><td><code>#pragma omp parallel for</code></td></tr>
+<tr><td>Meaning</td><td><code>parallel</code> creates the team; <code>for</code> splits the loop among that team</td><td>Both in one line: create the team <b>and</b> distribute the iterations</td></tr>
+<tr><td>When useful</td><td>When the region holds more than one loop or extra code</td><td>When the region is just one loop</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Version 1</h4><pre><code class="language-c">#pragma omp parallel
+{
+    #pragma omp for
+    for (i = 0; i &lt; MAX; i++) {
+        res[i] = huge();
+    }
+}</code></pre></div>
+<div class="tile"><h4>Version 2 (equivalent)</h4><pre><code class="language-c">#pragma omp parallel for
+for (i = 0; i &lt; MAX; i++) {
+    res[i] = huge();
+}</code></pre></div>
+</div>
+<p>The family of loop directives (each clause is taught in the next sub-lessons):</p>
+<table class="compare"><thead><tr><th>Directive</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>#pragma omp parallel</code> + <code>#pragma omp for</code></td><td>Parallel region must already exist; <code>for</code> shares the loop</td></tr>
+<tr><td><code>#pragma omp parallel for</code></td><td>Distributes loop iterations across threads</td></tr>
+<tr><td><code>#pragma omp parallel for private(...)</code></td><td>Makes the listed variables private to each thread</td></tr>
+<tr><td><code>#pragma omp parallel for schedule(..)</code></td><td>Controls how iterations are divided among threads</td></tr>
+<tr><td><code>#pragma omp parallel for nowait</code></td><td>Removes the barrier at the end of the loop to avoid unnecessary synchronization</td></tr>
+</tbody></table>
+<p>Together these clauses give flexibility in managing <b>work distribution</b> (schedule), <b>memory access</b> (private) and <b>synchronization</b> (nowait) for optimal performance <span class="src">p. 6</span>.</p>
+
+<h3>Tracing outputs: Hello World with <code>parallel for</code> <span class="src">p. 8</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int N = 12;
+    #pragma omp parallel for           // 12 iterations shared among the threads
+    for (int i = 1; i &lt; N+1; i++)
+        printf("Hello World!\n");      // runs once per ITERATION, not once per thread
+    return 0;
+}</code></pre>
+<p><b>Output:</b> exactly <b>12</b> lines of <code>Hello World!</code>, whatever the number of threads. The compiler distributes the iterations among the threads; each thread handles a portion and the iterations run concurrently. Runnable code: <a href="https://onlinegdb.com/M10kdCkoJ">https://onlinegdb.com/M10kdCkoJ</a></p>
+
+<h3>Example 1: a <code>parallel</code> without braces covers ONE statement <span class="src">p. 9</span></h3>
+<pre><code class="language-c">int N = 12;
+#pragma omp parallel for
+for (int i = 1; i &lt; N+1; i++)
+    printf("No more Children!\n");        // 12 times (one per iteration)
+printf("Done \n");                         // serial: once
+#pragma omp parallel
+printf("No more Children....1\n");        // the ONLY statement in the region: once per thread (8 on the author's PC)
+printf("No more Children...2 \n");        // serial again: once
+exit(0);</code></pre>
+<p>Runnable code: <a href="https://onlinegdb.com/2tCMsp7as">https://onlinegdb.com/2tCMsp7as</a></p>
+<h3>Example 2: with braces, the whole block runs on every thread <span class="src">p. 10</span></h3>
+<pre><code class="language-c">#pragma omp parallel for
+for (int i = 1; i &lt; N+1; i++)
+    printf("No more Children!\n");        // 12 times
+printf("Done \n");                         // once
+#pragma omp parallel
+{                                          // block = both printf's belong to the region
+    printf("No more Children....1\n");    // once per thread
+    printf("No more Children...2 \n");    // once per thread
+}
+return 0;</code></pre>
+<p>Runnable code: <a href="https://onlinegdb.com/YCD1Bc6AM">https://onlinegdb.com/YCD1Bc6AM</a></p>
+<table class="compare"><thead><tr><th>Line printed</th><th>Example 1 (no braces), 8 threads</th><th>Example 2 (braces), 8 threads</th></tr></thead><tbody>
+<tr><td><code>No more Children!</code></td><td>12 (iterations)</td><td>12 (iterations)</td></tr>
+<tr><td><code>Done</code></td><td>1 (serial)</td><td>1 (serial)</td></tr>
+<tr><td><code>....1</code></td><td>8 (one per thread)</td><td>8 (one per thread)</td></tr>
+<tr><td><code>...2</code></td><td><b>1</b> (outside the region)</td><td><b>8</b> (inside the region)</td></tr>
+<tr><td>Order</td><td>all <code>....1</code> lines, then one <code>...2</code></td><td><code>....1</code>/<code>...2</code> lines <b>interleaved</b> unpredictably; each thread prints its own 1 before its own 2</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 620 150" width="620" role="img" aria-label="Without braces, the pragma covers only the next statement; with braces it covers the whole block">
+<g font-size="12">
+<text x="150" y="16" text-anchor="middle" font-weight="700">Example 1: no braces</text>
+<rect x="20" y="26" width="260" height="26" rx="5" class="f-hot" opacity=".75"/><text x="30" y="44">#pragma omp parallel → printf ....1</text>
+<rect x="20" y="58" width="260" height="26" rx="5" class="f-card"/><rect x="20" y="58" width="260" height="26" rx="5" fill="none" class="s-muted" stroke-width="1.5"/><text x="30" y="76">printf ...2  (serial, once)</text>
+<text x="150" y="110" text-anchor="middle" font-size="11">region = the next statement only</text>
+<text x="470" y="16" text-anchor="middle" font-weight="700">Example 2: braces { }</text>
+<rect x="340" y="26" width="260" height="58" rx="5" class="f-hot" opacity=".75"/><text x="350" y="44">#pragma omp parallel {</text><text x="365" y="62">printf ....1</text><text x="365" y="78">printf ...2   }</text>
+<text x="470" y="110" text-anchor="middle" font-size="11">region = the whole block, on every thread</text>
+<text x="310" y="140" text-anchor="middle" font-size="11">shaded = executed by every thread of the team</text>
+</g></svg><figcaption>The structured block of a <code>#pragma</code> is the next statement, or the next <code>{ }</code> block (pp. 9–10).</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The finals love "what is the possible output?" items for OpenMP code. Count three things separately: <b>loop lines</b> = number of iterations; <b>parallel-region lines</b> = number of threads; <b>serial lines</b> = 1. Then check braces: a <code>#pragma omp parallel</code> without <code>{ }</code> only owns the next statement. Lines from different threads may appear in any order.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Thinking <code>parallel for</code> prints the loop body "threads × iterations" times. It prints it once per <b>iteration</b>; the iterations are just split up.</li>
+<li>Assuming outputs come in a fixed order. Across threads the order is not guaranteed; only the order <b>inside one thread</b> is.</li>
+<li>Forgetting that the number of threads (8 on the slide) depends on the machine ("can be different on yours").</li></ul></div>

@@ -1,0 +1,252 @@
+=== mcq | sub=12.1 | src=gen | marks=1
+Q: In the formula $F_c = F_e / F_h$, what does $F_h$ represent?
+- The measured performance of the algorithm || That is $F_e$, the measured floating-point performance of the algorithm.
+- The computational efficiency of the code || That is $F_c$, the ratio itself.
+* The peak performance of the hardware || Correct: $F_h$ is the maximum theoretical floating-point performance of the hardware.
+- The number of cores in each CPU socket || Cores appear in the peak FLOPS formula, not as $F_h$.
+E: $F_c$ = measured ($F_e$) ÷ peak ($F_h$); 1 is maximum utilization.
+
+=== calc | sub=12.1 | src=gen | marks=2
+Q: A supercomputer has a peak performance of 1 petaFLOPS. An algorithm on it is measured at 500 teraFLOPS. Compute the computational efficiency $F_c$ and give it as a percentage.
+ANS: $F_c$ = 0.5 ; tol=0.001
+ANS: Efficiency (%) = 50 ; tol=0.1
+S: <ol class="steps"><li><b>Given:</b> $F_h = 10^{15}$, $F_e = 5\times10^{14}$ FLOPS.</li><li><b>Formula:</b> $F_c = F_e / F_h$.</li><li><b>Substitute:</b> $5\times10^{14} / 10^{15}$.</li><li><b>Compute:</b> $F_c = 0.5$ → 50%.</li></ol>
+E: Slide p. 4: the algorithm uses half of the hardware's potential.
+
+=== calc | sub=12.1 | src=gen | marks=2
+Q: A system has 2 sockets, each with 8 cores at 3 GHz, and each core can do 8 FLOPs per cycle. Compute its theoretical peak in GFLOPS.
+ANS: Peak (GFLOPS) = 384 ; tol=0.5
+S: <ol class="steps"><li><b>Formula:</b> Peak = sockets × cores per socket × clock × FLOPs per cycle.</li><li><b>Substitute:</b> $2 \times 8 \times 3\times10^{9} \times 8$.</li><li><b>Compute:</b> $128 \times 3\times10^9 = 384\times10^{9}$.</li><li><b>Answer:</b> 384 GFLOPS.</li></ol>
+E: Slide p. 16 example.
+
+=== calc | sub=12.1 | src=gen | marks=2
+Q: In the November 2022 Top-500 list, Frontier has Rmax = 1,102.00 PFlop/s and Rpeak = 1,685.65 PFlop/s. Treating Rmax as the measured and Rpeak as the peak performance, compute its efficiency as a percentage.
+ANS: Efficiency (%) = 65.4 ; tol=0.2
+S: <ol class="steps"><li><b>Formula:</b> efficiency = measured / peak.</li><li><b>Substitute:</b> $1102.00 / 1685.65$.</li><li><b>Compute:</b> $\approx 0.654$ → about 65.4%.</li></ol>
+E: Even the fastest machine reaches only about two-thirds of its theoretical peak on the benchmark.
+
+=== mcq | sub=12.1 | src=gen | marks=1
+Q: Which machine was the first <b>standalone</b> supercomputer to break the exascale barrier?
+* Frontier at Oak Ridge in 2022 || Correct: Frontier reached 1.1 exaFLOPS (Nov 2022), the first standalone exascale machine.
+- Fugaku at RIKEN in Japan || Fugaku led in 2020 with about 442 PFLOPS, below exascale.
+- Folding@home in the year 2020 || It reached exascale first but as a distributed project of home computers, not a standalone machine.
+- Summit at Oak Ridge in 2018 || Summit is about 148.6 PFLOPS on the 2022 list.
+E: Slide p. 6.
+
+=== tf | sub=12.1 | src=gen
+Q: One exaFLOPS equals 1,000 teraFLOPS.
+ANS: false
+FIX: One exaFLOPS ($10^{18}$) equals 1,000 <b>petaFLOPS</b> (or 1,000,000 teraFLOPS).
+E: Each unit step (G → T → P → E) multiplies by 1,000.
+
+=== tf | sub=12.1 | src=gen
+Q: According to the top-500 data, total supercomputer performance keeps growing exponentially despite a stagnation of single-CPU performance, because of massive parallelism.
+ANS: true
+E: Slide p. 7.
+
+=== blank | sub=12.1 | src=gen
+Q: An $F_c$ value less than 1 indicates some performance ______ or inefficiency in computation.
+ANS: overhead
+E: Slide p. 3: $F_c &lt; 1$ means overhead or inefficiency; room for optimization.
+
+=== mcq | sub=12.2 | src=gen | marks=1
+Q: How many floating-point operations does the standard triple-loop multiplication of two $n \times n$ matrices perform?
+- $n^2$ operations in total || $n^2$ is only the number of entries in C.
+- $2n^2$ operations in total || That would be one multiply and one add per entry, ignoring the k loop.
+- $n^3$ operations in total || $n^3$ counts executions of the inner line, but each does a multiply and an add.
+* $2n^3$ operations in total || Correct: $n^2$ entries × ($n$ multiplies + $n$ adds).
+E: Slide p. 19: $O(n^3)$, $2\times4096^3$ operations for $n = 4096$.
+
+=== calc | sub=12.2 | src=gen | marks=3
+Q: A Python triple-loop multiplication with $n = 4096$ took 21042 s on a machine with 2 chips, 9 cores per chip, 2.9 GHz and 16 FLOPs per cycle. Compute (a) the number of operations as a power of 2, (b) the peak performance in GFLOPS (unrounded).
+ANS: (a) exponent of 2 = 37 ; tol=0
+ANS: (b) Peak (GFLOPS) = 835.2 ; tol=1
+S: <ol class="steps"><li><b>(a)</b> $2n^3 = 2\,(2^{12})^3 = 2^{1+36} = 2^{37}$.</li><li><b>(b)</b> $2.9\times10^9 \times 2 \times 9 \times 16 = 835.2\times10^{9}$ ≈ 836 GFLOPS (slide value).</li><li><b>Rate:</b> $2^{37}/21042$ ≈ 6.5 MFLOPS (slide: ≈ 6.25 MFLOPS) → ≈ 0.00075% of peak.</li></ol>
+E: Slides pp. 20–22 back-of-the-envelope calculation.
+
+=== mcq | sub=12.2 | src=gen | marks=1
+Q: On the Haswell machine, why does each core count as <b>16</b> FLOPs per cycle?
+- It has 16 cores on each processor chip || The machine has 9 cores per chip.
+* It does 8 fused multiply-adds, 2 ops each || Correct: 8 double-precision FMA per cycle, each counted as 2 operations.
+- Hyperthreading doubles 8 operations to 16 || Hyperthreading is 2-way but is not part of the FLOPs per cycle.
+- Its clock frequency is 1.6 GHz per core || The clock is 2.9 GHz and is a separate factor.
+E: Slide p. 20 note.
+
+=== calc | sub=12.2 | src=gen | marks=2
+Q: The C++ "no parallel" program fills <code>A[i][j] = 2</code> and <code>B[i][j] = 3</code> and runs the triple loop with $n = 1000$ in 7.475 s. (a) What value does every <code>C[i][j]</code> hold? (b) What rate in MFLOPS was reached?
+ANS: (a) C[i][j] = 6000 ; tol=0
+ANS: (b) Rate (MFLOPS) = 267.5 ; tol=1
+S: <ol class="steps"><li><b>(a)</b> $c_{ij} = \sum_{k=1}^{n} 2\cdot 3 = 6n = 6\times1000 = 6000$.</li><li><b>(b)</b> Operations $= 2n^3 = 2\times10^{9}$; rate $= 2\times10^9 / 7.475 \approx 267.5\times10^{6}$ FLOPS.</li></ol>
+E: Slides pp. 35–36.
+
+=== calc | sub=12.2 | src=gen | marks=2
+Q: The Python version took 96.41 s for $n = 500$. Compute the rate in MFLOPS, and how many times faster per operation the C++ run of 267.5 MFLOPS is (round to the nearest whole number).
+ANS: Python rate (MFLOPS) = 2.59 ; tol=0.02
+ANS: C++ / Python ratio = 103 ; tol=2
+S: <ol class="steps"><li><b>Operations:</b> $2\times500^3 = 2.5\times10^{8}$.</li><li><b>Rate:</b> $2.5\times10^8 / 96.41 \approx 2.59\times10^6$ FLOPS.</li><li><b>Ratio:</b> $267.5 / 2.59 \approx 103$.</li></ol>
+E: Comparing rates (not raw times) is fair when $n$ differs.
+
+=== mcq | sub=12.2 | src=gen | marks=1
+Q: <p>What does the Java warm-up print in its second row (n = 4)?</p><pre class="q-code-block"><code>A[i][j] = i;   B[i][j] = j;
+C[i][j] = A[i][j] + B[i][j];
+System.out.print(C[i][j] + "\t");</code></pre>
+- 0 1 2 3 || That is row 0 (i = 0).
+* 1 2 3 4 || Correct: row i = 1 gives 1 + j for j = 0..3.
+- 1 1 1 1 || That would be A alone for row 1.
+- 0 2 4 6 || That would be C = 2j or i·j patterns, not i + j.
+E: $C[i][j] = i + j$; rows: 0 1 2 3 / 1 2 3 4 / 2 3 4 5 / 3 4 5 6.
+
+=== tf | sub=12.2 | src=gen
+Q: Because the C++ program includes <code>&lt;omp.h&gt;</code> and defines <code>THREADS 20</code>, its matrix multiplication loop runs on 20 threads.
+ANS: false
+FIX: Without an OpenMP pragma such as <code>#pragma omp parallel for</code>, the loop runs sequentially on one thread.
+E: Slide p. 33 code has no pragma.
+
+=== mcq | sub=12.2 | src=gen | marks=1
+Q: According to the slides, what could dramatically improve the 6.25 MFLOPS Python result?
+- Using more nested Python loops || More loops add more interpreter overhead.
+- Using a larger value of n in the code || Larger n means more work and worse cache behaviour.
+- Using the print statement less often || The print runs once; it is not the bottleneck.
+* Using NumPy or GPU acceleration || Correct: libraries optimized for matrix operations or GPUs (p. 22).
+E: Python's overhead and the triple loop cause the slowness.
+
+=== mcq | sub=12.3 | src=gen | marks=1
+Q: How is Java code executed according to the lecture?
+* Bytecode on the JVM, with JIT compiling || Correct: the JVM interprets bytecode or compiles it on the fly (JIT).
+- Interpreted line by line from source || That describes Python's interpreter.
+- Compiled directly to machine code only || That describes C.
+- Translated to C and then compiled || Not described in the slides.
+E: Slide p. 37: Java = hybrid, adapts optimization at runtime.
+
+=== mcq | sub=12.3 | src=gen | marks=1
+Q: In JIT compilation, when does a piece of code get compiled to machine code?
+- Before the program starts running || That is ahead-of-time compilation like C.
+- Only after the program has finished || Compiling afterwards would not speed anything up.
+* When it executes sufficiently often || Correct: the runtime tracks frequency and compiles hot code in real time.
+- Never; it is always interpreted || JIT exists precisely to recover performance lost by interpretation.
+E: Slide p. 39: first interpreted, counted, then compiled; future runs use the compiled version.
+
+=== tf | sub=12.3 | src=gen
+Q: Interpreters can easily support high-level features such as dynamic code alteration, at the cost of performance.
+ANS: true
+E: Slide p. 38.
+
+=== mcq | sub=12.3 | src=gen | marks=1
+Q: <p>In this loop, which kind of locality does accessing <code>z[i]</code> show?</p><pre class="q-code-block"><code>sum = 0.0;
+for (i = 0; i &lt; 1000; i++)
+   sum += z[i];</code></pre>
+- Temporal locality of the same element || That is sum, reused on every iteration.
+- No locality since every z[i] differs || Different but adjacent elements is exactly spatial locality.
+- Write-back locality of a dirty line || Not a kind of locality; write-back is a cache write policy.
+* Spatial locality of nearby elements || Correct: z[i] is next to z[i-1] in memory.
+E: Slides pp. 41–42.
+
+=== tf | sub=12.3 | src=gen
+Q: L3 is the smallest and fastest level of cache.
+ANS: false
+FIX: L1 is the smallest and fastest; L3 is the largest and slowest cache level.
+E: Slide p. 43.
+
+=== blank | sub=12.3 | src=gen
+Q: When the CPU fetches a variable that is in none of the cache levels and must read it from main memory, this is called a cache ______.
+ANS: miss
+E: Slides pp. 44–45: hit = found in cache, miss = fetched from main memory.
+
+=== essay | sub=12.3 | src=gen | marks=3
+Q: Explain why the same matrix multiplication runs much faster in C than in Python, and where Java fits.
+R: Python is interpreted: the interpreter reads, interprets and performs each statement at runtime
+R: Dynamic typing and late binding give flexibility but add overhead on every operation (paid ~$n^3$ times)
+R: Java compiles to bytecode run on the JVM; JIT compiles frequently executed code to machine code at runtime → middle speed
+R: C is compiled directly to machine code optimized for the architecture, with no interpreter or runtime compilation
+M: <p>Python is an interpreted language: for every execution of <code>C[i][j] += A[i][k]*B[k][j]</code> the interpreter must read, interpret and perform the statement and update the state, checking types dynamically (late binding). That overhead is paid $n^3$ times, so Python reached only ≈ 6.25 MFLOPS. Java compiles to bytecode for the JVM; hot code is compiled just-in-time to native code, so it recovers much of the loss. C is compiled directly to optimized machine code, so it runs fastest, with no interpreter and no runtime compilation.</p>
+E: Slides pp. 37–39.
+
+=== mcq | sub=12.4 | src=gen | marks=1
+Q: Which cache write policy marks the line as <b>dirty</b> and updates main memory only when the line is replaced?
+- Write-through caching policy || Write-through updates main memory at the time of the write.
+* Write-back caching policy || Correct: dirty lines are written to memory when replaced.
+- Write-around caching policy || Not covered in the slides.
+- Read-allocate caching policy || Not a write policy from the slides.
+E: Slides pp. 49, 53.
+
+=== tf | sub=12.4 | src=gen
+Q: In a write-through cache, after the program sets A[0][1] = 5, the RAM value of A[0][1] becomes 5 at the same time as the cache line.
+ANS: true
+E: Slide p. 52.
+
+=== blank | sub=12.4 | src=gen
+Q: The minimal block of data transferred between memory and cache is called a cache ______.
+ANS: line | block
+E: Slide p. 50.
+
+=== calc | sub=12.4 | src=gen | marks=1
+Q: A cache line holds A[0][0], A[0][1], A[0][2], A[0][3], each a 64-bit double. What is the size of the line in bits?
+ANS: Line size (bits) = 256 ; tol=0
+S: <ol class="steps"><li><b>Given:</b> 4 elements × 64 bits.</li><li><b>Compute:</b> $4 \times 64 = 256$ bits.</li></ol>
+E: Slide p. 52.
+
+=== mcq | sub=12.4 | src=gen | marks=1
+Q: For row-major C matrices, which loop order (outer to inner) ran fastest in the MIT measurement with $n = 4096$?
+- i, j, k with k innermost || 1155.77 s: B is walked down a column.
+- j, k, i with i innermost || 3056.63 s, the slowest: C and A walked down columns.
+* i, k, j with j innermost || Correct: 177.68 s; C and B are walked along rows.
+- k, j, i with i innermost || Inner i walks columns of C and A, like j, k, i.
+E: Slides pp. 59–61.
+
+=== calc | sub=12.4 | src=gen | marks=2
+Q: With $n = 4096$, loop order i,j,k took 1155.77 s, i,k,j 177.68 s and j,k,i 3056.63 s. Compute the speedup of i,k,j over j,k,i, and over i,j,k (two decimals).
+ANS: Speedup over j,k,i = 17.20 ; tol=0.05
+ANS: Speedup over i,j,k = 6.50 ; tol=0.05
+S: <ol class="steps"><li><b>Formula:</b> speedup = slower time / faster time.</li><li>$3056.63 / 177.68 \approx 17.20$.</li><li>$1155.77 / 177.68 \approx 6.50$.</li></ol>
+E: Same algorithm and answer; only spatial locality differs.
+
+=== tf | sub=12.4 | src=gen
+Q: Changing the order of the three loops in matrix multiplication changes the computed result C.
+ANS: false
+FIX: Loop order does not affect correctness; it only changes the running time through cache behaviour (spatial locality).
+E: Slide p. 55.
+
+=== essay | sub=12.4 | src=gen | marks=3
+Q: Does the order of loops matter for performance in matrix multiplication? Explain using memory layout and caches.
+R: Correctness is unchanged: every product $a_{ik}b_{kj}$ is still added to $c_{ij}$
+R: C stores matrices in row-major order; a cache line brings several neighbouring row elements
+R: The innermost loop decides the access pattern: walking a row = stride 1 = good spatial locality; walking a column = jump of n elements = poor
+R: i,k,j (inner j) is fastest (177.68 s), i,j,k medium (1155.77 s), j,k,i slowest (3056.63 s)
+M: <p>Yes. Any of the six orders computes the same C, but performance differs greatly. Matrices are stored row-major, and each cache miss loads a whole cache line of neighbouring elements of the same row. If the innermost loop moves along rows (index j in i,k,j: C[i][j] and B[k][j]), consecutive accesses hit the same line (excellent spatial locality). If it moves down columns (index i in j,k,i: C[i][j] and A[i][k]), each access is n elements away and causes a miss. Measured with n = 4096: i,k,j 177.68 s, i,j,k 1155.77 s, j,k,i 3056.63 s — a 17× difference.</p>
+E: Slides pp. 54–61.
+
+=== mcq | sub=12.5 | src=gen | marks=1
+Q: Initially <code>a = b = 0</code>. Processor 0 runs <code>a = 1; ebx = b;</code> and Processor 1 runs <code>b = 1; eax = a;</code>. Which result is produced by the interleaving 3, 4, 1, 2?
+* eax = 0 and ebx = 1 || Correct: b = 1, eax = a = 0, a = 1, ebx = b = 1.
+- eax = 1 and ebx = 0 || That is interleaving 1, 2, 3, 4.
+- eax = 1 and ebx = 1 || That happens when both stores precede both loads.
+- eax = 0 and ebx = 0 || No interleaving of the original order gives this.
+E: Slide p. 72 interleavings table.
+
+=== tf | sub=12.5 | src=gen
+Q: Among the 6 interleavings that respect each processor's own program order, none ends with both eax and ebx equal to 0.
+ANS: true
+E: Every order performs some store before the other processor's load; (0,0) needs instruction reordering.
+
+=== mcq | sub=12.5 | src=gen | marks=1
+Q: Why may a compiler execute <code>x = y + 4;</code> before <code>a = b + 5;</code>?
+* The statements are independent || Correct: swapping is still logically correct and can hide a delay in producing b.
+- Because x is declared earlier || Declaration order is not the reason.
+- Because addition is commutative || Commutativity is about operands, not statement order.
+- To avoid a race condition on x || Reordering is for speed, not for avoiding races.
+E: Slide p. 64: out-of-order execution for increased speed.
+
+=== blank | sub=12.5 | src=gen
+Q: In ______, the compiler or the processor makes a guess about an instruction and then executes the instruction on the basis of the guess.
+ANS: speculation
+E: Slide p. 73.
+
+=== mcq | sub=12.5 | src=gen | marks=1
+Q: <p>The processor speculates that <code>z</code> will be positive. What happens if the guess is wrong?</p><pre class="q-code-block"><code>z = x + y;
+if (z &gt; 0) w = x;
+else w = y;</code></pre>
+- w keeps the wrong value x || Speculation never leaves a wrong final result.
+- The program stops with an error || A wrong guess only costs time.
+* It goes back and recalculates w = y || Correct: the speculative work is discarded and redone.
+- It recomputes z using x − y || z itself was computed correctly.
+E: Slide p. 74.

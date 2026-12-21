@@ -1,0 +1,83 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>Uninformed search is part of <b>CLO 2 (18 of 35 marks)</b>, the biggest block of the final. Every recent final asked at least one MCQ on it, and 2023 had a <b>4-mark BFS vs UCS trace</b>. Expect <b>2–4 MCQs plus one trace or comparison question</b> from this lecture.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>What makes strategies differ</td><td>MCQ: "the <b>order in which nodes are expanded</b>"</td><td>2024 Q24</td></tr>
+<tr><td>Total cost</td><td>MCQ: Total cost = <b>search cost + path cost</b></td><td>2024 Q8</td></tr>
+<tr><td>BFS complexity</td><td>MCQ: time $O(b^d)$</td><td>223 Q7</td></tr>
+<tr><td>UCS vs BFS, UCS frontier</td><td>MCQ: UCS expands lowest $g(n)$ using a <b>priority queue</b></td><td>223 Q6, 2024 Q15</td></tr>
+<tr><td>Which strategy is not complete</td><td>MCQ: <b>DFS</b> (and DLS)</td><td>223 Q5</td></tr>
+<tr><td>IDS</td><td>MCQ: combines <b>BFS + DFS</b>; drawback = <b>repeated upper-level work</b></td><td>223 Q24, 2024 Q28</td></tr>
+<tr><td>Best / worst space</td><td>Blank: worst = <b>BFS</b> $O(b^d)$, best complete = <b>IDS</b> $O(bd)$</td><td>2024 Essay 3</td></tr>
+<tr><td>Graph trace</td><td>Essay: expanded order, path, cost, optimal? for BFS and UCS</td><td>2023 D5 (4 marks)</td></tr>
+<tr><td>BFS vs DFS</td><td>Essay: 5 criteria + define $b$, $d$, $m$</td><td>older final (4 marks)</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Uninformed (blind)</b> search uses only the problem definition; <b>informed</b> search adds a heuristic.</li>
+<li>All strategies differ <b>only in the order nodes are expanded</b>.</li>
+<li>A node stores <code>STATE</code>, <code>PARENT</code>, <code>ACTION</code>, <code>PATH-COST</code> $g(n)$.</li>
+<li>Frontier: <b>BFS = FIFO queue</b>, <b>DFS / DLS / IDS = LIFO stack</b>, <b>UCS = priority queue on $g(n)$</b>.</li>
+<li><b>UCS stops when the goal is popped</b> (expanded), not when it is generated.</li>
+<li><b>DLS</b> guarantees termination, not completeness (fails if $d &gt; L$).</li>
+<li><b>IDS</b> = DLS with $L = 0, 1, 2, \dots$: complete and optimal like BFS, linear memory like DFS.</li>
+</ul>
+
+<h3>📐 Formulas to write from memory</h3>
+<p>No formula sheet is given in this exam.</p>
+<table class="compare"><thead><tr><th>Algorithm</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr></thead><tbody>
+<tr><td><b>BFS</b></td><td>Yes (finite $b$)</td><td>Yes if step cost = 1</td><td>$O(b^d)$</td><td>$O(b^d)$</td></tr>
+<tr><td><b>UCS</b></td><td>Yes (step cost $\ge \epsilon &gt; 0$)</td><td>Yes</td><td>$O(b^{1+\lfloor C^*/\epsilon \rfloor})$</td><td>same as time</td></tr>
+<tr><td><b>DFS</b></td><td>No</td><td>No</td><td>$O(b^m)$</td><td>$O(bm)$</td></tr>
+<tr><td><b>DLS</b></td><td>No</td><td>No</td><td>$O(b^L)$</td><td>$O(bL)$</td></tr>
+<tr><td><b>IDS</b></td><td>Yes (finite $b$)</td><td>Yes if step cost = 1</td><td>$O(b^d)$</td><td>$O(bd)$</td></tr>
+</tbody></table>
+<p>Symbols: $b$ = max branching factor, $d$ = depth of the shallowest solution, $m$ = max depth of the state space (may be $\infty$), $L$ = depth limit, $C^*$ = optimal cost, $\epsilon$ = smallest step cost.</p>
+
+<h3>🧭 Tracing recipe (the 4-mark question)</h3>
+<ol class="steps">
+<li>Read the <b>tie-breaking rule</b> (usually alphabetical) and whether the graph is directed.</li>
+<li><b>BFS:</b> queue; add children at the back, pop from the front; ignore weights while choosing; add the weights of the final path only at the end.</li>
+<li><b>UCS:</b> keep $g(n) = g(\text{parent}) + \text{edge}$ for every frontier node; always pop the smallest $g$; if a cheaper path to a node appears, replace it; stop only when <b>G is popped</b>.</li>
+<li><b>DFS:</b> stack; push children so the alphabetically first is on top; skip visited states on graphs.</li>
+<li>Write four things for each algorithm: <b>expanded order, path, total cost, optimal or not</b>.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 2023 D5 in brief (edges S–A 2, S–B 3, S–D 5, B–D 2, A–C 4, D–C 3, C–G 2, D–G 5)</div>
+<ul>
+<li><b>BFS:</b> expands S, A, B, D, C, G → path S → D → G, cost $5 + 5 = 10$ → <b>not optimal</b>.</li>
+<li><b>UCS:</b> expands S(0), A(2), B(3), D(5), C(6), G(8) → path S → A → C → G, cost $2 + 4 + 2 = 8$ → <b>optimal</b>.</li>
+</ul>
+<div class="verdict">BFS finds the fewest edges, UCS finds the cheapest path. On weighted graphs they can disagree.</div></div>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>BFS is always optimal.</td><td>Only when every step costs the same. On weighted graphs use UCS.</td></tr>
+<tr><td>DFS needs $O(b^m)$ memory.</td><td>DFS <b>time</b> is $O(b^m)$; its <b>space</b> is linear, $O(bm)$.</td></tr>
+<tr><td>IDS is $O(b^{d+1})$ because it repeats work.</td><td>Repeated levels are cheap; IDS time is still $O(b^d)$.</td></tr>
+<tr><td>DLS is complete.</td><td>DLS always terminates, but misses goals deeper than $L$.</td></tr>
+<tr><td>UCS stops when the goal is generated.</td><td>UCS stops when the goal is <b>popped</b>, otherwise a cheaper path could be missed.</td></tr>
+<tr><td>UCS uses a FIFO queue.</td><td>UCS uses a priority queue ordered by $g(n)$.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Compare BFS and DFS" (4 marks)</summary><div>
+<ul>
+<li>Define $b$ (max branching factor), $d$ (depth of shallowest solution), $m$ (max depth).</li>
+<li>Frontier: BFS FIFO queue (shallowest first); DFS LIFO stack (deepest first).</li>
+<li>Complete / optimal: BFS yes and yes (unit cost); DFS no and no.</li>
+<li>Time: BFS $O(b^d)$; DFS $O(b^m)$.</li>
+<li>Space: BFS $O(b^d)$ (stores every level); DFS $O(bm)$ (one path plus siblings).</li>
+</ul></div></details>
+<details class="explain"><summary>"Why use IDS?" (2 marks)</summary><div>
+<p>IDS gets BFS's completeness and optimality (unit costs) with DFS's linear $O(bd)$ memory. Its only cost is re-expanding upper levels, which does not change the $O(b^d)$ time. It is the preferred uninformed method for a large space with unknown solution depth.</p></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Frontier per algorithm: FIFO / LIFO / priority queue.</li>
+<li>Complete + optimal: BFS, UCS, IDS (BFS and IDS only for unit costs).</li>
+<li>Not complete: DFS, DLS.</li>
+<li>Linear space: DFS $O(bm)$, DLS $O(bL)$, IDS $O(bd)$.</li>
+<li>Worst space: BFS $O(b^d)$.</li>
+<li>UCS goal test happens when the goal is popped.</li>
+</ul>

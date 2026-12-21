@@ -1,0 +1,45 @@
+<div class="grid two">
+<div class="tile"><h4>FLOPS formulas</h4>
+<div class="formula">$$ F_c = \frac{F_e}{F_h} $$</div>
+<p>$F_e$ = measured (algorithm), $F_h$ = peak (hardware). $F_c = 1$ ideal; $F_c &lt; 1$ overhead. Example: $5\times10^{14}/10^{15} = 0.5$ (50%).</p>
+<div class="formula">$$ \text{Peak} = \text{sockets} \times \text{cores} \times \text{clock} \times \text{FLOPs/cycle} $$</div>
+<p>$2\times8\times3\,\text{GHz}\times8 = 384$ GFLOPS. Haswell: $2.9\,\text{GHz}\times2\times9\times16 \approx 836$ GFLOPS (16 = 8 FMA × 2).</p></div>
+<div class="tile"><h4>Units &amp; milestones</h4><ul>
+<li>G = $10^9$ (31.69 yr at 1 op/s) · T = $10^{12}$ · P = $10^{15}$ · E = $10^{18}$; each step ×1,000.</li>
+<li>Frontier (ORNL, Tennessee), Nov 2022: 1.1 EFLOPS, first standalone exascale; Folding@home 2020 = distributed exascale.</li>
+<li>Top-500: #1, #500, sum; exponential growth thanks to <b>massive parallelism</b>.</li>
+<li>Nov 2022: Frontier, Fugaku, LUMI, Leonardo, Summit, Sierra, Sunway TaihuLight. Rmax/Rpeak = measured/theoretical.</li></ul></div>
+</div>
+<div class="grid two">
+<div class="tile"><h4>Matrix multiplication</h4>
+<div class="formula">$$ c_{ij} = \sum_{k=1}^{n} a_{ik} b_{kj}, \qquad \text{FLOPs} = 2n^3 $$</div>
+<p>$O(n^3)$; doubling $n$ → 8× work. Rate = $2n^3$ / time. Python n = 4096: 21042 s ≈ 6.25 MFLOPS ≈ 0.00075% of peak → use NumPy / GPU.</p></div>
+<div class="tile"><h4>Lab timings (vary by machine)</h4><ul>
+<li>Python: n = 300/400/500 → 12.01 / 40.99 / 96.41 s.</li>
+<li>Java (i,k,j): n = 1000/2000/2500 → 47.76 / 152.50 / 280.72 s.</li>
+<li>C++: n = 500/2000/2500 → 43.00 / 125.51 / 225.67 s; no-parallel n = 1000 → 7.48 s.</li>
+<li>A = 2, B = 3 → every $c_{ij} = 6n$. Java addition with A = i, B = j prints $i + j$.</li></ul></div>
+</div>
+<table class="compare"><thead><tr><th></th><th>Python</th><th>Java</th><th>C</th></tr></thead><tbody>
+<tr><td>Execution</td><td>Interpreted (read → interpret → perform → update state)</td><td>Bytecode on JVM + JIT</td><td>Compiled to machine code</td></tr>
+<tr><td>Why</td><td>Dynamic typing, late binding = overhead</td><td>Hot code compiled at runtime</td><td>Compiler-optimized, no runtime overhead</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Caches</h4><ul>
+<li>Cache = memory locations accessed faster; usually on the CPU chip. L1 smallest/fastest → L3 largest/slowest.</li>
+<li>Locality: <b>spatial</b> (nearby) and <b>temporal</b> (again soon).</li>
+<li>Hit: found in cache. Miss: fetch the whole block from main memory into a line.</li>
+<li>Cache line = minimal block moved between memory and cache.</li>
+<li><b>Write-through</b>: memory updated immediately. <b>Write-back</b>: line marked dirty (1), written to memory when replaced, flag reset to 0.</li></ul></div>
+<div class="tile"><h4>Loop order (row-major, n = 4096)</h4><ul>
+<li>i,k,j 177.68 s (fastest) · i,j,k 1155.77 s · j,k,i 3056.63 s (slowest).</li>
+<li>Rule: the <b>innermost</b> index should move along rows (last index).</li>
+<li>Correctness unchanged; speed changes up to 17×.</li></ul></div>
+</div>
+<div class="grid two">
+<div class="tile"><h4>Reordering &amp; interleaving</h4><ul>
+<li>Independent statements may be reordered by compiler/processor (out-of-order execution).</li>
+<li>P0: a=1; ebx=b · P1: b=1; eax=a → 6 interleavings, never both 0; (0,0) only through reordering.</li></ul></div>
+<div class="tile"><h4>Speculation</h4><ul>
+<li>Needed for multiple issue; guess and execute (if z &gt; 0 then w = x); wrong guess → recalculate w = y.</li></ul></div>
+</div>

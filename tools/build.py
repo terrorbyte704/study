@@ -6,6 +6,7 @@ content/<sid>/<lec>/lecture.json      metadata, sub-lesson list, page coverage
 content/<sid>/<lec>/<sub>.html        one HTML fragment per sub-lesson
 content/<sid>/<lec>/cards.txt         key-fact flashcards  (@sub / Q: / A: blocks)
 content/<sid>/<lec>/cheatsheet.html   cheat-sheet fragment (optional)
+content/<sid>/<lec>/review.html       rapid-review fragment (optional)
 content/<sid>/<lec>/labs.js           interactive labs: labs.name = function(el, u){...} (optional)
 content/<sid>/<lec>/img/*             figures, referenced as src="img/<file>"
 -> subjects/<sid>/<lec>.js  and  subjects/manifest.js
@@ -133,13 +134,15 @@ def build_lecture(sid, lec):
     cards = parse_cards(os.path.join(d, "cards.txt")) if os.path.exists(os.path.join(d, "cards.txt")) else []
     cheat = read(os.path.join(d, "cheatsheet.html")).strip() if os.path.exists(os.path.join(d, "cheatsheet.html")) else ""
     cheat = re.sub(r'src="img/', f'src="{img_base}', cheat)
+    review = read(os.path.join(d, "review.html")).strip() if os.path.exists(os.path.join(d, "review.html")) else ""
+    review = re.sub(r'src="img/', f'src="{img_base}', review)
     qp = os.path.join(d, "questions.txt")
     questions = parse_questions(qp) if os.path.exists(qp) else []
     for q in questions:
         for k in ("q", "formula", "model", "steps", "e", "fix"):
             if q.get(k): q[k] = re.sub(r'src="img/', f'src="{img_base}', q[k])
     data = {"id": lec["id"], "n": lec["n"], "title": L.get("title", lec["title"]), "sources": lec["sources"],
-            "inExam": lec.get("inExam", True), "summary": L.get("summary", ""), "sublessons": subs, "cards": cards, "cheatsheet": cheat, "questions": questions}
+            "inExam": lec.get("inExam", True), "summary": L.get("summary", ""), "sublessons": subs, "cards": cards, "cheatsheet": cheat, "review": review, "questions": questions}
     key = json.dumps(f"{sid}/{lec['id']}")
     js = f"(window.SH_DATA=window.SH_DATA||{{}})[{key}]={json.dumps(data, ensure_ascii=False)};\n"
     lp = os.path.join(d, "labs.js")
@@ -150,7 +153,7 @@ def build_lecture(sid, lec):
     atomic_write(os.path.join(out, lec["id"] + ".js"), js)
     return {"built": True, "v": hashlib.sha1(js.encode()).hexdigest()[:8], "title": data["title"],
             "subs": [{"id": s["id"], "title": s["title"], "tier": s["tier"]} for s in subs],
-            "cards": [c["id"] for c in cards], "qs": len(questions)}
+            "cards": [c["id"] for c in cards], "qs": len(questions), "rv": bool(review)}
 
 
 def main():

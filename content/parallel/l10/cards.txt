@@ -1,0 +1,55 @@
+@10.1
+Q: Name the four types of parallelism in the lecture.
+A: <b>Bit-level</b> (word size), <b>instruction-level / ILP</b> (pipeline), <b>task</b> (different tasks concurrently), <b>data-level / DLP</b> (same operation on different data).
+
+@10.1
+Q: Why does a 16-bit processor add two 16-bit integers faster than an 8-bit processor?
+A: Bit-level parallelism: the 8-bit CPU needs <b>2 instructions</b> (low-order 8 bits, then high-order 8 bits); the 16-bit CPU needs <b>1</b>.
+
+@10.1
+Q: Three techniques that implement ILP?
+A: <b>Pipelining</b>, <b>superscalar execution</b>, <b>out-of-order execution</b>.
+
+@10.1
+Q: Which OpenMP constructs express task vs data parallelism?
+A: Task: <code>#pragma omp parallel sections</code> / <code>section</code> (different functions). Data: <code>#pragma omp parallel for</code> (same operation on different elements). OpenMP does <b>not</b> directly leverage ILP.
+
+@10.2
+Q: Why don't schedulers look for the perfect schedule?
+A: Almost any scheduling of activities on processors is <b>NP-hard</b>; so we look for <b>quick, reasonably good</b> solutions.
+
+@10.2
+Q: Static, dynamic and self-scheduling: when is work assigned, and which OpenMP clause?
+A: Static: <b>before</b> tasks run, <code>schedule(static)</code>. Dynamic: <b>during</b> execution, <code>schedule(dynamic)</code>. Self-scheduling: processors pick their next task, <code>schedule(guided)</code>.
+
+@10.2
+Q: Rule for <code>schedule(static, chunk)</code>?
+A: Chunks of <code>chunk</code> consecutive iterations dealt <b>round-robin</b>: iteration $i$ → thread $\lfloor i/\text{chunk} \rfloor \bmod T$.
+
+@10.2
+Q: 3 threads, <code>schedule(static, 6)</code>, i = 0..15, shared <code>v = i</code>. Potential final v?
+A: Chunks T0 = 0–5, T1 = 6–11, T2 = 12–15 → <b>5, 11 or 15</b> (each thread's last write; whichever thread writes last wins).
+
+@10.3
+Q: Dynamic scheduling: overhead, balance, best use?
+A: <b>Higher overhead</b> (on-the-fly distribution), <b>reduces imbalance</b> (free threads take more work), best for <b>unpredictable / variable</b> workloads.
+
+@10.3
+Q: Guided scheduling in one line?
+A: Starts with <b>large chunks that shrink</b> as work remains; moderate–high overhead; best when work <b>starts heavy and gets lighter</b>.
+
+@10.3
+Q: <code>schedule(dynamic, 8)</code> on an 8-iteration loop: how many threads do the work?
+A: <b>One</b> (one chunk) — whichever thread grabs it, not necessarily thread 0.
+
+@10.4
+Q: Default chunk sizes (slide p. 23)?
+A: static: $\lceil N/T \rceil$ · dynamic: <b>1</b> · guided: minimum ≈ $N/(2T)$.
+
+@10.4
+Q: Main downside of each schedule (p. 23)?
+A: static: <b>workload imbalance</b>; dynamic: <b>synchronisation cost</b> (shared work queue); guided: <b>hard to predict</b> the distribution.
+
+@10.4
+Q: Static vs dynamic in one sentence?
+A: Static divides iterations <b>once before the loop</b> → low overhead but possible high imbalance; dynamic distributes <b>at runtime</b> → higher overhead but reduced imbalance.

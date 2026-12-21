@@ -1,0 +1,234 @@
+=== mcq | sub=2.1 | src=gen | marks=1
+Q: In the "very simple processor" of the slides, which component holds the registers and state of the running instruction stream?
+- Fetch/Decode || Fetch/Decode determines which instruction runs next.
+- ALU || The ALU performs the operation itself.
+* Execution context || Correct: the execution context is the state (registers) of the instruction stream.
+- Data cache || A cache stores copies of memory data, not the thread's register state.
+E: Core = Fetch/Decode (what next) + ALU (do it) + Execution context (state).
+
+=== mcq | sub=2.1 | src=gen | marks=1
+Q: A superscalar core with two fetch/decode units runs <code>ld r0, addr[r1]</code>, <code>mul r1, r0, r0</code>, <code>mul r1, r1, r0</code>. How many of these can it execute in the same clock?
+* Only one at a time || Correct: each instruction depends on the previous result, so there is no ILP here (p. 9).
+- Two per clock always || Two per clock only works "if possible", i.e. for independent instructions.
+- All three together || There are only two execution units, and the instructions are dependent anyway.
+- Two, then one || The first two are dependent (mul needs r0 from ld), so they cannot pair.
+E: Slide note: "No ILP exists in this region of the program".
+
+=== tf | sub=2.1 | src=gen
+Q: The very simple processor in the slides executes one instruction per clock, with the program counter (PC) advancing to the next instruction each clock.
+ANS: true
+E: pp. 6–8 animation: ld, then mul, then mul.
+
+=== tf | sub=2.1 | src=gen
+Q: A superscalar processor always decodes and executes two instructions per clock, regardless of dependencies.
+ANS: false
+FIX: A superscalar processor decodes and executes two instructions per clock only if possible, i.e. when the instructions are independent (ILP exists).
+E: Dependent instruction chains leave the second execution unit idle.
+
+=== mcq | sub=2.2 | src=gen | marks=1
+Q: In the pre multi-core era, the majority of chip transistors were used to:
+- Add more independent cores || That is Idea #1 of the multi-core era.
+- Add more SIMD ALUs per core || That is Idea #2 (SIMD).
+- Hold more thread contexts || Multiple contexts are the multi-threading technique.
+* Make a single stream run fast || Correct: bigger cache, out-of-order logic, branch predictor, prefetcher (p. 11).
+E: Pre multi-core: transistors → single-stream sophistication. Multi-core era: transistors → more cores.
+
+=== mcq | sub=2.2 | src=gen | marks=1
+Q: Two simpler cores each run a single instruction stream 0.75× as fast as the original fancy core. What is the potential speedup of a well-parallelized program?
+- 0.75 || 0.75 is what a sequential program gets using only one core.
+* 1.5 || Correct: 2 × 0.75 = 1.5 (p. 13).
+- 1.0 || 1.0 would mean no gain at all.
+- 2.0 || 2.0 would need each core to be as fast as the fancy core.
+E: Potential speedup = cores × relative speed of one simple core.
+
+=== tf | sub=2.2 | src=gen
+Q: The original sinx program compiled with gcc automatically runs on all cores of a multi-core processor.
+ANS: false
+FIX: Compiled with gcc, the sinx program runs as one thread on one of the cores; with cores 0.75× as fast it has a "speedup" of 0.75 (it is slower).
+E: The program expresses no parallelism (p. 14).
+
+=== calc | sub=2.2 | src=twin:slide p13 | marks=2
+Q: A chip replaces one fancy core with <b>4</b> simpler cores, each <b>0.6×</b> as fast at a single instruction stream. (a) What is the potential speedup for a program that keeps all 4 cores busy? (b) What is the "speedup" of the unchanged sequential program?
+ANS: Parallel speedup = 2.4 ; tol=0.01
+ANS: Sequential speedup = 0.6 ; tol=0.01
+S: <ol class="steps"><li><b>Given:</b> 4 cores, relative speed 0.6.</li><li><b>Formula:</b> speedup = busy cores × relative speed.</li><li><b>(a)</b> $4 \times 0.6 = 2.4$</li><li><b>(b)</b> only one thread → $1 \times 0.6 = 0.6$ (slower than before).</li></ol>
+E: Same reasoning as the slide's 2 × 0.75 = 1.5 vs 0.75.
+
+=== mcq | sub=2.2 | src=gen | marks=1
+Q: In the pthreads version of <code>parallel_sinx</code>, what does the <b>main</b> thread do after calling <code>pthread_create</code>?
+- It waits idle for the child thread || It works first; it only waits at pthread_join.
+* It computes the second half itself || Correct: sinx(N - args.N, …, x + args.N, …) does the second half, then joins.
+- It computes the first half itself || The child thread receives args.N = N/2 starting at x, i.e. the first half.
+- It exits and lets the child finish || It must call pthread_join to wait for the child.
+E: Child: first N/2 elements. Main: the remaining elements, then pthread_join.
+
+=== blank | sub=2.2 | src=gen
+Q: In the fictitious data-parallel language, the programmer replaces <code>for</code> with ______ to declare that the loop iterations are independent.
+ANS: forall
+E: forall (int i from 0 to N-1): a compiler could then generate parallel threaded code automatically.
+
+=== mcq | sub=2.3 | src=past:220 Qarch | marks=1
+Q: Coherent execution is NOT necessary for efficient parallelization across cores. Why?
+- Each core shares one fetch/decode unit || Wrong: if cores shared one fetch/decode they would need coherence, like SIMD lanes.
+- Cores always execute the same instruction || Cores run independent streams; that is the whole point.
+- Caches keep all cores coherent || Cache coherence is a different topic; don't confuse the two.
+* Each core fetches/decodes its own stream || Correct: each core can fetch/decode a different instruction stream (p. 33).
+E: Recollected past-final question (2022–23), options reconstructed. Coherence matters for SIMD (lanes share one stream), not across cores.
+
+=== tf | sub=2.3 | src=twin:220 Qarch
+Q: Coherent execution is necessary for efficient use of SIMD processing resources.
+ANS: true
+E: SIMD ALUs share one instruction stream; divergent lanes get masked and waste work.
+
+=== tf | sub=2.3 | src=twin:220 Qarch
+Q: Coherent execution is necessary for efficient parallelization across cores, because all cores must execute the same instruction at the same time.
+ANS: false
+FIX: Coherent execution is NOT necessary across cores, since each core has the capability to fetch/decode a different instruction stream.
+E: Twin of the past-final question.
+
+=== essay | sub=2.3 | src=twin:220 Qarch | marks=3
+Q: Define coherent and divergent execution. Explain why coherent execution is necessary for efficient SIMD processing but NOT necessary for efficient parallelization across cores.
+R: coherent = same instruction sequence applies to all elements operated on simultaneously
+R: divergent = lack of instruction stream coherence (e.g. lanes take different branches)
+R: SIMD ALUs share ONE fetch/decode / instruction stream → divergent lanes are masked, ALUs wasted (worst case 1/8 peak)
+R: each core has its own fetch/decode → can run a different instruction stream, so divergence across cores wastes nothing
+R: not to be confused with cache coherence
+M: <p><b>Coherent execution</b> (instruction stream coherence) means the same instruction sequence applies to all elements being operated on simultaneously. <b>Divergent execution</b> is the lack of such coherence, e.g. when some elements take the <code>if</code> branch and others the <code>else</code> branch.</p><p>In a SIMD core, all ALUs are driven by <b>one</b> fetch/decode unit, so they must all execute the same instruction. When elements diverge, the core runs both branches and masks (discards) the results of lanes that do not match, so many ALUs do no useful work (worst case 1/8 of peak on an 8-wide unit). Coherence is therefore necessary for efficient SIMD.</p><p>Across cores it is <b>not</b> necessary: each core has its own fetch/decode and can execute a completely different instruction stream, so one core can run the if-path while another runs the else-path without waste. (This is unrelated to cache coherence.)</p>
+E: Key sentence: "each core has the capability to fetch/decode a different instruction stream".
+
+=== mcq | sub=2.3 | src=gen | marks=1
+Q: What is the key idea of SIMD processing (Idea #2)?
+* Broadcast one instruction to many ALUs || Correct: same instruction executed in parallel on all ALUs, amortizing fetch/decode cost.
+- Add more cores with their own fetch/decode || That is Idea #1 (multi-core).
+- Run two instructions per clock from one stream || That is superscalar execution (ILP).
+- Switch threads when one stalls on memory || That is multi-threaded execution.
+E: SIMD = Single Instruction, Multiple Data.
+
+=== mcq | sub=2.3 | src=gen | marks=1
+Q: An 8-wide SIMD core executes an <code>if/else</code>. What is the worst-case performance during the branch?
+- Full peak performance || Only coherent (non-divergent) code reaches full peak.
+- 1/2 of peak performance || 1/2 is not the worst case the slide states.
+* 1/8 of peak performance || Correct: only one of 8 lanes may do useful work (p. 31).
+- Zero useful work || At least one lane does useful work on each executed path.
+E: Branches are executed on all lanes and masked; after the branch the core continues at full performance.
+
+=== calc | sub=2.3 | src=gen | marks=2
+Q: An 8-wide SIMD core evaluates <code>if (x &gt; 0)</code> with lane results <b>T T F T F F F F</b>. The if-branch has <b>3</b> instructions and the else-branch <b>2</b>. (a) How many lane-slots are used in total during the branch? (b) What percentage of them is useful?
+ANS: Total lane-slots = 40
+ANS: Useful (%) = 47.5 ; tol=0.1
+S: <ol class="steps"><li><b>Given:</b> 3 true lanes, 5 false lanes; if = 3 instr., else = 2 instr.</li><li><b>Total:</b> both branches run on all lanes: $(3 + 2) \times 8 = 40$.</li><li><b>Useful:</b> $3 \times 3 + 2 \times 5 = 9 + 10 = 19$.</li><li><b>Percentage:</b> <div class="math-line">$$ \frac{19}{40} \times 100 = 47.5\% $$</div></li></ol>
+E: Divergence wastes more than half of the ALU work here.
+
+=== mcq | sub=2.3 | src=gen | marks=1
+Q: How many 32-bit floats fit in one AVX vector operation?
+- 2 || 2 × 64 bits is the SSE double-precision case.
+- 4 || 4 × 32 bits is SSE (128-bit).
+- 16 || 16-wide SIMD is the Xeon Phi example.
+* 8 || Correct: AVX is 256-bit, so 256 / 32 = 8 floats.
+E: SSE: 128-bit (4×32 or 2×64). AVX: 256-bit (8×32 or 4×64).
+
+=== calc | sub=2.3 | src=gen | marks=1
+Q: A processor has <b>16 cores</b>, each with <b>8-wide SIMD</b>. How many elements can be processed in parallel, and how many simultaneous instruction streams are there?
+ANS: Elements in parallel = 128
+ANS: Instruction streams = 16
+S: <ol class="steps"><li><b>Formula:</b> elements = cores × SIMD width; streams = cores.</li><li><b>Compute:</b> $16 \times 8 = 128$ elements; 16 streams (one per core).</li></ol>
+E: "16 cores, 128 ALUs, 16 simultaneous instruction streams" (p. 27).
+
+=== tf | sub=2.3 | src=gen
+Q: The term "explicit SIMD" means SIMD parallelization is performed at compile time, so vector instructions such as vmulps can be seen in the program binary.
+ANS: true
+E: p. 34.
+
+=== blank | sub=2.3 | src=gen
+Q: A lack of instruction stream coherence is called ______ execution.
+ANS: divergent
+E: Don't confuse instruction stream coherence with cache coherence.
+
+=== mcq | sub=2.3 | src=gen | marks=1
+Q: Which is <b>NOT</b> listed as a way SIMD instructions get generated by the compiler?
+- Intrinsics requested by the programmer || Listed: parallelism explicitly requested using intrinsics.
+* Branch prediction at runtime || Correct: branch prediction is a single-stream speed-up feature, not a SIMD generation method.
+- Parallel language semantics (forall) || Listed: e.g. the forall example.
+- Dependency analysis of loops || Listed, though it is a hard problem for arbitrary C/C++.
+E: Three ways: intrinsics, language semantics, loop dependency analysis.
+
+=== mcq | sub=2.4 | src=gen | marks=1
+Q: "The rate at which the memory system can provide data to a processor (e.g. 20 GB/s)" defines:
+- Memory latency || Latency is a time per request (e.g. 100 cycles).
+- Memory access time || Access time is a measure of latency.
+* Memory bandwidth || Correct: bandwidth is a rate of data delivery (p. 36).
+- A processor stall || A stall is when the processor can't run the next instruction.
+E: Latency = time (cycles/ns). Bandwidth = rate (GB/s).
+
+=== mcq | sub=2.4 | src=gen | marks=1
+Q: In <code>ld r0 mem[r2]; ld r1 mem[r3]; add r0, r0, r1</code>, why does the processor stall?
+* The add depends on the loaded data || Correct: add can't execute until mem[r2] and mem[r3] arrive.
+- The add needs a free ALU || ALUs are available; the problem is missing input data.
+- The two loads conflict in cache || There is no cache conflict described.
+- The program has no instructions left || There is still the add to execute.
+E: Stall = can't run the next instruction because of a dependency on a previous one; memory takes 100s of cycles.
+
+=== tf | sub=2.4 | src=gen
+Q: Caches reduce the length of stalls (reduce latency) and also provide high-bandwidth data transfer to the CPU.
+ANS: true
+E: p. 39.
+
+=== tf | sub=2.4 | src=gen
+Q: Prefetching can never reduce performance because it only loads data into caches early.
+ANS: false
+FIX: Prefetching can reduce performance if the guess is wrong: it hogs bandwidth and pollutes caches.
+E: p. 40.
+
+=== mcq | sub=2.4 | src=gen | marks=1
+Q: How does prefetching reduce stalls?
+* It loads data before it is requested || Correct: it predicts accesses and initiates loads early, so data is resident in cache (hides latency).
+- It makes DRAM respond in fewer cycles || DRAM latency itself does not change.
+- It switches to another thread on a miss || That is multi-threaded execution.
+- It runs the same load on all ALUs || That describes SIMD, not prefetching.
+E: Caches reduce latency; prefetching hides it.
+
+=== blank | sub=2.4 | src=gen
+Q: A processor ______ when it cannot run the next instruction in an instruction stream because of a dependency on a previous instruction.
+ANS: stalls | stall
+E: Memory access (100s of cycles) is a major source of stalls.
+
+=== mcq | sub=2.5 | src=gen | marks=1
+Q: Which technique reduces processor stalls by automatically switching to another thread when one thread is blocked on a long-latency operation?
+- Superscalar execution || Superscalar overlaps independent instructions of one stream.
+- SIMD execution || SIMD runs one instruction on many data elements.
+* Multi-threaded execution || Correct: the core keeps several execution contexts and interleaves threads over time.
+- Multi-core execution || Multi-core runs threads on separate cores simultaneously.
+E: Multi-threading requires more threads than cores.
+
+=== mcq | sub=2.5 | src=gen | marks=1
+Q: Which form of parallel execution is <b>not programmer visible</b>?
+- Multi-core || The programmer defines threads (pthreads, OpenMP).
+* Superscalar || Correct: ILP is discovered automatically and dynamically by hardware during execution.
+- Multi-threaded || The programmer creates the threads (more than cores).
+- SIMD with intrinsics || Intrinsics are explicitly written by the programmer.
+E: Summary slide p. 44.
+
+=== tf | sub=2.5 | src=gen
+Q: For multi-core execution, the programmer defines independent threads of control, for example with pthreads, ISPC tasks or OpenMP #pragma.
+ANS: true
+E: p. 42.
+
+=== tf | sub=2.5 | src=gen
+Q: The Intel Core i7 described in the slides has 4 cores, each supporting 4 hardware threads and 16-wide SIMD.
+ANS: false
+FIX: Each Core i7 core supports 2 threads (Hyper-Threading) and 8-wide AVX or 4-wide SSE SIMD; 4 threads and 16-wide SIMD per core describe the Intel Xeon Phi (61 cores).
+E: GTX 980: 16 SMM cores, 64 warps of 32 CUDA threads, 32-wide SIMD.
+
+=== essay | sub=2.5 | src=gen | marks=4
+Q: Compare superscalar, SIMD, multi-core and multi-threaded execution: what each is, its benefit, and who is responsible for mapping work onto it.
+R: superscalar: multiple instructions/clock from the same stream (ILP); found by hardware/compiler, not programmer visible
+R: SIMD: same instruction on many data; fetch/decode cost amortized over many ALUs; compiler or programmer (vector instructions, ISPC, CUDA)
+R: multi-core: multiple independent cores, each its own instruction stream (TLP); programmer creates threads (pthreads, OpenMP)
+R: multi-threaded: contexts for several threads interleaved on one core; hides stalls; programmer must create more threads than cores
+M: <table class="compare"><thead><tr><th>Technique</th><th>What / benefit</th><th>Who maps</th></tr></thead><tbody><tr><td>Superscalar</td><td>Executes several independent instructions of the <b>same</b> instruction stream per clock (ILP), within a core.</td><td>Hardware and/or compiler automatically; not programmer visible (manual loop unrolling can help).</td></tr><tr><td>SIMD</td><td>One instruction on many data elements using many ALUs; the cost of fetch/decode is amortized; ideal for data-parallel work but wasted on divergent branches.</td><td>Compiler in simple cases; usually the programmer via vector instructions/intrinsics or a high-level language (ISPC gangs, CUDA).</td></tr><tr><td>Multi-core</td><td>Several independent cores, each running a completely different instruction stream (thread-level parallelism).</td><td>Programmer defines threads: pthreads, ISPC tasks, OpenMP #pragma.</td></tr><tr><td>Multi-threaded</td><td>A core keeps execution contexts (PC, registers) for several threads and switches when one stalls on long-latency operations, reducing stalls.</td><td>Programmer defines threads and must create more threads than cores.</td></tr></tbody></table>
+E: A table is the fastest way to score full marks on a 4-way comparison.
+
+=== blank | sub=2.5 | src=gen
+Q: Intel's Core i7 lets each core hold 2 threads using a technique Intel calls "______".
+ANS: Hyper-Threading | hyperthreading | hyper threading
+E: Hyper-Threading = hardware multi-threading: 2 execution contexts per core.

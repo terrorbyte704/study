@@ -1,0 +1,113 @@
+<h3>Two special cases of <code>private</code> <span class="src">p. 8</span></h3>
+<pre><code class="language-c">#pragma omp parallel for firstprivate(var) lastprivate(var)</code></pre>
+<table class="compare"><thead><tr><th>Clause</th><th>Value flows…</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>private(var)</code></td><td>neither in nor out</td><td>new copy per thread, <b>uninitialized</b>; original unchanged after</td></tr>
+<tr><td><code>firstprivate(var)</code></td><td><b>IN</b> (outer → each copy)</td><td>each private copy is <b>initialized with the value from the outer scope</b></td></tr>
+<tr><td><code>lastprivate(var)</code></td><td><b>OUT</b> (last iteration → outer)</td><td>after the region, the value from the <b>last iteration</b> is copied back to the outer variable</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 640 200" width="640" role="img" aria-label="firstprivate copies the outer value into each thread's copy; lastprivate copies the value of the sequentially last iteration back to the outer variable">
+<g font-size="12">
+<text x="160" y="16" text-anchor="middle" font-weight="700">firstprivate: copy IN</text>
+<rect x="100" y="26" width="120" height="30" rx="5" class="f-card"/><rect x="100" y="26" width="120" height="30" rx="5" fill="none" class="s-accent2" stroke-width="2"/><text x="160" y="46" text-anchor="middle">outer var = 13</text>
+<line x1="160" y1="56" x2="70" y2="110" class="s-accent2" stroke-width="2"/><line x1="160" y1="56" x2="160" y2="110" class="s-accent2" stroke-width="2"/><line x1="160" y1="56" x2="250" y2="110" class="s-accent2" stroke-width="2"/>
+<rect x="30" y="110" width="80" height="28" rx="5" class="f-accent" opacity=".85"/><text x="70" y="129" text-anchor="middle">T0: 13</text>
+<rect x="120" y="110" width="80" height="28" rx="5" class="f-accent" opacity=".85"/><text x="160" y="129" text-anchor="middle">T1: 13</text>
+<rect x="210" y="110" width="80" height="28" rx="5" class="f-accent" opacity=".85"/><text x="250" y="129" text-anchor="middle">T2: 13</text>
+<text x="160" y="170" text-anchor="middle" font-size="11">changes inside are NOT copied back</text>
+<text x="480" y="16" text-anchor="middle" font-weight="700">lastprivate: copy OUT</text>
+<rect x="350" y="26" width="80" height="28" rx="5" class="f-warn" opacity=".85"/><text x="390" y="45" text-anchor="middle">i=0..1</text>
+<rect x="440" y="26" width="80" height="28" rx="5" class="f-warn" opacity=".85"/><text x="480" y="45" text-anchor="middle">i=2..3</text>
+<rect x="530" y="26" width="90" height="28" rx="5" class="f-hot" opacity=".85"/><text x="575" y="45" text-anchor="middle">i=4 (last)</text>
+<line x1="575" y1="54" x2="480" y2="110" class="s-hot" stroke-width="2.5"/>
+<rect x="420" y="110" width="120" height="30" rx="5" class="f-card"/><rect x="420" y="110" width="120" height="30" rx="5" fill="none" class="s-hot" stroke-width="2"/><text x="480" y="130" text-anchor="middle">outer var = 5</text>
+<text x="480" y="170" text-anchor="middle" font-size="11">value of the sequentially LAST iteration</text>
+</g></svg><figcaption>firstprivate fills every private copy from the outer variable; lastprivate writes the last iteration's value back (pp. 8–11).</figcaption></figure>
+
+<h3><code>firstprivate</code> <span class="src">p. 9</span></h3>
+<ul>
+<li>Initializes each private copy with the value from the <b>master thread</b> before entering the region.</li>
+<li>Each thread gets its <b>own copy</b>, initialized with the outer-scope value.</li>
+<li>Changes to the private copy inside the region <b>do not affect the outer scope</b>.</li>
+</ul>
+<pre><code class="language-c">int var = 13;
+#pragma omp parallel firstprivate(var)
+{
+    printf("Inside parallel region: var = %d\n", var);  // 13 for each thread
+    var = var + 5;                                       // changes only this thread's copy (18)
+}
+printf("After exiting parallel region: var = %d\n", var); // 13: no change outside</code></pre>
+<p><b>Output (2 threads):</b> <code>Inside parallel region: var = 13</code> twice, then <code>After exiting parallel region: var = 13</code>.</p>
+
+<h3><code>firstprivate</code> with memory addresses <span class="src">p. 10</span></h3>
+<pre><code class="language-c">int var = 5;
+printf("Before parallelism, var's address is %p, and value is %d\n", &amp;var, var);
+#pragma omp parallel for firstprivate(var)
+for (int i = 0; i &lt; 4; i++) {
+    printf("var's address in thread %d is %p, value is %d\n",
+           omp_get_thread_num(), &amp;var, var);   // own address, value 5
+    var = 50;                                   // changes the private copy only
+}
+printf("After parallelism, var's address is %p, and value is %d\n", &amp;var, var);</code></pre>
+<table class="data"><thead><tr><th>Line</th><th>Address</th><th>Value</th></tr></thead><tbody>
+<tr><td>Before</td><td>000000000065FE3C</td><td>5</td></tr>
+<tr><td>thread 3</td><td>0000000001F5FE28</td><td>5</td></tr>
+<tr><td>thread 2</td><td>0000000001D5FE28</td><td>5</td></tr>
+<tr><td>thread 0</td><td>000000000065FD88</td><td>5</td></tr>
+<tr><td>thread 1</td><td>0000000001B5FE28</td><td>5</td></tr>
+<tr><td>After</td><td>000000000065FE3C</td><td><b>5</b></td></tr>
+</tbody></table>
+<p>Each thread works with a <b>different memory address</b> (even thread 0's copy differs from the original), showing the variable is private; the outer <code>var</code> is <b>unchanged</b> (5) after the loop. Compare with p. 2, where the shared <code>var</code> had one address everywhere.</p>
+<details class="explain"><summary>Explain simply: why every thread prints 5 even though var = 50 is set</summary><div>
+<p>With 4 iterations and 4 threads, each thread runs exactly one iteration, and it prints <i>before</i> setting 50. Each thread's notepad was photocopied from the original (5) at the start, so the print shows 5. The 50 is written on that thread's own notepad, which is thrown away at the end, so the original still says 5.</p></div></details>
+
+<h3><code>lastprivate</code> <span class="src">p. 11</span></h3>
+<ul>
+<li>Ensures the value from the <b>last iteration</b> of the loop (last in <b>sequential order</b>) is transferred to the outer variable after the region.</li>
+<li>It <b>updates the outer-scope variable</b> with the value computed in the last iteration of the parallel loop.</li>
+</ul>
+<pre><code class="language-c">int var = 10;
+#pragma omp parallel for lastprivate(var)
+for (int i = 0; i &lt; 5; i++) {
+    var = i + 1;
+    printf("Inside loop (thread %d): var = %d, iteration = %d\n",
+           omp_get_thread_num(), var, i);
+}
+printf("After parallel region: var = %d\n", var);   // var from the last iteration (i = 4)</code></pre>
+<p><b>Output (slide run):</b></p>
+<pre><code>Inside loop (thread 1): var = 1, iteration = 0
+Inside loop (thread 0): var = 2, iteration = 1
+Inside loop (thread 1): var = 3, iteration = 2
+Inside loop (thread 0): var = 4, iteration = 3
+Inside loop (thread 1): var = 5, iteration = 4
+After parallel region: var = 5</code></pre>
+<p>The last iteration is <code>i = 4</code>, so <code>var = 4 + 1 = 5</code> is copied back, no matter which thread ran it or when it finished. Runnable code: <a href="https://onlinegdb.com/B_in6fYfz">https://onlinegdb.com/B_in6fYfz</a></p>
+
+<h3><code>lastprivate</code> with memory addresses <span class="src">p. 12</span></h3>
+<p>(The slide title says "Firstprivate", but the code uses <code>lastprivate</code>.)</p>
+<pre><code class="language-c">int var = 5;
+#pragma omp parallel for lastprivate(var)
+for (int i = 0; i &lt; 4; i++) {
+    printf("var's address in thread %d is %p, value is %d\n",
+           omp_get_thread_num(), &amp;var, var);   // private copy: NOT initialized → garbage
+    var = i * 10;                               // changing the private copy each iteration
+}
+// after the loop var holds the value from the last iteration (i = 3)
+printf("After parallelism, var's address is %p, and value is %d\n", &amp;var, var);</code></pre>
+<table class="data"><thead><tr><th>Line</th><th>Address</th><th>Value</th></tr></thead><tbody>
+<tr><td>Before</td><td>0x7fff875c4a50</td><td>5</td></tr>
+<tr><td>thread 3</td><td>0x7fbd5dbffd70</td><td>0</td></tr>
+<tr><td>thread 0</td><td>0x7fff875c49f0</td><td>8</td></tr>
+<tr><td>thread 1</td><td>0x7fbd5efffd70</td><td>0</td></tr>
+<tr><td>thread 2</td><td>0x7fbd5e5ffd70</td><td>0</td></tr>
+<tr><td>After</td><td>0x7fff875c4a50</td><td><b>30</b></td></tr>
+</tbody></table>
+<ul>
+<li>Inside, the variable starts as a <b>garbage value</b> (0, 8, …): <code>lastprivate</code> does <b>not</b> copy the 5 in.</li>
+<li>The last iteration is <code>i = 3</code>, so <code>var = 3 × 10 = 30</code> is assigned to the outer <code>var</code>.</li>
+<li><code>lastprivate</code> lets you <b>transfer values from the parallel region to the outer context</b>; it uses the last <b>logical (sequential)</b> iteration.</li>
+</ul>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Memorize the direction: <b>first</b>private = value goes <b>in</b> at the start; <b>last</b>private = value comes <b>out</b> at the end, from the <b>sequentially last iteration</b> (not from the thread that finishes last). Typical items: "what is printed after the region?" and "what is the value of var inside the loop?" (firstprivate: the outer value; lastprivate/private: garbage).</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Thinking lastprivate takes the value from the thread that <b>finished</b> last. It is the last iteration <b>in loop order</b>.</li>
+<li>Thinking firstprivate copies changes back out. It does not: the outer value stays the same.</li></ul></div>
+<div class="lab" data-lab="sharing"></div>

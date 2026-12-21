@@ -1,0 +1,103 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>MCQ / True-False (30 marks) + Essay (10 marks)</b>, and the notes stress <b>OpenMP code tracing</b> ("possible output"). The past final (220) asked <b>three</b> questions here: <code>omp_get_num_threads()</code> in a sequential part, what <code>single</code> means, and the "camel" possible-output trace. Expect <b>3–5 MCQ / T-F marks</b>; the race-condition essay can also use this lecture's tools (critical, atomic, locks, reduction).</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Runtime routines in a serial part</td><td>MCQ: <code>n = omp_get_num_procs()</code> = 4, <code>m = omp_get_num_threads()</code> → <b>m &lt; n</b> (m = 1)</td><td>220 Q-omp-procs</td></tr>
+<tr><td><code>single</code></td><td>MCQ: <b>any one</b> thread, one thread only (others wait)</td><td>220 Q-omp-single</td></tr>
+<tr><td>Possible output</td><td>MCQ: "This has camel has camel a hump" (serial ×1, region × threads)</td><td>220 Q-omp-camel</td></tr>
+<tr><td>Data attributes</td><td>MCQ / T-F: private uninitialized, firstprivate copies in, lastprivate copies out</td><td>likely</td></tr>
+<tr><td>Reduction / atomic sums</td><td>Calc: sum of 0..99 = 4950; atomic +1 by 8 threads from 3 = 11</td><td>likely</td></tr>
+<tr><td>Critical vs atomic vs locks</td><td>MCQ / T-F; essay on solving a race condition</td><td>likely</td></tr>
+<tr><td>Fork-join, pools, nesting</td><td>MCQ implicit barrier; calc counting lines (nested = outer × inner)</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>OpenMP = shared-memory, high-level; directives ~80 %, library calls ~19 %, env vars ~1 %. Compile with <code>-fopenmp</code>.</li>
+<li>OpenMP will <b>not</b> detect dependencies, guarantee speedup or prevent data races.</li>
+<li><code>omp_get_num_threads()</code> = team size, <b>1 in a serial part</b>; <code>omp_get_thread_num()</code> = my ID, master = 0; <code>omp_get_num_procs()</code> = processors.</li>
+<li>Parallel pragma: <b>every thread runs the whole block</b>; code outside regions runs once.</li>
+<li><code>single</code> = any one thread, others <b>wait</b>. <code>master</code> = thread 0 only, others <b>don't wait</b>.</li>
+<li><code>private</code> = uninitialized copy; <code>firstprivate</code> = copy of outer value; <code>lastprivate</code> = last iteration copied out; <code>reduction</code> = copies combined.</li>
+<li><code>atomic</code> = one scalar update (cheapest); <code>critical</code> = one thread at a time in a block; locks = init → set → unset → destroy.</li>
+<li>Unnamed critical sections exclude each other program-wide; named ones only exclude the same name.</li>
+<li>Fork-join: master forks a team; <b>implicit barrier</b> at region end; only master continues. Thread pool reuses threads.</li>
+</ul>
+
+<h3>📐 Code lines and counting rules to write from memory</h3>
+<table class="compare"><thead><tr><th>Purpose</th><th>Code</th></tr></thead><tbody>
+<tr><td>Compile</td><td><code>g++ -fopenmp f.cpp -o f</code></td></tr>
+<tr><td>Region with k threads</td><td><code>#pragma omp parallel num_threads(k)</code></td></tr>
+<tr><td>Threads = processors</td><td><code>omp_set_num_threads(omp_get_num_procs());</code></td></tr>
+<tr><td>Sum loop</td><td><code>#pragma omp parallel for reduction(+:sum)</code></td></tr>
+<tr><td>Skip parallelism for small input</td><td><code>#pragma omp parallel if(n &gt; 5)</code></td></tr>
+<tr><td>Independent blocks</td><td><code>#pragma omp sections</code> containing <code>#pragma omp section</code> blocks</td></tr>
+<tr><td>Explicit lock</td><td><code>omp_init_lock</code> → <code>omp_set_lock</code> → <code>omp_unset_lock</code> → <code>omp_destroy_lock</code></td></tr>
+<tr><td>Timing</td><td><code>omp_get_wtime()</code>, elapsed = end − start (s)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Counting rules</div>
+<ol class="steps"><li><b>Lines:</b> serial line × 1, region line × threads, <code>single</code> × 1. Camel with 2 threads: "This" + 2 × "has camel" + "a hump".</li><li><b>Nested</b> (<code>omp_set_nested(1)</code>): inner lines = outer × inner, e.g. $3 \times 2 = 6$; inner IDs restart at 0.</li><li><b>Reduction</b> sum of 0..N−1 = $N(N-1)/2$: $100 \times 99 / 2 = 4950$.</li><li><b>Sum of IDs</b> with $T$ threads = $T(T-1)/2$: 6 threads → 15.</li></ol>
+<div class="verdict">Order between threads is not fixed, but the counts are.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th>Clause</th><th>Copies</th><th>Start value</th><th>After the region</th></tr></thead><tbody>
+<tr><td><code>shared</code></td><td>1</td><td>existing</td><td>last write (race risk)</td></tr>
+<tr><td><code>private</code></td><td>per thread</td><td><b>uninitialized</b></td><td>not copied out</td></tr>
+<tr><td><code>firstprivate</code></td><td>per thread</td><td><b>outer value</b></td><td>not copied out</td></tr>
+<tr><td><code>lastprivate</code></td><td>per thread</td><td>uninitialized</td><td><b>last iteration</b> copied out</td></tr>
+<tr><td><code>reduction(op:v)</code></td><td>per thread</td><td>own copy</td><td>copies <b>combined</b></td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th><code>single</code></th><th><code>master</code></th></tr></thead><tbody>
+<tr><td>Who runs it</td><td>any one thread</td><td>thread 0 only</td></tr>
+<tr><td>Others</td><td>wait</td><td>do not wait</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th><code>atomic</code></th><th><code>critical</code></th><th>Explicit locks</th></tr></thead><tbody>
+<tr><td>Protects</td><td>one scalar update</td><td>a block, one thread at a time</td><td>any code between set and unset</td></tr>
+<tr><td>Cost / control</td><td>cheapest</td><td>easy, global, more overhead</td><td>fine-grained, complex cases</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>In a sequential part, <code>omp_get_num_threads()</code> equals the number of processors.</td><td>It returns 1, so it is smaller than <code>omp_get_num_procs()</code>.</td></tr>
+<tr><td><code>single</code> always runs on the master thread.</td><td>Any one thread; <code>master</code> is the one that uses thread 0.</td></tr>
+<tr><td>With <code>master</code>, the other threads wait.</td><td>They don't wait; with <code>single</code> they do.</td></tr>
+<tr><td>A <code>private</code> variable keeps its value from before the region.</td><td>It is uninitialized; use <code>firstprivate</code>.</td></tr>
+<tr><td>OpenMP detects loop dependencies and prevents data races.</td><td>The programmer is responsible for both.</td></tr>
+<tr><td>Critical sections give finer control and lower overhead than locks.</td><td>Critical is easier but global; locks give fine-grained control.</td></tr>
+<tr><td>More threads than cores always helps.</td><td>Excess threads add context-switch and memory overhead.</td></tr>
+<tr><td>Without <code>omp_set_num_threads()</code> a region runs with one thread.</td><td>It uses the default, usually the number of cores.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Explain how a race condition can be solved in OpenMP; describe at least three tools." (3 marks)</summary><div>
+<ul>
+<li>Race condition: threads update a shared variable concurrently; the result depends on timing.</li>
+<li><code>critical</code>: one thread at a time in a block; easy, global; for small sections.</li>
+<li><code>atomic</code>: one scalar update (<code>x += expr</code>, <code>x++</code>); cheapest; the expression itself is not atomic.</li>
+<li>Explicit locks: <code>omp_init_lock</code> / <code>omp_set_lock</code> / <code>omp_unset_lock</code> / <code>omp_destroy_lock</code>; fine-grained, complex cases.</li>
+<li><code>reduction</code>: private copies combined at the end, no lock needed for accumulations.</li>
+</ul>
+<pre><code class="language-c">int sum = 0;
+#pragma omp parallel for reduction(+:sum)
+for (int i = 0; i &lt; 100; i++)
+    sum += i;          /* always 4950 */</code></pre></div></details>
+<details class="explain"><summary>"Describe the fork-join model and why OpenMP uses a thread pool." (2 marks)</summary><div>
+<ul>
+<li>The program starts with one master thread running serial parts.</li>
+<li>At a parallel region the master forks a team; every thread runs the block.</li>
+<li>At the end: implicit barrier, then only the master continues (join).</li>
+<li>Thread pool: threads are created once and reused; workers wait for the next fork, so creation / destruction cost is not paid every region.</li>
+<li>Too many threads → context-switch overhead.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>Serial part: <code>omp_get_num_threads()</code> = 1.</li>
+<li>Master ID = 0; compile with <code>-fopenmp</code>.</li>
+<li>Region body runs once per thread; serial lines once.</li>
+<li><code>single</code>: any one, others wait. <code>master</code>: thread 0, no wait.</li>
+<li>private = garbage; firstprivate = copy in; lastprivate = copy out.</li>
+<li>reduction 0..99 = 4950.</li>
+<li>atomic &lt; critical &lt; locks in cost and control.</li>
+<li>Implicit barrier at region end; nested lines = outer × inner.</li>
+</ul>

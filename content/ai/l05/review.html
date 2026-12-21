@@ -1,0 +1,102 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>Informed search is part of <b>CLO 2 (18 of 35 marks)</b>, and Greedy / A* tracing is one of the most tested skills in past finals. 2024 asked the <b>definition of $h(n)$</b> (Q19), <b>informed vs. uninformed structure</b> (Q13) and <b>which informed search is optimal</b> (Essay 3b); a past final asked a <b>3-mark Greedy vs. A* comparison</b>. Expect <b>2–3 MCQs plus one A* trace or comparison</b>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Heuristic $h(n)$</td><td>MCQ: <b>estimated cost of the cheapest path from $n$ to a goal</b></td><td>2024 Q19</td></tr>
+<tr><td>Informed vs. uninformed</td><td>MCQ: structurally <b>very similar</b>; only the expansion order differs</td><td>2024 Q13</td></tr>
+<tr><td>Optimal informed search</td><td>Blank: <b>A*</b> with an admissible heuristic</td><td>2024 Essay 3b</td></tr>
+<tr><td>Greedy vs. A*</td><td>Essay: $f$, strategy, complete, optimal, time, space + Romania</td><td>past final (3 marks)</td></tr>
+<tr><td>A* trace on a graph</td><td>Calc: $g$, $h$, $f$ per node, expanded order, path, cost</td><td>past study guide</td></tr>
+<tr><td>Inadmissible $h$</td><td>Calc / essay: show $h &gt; h^*$ and that A* returns a worse path</td><td>past study guide</td></tr>
+<tr><td>Admissibility proof</td><td>Essay: $(h_1 + h_2)/2$ is admissible</td><td>past study guide (2 marks)</td></tr>
+<tr><td>Comparison table</td><td>MCQ: which is complete and optimal, which has $O(b^m)$, which has $O(bd)$</td><td>likely</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li><b>Informed (heuristic) search</b> uses problem-specific knowledge beyond the problem definition to find solutions faster.</li>
+<li><b>Best-first search</b> = tree / graph search with a <b>priority queue</b>, expanding the <b>lowest</b> $f(n)$ first.</li>
+<li><b>Greedy</b>: $f(n) = h(n)$, goes to the node that looks closest to the goal; <b>not complete</b> (Iasi ↔ Neamt loop), <b>not optimal</b>.</li>
+<li><b>A*</b>: $f(n) = g(n) + h(n)$ = estimated cost of the cheapest solution through $n$.</li>
+<li><b>Admissible</b>: $0 \le h(n) \le h^*(n)$ for every node, so $h(G) = 0$; it never overestimates.</li>
+<li>A* is <b>optimal with an admissible heuristic</b>; straight-line distance is admissible.</li>
+<li>Stop A* only when the goal is <b>popped</b>, never when it is generated.</li>
+<li>A* with $h(n) = 0$ becomes <b>uniform-cost search</b> ($f = g$).</li>
+</ul>
+
+<h3>📐 Formulas to write from memory</h3>
+<p>No formula sheet is given in this exam.</p>
+<div class="formula">$$f(n) = g(n) + h(n) \qquad 0 \le h(n) \le h^*(n)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$g(n)$</td><td>scalar</td><td>Actual cost from the start to $n$ (accumulated, not the last edge)</td></tr>
+<tr><td>$h(n)$</td><td>scalar</td><td>Estimated cheapest cost from $n$ to the goal</td></tr>
+<tr><td>$h^*(n)$</td><td>scalar</td><td>True cheapest cost from $n$ to the goal</td></tr>
+<tr><td>$f(n)$</td><td>scalar</td><td>Priority used by the queue (lowest first)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 Romania, Arad → Bucharest</div>
+<ul>
+<li><b>Greedy</b> ($f = h_{\text{SLD}}$): Arad(366) → Sibiu(253) → Fagaras(176) → Bucharest(0); cost $140 + 99 + 211 = 450$.</li>
+<li><b>A*</b> pops: Arad 366, Sibiu $140 + 253 = 393$, Rimnicu Vilcea $220 + 193 = 413$, Fagaras $239 + 176 = 415$ (generates Bucharest at 450 but does not stop), Pitesti $317 + 100 = 417$, Bucharest $418 + 0 = 418$.</li>
+</ul>
+<div class="verdict">A* path Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, cost 418 (optimal); Greedy is 32 longer.</div></div>
+<ol class="steps">
+<li>Write the frontier with $g$, $h$, $f$ for every node; $g(\text{child}) = g(\text{parent}) + \text{edge}$.</li>
+<li>Pop the lowest $f$ from the <b>whole</b> frontier, not only the newest children.</li>
+<li>A node reached by two paths can sit in the frontier twice, each with its own $g$.</li>
+<li>Stop when G is popped; report expanded order, path and cost separately.</li>
+</ol>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>BFS</th><th>DFS</th><th>IDS</th><th>Greedy</th><th>A*</th></tr></thead><tbody>
+<tr><td>Type</td><td>Uninformed</td><td>Uninformed</td><td>Uninformed</td><td>Informed</td><td>Informed</td></tr>
+<tr><td>Complete?</td><td>Yes</td><td>No</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>Optimal?</td><td>Yes (unit step costs)</td><td>No</td><td>Yes (unit step costs)</td><td>No</td><td>Yes (admissible $h$)</td></tr>
+<tr><td>Time</td><td>$O(b^d)$</td><td>$O(b^m)$</td><td>$O(b^d)$</td><td>$O(b^m)$</td><td>$O(b^d)$</td></tr>
+<tr><td>Space</td><td>$O(b^d)$</td><td>$O(bm)$</td><td>$O(bd)$</td><td>$O(b^m)$</td><td>$O(b^d)$</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Admissible means $h(n) \ge h^*(n)$.</td><td>Admissible means $h(n) \le h^*(n)$: never <b>over</b>estimates.</td></tr>
+<tr><td>A* stops as soon as the goal is generated.</td><td>It stops when the goal is <b>popped</b> (Bucharest 450 waits behind Pitesti 417).</td></tr>
+<tr><td>A* has linear space $O(bd)$.</td><td>A* keeps all generated nodes: $O(b^d)$. Only IDS is $O(bd)$.</td></tr>
+<tr><td>Greedy has time $O(b^d)$.</td><td>Greedy is $O(b^m)$ time and space.</td></tr>
+<tr><td>Best-first expands the highest $f(n)$.</td><td>It expands the <b>lowest</b> $f(n)$ (it is a cost estimate).</td></tr>
+<tr><td>Informed search is structurally different from uninformed search.</td><td>They are <b>very similar</b>; only heuristic ordering differs.</td></tr>
+<tr><td>Setting $h(n) = 0$ turns A* into Greedy.</td><td>It turns A* into <b>UCS</b> and it stays optimal.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Compare Greedy best-first search and A* search" (3 marks)</summary><div>
+<ul>
+<li>Evaluation: Greedy $f(n) = h(n)$; A* $f(n) = g(n) + h(n)$.</li>
+<li>Strategy: Greedy expands the node closest to the goal and ignores cost so far; A* avoids paths that are already expensive.</li>
+<li>Complete: Greedy no (can loop, Iasi ↔ Neamt); A* yes (unless infinitely many nodes have $f &lt; f(G)$).</li>
+<li>Optimal: Greedy no; A* yes with an admissible heuristic.</li>
+<li>Time / space: Greedy $O(b^m)$ / $O(b^m)$; A* $O(b^d)$ / $O(b^d)$.</li>
+<li>Romania: Greedy cost 450, A* cost 418.</li>
+</ul></div></details>
+<details class="explain"><summary>"Show that the heuristic is not admissible and explain why A* fails" (3 marks)</summary><div>
+<ul>
+<li>Compute the true remaining cost $h^*(n)$ for every node.</li>
+<li>Point to a node with $h(n) &gt; h^*(n)$: that overestimate makes $h$ inadmissible.</li>
+<li>Trace A*: the overestimated node gets a large $f$, so a worse goal path is popped first and returned.</li>
+<li>Conclude: A* is optimal only if $h$ never overestimates.</li>
+</ul></div></details>
+<details class="explain"><summary>"If $h_1$ and $h_2$ are admissible, prove $(h_1 + h_2)/2$ is admissible" (2 marks)</summary><div>
+<ul>
+<li>$0 \le h_1(n) \le h^*(n)$ and $0 \le h_2(n) \le h^*(n)$.</li>
+<li>Add: $0 \le h_1(n) + h_2(n) \le 2h^*(n)$; divide by 2: $0 \le h_3(n) \le h^*(n)$.</li>
+<li>So $h_3$ never overestimates and A* stays optimal.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>$h(n)$ = estimated cheapest cost from $n$ to the goal.</li>
+<li>Greedy $f = h$; A* $f = g + h$; priority queue, lowest first.</li>
+<li>Admissible: $0 \le h \le h^*$, $h(G) = 0$.</li>
+<li>A* optimal with admissible $h$; Greedy neither complete nor optimal.</li>
+<li>Stop on pop, not on generate.</li>
+<li>Romania: Greedy 450, A* 418.</li>
+<li>$O(b^m)$: DFS, Greedy; $O(bd)$ space: IDS only.</li>
+</ul>

@@ -1,0 +1,115 @@
+<h3>Quality of a parallel algorithm <span class="src">p. 24</span></h3>
+<ul>
+<li>The quality of a parallel algorithm can be defined by two metrics: <b>work</b> and <b>span</b>.</li>
+<li>Both matter because they give <b>limits</b> to parallel computing and introduce the notion of <b>work</b>.</li>
+<li>Parallel algorithms must be <b>fast</b> but also generate the <b>minimum amount of extra work</b>; doing less extra work makes them more <b>efficient</b>.</li>
+</ul>
+
+<h3>What are work and span? <span class="src">pp. 25, 30</span></h3>
+<table class="compare"><thead><tr><th></th><th>Work $T(n,1)$</th><th>Span $T(n,\infty)$</th></tr></thead><tbody>
+<tr><td><b>Definition</b></td><td>Total time the algorithm would take on <b>one processor</b>; counts <b>all</b> operations</td><td>Time of the <b>longest chain of dependent operations</b></td></tr>
+<tr><td><b>Other names</b></td><td>—</td><td><b>Critical path</b> (length) or <b>depth</b></td></tr>
+<tr><td><b>Think of it as</b></td><td>"How long if nothing is parallelised?"</td><td>"How long with <b>infinite processors</b>?" (only dependencies cause delay)</td></tr>
+<tr><td><b>In a DAG</b></td><td><b>Sum of all strand times</b></td><td><b>Longest path</b> in the DAG</td></tr>
+</tbody></table>
+
+<h3>Two lower bounds: the work law and the span law <span class="src">pp. 26–28</span></h3>
+<div class="formula">$$\text{Work law: } T(n,p) \ge \frac{T(n,1)}{p} \qquad\qquad \text{Span law: } T(n,p) \ge T(n,\infty)$$</div>
+<div class="formula">$$\text{Combined lower bound: } T(n,p) = \max\left(\frac{T(n,1)}{p},\ T(n,\infty)\right)$$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$n$</td><td>integer</td><td>problem size</td></tr>
+<tr><td>$p$</td><td>integer</td><td>number of processors</td></tr>
+<tr><td>$T(n,p)$</td><td>time</td><td>running time on $p$ processors</td></tr>
+<tr><td>$T(n,1)$</td><td>time</td><td><b>work</b> (one processor)</td></tr>
+<tr><td>$T(n,\infty)$</td><td>time</td><td><b>span</b> (infinitely many processors)</td></tr>
+</tbody></table>
+<div class="grid two">
+<div class="tile"><h4>Work law</h4><p>You cannot run faster than dividing the work over the processors: the time is at least <b>1/p of the work</b>. Even with perfect load balancing all work must be done. Lesson: parallel algorithms run faster when the <b>work per processor is balanced</b>.</p></div>
+<div class="tile"><h4>Span law</h4><p>You cannot run faster than the <b>critical path</b>: the time can't be lower than the span, the minimal time on an <b>infinite-processor</b> machine. Even with unlimited processors, <b>dependencies force the program to wait</b>.</p></div>
+</div>
+<ul><li><b>Boundary cases:</b> small $p$ → the work term $T(n,1)/p$ dominates; large $p$ → the span dominates and extra processors stop helping. $p = 1$ → $T = T(n,1)$. The two bounds are equal when $p = T(n,1)/T(n,\infty)$.</li></ul>
+<details class="explain"><summary>Explain simply: the two laws with a kitchen</summary><div>
+<p>Cooking a dinner takes 60 minutes of total chopping, frying and baking (work). With 3 cooks you can't finish in less than 20 minutes (work law). But the cake must bake 45 minutes after the batter is made, and nobody can speed up the oven (span law). So with 3 cooks the dinner takes at least the bigger of 20 and 45 minutes: 45.</p></div></details>
+
+<h3>Recap: the parallel program DAG <span class="src">p. 29</span></h3>
+<ul>
+<li>A <b>Directed Acyclic Graph (DAG)</b> visualises the structure of a parallel program.</li>
+<li><b>Nodes (strands)</b> = pieces of work: a sequence of operations that run <b>without interruption</b>. <b>Edges</b> = <b>dependencies</b>.</li>
+<li>The DAG reveals how much work can be done <b>simultaneously</b>, which operations <b>must wait</b>, and the <b>theoretical limits</b> of parallel speedup.</li>
+<li>Two nodes with <b>no dependency</b> can run <b>in parallel</b>; a path of nodes that must occur one after another forms a <b>critical path</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 540 200" width="540" role="img" aria-label="Small DAG: start strand 2, three branches 5, 4 then 3, and 6, join strand 1; critical path highlighted">
+<text x="10" y="16" font-size="12" font-weight="700">Mini DAG (strand times in ms) — critical path in red</text>
+<rect x="20" y="90" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2.5"/><text x="42" y="108" text-anchor="middle" font-size="12">2</text>
+<rect x="150" y="40" width="44" height="26" rx="5" class="f-card s-line"/><text x="172" y="58" text-anchor="middle" font-size="12">5</text>
+<rect x="150" y="90" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2.5"/><text x="172" y="108" text-anchor="middle" font-size="12">4</text>
+<rect x="260" y="90" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2.5"/><text x="282" y="108" text-anchor="middle" font-size="12">3</text>
+<rect x="150" y="140" width="44" height="26" rx="5" class="f-card s-line"/><text x="172" y="158" text-anchor="middle" font-size="12">6</text>
+<rect x="380" y="90" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2.5"/><text x="402" y="108" text-anchor="middle" font-size="12">1</text>
+<line x1="64" y1="98" x2="150" y2="55" class="s-line" stroke-width="1.5"/><line x1="64" y1="103" x2="150" y2="103" class="s-hot" stroke-width="2.5"/><line x1="64" y1="108" x2="150" y2="150" class="s-line" stroke-width="1.5"/>
+<line x1="194" y1="103" x2="260" y2="103" class="s-hot" stroke-width="2.5"/><line x1="304" y1="103" x2="380" y2="103" class="s-hot" stroke-width="2.5"/>
+<line x1="194" y1="55" x2="380" y2="98" class="s-line" stroke-width="1.5"/><line x1="194" y1="153" x2="380" y2="108" class="s-line" stroke-width="1.5"/>
+<text x="440" y="70" font-size="11">Work = 2+5+4+3+6+1 = 21</text>
+<text x="440" y="100" font-size="11" class="f-hot">Span = 2+4+3+1 = 10</text>
+<text x="440" y="130" font-size="11">Parallelism = 21/10 = 2.1</text>
+</svg><figcaption>Branches 5, (4→3) and 6 have no dependency on each other, so they can run in parallel; the longest chain 2→4→3→1 is the critical path.</figcaption></figure>
+<div class="worked"><div class="worked-title">🧮 Mini DAG on p = 2 processors</div>
+<ol class="steps"><li><b>Work law:</b> $T \ge 21/2 = 10.5$ ms.</li>
+<li><b>Span law:</b> $T \ge 10$ ms.</li>
+<li><b>Combined:</b> $T(n,2) = \max(10.5, 10) = 10.5$ ms.</li>
+<li><b>With p = 4:</b> $\max(21/4, 10) = \max(5.25, 10) = 10$ ms — the span now dominates.</li></ol>
+<div class="verdict">Beyond about 2 processors (parallelism 2.1) extra processors give no gain.</div></div>
+
+<h3>Intel Cilk Plus example: work = 183 ms, span = 68 ms <span class="src">pp. 30–34</span></h3>
+<ul>
+<li>Once the serial/parallel structure of a program is described as a DAG, you can analyse its <b>performance and scalability</b>.</li>
+<li>Each strand is labelled with the <b>milliseconds</b> it takes to execute.</li>
+<li><b>Work:</b> the total processor time is the <b>sum of all the numbers</b>: <b>183 ms</b> for the <b>25 strands</b>. On a single processor the program runs for 183 ms.</li>
+<li><b>Span</b> (critical path length): the most expensive path from the beginning to the end of the program: <b>68 ms</b>. Its strands are $12 + 3 + 8 + 5 + 10 + 3 + 17 + 3 + 7 = 68$.</li>
+<li>Under ideal circumstances (no scheduling overhead) and with unlimited processors, the program runs for <b>68 ms</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 560 90" width="560" role="img" aria-label="Critical path of the Intel example: strands 12, 3, 8, 5, 10, 3, 17, 3, 7 totaling 68 ms">
+<text x="10" y="16" font-size="12" font-weight="700">Critical path of the slide DAG (p. 33)</text>
+<g font-size="12" text-anchor="middle">
+<rect x="10" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="32" y="50">12</text>
+<rect x="70" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="92" y="50">3</text>
+<rect x="130" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="152" y="50">8</text>
+<rect x="190" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="212" y="50">5</text>
+<rect x="250" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="272" y="50">10</text>
+<rect x="310" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="332" y="50">3</text>
+<rect x="370" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="392" y="50">17</text>
+<rect x="430" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="452" y="50">3</text>
+<rect x="490" y="32" width="44" height="26" rx="5" class="f-card s-hot" stroke-width="2"/><text x="512" y="50">7</text>
+</g>
+<g class="s-hot" stroke-width="2"><line x1="54" y1="45" x2="70" y2="45"/><line x1="114" y1="45" x2="130" y2="45"/><line x1="174" y1="45" x2="190" y2="45"/><line x1="234" y1="45" x2="250" y2="45"/><line x1="294" y1="45" x2="310" y2="45"/><line x1="354" y1="45" x2="370" y2="45"/><line x1="414" y1="45" x2="430" y2="45"/><line x1="474" y1="45" x2="490" y2="45"/></g>
+<text x="280" y="80" text-anchor="middle" font-size="11">12 + 3 + 8 + 5 + 10 + 3 + 17 + 3 + 7 = 68 ms (span); all 25 strands together = 183 ms (work)</text>
+</svg><figcaption>The other 16 strands lie on parallel branches that finish before this chain does.</figcaption></figure>
+
+<h3>Parallelism = upper bound on speedup <span class="src">p. 34</span></h3>
+<div class="formula">$$\text{Parallelism} = \frac{\text{Work}}{\text{Span}} = \frac{T(n,1)}{T(n,\infty)}$$</div>
+<div class="worked"><div class="worked-title">🧮 Slide example</div>
+<ol class="steps"><li><b>Given:</b> work = 183 ms, span = 68 ms.</li>
+<li><b>Substitute:</b> $183 / 68$.</li>
+<li><b>Compute:</b> $2.69$.</li></ol>
+<div class="verdict">Upper bound speedup ≈ 2.69: adding more processors beyond ~3 gives no benefit.</div></div>
+<details class="explain"><summary>Explain simply: why work ÷ span is the best possible speedup</summary><div>
+<p>Speedup is one-processor time ÷ $p$-processor time. The one-processor time is the work. The $p$-processor time can never drop below the span. So the speedup can never exceed work ÷ span, no matter how many processors you buy.</p>
+<div class="math-line">$$S_p = \frac{T(n,1)}{T(n,p)} \le \frac{T(n,1)}{T(n,\infty)}$$</div></div></details>
+
+<h3>Slide exercise Q5 (solved) <span class="src">p. 35</span></h3>
+<p><i>A parallel program has a work of <b>500 ms</b> and a span of <b>100 ms</b>, executed on a system with <b>5 processors</b>. T(n,p) is defined by both the work law and the span law.</i></p>
+<div class="worked"><div class="worked-title">🧮 Full solution</div>
+<ol class="steps">
+<li><b>1. Realistic?</b> <b>Yes.</b> The span is one chain inside the program, so it can never exceed the total work: 100 ≤ 500 ✓. Parallelism $= 500/100 = 5 &gt; 1$, so there is real parallel work to share.</li>
+<li><b>2a. Work law:</b> $T(n,p) \ge T(n,1)/p$ → $T(n,5) \ge 500/5 = 100$ ms.</li>
+<li><b>2b. Span law:</b> $T(n,p) \ge T(n,\infty)$ → $T(n,5) \ge 100$ ms.</li>
+<li><b>3. Minimum runtime:</b> $T(n,5) = \max(500/5,\ 100) = \max(100, 100) = 100$ ms. Both bounds meet: the 5 processors are perfectly matched to the program.</li>
+<li><b>4. Upper-bound speedup:</b> $500/100 = 5$. With 5 processors the speedup is already $500/100 = 5$, the maximum. With 10 processors: $\max(50, 100) = 100$ ms — no improvement.</li></ol>
+<div class="verdict">T(n,5) = 100 ms, maximum speedup = 5×; beyond 5 processors the span law dominates → diminishing returns (no further gain).</div></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect "work = W, span = S, p processors → minimum time?" (take the max of W/p and S), "what is the parallelism / upper-bound speedup?" (W/S), and T/F traps such as "span is the sum of all strand times" (that is work).</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
+<li>Swapping the two: work = <b>sum</b> of all strands; span = <b>longest path</b>.</li>
+<li>Taking the <b>min</b> instead of the <b>max</b> of the two bounds.</li>
+<li>Dividing the span by $p$ — the span never shrinks with more processors.</li>
+</ul></div>
+<div class="lab" data-lab="workSpan"></div>

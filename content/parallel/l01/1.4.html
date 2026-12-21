@@ -1,0 +1,72 @@
+<h3>Communication overhead <span class="src">p. 26</span></h3>
+<p>While parallel computation can <b>theoretically</b> speed up processing, the <b>communication overhead</b> (time processors spend exchanging data instead of computing) can <b>significantly limit this speedup</b>. It is therefore a <b>critical factor in parallel algorithm design</b>. The course handout on Blackboard illustrates this with <b>parallel matrix multiplication</b> (study its calculations).</p>
+<figure class="fig"><svg viewBox="0 0 600 190" width="600" role="img" aria-label="Bar chart: time split into compute and communication for 1, 2, 4 and 8 processors; compute shrinks but communication grows">
+<g font-size="11">
+<line x1="70" y1="20" x2="70" y2="160" class="s-line"/><line x1="70" y1="160" x2="580" y2="160" class="s-line"/>
+<text x="45" y="90" text-anchor="middle" transform="rotate(-90 45 90)">run time</text>
+<rect x="100" y="30" width="70" height="130" class="f-accent" opacity=".7"/><text x="135" y="178" text-anchor="middle">1 proc</text>
+<rect x="220" y="95" width="70" height="65" class="f-accent" opacity=".7"/><rect x="220" y="80" width="70" height="15" class="f-hot" opacity=".7"/><text x="255" y="178" text-anchor="middle">2 procs</text>
+<rect x="340" y="127" width="70" height="33" class="f-accent" opacity=".7"/><rect x="340" y="97" width="70" height="30" class="f-hot" opacity=".7"/><text x="375" y="178" text-anchor="middle">4 procs</text>
+<rect x="460" y="144" width="70" height="16" class="f-accent" opacity=".7"/><rect x="460" y="94" width="70" height="50" class="f-hot" opacity=".7"/><text x="495" y="178" text-anchor="middle">8 procs</text>
+<rect x="430" y="22" width="12" height="12" class="f-accent" opacity=".7"/><text x="448" y="32">computation</text>
+<rect x="430" y="42" width="12" height="12" class="f-hot" opacity=".7"/><text x="448" y="52">communication</text>
+</g></svg><figcaption>Illustration: splitting the work shrinks computation time, but the cost of exchanging data grows with more processors, so total time stops improving.</figcaption></figure>
+
+<h3>Theme 1: designing and writing parallel programs that scale <span class="src">p. 27</span></h3>
+<ol class="steps">
+<li><b>Decompose:</b> break a large task into smaller, <b>independent pieces</b> that can run simultaneously. Example: divide a large image into sections and process each in parallel.</li>
+<li><b>Assign:</b> distribute these tasks among the available processors so each has a specific job, <b>maximizing use of computational resources</b>. Example: different cores of a multi-core CPU work on different image sections at once.</li>
+<li><b>Communicate &amp; synchronize:</b> manage communication and synchronization between processors. Effective <b>communication</b> lets processors share data without significant delay; proper <b>synchronization</b> prevents conflicts and ensures consistency. Example: a processor that finishes its section may share results so the final image can be compiled.</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 640 150" width="640" role="img" aria-label="Pipeline: one image is decomposed into four tiles, tiles are assigned to four cores, results are communicated and combined into the final image">
+<g font-size="11">
+<rect x="10" y="40" width="90" height="70" rx="6" class="f-accent2" opacity=".35"/><text x="55" y="80" text-anchor="middle" font-weight="700">big image</text>
+<line x1="104" y1="75" x2="140" y2="75" class="s-line" stroke-width="2"/><polygon points="140,70 150,75 140,80" class="f-muted"/>
+<g><rect x="155" y="40" width="34" height="34" class="f-accent" opacity=".5"/><rect x="191" y="40" width="34" height="34" class="f-accent" opacity=".5"/><rect x="155" y="76" width="34" height="34" class="f-accent" opacity=".5"/><rect x="191" y="76" width="34" height="34" class="f-accent" opacity=".5"/></g>
+<text x="190" y="130" text-anchor="middle" font-weight="700">1. decompose</text>
+<line x1="230" y1="75" x2="266" y2="75" class="s-line" stroke-width="2"/><polygon points="266,70 276,75 266,80" class="f-muted"/>
+<g><rect x="282" y="22" width="110" height="22" rx="4" class="f-card"/><rect x="282" y="22" width="110" height="22" rx="4" fill="none" class="s-accent"/><text x="337" y="37" text-anchor="middle">core 1 ← tile 1</text>
+<rect x="282" y="48" width="110" height="22" rx="4" class="f-card"/><rect x="282" y="48" width="110" height="22" rx="4" fill="none" class="s-accent"/><text x="337" y="63" text-anchor="middle">core 2 ← tile 2</text>
+<rect x="282" y="74" width="110" height="22" rx="4" class="f-card"/><rect x="282" y="74" width="110" height="22" rx="4" fill="none" class="s-accent"/><text x="337" y="89" text-anchor="middle">core 3 ← tile 3</text>
+<rect x="282" y="100" width="110" height="22" rx="4" class="f-card"/><rect x="282" y="100" width="110" height="22" rx="4" fill="none" class="s-accent"/><text x="337" y="115" text-anchor="middle">core 4 ← tile 4</text></g>
+<text x="337" y="140" text-anchor="middle" font-weight="700">2. assign</text>
+<line x1="398" y1="75" x2="434" y2="75" class="s-line" stroke-width="2"/><polygon points="434,70 444,75 434,80" class="f-muted"/>
+<rect x="450" y="45" width="80" height="60" rx="6" class="f-warn" opacity=".35"/><text x="490" y="72" text-anchor="middle">share +</text><text x="490" y="86" text-anchor="middle">synchronize</text>
+<text x="490" y="130" text-anchor="middle" font-weight="700">3. communicate</text>
+<line x1="534" y1="75" x2="560" y2="75" class="s-line" stroke-width="2"/><polygon points="560,70 570,75 560,80" class="f-muted"/>
+<rect x="575" y="45" width="60" height="60" rx="6" class="f-accent2" opacity=".5"/><text x="605" y="72" text-anchor="middle">final</text><text x="605" y="86" text-anchor="middle">image</text>
+</g></svg><figcaption>The three steps of parallel thinking using the slide's image-processing example.</figcaption></figure>
+
+<h3>Theme 2: parallel computer hardware, how parallel computers work <span class="src">p. 28</span></h3>
+<p>Understanding the hardware is crucial for writing efficient parallel programs: this theme studies the <b>mechanisms used to implement abstractions efficiently</b>.</p>
+<div class="grid two">
+<div class="tile"><h4>Performance characteristics</h4><p>Each architecture has its own traits. <b>GPUs</b> excel at <b>massive parallelism with simple computations</b> (e.g. image processing); <b>CPUs</b> are better for tasks needing <b>complex logic and control flow</b>.</p></div>
+<div class="tile"><h4>Design trade-offs</h4><p>Balance <b>performance, convenience and cost</b>. Custom <b>supercomputers</b>: top performance but expensive and complex. <b>Cloud-based clusters</b>: more convenient and scalable but may offer lower performance.</p></div>
+</div>
+
+<h3>Theme 3: thinking about efficiency (fast ≠ efficient) <span class="src">p. 29</span></h3>
+<ul>
+<li>Efficiency is about more than speed: it means <b>making the best use of the hardware</b> to reach maximum performance with <b>minimal waste</b>.</li>
+<li>A program running <b>faster</b> on a parallel computer does <b>not necessarily</b> use the hardware efficiently. True efficiency = fully using the machine's capabilities without unnecessary resource consumption.</li>
+<li><b>Programmers</b> focus on optimal code; <b>hardware designers</b> focus on balanced system capabilities. Both matter.</li>
+</ul>
+<p>The slide asks: <b>is a 2× speedup on a computer with 10 processors a good result?</b> To answer, compare the speedup with the number of processors used:</p>
+<div class="formula">$$ S = \frac{T_1}{T_p} \qquad\qquad E = \frac{S}{p} $$</div>
+<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$T_1$</td><td>time (s)</td><td>run time on 1 processor</td></tr>
+<tr><td>$T_p$</td><td>time (s)</td><td>run time on $p$ processors</td></tr>
+<tr><td>$p$</td><td>integer</td><td>number of processors used</td></tr>
+<tr><td>$S$</td><td>ratio</td><td>speedup: how many times faster the parallel run is</td></tr>
+<tr><td>$E$</td><td>ratio (0–1, or %)</td><td>efficiency: the fraction of the processors' power doing useful work</td></tr>
+</tbody></table>
+<p><b>Boundary cases:</b> ideal (linear) speedup $S = p$ gives $E = 1$ (100%); $S = 1$ means no gain at all and $E = 1/p$; $S &lt; 1$ means the parallel version is <b>slower</b> than the sequential one. (The full speedup and efficiency material, with Amdahl's law, comes in Lecture 11.)</p>
+<div class="worked"><div class="worked-title">🧮 Worked example: the slide's question (2× on 10 processors)</div>
+<ol class="steps"><li><b>Given:</b> $S = 2$, $p = 10$.</li><li><b>Formula:</b> efficiency $E = S / p$.</li>
+<li><b>Substitute:</b> <div class="math-line">$$ E = \frac{2}{10} $$</div></li>
+<li><b>Compute:</b> $E = 0.2$, i.e. <b>20%</b>. Ideal would be $S = 10$.</li></ol>
+<div class="verdict">Answer: It is faster, but <b>not efficient</b>: 80% of the machine's capacity is wasted (e.g. by communication overhead, idle processors or poor load balance). Fast ≠ efficient.</div></div>
+<details class="explain"><summary>Explain simply: why 2× with 10 workers is disappointing</summary><div>
+<p>Imagine hiring 10 painters to paint a house and it gets done only twice as fast as with one painter. The job did finish sooner, but you are paying 10 people for the output of 2. Most of their time went to waiting, talking or getting in each other's way. That gap between "faster" and "worth the resources" is exactly what efficiency measures.</p></div></details>
+<div class="lab" data-lab="efficiency"></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect a T/F like "a program that runs faster in parallel is always using the hardware efficiently" (<b>false</b>), the three steps of Theme 1 (decompose → assign → communicate/synchronize), and "GPUs suit massive simple parallel work, CPUs suit complex control flow". An essay could ask you to explain "fast ≠ efficient" using the 2× on 10 processors example.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Dividing the wrong way: efficiency is speedup ÷ processors ($2/10$), not processors ÷ speedup.</li><li>Forgetting that communication overhead is part of the parallel run time, so adding processors can make it slower.</li></ul></div>

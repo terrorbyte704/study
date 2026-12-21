@@ -1,0 +1,110 @@
+<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>Expert systems are part of <b>CLO 2 (18 of 35 marks)</b>, the biggest block of the final. The 223 final alone asked <b>about nine MCQs</b> on this lecture plus a <b>3-mark MYCIN certainty-factor calculation</b> (223 Q32). Expect <b>3–5 MCQs plus one CF calculation or forward/backward chaining trace</b>.</p></div>
+
+<h3>🎯 How this chapter is examined</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
+<tr><td>Purpose of an ES, MYCIN domain</td><td>MCQ: simulate a human expert; MYCIN = <b>medical diagnosis</b></td><td>223 Q22, 223 Q20</td></tr>
+<tr><td>Limitations</td><td>MCQ "NOT a limitation": <b>fatigue</b></td><td>223 Q19</td></tr>
+<tr><td>Core components</td><td>MCQ: <b>knowledge base + inference engine</b>; what each does</td><td>223 Q16, Q18, Q21</td></tr>
+<tr><td>Team roles, phases</td><td>MCQ: <b>knowledge engineer</b> designs, builds, tests; objectives defined in <b>Specification</b></td><td>2023 Q9, Q&amp;A p. 4</td></tr>
+<tr><td>Rules</td><td>MCQ: <code>IF … THEN …</code> format; "winter → cold" is a <b>relation</b> rule</td><td>223 Q23, Q&amp;A p. 3</td></tr>
+<tr><td>MYCIN CF</td><td>Calculation: combine two rules for the same conclusion</td><td>223 Q32 (3 marks)</td></tr>
+<tr><td>Forward vs backward chaining</td><td>MCQ: forward = data-driven; backward = goal-driven, <b>diagnosis</b></td><td>223 Q17, 2024 Q21</td></tr>
+<tr><td>Meta-knowledge, meta-rule</td><td>MCQ: knowledge about the ES's own operation; rule about rules</td><td>2023 Q8, Q&amp;A p. 25</td></tr>
+<tr><td>ES vs DSS</td><td>MCQ: "data and models, semi-structured problems" = <b>DSS</b></td><td>Q&amp;A p. 24</td></tr>
+<tr><td>Chaining trace</td><td>Descriptive: firing order and working memory, or subgoal tree</td><td>likely (slide exercises 1–4)</td></tr>
+</tbody></table>
+
+<h3>🔑 Must-know in one line each</h3>
+<ul>
+<li>An <b>expert system</b> simulates a human expert's decisions with IF–THEN rules, keeping knowledge separate from control.</li>
+<li>Indispensable core: <b>knowledge base</b> (long-term facts and rules) + <b>inference engine</b> (the "brain" that applies rules).</li>
+<li>Other parts: user interface, <b>explanation facility</b> (how/why), <b>working memory</b> (facts of the current case), knowledge acquisition.</li>
+<li><b>Knowledge engineer</b> interviews the expert and designs, builds and tests the ES; the project manager keeps milestones.</li>
+<li>Phases: <b>Analysis → Specification → Development → Deployment</b> (deployment is a feedback loop).</li>
+<li><b>Verify</b> = building the product right; <b>validate</b> = building the right product.</li>
+<li>Limits: <b>brittleness</b>, <b>no meta-knowledge</b>, <b>knowledge bottleneck</b>. Fatigue is a human limit, not an ES limit.</li>
+<li>Famous ES: <b>MYCIN</b> (medicine, backward chaining), DENDRAL (chemistry), CADUCEUS (blood bacteria), EXSYS (ES tool).</li>
+<li><b>Meta-knowledge</b> = knowledge about the ES's own operation, scope and limits; a <b>meta-rule</b> is a rule about rules.</li>
+<li><b>DSS</b> helps decision makers use <b>data and models</b> for semi-structured or unstructured problems.</li>
+</ul>
+
+<h3>📐 Formula and procedures to write from memory</h3>
+<p>No formula sheet is given in this exam.</p>
+<div class="formula">$$CF_{\text{combined}} = CF_1 + CF_2 \times (1 - CF_1)$$</div>
+<div class="worked"><div class="worked-title">🧮 223 Q32: rules give disease X with $CF_1 = 0.8$ and $CF_2 = 0.6$</div>
+<ol class="steps">
+<li><b>Formula:</b> $CF = CF_1 + CF_2 (1 - CF_1)$</li>
+<li><b>Substitute:</b> $CF = 0.8 + 0.6 \times (1 - 0.8) = 0.8 + 0.6 \times 0.2$</li>
+<li><b>Compute:</b> $0.8 + 0.12 = 0.92$</li>
+</ol>
+<div class="verdict">Combined CF = 0.92 (92 %). Check also $(0.6, 0.4) \to 0.76$ and $(0.7, 0.5) \to 0.85$. The result never exceeds 1.</div></div>
+<ol class="steps">
+<li><b>Forward chaining:</b> write $\text{WM}_0$; scan R1, R2, … in order; fire a rule only if <b>all</b> its IF parts are in WM; add its THEN fact; repeat until a full scan fires nothing.</li>
+<li><b>Backward chaining:</b> start at the goal; pick a rule whose THEN is the goal; its IF parts become subgoals; a known fact is ✓; if a subgoal is neither a fact nor any rule's conclusion, that rule fails, so <b>backtrack</b> to another rule with the same conclusion.</li>
+<li><b>Conflict resolution:</b> (1) highest priority, (2) most specific (longest match, most conditions), (3) most recent data.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Exercise 1 (facts $\{H, K\}$; R1 A→E, R2 B→D, R3 H→A, R4 E,G→C, R5 E,K→B, R6 D,E,K→C)</div>
+<ul>
+<li><b>Forward:</b> R3 (A) → R1 (E) → R5 (B) → R2 (D) → R6 (C). Final WM $\{A, B, C, D, E, H, K\}$.</li>
+<li><b>Backward:</b> C via R4 fails (G is not a fact and no rule concludes G) → backtrack to R6 → D (R2) → B (R5) → E (R1) → A (R3) → H ✓.</li>
+</ul>
+<div class="verdict">C is inferred both ways, using the same five rules R3, R1, R5, R2, R6.</div></div>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr></thead><tbody>
+<tr><td>Direction</td><td>Data-driven, data → goal (bottom-up)</td><td>Goal-driven / hypothesis-driven, goal → data (top-down)</td></tr>
+<tr><td>Starts from</td><td>Known facts in working memory</td><td>Desired conclusion</td></tr>
+<tr><td>Best for</td><td>Finding all possible outcomes</td><td>Proving one goal; <b>diagnosis</b> (MYCIN)</td></tr>
+<tr><td>Efficiency</td><td>May fire rules not needed for the goal</td><td>Examines only relevant rules; backtracks on dead ends</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Conventional program</th><th>Expert system</th></tr></thead><tbody>
+<tr><td>Control</td><td>Knowledge and control integrated; algorithmic, sequential</td><td>Knowledge separate from control; rules + inference</td></tr>
+<tr><td>Input / modification</td><td>Complete input; hard to modify</td><td>Can be incomplete; symbolic; easy, incremental changes</td></tr>
+<tr><td>Output</td><td>Final optimal result</td><td>Acceptable recommendation, with explanation</td></tr>
+</tbody></table>
+
+<h3>⚠️ Traps and True/False flips</h3>
+<table class="compare"><thead><tr><th>Wrong statement (marked False)</th><th>Correct version</th></tr></thead><tbody>
+<tr><td>Fatigue is a limitation of expert systems.</td><td>Fatigue affects humans; ES limits are brittleness, no meta-knowledge, knowledge bottleneck.</td></tr>
+<tr><td>Verification asks "am I building the right product?"</td><td>That is <b>validation</b>; verification asks "am I building the product right?"</td></tr>
+<tr><td>Forward chaining examines only rules relevant to one goal.</td><td>That is backward chaining; forward chaining may fire unrelated rules.</td></tr>
+<tr><td>Combined CF = $CF_1 + CF_2$ (e.g. 1.4).</td><td>$CF_1 + CF_2 (1 - CF_1)$; never above 1.</td></tr>
+<tr><td>"Most specific" picks the shortest rule.</td><td>It picks the <b>longest</b> matching rule (most conditions).</td></tr>
+<tr><td>Every intelligent agent is an expert system.</td><td>Every ES is an intelligent agent, not the reverse.</td></tr>
+<tr><td>"Data and models for semi-structured problems" describes an ES.</td><td>That is a <b>Decision Support System</b>.</td></tr>
+<tr><td>Objectives, inputs and outputs are set in the Analysis phase.</td><td>They are set in <b>Specification</b>; Analysis asks whether an ES is the answer.</td></tr>
+</tbody></table>
+
+<h3>✍️ Answer templates</h3>
+<details class="explain" open><summary>"Compare forward and backward chaining and name the conflict-resolution strategies" (3–4 marks)</summary><div>
+<ul>
+<li>Forward: data-driven, starts from known facts, best for finding all outcomes, may fire unneeded rules.</li>
+<li>Backward: goal-driven, starts from a hypothesis, best for diagnosis (MYCIN), examines only relevant rules.</li>
+<li>Conflict set = several rules match at once. Pick by (1) highest priority, (2) most specific (longest), (3) most recent data.</li>
+</ul></div></details>
+<details class="explain"><summary>"Backward-chain to prove Discomfort from facts {Fever, SoreThroat}" (4 marks)</summary><div>
+<ul>
+<li>Goal Discomfort matches R4 (Headache → Discomfort) → subgoal Headache.</li>
+<li>Headache matches R3 (Flu → Headache) → subgoal Flu.</li>
+<li>Flu matches R1 (Fever ∧ SoreThroat → Flu) → subgoals Fever, SoreThroat: both known facts ✓.</li>
+<li>Unwind R1 → R3 → R4: Discomfort is proved. R2 (Cold) is never examined because no subgoal needs it.</li>
+</ul></div></details>
+<details class="explain"><summary>"Name the four ES development phases" (2 marks)</summary><div>
+<ul>
+<li><b>Analysis:</b> is an ES the right solution?</li>
+<li><b>Specification:</b> objectives, inputs, outputs, inference methodology.</li>
+<li><b>Development:</b> acquire knowledge, build the KB, verify and validate.</li>
+<li><b>Deployment:</b> a loop of use → feedback → fix and update → redevelop, because knowledge keeps changing.</li>
+</ul></div></details>
+
+<h3>✅ 60-second checklist</h3>
+<ul>
+<li>$CF = CF_1 + CF_2(1 - CF_1)$; $0.8, 0.6 \to 0.92$.</li>
+<li>Core = KB + inference engine; working memory holds the current case.</li>
+<li>Knowledge engineer builds and tests; Specification sets objectives.</li>
+<li>Forward = data-driven; backward = goal-driven, diagnosis.</li>
+<li>Fire an AND rule only when every premise is known.</li>
+<li>In backward chaining, backtrack to the next rule with the same conclusion.</li>
+<li>Fatigue is not an ES limitation; MYCIN = medicine.</li>
+<li>Meta-knowledge = about itself; DSS = data and models.</li>
+</ul>

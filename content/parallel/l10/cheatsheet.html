@@ -1,0 +1,33 @@
+<h3>Types of parallelism</h3>
+<table class="compare"><thead><tr><th>Type</th><th>Idea</th><th>Example / OpenMP</th></tr></thead><tbody>
+<tr><td>Bit-level</td><td>More bits per operation (word size)</td><td>16-bit add: 2 instr. on 8-bit CPU, 1 on 16-bit CPU</td></tr>
+<tr><td>Instruction-level (ILP)</td><td>Several instructions in the pipeline at once</td><td>pipelining, superscalar, out-of-order (not directly used by OpenMP)</td></tr>
+<tr><td>Task</td><td>Different tasks concurrently</td><td><code>parallel sections</code> / <code>section</code></td></tr>
+<tr><td>Data (DLP)</td><td>Same operation, different data</td><td><code>parallel for</code>; array sum split in halves</td></tr>
+</tbody></table>
+<p>ILP benefits: throughput ↑ / time ↓, better use of multi-core, scales with data size. Pipeline stages: IF, ID, EX, MA, WB.</p>
+
+<h3>Scheduling theory</h3>
+<p>Scheduling = assigning tasks to processors in an order / at times. Almost any scheduling is <b>NP-hard</b> → seek quick, reasonably good solutions. Static = before run (<code>static</code>); dynamic = during run (<code>dynamic</code>); self-scheduling = processors choose next task (<code>guided</code>).</p>
+
+<h3>Static vs dynamic vs guided</h3>
+<table class="compare"><thead><tr><th></th><th>Static</th><th>Dynamic</th><th>Guided</th></tr></thead><tbody>
+<tr><td>Overhead</td><td>Low</td><td>Higher</td><td>Moderate–high</td></tr>
+<tr><td>Balance</td><td>May be highly imbalanced</td><td>Reduces imbalance</td><td>Efficient with big initial load</td></tr>
+<tr><td>Best for</td><td>Uniform iterations</td><td>Unpredictable / variable work</td><td>Heavy start, lighter end</td></tr>
+<tr><td>Default chunk</td><td>$\lceil N/T \rceil$</td><td>1</td><td>min ≈ $N/(2T)$</td></tr>
+<tr><td>Downside</td><td>Imbalance</td><td>Sync cost (shared queue)</td><td>Hard to predict</td></tr>
+</tbody></table>
+
+<h3>Tracing rules</h3>
+<div class="formula">$$\text{static: thread}(i) = \left\lfloor i/\text{chunk} \right\rfloor \bmod T$$</div>
+<ul>
+<li>Last chunk takes the leftovers (16 its, chunk 6 → 6, 6, 4).</li>
+<li>chunk ≥ N → one chunk → one working thread (static: thread 0; dynamic/guided: any one).</li>
+<li>Dynamic: same chunks, but a free thread takes the next one → ids vary per run.</li>
+<li><code>ordered</code> + <code>#pragma omp ordered</code> → prints in iteration order. <code>private(tid)</code> → own copy per thread.</li>
+<li>Shared <code>v = i</code> in parallel loop → final v = <b>last iteration of some thread</b> (static,6, 3 threads, 16 its → 5, 11, 15).</li>
+</ul>
+
+<h3>Benchmark (p. 24)</h3>
+<p>1,000,000 ones, <code>reduction(+:sum)</code>, chunk 100,000 for static/dynamic/guided, timed with <code>omp_get_wtime()</code>. Uniform work → static has least overhead.</p>
