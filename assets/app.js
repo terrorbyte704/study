@@ -624,6 +624,19 @@
     const sub = subId || null;
     let shown = 20;
     const lec = BUILT.find((l) => l.id === f.lec);
+    const nextLec = lec ? BUILT[BUILT.indexOf(lec) + 1] : null;
+    const prevLec = lec ? BUILT[BUILT.indexOf(lec) - 1] : null;
+    const nextHref = nextLec ? `#/learn/${nextLec.id}/${nextLec.subs[0].id}` : "#/sim";
+    const nextLabel = nextLec ? `Next: Lecture ${nextLec.n} · ${esc(nextLec.title)} →` : "🎯 Final exam simulator →";
+    function lecNav() {
+      if (!lec) return "";
+      const back = sub ? `<a class="btn" href="#/practice/${lec.id}">← All Lecture ${lec.n} questions</a>`
+        : prevLec && prevLec.qs ? `<a class="btn" href="#/practice/${prevLec.id}">← Lecture ${prevLec.n} quiz</a>` : "";
+      return `<div class="lesson-nav no-print">${back}
+        <a class="btn" href="#/learn/${lec.id}/${lec.subs[0].id}">📖 Lecture ${lec.n} lessons</a>
+        ${lec.rv ? `<a class="btn" href="#/review/${lec.id}">⚡ Lecture ${lec.n} review</a>` : ""}
+        <span class="spacer"></span><a class="btn primary" href="${nextHref}">${nextLabel}</a></div>`;
+    }
     function list() {
       const A = SH.quiz.answers(), F = SH.quiz.flags();
       return allQuestions().filter(({ q, l }) =>
@@ -638,7 +651,8 @@
       view.innerHTML = `<div class="hero"><div><div class="crumb">${lec ? "Lecture " + lec.n + " · " + esc(lec.title) : esc(S.name)}</div>
           <h1>${lec ? `🎯 Lecture ${lec.n} mastery exam${sub ? " · " + esc(sub) : ""}` : "🔥 Practice bank"}</h1></div>
           <div class="row"><span class="muted" id="qstats"></span>
-          <button class="btn small" id="qReset">↺ Reset answers in this list</button></div></div>
+          <button class="btn small" id="qReset">↺ Reset answers in this list</button>
+          ${lec && !sub ? `<a class="btn small primary no-print" href="${nextHref}">${nextLec ? `Next lecture (${nextLec.n}) →` : "Exam simulator →"}</a>` : ""}</div></div>
         <div class="filters no-print">
           <select id="fLec">${opt("lec", "all", "All lectures")}${BUILT.filter((l) => l.qs).map((l) => opt("lec", l.id, `Lecture ${l.n}: ${esc(l.title)} (${l.qs})`)).join("")}</select>
           <select id="fType">${opt("type", "all", "All formats")}${Object.entries(QTYPES).map(([k, v]) => opt("type", k, v)).join("")}</select>
@@ -648,7 +662,8 @@
           <span class="faint" style="font-size:.85rem">${items.length} question${items.length === 1 ? "" : "s"} · click an option again to undo</span></div>
         ${items.length ? `<div class="qlist">${items.slice(0, shown).map((it, k) => SH.quiz.html(it.q, k + 1, { showWhere: whereOf(it) })).join("")}</div>
           ${items.length > shown ? `<div style="text-align:center;margin-top:1.2rem"><button class="btn" id="qMore">Show ${Math.min(20, items.length - shown)} more (${items.length - shown} left)</button></div>` : ""}`
-          : '<div class="empty"><div class="big">🎉</div>No questions match these filters.</div>'}`;
+          : '<div class="empty"><div class="big">🎉</div>No questions match these filters.</div>'}
+        ${lecNav()}`;
       const stats = $("#qstats");
       stats._calc = () => { const A = SH.quiz.answers(); const done = items.filter((it) => A[it.q.id]); const ok = done.filter((it) => A[it.q.id].ok === true).length; return `${done.length}/${items.length} answered · ${ok} correct`; };
       updateQStats();
