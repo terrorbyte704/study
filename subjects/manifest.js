@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-22T19:03",
+ "built": "2026-12-22T19:47",
  "subjects": [
   {
    "id": "data-mining",
@@ -763,7 +763,7 @@ window.SH_MANIFEST={
      "title": "Informed Search Algorithms",
      "inExam": true,
      "built": true,
-     "v": "9f6666fd",
+     "v": "a2b36a43",
      "subs": [
       {
        "id": "5.1",
@@ -2633,5 +2633,5 @@ window.SH_MANIFEST={
    ]
   }
  ],
- "v": "a27dc2a6"
+ "v": "f3a4266a"
 };
