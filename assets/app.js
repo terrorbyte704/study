@@ -1,5 +1,5 @@
 /* Study Hub — subject page engine.
-   Routes (hash): #/  overview · #/learn/<lec>/<sub|all> · #/cards · #/cheat · #/review/<lec|all> · #/bookmarks · #/practice · #/sim */
+   Routes (hash): #/  overview · #/learn/<lec>/<sub>[/~section]  (layout: one sub-lesson per page, or whole lecture — remembered) · #/cards · #/cheat · #/review/<lec|all> · #/bookmarks · #/practice · #/sim */
 (function () {
   const SH = window.SH, esc = SH.esc;
   const $ = (s, r = document) => r.querySelector(s);
@@ -265,12 +265,16 @@
         <div class="ld-head"><span class="num">${l.n}</span><span>${esc(l.title)}</span><span class="meta">${subsDone}/${l.subs.length}</span></div>
         <div class="ld-subs">${l.subs.map((x) => `<a class="ld-sub ${isCur && r.b === x.id ? "cur" : ""}" href="#/learn/${l.id}/${x.id}">
           <span class="ok">${done[l.id + "/" + x.id] ? "✓" : ""}</span><span class="tdot ${x.tier}" title="Tier ${x.tier}"></span><span>${esc(x.id)} ${esc(x.title)}</span></a>`).join("")}
-          <a class="ld-sub" href="#/learn/${l.id}/all"><span class="ok"></span><span>📜 Whole lecture on one page</span></a>
           ${l.rv ? `<a class="ld-sub" href="#/review/${l.id}"><span class="ok"></span><span>⚡ Lecture ${l.n} chapter review</span></a>` : ""}
           ${l.qs ? `<a class="ld-sub" href="#/practice/${l.id}"><span class="ok"></span><span>🎯 Lecture ${l.n} Final Quiz (${l.qs} Qs)</span></a>` : ""}</div></div>`;
     }).join("") + `<div class="faint" style="font-size:.75rem;padding:.5rem .6rem 0"><span class="tdot A"></span> A = high-yield · <span class="tdot B"></span> B = core · <span class="tdot C"></span> C = know briefly</div>`;
     $$(".ld-lec[data-lec] .ld-head", lecDrawer).forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
-    $$(".ld-sub", lecDrawer).forEach((a) => a.addEventListener("click", () => closeDrawers()));
+    $$(".ld-sub", lecDrawer).forEach((a) => a.addEventListener("click", (e) => {
+      closeDrawers();
+      /* same lecture already open on one page: scroll there even if the address is unchanged */
+      const m = (a.getAttribute("href") || "").match(/^#\/learn\/([^/]+)\/([^/]+)$/), L = view._learn;
+      if (m && L && L.whole && L.lec === m[1]) { e.preventDefault(); L.go(decodeURIComponent(m[2]), null, true); }
+    }));
   }
 
   function updateProgress() {
@@ -287,6 +291,10 @@
   async function route() {
     closeDrawers();
     const r = parse();
+    /* whole-lecture page already showing this lecture: just scroll to the sub-lesson (labs keep their state) */
+    const L = view._learn;
+    if (r.mode === "learn" && L && L.whole && wholeMode && L.lec === r.a && r.b && r.b !== "all") { L.go(r.b, r.c, true); navDir = null; return; }
+    view._learn = null; view._onScroll = null; view.classList.remove("learn-whole");
     if (window.SH.quiz && r.mode !== "sim") SH.quiz.useStore(SID + ":qa", false);
     if (simTimer && r.mode !== "sim") { clearInterval(simTimer); simTimer = null; }
     if (ovTimer && r.mode !== "overview") { clearInterval(ovTimer); ovTimer = null; }
@@ -363,7 +371,7 @@
           <div class="row" style="font-size:.78rem;gap:.8rem"><span><span class="tdot A"></span> ${t.A} A</span><span><span class="tdot B"></span> ${t.B} B</span><span><span class="tdot C"></span> ${t.C} C</span><span class="faint">${l.subs.length} sub-lessons · ${(l.cards || []).length} cards</span></div>
           <div class="bar"><i style="width:${pc}%"></i></div>
           <div class="lc-foot"><a class="btn small primary" href="#/learn/${l.id}/${(l.subs.find((x) => !done[l.id + "/" + x.id]) || l.subs[0]).id}">${dn ? (dn === l.subs.length ? "Review" : "Continue") : "Start"}</a>
-            <a class="btn small" href="#/learn/${l.id}/all">Whole lecture</a>${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.qs ? `<a class="btn small" href="#/practice/${l.id}">🎯 ${l.qs} Qs</a>` : ""}<span class="spacer"></span><span class="faint" style="font-size:.8rem">${dn}/${l.subs.length}</span></div></div>`;
+${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.qs ? `<a class="btn small" href="#/practice/${l.id}">🎯 ${l.qs} Qs</a>` : ""}<span class="spacer"></span><span class="faint" style="font-size:.8rem">${dn}/${l.subs.length}</span></div></div>`;
       }).join("")}</div>
       ${hy.length ? `<h2>🔥 High-yield sub-lessons (tier A)</h2><div class="panel"><ol class="hy-list">${hy.map(({ l, x }) =>
         `<li><a href="#/learn/${l.id}/${x.id}">${esc(x.id)} ${esc(x.title)}</a> ${done[l.id + "/" + x.id] ? "✓" : ""}</li>`).join("")}</ol></div>` : ""}`;
@@ -378,6 +386,25 @@
   }
 
   /* ---------------- learn ---------------- */
+  /* Two layouts, switched by one button and remembered: one sub-lesson per page, or the whole lecture on one
+     scrolling page. In whole-lecture mode the hash still names the sub-lesson in view (#/learn/<lec>/<sub>), so
+     every link, bookmark and "continue" lands on that sub-lesson's section. Each sub-lesson ends with its
+     concept-check questions laid out left to right. */
+  let wholeMode = SH.store.get("wholeLec", false);
+  const topOffset = () => {
+    const tb = $("#topbar"), nav = view.classList.contains("learn-whole") ? $(".sub-chips", view) : null;
+    return (tb ? tb.offsetHeight : 0) + (nav ? nav.offsetHeight : 0);
+  };
+  function scrollToEl(el, smooth) {
+    const y = el.getBoundingClientRect().top + window.scrollY - topOffset() - 10;
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
+  }
+  let scrollRaf = false;
+  window.addEventListener("scroll", () => {
+    if (!view._onScroll || scrollRaf) return;
+    scrollRaf = true; requestAnimationFrame(() => { scrollRaf = false; if (view._onScroll) view._onScroll(); });
+  }, { passive: true });
+
   async function viewLearn(lecId, subId, cls, secSlug) {
     const lec = BUILT.find((l) => l.id === lecId) || BUILT[0];
     if (!lec) { view.className = cls; view.innerHTML = '<div class="empty"><div class="big">⏳</div>No lectures built yet.</div>'; return; }
@@ -385,74 +412,155 @@
     view.innerHTML = '<div class="empty">Loading…</div>';
     const D = await loadLecture(lec.id);
     const subs = D.sublessons, lecIdx = BUILT.indexOf(lec);
-    const whole = subId === "all";
-    const sub = whole ? null : subs.find((s) => s.id === subId) || subs[0];
-    if (sub) SH.store.set(K("last"), { lec: lec.id, sub: sub.id });
-    const i = sub ? subs.indexOf(sub) : -1;
-    const prev = sub ? (i > 0 ? `#/learn/${lec.id}/${subs[i - 1].id}` : lecIdx > 0 ? `#/learn/${BUILT[lecIdx - 1].id}/${BUILT[lecIdx - 1].subs[BUILT[lecIdx - 1].subs.length - 1].id}` : null) : null;
-    const nextLec = BUILT[lecIdx + 1];
-    const next = sub ? (i < subs.length - 1 ? `#/learn/${lec.id}/${subs[i + 1].id}` : (D.questions || []).length ? `#/practice/${lec.id}` : nextLec ? `#/learn/${nextLec.id}/${nextLec.subs[0].id}` : "#/") : null;
-    const lastSub = sub && i === subs.length - 1;
+    let fromTop = false;
+    if (subId === "all") { /* old "whole lecture" links: switch the layout on and start at the top */
+      wholeMode = true; SH.store.set("wholeLec", true); fromTop = true;
+      subId = subs[0].id; secSlug = null;
+      history.replaceState(null, "", `#/learn/${lec.id}/${subId}`);
+    }
+    const whole = wholeMode;
+    const sub = subs.find((s) => s.id === subId) || subs[0];
+    SH.store.set(K("last"), { lec: lec.id, sub: sub.id });
+    const i = subs.indexOf(sub);
+    const prevLec = BUILT[lecIdx - 1], nextLec = BUILT[lecIdx + 1];
     const lecHasQs = (D.questions || []).length > 0;
-    const nextLabel = lastSub ? (lecHasQs ? `Mark complete & take the Lecture ${lec.n} mastery exam →` : nextLec ? `Mark complete & start Lecture ${nextLec.n} →` : "Mark complete & finish →") : "Mark complete & next lesson →";
-    const hideComp = SH.store.get("hideCompanion", false);
-    const myQs = sub ? (D.questions || []).filter((q) => q.sub === sub.id).sort((a, b) => qRank(a) - qRank(b)) : [];
-    const hasComp = !whole && myQs.length > 0;
-    const isDone = sub && done[lec.id + "/" + sub.id];
+    const afterHref = lecHasQs ? `#/practice/${lec.id}` : nextLec ? `#/learn/${nextLec.id}/${nextLec.subs[0].id}` : "#/";
+    const afterLabel = lecHasQs ? `Mark complete & take the Lecture ${lec.n} final quiz →` : nextLec ? `Mark complete & start Lecture ${nextLec.n} →` : "Mark complete & finish →";
+    const prev = i > 0 ? `#/learn/${lec.id}/${subs[i - 1].id}` : prevLec ? `#/learn/${prevLec.id}/${prevLec.subs[prevLec.subs.length - 1].id}` : null;
+    const next = i < subs.length - 1 ? `#/learn/${lec.id}/${subs[i + 1].id}` : afterHref;
+    const nextLabel = i === subs.length - 1 ? afterLabel : "Mark complete & next lesson →";
+    const isDone = (s) => !!done[lec.id + "/" + s.id];
 
     const subHtml = (s) => { const bk = BM.has(`sub:${lec.id}/${s.id}`);
       return `<div class="sub-body" data-sub="${esc(s.id)}"><div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="tier ${s.tier}"><span class="tdot ${s.tier}"></span>Tier ${s.tier}</span>
         <span class="pages-ref">Slides ${esc(fmtPages(s.pages))}</span><span class="spacer"></span>
         <button class="btn small bm-sub no-print ${bk ? "on" : ""}" data-bmsub="${esc(s.id)}" title="Bookmark this sub-lesson">🔖 ${bk ? "Bookmarked" : "Bookmark"}</button></div>
       <h2 class="sub-title">${esc(s.id)} · ${esc(s.title)}</h2>${s.html}</div>`; };
+    /* concept check: the sub-lesson's questions (past finals first), side by side */
+    const QMAX = 4;
+    const qBlock = (s) => {
+      const qs = (D.questions || []).filter((q) => q.sub === s.id).sort((a, b) => qRank(a) - qRank(b));
+      if (!qs.length) return "";
+      return `<div class="sub-qs no-print"><div class="sub-qs-head"><b>🧪 Concept check · ${esc(s.id)}</b>
+          <span class="faint">${qs.length > QMAX ? `${QMAX} of ${qs.length} questions` : `${qs.length} question${qs.length > 1 ? "s" : ""}`}</span><span class="spacer"></span>
+          ${qs.length > QMAX ? `<a class="btn small" href="#/practice/${lec.id}/${s.id}">All ${qs.length} questions for ${esc(s.id)} →</a>` : ""}</div>
+        <div class="qgrid">${qs.slice(0, QMAX).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div></div>`;
+    };
+    const doneBtn = (s) => `<button class="btn ${isDone(s) ? "on" : ""}" data-done="${esc(s.id)}">${isDone(s) ? "✓ Completed (undo)" : "✓ Mark complete only"}</button>`;
+    const endNav = (s, k) => {
+      const nx = subs[k + 1];
+      return `<div class="lesson-nav sub-end">${doneBtn(s)}
+        ${nx ? `<button class="btn primary" data-donenext="${esc(s.id)}">✅ Mark complete & next: ${esc(nx.id)} ${esc(nx.title)} ↓</button>`
+          : `<a class="btn primary" href="${afterHref}" data-donelink="${esc(s.id)}">✅ ${afterLabel}</a>`}</div>`;
+    };
 
     view.innerHTML = `
       <div class="lesson-head"><div><div class="crumb">Lecture ${lec.n} · ${esc(D.sources.join(" + "))}</div>
         <h1 style="margin:.1em 0 0">${esc(D.title)}</h1></div><span class="spacer"></span>
+        <button class="btn small ${whole ? "on" : ""}" id="btnWhole" title="${whole ? "Go back to one sub-lesson per page" : "Show every sub-lesson of this lecture on one page, starting where you are"}">${whole ? "📄 One sub-lesson per page" : "📜 Show whole lecture"}</button>
         <button class="btn small" id="btnExplain" title="Open or close every ➕ explanation on this page">➕ Expand all explanations</button>
-        ${hasComp ? `<button class="btn small hide-sm" id="btnComp">${hideComp ? "◧ Show side panel" : "◨ Hide side panel"}</button>` : ""}
         ${D.inExam === false ? '<span class="badge hot">Not in the final</span>' : ""}</div>
-      <nav class="sub-chips">${subs.map((s) => `<a class="chip ${sub && s.id === sub.id ? "cur" : ""} ${done[lec.id + "/" + s.id] ? "done" : ""}" href="#/learn/${lec.id}/${s.id}"><span class="tdot ${s.tier}"></span>${esc(s.id)} ${esc(s.title)}</a>`).join("")}
-        <a class="chip ${whole ? "cur" : ""}" href="#/learn/${lec.id}/all">📜 Whole lecture</a>
+      <nav class="sub-chips">${whole ? `<button class="chip chip-btn" id="btnWhole2" title="Go back to one sub-lesson per page">📄 One per page</button>` : ""}${subs.map((s) => `<a class="chip ${s.id === sub.id ? "cur" : ""} ${isDone(s) ? "done" : ""}" data-chip="${esc(s.id)}" href="#/learn/${lec.id}/${s.id}"><span class="tdot ${s.tier}"></span>${esc(s.id)} ${esc(s.title)}</a>`).join("")}
         ${lec.rv ? `<a class="chip" href="#/review/${lec.id}">⚡ Lecture ${lec.n} review</a>` : ""}
         ${lecHasQs ? `<a class="chip" href="#/practice/${lec.id}">🎯 Lecture ${lec.n} Final Quiz (${D.questions.length} Qs)</a>` : ""}</nav>
-      <div class="learn-grid ${!hasComp || hideComp ? "wide" : ""}">
-        <article class="article" id="article">
-          ${whole ? (D.summary ? `<div class="callout note"><div class="callout-title">📝 Lecture summary</div><p>${D.summary}</p></div>` : "") + subs.map((s, k) => `<section class="${k ? "whole-sub" : ""}">${subHtml(s)}</section>`).join("") : subHtml(sub)}
-          ${sub ? `<div class="lesson-nav">
+      <article class="article" id="article">
+        ${whole ? (D.summary ? `<div class="callout note"><div class="callout-title">📝 Lecture summary</div><p>${D.summary}</p></div>` : "")
+            + subs.map((s, k) => `<section class="whole-sec ${k ? "whole-sub" : ""}" data-sec="${esc(s.id)}">${subHtml(s)}${qBlock(s)}${endNav(s, k)}</section>`).join("")
+            + `<div class="lesson-nav lec-end">${prevLec ? `<a class="btn" href="#/learn/${prevLec.id}/${prevLec.subs[0].id}">← Lecture ${prevLec.n}</a>` : ""}
+                ${lecHasQs ? `<a class="btn" href="#/practice/${lec.id}">🎯 Lecture ${lec.n} Final Quiz</a>` : ""}
+                ${nextLec ? `<a class="btn primary" href="#/learn/${nextLec.id}/${nextLec.subs[0].id}">Lecture ${nextLec.n} · ${esc(nextLec.title)} →</a>` : ""}</div>`
+          : `${subHtml(sub)}${qBlock(sub)}<div class="lesson-nav">
             ${prev ? `<a class="btn" href="${prev}" data-dir="prev">← Prev</a>` : ""}
-            <button class="btn ${isDone ? "on" : ""}" id="btnDone">${isDone ? "✓ Completed (undo)" : "✓ Mark complete only"}</button>
-            <a class="btn primary" href="${next}" id="btnNext" data-dir="next">✅ ${nextLabel}</a></div>` : ""}
-        </article>
-        ${hasComp && !hideComp ? `<aside class="companion">
-          <div class="panel"><h3>🧪 Concept check · ${myQs.length} question${myQs.length > 1 ? "s" : ""}</h3><div class="qlist">${myQs.slice(0, 4).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div>
-            ${myQs.length > 4 ? `<a class="btn small" style="margin-top:.8rem" href="#/practice/${lec.id}/${sub.id}">All ${myQs.length} questions for ${esc(sub.id)} →</a>` : ""}</div>
-        </aside>` : ""}
-      </div>`;
+            ${doneBtn(sub)}
+            <a class="btn primary" href="${next}" id="btnNext" data-dir="next">✅ ${nextLabel}</a></div>`}
+      </article>`;
+    view.classList.toggle("learn-whole", whole);
 
-    enhance($("#article"), D);
-    $$(".sub-body", $("#article")).forEach((sb) => addSectionBookmarks(sb, "sec", lec, sb.dataset.sub));
-    $$(".bm-sub", $("#article")).forEach((b) => (b.onclick = () => {
+    const art = $("#article");
+    enhance(art, D);
+    $$(".sub-body", art).forEach((sb) => addSectionBookmarks(sb, "sec", lec, sb.dataset.sub));
+    $$(".bm-sub", art).forEach((b) => (b.onclick = () => {
       const s = subs.find((x) => x.id === b.dataset.bmsub);
       const on = BM.toggle(`sub:${lec.id}/${s.id}`, { type: "sub", lec: lec.id, sub: s.id, title: s.title });
       b.classList.toggle("on", on); b.textContent = on ? "🔖 Bookmarked" : "🔖 Bookmark";
     }));
-    const comp = $(".companion"); if (comp) typeset(comp);
     $$("[data-dir]").forEach((a) => a.addEventListener("click", () => (navDir = a.dataset.dir)));
-    const bc = $("#btnComp"); if (bc) bc.onclick = () => { SH.store.set("hideCompanion", !hideComp); route(); };
-    const be = $("#btnExplain"), exps = $$("details.explain", $("#article"));
+    const be = $("#btnExplain"), exps = $$("details.explain", art);
     exps.forEach((d) => d.addEventListener("toggle", () => { if (d.open) typeset(d); }));
-    if (be) {
-      if (!exps.length) be.remove();
-      else be.onclick = () => { const open = !exps.every((d) => d.open); exps.forEach((d) => { d.open = open; if (open) typeset(d); }); be.textContent = open ? "➖ Collapse all explanations" : "➕ Expand all explanations"; };
-    }
-    if (sub) {
-      $("#btnDone").onclick = () => { const k = lec.id + "/" + sub.id; if (done[k]) delete done[k]; else done[k] = true; SH.store.set(K("done"), done); route(); };
+    if (!exps.length) be.remove();
+    else be.onclick = () => { const open = !exps.every((d) => d.open); exps.forEach((d) => { d.open = open; if (open) typeset(d); }); be.textContent = open ? "➖ Collapse all explanations" : "➕ Expand all explanations"; };
+
+    /* completion: update buttons, chip ticks and the progress bar in place (no re-render, labs keep their state) */
+    const setDone = (id, on) => {
+      const k = lec.id + "/" + id; if (on) done[k] = true; else delete done[k];
+      SH.store.set(K("done"), done); updateProgress();
+      $$(`[data-done="${CSS.escape(id)}"]`, art).forEach((b) => { b.classList.toggle("on", on); b.textContent = on ? "✓ Completed (undo)" : "✓ Mark complete only"; });
+      const c = $(`.chip[data-chip="${CSS.escape(id)}"]`, view); if (c) c.classList.toggle("done", on);
+    };
+    $$("[data-done]", art).forEach((b) => (b.onclick = () => setDone(b.dataset.done, !done[lec.id + "/" + b.dataset.done])));
+    $$("[data-donelink]", art).forEach((a) => a.addEventListener("click", () => setDone(a.dataset.donelink, true)));
+    if (!whole) {
       $("#btnNext").addEventListener("click", () => { done[lec.id + "/" + sub.id] = true; SH.store.set(K("done"), done); });
     }
-    const chip = $(".chip.cur"); if (chip) chip.scrollIntoView({ block: "nearest", inline: "center" });
-    window.scrollTo({ top: 0 });
-    if (secSlug) jumpToSection((sub && $(`.sub-body[data-sub="${CSS.escape(sub.id)}"]`)) || $("#article"), secSlug.replace(/^~/, ""));
+
+    const nav = $(".sub-chips", view);
+    const centerChip = (id, smooth) => {
+      const c = $(`.chip[data-chip="${CSS.escape(id)}"]`, nav); if (!c) return;
+      $$(".chip[data-chip]", nav).forEach((x) => x.classList.toggle("cur", x === c));
+      nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: smooth ? "smooth" : "auto" });
+    };
+    centerChip(sub.id, false);
+
+    if (!whole) {
+      view._learn = { lec: lec.id, whole: false };
+      $("#btnWhole").onclick = () => { wholeMode = true; SH.store.set("wholeLec", true); route(); };
+      window.scrollTo({ top: 0 });
+      if (secSlug) jumpToSection($(`.sub-body[data-sub="${CSS.escape(sub.id)}"]`, art) || art, secSlug.replace(/^~/, ""));
+      return;
+    }
+
+    /* ---- whole-lecture mode ---- */
+    const secs = $$(".whole-sec", art);
+    const secOf = (id) => secs.find((x) => x.dataset.sec === id);
+    let cur = sub.id;
+    const setCur = (id) => {
+      if (id === cur) return; cur = id;
+      centerChip(id, true);
+      SH.store.set(K("last"), { lec: lec.id, sub: id });
+      history.replaceState(null, "", `#/learn/${lec.id}/${id}`);
+    };
+    const setHeadH = () => view.style.setProperty("--headH", ($("#topbar") ? $("#topbar").offsetHeight : 60) + "px");
+    setHeadH();
+    view._onScroll = () => {
+      setHeadH();
+      const off = topOffset() + 60; let id = secs[0].dataset.sec;
+      for (const s of secs) { if (s.getBoundingClientRect().top - off <= 0) id = s.dataset.sec; else break; }
+      setCur(id);
+    };
+    /* go to a sub-lesson (or one of its sections). Late layout shifts (fonts, maths, images) can move the target,
+       so re-aim a couple of times unless the reader has started scrolling. */
+    let moved = false;
+    const stop = () => (moved = true);
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true }));
+    const go = (id, slug, smooth) => {
+      const s = secOf(id) || secs[0];
+      moved = false;
+      if (slug) { jumpToSection($(".sub-body", s), slug.replace(/^~/, "")); return; }
+      const aim = () => { if (s === secs[0] && !id) window.scrollTo({ top: 0 }); else scrollToEl(s, false); };
+      if (smooth) { scrollToEl(s, true); return; }
+      aim(); [150, 500, 1200].forEach((t) => setTimeout(() => { if (!moved && view._learn && view._learn.go === go) aim(); }, t));
+      cur = null; setCur(s.dataset.sec);
+    };
+    view._learn = { lec: lec.id, whole: true, go, cur: () => cur,
+      step: (d) => { const k = subs.findIndex((x) => x.id === cur) + d; if (k >= 0 && k < subs.length) go(subs[k].id, null, true); } };
+    $$(".chip[data-chip]", nav).forEach((c) => c.addEventListener("click", (e) => { e.preventDefault(); go(c.dataset.chip, null, true); }));
+    $$("[data-donenext]", art).forEach((b) => (b.onclick = () => {
+      setDone(b.dataset.donenext, true);
+      const k = subs.findIndex((x) => x.id === b.dataset.donenext); if (subs[k + 1]) go(subs[k + 1].id, null, true);
+    }));
+    $("#btnWhole").onclick = $("#btnWhole2").onclick = () => { wholeMode = false; SH.store.set("wholeLec", false); history.replaceState(null, "", `#/learn/${lec.id}/${cur}`); route(); };
+    if (fromTop || (i === 0 && !secSlug)) { window.scrollTo({ top: 0 }); cur = null; setCur(sub.id); }
+    else go(sub.id, secSlug, false);
   }
   function fmtPages(p) {
     if (!p || !p.length) return "—";
@@ -819,6 +927,11 @@
     if (e.key === "/") { e.preventDefault(); sIn.focus(); return; }
     if (e.key === "Escape") { closeDrawers(); return; }
     if (parse().mode === "cards" && view._keys) { view._keys(e); return; }
+    if (parse().mode === "learn" && view._learn && view._learn.whole) {
+      if (e.key === "ArrowRight") view._learn.step(1);
+      if (e.key === "ArrowLeft") view._learn.step(-1);
+      return;
+    }
     if (parse().mode === "learn") {
       if (e.key === "ArrowRight") { const a = $("#btnNext"); if (a) { navDir = "next"; location.hash = a.getAttribute("href").slice(1); } }
       if (e.key === "ArrowLeft") { const a = $('[data-dir="prev"]'); if (a) { navDir = "prev"; location.hash = a.getAttribute("href").slice(1); } }
