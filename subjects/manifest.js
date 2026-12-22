@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-22T13:12",
+ "built": "2026-12-22T13:24",
  "subjects": [
   {
    "id": "data-mining",
@@ -588,7 +588,7 @@ window.SH_MANIFEST={
      "title": "Intelligent Agents",
      "inExam": true,
      "built": true,
-     "v": "9518cd0d",
+     "v": "627e125a",
      "subs": [
       {
        "id": "2.1",
@@ -2633,5 +2633,5 @@ window.SH_MANIFEST={
    ]
   }
  ],
- "v": "56dc3c4d"
+ "v": "efdd66cc"
 };
