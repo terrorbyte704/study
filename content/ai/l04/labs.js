@@ -582,7 +582,7 @@ labs.uninformedTrace = function (el, u) {
           nodes: { A: [320, 34], C: [215, 96], B: [435, 96], G: [125, 160], D: [275, 160], E: [380, 160], F: [515, 160], H: [335, 218], I: [435, 218] },
           edges: [["A", "C", 5], ["A", "B", 2], ["C", "G", 1], ["C", "D", 4], ["B", "E", 1], ["B", "F", 7], ["E", "H", 4], ["E", "I", 5]],
           wl: { AC: [258, 58], AB: [382, 58], CG: [160, 122], CD: [255, 128], BE: [394, 126], BF: [484, 126], EH: [346, 192], EI: [415, 192] },
-          remark: { UCS: "Expanded A(0), B(2), E(3), C(5), G(6): UCS follows the cheap B–E branch first, then switches back to C(5) once E's children cost 7 and 8. Path A → C → G, cost 6.",
+          remark: { UCS: "Expanded A(0), B(2), E(3), C(5), G(6): UCS follows the cheap B–E branch first, then switches back to C(5) once E's children H and I get path costs 3+4 = 7 and 3+5 = 8. Path A → C → G, cost 6.",
             BFS: "BFS expands level by level and never looks at the costs; it reaches the same G here only because this tree has a single goal node at depth 2." } }
       ]
     });

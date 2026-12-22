@@ -70,7 +70,7 @@
   };
   SH.fmtCountdown = function (ms) {
     const sec = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    const h = Math.floor(sec / 4800), m = Math.floor((sec % 4800) / 60), s = sec % 60;
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   };
   SH.whenText = function (d) {
