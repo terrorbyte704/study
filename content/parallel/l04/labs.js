@@ -96,3 +96,76 @@ labs.dagMerge = function (el, u) {
   }
   fresh();
 };
+
+// Interactive: step through a 4x4 matrix row-first vs column-first and watch cache hits / misses (toy cache)
+labs.cacheWalk = function (el, u) {
+  var BTN = ' style="min-height:34px"';
+  var N = 4, CAP = 2, rowFirst = false, st;
+  function seq() { var a = []; for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) a.push(rowFirst ? [i, j] : [j, i]); return a; }
+  function reset() { st = { k: 0, cache: [], marks: {}, hits: 0, miss: 0, last: '', pred: null }; paint(); }
+  function step() {
+    var s = seq(); if (st.k >= s.length) return;
+    var r = s[st.k][0], c = s[st.k][1], pos = st.cache.indexOf(r), msg = 'Access <code>matrix[' + r + '][' + c + ']</code> → ';
+    if (pos >= 0) {
+      st.hits++; st.marks[r + ',' + c] = 'H'; st.cache.splice(pos, 1); st.cache.push(r);
+      msg += 'row ' + r + ' is already in the cache → <b>HIT</b> (fast).';
+    } else {
+      st.miss++; st.marks[r + ',' + c] = 'M';
+      var ev = st.cache.length >= CAP ? st.cache.shift() : null; st.cache.push(r);
+      msg += 'row ' + r + ' is not in the cache → <b>MISS</b>: load the whole line (row ' + r + ')' + (ev !== null ? ' and evict row ' + ev + ' (least recently used)' : '') + '.';
+    }
+    st.k++; st.last = msg;
+  }
+  function svg() {
+    var s = seq(), cur = st.k > 0 ? s[st.k - 1] : null, cs = 46, ox = 34, oy = 22, out = '';
+    out += '<svg viewBox="0 0 230 220" width="230" style="max-width:100%" role="img" aria-label="4 by 4 matrix showing cached rows, hits and misses">';
+    for (var j = 0; j < N; j++) out += '<text x="' + (ox + j * cs + cs / 2) + '" y="15" text-anchor="middle" font-size="11" class="t-muted">j=' + j + '</text>';
+    for (var i = 0; i < N; i++) {
+      out += '<text x="4" y="' + (oy + i * cs + cs / 2 + 4) + '" font-size="11" class="t-muted">i=' + i + '</text>';
+      for (j = 0; j < N; j++) {
+        var x = ox + j * cs, y = oy + i * cs, inC = st.cache.indexOf(i) >= 0, isCur = cur && cur[0] === i && cur[1] === j;
+        out += '<rect x="' + x + '" y="' + y + '" width="' + (cs - 4) + '" height="' + (cs - 4) + '" rx="5" class="' + (isCur ? 'f-warn' : (inC ? 'f-accent2' : 'f-card')) + '"' + (inC && !isCur ? ' opacity=".35"' : '') + '/>';
+        out += '<rect x="' + x + '" y="' + y + '" width="' + (cs - 4) + '" height="' + (cs - 4) + '" rx="5" fill="none" class="s-line"/>';
+        var m = st.marks[i + ',' + j];
+        if (m) out += '<text x="' + (x + (cs - 4) / 2) + '" y="' + (y + (cs - 4) / 2 + 5) + '" text-anchor="middle" font-size="14" font-weight="700" class="' + (m === 'H' ? 'f-accent' : 'f-hot') + '">' + m + '</text>';
+      }
+    }
+    return out + '</svg>';
+  }
+  function summary() {
+    var total = N * N;
+    if (st.k < total) return '';
+    var good = rowFirst;
+    var s = '<div class="' + (good ? 'ok-msg' : 'bad-msg') + '">' + (good ? '✅ Rows first: ' : '❌ Columns first: ') + st.miss + ' misses, ' + st.hits + ' hits out of ' + total + '.</div><p>' +
+      (good ? 'Each miss loads a row and the next 3 accesses use that same row: every loaded line is fully used before it is thrown away. This is the cache-friendly <code>matrix[i][j]</code> loop.'
+            : 'Each step jumps to the next row, so every access needs a different line. The small cache evicts a row before its other cells are used, then has to load it again later: constant load-and-evict = <b>cache thrashing</b>. On the slide\'s real 1024 × 1024 matrix this cost 0.123456 s vs 0.012345 s (about 10× slower).') + '</p>';
+    if (st.pred !== null) s += '<p>Your prediction: <b>' + st.pred + '</b> misses → ' + (st.pred === st.miss ? '✅ correct.' : '❌ actual ' + st.miss + '.') + '</p>';
+    return s;
+  }
+  function paint() {
+    var s = seq(), keep = el.querySelector('[data-k="p"]') ? el.querySelector('[data-k="p"]').value : '';
+    el.innerHTML = '<div class="lab-title">🧪 Simulate: cache hits vs misses for two loop orders</div>' +
+      '<div>Toy model: a 4 × 4 <code>int</code> matrix stored row by row; one cache line holds one row; the cache holds <b>' + CAP + '</b> lines. Pick a loop order, predict how many of the 16 accesses miss, then step through.</div>' +
+      '<div class="lab-row">Loop body: <button class="btn small' + (!rowFirst ? ' primary' : '') + '" data-o="c"' + BTN + '>matrix[j][i] (columns first)</button><button class="btn small' + (rowFirst ? ' primary' : '') + '" data-o="r"' + BTN + '>matrix[i][j] (rows first)</button></div>' +
+      '<pre><code class="language-cpp">for (int i = 0; i &lt; 4; i++)\n    for (int j = 0; j &lt; 4; j++)\n        ' + (rowFirst ? 'matrix[i][j]' : 'matrix[j][i]') + ' = i + j;</code></pre>' +
+      '<div class="lab-row">Predicted misses <input type="number" step="1" min="0" max="16" data-k="p"><button class="btn small" data-a="chk"' + BTN + '>Check prediction</button></div>' +
+      '<div class="lab-row" style="align-items:flex-start">' + svg() + '<div style="flex:1 1 200px;min-width:0">' +
+      '<div>Access <b>' + st.k + '</b> / 16 · hits <b>' + st.hits + '</b> · misses <b>' + st.miss + '</b></div>' +
+      '<div>Cache holds: <b>' + (st.cache.length ? st.cache.map(function (r) { return 'row ' + r; }).join(', ') : 'nothing yet') + '</b></div>' +
+      '<div style="margin-top:.4rem">' + (st.last || 'Tap <b>Next access</b> to start.') + '</div>' +
+      '<div style="margin-top:.4rem;font-size:.85rem;opacity:.8">Tinted = rows in the cache · solid = cell just accessed · H = hit · M = miss</div></div></div>' +
+      '<div class="lab-row"><button class="btn small primary" data-a="s"' + BTN + (st.k >= s.length ? ' disabled' : '') + '>Next access ▶</button><button class="btn small" data-a="all"' + BTN + '>Run to the end</button><button class="btn small" data-a="r"' + BTN + '>Reset</button></div>' +
+      '<div class="lab-out">' + summary() + '</div>';
+    el.querySelector('[data-k="p"]').value = keep;
+    el.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { rowFirst = b.getAttribute('data-o') === 'r'; reset(); }; });
+    el.querySelector('[data-a="s"]').onclick = function () { step(); paint(); };
+    el.querySelector('[data-a="all"]').onclick = function () { while (st.k < s.length) step(); paint(); };
+    el.querySelector('[data-a="r"]').onclick = reset;
+    el.querySelector('[data-a="chk"]').onclick = function () {
+      var v = el.querySelector('[data-k="p"]').value.trim();
+      if (v === '') { st.last = 'Type a prediction first (0–16).'; paint(); return; }
+      st.pred = parseInt(v, 10); while (st.k < s.length) step(); paint();
+    };
+  }
+  reset();
+};

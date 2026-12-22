@@ -123,3 +123,75 @@ labs.workSpan = function (el, u) {
   build();
   paint("", false);
 };
+
+// Lecture 11 interactive: move the parallel fraction and the processor count, watch the Amdahl curve and its ceiling
+labs.amdahlCurve = function (el, u) {
+  var B = ' style="min-height:34px"';
+  var PS = [1, 2, 3, 4, 5, 8, 10, 16, 32, 64, 100, 256, 1000, 1024, 4096, 65536];
+  var c = 95, pi = 5; // c in %, pi = index into PS (p = 8)
+  function S(cc, p) { return 1 / ((1 - cc) + cc / p); }
+  function plot(cc, p) {
+    var W = 340, H = 210, L = 34, R = 10, T = 12, Bm = 30, lim = 1 / (1 - cc);
+    var ymax = Math.max(2, Math.ceil(lim * 1.15));
+    var X = function (q) { return L + (Math.log(q) / Math.log(65536)) * (W - L - R); };
+    var Y = function (s) { return H - Bm - (s / ymax) * (H - Bm - T); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="Amdahl speedup curve for the chosen parallel fraction">';
+    s += '<line x1="' + L + '" y1="' + Y(0) + '" x2="' + (W - R) + '" y2="' + Y(0) + '" class="s-line" stroke-width="1.5"/><line x1="' + L + '" y1="' + Y(0) + '" x2="' + L + '" y2="' + T + '" class="s-line" stroke-width="1.5"/>';
+    [1, 16, 256, 4096, 65536].forEach(function (q) { s += '<text x="' + X(q) + '" y="' + (Y(0) + 13) + '" font-size="10" text-anchor="' + (q === 65536 ? 'end' : 'middle') + '">' + q + '</text>'; });
+    [0, 0.5, 1].forEach(function (f) { var v = Math.round(ymax * f * 10) / 10; s += '<text x="' + (L - 4) + '" y="' + (Y(v) + 3) + '" font-size="10" text-anchor="end">' + v + '</text>'; });
+    // perfect linear speedup S = p, drawn up to the top of the chart
+    var lp = [];
+    for (var m = 0; m <= 40; m++) { var qq = Math.pow(Math.min(ymax, 65536), m / 40); lp.push(u.round(X(qq), 1) + ',' + u.round(Y(qq), 1)); }
+    s += '<polyline points="' + lp.join(' ') + '" class="s-muted" stroke-dasharray="2 3"/>';
+    s += '<line x1="' + L + '" y1="' + Y(lim) + '" x2="' + (W - R) + '" y2="' + Y(lim) + '" class="s-warn" stroke-dasharray="5 4" stroke-width="1.5"/>';
+    s += '<text x="' + (W - R) + '" y="' + (Y(lim) - 4) + '" font-size="10" text-anchor="end">ceiling 1/(1−c) = ' + u.round(lim, 2) + '</text>';
+    var pts = [];
+    for (var k = 0; k <= 64; k++) { var q = Math.pow(65536, k / 64); pts.push(u.round(X(q), 1) + ',' + u.round(Y(S(cc, q)), 1)); }
+    s += '<polyline points="' + pts.join(' ') + '" class="s-accent" stroke-width="2.5"/>';
+    s += '<circle cx="' + X(p) + '" cy="' + Y(S(cc, p)) + '" r="5" class="f-hot"/>';
+    s += '<text x="' + ((L + W) / 2) + '" y="' + (H - 3) + '" font-size="10" text-anchor="middle" class="t-muted">processors p (log scale) · dotted = perfect S = p</text>';
+    return s + '</svg>';
+  }
+  function bar(cc, p) {
+    var ser = (1 - cc) * 100, par = cc * 100 / p, W = 300;
+    return '<svg viewBox="0 0 340 44" width="340" role="img" aria-label="Run time split into serial and parallel parts">' +
+      '<rect x="0" y="4" width="' + (ser / 100 * W) + '" height="18" class="f-warn" opacity=".8"/>' +
+      '<rect x="' + (ser / 100 * W) + '" y="4" width="' + Math.max(par / 100 * W, 0.5) + '" height="18" class="f-accent" opacity=".8"/>' +
+      '<rect x="0" y="4" width="' + W + '" height="18" class="s-muted" stroke-dasharray="3 3"/>' +
+      '<text x="0" y="38" font-size="10">serial ' + u.round(ser, 2) + ' s + parallel ' + u.round(par, 2) + ' s = ' + u.round(ser + par, 2) + ' s (was 100 s)</text></svg>';
+  }
+  function out() {
+    var cc = c / 100, p = PS[pi], sp = S(cc, p), lim = 1 / (1 - cc), E = sp / p;
+    return '<figure class="fig">' + plot(cc, p) + '</figure>' +
+      '<div class="lab-out"><ol class="steps">' +
+      '<li><b>Denominator:</b> (1 − c) + c/p = ' + u.round(1 - cc, 4) + ' + ' + u.round(cc, 2) + '/' + p + ' = ' + u.round((1 - cc) + cc / p, 5) + '</li>' +
+      '<li><b>Speedup:</b> S = 1 / ' + u.round((1 - cc) + cc / p, 5) + ' = <b>' + u.round(sp, 2) + '×</b> · efficiency E = S/p = ' + u.round(E * 100, 1) + '%</li>' +
+      '<li><b>Ceiling</b> (p → ∞): 1/(1 − c) = ' + u.round(lim, 2) + '× — you have reached ' + u.round(sp / lim * 100, 1) + '% of it.</li></ol>' +
+      '<p>A 100 s program on ' + p + ' processor' + (p > 1 ? 's' : '') + ':</p>' + bar(cc, p) +
+      '<p>' + (c === 0 ? 'All serial: extra processors are useless (S = 1).' : p === 1 ? 'One processor: no speedup (S = 1).' : sp / lim > 0.9 ? 'Diminishing returns: the curve is almost flat — more processors barely help; only shrinking the serial part raises the ceiling.' : E > 0.8 ? 'Still close to linear: most processors are doing useful work.' : 'Speedup keeps rising but efficiency is falling: the serial part leaves more processors idle.') + '</p></div>';
+  }
+  function sync() {
+    el.querySelector('[data-k="c"]').value = c;
+    el.querySelector('[data-l="c"]').textContent = c + '%';
+    el.querySelector('[data-l="p"]').textContent = PS[pi];
+    el.querySelectorAll('[data-c]').forEach(function (b) { b.className = 'btn small' + (+b.getAttribute('data-c') === c ? ' primary' : ''); });
+    el.querySelector('[data-o]').innerHTML = out();
+  }
+  function paint() {
+    el.innerHTML = '<div class="lab-title">🎚️ Try it: Amdahl\'s curve</div>' +
+      '<div>Change the parallel fraction and the number of processors. Watch the red dot climb the curve — and hit the orange ceiling that only the serial part decides. (Try 95%: p = 8 gives 5.93×, p = 1000 gives 19.63×, never past 20×.)</div>' +
+      '<div class="lab-row">Parallel fraction c: <button class="btn small"' + B + ' data-a="c-">−5%</button><input type="range" min="0" max="99" step="1" value="' + c + '" data-k="c" style="width:9em" aria-label="parallel fraction"><button class="btn small"' + B + ' data-a="c+">+5%</button><b data-l="c"></b></div>' +
+      '<div class="lab-row">Presets: ' + [25, 50, 70, 80, 90, 95].map(function (v) { return '<button class="btn small"' + B + ' data-c="' + v + '">' + v + '%</button>'; }).join('') + '</div>' +
+      '<div class="lab-row">Processors p: <button class="btn small"' + B + ' data-a="p-">◀</button><b data-l="p"></b><button class="btn small"' + B + ' data-a="p+">▶</button></div>' +
+      '<div data-o></div>';
+    var r = el.querySelector('[data-k="c"]');
+    r.oninput = function () { c = +r.value; sync(); };
+    el.querySelector('[data-a="c-"]').onclick = function () { c = Math.max(0, c - 5); sync(); };
+    el.querySelector('[data-a="c+"]').onclick = function () { c = Math.min(99, c + 5); sync(); };
+    el.querySelector('[data-a="p-"]').onclick = function () { pi = Math.max(0, pi - 1); sync(); };
+    el.querySelector('[data-a="p+"]').onclick = function () { pi = Math.min(PS.length - 1, pi + 1); sync(); };
+    el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { c = +b.getAttribute('data-c'); sync(); }; });
+    sync();
+  }
+  paint();
+};

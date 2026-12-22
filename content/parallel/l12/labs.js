@@ -105,3 +105,131 @@
     });
   };
 })();
+
+// Lecture 12 interactive (1): step through C[i][j] += A[i][k]*B[k][j] in any loop order with a tiny 4-line cache
+labs.cacheWalk = function (el, u) {
+  var B = ' style="min-height:34px"';
+  var n = 4, CAP = 4, ORDERS = ['ijk', 'ikj', 'jik', 'jki', 'kij', 'kji'];
+  var order = 'ijk', t, cache, miss, acc, last, results = {};
+  function reset() { t = 0; cache = []; miss = { C: 0, A: 0, B: 0 }; acc = 0; last = null; }
+  function vars(step) {
+    var v = {}, a = Math.floor(step / 16), b = Math.floor(step / 4) % 4, c = step % 4;
+    v[order[0]] = a; v[order[1]] = b; v[order[2]] = c; return v;
+  }
+  function touch(m, r, col) {
+    var id = m + r, k = cache.indexOf(id), hit = k >= 0;
+    acc++;
+    if (hit) cache.splice(k, 1); else { miss[m]++; if (cache.length >= CAP) cache.shift(); }
+    cache.push(id);
+    return { m: m, r: r, c: col, hit: hit };
+  }
+  function step() {
+    if (t >= 64) return;
+    var v = vars(t);
+    last = { v: v, list: [touch('C', v.i, v.j), touch('A', v.i, v.k), touch('B', v.k, v.j)] };
+    t++;
+    if (t === 64) results[order] = miss.C + miss.A + miss.B;
+  }
+  function grid(m, x0) {
+    var cs = 17, s = '<text x="' + (x0 + 2 * cs) + '" y="12" font-size="12" font-weight="700" text-anchor="middle">' + m + '</text>';
+    for (var r = 0; r < n; r++) {
+      var cached = cache.indexOf(m + r) >= 0;
+      for (var c = 0; c < n; c++) {
+        var cur = last && last.list.filter(function (a) { return a.m === m && a.r === r && a.c === c; })[0];
+        var cls = cur ? (cur.hit ? 'f-accent' : 'f-hot') : cached ? 'f-accent2' : 'f-card';
+        var op = cur ? '.9' : cached ? '.3' : '1';
+        s += '<rect x="' + (x0 + c * cs) + '" y="' + (18 + r * cs) + '" width="' + (cs - 2) + '" height="' + (cs - 2) + '" rx="2" class="' + cls + '" opacity="' + op + '"/>';
+        s += '<rect x="' + (x0 + c * cs) + '" y="' + (18 + r * cs) + '" width="' + (cs - 2) + '" height="' + (cs - 2) + '" rx="2" class="s-line"/>';
+      }
+    }
+    return s;
+  }
+  function access(a) {
+    var name = a.m === 'C' ? 'C[i][j]' : a.m === 'A' ? 'A[i][k]' : 'B[k][j]';
+    return name + ' = ' + a.m + '[' + a.r + '][' + a.c + '] ' + (a.hit ? '✅ hit' : '❌ miss → load line "' + a.m + ' row ' + a.r + '"');
+  }
+  function walk(m) {
+    var inner = order[2], first = m === 'C' ? 'i' : m === 'A' ? 'i' : 'k', second = m === 'C' ? 'j' : m === 'A' ? 'k' : 'j';
+    if (inner === second) return m + ': row walk (stride 1) — good';
+    if (inner === first) return m + ': column walk (stride ' + n + ') — poor';
+    return m + ': fixed — excellent';
+  }
+  function paint() {
+    var ob = ORDERS.map(function (o) { return '<button class="btn small' + (o === order ? ' primary' : '') + '"' + B + ' data-o="' + o + '">' + o.split('').join(', ') + '</button>'; }).join('');
+    var svg = '<svg viewBox="0 0 220 90" width="300" role="img" aria-label="Matrices C, A and B; current accesses highlighted">' + grid('C', 0) + grid('A', 76) + grid('B', 152) + '</svg>';
+    var total = miss.C + miss.A + miss.B, v = last && last.v;
+    var res = ORDERS.filter(function (o) { return results[o] !== undefined; }).sort(function (a, b) { return results[a] - results[b]; });
+    el.innerHTML = '<div class="lab-title">🧪 Simulate: loop order vs cache misses (n = 4)</div>' +
+      '<div>Each row of a 4×4 matrix is one cache line (4 doubles, like the p. 51 example); the toy cache holds only <b>' + CAP + ' lines</b> and throws out the line unused for longest. Pick a loop order, step through it, and count the misses. Run several orders to the end to compare.</div>' +
+      '<div class="lab-row">Loop order (outer → inner): ' + ob + '</div>' +
+      '<pre><code class="language-c">for (' + order[0] + ' …)\n  for (' + order[1] + ' …)\n    for (' + order[2] + ' …)\n      C[i][j] += A[i][k] * B[k][j];</code></pre>' +
+      '<div class="lab-row"><button class="btn small primary"' + B + ' data-a="s">Step</button><button class="btn small"' + B + ' data-a="i">Finish inner loop</button><button class="btn small"' + B + ' data-a="e">Run to end</button><button class="btn small"' + B + ' data-a="r">Reset</button></div>' +
+      '<figure class="fig">' + svg + '<figcaption>red = miss, green = hit, blue tint = rows now in the cache.</figcaption></figure>' +
+      '<div class="lab-out"><p><b>Inner loop index ' + order[2] + ':</b> ' + ['C', 'A', 'B'].map(walk).join(' · ') + '.</p>' +
+      (v ? '<p>Iteration ' + t + '/64 (i = ' + v.i + ', j = ' + v.j + ', k = ' + v.k + '):</p><ul>' + last.list.map(function (a) { return '<li>' + access(a) + '</li>'; }).join('') + '</ul>' : '<p>Press Step to run the first iteration.</p>') +
+      '<p>Cache (oldest → newest): ' + (cache.length ? cache.map(function (id) { return id[0] + ' row ' + id[1]; }).join(' · ') : 'empty') + '</p>' +
+      '<p>Misses so far: <b>' + total + '</b> of ' + acc + ' accesses (C ' + miss.C + ', A ' + miss.A + ', B ' + miss.B + '). The write to C[i][j] hits the line just read, so it is not counted separately.</p>' +
+      (res.length ? '<table class="data"><thead><tr><th>order</th><th>misses / 192</th></tr></thead><tbody>' + res.map(function (o) { return '<tr><td>' + o.split('').join(', ') + '</td><td>' + results[o] + '</td></tr>'; }).join('') + '</tbody></table>' +
+        (res.length >= 3 ? '<p>Orders whose inner loop walks rows (inner j) miss least; inner i (column walks of C and A) miss most — the same ranking as the 4096×4096 timings.</p>' : '') : '') + '</div>';
+    el.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { order = b.getAttribute('data-o'); reset(); paint(); }; });
+    el.querySelector('[data-a="s"]').onclick = function () { step(); paint(); };
+    el.querySelector('[data-a="i"]').onclick = function () { do { step(); } while (t % 4 !== 0 && t < 64); paint(); };
+    el.querySelector('[data-a="e"]').onclick = function () { while (t < 64) step(); paint(); };
+    el.querySelector('[data-a="r"]').onclick = function () { reset(); paint(); };
+  }
+  reset(); paint();
+};
+
+// Lecture 12 interactive (2): build interleavings of the p. 66 two-processor program; optional reordering
+labs.interleave = function (el, u) {
+  var B = ' style="min-height:34px"';
+  var INS = { 1: { p: 0, txt: 'a = 1;   (store)' }, 2: { p: 0, txt: '%ebx = b; (load)' }, 3: { p: 1, txt: 'b = 1;   (store)' }, 4: { p: 1, txt: '%eax = a; (load)' } };
+  var reo = [false, false], seq, found = {};
+  function prog(p) { var a = p === 0 ? [1, 2] : [3, 4]; return reo[p] ? [a[1], a[0]] : a; }
+  function reset() { seq = []; }
+  function next(p) { var pr = prog(p); for (var k = 0; k < 2; k++) if (seq.indexOf(pr[k]) < 0) return pr[k]; return null; }
+  function run(order) {
+    var m = { a: 0, b: 0, ebx: null, eax: null };
+    order.forEach(function (i) { if (i === 1) m.a = 1; else if (i === 2) m.ebx = m.b; else if (i === 3) m.b = 1; else m.eax = m.a; });
+    return m;
+  }
+  function allOrders() {
+    var out = [], p0 = prog(0), p1 = prog(1);
+    [[0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 1, 0], [1, 1, 0, 0]].forEach(function (pat) {
+      var a = 0, b = 0; out.push(pat.map(function (x) { return x === 0 ? p0[a++] : p1[b++]; }));
+    });
+    return out;
+  }
+  function key(m) { return '(' + m.ebx + ', ' + m.eax + ')'; }
+  function paint(extra) {
+    var m = run(seq), doneAll = seq.length === 4;
+    if (doneAll) found[key(m)] = seq.join(',');
+    var col = function (p) {
+      var nx = next(p);
+      return '<div class="tile"><h4>Processor ' + p + (reo[p] ? ' (reordered!)' : '') + '</h4><ol>' + prog(p).map(function (i) {
+        return '<li>' + (seq.indexOf(i) >= 0 ? '✓ ' : i === nx ? '▶ ' : '') + '(' + i + ') <code>' + INS[i].txt + '</code></li>';
+      }).join('') + '</ol><button class="btn small primary"' + B + ' data-p="' + p + '"' + (nx === null ? ' disabled' : '') + '>Run next on P' + p + '</button></div>';
+    };
+    var cands = ['(0, 0)', '(1, 0)', '(0, 1)', '(1, 1)'];
+    el.innerHTML = '<div class="lab-title">🔮 Predict: which (%ebx, %eax) results can happen?</div>' +
+      '<div>Initially a = b = 0. Tap the two processors in any order to build an interleaving; each finished run is recorded below. Try to get <b>(0, 0)</b> — then switch on reordering (p. 64) and try again.</div>' +
+      '<div class="lab-row">Reordering: <button class="btn small' + (reo[0] ? ' primary' : '') + '"' + B + ' data-r="0">P0 may run its load first</button><button class="btn small' + (reo[1] ? ' primary' : '') + '"' + B + ' data-r="1">P1 may run its load first</button></div>' +
+      '<div class="grid">' + col(0) + col(1) + '</div>' +
+      '<div class="lab-row"><b>a = ' + m.a + ', b = ' + m.b + ', %ebx = ' + (m.ebx === null ? '–' : m.ebx) + ', %eax = ' + (m.eax === null ? '–' : m.eax) + '</b> · order so far: ' + (seq.length ? seq.join(', ') : '–') + '</div>' +
+      '<div class="lab-row"><button class="btn small"' + B + ' data-a="r">New run</button><button class="btn small"' + B + ' data-a="all">Show all 6 interleavings</button><button class="btn small"' + B + ' data-a="clr">Clear results</button></div>' +
+      '<div class="lab-out">' + (doneAll ? '<div class="' + (key(m) === '(0, 0)' ? 'bad-msg' : 'ok-msg') + '">Run ' + seq.join(',') + ' → (%ebx, %eax) = ' + key(m) + '</div>' +
+        (key(m) === '(0, 0)' ? '<p>Each load ran before the other processor\'s store. In program order (store first) that is impossible; it needs a processor to <b>reorder</b> its independent store and load. One thread alone cannot tell the difference, but the other thread can.</p>' :
+          '<p>' + (seq.indexOf(1) < seq.indexOf(4) && seq.indexOf(3) < seq.indexOf(2) ? 'Each store happened before the other processor\'s load, so both loads see 1.' : 'One store happened before the other processor\'s load, so at least one register is 1.') + '</p>') : '') +
+      '<p>Results found: ' + cands.map(function (c) { return (found[c] ? '✅ ' : '⚪ ') + c; }).join(' &nbsp; ') + '</p>' + (extra || '') + '</div>';
+    el.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { var nx = next(+b.getAttribute('data-p')); if (nx !== null) seq.push(nx); paint(); }; });
+    el.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { var p = +b.getAttribute('data-r'); reo[p] = !reo[p]; reset(); paint(); }; });
+    el.querySelector('[data-a="r"]').onclick = function () { reset(); paint(); };
+    el.querySelector('[data-a="clr"]').onclick = function () { found = {}; reset(); paint(); };
+    el.querySelector('[data-a="all"]').onclick = function () {
+      var rows = allOrders().map(function (o) { var r = run(o); return '<tr><td>' + o.join(',') + '</td><td>' + r.ebx + '</td><td>' + r.eax + '</td></tr>'; }).join('');
+      paint('<table class="data"><thead><tr><th>order</th><th>%ebx</th><th>%eax</th></tr></thead><tbody>' + rows + '</tbody></table><p>' +
+        (reo[0] || reo[1] ? 'With reordering, an order with both loads first exists, so (0, 0) appears.' : 'Without reordering, every order has some store before the other processor\'s load: (0, 0) never appears.') + '</p>');
+    };
+  }
+  reset(); paint();
+};

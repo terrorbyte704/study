@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-21T15:44",
+ "built": "2026-12-22T12:46",
  "subjects": [
   {
    "id": "data-mining",
@@ -524,7 +524,7 @@ window.SH_MANIFEST={
      "title": "Introduction to Artificial Intelligence",
      "inExam": true,
      "built": true,
-     "v": "18d72bb6",
+     "v": "320a196f",
      "subs": [
       {
        "id": "1.1",
@@ -588,7 +588,7 @@ window.SH_MANIFEST={
      "title": "Intelligent Agents",
      "inExam": true,
      "built": true,
-     "v": "f618d4ac",
+     "v": "9518cd0d",
      "subs": [
       {
        "id": "2.1",
@@ -645,7 +645,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "8ee98fad",
+     "v": "18adf1cc",
      "subs": [
       {
        "id": "3.1",
@@ -702,7 +702,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 2) — Uninformed Search",
      "inExam": true,
      "built": true,
-     "v": "ce6a2fa2",
+     "v": "774fd5f9",
      "subs": [
       {
        "id": "4.1",
@@ -763,7 +763,7 @@ window.SH_MANIFEST={
      "title": "Informed Search Algorithms",
      "inExam": true,
      "built": true,
-     "v": "11b6664d",
+     "v": "68ef7e62",
      "subs": [
       {
        "id": "5.1",
@@ -817,7 +817,7 @@ window.SH_MANIFEST={
      "title": "Knowledge Representation (First-Order Logic)",
      "inExam": true,
      "built": true,
-     "v": "2f8714ea",
+     "v": "db423a1d",
      "subs": [
       {
        "id": "6.1",
@@ -868,7 +868,7 @@ window.SH_MANIFEST={
      "title": "Logical Agents",
      "inExam": true,
      "built": true,
-     "v": "1c497c57",
+     "v": "ed57f6b7",
      "subs": [
       {
        "id": "7.1",
@@ -933,7 +933,7 @@ window.SH_MANIFEST={
      "title": "Expert Systems",
      "inExam": true,
      "built": true,
-     "v": "70d720c4",
+     "v": "89ab975b",
      "subs": [
       {
        "id": "8.1",
@@ -1004,7 +1004,7 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "f78c3314",
+     "v": "f02ecce8",
      "subs": [
       {
        "id": "9.1",
@@ -1063,7 +1063,7 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 2)",
      "inExam": true,
      "built": true,
-     "v": "0e49cff0",
+     "v": "e9133f14",
      "subs": [
       {
        "id": "10.1",
@@ -1124,7 +1124,7 @@ window.SH_MANIFEST={
      "title": "Fuzzy Logic",
      "inExam": true,
      "built": true,
-     "v": "e64de01b",
+     "v": "99335c42",
      "subs": [
       {
        "id": "11.1",
@@ -1179,7 +1179,7 @@ window.SH_MANIFEST={
      "title": "Introduction to Data Science and Machine Learning",
      "inExam": true,
      "built": true,
-     "v": "4392df4d",
+     "v": "0ee738cb",
      "subs": [
       {
        "id": "12.1",
@@ -1305,7 +1305,7 @@ window.SH_MANIFEST={
      "title": "Mobile Application Trends & Android OS",
      "inExam": true,
      "built": true,
-     "v": "bb307cc4",
+     "v": "57a1fa7f",
      "subs": [
       {
        "id": "1.1",
@@ -1351,7 +1351,7 @@ window.SH_MANIFEST={
      "title": "Building the User Interface",
      "inExam": true,
      "built": true,
-     "v": "6441ef2a",
+     "v": "9e3bb1a9",
      "subs": [
       {
        "id": "2.1",
@@ -1397,7 +1397,7 @@ window.SH_MANIFEST={
      "title": "Android Architecture Stack & Intro to UI",
      "inExam": true,
      "built": true,
-     "v": "a63a7aa3",
+     "v": "6cfdc464",
      "subs": [
       {
        "id": "3.1",
@@ -1438,7 +1438,7 @@ window.SH_MANIFEST={
      "title": "Creating Applications and Activities",
      "inExam": true,
      "built": true,
-     "v": "f737a14f",
+     "v": "a12fcb38",
      "subs": [
       {
        "id": "4.1",
@@ -1494,7 +1494,7 @@ window.SH_MANIFEST={
      "title": "Intents",
      "inExam": true,
      "built": true,
-     "v": "3ab97ad8",
+     "v": "f70b48ce",
      "subs": [
       {
        "id": "5.1",
@@ -1543,7 +1543,7 @@ window.SH_MANIFEST={
      "title": "Activity Lifecycle",
      "inExam": true,
      "built": true,
-     "v": "a232c420",
+     "v": "88707dcc",
      "subs": [
       {
        "id": "6.1",
@@ -1591,7 +1591,7 @@ window.SH_MANIFEST={
      "title": "Fragments",
      "inExam": true,
      "built": true,
-     "v": "a0db5aef",
+     "v": "067d022d",
      "subs": [
       {
        "id": "7.1",
@@ -1640,7 +1640,7 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "4e6356da",
+     "v": "9278443d",
      "subs": [
       {
        "id": "8.1",
@@ -1705,7 +1705,7 @@ window.SH_MANIFEST={
      "title": "Content Providers",
      "inExam": true,
      "built": true,
-     "v": "7df715ed",
+     "v": "37c227ff",
      "subs": [
       {
        "id": "9.1",
@@ -1754,7 +1754,7 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "03fb5186",
+     "v": "7614ae8b",
      "subs": [
       {
        "id": "10.1",
@@ -1811,7 +1811,7 @@ window.SH_MANIFEST={
      "title": "Maps & Location-Based Services",
      "inExam": true,
      "built": true,
-     "v": "f8c0cd12",
+     "v": "200eef36",
      "subs": [
       {
        "id": "13.1",
@@ -1862,7 +1862,7 @@ window.SH_MANIFEST={
      "title": "Threads in Android",
      "inExam": true,
      "built": true,
-     "v": "d4c44ae4",
+     "v": "ecfce5f9",
      "subs": [
       {
        "id": "14.1",
@@ -1905,7 +1905,7 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "a7d03a90",
+     "v": "f51feb41",
      "subs": [
       {
        "id": "15.1",
@@ -2031,7 +2031,7 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "f9fee05c",
+     "v": "4aa9172d",
      "subs": [
       {
        "id": "2.1",
@@ -2143,7 +2143,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "415992aa",
+     "v": "9ab304d6",
      "subs": [
       {
        "id": "4.1",
@@ -2206,7 +2206,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "956235e8",
+     "v": "73a0fe01",
      "subs": [
       {
        "id": "5.1",
@@ -2262,7 +2262,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "97f00572",
+     "v": "9d5723b6",
      "subs": [
       {
        "id": "6.1",
@@ -2329,7 +2329,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "9ea8dc71",
+     "v": "e8cb7956",
      "subs": [
       {
        "id": "7.1",
@@ -2370,7 +2370,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "00b0554e",
+     "v": "ebee07a2",
      "subs": [
       {
        "id": "8.1",
@@ -2416,7 +2416,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
      "built": true,
-     "v": "9372e036",
+     "v": "7f62777c",
      "subs": [
       {
        "id": "9.1",
@@ -2462,7 +2462,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
      "built": true,
-     "v": "81b848f5",
+     "v": "81be1fa1",
      "subs": [
       {
        "id": "10.1",
@@ -2510,7 +2510,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "3de9c165",
+     "v": "c363f058",
      "subs": [
       {
        "id": "11.1",
@@ -2559,7 +2559,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "5b51d284",
+     "v": "ca0e344f",
      "subs": [
       {
        "id": "12.1",
@@ -2633,5 +2633,5 @@ window.SH_MANIFEST={
    ]
   }
  ],
- "v": "fc9546e2"
+ "v": "b262664d"
 };

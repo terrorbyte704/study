@@ -131,3 +131,130 @@ labs.fuzzyDefuzz = function (el, u) {
   }
   fresh();
 };
+
+// ---- 11.2: move the input x and watch the membership value (and the branch used) change ----
+labs.mfExplorer = function (el, u) {
+  var presets = [
+    { name: "Tall men ramp (slide p. 16)", lo: 145, hi: 215, x: 175, unit: " cm", crisp: 180,
+      mu: function (x) { return x <= 155 ? 0 : x >= 205 ? 1 : (x - 155) / 50; },
+      br: function (x) { return x <= 155 ? "x ≤ 155 → μ = 0 (left foot)" : x >= 205 ? "x ≥ 205 → μ = 1 (fully tall)" : "rising ramp: μ = (x − 155) / (205 − 155) = (" + x + " − 155) / 50 = " + (x - 155) + " / 50"; },
+      pts: [[145, 0], [155, 0], [205, 1], [215, 1]] },
+    { name: "Warm triangle a=18, b=25, c=30 (Past 223 Q31)", lo: 10, hi: 35, x: 28, unit: " °C",
+      mu: function (x) { return x <= 18 || x >= 30 ? 0 : x <= 25 ? (x - 18) / 7 : (30 - x) / 5; },
+      br: function (x) { return x <= 18 ? "x ≤ a = 18 → μ = 0 (outside: never plug into a slope!)" : x >= 30 ? "x ≥ c = 30 → μ = 0 (outside)" : x <= 25 ? "a ≤ x ≤ b (rising): μ = (x − a) / (b − a) = (" + x + " − 18) / (25 − 18) = " + (x - 18) + " / 7" : "b ≤ x ≤ c (falling): μ = (c − x) / (c − b) = (30 − " + x + ") / (30 − 25) = " + (30 - x) + " / 5"; },
+      pts: [[10, 0], [18, 0], [25, 1], [30, 0], [35, 0]] },
+    { name: "Trapezoid a=16, b=20, c=26, d=30", lo: 10, hi: 35, x: 18, unit: "",
+      mu: function (x) { return x <= 16 || x >= 30 ? 0 : x < 20 ? (x - 16) / 4 : x <= 26 ? 1 : (30 - x) / 4; },
+      br: function (x) { return x <= 16 ? "x ≤ a = 16 → μ = 0" : x >= 30 ? "x ≥ d = 30 → μ = 0" : x < 20 ? "a ≤ x ≤ b (rising): μ = (x − 16) / (20 − 16) = " + (x - 16) + " / 4" : x <= 26 ? "b ≤ x ≤ c (plateau) → μ = 1" : "c ≤ x ≤ d (falling): μ = (30 − x) / (30 − 26) = " + (30 - x) + " / 4"; },
+      pts: [[10, 0], [16, 0], [20, 1], [26, 1], [30, 0], [35, 0]] },
+    { name: "Young people (slide p. 11)", lo: 0, hi: 40, x: 25, unit: " yrs",
+      mu: function (x) { return x <= 20 ? 1 : x >= 30 ? 0 : (30 - x) / 10; },
+      br: function (x) { return x <= 20 ? "x ≤ 20 → μ = 1 (fully young)" : x >= 30 ? "x ≥ 30 → μ = 0 (not young)" : "falling ramp: μ = (30 − x) / (30 − 20) = (30 − " + x + ") / 10 = " + (30 - x) + " / 10"; },
+      pts: [[0, 1], [20, 1], [30, 0], [40, 0]] }
+  ];
+  var pi = 0, P, x;
+  function load(k) { pi = k; P = presets[pi]; x = P.x; paint(); }
+  function plot() {
+    var W = 320, H = 150, L = 30, R = 10, T = 12, B = 28;
+    var sx = function (v) { return L + (v - P.lo) / (P.hi - P.lo) * (W - L - R); };
+    var sy = function (m) { return T + (1 - m) * (H - T - B); };
+    var line = P.pts.map(function (p) { return sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1); }).join(" ");
+    var m = P.mu(x), g = [];
+    g.push('<line x1="' + L + '" y1="' + sy(0) + '" x2="' + (W - R) + '" y2="' + sy(0) + '" class="s-line"/>');
+    g.push('<line x1="' + L + '" y1="' + sy(0) + '" x2="' + L + '" y2="' + sy(1) + '" class="s-line"/>');
+    g.push('<text x="' + (L - 4) + '" y="' + (sy(1) + 4) + '" text-anchor="end" font-size="10" class="t-muted">1</text>');
+    g.push('<text x="' + (L - 4) + '" y="' + (sy(0) + 4) + '" text-anchor="end" font-size="10" class="t-muted">0</text>');
+    g.push('<text x="' + L + '" y="' + (H - 6) + '" font-size="10" class="t-muted">' + P.lo + "</text>");
+    g.push('<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" class="t-muted">' + P.hi + "</text>");
+    if (P.crisp) {
+      g.push('<polyline points="' + sx(P.lo) + "," + sy(0) + " " + sx(P.crisp) + "," + sy(0) + " " + sx(P.crisp) + "," + sy(1) + " " + sx(P.hi) + "," + sy(1) + '" class="s-warn" stroke-width="1.6" stroke-dasharray="4 3"/>');
+      g.push('<text x="' + (sx(P.crisp) + 4) + '" y="' + (sy(1) + 12) + '" font-size="10" class="f-warn">crisp (≥ ' + P.crisp + ")</text>");
+    }
+    g.push('<polyline points="' + line + '" class="s-accent" stroke-width="2.4"/>');
+    g.push('<line x1="' + sx(x) + '" y1="' + sy(0) + '" x2="' + sx(x) + '" y2="' + sy(m) + '" class="s-hot" stroke-dasharray="3 2"/>');
+    g.push('<line x1="' + L + '" y1="' + sy(m) + '" x2="' + sx(x) + '" y2="' + sy(m) + '" class="s-hot" stroke-dasharray="3 2"/>');
+    g.push('<circle cx="' + sx(x) + '" cy="' + sy(m) + '" r="5" class="f-hot"/>');
+    g.push('<text x="' + sx(x) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">' + x + "</text>");
+    return '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="membership function plot">' + g.join("") + "</svg>";
+  }
+  function paint() {
+    el.innerHTML = '<div class="lab-title">🎚️ Try it: slide the input and watch μ(x) — and the formula branch — change</div>' +
+      '<div class="lab-row">' + presets.map(function (p, k) { return '<button class="btn small' + (k === pi ? " on" : "") + '" data-p="' + k + '" style="min-height:34px;white-space:normal;text-align:left">' + u.esc(p.name) + "</button>"; }).join("") + "</div>" +
+      '<div data-k="plot"></div>' +
+      '<div class="lab-row"><input type="range" min="' + P.lo + '" max="' + P.hi + '" step="1" value="' + x + '" data-k="x" style="flex:1;min-width:160px" aria-label="input x"></div>' +
+      '<div class="lab-row"><button class="btn small" data-d="-5" style="min-height:36px">−5</button><button class="btn small" data-d="-1" style="min-height:36px">−1</button>' +
+      '<b data-k="xl"></b>' +
+      '<button class="btn small" data-d="1" style="min-height:36px">+1</button><button class="btn small" data-d="5" style="min-height:36px">+5</button>' +
+      '<button class="btn small" data-a="reset" style="min-height:36px">Reset</button></div>' +
+      '<div class="lab-out" data-k="out"></div>';
+    Array.prototype.forEach.call(el.querySelectorAll("[data-p]"), function (b) { b.onclick = function () { load(+b.getAttribute("data-p")); }; });
+    Array.prototype.forEach.call(el.querySelectorAll("[data-d]"), function (b) {
+      b.onclick = function () { x = Math.max(P.lo, Math.min(P.hi, x + (+b.getAttribute("data-d")))); update(); };
+    });
+    el.querySelector('[data-k="x"]').oninput = function (ev) { x = +ev.target.value; update(); };
+    el.querySelector('[data-a="reset"]').onclick = function () { load(pi); };
+    update();
+  }
+  function update() {
+    var m = P.mu(x), mr = u.round(m, 3);
+    el.querySelector('[data-k="plot"]').innerHTML = plot();
+    el.querySelector('[data-k="x"]').value = x;
+    el.querySelector('[data-k="xl"]').textContent = "x = " + x + P.unit;
+    el.querySelector('[data-k="out"]').innerHTML = "<div><b>Branch:</b> " + u.esc(P.br(x)) + "</div>" +
+      '<div class="ok-msg">μ(' + x + ") = " + mr + "</div>" +
+      (P.crisp ? "<div>Crisp set (Tall ⇔ x ≥ " + P.crisp + "): " + (x >= P.crisp ? 1 : 0) + " — notice the sudden jump at " + P.crisp + " while the fuzzy curve changes gradually.</div>" : "") +
+      "<div>Complement (NOT): 1 − μ = " + u.round(1 - m, 3) + "</div>" +
+      '<div class="muted" style="font-size:.85rem">Check: μ always stays inside [0, 1]. A negative value or a value above 1 means the wrong branch was used.</div>';
+  }
+  load(0);
+};
+
+// ---- 11.3: change rule firing strengths and watch the weighted-average output move ----
+labs.defuzzExplorer = function (el, u) {
+  var names = ["Low", "Medium", "High"], v = [20, 50, 90], w;
+  function reset() { w = [0, 0.7, 0.2]; paint(); }
+  function paint() {
+    var num = w[0] * v[0] + w[1] * v[1] + w[2] * v[2], den = u.round(w[0] + w[1] + w[2], 2);
+    var P = den > 0 ? num / den : null;
+    var W = 320, H = 80, L = 14, R = 14, sx = function (p) { return L + p / 100 * (W - L - R); }, g = [];
+    g.push('<line x1="' + L + '" y1="50" x2="' + (W - R) + '" y2="50" class="s-line" stroke-width="2"/>');
+    [0, 50, 100].forEach(function (t) { g.push('<text x="' + sx(t) + '" y="74" text-anchor="middle" font-size="10" class="t-muted">' + t + "%</text>"); });
+    v.forEach(function (val, k) {
+      var r = 3 + w[k] * 12;
+      g.push('<circle cx="' + sx(val) + '" cy="50" r="' + r.toFixed(1) + '" class="f-accent2" opacity="' + (w[k] > 0 ? 0.85 : 0.25) + '"/>');
+      g.push('<text x="' + sx(val) + '" y="26" text-anchor="middle" font-size="10">' + names[k] + " " + w[k] + "</text>");
+    });
+    if (P !== null) {
+      g.push('<line x1="' + sx(P) + '" y1="34" x2="' + sx(P) + '" y2="62" class="s-hot" stroke-width="3"/>');
+      g.push('<text x="' + sx(P) + '" y="12" text-anchor="middle" font-size="11" font-weight="700" class="f-hot">P = ' + u.round(P, 1) + "%</text>");
+    }
+    var active = w.filter(function (x) { return x > 0; });
+    var note = "";
+    if (P === null) note = "All weights are 0 → denominator 0 → P is undefined: the rule base does not cover this input.";
+    else if (active.length === 1) note = "Only one rule is active, so its weight cancels out: P equals that rule's representative value.";
+    else if (active.length > 1 && active.every(function (x) { return x === active[0]; })) note = "Equal non-zero weights → P is just the simple average of the active values.";
+    else note = "P is pulled toward the value with the larger weight — it always lies between the smallest and largest active value.";
+    var rows = names.map(function (n, k) {
+      return '<div class="lab-row" style="gap:.4rem"><b style="min-width:4.6em">' + n + " " + v[k] + "%</b>" +
+        '<button class="btn small" data-k="' + k + '" data-d="-0.1" style="min-height:36px">−0.1</button>' +
+        '<span style="min-width:4.2em;text-align:center">w' + ["₁", "₂", "₃"][k] + " = " + w[k] + "</span>" +
+        '<button class="btn small" data-k="' + k + '" data-d="0.1" style="min-height:36px">+0.1</button></div>';
+    }).join("");
+    el.innerHTML = '<div class="lab-title">🎚️ Try it: change the rule firing strengths and watch the crisp output move</div>' +
+      "<div>Representative cooling powers are fixed (Low 20%, Medium 50%, High 90%, slide p. 37). Start: the 28 °C case.</div>" +
+      '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="weighted average balance">' + g.join("") + "</svg>" +
+      rows +
+      '<div class="lab-row"><button class="btn small" data-a="reset" style="min-height:34px">Reset to slide values</button></div>' +
+      '<div class="lab-out">' +
+      (P === null ? '<div class="bad-msg">P = 0 / 0 → undefined</div>'
+        : '<div class="math-line">$$P = \\frac{' + w[0] + " \\times 20 + " + w[1] + " \\times 50 + " + w[2] + " \\times 90}{" + w[0] + " + " + w[1] + " + " + w[2] + "} = \\frac{" + u.round(num, 2) + "}{" + den + "} = " + u.round(P, 1) + "\\%$$</div>" +
+          '<div class="bad-msg" style="font-weight:500">Trap: dividing by the number of rules (3) would give ' + u.round(num / 3, 1) + "% — wrong unless the weights sum to 3.</div>") +
+      "<p>" + note + "</p></div>";
+    Array.prototype.forEach.call(el.querySelectorAll("[data-d]"), function (b) {
+      b.onclick = function () { var k = +b.getAttribute("data-k"); w[k] = u.round(Math.max(0, Math.min(1, w[k] + (+b.getAttribute("data-d")))), 1); paint(); };
+    });
+    el.querySelector('[data-a="reset"]').onclick = reset;
+    u.tex(el);
+  }
+  reset();
+};

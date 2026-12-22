@@ -92,3 +92,98 @@ labs.passval = function (el, u) {
   }
   fresh();
 };
+
+// Interactive: step two threads through counter += 1 (read → add → write) and watch a race, a mutex, and a deadlock
+labs.raceStep = function (el, u) {
+  var BTN = ' style="min-height:34px"';
+  var R = { k: 'read', t: 'tmp = counter;  // read' }, A = { k: 'add', t: 'tmp = tmp + 1;  // add' }, W = { k: 'write', t: 'counter = tmp;  // write' };
+  var L = { k: 'lock', t: 'pthread_mutex_lock(&amp;lock);' };
+  var MODES = {
+    none: { label: 'No mutex', lines: [R, A, W] },
+    mutex: { label: 'With mutex', lines: [L, R, A, W, { k: 'unlock', t: 'pthread_mutex_unlock(&amp;lock);' }] },
+    nounlock: { label: 'Unlock forgotten', lines: [L, R, A, W, { k: 'ret', t: 'return NULL; // no unlock!' }] }
+  };
+  var mode = 'none', st;
+  function other(n) { return n === 'A' ? 'B' : 'A'; }
+  function reset() {
+    st = { counter: 0, holder: null, log: [], th: { A: { pc: 0, tmp: null, blocked: false }, B: { pc: 0, tmp: null, blocked: false } } };
+    paint();
+  }
+  function lines() { return MODES[mode].lines; }
+  function done(n) { return st.th[n].pc >= lines().length; }
+  function step(n) {
+    var t = st.th[n], o = st.th[other(n)], ln = lines();
+    if (done(n)) { st.log.push('Thread ' + n + ' has already finished: tap the other thread.'); return; }
+    var k = ln[t.pc].k;
+    if (k === 'lock') {
+      if (st.holder && st.holder !== n) {
+        t.blocked = true;
+        st.log.push('⏸ ' + n + ' calls pthread_mutex_lock, but ' + st.holder + ' holds the lock → ' + n + ' <b>waits</b> (nothing else happens).');
+        return;
+      }
+      st.holder = n; t.blocked = false;
+      st.log.push('🔒 ' + n + ' locks the mutex and enters the critical section.');
+    } else if (k === 'read') {
+      t.tmp = st.counter;
+      st.log.push(n + ' <b>reads</b> counter = ' + st.counter + ' into its own private tmp.');
+    } else if (k === 'add') {
+      t.tmp += 1;
+      st.log.push(n + ' computes tmp = ' + t.tmp + ' — only in ' + n + '\'s copy; the shared counter is still ' + st.counter + '.');
+    } else if (k === 'write') {
+      var stale = o.tmp !== null && o.pc > 0 && ln[o.pc] && (ln[o.pc].k === 'add' || ln[o.pc].k === 'write');
+      st.counter = t.tmp;
+      st.log.push(n + ' <b>writes</b> counter = ' + st.counter + '.' + (stale ? ' ⚠️ ' + other(n) + ' already read the OLD value, so its later write will overwrite this update.' : ''));
+    } else if (k === 'unlock') {
+      st.holder = null;
+      st.log.push('🔓 ' + n + ' unlocks: the other thread may now enter.');
+      o.blocked = false;
+    } else {
+      st.log.push(n + ' returns <b>still holding the lock</b> — pthread_mutex_unlock was never called.');
+    }
+    t.pc++;
+  }
+  function verdict() {
+    var a = done('A'), b = done('B');
+    if (a && b) {
+      if (st.counter === 2) return '<div class="ok-msg">✅ Both increments counted: counter = 2. ' + (mode === 'none' ? 'This order happened to be safe (one thread finished its write before the other read) — but nothing forces that order. Try to break it.' : 'The mutex made read → add → write of one thread finish before the other thread could read.') + '</div>';
+      return '<div class="bad-msg">❌ Lost update: counter = 1, expected 2. Both threads read 0 before either wrote, so the second write overwrote the first. That is a <b>race condition</b>: the result depends on the timing of the threads. Now switch to <b>With mutex</b> and try the same taps.</div>';
+    }
+    if (mode === 'nounlock') {
+      var stuck = st.th.A.blocked ? 'A' : (st.th.B.blocked ? 'B' : null);
+      if (stuck && done(other(stuck))) return '<div class="bad-msg">❌ Deadlock: ' + other(stuck) + ' finished but never unlocked, so ' + stuck + ' waits at pthread_mutex_lock <b>forever</b>, and main waits in pthread_join forever → the program freezes (like "Job 1 has started / Job 1 has finished" and then nothing).</div>';
+    }
+    return '';
+  }
+  function threadBox(n) {
+    var t = st.th[n], ln = lines();
+    var status = done(n) ? 'finished' : (t.blocked ? 'waiting for the lock' : 'ready');
+    var code = ln.map(function (l, i) { return (i === t.pc ? '▶ ' : '  ') + l.t; }).join('\n') + (done(n) ? '\n▶ (finished)' : '');
+    return '<div style="flex:1 1 240px;min-width:0"><b>Thread ' + n + '</b> · ' + status + ' · tmp = ' + (t.tmp === null ? '?' : t.tmp) +
+      '<pre style="margin:.3rem 0"><code class="language-c">' + code + '</code></pre></div>';
+  }
+  function paint() {
+    var modeBtns = Object.keys(MODES).map(function (m) { return '<button class="btn small' + (m === mode ? ' primary' : '') + '" data-m="' + m + '"' + BTN + '>' + MODES[m].label + '</button>'; }).join('');
+    el.innerHTML = '<div class="lab-title">🧵 Simulate: two threads run <code>counter += 1</code></div>' +
+      '<div>Tap <b>Step A</b> / <b>Step B</b> to run one line of that thread. Goal: in <b>No mutex</b> mode, find a tap order that leaves counter = 1 (a lost update). Then try the same order <b>With mutex</b>, and see what happens when the unlock is forgotten.</div>' +
+      '<div class="lab-row">Version: ' + modeBtns + '</div>' +
+      '<div class="lab-row" style="align-items:flex-start">' + threadBox('A') + threadBox('B') + '</div>' +
+      '<div class="lab-row"><b>Shared counter = ' + st.counter + '</b>' + (mode === 'none' ? '' : ' · lock held by: <b>' + (st.holder || 'nobody') + '</b>') + '</div>' +
+      '<div class="lab-row"><button class="btn small primary" data-a="A"' + BTN + '>Step A ▶</button><button class="btn small primary" data-a="B"' + BTN + '>Step B ▶</button>' +
+      '<button class="btn small" data-a="race"' + BTN + '>Show the race order</button><button class="btn small" data-a="r"' + BTN + '>Reset</button></div>' +
+      '<div class="lab-out">' + verdict() + (st.log.length ? '<ol class="steps">' + st.log.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+    el.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { mode = b.getAttribute('data-m'); reset(); }; });
+    el.querySelector('[data-a="A"]').onclick = function () { step('A'); paint(); };
+    el.querySelector('[data-a="B"]').onclick = function () { step('B'); paint(); };
+    el.querySelector('[data-a="r"]').onclick = reset;
+    el.querySelector('[data-a="race"]').onclick = function () {
+      reset();
+      var order = mode === 'none' ? ['A', 'B', 'A', 'A', 'B', 'B'] : ['A', 'A', 'B', 'A', 'A', 'B'];
+      st.log.push('<i>Replaying ' + (mode === 'none' ? 'A read, B read, A add, A write, B add, B write' : 'A lock, A read, then B tries to get in, then A add, A write, then B again') + ':</i>');
+      order.forEach(step);
+      if (mode === 'mutex') st.log.push('<i>Same kind of overlap, but B could not read until the lock was free. Keep tapping to finish.</i>');
+      if (mode === 'nounlock') st.log.push('<i>B cannot get in while A holds the lock. Keep tapping A, then B: does A ever release it?</i>');
+      paint();
+    };
+  }
+  reset();
+};

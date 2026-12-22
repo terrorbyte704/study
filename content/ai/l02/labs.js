@@ -214,3 +214,84 @@ labs.agentArchLab = function (el, u) {
 
   fresh();
 };
+
+// ---- Added: agent-program simulator ----
+
+// Simulate simple reflex vs. model-based reflex vacuum agents (sub-lesson 2.3).
+labs.vacuumAgentSim = function (el, u) {
+  var AG = {
+    reflex: { name: "Simple reflex", blind: false, code: ["function Reflex-Vacuum-Agent([location, status]) returns an action", "  if status = Dirty then return Suck", "  else if location = A then return Right", "  else if location = B then return Left"] },
+    fixed: { name: "Location-blind reflex (fixed rule)", blind: true, code: ["function Blind-Reflex-Agent([status])   // cannot sense its location", "  if status = Dirty then return Suck", "  else return Right                     // one fixed rule"] },
+    random: { name: "Location-blind reflex (randomized)", blind: true, code: ["function Blind-Reflex-Agent([status])   // cannot sense its location", "  if status = Dirty then return Suck", "  else return Random(Left, Right)       // slide p. 23 fix: randomize"] },
+    model: { name: "Model-based reflex", blind: false, code: ["function Model-Based-Vacuum([location, status])", "  model[location] ← status              // update the internal state", "  if status = Dirty then return Suck    // model[location] becomes Clean", "  else if model[other room] = Clean then return Do nothing", "  else return move to the other room"] }
+  };
+  var ag = "reflex", pos, dirt, model, steps, wasted, line, msg, last;
+  function other(p) { return p === "A" ? "B" : "A"; }
+  function newWorld() {
+    pos = Math.random() < 0.5 ? "A" : "B";
+    dirt = { A: Math.random() < 0.6, B: Math.random() < 0.6 };
+    if (!dirt.A && !dirt.B) dirt[other(pos)] = true;
+    reset();
+  }
+  function reset() { model = { A: "?", B: "?" }; steps = 0; wasted = 0; line = -1; msg = ""; last = null; start0 = { pos: pos, A: dirt.A, B: dirt.B }; paint(); }
+  var start0 = null;
+  function restore() { pos = start0.pos; dirt = { A: start0.A, B: start0.B }; reset(); }
+  function decide() {
+    var dirty = dirt[pos];
+    if (ag === "reflex") return dirty ? { a: "Suck", l: 1, why: "status = Dirty → Suck." } : pos === "A" ? { a: "Right", l: 2, why: "Clean and location = A → Right." } : { a: "Left", l: 3, why: "Clean and location = B → Left." };
+    if (ag === "fixed") return dirty ? { a: "Suck", l: 1, why: "status = Dirty → Suck." } : { a: "Right", l: 2, why: "It only knows “Clean”, so its single rule says Right — wherever it is." };
+    if (ag === "random") return dirty ? { a: "Suck", l: 1, why: "status = Dirty → Suck." } : { a: Math.random() < 0.5 ? "Left" : "Right", l: 2, rnd: true, why: "It only knows “Clean”, so it flips a coin between Left and Right." };
+    model[pos] = dirty ? "Dirty" : "Clean";
+    if (dirty) return { a: "Suck", l: 2, why: "status = Dirty → Suck (and the model now records this room as Clean)." };
+    if (model[other(pos)] === "Clean") return { a: "Do nothing", l: 3, why: "Its internal model remembers that room " + other(pos) + " is already clean → no need to move." };
+    return { a: other(pos) === "B" ? "Right" : "Left", l: 4, why: "The model does not know room " + other(pos) + " is clean yet → go and look." };
+  }
+  function step(pred) {
+    var d = decide(), note = "", allClean = !dirt.A && !dirt.B;
+    line = d.l; steps++;
+    if (d.a === "Suck") { dirt[pos] = false; if (ag === "model") model[pos] = "Clean"; }
+    else if (d.a === "Right") { if (pos === "B") { wasted++; note = "⚠️ Right in room B has no effect: it bumps the wall."; } pos = "B"; }
+    else if (d.a === "Left") { if (pos === "A") { wasted++; note = "⚠️ Left in room A has no effect: it bumps the wall."; } pos = "A"; }
+    if (allClean && (d.a === "Left" || d.a === "Right") && !note) { wasted++; note = "⚠️ Both rooms are already clean, but the agent keeps moving: without memory it cannot know that."; }
+    if (ag === "fixed" && note.indexOf("bumps") >= 0 && dirt.A) note += " Room A stays dirty forever — the deterministic reflex rule is <b>stuck</b> (the slide p. 23 dilemma).";
+    var head = "";
+    if (pred) {
+      var ok = pred === d.a || (d.rnd && (pred === "Left" || pred === "Right"));
+      head = ok ? '<div class="ok-msg">✅ ' + (d.rnd ? "Either Left or Right is possible — it chose " + d.a + "." : "Correct: " + d.a + ".") + "</div>"
+        : '<div class="bad-msg">❌ You predicted ' + pred + ", but the program returns " + d.a + ".</div>";
+    } else head = "<div><b>Action:</b> " + d.a + "</div>";
+    msg = head + "<div>" + d.why + (note ? "<br>" + note : "") + (ag === "model" && d.a === "Do nothing" ? "<br>✅ The model-based agent stops wasting moves: it remembers the areas already cleaned." : "") + "</div>";
+    paint();
+  }
+  function rooms() {
+    var r = function (x, n) {
+      return '<rect x="' + x + '" y="8" width="96" height="60" rx="6" class="f-card"/><rect x="' + x + '" y="8" width="96" height="60" rx="6" class="s-line" stroke-width="1.6"/>' +
+        '<text x="' + (x + 8) + '" y="24" font-size="12" font-weight="700" class="t-muted">' + n + "</text>" +
+        (dirt[n] ? '<circle cx="' + (x + 66) + '" cy="52" r="6" class="f-warn"/><circle cx="' + (x + 78) + '" cy="45" r="4" class="f-warn"/><circle cx="' + (x + 58) + '" cy="44" r="3" class="f-warn"/>' : "") +
+        (pos === n ? '<rect x="' + (x + 14) + '" y="32" width="34" height="24" rx="6" class="f-accent2"/><text x="' + (x + 31) + '" y="48" text-anchor="middle" font-size="12" font-weight="700">V</text>' : "");
+    };
+    return '<svg viewBox="0 0 220 76" width="220" role="img" aria-label="Two-room vacuum world">' + r(8, "A") + r(116, "B") + "</svg>";
+  }
+  function paint() {
+    var A = AG[ag], percept = A.blind ? "[" + (dirt[pos] ? "Dirty" : "Clean") + "]" : "[" + pos + ", " + (dirt[pos] ? "Dirty" : "Clean") + "]";
+    var code = A.code.map(function (c, i) { var t = u.esc(c); return i === line ? "<mark>" + t + "</mark>" : t; }).join("\n");
+    var h = '<div class="lab-title">🤖 Simulate: simple reflex vs. model-based reflex vacuum agents</div>' +
+      "<div>Pick an agent, then <b>predict</b> the action its program returns for the current percept (or just step). Watch where each agent wastes moves or gets stuck.</div>" +
+      '<div class="lab-row">' + Object.keys(AG).map(function (k) { return '<button class="btn small' + (k === ag ? " primary" : "") + '" data-g="' + k + '" style="min-height:34px">' + AG[k].name + "</button>"; }).join(" ") + "</div>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:.4rem 0">' + rooms() +
+      "<div><b>Percept:</b> <code>" + percept + "</code>" + (ag === "model" ? "<br><b>Internal model:</b> A = " + model.A + ", B = " + model.B : "") +
+      "<br><b>Steps:</b> " + steps + " · <b>Wasted moves:</b> " + wasted + "</div></div>" +
+      '<pre><code>' + code + "</code></pre>" +
+      '<div class="lab-row">Predict: ' + ["Suck", "Left", "Right", "Do nothing"].map(function (a) { return '<button class="btn small primary" data-p="' + a + '" style="min-height:34px">' + a + "</button>"; }).join(" ") + "</div>" +
+      '<div class="lab-row"><button class="btn small" data-a="step" style="min-height:34px">▶ Step without predicting</button><button class="btn small" data-a="new" style="min-height:34px">New world</button><button class="btn small" data-a="reset" style="min-height:34px">↺ Reset this world</button></div>' +
+      '<div class="lab-out">' + (msg || '<span class="muted">What will the agent do with this percept?</span>') + "</div>";
+    el.innerHTML = h;
+    el.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { ag = b.getAttribute("data-g"); restore(); }; });
+    el.querySelectorAll("[data-p]").forEach(function (b) { b.onclick = function () { step(b.getAttribute("data-p")); }; });
+    el.querySelector('[data-a="step"]').onclick = function () { step(null); };
+    el.querySelector('[data-a="new"]').onclick = newWorld;
+    el.querySelector('[data-a="reset"]').onclick = restore;
+  }
+  newWorld();
+};
+

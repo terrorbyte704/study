@@ -71,3 +71,84 @@ labs.simdMask = function (el, u) {
   }
   fresh();
 };
+
+// Interactive: multi-threaded core hides memory stalls by switching threads (toy timeline)
+labs.mtHide = function (el, u) {
+  var BTN = ' style="min-height:34px"';
+  var W = 24, st;
+  function sim(T, C, L, cycles) {
+    var th = [], grid = [], core = [], cur = 0, busy = 0;
+    for (var i = 0; i < T; i++) { th.push({ rem: C, readyAt: 0 }); grid.push([]); }
+    for (var t = 0; t < cycles; t++) {
+      if (th[cur].readyAt > t) {
+        var pickI = -1;
+        for (var s = 1; s <= T; s++) { var k = (cur + s) % T; if (th[k].readyAt <= t) { pickI = k; break; } }
+        if (pickI >= 0) cur = pickI;
+      }
+      var run = th[cur].readyAt <= t ? cur : -1;
+      for (i = 0; i < T; i++) grid[i].push(i === run ? 'run' : (th[i].readyAt > t ? 'stall' : 'ready'));
+      core.push(run >= 0 ? 'busy' : 'idle');
+      if (run >= 0) { busy++; th[run].rem--; if (th[run].rem === 0) { th[run].rem = C; th[run].readyAt = t + 1 + L; } }
+    }
+    return { grid: grid, core: core, busy: busy };
+  }
+  function need(C, L) { for (var T = 1; T <= 12; T++) if (sim(T, C, L, 80).busy === 80) return T; return 12; }
+  function fresh() {
+    var C = u.rand(2, 4, 1), L = u.rand(4, 10, 1);
+    st = { C: C, L: L, T: 1, need: need(C, L), show: false, msg: '' };
+    paint();
+  }
+  function svg() {
+    var r = sim(st.T, st.C, st.L, W), cw = 13, rh = 20, ox = 64, oy = 18, h = oy + (st.T + 1) * rh + 26, out = '';
+    out += '<svg viewBox="0 0 ' + (ox + W * cw + 6) + ' ' + h + '" width="' + (ox + W * cw + 6) + '" style="max-width:100%" role="img" aria-label="Timeline of threads running, stalled and ready on one core">';
+    for (var t = 0; t < W; t += 4) out += '<text x="' + (ox + t * cw + 1) + '" y="12" font-size="9" class="t-muted">' + t + '</text>';
+    for (var i = 0; i <= st.T; i++) {
+      var y = oy + i * rh, row = i < st.T ? r.grid[i] : r.core;
+      out += '<text x="2" y="' + (y + 14) + '" font-size="10.5"' + (i === st.T ? ' font-weight="700"' : '') + '>' + (i < st.T ? 'thread ' + (i + 1) : 'core') + '</text>';
+      for (t = 0; t < W; t++) {
+        var v = row[t], x = ox + t * cw;
+        if (v === 'run' || v === 'busy') out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" class="' + (v === 'run' ? 'f-accent' : 'f-accent2') + '"/>';
+        else if (v === 'stall') out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" class="f-warn" opacity=".35"/>';
+        else if (v === 'idle') out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" class="f-hot"/>';
+        else out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" fill="none" class="s-line"/>';
+      }
+    }
+    var ly = oy + (st.T + 1) * rh + 12;
+    out += '<rect x="' + ox + '" y="' + (ly - 8) + '" width="9" height="9" class="f-accent"/><text x="' + (ox + 12) + '" y="' + ly + '" font-size="9.5">running</text>';
+    out += '<rect x="' + (ox + 62) + '" y="' + (ly - 8) + '" width="9" height="9" class="f-warn" opacity=".35"/><text x="' + (ox + 74) + '" y="' + ly + '" font-size="9.5">stalled on memory</text>';
+    out += '<rect x="' + (ox + 168) + '" y="' + (ly - 8) + '" width="9" height="9" fill="none" class="s-line"/><text x="' + (ox + 180) + '" y="' + ly + '" font-size="9.5">ready</text>';
+    out += '<rect x="' + (ox + 216) + '" y="' + (ly - 8) + '" width="9" height="9" class="f-hot"/><text x="' + (ox + 228) + '" y="' + ly + '" font-size="9.5">core idle</text>';
+    return { svg: out + '</svg>', pct: u.round(100 * r.busy / W, 1), idle: W - r.busy };
+  }
+  function steps() {
+    return '<ol class="steps"><li><b>Given:</b> each thread computes for $C = ' + st.C + '$ cycles, then waits $L = ' + st.L + '$ cycles for a memory load.</li>' +
+      '<li><b>Idea:</b> while one thread is stalled for $' + st.L + '$ cycles, the <b>other</b> threads must keep the core busy, each giving $' + st.C + '$ cycles of work.</li>' +
+      '<li><b>Condition:</b> $(T - 1) \\times ' + st.C + ' \\ge ' + st.L + '$, so $T \\ge 1 + \\dfrac{' + st.L + '}{' + st.C + '} = ' + u.round(1 + st.L / st.C, 2) + '$</li>' +
+      '<li><b>Round up:</b> $T = ' + st.need + '$ threads on this one core. Set the thread count to ' + st.need + ' and check that the red "idle" cells disappear.</li></ol>';
+  }
+  function paint() {
+    var keep = el.querySelector('[data-k="p"]') ? el.querySelector('[data-k="p"]').value : '';
+    var g = svg();
+    el.innerHTML = '<div class="lab-title">🧵 Simulate: hide memory stalls with more threads on one core</div>' +
+      '<div>Toy model: every thread computes for <b>' + st.C + '</b> cycles, then stalls <b>' + st.L + '</b> cycles on a memory load. When the running thread stalls, the core switches to another <b>ready</b> thread. Change the number of threads and watch the core\'s idle (red) cycles.</div>' +
+      '<div class="lab-row">Threads on this core: <button class="btn small" data-a="minus"' + BTN + '>−</button><b>' + st.T + '</b><button class="btn small" data-a="plus"' + BTN + '>+</button>' +
+      '<span>Core busy <b>' + g.pct + '%</b> of the first ' + W + ' cycles (' + g.idle + ' idle)</span></div>' +
+      '<div style="overflow-x:auto">' + g.svg + '</div>' +
+      '<div class="lab-row">Predict: fewest threads for a core that is never idle <input type="number" step="1" min="1" data-k="p"></div>' +
+      '<div class="lab-row"><button class="btn small primary" data-a="c"' + BTN + '>Check</button><button class="btn small" data-a="s"' + BTN + '>Show steps</button><button class="btn small" data-a="n"' + BTN + '>New numbers</button></div>' +
+      '<div class="lab-out">' + st.msg + (st.show ? steps() : '') + '</div>';
+    el.querySelector('[data-k="p"]').value = keep;
+    u.tex(el);
+    el.querySelector('[data-a="minus"]').onclick = function () { if (st.T > 1) st.T--; st.msg = ''; paint(); };
+    el.querySelector('[data-a="plus"]').onclick = function () { if (st.T < 6) st.T++; st.msg = ''; paint(); };
+    el.querySelector('[data-a="s"]').onclick = function () { st.show = true; paint(); };
+    el.querySelector('[data-a="n"]').onclick = fresh;
+    el.querySelector('[data-a="c"]').onclick = function () {
+      var v = parseInt(el.querySelector('[data-k="p"]').value, 10);
+      st.msg = v === st.need ? '<div class="ok-msg">✅ Correct: ' + st.need + ' threads keep the core busy. With only 1 thread (one thread per core) it sits idle during every stall — that is why multi-threading needs <b>more threads than cores</b>.</div>'
+        : '<div class="bad-msg">❌ Not quite. While one thread waits ' + st.L + ' cycles, how many ' + st.C + '-cycle bursts from OTHER threads are needed to fill the gap? Try it with the − / + buttons.</div>';
+      paint();
+    };
+  }
+  fresh();
+};

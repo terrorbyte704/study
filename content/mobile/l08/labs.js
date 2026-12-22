@@ -86,3 +86,78 @@
   labs.sqlfix = make('Spot &amp; fix: SQL statements, SQL → Java, query()', SQL);
   labs.helperfix = make('Fix the SQLiteOpenHelper / database code', HELPER);
 })();
+
+// 8.5 lab: drive a Cursor over the p. 49 result set and predict each return value
+labs.cursornav = function (el, u) {
+  var ROWS = [[1, 'Ali', '555-01'], [2, 'Mona', '555-02'], [3, 'Omar', '555-03']];
+  var COLS = ['recID', 'name', 'phone'], N = ROWS.length;
+  var CALLS = [
+    { c: 'moveToFirst()', g: 'Record navigation', k: 'nav', to: function () { return 0; } },
+    { c: 'moveToLast()', g: 'Record navigation', k: 'nav', to: function () { return N - 1; } },
+    { c: 'moveToNext()', g: 'Record navigation', k: 'nav', to: function (p) { return p + 1; } },
+    { c: 'moveToPrevious()', g: 'Record navigation', k: 'nav', to: function (p) { return p - 1; } },
+    { c: 'move(2)', g: 'Record navigation', k: 'nav', to: function (p) { return p + 2; } },
+    { c: 'isFirst()', g: 'Positional awareness', k: 'bool', f: function (p) { return p === 0; } },
+    { c: 'isLast()', g: 'Positional awareness', k: 'bool', f: function (p) { return p === N - 1; } },
+    { c: 'isBeforeFirst()', g: 'Positional awareness', k: 'bool', f: function (p) { return p === -1; } },
+    { c: 'isAfterLast()', g: 'Positional awareness', k: 'bool', f: function (p) { return p === N; } },
+    { c: 'getString(nameCol)', g: 'Field extraction', k: 'field', col: 1 },
+    { c: 'getInt(idCol)', g: 'Field extraction', k: 'field', col: 0 },
+    { c: 'getColumnIndex("phone")', g: 'Schema inspection', k: 'val', f: function () { return 2; }, why: '"phone" is the 3rd column of the projection, so its index is 2.' },
+    { c: 'getCount()', g: 'Schema inspection', k: 'val', f: function () { return N; }, why: 'getCount() = number of rows in the result set.' }
+  ];
+  var pos, log, pend;
+  function fresh() { pos = -1; log = []; pend = null; paint(''); }
+  function where(p) { return p === -1 ? 'before the first row' : (p === N ? 'after the last row' : 'ROW ' + p); }
+  function result(cl) {
+    if (cl.k === 'nav') {
+      var t = cl.to(pos), np = Math.max(-1, Math.min(N, t)), ok = t >= 0 && t < N;
+      return { v: ok ? 'true' : 'false', np: np, why: ok ? 'there is a row at position ' + t + ', so the cursor moves there and returns true.' : 'there is no row there, so the move is impossible: it returns false and the cursor is now ' + where(np) + '.' };
+    }
+    if (cl.k === 'bool') { var b = cl.f(pos); return { v: b ? 'true' : 'false', np: pos, why: 'the cursor is ' + where(pos) + '.' }; }
+    if (cl.k === 'field') {
+      if (pos < 0 || pos >= N) return { v: 'error', np: pos, why: 'the cursor is ' + where(pos) + ', not on a row, so there is no field to read (Android throws an exception). Move onto a row first.' };
+      var x = ROWS[pos][cl.col]; return { v: cl.col === 0 ? String(x) : '"' + x + '"', np: pos, why: 'reads column ' + cl.col + ' (' + COLS[cl.col] + ') of ROW ' + pos + '.' };
+    }
+    return { v: String(cl.f()), np: pos, why: cl.why };
+  }
+  function choices(cl, r) {
+    if (cl.k === 'nav' || cl.k === 'bool') return ['true', 'false'];
+    if (cl.k === 'field') {
+      var o = cl.col === 0 ? ROWS.map(function (x) { return String(x[0]); }) : ROWS.map(function (x) { return '"' + x[1] + '"'; });
+      return o.concat(['error']);
+    }
+    return u.shuffle([r.v, String(+r.v + 1), String(Math.max(0, +r.v - 1))].filter(function (x, i, a) { return a.indexOf(x) === i; }));
+  }
+  function table() {
+    var tr = function (label, cells, here) { return '<tr><td>' + (here ? '\u25b6' : '') + '</td><td>' + label + '</td>' + cells + '</tr>'; };
+    var s = '<table class="data"><thead><tr><th></th><th>position</th>' + COLS.map(function (c, i) { return '<th>' + c + ' (' + i + ')</th>'; }).join('') + '</tr></thead><tbody>';
+    s += tr('before first (\u22121)', '<td colspan="3"></td>', pos === -1);
+    ROWS.forEach(function (r, i) { s += tr('ROW ' + i, r.map(function (x) { return '<td>' + x + '</td>'; }).join(''), pos === i); });
+    s += tr('after last (' + N + ')', '<td colspan="3"></td>', pos === N);
+    return s + '</tbody></table>';
+  }
+  function paint(msg) {
+    el.innerHTML = '<div class="lab-title">\ud83c\udfae Simulate: move a Cursor and predict what each call returns</div>' +
+      '<div><code>Cursor myCur = db.query("tblcustomer", columns, null, null, null, null, null);</code> with <code>columns = {"recID", "name", "phone"}</code> (so <code>idCol = 0</code>, <code>nameCol = 1</code>). Tap a call, predict its return value, then see where the cursor goes.</div>' +
+      table() +
+      '<div class="lab-row">' + CALLS.map(function (cl, i) { return '<button class="btn small" data-c="' + i + '">' + u.esc(cl.c) + '</button>'; }).join('') + '</div>' +
+      (pend ? '<div class="lab-row"><b>myCur.' + u.esc(pend.cl.c) + '</b> returns: ' + pend.ch.map(function (c) { return '<button class="btn small primary" data-p="' + u.esc(c) + '">' + u.esc(c) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="lab-row"><button class="btn small" data-a="r">Reset cursor</button></div>' +
+      '<div class="lab-out">' + (msg || '') + (log.length ? '<details class="reveal"><summary>Call history (' + log.length + ')</summary><div><ol class="steps">' + log.join('') + '</ol></div></details>' : '') + '</div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-c]'), function (b) {
+      b.onclick = function () { var cl = CALLS[+b.getAttribute('data-c')], r = result(cl); pend = { cl: cl, r: r, ch: choices(cl, r) }; paint('<div>Predict first: what does <code>' + u.esc(cl.c) + '</code> return right now?</div>'); };
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-p]'), function (b) {
+      b.onclick = function () {
+        var g = b.getAttribute('data-p'), cl = pend.cl, r = pend.r, ok = g === r.v;
+        pos = r.np; pend = null;
+        log.push('<li><code>' + u.esc(cl.c) + '</code> \u2192 <b>' + u.esc(r.v) + '</b> (' + cl.g + ')</li>');
+        paint((ok ? '<div class="ok-msg">\u2705 Correct: ' + u.esc(r.v) + '</div>' : '<div class="bad-msg">\u274c You said ' + u.esc(g) + '; it returns ' + u.esc(r.v) + '.</div>') +
+          '<div><b>Why:</b> ' + r.why + ' <span class="tag">' + cl.g + '</span></div>');
+      };
+    });
+    el.querySelector('[data-a="r"]').onclick = fresh;
+  }
+  fresh();
+};

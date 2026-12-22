@@ -83,3 +83,108 @@ labs.omplines = function (el, u) {
   }
   fresh();
 };
+
+// Interactive: is this printed output possible? (num_threads + single, and single vs master)
+labs.ompPossible = function (el, u) {
+  var BTN = ' style="min-height:34px"';
+  var prog = 'camel', cur, score = { ok: 0, n: 0 }, answered = null;
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function interleave(seqs) {           // random merge that keeps each sequence's own order
+    var q = seqs.map(function (s) { return s.slice(); }), out = [];
+    while (q.some(function (s) { return s.length; })) { var c = q.filter(function (s) { return s.length; }); out.push(pick(c).shift()); }
+    return out;
+  }
+  // ---- program 1: the past-final camel question with num_threads(k)
+  function camelCode(k) { return 'printf("This ");\n#pragma omp parallel num_threads(' + k + ')\n{\n    printf("has ");\n    printf("camel ");\n}\n#pragma omp single\nprintf("a hump");'; }
+  function camelCheck(t, k) {
+    var c = function (w) { return t.filter(function (x) { return x === w; }).length; };
+    if (t[0] !== 'This' || c('This') !== 1) return '“This ” is in the serial part before the region: only the master runs it, so it is printed exactly once, first.';
+    if (c('a hump') !== 1) return '<code>single</code> runs its block on one thread only, so “a hump” appears exactly once.';
+    if (c('has') !== k || c('camel') !== k) return '<code>num_threads(' + k + ')</code> → ' + k + ' threads, each printing “has ” and “camel ” once: exactly ' + k + ' of each.';
+    if (t[t.length - 1] !== 'a hump') return '“a hump” comes after the parallel region, and the implicit barrier (join) at the end of the region means every “has”/“camel” is printed before it.';
+    var h = 0, m = 0;
+    for (var i = 0; i < t.length; i++) { if (t[i] === 'has') h++; if (t[i] === 'camel') m++; if (m > h) return 'Here more “camel” than “has” have been printed, but each thread prints “has ” before its own “camel ”.'; }
+    return null;
+  }
+  function camelNew() {
+    var k = pick([2, 2, 3]), seqs = [];
+    for (var i = 0; i < k; i++) seqs.push(['has', 'camel']);
+    var t = ['This'].concat(interleave(seqs)).concat(['a hump']);
+    if (Math.random() < 0.55) {
+      var m = pick([0, 1, 2, 3, 4]), mid = 1 + Math.floor(Math.random() * (2 * k - 1));
+      if (m === 0) { t.pop(); t.splice(mid, 0, 'a hump'); }                         // hump inside the region
+      else if (m === 1) { t.splice(t.indexOf('camel'), 1); t.splice(1, 0, 'camel'); } // a camel straight after This
+      else if (m === 2) { t.pop(); t.push('a hump', 'a hump'); }                    // hump twice
+      else if (m === 3) { t.splice(t.indexOf('has'), 1); t.splice(t.indexOf('camel'), 1); } // only k-1 threads
+      else { t.shift(); t.splice(1 + Math.floor(Math.random() * 2), 0, 'This'); }   // This not first
+    }
+    var why = camelCheck(t, k);
+    return { code: camelCode(k), out: t.join(' '), possible: !why,
+      why: why || 'Serial “This ” first → ' + k + ' threads each print “has ” then “camel ” (threads may interleave) → join → <code>single</code> prints “a hump” once, last.' };
+  }
+  // ---- program 2: single vs master (slide p. 31) with 3 threads
+  var smCode = '// 3 threads (IDs 0, 1, 2)\n#pragma omp parallel\n{\n    int id = omp_get_thread_num();\n    printf("Thread %d is preprocessing\\n", id);\n    #pragma omp single\n    printf("Single thread (Thread %d) is reading input\\n", id);\n    #pragma omp master\n    printf("Master thread (Thread %d) is notifying input consumed\\n", id);\n    printf("Thread %d is processing\\n", id);\n}';
+  function smText(e) {
+    if (e.t === 'pre') return 'Thread ' + e.id + ' is preprocessing';
+    if (e.t === 'single') return 'Single thread (Thread ' + e.id + ') is reading input';
+    if (e.t === 'master') return 'Master thread (Thread ' + e.id + ') is notifying input consumed';
+    return 'Thread ' + e.id + ' is processing';
+  }
+  function smCheck(ev) {
+    var idx = function (f) { for (var i = 0; i < ev.length; i++) if (f(ev[i])) return i; return -1; };
+    var singles = ev.filter(function (e) { return e.t === 'single'; });
+    if (singles.length !== 1) return '<code>single</code> = exactly <b>one</b> thread runs the block, so the "Single thread" line appears once.';
+    var ma = ev.filter(function (e) { return e.t === 'master'; });
+    if (ma.length !== 1 || ma[0].id !== 0) return '<code>master</code> is run only by the master thread, ID 0: the line must say "Thread 0".';
+    var si = idx(function (e) { return e.t === 'single'; });
+    var firstProc = idx(function (e) { return e.t === 'proc'; });
+    if (firstProc < si) return 'A "processing" line appears before the single line, but every thread <b>waits</b> at the implicit barrier after <code>single</code> until it is done.';
+    if (idx(function (e) { return e.t === 'proc' && e.id === 0; }) < idx(function (e) { return e.t === 'master'; })) return 'Thread 0 runs the master block <b>before</b> its own "processing" line (program order inside one thread).';
+    var lastPre = -1; ev.forEach(function (e, i) { if (e.t === 'pre') lastPre = i; });
+    if (lastPre > firstProc) return 'A "preprocessing" line appears after a "processing" line, but no thread can pass the barrier after <code>single</code> until all threads have preprocessed.';
+    return null;
+  }
+  function smNew() {
+    var s = pick([0, 1, 2]), pre = u.shuffle([0, 1, 2]).map(function (i) { return { t: 'pre', id: i }; });
+    var after = interleave([[{ t: 'master', id: 0 }, { t: 'proc', id: 0 }], [{ t: 'proc', id: 1 }], [{ t: 'proc', id: 2 }]]);
+    if (Math.random() < 0.5) {              // show the "others don't wait for master" case often
+      after = after.filter(function (e) { return !(e.t === 'master' || (e.t === 'proc' && e.id === 0)); });
+      after.push({ t: 'master', id: 0 }, { t: 'proc', id: 0 });
+    }
+    var ev = pre.concat([{ t: 'single', id: s }]).concat(after);
+    if (Math.random() < 0.55) {
+      var m = pick([0, 1, 2, 3]);
+      if (m === 0) { var p = ev.splice(ev.findIndex(function (e) { return e.t === 'proc' && e.id !== 0; }), 1)[0]; ev.splice(3, 0, p); } // processing before single
+      else if (m === 1) { ev.forEach(function (e) { if (e.t === 'master') e.id = pick([1, 2]); }); }                                   // master by non-zero thread
+      else if (m === 2) { ev.splice(ev.length - 1, 0, { t: 'single', id: (s + 1) % 3 }); }                                            // single twice
+      else { var mi = ev.findIndex(function (e) { return e.t === 'master'; }), m0 = ev.splice(mi, 1)[0]; ev.push(m0); }              // master after thread 0 processing
+    }
+    var why = smCheck(ev);
+    return { code: smCode, out: ev.map(smText).join('\n'), possible: !why,
+      why: why || 'Preprocessing (any order) → one thread (here Thread ' + s + ') runs <code>single</code> while the others wait → after it, processing lines from threads 1 and 2 may come <b>before</b> the master line, because <code>master</code> has no wait; only Thread 0\'s own processing must follow its master line.' };
+  }
+  function fresh() { cur = prog === 'camel' ? camelNew() : smNew(); answered = null; paint(); }
+  function paint() {
+    var fb = '';
+    if (answered !== null) {
+      var ok = answered === cur.possible;
+      fb = '<div class="' + (ok ? 'ok-msg' : 'bad-msg') + '">' + (ok ? '✅ Right: ' : '❌ No: ') + 'this output is <b>' + (cur.possible ? 'POSSIBLE' : 'IMPOSSIBLE') + '</b>.</div><p>' + cur.why + '</p>';
+    }
+    el.innerHTML = '<div class="lab-title">🔮 Predict: could this program print this?</div>' +
+      '<div>Read the code, then decide whether the output below can really happen. Tap <b>Next output</b> for another one.</div>' +
+      '<div class="lab-row">Program: <button class="btn small' + (prog === 'camel' ? ' primary' : '') + '" data-p="camel"' + BTN + '>num_threads + single (past final)</button><button class="btn small' + (prog === 'sm' ? ' primary' : '') + '" data-p="sm"' + BTN + '>single vs master</button></div>' +
+      '<pre><code class="language-c">' + cur.code + '</code></pre>' +
+      '<div><b>Output:</b></div><pre style="white-space:pre-wrap"><code class="language-text">' + u.esc(cur.out) + '</code></pre>' +
+      '<div class="lab-row"><button class="btn small primary" data-a="y"' + BTN + '>Possible</button><button class="btn small primary" data-a="n"' + BTN + '>Impossible</button>' +
+      '<button class="btn small" data-a="next"' + BTN + '>Next output</button><button class="btn small" data-a="r"' + BTN + '>Reset score</button>' +
+      '<span>Score: ' + score.ok + ' / ' + score.n + '</span></div>' +
+      '<div class="lab-out">' + fb + '</div>';
+    el.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { prog = b.getAttribute('data-p'); fresh(); }; });
+    function ans(v) { if (answered === null) { score.n++; if (v === cur.possible) score.ok++; } answered = v; paint(); }
+    el.querySelector('[data-a="y"]').onclick = function () { ans(true); };
+    el.querySelector('[data-a="n"]').onclick = function () { ans(false); };
+    el.querySelector('[data-a="next"]').onclick = fresh;
+    el.querySelector('[data-a="r"]').onclick = function () { score = { ok: 0, n: 0 }; fresh(); };
+  }
+  fresh();
+};

@@ -99,7 +99,7 @@ Master thread (Thread 0) is notifying input consumed   ← always thread 0
 Thread 0 is processing
 Thread 4 is processing
 Thread 5 is processing</code></pre>
-<p>Complete code: <a href="https://onlinegdb.com/A9xR4WnDy">https://onlinegdb.com/A9xR4WnDy</a>. Notice: all "preprocessing" lines come <b>before</b> the single line (everyone waits after <code>single</code>), while "processing" lines from other threads can appear <b>before</b> the master line (no wait after <code>master</code>).</p>
+<p>Complete code: <a href="https://onlinegdb.com/A9xR4WnDy">https://onlinegdb.com/A9xR4WnDy</a>. Notice: no "processing" line can appear before the single block has finished, because everyone waits at the implicit barrier at the <b>end</b> of <code>single</code>. There is no barrier at its <b>start</b>, so a slow thread could still print "preprocessing" after the single line; in the slide's run they all happened to come first. "Processing" lines from other threads can appear <b>before</b> the master line, because there is no wait after <code>master</code>.</p>
 
 <h3>Output tracing with <code>num_threads</code> and <code>single</code> (past final)</h3>
 <pre><code class="language-c">printf("This ");
@@ -117,6 +117,7 @@ printf("a hump");</code></pre>
 <li><b>single</b> after the region: executed by one thread only → <code>a hump</code> once, last.</li></ol>
 <div class="verdict">A possible output: This has camel has camel a hump</div></div>
 <p>Also possible: "This has has camel camel a hump" (the threads interleave). <b>Impossible:</b> anything starting with "camel" (each thread prints "has" first), "a hump" before the region ends, or "a hump" twice.</p>
+<div class="lab" data-lab="ompPossible"></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus (2022–23 final)</div><p>(1) "<code>#pragma omp single</code> → the next block will work <b>on any one of the threads, but one thread only</b>." (2) The camel output question above: answer <b>"This has camel has camel a hump"</b>; reject options like "This camel has camel has a hump". Twins change <code>num_threads(k)</code> → the parallel text appears k times.</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>"single = master thread". No: single = <b>any</b> one thread (+ others wait); master = thread 0 (no wait).</li>
