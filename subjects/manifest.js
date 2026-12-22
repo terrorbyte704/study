@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-22T16:32",
+ "built": "2026-12-22T16:46",
  "subjects": [
   {
    "id": "data-mining",
@@ -702,7 +702,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 2) — Uninformed Search",
      "inExam": true,
      "built": true,
-     "v": "33f5d781",
+     "v": "6b19d513",
      "subs": [
       {
        "id": "4.1",
@@ -2633,5 +2633,5 @@ window.SH_MANIFEST={
    ]
   }
  ],
- "v": "e653ad3b"
+ "v": "d8723951"
 };

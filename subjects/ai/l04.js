@@ -7,12 +7,12 @@ labs.uninformedTrace = function (el, u) {
   var sol = null;
 
   var coords = {
-    S: [65, 105],
-    A: [200, 38],
-    B: [200, 172],
-    C: [365, 38],
-    D: [365, 172],
-    G: [505, 105]
+    S: [65, 120],
+    A: [200, 45],
+    B: [200, 195],
+    C: [365, 45],
+    D: [365, 195],
+    G: [505, 120]
   };
 
   function buildGraph() {
@@ -134,23 +134,37 @@ labs.uninformedTrace = function (el, u) {
   }
 
   function renderSvg() {
-    var out = '<svg viewBox="0 0 570 212" width="570" role="img" aria-label="Directed weighted graph from S to G">';
+    /* every cost sits in its own badge on the middle of its edge; S→G curves under the graph so nothing crosses it */
+    var out = '<svg viewBox="0 0 570 268" width="570" role="img" aria-label="Directed weighted graph from S to G">';
     out += '<defs><marker id="l4arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>';
+    var badges = "";
+    function badge(x, y, w) {
+      var bw = String(w).length > 1 ? 26 : 20;
+      badges += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" width="' + bw + '" height="18" rx="9" class="f-card"/>' +
+        '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" width="' + bw + '" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/>' +
+        '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">' + w + '</text>';
+    }
     edges.forEach(function (e) {
       var p1 = coords[e.from], p2 = coords[e.to];
+      if (e.from === "S" && e.to === "G") {
+        var cx = (p1[0] + p2[0]) / 2, cy = 365;
+        var t1x = cx - p1[0], t1y = cy - p1[1], l1 = Math.hypot(t1x, t1y);
+        var t2x = p2[0] - cx, t2y = p2[1] - cy, l2 = Math.hypot(t2x, t2y);
+        var sx = p1[0] + t1x / l1 * 18, sy = p1[1] + t1y / l1 * 18;
+        var ex = p2[0] - t2x / l2 * 20, ey = p2[1] - t2y / l2 * 20;
+        out += '<path d="M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q' + cx + ' ' + cy + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" fill="none" class="s-line" stroke-width="1.8" marker-end="url(#l4arr)"/>';
+        badge(cx, (p1[1] + 2 * cy + p2[1]) / 4, e.w);
+        return;
+      }
       var dx = p2[0] - p1[0], dy = p2[1] - p1[1];
       var len = Math.hypot(dx, dy);
       var ux = dx / len, uy = dy / len;
       var x1 = p1[0] + ux * 18, y1 = p1[1] + uy * 18;
       var x2 = p2[0] - ux * 20, y2 = p2[1] - uy * 20;
-      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      var ox = -uy * 11, oy = ux * 11;
-      if (e.from === "S" && e.to === "G") { ox = 0; oy = -9; }
-      if (e.from === "A" && e.to === "D") { ox = -12; oy = -8; }
-      if (e.from === "C" && e.to === "D") { ox = 13; oy = 0; }
       out += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" class="s-line" stroke-width="1.8" marker-end="url(#l4arr)"/>';
-      out += '<text x="' + (mx + ox).toFixed(1) + '" y="' + (my + oy + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">' + e.w + '</text>';
+      badge((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, e.w);
     });
+    out += badges;
     Object.keys(coords).forEach(function (k) {
       var c = coords[k];
       var strokeCls = k === "S" ? "s-accent2" : (k === "G" ? "s-accent" : "s-line");
