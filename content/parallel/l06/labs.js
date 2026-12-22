@@ -2,7 +2,7 @@
 labs.ompvals = function (el, u) {
   var st;
   function fresh() {
-    var kind = u.rand(0, 3, 1);
+    var kind = u.rand(0, 2, 1);   // kinds 0-2 only: the atomic variant (else-branch) needs 6.4, this lab sits in 6.3
     var T = u.rand(2, 8, 1), N = u.rand(4, 20, 1), x0 = u.rand(1, 9, 1);
     var code, ans, steps;
     if (kind === 0) {
@@ -38,7 +38,7 @@ labs.ompvals = function (el, u) {
   function check() {
     var v = el.querySelector('[data-k="v"]').value.trim();
     var ok = v !== '' && parseInt(v, 10) === st.ans;
-    paint(false, ok ? '<div class="ok-msg">✅ Correct!</div>' : '<div class="bad-msg">❌ Not quite. Which clause is it: reduction, critical sum of IDs, lastprivate, or atomic?</div>');
+    paint(false, ok ? '<div class="ok-msg">✅ Correct!</div>' : '<div class="bad-msg">❌ Not quite. Which clause is it: reduction, critical sum of IDs, or lastprivate?</div>');
     el.querySelector('[data-k="v"]').value = v;
   }
   fresh();

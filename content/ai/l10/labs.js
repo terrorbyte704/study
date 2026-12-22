@@ -35,35 +35,51 @@ function l10Sorter(el, u, cfg) {
 }
 
 // Draw a parse tree as an inline SVG. Tree = [label, child, child, ...]; a leaf (word) is a plain string.
+// House style (same as the lesson figures): phrase nodes = cyan boxes, POS tags (nodes whose children are all words) = green
+// boxes, words = amber on the bottom row joined by dotted lines; the `hot` label is drawn in red with a thick edge.
 function l10Tree(t, u, hot) {
-  var leaves = [], maxD = 0;
+  var leaves = [], maxD = 0, BH = 24, dy = 54;
+  function bw(s) { return 7 * s.length + 18; }
   function walk(n, d) {
-    if (typeof n === "string") { leaves.push(n); n = { w: n, leaf: true, d: d, i: leaves.length - 1 }; return n; }
+    if (typeof n === "string") { leaves.push(n); return { w: n, leaf: true, d: d, i: leaves.length - 1 }; }
     if (d > maxD) maxD = d;
     var node = { label: n[0], d: d, kids: [], hot: hot && n[0] === hot };
     for (var j = 1; j < n.length; j++) node.kids.push(walk(n[j], d + 1));
+    node.pos = node.kids.length > 0 && node.kids.every(function (k) { return k.leaf; });
     return node;
   }
   var root = walk(t, 0);
-  var xs = [], x = 0;
-  leaves.forEach(function (w) { var wd = Math.max(38, w.length * 7 + 12); xs.push(x + wd / 2); x += wd; });
-  var W = x + 8, dy = 44, H = (maxD + 2) * dy + 8, parts = [];
+  var xs = [], x = 8;
+  leaves.forEach(function (w) { var wd = Math.max(44, w.length * 7.6 + 14); xs.push(x + wd / 2); x += wd; });
+  var wordY = maxD * dy + BH + 34 + 10, parts = [], lines = [];
   function pos(n) {
-    if (n.leaf) { n.x = xs[n.i] + 4; n.y = (maxD + 1) * dy + 22; return; }
+    if (n.leaf) { n.x = xs[n.i]; n.y = wordY; return; }
     n.kids.forEach(pos);
-    n.x = (n.kids[0].x + n.kids[n.kids.length - 1].x) / 2; n.y = n.d * dy + 22;
+    n.x = (n.kids[0].x + n.kids[n.kids.length - 1].x) / 2; n.y = n.d * dy + 10;
   }
   pos(root);
+  var minX = 1e9, maxX = -1e9;
   function draw(n) {
-    if (n.leaf) { parts.push('<text x="' + n.x + '" y="' + n.y + '" text-anchor="middle" font-size="13" font-style="italic">' + u.esc(n.w) + "</text>"); return; }
-    n.kids.forEach(function (c) {
-      parts.push('<line x1="' + n.x + '" y1="' + (n.y + 5) + '" x2="' + c.x + '" y2="' + (c.y - 14) + '" class="s-line" stroke-width="1.4"/>');
-      draw(c);
+    var c = n.hot ? "hot" : n.pos ? "accent" : "accent2", w = bw(n.label);
+    minX = Math.min(minX, n.x - w / 2); maxX = Math.max(maxX, n.x + w / 2);
+    n.kids.forEach(function (k) {
+      if (k.leaf) {
+        lines.push('<line x1="' + k.x.toFixed(1) + '" y1="' + (n.y + BH) + '" x2="' + k.x.toFixed(1) + '" y2="' + (k.y - 15) + '" class="s-muted" stroke-width="1.4" stroke-dasharray="3 3"/>');
+        parts.push('<text x="' + k.x.toFixed(1) + '" y="' + k.y + '" text-anchor="middle" font-size="13" font-weight="700" class="f-warn">' + u.esc(k.w) + "</text>");
+        minX = Math.min(minX, k.x - k.w.length * 3.8); maxX = Math.max(maxX, k.x + k.w.length * 3.8);
+      } else {
+        var kc = k.hot ? "s-hot" : k.pos ? "s-accent" : "s-accent2";
+        lines.push('<line x1="' + n.x.toFixed(1) + '" y1="' + (n.y + BH) + '" x2="' + k.x.toFixed(1) + '" y2="' + k.y + '" class="' + kc + '" stroke-width="' + (k.hot ? 2.4 : 1.6) + '"/>');
+        draw(k);
+      }
     });
-    parts.push('<text x="' + n.x + '" y="' + n.y + '" text-anchor="middle" font-size="12.5" font-weight="700" class="' + (n.hot ? "f-hot" : "f-accent2") + '">' + u.esc(n.label) + "</text>");
+    parts.push('<rect x="' + (n.x - w / 2).toFixed(1) + '" y="' + n.y + '" width="' + w + '" height="' + BH + '" rx="6" class="f-' + c + '" opacity=".18"/>' +
+      '<rect x="' + (n.x - w / 2).toFixed(1) + '" y="' + n.y + '" width="' + w + '" height="' + BH + '" rx="6" fill="none" class="s-' + c + '" stroke-width="1.6"/>' +
+      '<text x="' + n.x.toFixed(1) + '" y="' + (n.y + 16) + '" text-anchor="middle" font-size="12" font-weight="700" class="f-' + c + '">' + u.esc(n.label) + "</text>");
   }
   draw(root);
-  return '<div style="overflow-x:auto"><svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" role="img" aria-label="parse tree">' + parts.join("") + "</svg></div>";
+  var x0 = Math.floor(minX - 8), W = Math.ceil(maxX + 8 - x0), H = wordY + 10;
+  return '<div style="overflow-x:auto"><svg viewBox="' + x0 + " 0 " + W + " " + H + '" width="' + W + '" role="img" aria-label="parse tree">' + lines.join("") + parts.join("") + "</svg></div>";
 }
 
 // ---- 10.1: POS tagging in context (disambiguation) ----

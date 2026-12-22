@@ -389,6 +389,10 @@ labs.entailLab = function (el, u) {
     { v: ["A", "B", "C"], kb: [["A \\land B", function (m) { return m.A && m.B; }]],
       a: ["A \\lor C", function (m) { return m.A || m.C; }], src: "practice" }
   ];
+  /* data-noimp on the placeholder: only problems without ⇒ (7.3 comes before the ⇒ truth table in 7.4) */
+  if (el.getAttribute("data-noimp")) bank = bank.filter(function (p) {
+    return (p.a[0] + p.kb.map(function (k) { return k[0]; }).join(" ")).indexOf("Rightarrow") < 0;
+  });
   var cur, rows, mark, verdict, checked, idx = -1;
   var b1 = function (x) { return x ? "T" : "F"; };
   function fresh() {

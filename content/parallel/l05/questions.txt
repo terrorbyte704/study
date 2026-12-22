@@ -86,27 +86,9 @@ int main() {
 }</code></pre>
 * Good day The main || Correct: the child wakes after 1 s and prints first; main wakes after 2 s.
 - The main Good day || Main sleeps longer (2 s), so it prints second.
-- The main || The join makes main wait; also the child has already printed at 1 s.
+- The main || The child has already printed at 1 s, before main prints at 2 s.
 - Good day || Main prints "The main " after its sleep, before joining.
 E: Recollected 2022–23 final question (option wording reconstructed). Compare the sleep times: the shorter sleeper prints first.
-
-=== mcq | sub=5.2 | src=twin:220 Q-pthreads-sleep | marks=1
-Q: What is the probable output?
-<pre><code class="language-c">void *work(void *p) {
-    sleep(3);
-    printf("Done ");
-}
-int main() {
-    pthread_create(&amp;t, NULL, work, NULL);
-    sleep(1);
-    printf("Start ");
-    pthread_join(t, NULL);
-}</code></pre>
-- Done Start || The child sleeps 3 s, longer than main's 1 s.
-- Start || The join keeps the process alive until the child prints.
-* Start Done || Correct: main prints at 1 s, then waits in join until the child prints at 3 s.
-- Done || Main prints "Start " first at 1 s.
-E: Join keeps main waiting, so the late child still prints.
 
 === mcq | sub=5.2 | src=twin:220 Q-pthreads-sleep | marks=1
 Q: What is the probable output?
@@ -157,6 +139,24 @@ Q: Four threads each add work to a result; main prints the result <b>without</b>
 * The printed result may be incomplete || Correct: main may print before all threads have finished.
 - The threads run one after another || Missing joins do not serialize the threads.
 E: Join is what makes main wait for the children.
+
+=== mcq | sub=5.3 | src=twin:220 Q-pthreads-sleep | marks=1
+Q: What is the probable output?
+<pre><code class="language-c">void *work(void *p) {
+    sleep(3);
+    printf("Done ");
+}
+int main() {
+    pthread_create(&amp;t, NULL, work, NULL);
+    sleep(1);
+    printf("Start ");
+    pthread_join(t, NULL);
+}</code></pre>
+- Done Start || The child sleeps 3 s, longer than main's 1 s.
+- Start || The join keeps the process alive until the child prints.
+* Start Done || Correct: main prints at 1 s, then waits in join until the child prints at 3 s.
+- Done || Main prints "Start " first at 1 s.
+E: pthread_join keeps main waiting, so the late child still prints (main does not end the process at 1 s).
 
 === tf | sub=5.3 | src=gen
 Q: <code>pthread_join()</code> blocks the main thread until a specific child thread finishes execution.

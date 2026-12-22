@@ -121,7 +121,7 @@ int main() {
     pthread_create(&amp;child1, NULL, myfunc1, NULL);
     sleep(2);                 // main waits 2 seconds
     printf("The main ");
-    pthread_join(child1, NULL);
+    pthread_join(child1, NULL);   // main waits here until child1 has finished (full detail in 5.3)
 }</code></pre>
 <figure class="fig"><svg viewBox="0 0 640 140" width="640" role="img" aria-label="Timeline: child prints at 1 second, main prints at 2 seconds">
 <g font-size="12">
@@ -132,7 +132,7 @@ int main() {
 <text x="10" y="90" font-weight="700">child</text><line x1="80" y1="85" x2="280" y2="85" class="s-muted" stroke-width="4" stroke-dasharray="8 4"/><text x="180" y="77" text-anchor="middle" font-size="11">sleep(1)</text>
 <rect x="285" y="75" width="90" height="20" rx="4" class="f-accent2"/><text x="330" y="89" text-anchor="middle" font-size="11">"Good day "</text>
 </g></svg><figcaption>The child wakes at 1 s, main at 2 s → probable output <b>"Good day The main"</b>.</figcaption></figure>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus (2022–23 final)</div><p>Asked as "What is the <b>probable</b> output?" Compare the sleep times: the shorter sleeper prints first. Answer: <b>Good day The main</b>. "Probable" because scheduling is never 100% guaranteed, but a 1-second head start makes it practically certain. Watch for twins where the times are swapped, or where main has <b>no join</b> and calls <code>exit</code> before the child wakes (then the child's text never appears).</p></div>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (2022–23 final)</div><p>Asked as "What is the <b>probable</b> output?" Compare the sleep times: the shorter sleeper prints first. Answer: <b>Good day The main</b>. "Probable" because scheduling is never 100% guaranteed, but a 1-second head start makes it practically certain. Watch for twins where the times are swapped, or where main has <b>no join</b> and calls <code>exit</code> before the child wakes (then the child's text never appears). For the lab below you only need one fact about <code>pthread_join(child1, NULL)</code>: main stops there and waits until the child has finished, so a child that wakes later still gets to print (5.3 covers join fully).</p></div>
 <div class="lab" data-lab="sleeptrace"></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Assuming the order of <code>pthread_create</code> calls = order of output. Threads run when the scheduler decides.</li>

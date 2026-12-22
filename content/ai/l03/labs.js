@@ -211,35 +211,107 @@
       return h;
     }
     function svg() {
-      var W = P.vb[0], H = P.vb[1], r = P.r, out = "";
-      var expd = {}, inFr = {}, pathE = {};
-      S.cur.forEach(function (e) { expd[e.s] = true; });
+      // House style (same look as tools/graphsvg.py and labs.uninformedTrace in l04): every edge cost in a pill badge on the
+      // middle of its own edge, "h=…" level with the node, start cyan, goal green fill + "Goal", expanded amber with
+      // expansion-order badges, frontier (generated, not yet expanded) dashed amber, solution path green & thick.
+      var r = P.r, body = [], bdg = [], xs = [], ys = [];
+      var expd = {}, inFr = {}, pathE = {}, pathN = {}, ordr = {};
+      S.cur.forEach(function (e, i) { expd[e.s] = true; (ordr[e.s] = ordr[e.s] || []).push(i + 1); });
       S.fr.forEach(function (e) { inFr[e.s] = true; });
-      if (S.goalE) { var x = S.goalE; while (x.p) { pathE[x.p.s + ">" + x.s] = pathE[x.s + ">" + x.p.s] = true; x = x.p; } }
-      out += '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="min-width:' + (P.minW || 340) + "px;max-width:" + W + 'px;display:block;margin:6px auto" role="img" aria-label="' + u.esc(P.label) + ' search graph">';
-      if (P.directed) out += '<defs><marker id="' + uid + 'a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>';
-      P.edges.forEach(function (ed) {
-        var a = P.nodes[ed[0]], b = P.nodes[ed[1]], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
-        var on = pathE[ed[0] + ">" + ed[1]];
-        out += '<line x1="' + (a[0] + ux * r).toFixed(1) + '" y1="' + (a[1] + uy * r).toFixed(1) + '" x2="' + (b[0] - ux * (r + 2)).toFixed(1) + '" y2="' + (b[1] - uy * (r + 2)).toFixed(1) +
-          '" class="' + (on ? "s-accent" : "s-line") + '" stroke-width="' + (on ? 4 : 1.6) + '"' + (P.directed ? ' marker-end="url(#' + uid + 'a)"' : "") + "/>";
-        if (P.weighted) {
-          var lp = P.wl && P.wl[ed[0] + ed[1]];
-          var lx = lp ? lp[0] : (a[0] + b[0]) / 2 - uy * 10, ly = lp ? lp[1] : (a[1] + b[1]) / 2 + ux * 10 + 4;
-          out += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="' + (P.fs || 11) + '" font-weight="700" class="f-warn">' + ed[2] + "</text>";
+      if (S.goalE) { var x = S.goalE; pathN[x.s] = true; while (x.p) { pathE[x.p.s + ">" + x.s] = pathE[x.s + ">" + x.p.s] = true; pathN[x.p.s] = true; x = x.p; } }
+      var showH = !!(P.h && (st === "GREEDY" || st === "ASTAR"));
+      function f1(v) { return (+v).toFixed(1); }
+      function grow(cx, cy, w, hh) { xs.push(cx - w / 2, cx + w / 2); ys.push(cy - hh / 2, cy + hh / 2); }
+      function pill(cx, cy, txt) {
+        txt = String(txt); var bw = Math.max(20, 8 + 7 * txt.length);
+        grow(cx, cy, bw, 18);
+        return '<rect x="' + f1(cx - bw / 2) + '" y="' + f1(cy - 9) + '" width="' + bw + '" height="18" rx="9" class="f-card"/>' +
+          '<rect x="' + f1(cx - bw / 2) + '" y="' + f1(cy - 9) + '" width="' + bw + '" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/>' +
+          '<text x="' + f1(cx) + '" y="' + f1(cy + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">' + u.esc(txt) + "</text>";
+      }
+      function txt(X, Y, side, s, cls, bold, below) { // text beside a node: l r t b tr tl br bl
+        var w = 6.4 * s.length, tx, ty, an;
+        if (typeof side === "object") { tx = X + side[0]; ty = Y + side[1]; an = side[2] || "middle"; grow(an === "start" ? tx + w / 2 : an === "end" ? tx - w / 2 : tx, ty - 3, w, 13); }
+        else if (side === "l") { tx = X - r - 5; ty = Y + 4; an = "end"; grow(tx - w / 2, ty - 3, w, 13); }
+        else if (side === "r") { tx = X + r + 5; ty = Y + 4; an = "start"; grow(tx + w / 2, ty - 3, w, 13); }
+        else if (side === "t") { tx = X; ty = Y - r - 6; an = "middle"; grow(tx, ty - 3, w, 13); }
+        else if (side === "b") { tx = X; ty = Y + r + 14 + below; an = "middle"; grow(tx, ty - 3, w, 13); }
+        else {
+          ty = side.charAt(0) === "t" ? Y - r + 1 : Y + r + 8;
+          if (side.charAt(1) === "r") { tx = X + r * 0.7 + 2; an = "start"; grow(tx + w / 2, ty - 3, w, 13); }
+          else { tx = X - r * 0.7 - 2; an = "end"; grow(tx - w / 2, ty - 3, w, 13); }
         }
+        return '<text x="' + f1(tx) + '" y="' + f1(ty) + '" text-anchor="' + an + '" font-size="' + (bold ? 11.5 : 10.5) + '"' + (bold ? ' font-weight="700"' : "") + ' class="' + cls + '">' + u.esc(s) + "</text>";
+      }
+      var pad = P.directed ? 3 : 0;
+      P.edges.forEach(function (ed) {
+        var a = P.nodes[ed[0]], b = P.nodes[ed[1]], key = ed[0] + ed[1], on = pathE[ed[0] + ">" + ed[1]];
+        var cls = on ? "s-accent" : "s-line", sw = on ? 3 : 1.7;
+        var mk = P.directed ? ' marker-end="url(#' + uid + (on ? "g" : "m") + ')"' : "";
+        var t = P.bt && P.bt[key] != null ? P.bt[key] : 0.5, bend = (P.bend && P.bend[key]) || 0, bx, by;
+        var dx = b[0] - a[0], dy = b[1] - a[1], ln = Math.sqrt(dx * dx + dy * dy);
+        if (bend) {
+          var cx = (a[0] + b[0]) / 2 - dy / ln * bend * 2, cy = (a[1] + b[1]) / 2 + dx / ln * bend * 2;
+          var d1x = cx - a[0], d1y = cy - a[1], l1 = Math.sqrt(d1x * d1x + d1y * d1y), d2x = b[0] - cx, d2y = b[1] - cy, l2 = Math.sqrt(d2x * d2x + d2y * d2y);
+          body.push('<path d="M' + f1(a[0] + d1x / l1 * r) + " " + f1(a[1] + d1y / l1 * r) + " Q" + f1(cx) + " " + f1(cy) + " " + f1(b[0] - d2x / l2 * (r + pad)) + " " + f1(b[1] - d2y / l2 * (r + pad)) +
+            '" fill="none" class="' + cls + '" stroke-width="' + sw + '"' + mk + "/>");
+          bx = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * cx + t * t * b[0]; by = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * cy + t * t * b[1];
+        } else {
+          var ux = dx / ln, uy = dy / ln;
+          body.push('<line x1="' + f1(a[0] + ux * r) + '" y1="' + f1(a[1] + uy * r) + '" x2="' + f1(b[0] - ux * (r + pad)) + '" y2="' + f1(b[1] - uy * (r + pad)) +
+            '" class="' + cls + '" stroke-width="' + sw + '"' + mk + "/>");
+          bx = a[0] + dx * t; by = a[1] + dy * t;
+        }
+        if (P.weighted) bdg.push(pill(bx, by, ed[2])); else grow(bx, by, 4, 4);
       });
+      var nodesSvg = [];
       Object.keys(P.nodes).forEach(function (n) {
-        var c = P.nodes[n];
-        out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" class="f-card"/>';
-        if (expd[n]) out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" class="f-accent" opacity=".4"/>';
-        out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" class="' + (inFr[n] ? "s-warn" : n === P.start ? "s-accent2" : "s-line") + '" stroke-width="' + (inFr[n] ? 3 : 1.8) + '"/>';
-        if (n === P.goal) out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (r + 4) + '" class="s-hot" stroke-width="2" stroke-dasharray="3 2"/>';
-        if (P.lp) { var q = P.lp[n]; out += '<text x="' + q[0] + '" y="' + q[1] + '" font-size="' + (P.fs || 11) + '"' + (expd[n] ? ' font-weight="700"' : "") + ">" + u.esc(n) + "</text>"; }
-        else out += '<text x="' + c[0] + '" y="' + (c[1] + 4.5) + '" text-anchor="middle" font-size="13" font-weight="700">' + u.esc(n) + "</text>";
+        var c = P.nodes[n], X = c[0], Y = c[1], isG = n === P.goal, isS = n === P.start, below = 0;
+        var stroke = isG ? "s-accent" : isS ? "s-accent2" : pathN[n] ? "s-accent" : expd[n] || inFr[n] ? "s-warn" : "s-line";
+        var dash = inFr[n] && !expd[n] ? ' stroke-dasharray="4 3"' : "";
+        var C = '<circle cx="' + X + '" cy="' + Y + '" r="' + r + '"';
+        nodesSvg.push(C + ' class="f-card"/>');
+        if (isG) nodesSvg.push(C + ' class="f-accent" opacity=".35"/>');
+        else if (isS) nodesSvg.push(C + ' class="f-accent2" opacity=".18"/>');
+        nodesSvg.push(C + ' class="' + stroke + '" stroke-width="' + (isG || isS || pathN[n] ? 2.4 : 2) + '"' + dash + "/>");
+        var inner = (P.inner && P.inner[n]) || n;
+        nodesSvg.push('<text x="' + X + '" y="' + f1(Y + 4.6) + '" text-anchor="middle" font-size="' + (r < 14 ? 12 : 13) + '" font-weight="700">' + u.esc(inner) + "</text>");
+        grow(X, Y, 2 * r + 4, 2 * r + 4);
+        if (P.inner) { var ls = (P.ls && P.ls[n]) || "b"; nodesSvg.push(txt(X, Y, ls, nm(n), "t-muted", false, 0)); if (ls === "b") below += 13; if (ls === "b2") below += 0; }
+        if (showH) { var hs = (P.hs && P.hs[n]) || "l"; nodesSvg.push(txt(X, Y, hs, "h=" + P.h[n], "f-warn", true, below)); if (hs === "b") below += 14; }
+        if (ordr[n]) {
+          var ot = ordr[n].join(","), ow = Math.max(19, 7 + 6.5 * ot.length), op = (P.op && P.op[n]) || "tr";
+          var ox = op === "t" ? X : op.charAt(1) === "l" ? X - r - 3 - (ow - 19) / 2 : X + r + 3 + (ow - 19) / 2, oy = op === "t" ? Y - r - 11 : op.charAt(0) === "b" ? Y + r : Y - r;
+          nodesSvg.push('<rect x="' + f1(ox - ow / 2) + '" y="' + f1(oy - 9.5) + '" width="' + f1(ow) + '" height="19" rx="9.5" class="f-card"/>' +
+            '<rect x="' + f1(ox - ow / 2) + '" y="' + f1(oy - 9.5) + '" width="' + f1(ow) + '" height="19" rx="9.5" fill="none" class="s-accent2" stroke-width="1.6"/>' +
+            '<text x="' + f1(ox) + '" y="' + f1(oy + 4) + '" text-anchor="middle" font-size="10" font-weight="700" class="f-accent2">' + ot + "</text>");
+          grow(ox, oy, ow + 1, 20);
+        }
+        if (isG) { var gy = Y + r + 14 + below; nodesSvg.push('<text x="' + X + '" y="' + gy + '" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Goal</text>'); grow(X, gy - 3, 30, 12); }
       });
-      out += "</svg>";
-      return out;
+      var x0 = Math.min.apply(null, xs) - 10, y0 = Math.min.apply(null, ys) - 10, x1 = Math.max.apply(null, xs) + 10, y1 = Math.max.apply(null, ys) + 10;
+      var parts = ['<tspan class="f-accent2" font-weight="700">cyan</tspan> = start'];
+      if (P.weighted) parts.push('<tspan class="f-warn" font-weight="700">badge</tspan> = edge cost');
+      if (showH) parts.push('<tspan class="f-warn" font-weight="700">h=</tspan> heuristic');
+      parts.push("dashed amber = in frontier", 'amber + <tspan class="f-accent2" font-weight="700">①②…</tspan> = expanded (order)', '<tspan class="f-accent" font-weight="700">green</tspan> = goal / solution path');
+      var lines = [], curL = [], maxW = Math.max(x1 - x0, 300);
+      parts.forEach(function (p) {
+        var cand = curL.concat([p]), plain = cand.join(" · ").replace(/<[^>]+>/g, "");
+        if (curL.length && 5.6 * plain.length + 12 > maxW) { lines.push(curL); curL = [p]; } else curL = cand;
+      });
+      if (curL.length) lines.push(curL);
+      var leg = "";
+      lines.forEach(function (l) {
+        var need = 5.6 * l.join(" · ").replace(/<[^>]+>/g, "").length + 12;
+        if (need > x1 - x0) { var ex = (need - (x1 - x0)) / 2; x0 -= ex; x1 += ex; }
+      });
+      lines.forEach(function (l) { y1 += 15; leg += '<text x="' + f1((x0 + x1) / 2) + '" y="' + f1(y1 - 3) + '" text-anchor="middle" font-size="10.5" class="t-muted">' + l.join(" · ") + "</text>"; });
+      y1 += 3;
+      var W = x1 - x0, H = y1 - y0;
+      var out = '<svg viewBox="' + f1(x0) + " " + f1(y0) + " " + f1(W) + " " + f1(H) + '" width="100%" style="min-width:' + (P.minW || 340) + "px;max-width:" + Math.round(W) + 'px;display:block;margin:6px auto" role="img" aria-label="' + u.esc(P.label) + ' search graph">';
+      if (P.directed) out += '<defs><marker id="' + uid + 'm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker>' +
+        '<marker id="' + uid + 'g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-accent"/></marker></defs>';
+      return out + body.join("") + nodesSvg.join("") + bdg.join("") + leg + "</svg>";
     }
     function stateCounts(e, m) { m[e.s] = (m[e.s] || 0) + 1; e.kids.forEach(function (k) { stateCounts(k, m); }); return m; }
     function tree(e, cnt) {
@@ -332,10 +404,12 @@
   }
   // ===== end of engine =====
 
-var ROM_NODES = { Oradea:[125,54], Zerind:[90,94], Arad:[64,132], Timisoara:[68,188], Lugoj:[128,206], Mehadia:[128,236], Drobeta:[186,246], Craiova:[274,246], Sibiu:[215,120], Fagaras:[312,120], "Rimnicu Vilcea":[248,172], Pitesti:[338,196], Bucharest:[432,220], Giurgiu:[408,254], Urziceni:[508,202], Hirsova:[588,202], Eforie:[622,244], Vaslui:[564,132], Iasi:[524,86], Neamt:[454,62] };
+var ROM_NODES = {Oradea: [121, 34], Zerind: [78, 108], Arad: [46, 179], Timisoara: [52, 331], Lugoj: [184, 388], Mehadia: [190, 461], Drobeta: [184, 535], Craiova: [347, 555], Sibiu: [262, 244], Fagaras: [445, 259], "Rimnicu Vilcea": [310, 331], Pitesti: [473, 408], Bucharest: [622, 483], Giurgiu: [523, 592], Urziceni: [726, 442], Hirsova: [872, 442], Eforie: [923, 546], Vaslui: [825, 268], Iasi: [758, 154], Neamt: [632, 97]};
 var ROM_EDGES = [["Oradea","Zerind",71],["Oradea","Sibiu",151],["Zerind","Arad",75],["Arad","Sibiu",140],["Arad","Timisoara",118],["Timisoara","Lugoj",111],["Lugoj","Mehadia",70],["Mehadia","Drobeta",75],["Drobeta","Craiova",120],["Sibiu","Fagaras",99],["Sibiu","Rimnicu Vilcea",80],["Rimnicu Vilcea","Craiova",146],["Rimnicu Vilcea","Pitesti",97],["Craiova","Pitesti",138],["Fagaras","Bucharest",211],["Pitesti","Bucharest",101],["Bucharest","Giurgiu",90],["Bucharest","Urziceni",85],["Urziceni","Hirsova",98],["Hirsova","Eforie",86],["Urziceni","Vaslui",142],["Vaslui","Iasi",92],["Iasi","Neamt",87]];
-var ROM_WL = { OradeaZerind:[95,70], OradeaSibiu:[176,84], ZerindArad:[64,111], AradSibiu:[136,119], AradTimisoara:[45,164], TimisoaraLugoj:[92,210], LugojMehadia:[134,224], MehadiaDrobeta:[150,236], DrobetaCraiova:[224,241], SibiuFagaras:[260,114], "SibiuRimnicu Vilcea":[237,148], "Rimnicu VilceaCraiova":[245,216], "Rimnicu VilceaPitesti":[292,179], CraiovaPitesti:[312,228], FagarasBucharest:[378,166], PitestiBucharest:[380,222], BucharestGiurgiu:[424,248], BucharestUrziceni:[466,205], UrziceniHirsova:[544,196], HirsovaEforie:[610,220], UrziceniVaslui:[542,172], VasluiIasi:[550,106], IasiNeamt:[490,68] };
-var ROM_LP = { Oradea:[134,50], Zerind:[98,92], Arad:[26,136], Timisoara:[16,204], Lugoj:[136,204], Mehadia:[74,240], Drobeta:[160,266], Craiova:[262,266], Sibiu:[200,108], Fagaras:[300,108], "Rimnicu Vilcea":[256,170], Pitesti:[346,192], Bucharest:[440,232], Giurgiu:[362,262], Urziceni:[492,220], Hirsova:[594,198], Eforie:[628,246], Vaslui:[572,136], Iasi:[532,88], Neamt:[462,58] };
+var ROM_IN = { Oradea:"Or", Zerind:"Ze", Arad:"Ar", Timisoara:"Ti", Lugoj:"Lu", Mehadia:"Me", Drobeta:"Dr", Craiova:"Cr", Sibiu:"Si", Fagaras:"Fa", "Rimnicu Vilcea":"RV", Pitesti:"Pi", Bucharest:"Bu", Giurgiu:"Gi", Urziceni:"Ur", Hirsova:"Hi", Eforie:"Ef", Vaslui:"Va", Iasi:"Ia", Neamt:"Ne" };
+var ROM_LS = {Oradea: [18.5, 11.7, "start"], Zerind: [-18.5, 11.7, "end"], Arad: [18.5, -3.7, "start"], Timisoara: [0.0, 31.0, "middle"], Lugoj: [-18.5, 11.7, "end"], Mehadia: [18.5, 11.7, "start"], Drobeta: [0.0, 31.0, "middle"], Craiova: [18.5, -3.7, "start"], Sibiu: [18.4, 22.4, "start"], Fagaras: [-18.5, 11.7, "end"], "Rimnicu Vilcea": [-18.4, 22.4, "end"], Pitesti: [0.0, 44.0, "middle"], Bucharest: [18.5, 11.7, "start"], Giurgiu: [0.0, 31.0, "middle"], Urziceni: [18.4, 22.4, "start"], Hirsova: [-9.9, 28.0, "end"], Eforie: [18.5, 11.7, "start"], Vaslui: [18.5, 11.7, "start"], Iasi: [-18.5, 11.7, "end"], Neamt: [0.0, 31.0, "middle"]};
+var ROM_HS = {Oradea: [-20.0, 4.0, "end"], Zerind: [20.0, 4.0, "start"], Arad: [-18.5, 11.7, "end"], Timisoara: [-20.0, 4.0, "end"], Lugoj: [18.5, 11.7, "start"], Mehadia: [-20.0, 4.0, "end"], Drobeta: [-20.0, 4.0, "end"], Craiova: [-18.5, 11.7, "end"], Sibiu: [-18.5, 11.7, "end"], Fagaras: [18.5, 11.7, "start"], "Rimnicu Vilcea": [-20.0, 4.0, "end"], Pitesti: [-20.0, 4.0, "end"], Bucharest: [-20.0, 4.0, "end"], Giurgiu: [20.0, 4.0, "start"], Urziceni: [0.0, 31.0, "middle"], Hirsova: [18.5, 11.7, "start"], Eforie: [-20.0, 4.0, "end"], Vaslui: [-20.0, 4.0, "end"], Iasi: [18.5, 11.7, "start"], Neamt: [-20.0, 4.0, "end"]};
+var ROM_OP = {Oradea: "tr", Zerind: "tl", Arad: "tl", Timisoara: "tr", Lugoj: "tr", Mehadia: "tr", Drobeta: "tr", Craiova: "br", Sibiu: "tr", Fagaras: "tr", "Rimnicu Vilcea": "tr", Pitesti: "tr", Bucharest: "t", Giurgiu: "tl", Urziceni: "tl", Hirsova: "tr", Eforie: "tr", Vaslui: "tr", Iasi: "tr", Neamt: "tr"};
 var ROM_H = { Arad:366, Bucharest:0, Craiova:160, Drobeta:242, Eforie:161, Fagaras:176, Giurgiu:77, Hirsova:151, Iasi:226, Lugoj:244, Mehadia:241, Neamt:234, Oradea:380, Pitesti:100, "Rimnicu Vilcea":193, Sibiu:253, Timisoara:329, Urziceni:80, Vaslui:199, Zerind:374 };
 
   labs.treeVsGraph = function (el, u) {
@@ -345,7 +419,7 @@ var ROM_H = { Arad:366, Bucharest:0, Craiova:160, Drobeta:242, Eforie:161, Fagar
       tree: true,
       problems: [
         { label: "Romania", start: "Arad", goal: "Bucharest", directed: false, weighted: true, modes: ["tree", "graph"], strategies: ["FREE", "BFS"],
-          r: 6, vb: [680, 275], minW: 560, fs: 10, nodes: ROM_NODES, edges: ROM_EDGES, wl: ROM_WL, lp: ROM_LP,
+          r: 15, minW: 560, nodes: ROM_NODES, edges: ROM_EDGES, inner: ROM_IN, ls: ROM_LS, hs: ROM_HS, op: ROM_OP,
           remark: { "BFS-tree": "Tree search needed <b>16 expansions</b> and expanded Arad <b>4 times</b>, because every neighbour lists Arad again. Switch to Graph search and run BFS again.",
             "BFS-graph": "Graph search needed only <b>9 expansions</b>: the closed list stopped every repeated city — the price is the memory for that list.",
             "FREE-tree": "Count the 🔁 and ⧉ tags: tree search never checks whether a state was seen before, so the same city appears again and again.",

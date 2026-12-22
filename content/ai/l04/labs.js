@@ -1,6 +1,8 @@
 // Lecture 4 interactive lab: Uninformed Search Graph Tracer (BFS / UCS / DFS)
 labs.uninformedTrace = function (el, u) {
-  var algo = "UCS";
+  /* data-algos on the placeholder limits the strategies to what has been taught so far (4.3: BFS, UCS; 4.4 adds DFS) */
+  var ALGOS = (el.getAttribute("data-algos") || "BFS,UCS,DFS").split(",");
+  var algo = ALGOS.indexOf("UCS") >= 0 ? "UCS" : ALGOS[0];
   var edges = [];
   var sol = null;
 
@@ -201,7 +203,7 @@ labs.uninformedTrace = function (el, u) {
   }
 
   function paint(showSteps, msg) {
-    var btns = ["BFS", "UCS", "DFS"].map(function (m) {
+    var btns = ALGOS.map(function (m) {
       return '<button class="btn small' + (m === algo ? " primary" : "") + '" data-m="' + m + '">' + m + '</button>';
     }).join(" ");
     el.innerHTML =
@@ -454,35 +456,107 @@ labs.uninformedTrace = function (el, u) {
       return h;
     }
     function svg() {
-      var W = P.vb[0], H = P.vb[1], r = P.r, out = "";
-      var expd = {}, inFr = {}, pathE = {};
-      S.cur.forEach(function (e) { expd[e.s] = true; });
+      // House style (same look as tools/graphsvg.py and labs.uninformedTrace in l04): every edge cost in a pill badge on the
+      // middle of its own edge, "h=…" level with the node, start cyan, goal green fill + "Goal", expanded amber with
+      // expansion-order badges, frontier (generated, not yet expanded) dashed amber, solution path green & thick.
+      var r = P.r, body = [], bdg = [], xs = [], ys = [];
+      var expd = {}, inFr = {}, pathE = {}, pathN = {}, ordr = {};
+      S.cur.forEach(function (e, i) { expd[e.s] = true; (ordr[e.s] = ordr[e.s] || []).push(i + 1); });
       S.fr.forEach(function (e) { inFr[e.s] = true; });
-      if (S.goalE) { var x = S.goalE; while (x.p) { pathE[x.p.s + ">" + x.s] = pathE[x.s + ">" + x.p.s] = true; x = x.p; } }
-      out += '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="min-width:' + (P.minW || 340) + "px;max-width:" + W + 'px;display:block;margin:6px auto" role="img" aria-label="' + u.esc(P.label) + ' search graph">';
-      if (P.directed) out += '<defs><marker id="' + uid + 'a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>';
-      P.edges.forEach(function (ed) {
-        var a = P.nodes[ed[0]], b = P.nodes[ed[1]], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
-        var on = pathE[ed[0] + ">" + ed[1]];
-        out += '<line x1="' + (a[0] + ux * r).toFixed(1) + '" y1="' + (a[1] + uy * r).toFixed(1) + '" x2="' + (b[0] - ux * (r + 2)).toFixed(1) + '" y2="' + (b[1] - uy * (r + 2)).toFixed(1) +
-          '" class="' + (on ? "s-accent" : "s-line") + '" stroke-width="' + (on ? 4 : 1.6) + '"' + (P.directed ? ' marker-end="url(#' + uid + 'a)"' : "") + "/>";
-        if (P.weighted) {
-          var lp = P.wl && P.wl[ed[0] + ed[1]];
-          var lx = lp ? lp[0] : (a[0] + b[0]) / 2 - uy * 10, ly = lp ? lp[1] : (a[1] + b[1]) / 2 + ux * 10 + 4;
-          out += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="' + (P.fs || 11) + '" font-weight="700" class="f-warn">' + ed[2] + "</text>";
+      if (S.goalE) { var x = S.goalE; pathN[x.s] = true; while (x.p) { pathE[x.p.s + ">" + x.s] = pathE[x.s + ">" + x.p.s] = true; pathN[x.p.s] = true; x = x.p; } }
+      var showH = !!(P.h && (st === "GREEDY" || st === "ASTAR"));
+      function f1(v) { return (+v).toFixed(1); }
+      function grow(cx, cy, w, hh) { xs.push(cx - w / 2, cx + w / 2); ys.push(cy - hh / 2, cy + hh / 2); }
+      function pill(cx, cy, txt) {
+        txt = String(txt); var bw = Math.max(20, 8 + 7 * txt.length);
+        grow(cx, cy, bw, 18);
+        return '<rect x="' + f1(cx - bw / 2) + '" y="' + f1(cy - 9) + '" width="' + bw + '" height="18" rx="9" class="f-card"/>' +
+          '<rect x="' + f1(cx - bw / 2) + '" y="' + f1(cy - 9) + '" width="' + bw + '" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/>' +
+          '<text x="' + f1(cx) + '" y="' + f1(cy + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">' + u.esc(txt) + "</text>";
+      }
+      function txt(X, Y, side, s, cls, bold, below) { // text beside a node: l r t b tr tl br bl
+        var w = 6.4 * s.length, tx, ty, an;
+        if (typeof side === "object") { tx = X + side[0]; ty = Y + side[1]; an = side[2] || "middle"; grow(an === "start" ? tx + w / 2 : an === "end" ? tx - w / 2 : tx, ty - 3, w, 13); }
+        else if (side === "l") { tx = X - r - 5; ty = Y + 4; an = "end"; grow(tx - w / 2, ty - 3, w, 13); }
+        else if (side === "r") { tx = X + r + 5; ty = Y + 4; an = "start"; grow(tx + w / 2, ty - 3, w, 13); }
+        else if (side === "t") { tx = X; ty = Y - r - 6; an = "middle"; grow(tx, ty - 3, w, 13); }
+        else if (side === "b") { tx = X; ty = Y + r + 14 + below; an = "middle"; grow(tx, ty - 3, w, 13); }
+        else {
+          ty = side.charAt(0) === "t" ? Y - r + 1 : Y + r + 8;
+          if (side.charAt(1) === "r") { tx = X + r * 0.7 + 2; an = "start"; grow(tx + w / 2, ty - 3, w, 13); }
+          else { tx = X - r * 0.7 - 2; an = "end"; grow(tx - w / 2, ty - 3, w, 13); }
         }
+        return '<text x="' + f1(tx) + '" y="' + f1(ty) + '" text-anchor="' + an + '" font-size="' + (bold ? 11.5 : 10.5) + '"' + (bold ? ' font-weight="700"' : "") + ' class="' + cls + '">' + u.esc(s) + "</text>";
+      }
+      var pad = P.directed ? 3 : 0;
+      P.edges.forEach(function (ed) {
+        var a = P.nodes[ed[0]], b = P.nodes[ed[1]], key = ed[0] + ed[1], on = pathE[ed[0] + ">" + ed[1]];
+        var cls = on ? "s-accent" : "s-line", sw = on ? 3 : 1.7;
+        var mk = P.directed ? ' marker-end="url(#' + uid + (on ? "g" : "m") + ')"' : "";
+        var t = P.bt && P.bt[key] != null ? P.bt[key] : 0.5, bend = (P.bend && P.bend[key]) || 0, bx, by;
+        var dx = b[0] - a[0], dy = b[1] - a[1], ln = Math.sqrt(dx * dx + dy * dy);
+        if (bend) {
+          var cx = (a[0] + b[0]) / 2 - dy / ln * bend * 2, cy = (a[1] + b[1]) / 2 + dx / ln * bend * 2;
+          var d1x = cx - a[0], d1y = cy - a[1], l1 = Math.sqrt(d1x * d1x + d1y * d1y), d2x = b[0] - cx, d2y = b[1] - cy, l2 = Math.sqrt(d2x * d2x + d2y * d2y);
+          body.push('<path d="M' + f1(a[0] + d1x / l1 * r) + " " + f1(a[1] + d1y / l1 * r) + " Q" + f1(cx) + " " + f1(cy) + " " + f1(b[0] - d2x / l2 * (r + pad)) + " " + f1(b[1] - d2y / l2 * (r + pad)) +
+            '" fill="none" class="' + cls + '" stroke-width="' + sw + '"' + mk + "/>");
+          bx = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * cx + t * t * b[0]; by = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * cy + t * t * b[1];
+        } else {
+          var ux = dx / ln, uy = dy / ln;
+          body.push('<line x1="' + f1(a[0] + ux * r) + '" y1="' + f1(a[1] + uy * r) + '" x2="' + f1(b[0] - ux * (r + pad)) + '" y2="' + f1(b[1] - uy * (r + pad)) +
+            '" class="' + cls + '" stroke-width="' + sw + '"' + mk + "/>");
+          bx = a[0] + dx * t; by = a[1] + dy * t;
+        }
+        if (P.weighted) bdg.push(pill(bx, by, ed[2])); else grow(bx, by, 4, 4);
       });
+      var nodesSvg = [];
       Object.keys(P.nodes).forEach(function (n) {
-        var c = P.nodes[n];
-        out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" class="f-card"/>';
-        if (expd[n]) out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" class="f-accent" opacity=".4"/>';
-        out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" class="' + (inFr[n] ? "s-warn" : n === P.start ? "s-accent2" : "s-line") + '" stroke-width="' + (inFr[n] ? 3 : 1.8) + '"/>';
-        if (n === P.goal) out += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (r + 4) + '" class="s-hot" stroke-width="2" stroke-dasharray="3 2"/>';
-        if (P.lp) { var q = P.lp[n]; out += '<text x="' + q[0] + '" y="' + q[1] + '" font-size="' + (P.fs || 11) + '"' + (expd[n] ? ' font-weight="700"' : "") + ">" + u.esc(n) + "</text>"; }
-        else out += '<text x="' + c[0] + '" y="' + (c[1] + 4.5) + '" text-anchor="middle" font-size="13" font-weight="700">' + u.esc(n) + "</text>";
+        var c = P.nodes[n], X = c[0], Y = c[1], isG = n === P.goal, isS = n === P.start, below = 0;
+        var stroke = isG ? "s-accent" : isS ? "s-accent2" : pathN[n] ? "s-accent" : expd[n] || inFr[n] ? "s-warn" : "s-line";
+        var dash = inFr[n] && !expd[n] ? ' stroke-dasharray="4 3"' : "";
+        var C = '<circle cx="' + X + '" cy="' + Y + '" r="' + r + '"';
+        nodesSvg.push(C + ' class="f-card"/>');
+        if (isG) nodesSvg.push(C + ' class="f-accent" opacity=".35"/>');
+        else if (isS) nodesSvg.push(C + ' class="f-accent2" opacity=".18"/>');
+        nodesSvg.push(C + ' class="' + stroke + '" stroke-width="' + (isG || isS || pathN[n] ? 2.4 : 2) + '"' + dash + "/>");
+        var inner = (P.inner && P.inner[n]) || n;
+        nodesSvg.push('<text x="' + X + '" y="' + f1(Y + 4.6) + '" text-anchor="middle" font-size="' + (r < 14 ? 12 : 13) + '" font-weight="700">' + u.esc(inner) + "</text>");
+        grow(X, Y, 2 * r + 4, 2 * r + 4);
+        if (P.inner) { var ls = (P.ls && P.ls[n]) || "b"; nodesSvg.push(txt(X, Y, ls, nm(n), "t-muted", false, 0)); if (ls === "b") below += 13; if (ls === "b2") below += 0; }
+        if (showH) { var hs = (P.hs && P.hs[n]) || "l"; nodesSvg.push(txt(X, Y, hs, "h=" + P.h[n], "f-warn", true, below)); if (hs === "b") below += 14; }
+        if (ordr[n]) {
+          var ot = ordr[n].join(","), ow = Math.max(19, 7 + 6.5 * ot.length), op = (P.op && P.op[n]) || "tr";
+          var ox = op === "t" ? X : op.charAt(1) === "l" ? X - r - 3 - (ow - 19) / 2 : X + r + 3 + (ow - 19) / 2, oy = op === "t" ? Y - r - 11 : op.charAt(0) === "b" ? Y + r : Y - r;
+          nodesSvg.push('<rect x="' + f1(ox - ow / 2) + '" y="' + f1(oy - 9.5) + '" width="' + f1(ow) + '" height="19" rx="9.5" class="f-card"/>' +
+            '<rect x="' + f1(ox - ow / 2) + '" y="' + f1(oy - 9.5) + '" width="' + f1(ow) + '" height="19" rx="9.5" fill="none" class="s-accent2" stroke-width="1.6"/>' +
+            '<text x="' + f1(ox) + '" y="' + f1(oy + 4) + '" text-anchor="middle" font-size="10" font-weight="700" class="f-accent2">' + ot + "</text>");
+          grow(ox, oy, ow + 1, 20);
+        }
+        if (isG) { var gy = Y + r + 14 + below; nodesSvg.push('<text x="' + X + '" y="' + gy + '" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Goal</text>'); grow(X, gy - 3, 30, 12); }
       });
-      out += "</svg>";
-      return out;
+      var x0 = Math.min.apply(null, xs) - 10, y0 = Math.min.apply(null, ys) - 10, x1 = Math.max.apply(null, xs) + 10, y1 = Math.max.apply(null, ys) + 10;
+      var parts = ['<tspan class="f-accent2" font-weight="700">cyan</tspan> = start'];
+      if (P.weighted) parts.push('<tspan class="f-warn" font-weight="700">badge</tspan> = edge cost');
+      if (showH) parts.push('<tspan class="f-warn" font-weight="700">h=</tspan> heuristic');
+      parts.push("dashed amber = in frontier", 'amber + <tspan class="f-accent2" font-weight="700">①②…</tspan> = expanded (order)', '<tspan class="f-accent" font-weight="700">green</tspan> = goal / solution path');
+      var lines = [], curL = [], maxW = Math.max(x1 - x0, 300);
+      parts.forEach(function (p) {
+        var cand = curL.concat([p]), plain = cand.join(" · ").replace(/<[^>]+>/g, "");
+        if (curL.length && 5.6 * plain.length + 12 > maxW) { lines.push(curL); curL = [p]; } else curL = cand;
+      });
+      if (curL.length) lines.push(curL);
+      var leg = "";
+      lines.forEach(function (l) {
+        var need = 5.6 * l.join(" · ").replace(/<[^>]+>/g, "").length + 12;
+        if (need > x1 - x0) { var ex = (need - (x1 - x0)) / 2; x0 -= ex; x1 += ex; }
+      });
+      lines.forEach(function (l) { y1 += 15; leg += '<text x="' + f1((x0 + x1) / 2) + '" y="' + f1(y1 - 3) + '" text-anchor="middle" font-size="10.5" class="t-muted">' + l.join(" · ") + "</text>"; });
+      y1 += 3;
+      var W = x1 - x0, H = y1 - y0;
+      var out = '<svg viewBox="' + f1(x0) + " " + f1(y0) + " " + f1(W) + " " + f1(H) + '" width="100%" style="min-width:' + (P.minW || 340) + "px;max-width:" + Math.round(W) + 'px;display:block;margin:6px auto" role="img" aria-label="' + u.esc(P.label) + ' search graph">';
+      if (P.directed) out += '<defs><marker id="' + uid + 'm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker>' +
+        '<marker id="' + uid + 'g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-accent"/></marker></defs>';
+      return out + body.join("") + nodesSvg.join("") + bdg.join("") + leg + "</svg>";
     }
     function stateCounts(e, m) { m[e.s] = (m[e.s] || 0) + 1; e.kids.forEach(function (k) { stateCounts(k, m); }); return m; }
     function tree(e, cnt) {
@@ -577,6 +651,7 @@ labs.uninformedTrace = function (el, u) {
 
   var AO_NODES = { A: [240, 24], B: [120, 78], C: [360, 78], D: [60, 132], E: [180, 132], F: [300, 132], G: [420, 132],
     H: [30, 186], I: [90, 186], J: [150, 186], K: [210, 186], L: [270, 186], M: [330, 186], N: [390, 186], O: [450, 186] };
+  var AO_OP = { A: "tr", B: "tl", C: "tr", D: "tl", E: "tr", F: "tl", G: "tr", H: "tl", I: "tr", J: "tl", K: "tr", L: "tl", M: "tr", N: "tl", O: "tr" };
   var AO_EDGES = [];
   "BCDEFGHIJKLMNO".split("").forEach(function (n, i) { AO_EDGES.push(["ABCDEFG".charAt(Math.floor(i / 2)), n, 1]); });
 
@@ -585,17 +660,17 @@ labs.uninformedTrace = function (el, u) {
       title: "🔎 Simulate: BFS vs. UCS, one expansion at a time",
       intro: "Tap the frontier entry you predict is expanded next. Wrong picks are explained. Switch between UCS and BFS on the same graph and compare paths and costs.",
       problems: [
-        { label: "Past Final 2023 D5 graph", start: "S", goal: "G", directed: false, weighted: true, modes: ["graph"], strategies: ["UCS", "BFS"], r: 16, vb: [600, 215], minW: 380,
+        { label: "Past Final 2023 D5 graph", start: "S", goal: "G", directed: false, weighted: true, modes: ["graph"], strategies: ["UCS", "BFS"], r: 16, minW: 380,
           nodes: { S: [85, 115], A: [220, 42], B: [220, 115], D: [220, 188], C: [385, 42], G: [515, 115] },
+          op: { S: "tl", A: "tr", B: "tr", D: "br", C: "tr", G: "tr" },
           edges: [["S", "A", 2], ["S", "B", 3], ["S", "D", 5], ["B", "D", 2], ["A", "C", 4], ["D", "C", 3], ["C", "G", 2], ["D", "G", 5]],
-          wl: { SA: [142, 68], SB: [150, 108], SD: [142, 168], BD: [206, 154], AC: [300, 34], DC: [315, 114], CG: [458, 68], DG: [385, 168] },
           note: "Undirected graph, graph search (a city already explored or waiting is not added again).",
           remark: { UCS: "UCS returns S → A → C → G with cost 8 (optimal). G first entered the frontier with g = 10 via D, but C(6) was cheaper, so G was updated to 8 before it was ever popped.",
             BFS: "BFS counts hops and ignores weights: it returns S → D → G with cost 10, which is <b>not optimal</b> (UCS finds cost 8 on the same graph)." } },
-        { label: "Slide tree (pp. 27–33)", start: "A", goal: "G", directed: true, weighted: true, modes: ["tree"], strategies: ["UCS", "BFS"], r: 15, vb: [600, 240], minW: 380,
+        { label: "Slide tree (pp. 27–33)", start: "A", goal: "G", directed: true, weighted: true, modes: ["tree"], strategies: ["UCS", "BFS"], r: 15, minW: 380,
           nodes: { A: [320, 34], C: [215, 96], B: [435, 96], G: [125, 160], D: [275, 160], E: [380, 160], F: [515, 160], H: [335, 218], I: [435, 218] },
+          op: { A: "tr", C: "tl", B: "tr", G: "tl", D: "tr", E: "tl", F: "tr", H: "tl", I: "tr" },
           edges: [["A", "C", 5], ["A", "B", 2], ["C", "G", 1], ["C", "D", 4], ["B", "E", 1], ["B", "F", 7], ["E", "H", 4], ["E", "I", 5]],
-          wl: { AC: [258, 58], AB: [382, 58], CG: [160, 122], CD: [255, 128], BE: [394, 126], BF: [484, 126], EH: [346, 192], EI: [415, 192] },
           remark: { UCS: "Expanded A(0), B(2), E(3), C(5), G(6): UCS follows the cheap B–E branch first, then switches back to C(5) once E's children H and I get path costs 3+4 = 7 and 3+5 = 8. Path A → C → G, cost 6.",
             BFS: "BFS expands level by level and never looks at the costs; it reaches the same G here only because this tree has a single goal node at depth 2." } }
       ]
@@ -608,7 +683,7 @@ labs.uninformedTrace = function (el, u) {
       intro: "Tap the frontier entry you predict is expanded next (children are generated left to right). Compare the expansion order and the <b>peak frontier size</b> of each strategy, and watch IDS restart from the root with a bigger limit. Use 🎯 New goal for fresh practice.",
       problems: [
         { label: "Tree A–O (pp. 54–58)", start: "A", goal: "M", goals: "BCDEFGHIJKLMNO".split(""), directed: true, weighted: false, modes: ["tree"],
-          strategies: ["IDS", "DLS", "DFS", "BFS"], limits: [1, 2, 3], r: 13, vb: [480, 208], minW: 320, nodes: AO_NODES, edges: AO_EDGES,
+          strategies: ["IDS", "DLS", "DFS", "BFS"], limits: [1, 2, 3], r: 13, minW: 320, nodes: AO_NODES, edges: AO_EDGES, op: AO_OP,
           remark: { BFS: "BFS stores whole levels, so its peak frontier is the largest of the four: space $O(b^d)$.",
             DFS: "DFS keeps only the current path plus the unexpanded siblings, so its peak frontier stays small: space $O(bm)$. It is still not optimal or complete in general.",
             DLS: "DLS always terminates, but it fails whenever the goal is deeper than L (terminates ≠ complete). Try L = 2 with goal M.",

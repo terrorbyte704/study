@@ -437,14 +437,17 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
         <button class="btn small bm-sub no-print ${bk ? "on" : ""}" data-bmsub="${esc(s.id)}" title="Bookmark this sub-lesson">🔖 ${bk ? "Bookmarked" : "Bookmark"}</button></div>
       <h2 class="sub-title">${esc(s.id)} · ${esc(s.title)}</h2>${s.html}</div>`; };
     /* concept check: the sub-lesson's questions (past finals first), side by side */
-    const QMAX = 4;
+    /* one horizontal strip of wide cards: scroll (or use the arrows) to move through the sub-lesson's questions */
+    const QMAX = 10;
     const qBlock = (s) => {
       const qs = (D.questions || []).filter((q) => q.sub === s.id).sort((a, b) => qRank(a) - qRank(b));
       if (!qs.length) return "";
+      const n = Math.min(QMAX, qs.length);
       return `<div class="sub-qs no-print"><div class="sub-qs-head"><b>🧪 Concept check · ${esc(s.id)}</b>
-          <span class="faint">${qs.length > QMAX ? `${QMAX} of ${qs.length} questions` : `${qs.length} question${qs.length > 1 ? "s" : ""}`}</span><span class="spacer"></span>
-          ${qs.length > QMAX ? `<a class="btn small" href="#/practice/${lec.id}/${s.id}">All ${qs.length} questions for ${esc(s.id)} →</a>` : ""}</div>
-        <div class="qgrid">${qs.slice(0, QMAX).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div></div>`;
+          <span class="faint qs-pos">${n > 1 ? `1 / ${n}` : "1 question"}${qs.length > QMAX ? ` (of ${qs.length})` : ""}</span><span class="spacer"></span>
+          ${n > 1 ? `<button class="btn small" data-qs="-1" title="Previous question">◀</button><button class="btn small" data-qs="1" title="Next question">▶</button>` : ""}
+          ${qs.length > QMAX ? `<a class="btn small" href="#/practice/${lec.id}/${s.id}">All ${qs.length} →</a>` : ""}</div>
+        <div class="qstrip${n === 1 ? " one" : ""}">${qs.slice(0, QMAX).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div></div>`;
     };
     const doneBtn = (s) => `<button class="btn ${isDone(s) ? "on" : ""}" data-done="${esc(s.id)}">${isDone(s) ? "✓ Completed (undo)" : "✓ Mark complete only"}</button>`;
     const endNav = (s, k) => {
@@ -478,6 +481,17 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
 
     const art = $("#article");
     enhance(art, D);
+    $$(".sub-qs", art).forEach((box) => {
+      const strip = $(".qstrip", box), pos = $(".qs-pos", box), cards = $$(".qcard", strip);
+      if (cards.length < 2) return;
+      const step = () => (cards[1].offsetLeft - cards[0].offsetLeft) || strip.clientWidth;
+      $$("[data-qs]", box).forEach((b) => (b.onclick = () => strip.scrollBy({ left: +b.dataset.qs * step(), behavior: "smooth" })));
+      const tail = pos.textContent.replace(/^\d+ \/ \d+/, "");
+      strip.addEventListener("scroll", () => {
+        const k = Math.min(cards.length - 1, Math.round(strip.scrollLeft / step()));
+        pos.textContent = `${k + 1} / ${cards.length}${tail}`;
+      }, { passive: true });
+    });
     $$(".sub-body", art).forEach((sb) => addSectionBookmarks(sb, "sec", lec, sb.dataset.sub));
     $$(".bm-sub", art).forEach((b) => (b.onclick = () => {
       const s = subs.find((x) => x.id === b.dataset.bmsub);

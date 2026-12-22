@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-22T18:17",
+ "built": "2026-12-22T19:03",
  "subjects": [
   {
    "id": "data-mining",
@@ -588,7 +588,7 @@ window.SH_MANIFEST={
      "title": "Intelligent Agents",
      "inExam": true,
      "built": true,
-     "v": "627e125a",
+     "v": "bffd2e2e",
      "subs": [
       {
        "id": "2.1",
@@ -645,7 +645,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "18adf1cc",
+     "v": "7182dd6e",
      "subs": [
       {
        "id": "3.1",
@@ -702,7 +702,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 2) — Uninformed Search",
      "inExam": true,
      "built": true,
-     "v": "6b19d513",
+     "v": "dc568aab",
      "subs": [
       {
        "id": "4.1",
@@ -763,7 +763,7 @@ window.SH_MANIFEST={
      "title": "Informed Search Algorithms",
      "inExam": true,
      "built": true,
-     "v": "eb600d90",
+     "v": "9f6666fd",
      "subs": [
       {
        "id": "5.1",
@@ -808,7 +808,7 @@ window.SH_MANIFEST={
       "a94df42b",
       "7d2fe095"
      ],
-     "qs": 32,
+     "qs": 34,
      "rv": true
     },
     {
@@ -868,7 +868,7 @@ window.SH_MANIFEST={
      "title": "Logical Agents",
      "inExam": true,
      "built": true,
-     "v": "ed57f6b7",
+     "v": "cc7ca04d",
      "subs": [
       {
        "id": "7.1",
@@ -933,7 +933,7 @@ window.SH_MANIFEST={
      "title": "Expert Systems",
      "inExam": true,
      "built": true,
-     "v": "89ab975b",
+     "v": "d3ce6a55",
      "subs": [
       {
        "id": "8.1",
@@ -1063,7 +1063,7 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 2)",
      "inExam": true,
      "built": true,
-     "v": "e9133f14",
+     "v": "fee277da",
      "subs": [
       {
        "id": "10.1",
@@ -1124,7 +1124,7 @@ window.SH_MANIFEST={
      "title": "Fuzzy Logic",
      "inExam": true,
      "built": true,
-     "v": "99335c42",
+     "v": "b52d2777",
      "subs": [
       {
        "id": "11.1",
@@ -1179,7 +1179,7 @@ window.SH_MANIFEST={
      "title": "Introduction to Data Science and Machine Learning",
      "inExam": true,
      "built": true,
-     "v": "0ee738cb",
+     "v": "c9f1494e",
      "subs": [
       {
        "id": "12.1",
@@ -1438,7 +1438,7 @@ window.SH_MANIFEST={
      "title": "Creating Applications and Activities",
      "inExam": true,
      "built": true,
-     "v": "a12fcb38",
+     "v": "1beef27e",
      "subs": [
       {
        "id": "4.1",
@@ -1494,7 +1494,7 @@ window.SH_MANIFEST={
      "title": "Intents",
      "inExam": true,
      "built": true,
-     "v": "f70b48ce",
+     "v": "63016800",
      "subs": [
       {
        "id": "5.1",
@@ -1543,7 +1543,7 @@ window.SH_MANIFEST={
      "title": "Activity Lifecycle",
      "inExam": true,
      "built": true,
-     "v": "88707dcc",
+     "v": "7876b3bd",
      "subs": [
       {
        "id": "6.1",
@@ -1754,7 +1754,7 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "7614ae8b",
+     "v": "beede8f8",
      "subs": [
       {
        "id": "10.1",
@@ -1811,7 +1811,7 @@ window.SH_MANIFEST={
      "title": "Maps & Location-Based Services",
      "inExam": true,
      "built": true,
-     "v": "200eef36",
+     "v": "74f08166",
      "subs": [
       {
        "id": "13.1",
@@ -2031,7 +2031,7 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "4aa9172d",
+     "v": "29fc77b8",
      "subs": [
       {
        "id": "2.1",
@@ -2086,7 +2086,7 @@ window.SH_MANIFEST={
      "title": "More on Introduction",
      "inExam": true,
      "built": true,
-     "v": "68629911",
+     "v": "c6eedcaa",
      "subs": [
       {
        "id": "3.1",
@@ -2143,7 +2143,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "9ab304d6",
+     "v": "210c0bfd",
      "subs": [
       {
        "id": "4.1",
@@ -2206,7 +2206,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "73a0fe01",
+     "v": "48e400fb",
      "subs": [
       {
        "id": "5.1",
@@ -2262,7 +2262,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "9d5723b6",
+     "v": "b6d45dcb",
      "subs": [
       {
        "id": "6.1",
@@ -2329,7 +2329,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "e8cb7956",
+     "v": "b56e511c",
      "subs": [
       {
        "id": "7.1",
@@ -2370,7 +2370,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "ebee07a2",
+     "v": "473a4bd2",
      "subs": [
       {
        "id": "8.1",
@@ -2462,7 +2462,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
      "built": true,
-     "v": "81be1fa1",
+     "v": "3b58d178",
      "subs": [
       {
        "id": "10.1",
@@ -2510,7 +2510,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "c363f058",
+     "v": "e43f30fa",
      "subs": [
       {
        "id": "11.1",
@@ -2559,7 +2559,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "ca0e344f",
+     "v": "fa76a50a",
      "subs": [
       {
        "id": "12.1",
@@ -2633,5 +2633,5 @@ window.SH_MANIFEST={
    ]
   }
  ],
- "v": "ad1a684b"
+ "v": "a27dc2a6"
 };
