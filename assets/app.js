@@ -143,7 +143,7 @@
     { id: "overview", icon: "🏠", label: "Overview", desc: "Exam info, lectures, high-yield topics", href: "#/" },
     { id: "learn", icon: "📖", label: "Lessons", desc: "0-to-100 lessons, lecture by lecture", href: () => learnHref() },
     { id: "cards", icon: "🔁", label: "Flashcards", desc: "Key facts with spaced repetition" , href: "#/cards" },
-    { id: "cheat", icon: "📋", label: "Cheat Sheet", desc: "Formulas, tables, must-know facts", href: "#/cheat" },
+    { id: "cheat", icon: "📋", label: "Full Review", desc: "Whole course on one page: formulas, tables, must-know facts", href: "#/cheat" },
     { id: "review", icon: "⚡", label: "Chapter Review", desc: "Exam-day review of each lecture: traps, answer templates", href: () => reviewHref(), soon: !BUILT.some((l) => l.rv) },
     { id: "bookmarks", icon: "🔖", label: "Bookmarks", desc: "Sub-lessons, sections, questions & cards you saved", href: "#/bookmarks" },
     { id: "practice", icon: "🔥", label: "Practice Bank", desc: "Past finals, exam twins & practice — every format", href: "#/practice", soon: !BUILT.some((l) => l.qs) },
@@ -339,7 +339,7 @@
       <div class="hero"><div><div class="crumb">${esc(S.code || "")}</div><h1>${esc(S.name)}</h1></div>
         <div class="row">${BUILT.length ? `<a class="btn primary" href="${learnHref()}">▶ ${SH.store.get(K("last")) ? "Continue" : "Start"} lessons</a>` : ""}
         ${BUILT.some((l) => l.qs) ? `<a class="btn" href="#/practice">🔥 Practice bank</a><a class="btn" href="#/sim">🎯 Final exam simulator</a>` : ""}
-        ${c.total ? `<a class="btn" href="#/cards">🔁 ${c.due} flashcards due</a>` : ""}<a class="btn" href="#/cheat">📋 Cheat sheet</a>${BUILT.some((l) => l.rv) ? `<a class="btn" href="${reviewHref()}">⚡ Chapter reviews</a>` : ""}</div></div>
+        ${c.total ? `<a class="btn" href="#/cards">🔁 ${c.due} flashcards due</a>` : ""}<a class="btn" href="#/cheat">📋 Full review</a>${BUILT.some((l) => l.rv) ? `<a class="btn" href="${reviewHref()}">⚡ Chapter reviews</a>` : ""}</div></div>
       <div class="exam-box">
         <div class="panel"><div class="muted" style="font-size:.82rem;margin-bottom:.35rem">FINAL EXAM</div>
           ${isLive ? `<div class="countdown live" id="ovCd">${SH.fmtCountdown(ms)}<small>left</small></div>`
@@ -648,11 +648,11 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     build();
   }
 
-  /* ---------------- cheat sheet ---------------- */
+  /* ---------------- full review (route #/cheat, data: cheatsheet.html) ---------------- */
   async function viewCheat(cls) {
     view.className = cls; view.innerHTML = '<div class="empty">Loading…</div>';
     await loadAll();
-    view.innerHTML = `<div class="hero"><div><h1>📋 Cheat Sheet</h1><div class="muted">Every formula, comparison table and must-know fact, lecture by lecture.</div></div>
+    view.innerHTML = `<div class="hero"><div><h1>📋 Full Review</h1><div class="muted">Every formula, comparison table and must-know fact, lecture by lecture.</div></div>
       <button class="btn no-print" onclick="window.print()">🖨 Print / save as PDF</button></div>
       ${BUILT.map((l) => { const D = SH.data[SID + "/" + l.id]; return D.cheatsheet ? `<section class="panel cheat-sec" id="cheat-${l.id}"><h2>Lecture ${l.n} · ${esc(D.title)}</h2>${D.cheatsheet}</section>` : ""; }).join("")}`;
     enhance(view, null);
