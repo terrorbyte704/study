@@ -1,44 +1,112 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p>OpenMP code tracing is the professor's second stated emphasis. It is asked in the 30-mark MCQ / T-F part as "what is a possible output?" and "what can you say about the value?", and the race-condition essay (10 marks) can be answered with the OpenMP tools below.</p>
+<ul>
+<li><b>Camel</b>: <code>"This "</code> serial → <code>parallel num_threads(2)</code> prints <code>"has " "camel "</code> → <code>single</code> prints <code>"a hump"</code> → <b>This has camel has camel a hump</b> (past final 220, Q5).</li>
+<li><b>Sequential part</b>: <code>n = omp_get_num_procs()</code> = 4 and <code>m = omp_get_num_threads()</code> → <b>m must be smaller than n</b> (m = 1) (220 Q3).</li>
+<li><b><code>#pragma omp single</code></b> → the next block runs on <b>any one of the threads, but one thread only</b> (220 Q7).</li>
+<li><code>omp for</code>, <code>schedule</code> and <code>nowait</code> are taught in L7 / L10, so they are on those cheatsheets. Lecture 6 uses only <code>parallel for</code> inside its examples.</li>
+</ul></div>
+
 <div class="grid two">
-<div class="tile"><h4>Basics</h4><ul>
-<li>OpenMP = Open spec for Multi-Processing; shared-memory, high-level, portable, "light" syntax, needs compiler support (C/Fortran).</li>
-<li>Directives ~80 % · library calls ~19 % · env vars ~1 %.</li>
-<li>Will: serial/parallel regions, hide stack management, sync constructs. Will NOT: detect dependencies, guarantee speedup, prevent data races.</li>
-<li>Cores vs logical processors: 4 / 8 → hyperthreading; threads ≈ logical processors.</li>
-<li>Compile: <code>g++ -fopenmp f.cpp -o f</code>; <code>_OPENMP</code> macro defined when enabled.</li>
-<li><code>#pragma omp directive [clause …]</code>; parallel pragma → every thread runs the whole block.</li></ul></div>
-<div class="tile"><h4>Runtime routines</h4><ul>
-<li><code>omp_get_thread_num()</code> my ID (master 0) · <code>omp_get_num_threads()</code> team size (1 in serial part)</li>
-<li><code>omp_set_num_threads(n)</code> · <code>omp_get_num_procs()</code> processors · <code>omp_get_max_threads()</code></li>
-<li><code>omp_set_dynamic / omp_get_dynamic</code> · <code>omp_set_nested(1)</code> · <code>omp_in_parallel()</code></li>
-<li><code>omp_get_wtime()</code>: elapsed = end − start (seconds)</li>
-<li><code>omp_set_num_threads(omp_get_num_procs());</code></li></ul></div>
-</div>
-<table class="compare"><thead><tr><th>Clause</th><th>Copies</th><th>Start</th><th>End</th></tr></thead><tbody>
-<tr><td>shared</td><td>1</td><td>existing</td><td>last write (race risk)</td></tr>
-<tr><td>private</td><td>per thread</td><td><b>uninitialized</b></td><td>not copied out</td></tr>
-<tr><td>firstprivate</td><td>per thread</td><td><b>outer value</b></td><td>not copied out</td></tr>
-<tr><td>lastprivate</td><td>per thread</td><td>uninitialized</td><td><b>last iteration</b> copied out</td></tr>
-<tr><td>reduction(op:v)</td><td>per thread</td><td>own copy</td><td>copies <b>combined</b> (+ * &amp; | ^)</td></tr>
+<div class="tile"><h4>Syntax &amp; setup</h4><ul>
+<li><code>#include &lt;omp.h&gt;</code>. Directive form: <code>#pragma omp directive-name [clause …]</code>. Clauses can come in any order and can repeat.</li>
+<li><code>parallel</code>: <b>every thread executes the whole block</b>.</li>
+<li>Compile with <code>g++ -fopenmp f.cpp -o f</code>. The macro <code>_OPENMP</code> is defined when OpenMP is on. Without <code>-fopenmp</code> the pragmas are ignored and the program runs on 1 thread.</li>
+<li>API mix: directives ~80 %, library calls ~19 %, environment variables ~1 %.</li>
+<li>OpenMP <b>will</b>: split code into serial and parallel regions, hide stack management, provide sync constructs. It will <b>not</b>: detect or parallelize dependencies, guarantee speedup, or make the program free of data races.</li>
+<li>A machine with 4 cores and 8 logical processors has hyper-threading. Use about as many threads as logical processors (no more than slightly above).</li>
+</ul></div>
+<div class="tile"><h4>Runtime routines: value in serial vs parallel code</h4>
+<table class="data"><thead><tr><th>Call</th><th>Serial part</th><th>Inside a team of T</th></tr></thead><tbody>
+<tr><td><code>omp_get_thread_num()</code></td><td>0</td><td>my ID, 0 … T−1</td></tr>
+<tr><td><code>omp_get_num_threads()</code></td><td><b>1</b></td><td>T</td></tr>
+<tr><td><code>omp_get_num_procs()</code></td><td colspan="2">number of processors, the same everywhere</td></tr>
+<tr><td><code>omp_in_parallel()</code></td><td>0</td><td>1 (true)</td></tr>
 </tbody></table>
-<table class="compare"><thead><tr><th>Construct</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>atomic</code></td><td>one scalar update; var op= expr, var++, var--; expr not atomic; cheapest</td></tr>
-<tr><td><code>critical [name]</code></td><td>one thread at a time; global; unnamed = whole program, named = same name only</td></tr>
-<tr><td>locks</td><td>init → set (acquire) → unset (release) → destroy; test = try without waiting; fine-grained</td></tr>
-<tr><td><code>barrier</code></td><td>all threads wait until every thread arrives</td></tr>
-<tr><td><code>sections / section</code></td><td>independent blocks, each run once by one thread</td></tr>
-<tr><td><code>parallel if(expr)</code> · <code>num_threads(k)</code></td><td>disable parallelism for small inputs · k threads for this region</td></tr>
-<tr><td><code>single</code></td><td><b>any one</b> thread; others <b>wait</b></td></tr>
-<tr><td><code>master</code></td><td><b>thread 0</b>; others <b>don't wait</b></td></tr>
+<p class="muted">Checked: on a 2-processor box the serial part gives n = 2, m = 1, in_parallel = 0. Inside <code>num_threads(3)</code> it gives team = 3, in_parallel = 1.</p>
+<ul><li><code>omp_set_num_threads(n)</code> sets the thread count for the following regions. <code>omp_get_max_threads()</code> = the maximum available. <code>omp_set_dynamic</code> lets the runtime adjust the count. <code>omp_set_nested(1)</code> enables nesting.</li>
+<li><code>omp_get_wtime()</code>: elapsed time = end − start, in seconds (wall clock).</li>
+<li>Threads = processors: <code>omp_set_num_threads(omp_get_num_procs());</code> (p. 49).</li></ul></div>
+</div>
+
+<h3>Recipe · Tracing the output of OpenMP code</h3>
+<ol class="steps">
+<li><b>Team size T of each region.</b> <code>num_threads(k)</code> on the pragma → k. Otherwise the last <code>omp_set_num_threads(n)</code> → n. Otherwise the default (the number of cores). <code>if(expr)</code> false → 1 thread.</li>
+<li><b>Serial lines</b> (outside every region) print <b>once</b>, in code order, by the master.</li>
+<li><b>Inside <code>parallel</code></b> each line prints <b>T times</b>. One thread keeps its own code order, and different threads can interleave in any way. IDs 0 … T−1 appear in <b>any order</b>.</li>
+<li><b>End of a region = implicit barrier (join).</b> All region lines come before anything after the closing <code>}</code>. Only the master continues.</li>
+<li><b>Inside a region:</b> <code>single</code> → once, by any thread, and the others wait at its end. <code>master</code> → once, by thread 0, and nobody waits. <code>sections</code> → each section once. <code>parallel for</code> → each iteration once, split among the threads. <code>critical</code> / <code>atomic</code> → still every thread, but one at a time.</li>
+<li><code>single</code> or <code>master</code> written <b>outside</b> any region simply runs once (the master is the only thread there).</li>
+<li><b>Nested</b> (<code>omp_set_nested(1)</code>): inner lines print outer × inner times, and inner IDs <b>restart at 0</b>.</li>
+</ol>
+
+<div class="worked"><div class="worked-title">🧮 Camel (past final 220 Q5)</div>
+<pre><code class="language-c">printf("This ");
+#pragma omp parallel num_threads(2)
+{ printf("has "); printf("camel "); }
+#pragma omp single
+printf("a hump");</code></pre>
+<ol class="steps"><li><b>Serial:</b> "This " once, first.</li>
+<li><b>Region, T = 2:</b> each thread prints has → camel, so there are 2 × "has" and 2 × "camel", and a camel never comes before its own has.</li>
+<li><b>Barrier, then single outside a region:</b> "a hump" once, last.</li>
+<li><b>All interleavings:</b> has has camel camel <b>or</b> has camel has camel. Nothing else is possible ("has camel camel has" would need a camel with no has before it).</li></ol>
+<div class="verdict">Possible: <b>This has camel has camel a hump</b> (the exam option) or This has has camel camel a hump. 300 runs gave 178 and 122 of these, and nothing else. Reject "This camel has camel has a hump" (a camel before any has), "This camel has a hump camel has" (a hump before the region has finished) and "This has camel has camel has camel a hump" (that would need 3 threads).</div></div>
+
+<div class="grid two">
+<div class="worked"><div class="worked-title">🧮 How many lines? (p. 39)</div>
+<ol class="steps"><li>4 serial printfs → 4 lines.</li><li>Regions with num_threads 3, 4, 2, one printf each → 3 + 4 + 2.</li><li>Total = $4 + 3 + 4 + 2 = 13$ (checked by running it).</li></ol>
+<div class="verdict">13 lines. Region 1's lines always come before "Back to serial…".</div></div>
+<div class="worked"><div class="worked-title">🧮 Nested 2 × 2 (pp. 46–47)</div>
+<ol class="steps"><li>Outer team of 2 → 2 "Outer" lines.</li><li>Each outer thread forks 2 → $2 \times 2 = 4$ "Inner" lines, with IDs 0, 1, 0, 1.</li><li>Total $2 + 4 = 6$ (checked).</li></ol>
+<div class="verdict">6 lines. Each inner ID restarts at 0 in its own team.</div></div>
+</div>
+
+<h3>Data-attribute clauses (pp. 19–24)</h3>
+<table class="compare"><thead><tr><th>Clause</th><th>Copies · start value → after the region</th><th>Checked output</th></tr></thead><tbody>
+<tr><td><code>shared(v)</code></td><td><b>1</b> for all · existing value → the last write wins (race!)</td><td><code>sum += 10</code> on 4 threads: 40 expected, but an update can be lost</td></tr>
+<tr><td><code>private(x)</code></td><td>1 per thread · <b>uninitialized</b> → original not updated</td><td>the outer x stays as it was (7 stayed 7)</td></tr>
+<tr><td><code>firstprivate(x)</code></td><td>1 per thread · <b>outer value</b> → original not updated</td><td>x = 5, 4 threads → <b>5 5 5 5</b></td></tr>
+<tr><td><code>lastprivate(x)</code></td><td>1 per thread · like private → the <b>last iteration's</b> value is copied out</td><td>loop i = 0…3, x = i → <b>3</b></td></tr>
+<tr><td><code>reduction(+:s)</code></td><td>1 per thread · own copy → the copies are <b>combined</b> with op (+ * &amp; | ^)</td><td>sum of 0…99 → <b>4950</b></td></tr>
 </tbody></table>
 <div class="grid two">
-<div class="tile"><h4>Fork-join &amp; pools</h4><ul>
-<li>Master forks a team at a parallel region; implicit barrier at the end; only master continues.</li>
-<li>Default threads = cores. Workers spin waiting for next fork.</li>
-<li>Thread pool: created once, reused (queue → pool → execute → free again). Excess threads → context-switch overhead.</li>
-<li>Lines: serial ×1, region × threads. Slide p. 39 → 13 lines.</li></ul></div>
-<div class="tile"><h4>Nested &amp; numbers</h4><ul>
-<li><code>omp_set_nested(1)</code>; inner IDs restart at 0; inner lines = outer × inner.</li>
-<li>Use for matrix multiplication, QuickSort, multi-level simulations; too many levels → more joins, contention.</li>
-<li>reduction sum of 0..N−1 = N(N−1)/2 (100 → 4950). Sum of IDs = T(T−1)/2 (8 → 28).</li>
-<li>Camel: "This has camel has camel a hump".</li></ul></div>
+<div class="tile"><h4>Sums that come up</h4>
+<div class="formula">$$ \sum_{i=0}^{N-1} i = \frac{N(N-1)}{2} \qquad \sum_{k=0}^{T-1} k = \frac{T(T-1)}{2} $$</div>
+<p>$N$ = loop bound (<code>i &lt; N</code>). $T$ = number of threads (IDs 0 … T−1).</p>
+<p>$100 \times 99 / 2 = 4950$. Summing the thread IDs under <code>critical</code> with 8 threads: $8 \times 7 / 2 = 28$; with 4 threads: 6. <code>atomic sum += 1</code> → sum = T.</p></div>
+<div class="tile"><h4>Work-sharing &amp; region clauses</h4><ul>
+<li><code>sections</code> / <code>section</code>: independent blocks, each run once by one thread. Code after the construct waits for all of them.</li>
+<li><code>parallel if(n &gt; 5)</code>: when false, the region runs on 1 thread (checked with n = 3 → 1). Use it to skip parallelism for small inputs.</li>
+<li><code>num_threads(k)</code>: k threads for this region only.</li>
+<li>Thread pool: the threads are created once and <b>reused</b> by later regions. 4 + 4 lines come from the same 4 threads (p. 44).</li>
+</ul></div>
 </div>
+
+<h3>Synchronization (pp. 26, 29–37)</h3>
+<table class="compare"><thead><tr><th>Construct</th><th>What it does</th><th>Key facts</th></tr></thead><tbody>
+<tr><td><code>atomic</code></td><td>one scalar update, done indivisibly</td><td>forms <code>v op= e</code>, <code>v = v op e</code>, <code>v++</code>, <code>v--</code>. <b>Evaluating e is not atomic.</b> Cheapest option.</td></tr>
+<tr><td><code>critical [name]</code></td><td>one thread at a time in the block</td><td>global. All unnamed ones share one lock. Named ones exclude only sections with the <b>same name</b>.</td></tr>
+<tr><td>locks</td><td><code>omp_init_lock</code> → <code>omp_set_lock</code> (acquire) → <code>omp_unset_lock</code> (release) → <code>omp_destroy_lock</code></td><td><code>omp_test_lock</code> = try without waiting. Fine-grained control for complex cases. (The text on slide p. 35 is shifted one line; trust the function names.)</td></tr>
+<tr><td><code>barrier</code></td><td>every thread waits until all of them arrive</td><td>orders phases; it does <b>not</b> by itself stop a race</td></tr>
+<tr><td><code>single</code></td><td>any one thread</td><td>others <b>wait</b> at the end (implicit barrier)</td></tr>
+<tr><td><code>master</code></td><td>thread 0 only</td><td>others do <b>not</b> wait</td></tr>
+</tbody></table>
+<p class="muted">p. 31 run: "Single thread (Thread 4) is reading input" (any thread can be picked), "Master thread (Thread 0)…" (always 0). No "processing" line can come before the single line. Other threads' "processing" lines can come before the master line.</p>
+
+<div class="callout note"><div class="callout-title">📝 Essay answer: solving a race condition in OpenMP</div><ol class="steps">
+<li><b>Race</b> = several threads update a <code>shared</code> variable at the same time, so the result depends on timing (e.g. <code>sum += i</code>).</li>
+<li><code>#pragma omp critical</code> around the update: one thread at a time. Easiest, but has more overhead.</li>
+<li><code>#pragma omp atomic</code> for a single scalar update: cheaper.</li>
+<li>Explicit lock: <code>omp_set_lock</code> before the update and <code>omp_unset_lock</code> after it (init before, destroy after).</li>
+<li><code>reduction(+:sum)</code>: private copies are combined at the end, so no lock is needed. This is best for accumulators.</li>
+<li>Or make the variable <code>private</code> when it does not need to be shared.</li>
+</ol></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li><code>omp_get_thread_num</code> (my ID) vs <code>omp_get_num_threads</code> (team size, which is <b>1 in serial code</b>) vs <code>omp_get_num_procs</code> (hardware).</li>
+<li><code>single</code> ≠ <code>master</code>: any thread + wait vs thread 0 + no wait.</li>
+<li><code>private</code> does <b>not</b> start with the outer value (that is <code>firstprivate</code>). <code>lastprivate</code> = the <b>last iteration</b>, not the thread that finishes last.</li>
+<li>Serial code runs once, not once per thread. After a region only the master continues.</li>
+<li>More threads ≠ faster: context switches and contention. Nested regions add more joins.</li>
+<li>"OpenMP detects dependencies / guarantees speedup / prevents races": all three are <b>False</b>.</li>
+</ul></div>

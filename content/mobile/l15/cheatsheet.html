@@ -1,33 +1,101 @@
-<div class="grid two">
-<div class="tile"><h4>Basics</h4><ul>
-<li>IDE: <b>Xcode</b>; language: <b>Swift</b> (Xcode 6+, no extra installs).</li>
-<li>Types: Int, Float, String, Bool. <code>var x: Int</code> (typed) · <code>let x = 10</code> (inferred).</li>
-<li><code>var</code> = mutable variable · <code>let</code> = immutable constant (also for arrays).</li>
-<li><code>var a = 36, b = 10</code> (same line, commas) · <code>var c = 36; var d = 10</code> (semicolon).</li>
-<li>a+b 46 · a−b 26 · a*b 360 · a/b <b>3</b> · a%b <b>6</b> · Float(a)/Float(b) ≈ 3.6.</li>
-<li>Composite from 36: +=10→46, −=10→36, *=10→360, /=10→36, %=10→6.</li>
-<li><code>&amp;&amp;</code> AND, <code>||</code> OR; == &lt; &gt; &lt;= &gt;=.</li></ul></div>
-<div class="tile"><h4>Statements</h4><ul>
-<li><code>if a &gt; b { … } else if … { … } else { … }</code> (no parentheses needed).</li>
-<li>Interpolation: <code>"\(a) is greater than \(b)"</code>.</li>
-<li>Ternary <code>a &gt; b ? a : b</code> → larger value.</li>
-<li><code>switch</code>: first matching case only, no break; <code>case 0...10</code>; <code>default</code> for all others.</li>
-<li>Loops: <code>while</code> · <code>repeat { } while</code> (≥1 run) · <code>for i in 1...10</code> (incl.) · <code>0..&lt;10</code> (excl.) · <code>for _ in</code> · <code>stride(from:1, to:10, by:2)</code> → 1 3 5 7 9 · <code>for c in "string"</code>.</li></ul></div>
-</div>
-<table class="compare"><thead><tr><th></th><th>Array</th><th>Dictionary</th></tr></thead><tbody>
-<tr><td>Access</td><td>index <code>score[5]</code></td><td>key <code>countries["ARG"]</code></td></tr>
-<tr><td>Rules</td><td>ordered, index from 0</td><td>map/hash table; keys unique, values may repeat; no sorting needed</td></tr>
-<tr><td>Declare</td><td><code>var s: [Int]</code></td><td><code>var p: [String: Int]</code></td></tr>
-<tr><td>Add</td><td><code>append(x)</code>, <code>insert(x, at: i)</code></td><td><code>d["K"] = v</code>, <code>updateValue(v, forKey: "K")</code></td></tr>
-<tr><td>Remove</td><td><code>removeLast()</code>, <code>remove(at: i)</code></td><td><code>d["K"] = nil</code>, <code>removeValue(forKey: "K")</code></td></tr>
-<tr><td>Info / loop</td><td><code>count</code>, <code>isEmpty</code>, <code>for x in arr</code></td><td><code>count</code>, <code>isEmpty</code>, <code>for (k, v) in d</code></td></tr>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> iOS is the "last chapter" in every recollection: a few MCQs plus one short code or comparison question (CLO 4, building simple apps for a given platform). Questions that came back:</p>
+<ul>
+<li><b>Swift code: "what is the output?"</b> (past 2023). Recipe 1 + the verified output table.</li>
+<li><b>Compare mutable vs immutable</b> (past 2018 Q6). In this deck that is <code>var</code> vs <code>let</code>.</li>
+<li><b>Dictionary vs array: which is better, and why?</b> (past 2018 Q8). Model answer below.</li>
+<li><b>MCQ: which language for iOS apps?</b> → <b>Swift</b>, with the <b>Xcode</b> IDE (past 2020).</li>
+<li>Older finals also asked about the <b>iOS architecture layers</b> (2019, 2020). Those slides are <b>not</b> in this term's deck: see the note at the end.</li>
+</ul></div>
+
+<h3>Recipe 1 · "What is the output?" (Swift)</h3>
+<ol class="steps">
+<li>Write a small table of every variable and its current value.</li>
+<li>Run the code <b>line by line</b>; <code>a op= x</code> means <code>a = a op x</code> and uses the <b>new</b> value on the next line.</li>
+<li><b>Int ÷ Int drops the decimals</b> (36 / 10 = 3); <code>%</code> is the <b>remainder</b> (36 % 10 = 6). Only <code>Float(a) / Float(b)</code> keeps decimals.</li>
+<li>Ranges: <code>1...10</code> includes 10; <code>0..&lt;10</code> stops at 9; <code>stride(from:to:by:)</code> stops <b>before</b> <code>to</code>.</li>
+<li><code>switch</code> runs the <b>first</b> matching case only (no <code>break</code>); anything unmatched goes to <code>default</code>.</li>
+<li>Each <code>print</code> = one line. <code>\(x)</code> inserts the value; copy the surrounding text and spaces exactly. <code>print(a, b)</code> separates values with one space.</li>
+<li>Optionals: an <code>Int?</code> with no value is <code>nil</code> → the <code>else</code> branch runs.</li>
+</ol>
+<table class="compare"><thead><tr><th>#</th><th>Code</th><th>Output</th></tr></thead><tbody>
+<tr><td>1</td><td><code>var a = 36, b = 10</code><br><code>print(a / b)</code> · <code>print(a % b)</code></td><td><b>3</b> · <b>6</b></td></tr>
+<tr><td>2</td><td><code>print(a == b &amp;&amp; a &gt; b)</code> · <code>print(a == b || a &gt; b)</code></td><td>false · true</td></tr>
+<tr><td>3</td><td><code>a += 10; a -= 10; a *= 10; a /= 10; a %= 10</code> (from 36, cumulative)</td><td>46, 36, 360, 36, <b>6</b></td></tr>
+<tr><td>4</td><td><code>print("\(a) is greater than \(b)")</code> (a = 36, b = 10)</td><td>36 is greater than 10</td></tr>
+<tr><td>5</td><td><code>let m = a &gt; b ? a : b</code></td><td>m = 36 (the larger value)</td></tr>
+<tr><td>6</td><td><code>var speed = 30</code>; <code>switch speed { case 10: … case 30: print(" fast enough") … default: … }</code></td><td>fast enough (speed 25 or 60 → the default message)</td></tr>
+<tr><td>7</td><td><code>var n = 1, t = 10</code>; <code>while n &lt; t { n = n + 1 }</code></td><td>body runs 9 times; n = 10</td></tr>
+<tr><td>8</td><td><code>for i in stride(from: 1, to: 10, by: 2) { print(i) }</code></td><td>1 3 5 7 9 (one per line)</td></tr>
+<tr><td>9</td><td><code>for c in "Hi" { print("character \(c)") }</code></td><td>character H<br>character i</td></tr>
+<tr><td>10</td><td><code>var score = [10, 8, 7, 9, 5, 2, 1, 0, 5, 6]</code>; <code>append(10)</code>, <code>removeLast()</code>, <code>remove(at: 5)</code>, <code>insert(8, at: 5)</code></td><td>[10, 8, 7, 9, 5, 8, 1, 0, 5, 6]; count 10; <code>score[5]</code> = 8</td></tr>
+<tr><td>11</td><td><code>getNamedAreaAndPerimeter(a: 80, b: 20)</code> (area = a×b, perimeter = 2a+2b)</td><td>Named Area is = 1600 and Named Perimeter is = 200</td></tr>
+<tr><td>12</td><td><code>func defMult(a: Int = 20, b: Int = 30) -&gt; Int</code>: <code>defMult()</code> · <code>defMult(a: 80)</code> · <code>defMult(a: 80, b: 50)</code></td><td>600 · 2400 · 4000</td></tr>
+<tr><td>13</td><td><code>var score: Int?</code>; <code>if score != nil { … } else { print(" No internet! Pay your bills on time ") }</code></td><td>No internet! Pay your bills on time (score is nil)</td></tr>
 </tbody></table>
-<div class="grid two">
-<div class="tile"><h4>Functions</h4><ul>
-<li><code>func f(a: Int, b: Int) -&gt; Int { return a * b }</code>; call with labels <code>f(a: 10, b: 20)</code>.</li>
-<li>Tuple return <code>-&gt; (area: Int, perimeter: Int)</code>; (80, 20) → area 1600, perimeter 200.</li>
-<li>Defaults <code>a: Int = 20, b: Int = 30</code>: f() 600 · f(a: 80) 2400 · f(a: 80, b: 50) 4000.</li></ul></div>
-<div class="tile"><h4>Classes &amp; optionals</h4><ul>
-<li><code>class Character { var name = "The Dude"; var health = 100 }</code>; <code>Character()</code>; dot operator.</li>
-<li><code>var score: Int?</code> → Int or nil; <code>if score != nil { score! }</code>; unset → else branch.</li></ul></div>
-</div>
+<div class="worked"><div class="worked-title">🧮 Twin traces (fresh numbers, worked by hand)</div>
+<pre><code class="language-swift">var x = 17, y = 5
+print(x / y)          // 3     (17 ÷ 5 = 3 remainder 2)
+print(x % y)          // 2
+x += y                // x = 22
+x %= 4                // x = 22 % 4 = 2
+print(x)              // 2
+
+var total = 0
+for i in stride(from: 1, to: 10, by: 3) { total += i }   // i = 1, 4, 7 (10 excluded)
+print(total)          // 12
+
+var k = 10
+repeat { k += 1 } while k &lt; 5   // body runs once even though 10 &lt; 5 is false
+print(k)              // 11
+
+var nums = [4, 9, 2]
+nums.append(7)        // [4, 9, 2, 7]
+nums.insert(1, at: 0) // [1, 4, 9, 2, 7]
+nums.remove(at: 2)    // removes 9 → [1, 4, 2, 7]
+print(nums.count, nums[2])   // 4 2
+
+var best: Int? = 7
+if best != nil { print("Score \(best!)") } else { print("none") }   // Score 7</code></pre></div>
+
+<h3>var vs let (mutable vs immutable)</h3>
+<table class="compare"><thead><tr><th></th><th><code>var</code> (mutable)</th><th><code>let</code> (immutable)</th></tr></thead><tbody>
+<tr><td>Meaning</td><td>variable: the value <b>can change</b></td><td>constant: the value <b>can't change</b></td></tr>
+<tr><td>Arrays / dictionaries</td><td>can add / remove items (<code>append</code>, <code>remove</code>, new key)</td><td>fixed contents: <code>append</code> on a <code>let</code> array is an <b>error</b></td></tr>
+<tr><td>Use when</td><td>value updated (score, health)</td><td>value must stay the same; protects against accidental change</td></tr>
+</tbody></table>
+<p class="muted">The 2018 answer sheet added the Objective-C example (mutable <code>NSMutableString</code> vs immutable <code>NSString</code>) and "mutable takes more memory"; those are not on this term's slides.</p>
+<p>Declaring: <code>var age: Int</code> (type written) or <code>let age = 10</code> (type <b>inferred</b>). Basic types: <b>Int, Float, String, Bool</b>. <code>var a = 36, b = 10</code> (commas) · <code>var c = 36; var d = 10</code> (semicolon).</p>
+
+<h3>Array vs dictionary (2018 Q8)</h3>
+<table class="compare"><thead><tr><th></th><th>Array</th><th>Dictionary</th></tr></thead><tbody>
+<tr><td>What</td><td><b>Ordered</b> list of values</td><td>Collection of <b>key → value</b> pairs (also called a <b>map</b> or <b>hash table</b>)</td></tr>
+<tr><td>Access by</td><td><b>index</b> from 0: <code>score[5]</code></td><td><b>key</b>: <code>countries["ARG"]</code></td></tr>
+<tr><td>Rules</td><td>values may repeat; an index follows the position, so it changes if the order changes</td><td><b>keys unique</b>, values may repeat; data <b>doesn't have to be sorted</b></td></tr>
+<tr><td>Declare</td><td><code>var s: [Int]</code></td><td><code>var p: [String: Int]</code></td></tr>
+<tr><td>Add</td><td><code>append(x)</code>, <code>insert(x, at: i)</code></td><td><code>d["GER"] = "Germany"</code>, <code>updateValue("Netherlands", forKey: "NED")</code></td></tr>
+<tr><td>Remove</td><td><code>removeLast()</code>, <code>remove(at: i)</code></td><td><code>d["ALB"] = nil</code>, <code>removeValue(forKey: "AND")</code></td></tr>
+<tr><td>Loop</td><td><code>for x in arr</code></td><td><code>for (code, country) in countries</code></td></tr>
+</tbody></table>
+<div class="callout key"><div class="callout-title">✍️ Model answer: which is better?</div>
+<p>It depends on how you look data up. A <b>dictionary</b> is better when each value has a meaningful <b>key</b> (country code → country name): every value stays tied to its key even if the order changes, and you find it without sorting or knowing its position. An <b>array</b> is better when <b>order</b> matters or you access items by position. Both are collection types and both can be looped through.</p></div>
+
+<h3>Functions, classes, optionals</h3>
+<ul>
+<li><code>func mult(a: Int, b: Int) -&gt; Int { return a * b }</code>; call <b>with labels</b>: <code>mult(a: 10, b: 20)</code> → 200. Several results: return a named tuple <code>-&gt; (area: Int, perimeter: Int)</code>, read <code>.area</code>.</li>
+<li><code>class Character { var name = "The Dude"; var health = 100 }</code> → <code>var theDude = Character()</code>; <code>theDude.health</code> → 100 (dot operator).</li>
+<li><code>var score: Int?</code> = an Int <b>or nil</b>. Test <code>!= nil</code>, then unwrap with <code>score!</code>. Unwrapping a nil optional crashes; printing <code>\(score)</code> without <code>!</code> shows <code>Optional(5)</code>.</li>
+</ul>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>36 / 10 = <b>3</b> with Ints; <code>%</code> is the remainder, not a percentage.</li>
+<li>Composite operators carry on from the previous line; don't restart from the original value.</li>
+<li><code>repeat-while</code> runs at least once; <code>while</code> may run zero times.</li>
+<li><code>insert(8, at: 5)</code>: value first, then index; later elements shift right (after <code>remove(at:)</code> they shift left).</li>
+<li>Setting a dictionary key to <code>nil</code> <b>removes</b> the pair; removing a missing key changes nothing; printed order of a dictionary is not guaranteed.</li>
+<li><code>defMult(a: 80)</code> keeps the default <b>b = 30</b>.</li>
+<li>Slide typos: <code>Score[0]</code> must be <code>score[0]</code> (Swift is case-sensitive); curly quotes must be straight.</li>
+</ul></div>
+
+<div class="callout note"><div class="callout-title">📝 Old-syllabus questions (not in this term's 24 slides)</div>
+<p>The 2019 final asked to "list the 4 iOS architecture layers"; the 2020 final had MCQs on them. Standard answer, top to bottom: <b>Cocoa Touch → Media → Core Services → Core OS</b>. The 2020 recollection gives: motion → <b>Cocoa Touch</b>; external accessories → <b>Core OS</b>; members of the Apple Developer Program can <b>publish apps on the App Store</b>. Learn these lines only after everything above.</p></div>

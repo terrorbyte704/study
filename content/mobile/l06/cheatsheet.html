@@ -1,39 +1,114 @@
-<div class="grid two">
-<div class="tile"><h4>States (pp. 7–8)</h4><ul>
-<li><b>Active/Running</b>: foreground, top of stack, has focus.</li>
-<li><b>Paused</b>: lost focus, still visible; fully alive; killed only in extreme low memory.</li>
-<li><b>Stopped</b>: completely obscured; keeps state; often killed when memory needed.</li>
-<li><b>Inactive/Killed</b>: killed, or before launch.</li>
-<li>Transitions are nondeterministic (memory manager) and should be invisible to the user.</li>
-<li>Stack: new activity on top = running; previous below until the new one exits.</li></ul></div>
-<div class="tile"><h4>Callbacks (pp. 9–18)</h4><ul>
-<li><b>onCreate</b>: first created, static setup, gets saved-state Bundle, always → onStart.</li>
-<li><b>onStart</b>: visible; quick; → onResume.</li>
-<li><b>onResume</b>: foreground, interacts; until call / other activity / screen off.</li>
-<li><b>onPause</b>: first sign user leaving; visible in multi-window.</li>
-<li><b>onStop</b>: not visible (full-screen activity on top) or finishing.</li>
-<li><b>onRestart</b>: back from stopped → onStart → onResume.</li>
-<li><b>onDestroy</b>: finishing / finish(), or configuration change.</li></ul></div>
-</div>
-<table class="compare"><thead><tr><th>Lifetime</th><th>Between</th></tr></thead><tbody>
-<tr><td>Entire</td><td>onCreate → onDestroy</td></tr><tr><td>Visible</td><td>onStart → onStop</td></tr><tr><td>Foreground</td><td>onResume → onPause</td></tr></tbody></table>
-<table class="compare"><thead><tr><th>Event</th><th>Callbacks in order</th></tr></thead><tbody>
-<tr><td>Launch</td><td>onCreate → onStart → onResume</td></tr>
-<tr><td>Partly covered (dialog) / back</td><td>onPause / onResume</td></tr>
-<tr><td>Fully covered / come back</td><td>onPause → onStop / onRestart → onStart → onResume</td></tr>
-<tr><td>Back / finish()</td><td>onPause → onStop → onDestroy</td></tr>
-<tr><td>Process killed, user returns</td><td>onCreate → onStart → onResume</td></tr>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> app-building material (CLO 4, "construct simple mobile apps", 4 / 30) with the lifecycle diagram on the course's high-yield list. Verified past-final items:</p>
+<ul>
+<li><b>"Activity lifecycle and name the states"</b>: past 2021 Q5, and the same class's list says <b>"drawing of the activity lifecycle"</b>. Expect to draw the p. 20 diagram and label Running / Paused / Stopped / Killed.</li>
+<li><b>Complete the missing line</b> with a <b>Toast</b> (p. 40): past 2023 named Intent, Fragment and Toast lines. Past 2018's fragment code ends with <code>Toast.makeText(this, "The Fragment A was not added before", Toast.LENGTH_SHORT).show();</code></li>
+<li>Twins to expect from the same material (not seen verbatim): callback order for a scenario (phone call, Back, rotation), the three lifetimes, Paused vs Stopped T/F, MAIN / LAUNCHER manifest tags.</li>
+</ul></div>
+
+<h3>The four states (pp. 5–8)</h3>
+<table class="compare"><thead><tr><th>State</th><th>Visible?</th><th>Focus?</th><th>State kept?</th><th>Killed by the system</th></tr></thead><tbody>
+<tr><td><b>Active / Running</b></td><td>yes, top of the activity stack</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td><b>Paused</b></td><td><b>yes</b> (top activity transparent or not full-screen)</td><td>no</td><td>yes, completely alive, attached to the window manager</td><td>only in <b>extreme</b> low memory</td></tr>
+<tr><td><b>Stopped</b></td><td><b>no</b>, completely obscured</td><td>no</td><td>yes, all state and member info</td><td><b>often</b>, when memory is needed</td></tr>
+<tr><td><b>Inactive / Killed</b></td><td>no</td><td>no</td><td>no</td><td>killed, or not launched yet</td></tr>
 </tbody></table>
-<div class="grid two">
-<div class="tile"><h4>UI (pp. 21–40)</h4><ul>
-<li>Programmatic (Java: events) vs declarative (XML: layouts, resources); apps use both.</li>
-<li>Recommended text: <code>android:text="@string/hello_world"</code> + strings.xml.</li>
-<li>Project: src, gen (R.java), libraries, resources (drawables, layouts, values), manifest.</li>
-<li>inputType: text, textEmailAddress (@), textUri (/), number.</li>
-<li><code>findViewById(R.id.x)</code>; <code>Toast.makeText(this, "msg", Toast.LENGTH_SHORT).show();</code></li></ul></div>
-<div class="tile"><h4>Manifest (pp. 29–33)</h4><ul>
-<li><code>&lt;activity&gt;</code>: one per activity; <code>android:name</code>, <code>android:label</code>.</li>
-<li><code>&lt;intent-filter&gt;</code> ⊂ activity; <code>&lt;action&gt;</code>, <code>&lt;category&gt;</code> ⊂ intent-filter.</li>
-<li>ACTION_MAIN: main entry point, no data expected.</li>
-<li>LAUNCHER: listed in launcher; BROWSABLE: startable by a browser link.</li></ul></div>
-</div>
+<p class="muted">Activity stack: a new activity goes on <b>top</b> and runs; the previous one stays below and won't come back to the foreground until the new one exits. Transitions are <b>nondeterministic</b> (memory manager) and should be invisible to the user.</p>
+
+<h3>The seven callbacks (pp. 9–18)</h3>
+<table class="compare"><thead><tr><th>Callback</th><th>Called when / what to do</th></tr></thead><tbody>
+<tr><td><code>onCreate(Bundle)</code></td><td>first created, <b>once</b>; static setup (<code>setContentView</code>, views, bind data); gets the saved-state Bundle; <b>always followed by onStart</b></td></tr>
+<tr><td><code>onStart()</code></td><td>becomes <b>visible</b>; completes quickly → onResume</td></tr>
+<tr><td><code>onResume()</code></td><td><b>foreground, interacting</b>; stays until a phone call, another activity, or the screen turns off</td></tr>
+<tr><td><code>onPause()</code></td><td><b>first indication the user is leaving</b>; still visible in multi-window mode</td></tr>
+<tr><td><code>onStop()</code></td><td><b>no longer visible</b> (a new activity covers the <b>entire</b> screen) or finishing</td></tr>
+<tr><td><code>onRestart()</code></td><td>user goes back to a <b>stopped</b> activity → onStart → onResume</td></tr>
+<tr><td><code>onDestroy()</code></td><td>(1) finishing: user dismisses it or <code>finish()</code>; (2) <b>configuration change</b> (rotation)</td></tr>
+</tbody></table>
+<figure class="fig"><svg viewBox="0 0 720 615" width="560" role="img" aria-label="Activity lifecycle: launched, onCreate, onStart, onResume, running, onPause, onStop, onDestroy, shut down, with onRestart and process-killed paths"><g font-size="12"><rect x="280.0" y="10" width="140" height="40" rx="20" class="f-card"/><rect x="280.0" y="10" width="140" height="40" rx="20" fill="none" class="s-accent2" stroke-width="2"/><text x="350.0" y="27" text-anchor="middle" font-weight="700">Activity</text><text x="350.0" y="41" text-anchor="middle" font-weight="700">launched</text><rect x="280.0" y="75" width="140" height="30" rx="4" class="f-card"/><rect x="280.0" y="75" width="140" height="30" rx="4" fill="none" class="s-line" stroke-width="2"/><text x="350.0" y="94" text-anchor="middle">onCreate()</text><rect x="280.0" y="130" width="140" height="30" rx="4" class="f-card"/><rect x="280.0" y="130" width="140" height="30" rx="4" fill="none" class="s-line" stroke-width="2"/><text x="350.0" y="149" text-anchor="middle">onStart()</text><rect x="280.0" y="185" width="140" height="30" rx="4" class="f-card"/><rect x="280.0" y="185" width="140" height="30" rx="4" fill="none" class="s-line" stroke-width="2"/><text x="350.0" y="204" text-anchor="middle">onResume()</text><rect x="280.0" y="240" width="140" height="40" rx="20" class="f-card"/><rect x="280.0" y="240" width="140" height="40" rx="20" fill="none" class="s-accent" stroke-width="2"/><text x="350.0" y="257" text-anchor="middle" font-weight="700">Activity</text><text x="350.0" y="271" text-anchor="middle" font-weight="700">running</text><rect x="280.0" y="330" width="140" height="30" rx="4" class="f-card"/><rect x="280.0" y="330" width="140" height="30" rx="4" fill="none" class="s-warn" stroke-width="2"/><text x="350.0" y="349" text-anchor="middle">onPause()</text><rect x="280.0" y="415" width="140" height="30" rx="4" class="f-card"/><rect x="280.0" y="415" width="140" height="30" rx="4" fill="none" class="s-accent2" stroke-width="2"/><text x="350.0" y="434" text-anchor="middle">onStop()</text><rect x="280.0" y="505" width="140" height="30" rx="4" class="f-card"/><rect x="280.0" y="505" width="140" height="30" rx="4" fill="none" class="s-line" stroke-width="2"/><text x="350.0" y="524" text-anchor="middle">onDestroy()</text><rect x="280.0" y="560" width="140" height="40" rx="20" class="f-card"/><rect x="280.0" y="560" width="140" height="40" rx="20" fill="none" class="s-hot" stroke-width="2"/><text x="350.0" y="577" text-anchor="middle" font-weight="700">Activity</text><text x="350.0" y="591" text-anchor="middle" font-weight="700">shut down</text><rect x="500" y="130" width="120" height="30" rx="4" class="f-card"/><rect x="500" y="130" width="120" height="30" rx="4" fill="none" class="s-line" stroke-width="2"/><text x="560.0" y="149" text-anchor="middle">onRestart()</text><rect x="90" y="240" width="120" height="40" rx="20" class="f-card"/><rect x="90" y="240" width="120" height="40" rx="20" fill="none" class="s-hot" stroke-width="2"/><text x="150.0" y="257" text-anchor="middle" font-weight="700">App process</text><text x="150.0" y="271" text-anchor="middle" font-weight="700">killed</text><line x1="350" y1="50" x2="350.0" y2="68.0" class="s-line" stroke-width="1.8"/><polygon points="350,75 346.0,68.0 354.0,68.0" class="f-muted"/><line x1="350" y1="105" x2="350.0" y2="123.0" class="s-line" stroke-width="1.8"/><polygon points="350,130 346.0,123.0 354.0,123.0" class="f-muted"/><line x1="350" y1="160" x2="350.0" y2="178.0" class="s-line" stroke-width="1.8"/><polygon points="350,185 346.0,178.0 354.0,178.0" class="f-muted"/><line x1="350" y1="215" x2="350.0" y2="233.0" class="s-line" stroke-width="1.8"/><polygon points="350,240 346.0,233.0 354.0,233.0" class="f-muted"/><line x1="350" y1="280" x2="350.0" y2="323.0" class="s-line" stroke-width="1.8"/><polygon points="350,330 346.0,323.0 354.0,323.0" class="f-muted"/><line x1="350" y1="360" x2="350.0" y2="408.0" class="s-line" stroke-width="1.8"/><polygon points="350,415 346.0,408.0 354.0,408.0" class="f-muted"/><line x1="350" y1="445" x2="350.0" y2="498.0" class="s-line" stroke-width="1.8"/><polygon points="350,505 346.0,498.0 354.0,498.0" class="f-muted"/><line x1="350" y1="535" x2="350.0" y2="553.0" class="s-line" stroke-width="1.8"/><polygon points="350,560 346.0,553.0 354.0,553.0" class="f-muted"/><rect x="283" y="286" width="133" height="30" rx="3" class="f-card"/><text x="350" y="298" text-anchor="middle" font-size="10.5" font-style="italic">Another activity comes</text><text x="350" y="311" text-anchor="middle" font-size="10.5" font-style="italic">into the foreground</text><rect x="298" y="371" width="105" height="30" rx="3" class="f-card"/><text x="350" y="383" text-anchor="middle" font-size="10.5" font-style="italic">The activity is</text><text x="350" y="396" text-anchor="middle" font-size="10.5" font-style="italic">no longer visible</text><rect x="263" y="456" width="173" height="30" rx="3" class="f-card"/><text x="350" y="468" text-anchor="middle" font-size="10.5" font-style="italic">The activity is finishing or</text><text x="350" y="481" text-anchor="middle" font-size="10.5" font-style="italic">being destroyed by the system</text><polyline points="420,345 460,345 460,200" fill="none" class="s-line" stroke-width="1.8"/><line x1="460" y1="200" x2="427.0" y2="200.0" class="s-line" stroke-width="1.8"/><polygon points="420,200 427.0,196.0 427.0,204.0" class="f-muted"/><rect x="462" y="271" width="94" height="30" rx="3" class="f-card"/><text x="466" y="283" text-anchor="start" font-size="10.5" font-style="italic">User returns</text><text x="466" y="296" text-anchor="start" font-size="10.5" font-style="italic">to the activity</text><polyline points="420,430 560,430" fill="none" class="s-line" stroke-width="1.8"/><line x1="560" y1="430" x2="560.0" y2="167.0" class="s-line" stroke-width="1.8"/><polygon points="560,160 564.0,167.0 556.0,167.0" class="f-muted"/><rect x="562" y="383" width="94" height="30" rx="3" class="f-card"/><text x="566" y="395" text-anchor="start" font-size="10.5" font-style="italic">User navigates</text><text x="566" y="408" text-anchor="start" font-size="10.5" font-style="italic">to the activity</text><line x1="500" y1="145" x2="427.0" y2="145.0" class="s-line" stroke-width="1.8"/><polygon points="420,145 427.0,141.0 427.0,149.0" class="f-muted"/><polyline points="280,345 150,345" fill="none" class="s-line" stroke-width="1.8"/><polyline points="280,430 150,430" fill="none" class="s-line" stroke-width="1.8"/><line x1="150" y1="430" x2="150.0" y2="287.0" class="s-line" stroke-width="1.8"/><polygon points="150,280 154.0,287.0 146.0,287.0" class="f-muted"/><rect x="89" y="300" width="122" height="30" rx="3" class="f-card"/><text x="150" y="312" text-anchor="middle" font-size="10.5" font-style="italic">Apps with higher</text><text x="150" y="325" text-anchor="middle" font-size="10.5" font-style="italic">priority need memory</text><polyline points="150,240 150,90" fill="none" class="s-line" stroke-width="1.8"/><line x1="150" y1="90" x2="273.0" y2="90.0" class="s-line" stroke-width="1.8"/><polygon points="280,90 273.0,94.0 273.0,86.0" class="f-muted"/><rect x="103" y="153" width="94" height="30" rx="3" class="f-card"/><text x="150" y="165" text-anchor="middle" font-size="10.5" font-style="italic">User navigates</text><text x="150" y="178" text-anchor="middle" font-size="10.5" font-style="italic">to the activity</text><text x="640" y="265" font-size="11" font-weight="700" class="f-accent">RUNNING</text><text x="640" y="350" font-size="11" font-weight="700" class="f-warn">PAUSED</text><text x="640" y="435" font-size="11" font-weight="700" class="f-accent2">STOPPED</text><text x="30" y="265" font-size="11" font-weight="700" class="f-hot">KILLED</text><text x="640" y="585" font-size="11" font-weight="700" class="f-hot">KILLED</text></g></svg><figcaption>Draw this (p. 20): spine of 7 callbacks, 3 return paths (onResume · onRestart → onStart · process killed → onCreate), 4 state names.</figcaption></figure>
+<h3>Recipe 1 · Draw the lifecycle diagram (from memory, ~2 minutes)</h3>
+<ol class="steps">
+<li>Spine, top to bottom: <b>Activity launched</b> → <code>onCreate()</code> → <code>onStart()</code> → <code>onResume()</code> → <b>Activity running</b> → <code>onPause()</code> → <code>onStop()</code> → <code>onDestroy()</code> → <b>Activity shut down</b>.</li>
+<li>Arrow labels on the spine: "another activity comes into the foreground" (into onPause) · "the activity is no longer visible" (into onStop) · "the activity is finishing or being destroyed by the system" (into onDestroy).</li>
+<li>Return 1: onPause → <code>onResume()</code> ("user returns to the activity").</li>
+<li>Return 2: onStop → <code>onRestart()</code> → <code>onStart()</code> ("user navigates to the activity").</li>
+<li>Return 3: from paused/stopped → <b>App process killed</b> ("apps with higher priority need memory") → user navigates to the activity → <code>onCreate()</code>.</li>
+<li>Write the states beside the boxes: <b>Running</b>, <b>Paused</b>, <b>Stopped</b>, <b>Killed</b>.</li>
+</ol>
+
+<h3>Recipe 2 · Callback order for scenario X</h3>
+<ol class="steps">
+<li>Start state? Launch always begins <code>onCreate → onStart → onResume</code>.</li>
+<li>Is the activity <b>partly visible</b> (dialog, transparent or not full-screen activity on top)? → only <code>onPause</code>; coming back → only <code>onResume</code>.</li>
+<li><b>Fully hidden</b> (full-screen activity, phone call screen)? → <code>onPause → onStop</code>; coming back → <code>onRestart → onStart → onResume</code> (<b>no onCreate</b>).</li>
+<li><b>Leaving for good</b> (Back, <code>finish()</code>)? → <code>onPause → onStop → onDestroy</code>.</li>
+<li><b>Killed while in the background</b> and the user returns? → starts again at <code>onCreate → onStart → onResume</code>.</li>
+<li>Write one line per event, as in the e-mail / phone-call trace (p. 6).</li>
+</ol>
+<table class="compare"><thead><tr><th>Scenario</th><th>Callbacks in order</th><th>Ends in</th></tr></thead><tbody>
+<tr><td>App opened</td><td>onCreate → onStart → onResume</td><td>Running</td></tr>
+<tr><td>Dialog on top · closed</td><td>dialog / transparent or half-screen activity: onPause · onResume</td><td>Paused · Running</td></tr>
+<tr><td>Phone call · call ends</td><td>full-screen call: onPause → onStop · back: onRestart → onStart → onResume</td><td>Stopped · Running</td></tr>
+<tr><td>A starts B (full screen)</td><td>A: onPause → B: onCreate → onStart → onResume → A: onStop</td><td>A Stopped (in the stack), B Running</td></tr>
+<tr><td>Back on B</td><td>B: onPause → A: onRestart → onStart → onResume → B: onStop → onDestroy</td><td>B destroyed, A Running</td></tr>
+<tr><td>Back on last screen</td><td>onPause → onStop → onDestroy (Back or <code>finish()</code>)</td><td>shut down</td></tr>
+<tr><td>Rotation (p. 18)</td><td>configuration change: onPause → onStop → onDestroy → onCreate → onStart → onResume</td><td>Running (new object, Bundle restores state)</td></tr>
+<tr><td>Killed, user returns</td><td>process killed in the background: onCreate → onStart → onResume</td><td>Running</td></tr>
+</tbody></table>
+<p class="muted">The slides only test each activity's own order (A: onPause → onStop; B: onCreate → onStart → onResume). The interleaving shown (old one paused first, stopped only after the new one is visible) is how Android runs it; if asked "list A's callbacks", list A's only.</p>
+<div class="worked"><div class="worked-title">🧮 Slide p. 6 trace: reading e-mail → phone call → back to e-mail → Back</div>
+<ol class="steps"><li>Open: onCreate → onStart → onResume (Running).</li><li>Call covers the screen: onPause → onStop (Stopped; the call activity is on top of the stack).</li><li>Call ends: onRestart → onStart → onResume (Running again).</li><li>Back: onPause → onStop → onDestroy (shut down).</li></ol>
+<div class="verdict">onCreate ran once; the way back from Stopped is onRestart, never onCreate (unless the process was killed).</div></div>
+
+<h3>Three nested lifetimes (p. 19)</h3>
+<table class="compare"><thead><tr><th>Lifetime</th><th>From → to</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b>Entire</b></td><td>first <code>onCreate()</code> → single final <code>onDestroy()</code></td><td>whole life of the object</td></tr>
+<tr><td><b>Visible</b></td><td><code>onStart()</code> → <code>onStop()</code></td><td>user can see it</td></tr>
+<tr><td><b>Foreground</b></td><td><code>onResume()</code> → <code>onPause()</code></td><td>on top, interacting</td></tr>
+</tbody></table>
+
+<h3>The exam code (◀ BLANK = usually removed)</h3>
+<pre><code class="language-java">public class MainActivity extends AppCompatActivity {        // an activity = subclass of Activity
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);                    // ◀ BLANK: parent first
+        setContentView(R.layout.activity_main);                // ◀ BLANK: show the XML layout
+        TextView t = findViewById(R.id.mytextview);            // ◀ BLANK: R.id.unique_ID
+        t.setText("You clicked it!");
+        Toast.makeText(this, "onCreate", Toast.LENGTH_SHORT).show();   // ◀ BLANK: makeText … show()
+    }
+    @Override protected void onStart()   { super.onStart();   /* visible */ }
+    @Override protected void onRestart() { super.onRestart(); /* back from stopped */ }
+    @Override protected void onResume()  { super.onResume();  /* interacting */ }
+    @Override protected void onPause()   { super.onPause();   /* losing focus */ }
+    @Override protected void onStop()    { super.onStop();    /* hidden */ }
+    @Override protected void onDestroy() { super.onDestroy(); /* cleanup */ }
+}</code></pre>
+<p class="muted">Toast parts (p. 40): <code>this</code> = context · text · duration <code>Toast.LENGTH_SHORT</code> / <code>Toast.LENGTH_LONG</code> (not seconds) · <code>.show()</code> actually displays it.</p>
+<pre><code class="language-xml">&lt;activity android:name=".MainActivity" android:label="@string/app_name"&gt;   &lt;!-- one per activity --&gt;
+    &lt;intent-filter&gt;                                                         &lt;!-- child of activity --&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;               &lt;!-- ◀ BLANK: entry point, no data --&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;       &lt;!-- ◀ BLANK: icon in launcher --&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre>
+
+<h3>Other comparisons from this lecture</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>Must-know</th></tr></thead><tbody>
+<tr><td>Java vs XML UI</td><td>Programmatic (pp. 23–25): <b>Java</b> manages events and user interaction · <b>XML</b> defines layouts and resources (labels); apps use <b>both</b>. Recommended text: <code>android:text="@string/hello_world"</code> + <code>res/values/strings.xml</code>.</td></tr>
+<tr><td>Project parts (p. 28)</td><td><code>src</code> code · <code>gen</code> auto-generated (R.java) · libraries · resources (drawables, layouts, values) · manifest.</td></tr>
+<tr><td>inputType</td><td><code>android:inputType</code> (p. 37): <code>text</code> normal · <code>textEmailAddress</code> adds <b>@</b> · <code>textUri</code> adds <b>/</b> · <code>number</code> keypad.</td></tr>
+<tr><td>Manifest tags</td><td>(pp. 29–32) <code>&lt;activity&gt;</code> (name, label) ⊃ <code>&lt;intent-filter&gt;</code> ⊃ <code>&lt;action&gt;</code> + <code>&lt;category&gt;</code>. <b>LAUNCHER</b> = listed in the launcher; <b>BROWSABLE</b> = can be started by a browser link.</td></tr>
+</tbody></table>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>Paused = <b>still visible</b>, no focus. Stopped = completely hidden but <b>keeps its state</b> (until killed).</li>
+<li>Half-covered → only onPause; onStop needs the <b>whole</b> screen covered.</li>
+<li>Return from Stopped = onRestart → <b>onStart</b> → onResume (not onRestart → onResume, not onCreate).</li>
+<li>onCreate runs once per lifetime; it is <b>always</b> followed by onStart.</li>
+<li>Visible lifetime = onStart–onStop; foreground = onResume–onPause (don't swap them).</li>
+<li>onDestroy has two causes: finishing <b>or</b> a configuration change such as rotation.</li>
+<li>A killed process gets no more callbacks; the user's return starts at onCreate.</li>
+<li>The <b>top</b> of the stack is the visible activity; lower ones are killed first under memory pressure.</li>
+<li><code>Toast.makeText(…)</code> alone shows nothing: <code>.show()</code> is required. Forgetting <code>super.onCreate(…)</code> or <code>setContentView</code> would be a typical "find the error" line.</li>
+<li><code>&lt;intent-filter&gt;</code> is a child of <code>&lt;activity&gt;</code>; ACTION_MAIN expects <b>no data</b>.</li>
+</ul></div>

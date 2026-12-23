@@ -1,37 +1,94 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> one <b>"comment each line"</b> code question, about <b>2 marks</b>, plus the odd MCQ. Not named in the blueprint; it fits CLO 2/CLO 4. Recollected finals:</p>
+<ul>
+<li><b>Code printed with a table of line numbers: "explain each line"</b> (past 2019). The lines were: the <b>Geocoder</b> line (turns the user's string into coordinates), the <b>country name</b> line, the <b>latitude/longitude</b> line, and <b>addMarker</b> (puts a marker titled with the country name at those coordinates).</li>
+<li><b>Same question again, "write a comment on 4 lines"</b> (past 2020, 2 marks): first the <b>geocoding</b> line, then the line that gets the <b>Address</b>, then <b>addMarker</b>; "explain what each method does".</li>
+</ul></div>
+
+<h3>Recipe 1 · "Write a comment for each line"</h3>
+<ol class="steps">
+<li>For each line, name the <b>object</b> it creates or the <b>method</b> it calls.</li>
+<li>Say <b>what goes in</b> and <b>what comes out</b> (String → List&lt;Address&gt; → Address → numbers → LatLng → marker on the map).</li>
+<li>Use the lecture's words: <i>geocoding</i>, <i>coordinates (latitude, longitude)</i>, <i>marker with a title</i>, <i>move the camera</i>.</li>
+<li>One short sentence per line is enough; don't skip the <code>catch</code> line if it is numbered.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 The past-final code (reconstructed from the 2019/2020 recollections) with model comments</div>
+<pre><code class="language-java">1  Geocoder geocoder = new Geocoder(this);
+2  List&lt;Address&gt; addressList = geocoder.getFromLocationName(location, 1);
+3  Address address = addressList.get(0);
+4  String country = address.getCountryName();
+5  LatLng latLng = new LatLng(address.getLatitude(), address.getLongitude());
+6  mMap.addMarker(new MarkerOptions().position(latLng).title(country));
+7  mMap.animateCamera(CameraUpdateFactory.newLatLng(latLng));</code></pre>
+<table class="data"><thead><tr><th>Line</th><th>Comment</th></tr></thead><tbody>
+<tr><td>1</td><td>Creates a Geocoder (needs a Context, here the activity) that converts between place names and coordinates.</td></tr>
+<tr><td>2</td><td><b>Geocoding</b>: searches the place name the user typed and returns a list of at most <b>1</b> matching Address.</td></tr>
+<tr><td>3</td><td>Takes the first (best) Address from the list.</td></tr>
+<tr><td>4</td><td>Gets the <b>country name</b> of that address (e.g. "Saudi Arabia").</td></tr>
+<tr><td>5</td><td>Reads the address's <b>latitude and longitude</b> and stores them as a LatLng point (the coordinates).</td></tr>
+<tr><td>6</td><td>Adds a <b>marker</b> on the map at those coordinates, titled with the country name.</td></tr>
+<tr><td>7</td><td>Moves the camera (animated) so the found place is in the centre of the map.</td></tr>
+</tbody></table></div>
+
+<h3>Geocoder (pp. 27–31)</h3>
 <div class="grid two">
-<div class="tile"><h4>Setup</h4><ul>
-<li><b>Maps intent</b>: no API key, opens installed Google Maps app.</li>
-<li><b>SDK</b>: API key (Credentials → Create credentials → API key) → manifest <code>&lt;meta-data android:name="com.google.android.geo.API_KEY" android:value="…"/&gt;</code>.</li>
-<li>Gradle: <code>implementation 'com.google.android.gms:play-services-maps:20.0.0'</code>.</li>
-<li>New → Google → <b>Google Maps Views Activity</b>.</li>
-<li><code>OnMapReadyCallback</code> → <code>onMapReady(GoogleMap googleMap)</code> when map ready.</li>
-<li><b>GoogleMap</b>: entry point for all map methods; can't <code>new</code> it; main thread only.</li></ul></div>
-<div class="tile"><h4>Drawing</h4><ul>
-<li><code>new LatLng(lat, lng)</code>: immutable, degrees; lat clamped [−90, 90]; lng normalized [−180, 180).</li>
-<li><code>addMarker(new MarkerOptions().position(p).title("..").snippet(".."))</code></li>
-<li>Colour: <code>.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))</code></li>
-<li><code>addCircle(new CircleOptions().center(p).radius(m).strokeColor(..).fillColor(..))</code>: radius in meters, stroke default black 0xff000000.</li>
-<li><code>clear()</code> removes everything.</li>
-<li><code>moveCamera(CameraUpdateFactory.newLatLng(p))</code> instant · <code>animateCamera(...)</code> smooth; <code>zoomIn()</code>/<code>zoomOut()</code>.</li></ul></div>
+<div class="tile"><h4>Definitions</h4><ul>
+<li><b>Geocoding</b>: street address or description of a location → <b>(latitude, longitude)</b>.</li>
+<li><b>Reverse geocoding</b>: (latitude, longitude) → a <b>(partial) address</b>.</li>
+<li><code>Geocoder</code> (package <code>android.location</code>) handles both. It needs a <b>backend service</b> not in the core framework; with none, queries return an <b>empty list</b>; <code>isPresent()</code> = true if the methods are implemented.</li></ul></div>
+<div class="tile"><h4>Methods</h4><ul>
+<li><code>new Geocoder(context)</code> (default Locale) / <code>new Geocoder(context, locale)</code>.</li>
+<li><code>getFromLocationName(String name, int maxResults)</code> → forward; <code>getFromLocation(double lat, double lng, int maxResults)</code> → reverse; both return <code>List&lt;Address&gt;</code>.</li>
+<li><code>maxResults</code>: 1 to 5 recommended. Result: <b>null or empty</b> if no match.</li>
+<li>The call <b>blocks</b> (network lookup) → better on a thread other than the UI thread. Throws <code>IllegalArgumentException</code> (null name), <code>IOException</code> (network / I/O problem).</li></ul></div>
 </div>
-<table class="compare"><thead><tr><th>Map type</th><th>Value</th><th>Look</th></tr></thead><tbody>
-<tr><td>MAP_TYPE_NONE</td><td>0</td><td>no base tiles</td></tr>
-<tr><td>MAP_TYPE_NORMAL</td><td>1</td><td>basic</td></tr>
-<tr><td>MAP_TYPE_SATELLITE</td><td>2</td><td>satellite, no labels</td></tr>
-<tr><td>MAP_TYPE_TERRAIN</td><td>3</td><td>terrain</td></tr>
-<tr><td>MAP_TYPE_HYBRID</td><td>4</td><td>satellite + major streets</td></tr>
+
+<h3>Recipe 2 · Draw on the map (inside <code>onMapReady</code>)</h3>
+<pre><code class="language-java">public void onMapReady(GoogleMap googleMap) {           // called when the map is ready (OnMapReadyCallback)
+    mMap = googleMap;                                     // keep the map object
+    LatLng iau = new LatLng(26.3564625, 50.1774613);      // latitude, longitude in degrees
+    mMap.addMarker(new MarkerOptions().position(iau)      // marker at the point
+            .title("IAU Campus").snippet("CCSIT"));       // title + extra text shown when tapped
+    mMap.moveCamera(CameraUpdateFactory.newLatLng(iau));  // jump (no animation) to the point
+    mMap.addCircle(new CircleOptions().center(iau)        // circle centre = a LatLng
+            .radius(1000)                                  // metres
+            .strokeColor(Color.RED).fillColor(Color.GREEN));   // outline (default black) / inside
+    mMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);           // satellite + major streets
+    mMap.animateCamera(CameraUpdateFactory.zoomIn());     // smooth zoom in one level
+}</code></pre>
+<ul>
+<li>Green pin: <code>.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))</code> (default markers are red).</li>
+<li><code>mMap.clear()</code> removes <b>everything</b> drawn (markers, circles). <code>setMyLocationEnabled(true)</code> shows "where am I" (needs location permissions).</li>
+<li><b>LatLng</b> is immutable; latitude is <b>clamped</b> to [−90, 90], longitude <b>normalized</b> to [−180, 180): <code>new LatLng(95, 190)</code> stores (90, −170).</li>
+<li><b>GoogleMap</b> = entry point for all map methods; you <b>cannot</b> <code>new</code> it (you get it from MapFragment/MapView via onMapReady) and it may be used <b>only from the main thread</b>.</li>
+</ul>
+
+<table class="compare"><thead><tr><th>Map type constant</th><th>Value</th><th>Shows</th></tr></thead><tbody>
+<tr><td><code>MAP_TYPE_NONE</code></td><td>0</td><td>no base map tiles</td></tr>
+<tr><td><code>MAP_TYPE_NORMAL</code></td><td>1</td><td>basic road map</td></tr>
+<tr><td><code>MAP_TYPE_SATELLITE</code></td><td>2</td><td>satellite, <b>no labels</b></td></tr>
+<tr><td><code>MAP_TYPE_TERRAIN</code></td><td>3</td><td>terrain</td></tr>
+<tr><td><code>MAP_TYPE_HYBRID</code></td><td>4</td><td>satellite + transparent layer of <b>major streets</b></td></tr>
 </tbody></table>
-<div class="grid two">
-<div class="tile"><h4>Permissions (direct children of &lt;manifest&gt;)</h4><ul>
-<li>ACCESS_COARSE_LOCATION = approximate; ACCESS_FINE_LOCATION = precise (declare both).</li>
-<li>INTERNET + ACCESS_NETWORK_STATE for network transactions.</li>
-<li><code>setMyLocationEnabled(true)</code> needs location permissions.</li></ul></div>
-<div class="tile"><h4>Geocoder (android.location)</h4><ul>
-<li>Geocoding: address → (lat, lng). Reverse: (lat, lng) → (partial) address.</li>
-<li><code>new Geocoder(context)</code> / <code>(context, locale)</code>.</li>
-<li><code>getFromLocationName(name, max)</code> forward; <code>getFromLocation(lat, lng, max)</code> reverse → <code>List&lt;Address&gt;</code>; maxResults 1–5.</li>
-<li>Blocks (network lookup) → better off the UI thread; null/empty if no match; throws IllegalArgumentException (null name), IOException (network).</li>
-<li><code>isPresent()</code>: backend implemented?</li>
-<li>Search: <code>get(0)</code> → <code>getLatitude()</code>/<code>getLongitude()</code> (/<code>getCountryName()</code>) → LatLng → addMarker → animateCamera.</li>
-<li>Bug: <code>||</code> must be <code>&amp;&amp;</code> in the null/empty check.</li></ul></div>
-</div>
+
+<h3>Setup &amp; permissions</h3>
+<table class="compare"><thead><tr><th>Item</th><th>Where / what</th></tr></thead><tbody>
+<tr><td>Maps <b>intent</b> vs Maps <b>SDK</b></td><td>Intent: <b>no API key</b>, opens the installed Google Maps app. SDK: map inside your app, needs an API key.</td></tr>
+<tr><td>API key</td><td>Cloud console → Credentials → Create credentials → API key; in the manifest inside <code>&lt;application&gt;</code>: <code>&lt;meta-data android:name="com.google.android.geo.API_KEY" android:value="…"/&gt;</code></td></tr>
+<tr><td>Dependency</td><td><code>implementation 'com.google.android.gms:play-services-maps:20.0.0'</code></td></tr>
+<tr><td>Activity</td><td>New → Google → <b>Google Maps Views Activity</b></td></tr>
+<tr><td>Permissions</td><td>Direct children of <code>&lt;manifest&gt;</code>:<code>ACCESS_COARSE_LOCATION</code> = approximate; <code>ACCESS_FINE_LOCATION</code> = precise (declare both for precise); <code>INTERNET</code> + <code>ACCESS_NETWORK_STATE</code> for network transactions</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th><code>moveCamera(update)</code></th><th><code>animateCamera(update)</code></th></tr></thead><tbody>
+<tr><td>Effect</td><td>jumps instantly</td><td>smooth animation</td></tr>
+<tr><td>Slide use</td><td>centre on IAU after adding a marker</td><td>zoomIn()/zoomOut(); go to a searched place</td></tr>
+</tbody></table>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps &amp; find-the-error spots</div><ul>
+<li>Slide search code checks <code>location != null || !location.equals("")</code>: must be <code>&amp;&amp;</code> (with <code>||</code> a null location throws NullPointerException and an empty string still passes).</li>
+<li><code>addressList.get(0)</code> crashes on a null/empty list: check <code>addressList != null &amp;&amp; !addressList.isEmpty()</code>.</li>
+<li>A comma in a builder chain (<code>.strokeColor(Color.RED), .fillColor(…)</code>) is a syntax error: chain with dots only.</li>
+<li>Radius is in <b>metres</b> (5000 = 5 km). Stroke = outline, fill = inside.</li>
+<li>Geocoding = name → coordinates; reverse = coordinates → address. <code>getFromLocationName</code> is forward, <code>getFromLocation</code> is reverse.</li>
+<li>SATELLITE has <b>no labels</b>; HYBRID adds streets. The API key goes in the manifest, not in build.gradle.</li>
+</ul></div>

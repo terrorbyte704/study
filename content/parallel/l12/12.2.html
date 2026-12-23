@@ -197,7 +197,7 @@ int main() {
 <table class="compare"><thead><tr><th>Slide</th><th>Program</th><th>Reported result</th></tr></thead><tbody>
 <tr><td>pp. 31–32</td><td>C++ with <code>#define n 600</code>, random values</td><td>"Time: 7 s (i, j, k)"; the slide notes (i, k, j) "takes longer" on that run</td></tr>
 <tr><td>pp. 33–34</td><td>Code above (with <code>clock_gettime</code>)</td><td>n = 500: 43.00 s · n = 2000: 125.51 s · n = 2500: 225.67 s</td></tr>
-<tr><td>pp. 35–36</td><td>"C++ – no parallel": <code>A[i][j] = 2; B[i][j] = 3;</code>, <code>#define n 800</code> (start from 100 and keep changing up to 1000)</td><td>7.475 s for n = 1000 → ≈ 267.5 MFLOPS</td></tr>
+<tr><td>pp. 35–36</td><td>"C++ – no parallel": <code>A[i][j] = 2; B[i][j] = 3;</code>, <code>#define n 800</code> (start from 100 and keep changing up to 1000)</td><td>7.475 s for n = 1000 → ≈ 267.6 MFLOPS</td></tr>
 </tbody></table>
 <details class="explain"><summary>Explain simply: what does C contain when A is all 2 and B is all 3?</summary><div>
 <p>Each entry adds up $n$ products of $2 \times 3 = 6$:</p>
@@ -206,14 +206,14 @@ int main() {
 </div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Including <code>&lt;omp.h&gt;</code> or defining <code>THREADS</code> does <b>not</b> make code parallel — only a pragma such as <code>#pragma omp parallel for</code> would.</li>
-<li>The timings come from different machines and runs ("may vary"), so they are not a fair race. The fair comparison is the <b>rate</b> (MFLOPS) or the same $n$ on the same machine: e.g. C++ (n = 1000, 7.48 s ≈ 267.5 MFLOPS) vs Python (n = 500, 96.41 s ≈ 2.59 MFLOPS) is roughly 100× faster per operation.</li>
+<li>The timings come from different machines and runs ("may vary"), so they are not a fair race. The fair comparison is the <b>rate</b> (MFLOPS) or the same $n$ on the same machine: e.g. C++ (n = 1000, 7.48 s ≈ 267.6 MFLOPS) vs Python (n = 500, 96.41 s ≈ 2.59 MFLOPS) is roughly 100× faster per operation.</li>
 <li>Slide p. 32's remark that (i, k, j) "takes longer" contradicts the controlled measurements on pp. 59–60 and the cache theory, where <b>i, k, j is the fastest</b> order. For the exam, use the theory.</li>
 </ul></div>
 <figure class="fig"><svg viewBox="0 0 560 150" width="560" role="img" aria-label="Bar chart of rates: Python about 2.6 MFLOPS, Java about 105 MFLOPS, C++ about 267 MFLOPS">
 <text x="10" y="18" font-size="12" font-weight="700">Measured rate from the slides (MFLOPS)</text>
 <text x="10" y="48" font-size="12">Python n=500</text><rect x="120" y="36" width="3" height="18" class="f-hot"/><text x="130" y="50" font-size="11">2.59</text>
 <text x="10" y="84" font-size="12">Java n=2000</text><rect x="120" y="72" width="157" height="18" class="f-warn"/><text x="284" y="86" font-size="11">104.9</text>
-<text x="10" y="120" font-size="12">C++ n=1000</text><rect x="120" y="108" width="401" height="18" class="f-accent"/><text x="440" y="122" font-size="11">267.5</text>
+<text x="10" y="120" font-size="12">C++ n=1000</text><rect x="120" y="108" width="401" height="18" class="f-accent"/><text x="440" y="122" font-size="11">267.6</text>
 <text x="10" y="145" font-size="10.5">rate = 2n³ / time; all still far below the 836 GFLOPS peak of p. 20</text>
 </svg><figcaption>Same algorithm, very different speed: interpreted Python ≪ JIT-compiled Java &lt; compiled C++ (reasons in 12.3).</figcaption></figure>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect: count the operations ($2n^3$), compute a rate from a time (FLOPs ÷ seconds), trace small code (the Java addition prints $i + j$; constant 2·3 inputs give $6n$), and "which language is fastest and why".</p></div>

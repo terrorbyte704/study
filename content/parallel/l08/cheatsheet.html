@@ -1,21 +1,123 @@
-<div class="callout key"><div class="callout-title">🔑 Race condition</div><p>Multiple threads access and modify <b>shared data</b> at the same time → <b>unpredictable</b> results (lost updates from interleaved read-add-write).</p></div>
-<table class="compare"><thead><tr><th></th><th>critical</th><th>atomic</th><th>reduction</th></tr></thead><tbody>
-<tr><td>Syntax</td><td><code>#pragma omp critical</code> { block }</td><td><code>#pragma omp atomic</code> + one update</td><td><code>reduction(op:var)</code> clause on the loop</td></tr>
-<tr><td>Mechanism</td><td>one thread at a time in the block; locks code</td><td>memory update done atomically; locks data; hardware instruction</td><td>private copy per thread, combined at the end</td></tr>
-<tr><td>Overhead</td><td>high (contention)</td><td>much lower</td><td>minimal</td></tr>
-<tr><td>Best for</td><td>larger blocks, several operations</td><td>simple increments / accumulations</td><td>sum, product, min, max of a loop</td></tr>
-<tr><td>Pi time</td><td>0.443859 s</td><td>0.054652 s</td><td>0.003733 s (2 threads: 0.002192)</td></tr>
-</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> the final is MCQ/T-F (30) + Essay (10). The instructor named <b>"how to solve a race condition"</b> as an expected essay, so this lecture is the strongest candidate for the 10-mark essay.</p>
+<ul>
+<li><b>Essay:</b> define a race condition, show where it happens in code (the Pi loop or a shared <code>sum</code>), give the fixes (<code>private</code> for temporaries, <code>critical</code>, <code>atomic</code>, <code>reduction</code>, plus explicit locks from L6) and compare them. The model answer plan is below.</li>
+<li><b>MCQ/T-F (likely, from the slides):</b> critical locks code and atomic locks data · only the memory update is atomic · speed ranking reduction → atomic → critical · reduction = private copy per thread, combined at the end · <code>num_threads(n)</code> is a request · the team size never decreases during a region.</li>
+<li><b>Related past item (220, Pthreads Q2):</b> "the threads use only local variables, so the programmer needs mutexes" → <b>False</b>. Locks are needed only for <b>shared</b> data. That is the same test you use to find a race.</li>
+<li>The 2022–23 recollection ("What comes in Final (220)") has no question taken straight from this lecture, so the MCQ items above come from the slides, not from a past paper.</li>
+</ul></div>
+
+<h3>Definition and why it happens</h3>
 <div class="grid two">
-<div class="tile"><h4>Pi program</h4><ul>
-<li>step = 1/num_steps; x = (i+0.5)*step; pi += 4/(1+x*x); pi *= step.</li>
-<li>Serial 3.141592653589764 in 0.002883 s.</li>
-<li>Naive parallel: 0.9016 (wrong), races on <b>x</b> and <b>pi</b>.</li>
-<li>Fix: <code>private(x)</code> + critical / atomic / <code>reduction(+:pi)</code>.</li></ul></div>
-<div class="tile"><h4>Threads</h4><ul>
-<li><code>omp_set_num_threads(n)</code> or <code>num_threads(n)</code> = request.</li>
-<li>May get fewer; check <code>omp_get_num_threads()</code> inside the region.</li>
-<li>Team size never decreases in a region; may increase if allowed.</li>
-<li>Reduction operators: + - * / , logical AND/OR, min, max.</li>
-<li>Exercises: sum = 49.5; average = 500.5.</li></ul></div>
+<div class="tile"><h4>Race condition (p. 2)</h4>
+<p><b>Multiple threads access and modify shared data at the same time → unpredictable results.</b> Write all four parts: multiple threads, shared data, same time, unpredictable.</p>
+<p><code>sum += x</code> is three steps: <b>read</b> sum, <b>add</b>, <b>write</b>. If two threads interleave them, one write overwrites the other (a <b>lost update</b>).</p></div>
+<div class="tile"><h4>Lost update, step by step</h4>
+<p>Shared <code>sum = 10</code>; thread A does <code>sum += 1</code>, thread B does <code>sum += 2</code>.</p>
+<table class="data"><thead><tr><th>Order of the steps</th><th>Final sum</th></tr></thead><tbody>
+<tr><td>A finishes, then B reads 11</td><td>13 ✔</td></tr>
+<tr><td>both read 10, A writes 11, then B writes 12</td><td>12 (A lost)</td></tr>
+<tr><td>both read 10, B writes 12, then A writes 11</td><td>11 (B lost)</td></tr>
+</tbody></table>
+<p class="muted">"Possible outputs?" → 11, 12 or 13. Verified: 1,000,000 unprotected <code>c++</code> on 2 threads gave a different total every run, all of them below 1,000,000 (752,708 · 789,689 · …).</p></div>
 </div>
+
+<h3>Recipe 1 · Find the race in a code fragment</h3>
+<ol class="steps">
+<li>List every variable that is <b>written</b> inside the parallel loop or region.</li>
+<li>Decide its attribute: declared <b>outside</b> the region → <b>shared</b>; declared inside, or the loop index → <b>private</b> (L9 rules).</li>
+<li>Shared + written by different iterations into the <b>same scalar or the same element</b> → <b>race</b>. Writing <code>a[i]</code> with the loop's own <code>i</code> → no race (every iteration owns a different element).</li>
+<li>Pick the fix: a scratch value (temporary) → <code>private(x)</code>; an accumulation (sum, product, min, max) → <code>reduction</code>; one simple update → <code>atomic</code>; several statements on shared data → <code>critical</code> or an explicit lock.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Worked example (verified with gcc -fopenmp)</div>
+<pre><code class="language-c">int count = 0; double tmp; double a[100];
+#pragma omp parallel for
+for (int i = 0; i &lt; 100; i++) {
+    tmp = 2.0 * i;            // shared temporary  → RACE
+    a[i] = tmp + 1;           // own element a[i]  → no race
+    if (a[i] &gt; 50) count++;   // shared counter    → RACE
+}</code></pre>
+<ol class="steps"><li><code>tmp</code> is declared before the loop, so it is shared: another thread can overwrite it between the two lines → <code>private(tmp)</code>.</li>
+<li><code>count++</code> is a read-add-write on one shared int → <code>reduction(+:count)</code> (or <code>atomic</code>).</li>
+<li>Fixed pragma: <code>#pragma omp parallel for private(tmp) reduction(+:count)</code>.</li>
+<li>Correct result: $a[i] = 2i + 1 &gt; 50 \iff i \ge 25$, so $i = 25 \dots 99$ → <b>count = 75</b>.</li></ol>
+<div class="verdict">This is the Pi bug in miniature: <code>x</code> needs <code>private(x)</code> and <code>pi</code> needs critical, atomic or <code>reduction(+:pi)</code>.</div></div>
+
+<h3>The fixes compared</h3>
+<table class="compare"><thead><tr><th></th><th><code>critical</code></th><th><code>atomic</code></th><th><code>reduction(op:v)</code></th><th>Explicit lock (L6) / mutex (L5)</th></tr></thead><tbody>
+<tr><td>Code</td><td><code>#pragma omp critical</code> + statement or <code>{ block }</code></td><td><code>#pragma omp atomic</code> + <b>one</b> update</td><td>clause on the loop: <code>reduction(+:sum)</code></td><td><code>omp_set_lock(&amp;l)</code> … <code>omp_unset_lock(&amp;l)</code></td></tr>
+<tr><td>Mechanism</td><td>One thread at a time runs the block; <b>locks code segments</b></td><td>Only the <b>memory update</b> is atomic; <b>locks data variables</b>; may use a hardware instruction</td><td><b>Private copy per thread</b>, all copies combined at the end</td><td>Lock variable passed and managed explicitly</td></tr>
+<tr><td>Overhead</td><td>High (thread contention)</td><td>Much lower</td><td>Minimal (threads work independently)</td><td>Depends on use; fine-grained control</td></tr>
+<tr><td>Best for</td><td>Larger blocks with several operations on shared data</td><td>Simple increments / accumulations</td><td>Sum, product, min, max of a loop</td><td>Complex synchronisation needing precise control</td></tr>
+<tr><td>Pi timing</td><td>0.443859 s</td><td>0.054652 s</td><td>0.003733 s (2 threads: 0.002192 s)</td><td>not timed</td></tr>
+</tbody></table>
+<p>Pi without any fix: <b>0.901646994934745</b> (wrong) in 0.014863 s; serial: 3.141592653589764 in 0.002883 s. Only reduction with <code>num_threads(2)</code> beat the serial time.</p>
+
+<div class="grid two">
+<div class="tile"><h4>Explicit lock sequence (L6 p. 38)</h4>
+<pre><code class="language-c">omp_lock_t l;
+omp_init_lock(&amp;l);               // 1 initialise
+#pragma omp parallel for
+for (int i = 0; i &lt; 100; i++) {
+    omp_set_lock(&amp;l);            // 2 acquire (others wait)
+    sum += i;
+    omp_unset_lock(&amp;l);          // 3 release
+}
+omp_destroy_lock(&amp;l);            // 4 destroy
+// prints 4950 (= 0 + 1 + ... + 99), verified</code></pre>
+<p class="muted">L6 p. 38 lists the descriptions shifted by one line; trust the names: set = acquire, unset = release. <code>omp_test_lock</code> tries to set without waiting.</p></div>
+<div class="tile"><h4>Pthreads mutex (L5)</h4><ul>
+<li>Order: <code>pthread_mutex_init</code> → <code>pthread_mutex_lock</code> → critical section → <code>pthread_mutex_unlock</code> → <code>pthread_mutex_destroy</code>.</li>
+<li>Forgetting the unlock → the next thread waits forever: <b>deadlock</b> (L5 demo: Job 1 locks and never unlocks, Job 2 never proceeds).</li>
+<li>Only <b>local</b> variables → no mutex needed (220 Q2 = False).</li></ul></div>
+</div>
+
+<h3>Recipe 2 · Turn any racy loop into the three fixed versions</h3>
+<ol class="steps">
+<li>Make every scratch variable private: add <code>private(x)</code>, or declare it inside the loop.</li>
+<li><b>critical:</b> put <code>#pragma omp critical</code> on the line before the shared update.</li>
+<li><b>atomic:</b> put <code>#pragma omp atomic</code> on the line before it; the update must be a single statement such as <code>v += expr;</code> or <code>v++;</code>.</li>
+<li><b>reduction:</b> remove the inner pragma and add <code>reduction(op:v)</code> to the loop. Write <b>operator first</b>: <code>reduction(+:sum)</code>, not <code>reduction(sum:+)</code>.</li>
+<li>To benchmark, put <code>omp_get_wtime()</code> before and after the loop and print the difference.</li>
+</ol>
+<table class="data"><thead><tr><th>Slide exercise</th><th>Shared variable</th><th>Correct result after the fix</th></tr></thead><tbody>
+<tr><td>Ex. 1 (p. 16): <code>data[i] = add(i)</code> = 1.1 i, then <code>sum += data[i]</code></td><td><code>sum</code> (2nd loop). The 1st loop is safe: own element, <code>rec</code> is local.</td><td>$1.1 \times 45 = 49.5$ → <code>sum: 49.500000</code></td></tr>
+<tr><td>Ex. 2 (p. 17): A = 1 … 1000, <code>ave += A[i]</code></td><td><code>ave</code></td><td>$500500 / 1000 = 500.5$; best fix <code>reduction(+:ave)</code></td></tr>
+</tbody></table>
+<p>Reduction operators (p. 10): <code>+ - * /</code>, logical <code>&amp;&amp;</code> <code>||</code>, <code>min</code>, <code>max</code>. Checks (gcc): <code>reduction(*:p)</code> over 1…6 → 720; <code>reduction(max:mx)</code> over {3, 9, 2, 7, 9, 1, 8, 4} → 9.</p>
+
+<h3>✍️ Model answer: "How do you solve a race condition?" (10 marks)</h3>
+<ol class="steps">
+<li><b>Define it:</b> multiple threads access and modify shared data at the same time, leading to unpredictable results.</li>
+<li><b>Explain the cause:</b> an update like <code>pi += …</code> is read-add-write; interleaved threads lose updates (the 10 → 11/12 instead of 13 table). The result changes from run to run.</li>
+<li><b>Point at the code:</b> in the naive parallel Pi loop, <code>x</code> and <code>pi</code> are declared outside the loop, so they are shared. Result: 0.9016 instead of 3.1416.</li>
+<li><b>Fix the temporaries:</b> <code>private(x)</code> gives every thread its own copy.</li>
+<li><b>Fix 1, critical:</b> one thread at a time runs the block; general (any block); high contention overhead (0.444 s).</li>
+<li><b>Fix 2, atomic:</b> only the memory update is atomic, using a hardware instruction; much lower overhead (0.055 s); one statement only.</li>
+<li><b>Fix 3, reduction:</b> private partial results combined once at the end; minimal overhead (0.0037 s); best for sum, product, min and max.</li>
+<li><b>(Bonus) Explicit locks / mutexes:</b> <code>omp_set_lock</code>/<code>omp_unset_lock</code> or <code>pthread_mutex_lock</code>/<code>unlock</code> for complex cases; always unlock (deadlock risk).</li>
+<li><b>Compare and conclude:</b> critical locks code, atomic locks data; fastest → slowest = reduction → atomic → critical. Use reduction for accumulations, atomic for a single update, critical or locks for multi-statement blocks.</li>
+</ol>
+<details class="explain"><summary>Short version: "Compare critical and atomic" (2–3 marks)</summary><div>
+<p>Critical can surround any block and locks a code segment, so the whole block runs on one thread at a time, with high contention overhead. Atomic protects only the memory update of the next statement and locks the data variable; it may use a hardware instruction and has much lower overhead. For a simple increment both give the same result, but atomic is faster.</p></div></details>
+
+<h3>Threads: request vs reality (pp. 12–14)</h3>
+<ul>
+<li><code>omp_set_num_threads(n)</code> and the <code>num_threads(n)</code> clause only <b>request</b> n threads; the implementation may give <b>fewer</b>.</li>
+<li>To get the real team size, call <code>omp_get_num_threads()</code> <b>inside</b> the region. <code>omp_get_thread_num()</code> = my ID, from 0 to team size − 1.</li>
+<li>Once the team exists its size <b>never decreases</b> during the region; it <b>may increase</b> if the implementation allows dynamic threads.</li>
+</ul>
+
+<div class="callout note"><div class="callout-title">📝 Two slides that seem to disagree</div><p>L8 p. 5 says critical is ideal for a <b>larger</b> block (compared with atomic, which takes one update). L6 p. 40 says critical suits <b>small</b> sections (compared with explicit locks, which are for larger, complex synchronisation). Both are true for their comparison: <b>atomic &lt; critical &lt; explicit locks</b> in the scope of what they can protect.</p></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>Fixing only <code>pi</code> and forgetting the shared <code>x</code>.</li>
+<li>"A race always gives the same wrong number." No: the result is unpredictable and changes from run to run.</li>
+<li>"Critical is wrong or unsafe." It is correct, just the slowest.</li>
+<li>"Atomic makes the whole statement atomic." Only the memory update is atomic; the right-hand side is still computed in parallel.</li>
+<li>Putting several statements under <code>atomic</code>: it covers one update only.</li>
+<li><code>reduction(sum:+)</code>: wrong order. Write <code>reduction(+:sum)</code>.</li>
+<li>"Adding <code>parallel for</code> made Pi faster." It became slower (0.014863 s vs 0.002883 s) and wrong.</li>
+<li>"A <b>barrier</b> fixes a race." A barrier only makes threads wait for each other; it does not protect the update itself.</li>
+<li>Writing <code>a[i]</code> with the loop index is <b>not</b> a race: every iteration owns its own element.</li>
+</ul></div>

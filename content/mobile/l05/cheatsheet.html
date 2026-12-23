@@ -1,35 +1,155 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> Intents are <b>CLO 5</b> (Intents, Services &amp; SQL = <b>10 / 30</b>, the biggest block, shared with SQLite and the other CLO 5 lectures). Every past final had intent code. The 2023 class said most questions were copied from older finals, so these repeats are the best guide:</p>
+<ul>
+<li><b>Write an implicit intent that opens a web page</b> (<code>ACTION_VIEW</code> + <code>Uri.parse("http://…")</code> + <code>startActivity</code>): past 2019. <b>Describe the implicit intent with an example</b>: past 2021 Q1. <b>Repeated.</b></li>
+<li><b>Explicit intent that sends the string "welcome back" to a child class</b>, and the child reads it with <code>getIntent()</code> and shows it in a <code>TextView</code>: past 2019.</li>
+<li><b>"Write what you know about <code>startActivityForResult</code> and activity resolve (intent resolution)"</b>: past 2019. <b>Explain intent resolution</b> (descriptive question from the last slides) plus several intent MCQs: past 2020. <b>Repeated.</b></li>
+<li><b>Complete the missing line</b> in intent code (with Fragment and Toast lines): past 2023.</li>
+</ul></div>
+
+<h3>Definitions to write from memory</h3>
 <div class="grid two">
-<div class="tile"><h4>Intent basics</h4><ul>
-<li><b>Intent</b> = abstract description of an operation; message object sent via the Android system; works within and between apps.</li>
-<li>Starts <b>activities, services, broadcast receivers</b>.</li>
-<li>Uses: (1) explicit start by class, (2) action on data, (3) broadcast an event.</li>
-<li>Structure: <b>action</b> (ACTION_VIEW/EDIT/MAIN/DIAL…) + <b>data</b> (Uri).</li>
-<li><code>startActivity</code> → Activity · <code>sendBroadcast</code> → BroadcastReceiver · <code>startService</code>/<code>bindService</code> → Service.</li></ul></div>
-<div class="tile"><h4>Implicit vs explicit</h4><ul>
-<li><b>Implicit</b>: action (+data); system finds a registered handler → intent resolution → App Chooser if several.</li>
-<li><b>Explicit</b>: <code>new Intent(this, Other.class)</code>; only that target runs.</li>
-<li>Safe start: <code>if (intent.resolveActivity(getPackageManager()) != null) startActivity(intent);</code></li>
-<li>DIAL = dialer pre-filled · PICK = pick from content provider · VIEW = most common (http: browser, tel: dialer).</li></ul></div>
+<div class="tile"><h4>What an intent is (pp. 2–8, 17)</h4><ul>
+<li><b>Intent</b> = an <b>abstract description of an operation</b> to be performed; an object used to request an action from another app component <b>via the Android system</b>.</li>
+<li>Message passing that works <b>within your app and between apps</b>.</li>
+<li><b>3 uses:</b> (1) explicitly start an Activity/Service by <b>class name</b> · (2) start one to perform an <b>action on data</b> · (3) <b>broadcast</b> that an event happened.</li>
+<li><code>startActivity</code> → Activity · <code>sendBroadcast</code> (slide: "broadcastIntent") → BroadcastReceiver · <code>startService</code> / <code>bindService</code> → background Service.</li>
+</ul></div>
+<div class="tile"><h4>Structure &amp; constructors (pp. 18–20)</h4><ul>
+<li>Primary pieces: <b>action</b> (<code>ACTION_VIEW</code>, <code>ACTION_EDIT</code>, <code>ACTION_MAIN</code>…) + <b>data</b>, expressed as a <b>Uri</b>.</li>
+<li><code>Intent(String action, Uri uri)</code> → typical <b>implicit</b> intent.</li>
+<li><code>Intent(Context packageContext, Class&lt;?&gt; cls)</code> → typical <b>explicit</b> intent.</li>
+<li>Others: <code>Intent()</code> empty · <code>Intent(Intent o)</code> copy · <code>Intent(String action)</code> · <code>Intent(action, uri, context, cls)</code>.</li>
+</ul></div>
+<div class="tile"><h4>Native actions (p. 21)</h4><ul>
+<li><b>ACTION_VIEW</b>: the <b>most common</b> generic action; handler depends on the URI scheme: <code>http:</code> → browser, <code>tel:</code> → dialer.</li>
+<li><b>ACTION_DIAL</b>: dialer with the number <b>pre-filled</b> (user still presses call); <code>tel:555-1234</code> and <code>tel:(212) 555 1212</code> both valid.</li>
+<li><b>ACTION_PICK</b>: sub-activity to pick an item from the Content Provider in the data URI.</li>
+</ul></div>
+<div class="tile"><h4>Data vs extras (pp. 35–40)</h4><ul>
+<li><b>Data</b> = one piece of information located by a <b>URI</b>: <code>setData(uri)</code> / <code>getData()</code>.</li>
+<li><b>Extras</b> = one or more <b>key-value pairs</b> in a <b>Bundle</b>: <code>putExtra</code> / <code>get…Extra</code>; whole bundle: <code>putExtras(b)</code> / <code>getExtras()</code>.</li>
+<li>Sharing data: <b>Intent</b> (simple) · <b>Shared Preferences</b> (persists after the app closes) · <b>Bundle</b> (structured, many values) · <b>ViewModel</b> (large data, between fragments).</li>
+</ul></div>
 </div>
-<pre><code class="language-java">Uri uri = Uri.parse("http://www.google.com");      // implicit: web page
-Intent it = new Intent(Intent.ACTION_VIEW, uri); startActivity(it);
-Intent d = new Intent(Intent.ACTION_DIAL); d.setData(Uri.parse("tel:8005551234"));   // 3 steps
 
-Intent in = new Intent(this, Second.class);        // explicit + extras
-in.putExtra("msg", "welcome back"); startActivity(in);
-String m = getIntent().getStringExtra("msg");      // receiver
-int level = getIntent().getIntExtra("level", 0);   // default value if missing
+<h3>The exam code (lines marked ◀ BLANK are the ones past finals remove)</h3>
+<p><b>A · Implicit: open a web page</b> (pp. 11, 26; past 2019, 2021 Q1)</p>
+<pre><code class="language-java">Uri uri = Uri.parse("http://www.google.com");       // ◀ BLANK: the data (Uri.parse)
+Intent it = new Intent(Intent.ACTION_VIEW, uri);    // ◀ BLANK: action VIEW on that data
+startActivity(it);                                  // ◀ BLANK: Android opens the browser</code></pre>
+<p><b>B · Implicit in three steps, with the safety check</b> (pp. 23–25)</p>
+<pre><code class="language-java">Intent intent = new Intent(Intent.ACTION_DIAL);              // 1. intent for the action
+intent.setData(Uri.parse("tel:8005551234"));                 // 2. data as a URI   ◀ BLANK
+if (intent.resolveActivity(getPackageManager()) != null) {   // 3. any app able to handle it?  ◀ BLANK
+    startActivity(intent);                                   //    only then start it
+}</code></pre>
+<p><b>C · Explicit + extra, and the child reads it</b> (pp. 33, 39; past 2019 "welcome back")</p>
+<pre><code class="language-java">// MainActivity (sender)
+Intent in = new Intent(MainActivity.this, ChildActivity.class); // ◀ BLANK: (context, class) = explicit
+in.putExtra("msg", "welcome back");                            // ◀ BLANK: key → value
+startActivity(in);
 
-Bundle b = new Bundle(); b.putString("myname", s); in.putExtras(b);   // bundle
-Bundle r = getIntent().getExtras(); String s2 = r.getString("myname");
+// ChildActivity.onCreate (receiver)
+TextView txt = (TextView) findViewById(R.id.txt);   // the TextView already exists in the layout
+Intent i = getIntent();                              // ◀ BLANK: the intent that started me
+String s = i.getStringExtra("msg");                  // ◀ BLANK: SAME key as the sender
+txt.setText(s);                                      // shows "welcome back"
+int level = i.getIntExtra("level", 0);               // int extras need a default value</code></pre>
+<p><b>D · Many values with a Bundle</b> (pp. 45–46)</p>
+<pre><code class="language-java">Bundle b = new Bundle();                    // FIRST activity
+b.putString("myname", anystring);
+Intent in = new Intent(getApplicationContext(), secondActivity.class);
+in.putExtras(b);                            // ◀ BLANK: putExtras (whole bundle)
+startActivity(in);
 
-startActivityForResult(in, REQ);  // child: setResult(RESULT_OK, data); finish();
-// parent: onActivityResult(requestCode, resultCode, data)</code></pre>
-<table class="compare"><thead><tr><th>Topic</th><th>Must-know</th></tr></thead><tbody>
-<tr><td>Intent resolution</td><td>run-time choice of best activity for an implicit intent; matches action + data type against <b>intent filters</b> registered in the manifest; several matches → user picks (App Chooser).</td></tr>
-<tr><td>Implicit steps</td><td>registered list → register via manifest → receive request → match by filters → choose if many → start.</td></tr>
-<tr><td>Explicit start</td><td>new activity created → started → resumed → top of stack; <code>finish()</code>/Back removes it.</td></tr>
-<tr><td>Data vs extras</td><td>data = one URI (setData/getData); extras = key-value pairs in a Bundle (putExtra/get…Extra/getExtras).</td></tr>
-<tr><td>Sharing data</td><td>Intent (simple) · Shared Preferences (persists after app closes) · Bundle (structured, many values) · ViewModel (large data, fragments).</td></tr>
-<tr><td>Broadcasts</td><td>system events: connectivity, battery; Dialer/SMS listen for "incoming call", "SMS received".</td></tr>
+Intent in = getIntent();                    // SECOND activity   ◀ BLANK
+Bundle b = in.getExtras();                  // ◀ BLANK
+String s = b.getString("myname");</code></pre>
+<p><b>E · Sub-activity that reports back</b> (p. 34; method names from past 2019)</p>
+<pre><code class="language-java">// Parent
+static final int PICK_REQUEST = 1;
+Intent intent = new Intent(this, ChildActivity.class);
+startActivityForResult(intent, PICK_REQUEST);        // ◀ BLANK: launch as a SUB-activity
+@Override
+protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (requestCode == PICK_REQUEST &amp;&amp; resultCode == RESULT_OK) {   // which child? success?
+        String answer = data.getStringExtra("answer");
+    }
+}
+// Child, when done
+Intent result = new Intent();
+result.putExtra("answer", "done");
+setResult(RESULT_OK, result);                         // package the result
+finish();                                             // closing triggers onActivityResult</code></pre>
+
+<h3>Recipe 1 · Write an implicit intent (any action)</h3>
+<ol class="steps">
+<li>Pick the action from the task: web page / show something → <code>Intent.ACTION_VIEW</code>; phone number → <code>ACTION_DIAL</code>; pick from a provider → <code>ACTION_PICK</code>.</li>
+<li>Build the data with <code>Uri.parse("scheme:…")</code>: <code>http://</code> for a page, <code>tel:</code> for a number. Never pass a plain String.</li>
+<li>Create it: <code>new Intent(Intent.ACTION_X, uri)</code>, or <code>new Intent(Intent.ACTION_X)</code> then <code>setData(uri)</code>. <b>No class name</b> anywhere.</li>
+<li>Optional (best practice): <code>if (intent.resolveActivity(getPackageManager()) != null)</code>.</li>
+<li><code>startActivity(intent);</code> For "describe" questions, add one line: "Android finds an app whose intent filter matches; the user picks if several match."</li>
+</ol>
+
+<h3>Recipe 2 · Start an activity and pass data to it</h3>
+<ol class="steps">
+<li>Sender: <code>Intent in = new Intent(this, Target.class);</code> (context first, then the class).</li>
+<li>Attach: one value → <code>in.putExtra("key", value);</code> several → fill a <code>Bundle</code>, then <code>in.putExtras(b);</code></li>
+<li><code>startActivity(in);</code> The new activity is created → started → resumed and goes on <b>top of the stack</b>; <code>finish()</code> or Back removes it (pp. 41–42).</li>
+<li>Receiver, in <code>onCreate</code>: <code>getIntent()</code>, then <code>getStringExtra("key")</code> / <code>getIntExtra("key", default)</code>, or <code>getExtras()</code> + <code>b.getString("key")</code>.</li>
+<li>Check: <b>same key</b> on both sides; types match (String put → <code>getStringExtra</code>).</li>
+</ol>
+
+<h3>Recipe 3 · Start an activity and get data back</h3>
+<ol class="steps">
+<li>Parent: <code>startActivityForResult(intent, REQUEST_CODE)</code>, not <code>startActivity</code> (plain <code>startActivity</code> gets <b>no notification</b> when the child finishes, p. 34).</li>
+<li>Child: put the answer in a new Intent, call <code>setResult(RESULT_OK, data)</code>, then <code>finish()</code>.</li>
+<li>Closing the sub-activity triggers the parent's handler <code>onActivityResult(requestCode, resultCode, data)</code>.</li>
+<li>In it: check the request code (which child came back) and <code>RESULT_OK</code>, then read <code>data.getStringExtra(…)</code>.</li>
+</ol>
+
+<h3>Recipe 4 · "Explain intent resolution" (3-mark answer)</h3>
+<ol class="steps">
+<li>It is for <b>implicit</b> intents: the intent holds an <b>action</b> (+ data), not a class; the run time chooses the activity <b>dynamically</b> (p. 15).</li>
+<li>The Android runtime keeps a list of registered apps; apps register through <b>intent filters</b> in <code>AndroidManifest.xml</code> (p. 22).</li>
+<li>The runtime receives the request and matches the intent's <b>action and data type</b> against the filters, resolving it to the activity <b>best suited</b> (p. 28).</li>
+<li>More than one match → show the list, the user picks: the <b>App Chooser</b> (pp. 29–30). One match → it starts directly.</li>
+<li>The runtime starts the chosen activity. (No match → <code>startActivity</code> throws and the app crashes; that is why <code>resolveActivity</code> is checked.)</li>
+</ol>
+<p class="muted">Slide p. 28 literally says resolution analyses "the registered Broadcast Receivers"; p. 22 says intent filters in the manifest. Write "registered components / intent filters" and you match both.</p>
+
+<h3>Comparison tables</h3>
+<table class="compare"><thead><tr><th></th><th>Explicit intent</th><th>Implicit intent</th></tr></thead><tbody>
+<tr><td><b>Definition</b> (p. 9)</td><td>Starts an Activity of a <b>specific class</b></td><td>Asks the system to find an Activity with a <b>registered handler</b> for the request</td></tr>
+<tr><td><b>You give</b></td><td>context + <code>Target.class</code></td><td>action (+ data Uri)</td></tr>
+<tr><td><b>Who picks the target</b></td><td>you, at coding time; only that target runs</td><td>Android at run time (<b>intent resolution</b>); user may choose</td></tr>
+<tr><td><b>Typical use</b></td><td>next screen of your own app; passing extras</td><td>browser, dialer, another app's feature</td></tr>
+<tr><td><b>Code</b></td><td><code>new Intent(this, Second.class)</code></td><td><code>new Intent(Intent.ACTION_VIEW, uri)</code></td></tr>
 </tbody></table>
+
+<table class="compare"><thead><tr><th>Put (sender)</th><th>Get (receiver)</th><th>Note</th></tr></thead><tbody>
+<tr><td><code>putExtra("level", 406)</code></td><td><code>getIntExtra("level", 0)</code></td><td>default returned if the key is missing</td></tr>
+<tr><td><code>putExtra(KEY, "Hello")</code></td><td><code>getStringExtra(KEY)</code></td><td>share one key constant</td></tr>
+<tr><td><code>putExtras(bundle)</code></td><td><code>getExtras()</code> → <code>b.getString(k)</code></td><td>lots of data</td></tr>
+<tr><td><code>setData(uri)</code></td><td><code>getData()</code></td><td>one URI, not key-value</td></tr>
+</tbody></table>
+
+<table class="compare"><thead><tr><th></th><th>startActivity</th><th>startActivityForResult</th></tr></thead><tbody>
+<tr><td><b>Launches</b></td><td>the activity; the caller is <b>not notified</b> when it finishes</td><td>it as a <b>sub-activity</b>, with a request code</td></tr>
+<tr><td><b>Getting data back</b></td><td>no callback in the caller</td><td>child: <code>setResult</code> + <code>finish()</code> → parent: <code>onActivityResult</code></td></tr>
+</tbody></table>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps (several come from a real 2019 student answer)</div><ul>
+<li><code>in.setExtras("welcome back")</code> is not a method: use <code>putExtra("msg", "welcome back")</code> (key + value).</li>
+<li><code>getExtras().toString()</code> does not give the text: use <code>getStringExtra("msg")</code> or <code>getExtras().getString("msg")</code>.</li>
+<li>Explicit constructor is <code>(MainActivity.this, ChildActivity.class)</code>, not <code>context.ChildActivity.class</code>.</li>
+<li><code>new Intent(Intent.ACTION_VIEW, "http://…")</code> fails: the second argument must be a <b>Uri</b> (<code>Uri.parse</code>). Curly quotes from slides are not valid Java.</li>
+<li>Slide p. 24 declares <code>myIntent</code> but tests <code>intent.resolveActivity</code>: "find the error" = variable-name mismatch.</li>
+<li><code>resolveActivity</code> returns <b>null</b> when nothing matches; no check + no match = exception/crash.</li>
+<li>Intent resolution is <b>not</b> used for explicit intents; it happens at <b>run time</b>; several matches → App Chooser, not "the first one".</li>
+<li>ACTION_DIAL does <b>not</b> place the call; intents work <b>between</b> apps too, not only inside one app.</li>
+<li><code>putExtra</code> = one pair; <code>putExtras</code> = a whole Bundle. Keys are case-sensitive ("myname" ≠ "myName").</li>
+<li>Sending to a receiver is <code>sendBroadcast</code>, not <code>startActivity</code>; persisting after the app closes = Shared Preferences, not a Bundle.</li>
+</ul></div>

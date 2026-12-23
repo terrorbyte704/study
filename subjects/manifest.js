@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-23T14:04",
+ "built": "2026-12-23T14:39",
  "subjects": [
   {
    "id": "data-mining",
@@ -1326,18 +1326,63 @@ window.SH_MANIFEST={
     ],
     "simWeights": {
      "l01": 1,
-     "l02": 3,
-     "l03": 1,
+     "l02": 2,
+     "l03": 2,
      "l04": 3,
-     "l05": 3,
+     "l05": 4,
      "l06": 3,
-     "l07": 2,
+     "l07": 3,
      "l08": 3,
-     "l09": 2,
-     "l10": 2,
+     "l09": 3,
+     "l10": 3,
      "l13": 2,
      "l14": 3,
-     "l15": 2
+     "l15": 3
+    },
+    "lecClo": {
+     "l01": [
+      "CLO 1",
+      "CLO 2"
+     ],
+     "l02": [
+      "CLO 3"
+     ],
+     "l03": [
+      "CLO 1"
+     ],
+     "l04": [
+      "CLO 2",
+      "CLO 4"
+     ],
+     "l05": [
+      "CLO 5"
+     ],
+     "l06": [
+      "CLO 4",
+      "CLO 3"
+     ],
+     "l07": [
+      "CLO 3"
+     ],
+     "l08": [
+      "CLO 5",
+      "CLO 2"
+     ],
+     "l09": [
+      "CLO 5"
+     ],
+     "l10": [
+      "CLO 5"
+     ],
+     "l13": [
+      "CLO 2"
+     ],
+     "l14": [
+      "CLO 2"
+     ],
+     "l15": [
+      "CLO 4"
+     ]
     }
    },
    "lectures": [
@@ -1347,7 +1392,7 @@ window.SH_MANIFEST={
      "title": "Mobile Application Trends & Android OS",
      "inExam": true,
      "built": true,
-     "v": "57a1fa7f",
+     "v": "0decd7ec",
      "subs": [
       {
        "id": "1.1",
@@ -1393,7 +1438,7 @@ window.SH_MANIFEST={
      "title": "Building the User Interface",
      "inExam": true,
      "built": true,
-     "v": "9e3bb1a9",
+     "v": "dbb28bb3",
      "subs": [
       {
        "id": "2.1",
@@ -1439,7 +1484,7 @@ window.SH_MANIFEST={
      "title": "Android Architecture Stack & Intro to UI",
      "inExam": true,
      "built": true,
-     "v": "6cfdc464",
+     "v": "f5dd01b5",
      "subs": [
       {
        "id": "3.1",
@@ -1480,7 +1525,7 @@ window.SH_MANIFEST={
      "title": "Creating Applications and Activities",
      "inExam": true,
      "built": true,
-     "v": "1beef27e",
+     "v": "78432cdc",
      "subs": [
       {
        "id": "4.1",
@@ -1536,7 +1581,7 @@ window.SH_MANIFEST={
      "title": "Intents",
      "inExam": true,
      "built": true,
-     "v": "63016800",
+     "v": "f54e9846",
      "subs": [
       {
        "id": "5.1",
@@ -1585,7 +1630,7 @@ window.SH_MANIFEST={
      "title": "Activity Lifecycle",
      "inExam": true,
      "built": true,
-     "v": "7876b3bd",
+     "v": "4a02ef53",
      "subs": [
       {
        "id": "6.1",
@@ -1633,7 +1678,7 @@ window.SH_MANIFEST={
      "title": "Fragments",
      "inExam": true,
      "built": true,
-     "v": "067d022d",
+     "v": "c39d73e7",
      "subs": [
       {
        "id": "7.1",
@@ -1682,7 +1727,7 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "9278443d",
+     "v": "a92222f8",
      "subs": [
       {
        "id": "8.1",
@@ -1747,7 +1792,7 @@ window.SH_MANIFEST={
      "title": "Content Providers",
      "inExam": true,
      "built": true,
-     "v": "37c227ff",
+     "v": "4d1bc0aa",
      "subs": [
       {
        "id": "9.1",
@@ -1796,7 +1841,7 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "beede8f8",
+     "v": "4f0ee825",
      "subs": [
       {
        "id": "10.1",
@@ -1853,7 +1898,7 @@ window.SH_MANIFEST={
      "title": "Maps & Location-Based Services",
      "inExam": true,
      "built": true,
-     "v": "74f08166",
+     "v": "be669a88",
      "subs": [
       {
        "id": "13.1",
@@ -1904,7 +1949,7 @@ window.SH_MANIFEST={
      "title": "Threads in Android",
      "inExam": true,
      "built": true,
-     "v": "ecfce5f9",
+     "v": "a97d2cc3",
      "subs": [
       {
        "id": "14.1",
@@ -1947,7 +1992,7 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "f51feb41",
+     "v": "a925b765",
      "subs": [
       {
        "id": "15.1",
@@ -1988,7 +2033,8 @@ window.SH_MANIFEST={
      "qs": 27,
      "rv": true
     }
-   ]
+   ],
+   "fr": "6d9f0fe0"
   },
   {
    "id": "parallel",
@@ -2016,7 +2062,68 @@ window.SH_MANIFEST={
       "Essay",
       10
      ]
-    ]
+    ],
+    "simWeights": {
+     "l01": 1,
+     "l02": 2,
+     "l03": 3,
+     "l04": 2,
+     "l05": 5,
+     "l06": 6,
+     "l07": 4,
+     "l08": 5,
+     "l09": 4,
+     "l10": 5,
+     "l11": 5,
+     "l12": 2
+    },
+    "lecClo": {
+     "l01": [
+      "MCQ / T-F"
+     ],
+     "l02": [
+      "MCQ / T-F",
+      "Past 220"
+     ],
+     "l03": [
+      "Calculation",
+      "MCQ / T-F"
+     ],
+     "l04": [
+      "MCQ / T-F",
+      "Calculation"
+     ],
+     "l05": [
+      "Code tracing",
+      "Past 220"
+     ],
+     "l06": [
+      "Code tracing",
+      "Past 220"
+     ],
+     "l07": [
+      "Code tracing",
+      "Essay: scheduling"
+     ],
+     "l08": [
+      "Essay: race conditions"
+     ],
+     "l09": [
+      "Code tracing",
+      "Past 220"
+     ],
+     "l10": [
+      "Essay: static vs dynamic",
+      "Code tracing"
+     ],
+     "l11": [
+      "Calculation"
+     ],
+     "l12": [
+      "MCQ / T-F",
+      "Calculation"
+     ]
+    }
    },
    "lectures": [
     {
@@ -2025,7 +2132,7 @@ window.SH_MANIFEST={
      "title": "Why Parallel Computing?",
      "inExam": true,
      "built": true,
-     "v": "1294ebb1",
+     "v": "134f80c3",
      "subs": [
       {
        "id": "1.1",
@@ -2073,7 +2180,7 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "29fc77b8",
+     "v": "b3b1498a",
      "subs": [
       {
        "id": "2.1",
@@ -2128,7 +2235,7 @@ window.SH_MANIFEST={
      "title": "More on Introduction",
      "inExam": true,
      "built": true,
-     "v": "c6eedcaa",
+     "v": "47ef0c39",
      "subs": [
       {
        "id": "3.1",
@@ -2185,7 +2292,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "210c0bfd",
+     "v": "54026c7d",
      "subs": [
       {
        "id": "4.1",
@@ -2248,7 +2355,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "48e400fb",
+     "v": "13a3bd84",
      "subs": [
       {
        "id": "5.1",
@@ -2304,7 +2411,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "b6d45dcb",
+     "v": "74db5c0e",
      "subs": [
       {
        "id": "6.1",
@@ -2371,7 +2478,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "b56e511c",
+     "v": "d8da30ab",
      "subs": [
       {
        "id": "7.1",
@@ -2412,7 +2519,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "473a4bd2",
+     "v": "5df2983a",
      "subs": [
       {
        "id": "8.1",
@@ -2458,7 +2565,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
      "built": true,
-     "v": "7f62777c",
+     "v": "5e100b46",
      "subs": [
       {
        "id": "9.1",
@@ -2504,7 +2611,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
      "built": true,
-     "v": "3b58d178",
+     "v": "8f8cd256",
      "subs": [
       {
        "id": "10.1",
@@ -2552,7 +2659,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "e43f30fa",
+     "v": "d9b04bf5",
      "subs": [
       {
        "id": "11.1",
@@ -2601,7 +2708,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "fa76a50a",
+     "v": "223655ac",
      "subs": [
       {
        "id": "12.1",
@@ -2672,8 +2779,9 @@ window.SH_MANIFEST={
      "cards": [],
      "qs": 0
     }
-   ]
+   ],
+   "fr": "a3128f35"
   }
  ],
- "v": "0bed1dfa"
+ "v": "bffc05a0"
 };

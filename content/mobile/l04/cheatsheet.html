@@ -1,29 +1,93 @@
-<table class="compare"><thead><tr><th>Component</th><th>Key words</th><th>Extends</th></tr></thead><tbody>
-<tr><td>Activity</td><td>presentation layer; one screen; can be faceless, floating, return a value</td><td>Activity / AppCompatActivity</td></tr>
-<tr><td>Service</td><td>no UI, background (music, download)</td><td>Service</td></tr>
-<tr><td>Content Provider</td><td>shareable data; query/insert/update/delete; URI + MIME</td><td>ContentProvider</td></tr>
-<tr><td>Intent</td><td>inter-app messages (VIEW, CALL, PLAY); starts activities, services, receivers</td><td>—</td></tr>
-<tr><td>Broadcast Receiver</td><td>intent listener; event-driven</td><td>BroadcastReceiver</td></tr>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> resources for different devices and locales fit <b>CLO 2</b> ("estimate application requirements for mobile devices", 9 / 30); the activity steps fit CLO 4. Verified past-final items, all from the 2021 final:</p>
+<ul>
+<li><b>"Why do you need these three resource files?"</b>: a picture of <code>res/layout/activity_main.xml (3)</code> showing <code>activity_main.xml</code>, <code>activity_main.xml (land)</code>, <code>activity_main.xml (long)</code>, captioned "use alternative folders for resources for different device configurations".</li>
+<li><b>"The best practice of images, and explain"</b> (Q2): density folders, same file name.</li>
+<li><b>"Design an application for a wide audience"</b> (Q6, about localization): language/region qualifiers.</li>
+<li>2023 format: <b>complete the missing line</b>; this lecture supplies <code>setContentView</code>, <code>getString</code>, <code>getStringArray</code>, <code>setImageResource</code>, <code>@string/…</code>, the MAIN/LAUNCHER filter.</li>
+</ul></div>
+
+<h3>Definitions to write from memory</h3>
+<table class="compare"><thead><tr><th>Component (pp. 3–9)</th><th>Key words</th><th>Extends / example</th></tr></thead><tbody>
+<tr><td><b>Activity</b></td><td>presentation layer; usually <b>one screen</b>; can be faceless, floating, or return a value</td><td>Activity / AppCompatActivity · login screen</td></tr>
+<tr><td><b>Service</b></td><td><b>no UI</b>, runs in the background</td><td>Service · music player, download</td></tr>
+<tr><td><b>Content Provider</b></td><td><b>shareable data</b> across apps; query/insert/update/delete; content = <b>URI + MIME</b> type</td><td>ContentProvider · address book</td></tr>
+<tr><td><b>Intent</b></td><td>inter-application <b>message</b> (VIEW, CALL, PLAY); starts activities, services, receivers</td><td>—</td></tr>
+<tr><td><b>Broadcast Receiver</b></td><td><b>intent listener</b>; event-driven apps</td><td>BroadcastReceiver · "battery low"</td></tr>
 </tbody></table>
-<p><b>Manifest:</b> <code>AndroidManifest.xml</code> in root, required; declares components, permissions, security, external libs (Maps). Missing activity → "Activity Not Found".</p>
 <div class="grid two">
-<div class="tile"><h4>Resources</h4><ul>
-<li>Externalize strings/images → alternatives for locales + configurations.</li>
-<li>Dirs: color, drawable, layout, anim, menu, raw, values (arrays, colors, dimens, strings, styles), xml.</li>
-<li>Alternative dir: <code>name-qualifier[-qualifier]</code>, <b>same file names</b>; default = fallback.</li>
-<li>Qualifiers: size small/normal/large/xlarge · port/land · ldpi/mdpi/hdpi/xhdpi/nodpi · keysexposed/keyshidden/keyssoft · v3, v7 · MCC/MNC · en, fr, en-rUS, fr-rCA.</li>
-<li>3 × activity_main.xml → <code>layout/</code>, <code>layout-land/</code>, <code>layout-large/</code>.</li>
-<li>Localization → <code>values-fr/strings.xml</code>. Images → <code>drawable-hdpi/…</code>.</li></ul></div>
-<div class="tile"><h4>Accessing resources</h4><ul>
-<li>aapt generates R: subclass per type, static int per resource.</li>
-<li>Code: <code>R.string.hello</code>, <code>getString(R.string.submit)</code>, <code>setImageResource(R.drawable.x)</code>.</li>
-<li>XML: <code>android:text="@string/submit"</code>.</li>
-<li>Array: <code>getResources().getStringArray(R.array.planets_array)</code>.</li></ul></div>
+<div class="tile"><h4>Manifest &amp; resources (pp. 10–25)</h4><ul>
+<li><code>AndroidManifest.xml</code>: required, exact name, in the <b>root</b>; declares every component (each activity!), security/<b>permissions</b>, external libraries (Google Maps). Missing activity → "Activity Not Found".</li>
+<li><b>Externalize</b> strings, images, layouts → alternatives for <b>locales</b> and <b>device configurations</b>.</li>
+<li><b>Default</b> resource (<code>res/layout/</code>): used whatever the configuration, or when no alternative matches. <b>Alternative</b>: folder <code>&lt;type&gt;-&lt;qualifier&gt;</code>, several qualifiers joined by dashes, <b>identical file names</b>.</li>
+<li><b>aapt</b> generates <code>R</code>: one subclass per type (<code>R.drawable</code>), one static int ID per resource. Java: <code>R.string.x</code> · XML: <code>@string/x</code>.</li>
+</ul></div>
+<div class="tile"><h4>Qualifiers (p. 21) &amp; folders (pp. 17–18)</h4><ul>
+<li>Size: <code>small</code> · <code>normal</code> · <code>large</code> · <code>xlarge</code> (tablets).</li>
+<li>Orientation: <code>port</code> · <code>land</code>. Density: <code>ldpi</code> · <code>mdpi</code> · <code>hdpi</code> · <code>xhdpi</code> · <code>nodpi</code> (project also has xxhdpi).</li>
+<li>Keyboard: <code>keysexposed</code> · <code>keyshidden</code> · <code>keyssoft</code>. API: <code>v3</code>, <code>v7</code>. <b>MCC/MNC</b> (country/network). Language: <code>en</code>, <code>fr</code>, <code>en-rUS</code>, <code>fr-rCA</code>.</li>
+<li>Folders: color · drawable (bitmaps) · layout · anim · menu · raw · values (arrays, colors, dimens, strings, styles) · xml.</li>
+</ul></div>
 </div>
-<div class="grid two">
-<div class="tile"><h4>Processes (readings)</h4><ol>
-<li>Foreground/active (killed last)</li><li>Visible (partially obscured)</li><li>Started service</li><li>Background (LRU, onStop called)</li><li>Empty (cache, killed first)</li></ol>
-<p>App priority = highest component. Kill: <code>killProcess()</code> (permission) or <code>lowmemkiller</code>. UI thread: no slow work.</p></div>
-<div class="tile"><h4>Implement an activity</h4><ol>
-<li>Layout XML</li><li><code>extends AppCompatActivity</code></li><li><code>super.onCreate(savedInstanceState); setContentView(R.layout.activity_main);</code></li><li><code>&lt;activity android:name=".MainActivity"&gt;</code> + MAIN/LAUNCHER intent-filter for the main one</li></ol></div>
-</div>
+
+<h3>Recipe 1 · "Why three versions of activity_main.xml?" (2-mark answer)</h3>
+<ol class="steps">
+<li>Android supports <b>default + alternative resources</b> for different <b>device configurations</b>.</li>
+<li>Each version targets one configuration: <code>layout/</code> = default; <code>layout-land/</code> = landscape orientation; a third for another screen type (<code>layout-large/</code> for tablets; the 2021 picture used <code>long</code>, a long/wide screen aspect).</li>
+<li>Same file name in every folder → one ID, so the code always calls <code>setContentView(R.layout.activity_main)</code>.</li>
+<li>At run time Android loads the file matching the current device; the default is the fallback.</li>
+</ol>
+<p class="muted"><code>long</code> is not in the slide's qualifier table (p. 21); write the principle above and name the qualifiers you know (land, large).</p>
+
+<h3>Recipe 2 · Wide audience (localization) and images (best practice)</h3>
+<ol class="steps">
+<li>Keep every string and image <b>out of the code</b>, in <code>res/</code>.</li>
+<li>Text: default <code>res/values/strings.xml</code> (complete!) + translations in <code>values-fr/</code>, <code>values-fr-rCA/</code>… with the <b>same string names</b>; the phone's locale picks; MCC/MNC for country-specific (e.g. legal) resources.</li>
+<li>Images: the <b>same file name</b> in <code>drawable-mdpi/</code>, <code>drawable-hdpi/</code>, <code>drawable-xhdpi/</code>, <code>drawable-xxhdpi/</code> (+ default <code>drawable/</code>); each device loads its density, so images stay sharp; <code>nodpi</code> = never scale.</li>
+<li>Code/XML refer only to <code>R.string.x</code> / <code>@string/x</code> and <code>R.drawable.icon</code> / <code>@drawable/icon</code>.</li>
+</ol>
+
+<h3>Recipe 3 · Implement a new activity (4 steps, pp. 52–60)</h3>
+<pre><code class="language-java">// 1. layout: res/layout/activity_main.xml
+public class MainActivity extends AppCompatActivity {        // 2. ◀ BLANK: extends AppCompatActivity
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);                    //    ◀ BLANK: parent first
+        setContentView(R.layout.activity_main);                // 3. ◀ BLANK: inflate the layout
+        ImageView imageView = (ImageView) findViewById(R.id.myimageview);
+        imageView.setImageResource(R.drawable.myimage);        //    ◀ BLANK
+        String submit = getString(R.string.submit);            //    ◀ BLANK
+        String[] planets = getResources().getStringArray(R.array.planets_array); // ◀ BLANK: R.array
+    }
+}</code></pre>
+<pre><code class="language-xml">&lt;!-- 4. declare it in AndroidManifest.xml --&gt;
+&lt;activity android:name=".MainActivity"&gt;
+    &lt;intent-filter&gt;                                                     &lt;!-- main activity only --&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;           &lt;!-- ◀ BLANK --&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;   &lt;!-- ◀ BLANK --&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+&lt;Button android:text="@string/submit" /&gt;                                 &lt;!-- ◀ BLANK: @string/… --&gt;
+&lt;string-array name="planets_array"&gt;&lt;item&gt;Mercury&lt;/item&gt;&lt;item&gt;Venus&lt;/item&gt;&lt;/string-array&gt;</code></pre>
+<p class="muted">"Comment each line" answer: class = an activity (extends AppCompatActivity) · onCreate = runs when the activity is created, saved state in the Bundle · super = parent setup first · setContentView = inflates <code>res/layout/activity_main.xml</code> into the window.</p>
+
+<h3>Process priority (Readings, pp. 26–38)</h3>
+<table class="compare"><thead><tr><th>#</th><th>Process</th><th>What it holds</th><th>Killed</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Foreground / active</b></td><td>activity the user interacts with; receiver in <code>onReceive</code>; service in onCreate/onStart/onDestroy</td><td>last resort</td></tr>
+<tr><td>2</td><td><b>Visible</b></td><td>activity partially obscured (non-full-screen / transparent on top)</td><td>extreme cases</td></tr>
+<tr><td>3</td><td><b>Started service</b></td><td>running service, no direct interaction</td><td>if 1–2 need memory (restarted later)</td></tr>
+<tr><td>4</td><td><b>Background</b></td><td>invisible activities (onStop called); LRU list</td><td>last-seen-first-killed</td></tr>
+<tr><td>5</td><td><b>Empty</b></td><td>no active components; cache only</td><td><b>first</b>, routinely</td></tr>
+</tbody></table>
+<p class="muted">App priority = its <b>highest</b>-priority component. Each app runs in its own process with its own Dalvik instance; processes are killed without warning.</p>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>Alternative file renamed (<code>activity_main_land.xml</code>) → wrong: only the <b>folder</b> changes.</li>
+<li>No default folder → a device matching no qualifier has nothing to load.</li>
+<li>Translations go in <code>values-xx</code> folders, not in layout folders; qualifiers joined by <b>dashes</b> (<code>values-fr-rCA</code>).</li>
+<li>String array = <code>R.array</code> + <code>getStringArray</code>, not <code>R.string</code>. XML uses <code>@</code> without <code>R.</code>; Java uses <code>R.</code> without <code>@</code>.</li>
+<li>R is generated by aapt; never edit it.</li>
+<li>Only the main activity needs MAIN + LAUNCHER; every activity still needs its own <code>&lt;activity&gt;</code> tag.</li>
+<li>Service = no UI; sharing data between apps = Content Provider (not a receiver).</li>
+<li>Empty processes are killed first; foreground last. App priority is the highest component, not the lowest.</li>
+</ul></div>

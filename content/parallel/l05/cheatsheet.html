@@ -1,29 +1,118 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p>Pthreads is one of the two things the professor said to focus on ("what was implemented in class"). It shows up in the 30-mark MCQ / True-False part as <b>"what is the possible / probable output?"</b> code questions, and in the 10-mark essay as <b>"how do you solve a race condition?"</b>.</p>
+<ul>
+<li><b>Probable output with <code>sleep</code></b>: the child does <code>sleep(1)</code> then prints "Good day", main does <code>sleep(2)</code> then prints "The main", then join → <b>Good day The main</b> (past final 220, Q2).</li>
+<li><b>Forgot <code>pthread_join</code></b> → the program <b>may not show the correct result</b> (not a compile error, and not "surely wrong") (220 Q4).</li>
+<li><b>T/F</b>: "only local variables in the threads, so mutexes are needed" → <b>False</b> (220 Q2, second part).</li>
+<li><b>Pointer trace</b>: global <code>i = 6</code> is passed as <code>&amp;i</code>; the thread does <code>num = *pp; i++; num = num + i;</code> → <b>13 7</b> (220 Q6).</li>
+</ul></div>
+
 <div class="grid two">
-<div class="tile"><h4>Basics</h4><ul>
-<li>Parallelizable loop = iterations <b>independent</b> (no iteration uses another's result).</li>
-<li>Program → processes → threads; threads of a process <b>share memory</b>.</li>
-<li>Pthreads: POSIX, <b>low-level</b>, general, 1995, <code>#include &lt;pthread.h&gt;</code>, fine-grained control (creation, mutexes, condition variables), manual resource allocation / sync / task division.</li>
-<li>OpenMP: <b>high-level</b> API, scientific, 1997. Both shared memory. Mixing them → poor performance.</li></ul></div>
-<div class="tile"><h4>API</h4><ul>
-<li><code>pthread_t t;</code> <code>pthread_create(&amp;t, NULL, func, arg);</code> (NULL attr = default; arg NULL = none)</li>
-<li>Thread function: <code>void *func(void *p)</code></li>
-<li><code>pthread_join(t, NULL);</code> blocks main until t ends (NULL = no return value).</li>
-<li>Mutex: <code>pthread_mutex_t lock;</code> init → lock → unlock → destroy.</li>
-<li>Value: <code>int num = *(int *) p;</code></li>
-<li>Sleep: Windows <code>Sleep(ms)</code> &lt;windows.h&gt; · Unix <code>sleep(s)</code>, <code>usleep(µs)</code> &lt;unistd.h&gt;.</li></ul></div>
+<div class="tile"><h4>API to write from memory</h4><ul>
+<li><code>#include &lt;pthread.h&gt;</code> · thread variable <code>pthread_t t;</code></li>
+<li><code>pthread_create(&amp;tid, &amp;tattr, start_routine, arg);</code><br>&amp;tid = address where the ID is stored · attr <code>NULL</code> = default properties · the function to run · <code>arg</code> = a <code>void *</code> to pass (<code>NULL</code> = nothing).</li>
+<li>Thread function shape: <code>void *f(void *p) { …; return NULL; }</code></li>
+<li><code>pthread_join(t, NULL);</code> takes <b><code>t</code>, not <code>&amp;t</code></b>. <code>NULL</code> = no return value expected.</li>
+<li>Read the argument: <code>int num = *(int *) p;</code> (cast first, then dereference). This is the same as <code>int *pp = (int *)p; int num = *pp;</code></li>
+<li>Mutex: <code>pthread_mutex_t lock;</code> → <code>pthread_mutex_init(&amp;lock, NULL)</code> (returns 0 on success) → <code>_lock(&amp;lock)</code> → <code>_unlock(&amp;lock)</code> → <code>_destroy(&amp;lock)</code>.</li>
+</ul></div>
+<div class="tile"><h4>How the program and its threads end</h4><ul>
+<li><code>exit(0)</code> or returning from <code>main</code> ends the <b>whole process, so every thread dies</b>, even one that is still running or sleeping.</li>
+<li><code>return NULL;</code> at the end of the thread function ends <b>only that thread</b>. <code>pthread_exit(NULL);</code> does the same; it appears in the Pthreads code that L6 p. 11 uses to motivate OpenMP.</li>
+<li>Premature termination: main reaches <code>exit</code> before the child is scheduled, so the child's text never appears.</li>
+<li>Sleep: Windows <code>Sleep(ms)</code> from <code>&lt;windows.h&gt;</code>. Unix <code>sleep(s)</code> (seconds) and <code>usleep(µs)</code> (microseconds) from <code>&lt;unistd.h&gt;</code>. So <code>Sleep(3000)</code> ≈ <code>sleep(3)</code>.</li>
+<li>A dummy loop in main (<code>for (int i = 0; i &lt; 10000000; i++);</code>) usually lets the child print first, but it is <b>not a guarantee</b>. Use join instead.</li>
+</ul></div>
 </div>
-<table class="compare"><thead><tr><th>Situation</th><th>Result</th></tr></thead><tbody>
-<tr><td>main creates thread, prints, <code>exit(0)</code>, no join</td><td>Usually only main's text; child killed (premature termination)</td></tr>
-<tr><td>Dummy loop / sleep in main before exit</td><td>Child gets time → its text appears (not guaranteed)</td></tr>
-<tr><td>Forgot join</td><td><b>May not show the correct result</b></td></tr>
-<tr><td>Join both children, then print</td><td>Children in any order; main's line <b>last</b></td></tr>
-<tr><td>Child sleep(1) prints A; main sleep(2) prints B; join</td><td><b>A B</b> ("Good day The main")</td></tr>
-<tr><td>Shared counter, no mutex</td><td>Race condition → likely wrong values</td></tr>
-<tr><td>lock but no unlock</td><td><b>Deadlock</b>: Job 1 only, then freeze</td></tr>
-<tr><td>Only local variables in threads</td><td>No mutex needed</td></tr>
-<tr><td>global i=6; num=*pp; i++; num=num+i</td><td>prints <b>13 7</b></td></tr>
+
+<table class="compare"><thead><tr><th><code>pthread_join(t, NULL)</code></th><th>Guarantees ✅</th><th>Does NOT guarantee ❌</th></tr></thead><tbody>
+<tr><td>Order</td><td>Main stops at that line until <code>t</code> has finished. Every line <code>t</code> prints comes <b>before</b> anything main prints after the join.</td><td>The order in which <b>different children</b> print. Joining c1 before c2 does not make c1 run first.</td></tr>
+<tr><td>Safety</td><td>Joined children are not killed by a later <code>exit</code> / <code>return</code>.</td><td>Protection from races. Children can still collide on shared data, so you need a mutex for that.</td></tr>
+<tr><td>Pattern</td><td>One loop creates all the threads, a second loop joins them all.</td><td>Speed. Joining inside the creation loop makes the threads run one after another (no parallelism).</td></tr>
 </tbody></table>
+
+<h3>Recipe 1 · Listing the POSSIBLE outputs</h3>
+<ol class="steps">
+<li>Write one column per thread (main + each child) with its print statements <b>in code order</b>. That order inside one column never changes.</li>
+<li>Add the fixed edges. Anything main does before <code>pthread_create(&amp;t…)</code> comes before all of t's lines. Everything t prints comes before main's lines after <code>pthread_join(t)</code>. With a mutex, the whole locked block of one thread runs before another thread's locked block starts.</li>
+<li>If main ends with <code>exit</code> / <code>return</code> <b>without joining</b> a child, that child's lines may be missing completely or cut short.</li>
+<li>Every other order (interleaving of the columns) is <b>possible</b>. Check each option against steps 1–3 and cross out any that breaks an edge.</li>
+<li>For a shared global, the value printed is the value <b>at the moment of the printf</b>, and another thread may already have changed it.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 p. 18: create c1, create c2, join c1, join c2, then print</div>
+<ol class="steps"><li><b>Columns:</b> c1 = "Function1 called" · c2 = "Function2 called" · main = "No more Children!" after both joins.</li>
+<li><b>Edges:</b> main's line comes after both children. There is no edge between c1 and c2.</li>
+<li><b>Possible:</b> F1, F2, NMC <b>or</b> F2, F1, NMC: two outputs. "No more Children!" is always last. (Run 2000 times on 2 cores: 1976 × F1 first and 24 × F2 first, so both really happen.)</li></ol>
+<div class="verdict">Impossible: "No more Children!" before either Function line.</div></div>
+
+<h3>Recipe 2 · The PROBABLE output when the code uses <code>sleep</code></h3>
+<ol class="steps">
+<li>Assume every thread starts at time 0 when it is created. Put a timestamp on each print: the sum of the sleeps before it in its own column.</li>
+<li>The <b>smaller timestamp prints first</b>. That is what "probable" means: almost certain, but not guaranteed by the language.</li>
+<li>A <code>join</code> makes main wait until the child ends, so the child still prints even if it wakes up later. An <code>exit</code> with no join kills any child that has not printed yet.</li>
+</ol>
+<table class="data"><thead><tr><th>Child</th><th>Main</th><th>Probable output (each one compiled and run)</th></tr></thead><tbody>
+<tr><td>sleep(1); "Good day"</td><td>sleep(2); "The main"; join</td><td><b>Good day The main</b> (220 Q2)</td></tr>
+<tr><td>sleep(2); "Good day"</td><td>sleep(1); "The main"; join</td><td><b>The main Good day</b></td></tr>
+<tr><td>sleep(2); "Good day"</td><td>sleep(1); "The main"; <code>exit(0)</code></td><td><b>The main</b> only (the child is killed)</td></tr>
+<tr><td>"Hello World"</td><td>"No more Children!"; exit(0)</td><td><b>No more Children!</b> only (200 runs out of 200)</td></tr>
+<tr><td>c1, c2 print</td><td>create c1; usleep(3000); create c2; usleep(3000); print; exit</td><td>Function1, Function2, No more Children! (p. 15)</td></tr>
+</tbody></table>
+
+<h3>Recipe 3 · Tracing values passed through <code>void *p</code></h3>
+<ol class="steps">
+<li>Find what main passed: <code>&amp;i</code> is the <b>address</b> of <code>i</code>, so the thread can see later changes to <code>i</code>.</li>
+<li>Go line by line and write every variable's value after each line.</li>
+<li><code>num = *pp</code> takes a <b>copy at that moment</b>. Later changes to <code>i</code> do not change <code>num</code>. A later <code>*pp</code> reads the new value.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Past final 220 Q6 (options 13 13 / 12 6 / 13 7 / 12 7)</div>
+<pre><code class="language-c">int i = 6;                                   // global
+void *myfunc1(void *p) {
+  int *pp = (int *) p;  int num = *pp;       // num = 6
+  i++;                                       // i = 7
+  num = num + i;                             // 6 + 7 = 13
+  printf("%d %d", num, i); }
+// main: pthread_create(&amp;child1, NULL, myfunc1, &amp;i); pthread_join(child1, NULL);</code></pre>
+<div class="verdict">Answer: <b>13 7</b> (checked by running it). Twin: move <code>i++</code> above <code>num = *pp</code> and the output becomes <b>14 7</b> (checked).</div></div>
+<div class="callout warn"><div class="callout-title">⚠️ Passing <code>&amp;i</code> of a loop counter (L6 p. 11)</div><p><code>for (i…) pthread_create(…, run, &amp;i);</code> gives every thread the <b>same</b> address, and main keeps changing <code>i</code>. The threads print repeated or wrong IDs. 300 runs with 4 threads gave "2 2 2 4", "3 3 3 4", "4 4 4 4" and others. The fix is to pass <code>&amp;thread_ids[i]</code>, so each thread has its own copy.</p></div>
+
+<h3>Mutex: the three versions of the Job program (pp. 24–27)</h3>
+<table class="compare"><thead><tr><th>Version</th><th>Output</th></tr></thead><tbody>
+<tr><td>With mutex</td><td>lock … unlock around the counter + prints → Job 1 started, Job 1 finished, Job 2 started, Job 2 finished … Job 4. Strictly paired, every time (100/100 runs).</td></tr>
+<tr><td>No mutex (pp. 20, 27)</td><td>Lines interleave, and numbers repeat or are skipped. Example run: "Job 1 has started, Job 4 has finished, Job 2 has started, Job 4 has finished…". The result is <b>likely incorrect</b>.</td></tr>
+<tr><td>No unlock (p. 26)</td><td>"Job 1 has started", "Job 1 has finished", then the program <b>freezes</b> (<b>deadlock</b>). The other threads wait at lock and main waits at join forever.</td></tr>
+<tr><td>Locals only</td><td>No sharing, so <b>no mutex needed</b>.</td></tr>
+</tbody></table>
+<p class="muted">Why <code>counter += 1</code> is unsafe: it is read → add → write. Two threads can both read 1 and both write 2, so one increment is lost.</p>
+
+<div class="callout note"><div class="callout-title">📝 Essay answer: how to solve a race condition (Pthreads)</div><ol class="steps">
+<li><b>Define it:</b> two or more threads access shared data at the same time and at least one writes, so the result depends on the timing / order of the threads.</li>
+<li><b>Find the critical section:</b> the code that touches the shared data (e.g. <code>counter += 1</code> and the printf that reads it).</li>
+<li><b>Protect it with a mutex:</b> <code>pthread_mutex_init</code> before creating the threads. Put <code>pthread_mutex_lock(&amp;lock)</code> before the critical section and <code>pthread_mutex_unlock(&amp;lock)</code> after it. Call <code>pthread_mutex_destroy</code> after the joins. Now only one thread at a time is inside.</li>
+<li><b>Best practices:</b> always unlock (otherwise deadlock), keep the critical section short, and lock in the same order everywhere.</li>
+<li><b>Or avoid sharing:</b> use local variables, which need no lock. Join so main waits, but remember that join alone does not fix a race.</li>
+</ol></div>
+
 <div class="grid two">
-<div class="tile"><h4>Why mutex</h4><ul><li>Avoid race conditions (result depends on timing/order)</li><li>Prevent data corruption</li><li>Ensure thread safety</li></ul></div>
-<div class="tile"><h4>Best practices / uses</h4><ul><li>Same lock order; short critical sections; always unlock</li><li>Uses: job counters, shared arrays/lists, printing in consistent order</li></ul></div>
+<div class="tile"><h4>Background (5.1)</h4><ul>
+<li>Parallelizable loop = iterations are <b>independent</b>: <code>a[i] = b[i] + c[i]*d[i]</code> is parallelizable, <code>a[i] = a[i-1] + 1</code> is not.</li>
+<li>A program has processes, a process has threads, and threads <b>share the process memory</b>.</li>
+<li>Pthreads: POSIX, 1995, <b>low-level</b>, general use, fine-grained control (mutexes, condition variables). You handle resources, sync and task division by hand.</li>
+<li>OpenMP: 1997, <b>high-level</b>, scientific loops. Both are <b>shared memory</b>. Mixing the two in one program can give poor performance.</li>
+</ul></div>
+<div class="tile"><h4>Counting output lines</h4><ul>
+<li><code>NUM_THREADS</code> threads × lines each, + main's lines (if everything is joined).</li>
+<li>4 threads printing "Hello Thread", joined → the line is printed 4 times (p. 19).</li>
+<li>Mutex sum: 5 threads each do <code>total += 3</code> under a lock, starting from 10 → $10 + 5 \times 3 = 25$.</li>
+</ul></div>
 </div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>The order of <code>pthread_create</code> calls is <b>not</b> the output order. The scheduler decides.</li>
+<li>"Possible" = allowed by the sync edges (there may be several answers). "Probable" = use the sleep timestamps.</li>
+<li>Forgot join → "<b>may not</b> show the correct result", not "will surely not", and not a compile or run-time error.</li>
+<li>Missing unlock compiles fine and <b>hangs at run time</b> (deadlock).</li>
+<li><code>pthread_create(&amp;t, …)</code> takes an address, <code>pthread_join(t, …)</code> takes the value.</li>
+<li><code>num</code> is a copy (13 7, not 13 13). Unix <code>sleep</code> counts seconds, Windows <code>Sleep</code> counts milliseconds.</li>
+<li>The job number printed is the <b>current counter value</b>, not the thread's own number.</li>
+</ul></div>

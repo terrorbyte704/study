@@ -1,22 +1,89 @@
-<table class="compare"><thead><tr><th>Attribute</th><th>Copies</th><th>Value at start inside</th><th>Value after the region</th></tr></thead><tbody>
-<tr><td>shared (default for outside vars)</td><td>1, same address</td><td>current value</td><td>last write (race if unsynchronized)</td></tr>
-<tr><td>private</td><td>1 per thread, new address</td><td><b>uninitialized</b> (garbage)</td><td>original, unchanged</td></tr>
-<tr><td>firstprivate</td><td>1 per thread</td><td><b>outer value</b> copied in</td><td>original, unchanged</td></tr>
-<tr><td>lastprivate</td><td>1 per thread</td><td>uninitialized</td><td>value of the <b>sequentially last iteration</b></td></tr>
-<tr><td>reduction(op:v)</td><td>1 per thread</td><td>own private copy</td><td>copies combined with op</td></tr>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> part of the MCQ/T-F 30. The instructor stressed <b>code tracing</b> ("possible / probable output"), and this lecture is all about what each variable holds inside and after a parallel region.</p>
+<ul>
+<li><b>Past final 220 (photo):</b> shared <code>v = i</code> inside <code>schedule(static, 6)</code>, 3 threads, 16 iterations → "potential v values?" → <b>5, 11 or 15</b>.</li>
+<li><b>Past final 220, Pthreads Q2:</b> "only local variables, so mutexes are needed" → <b>False</b>. Local (private) data cannot race.</li>
+<li><b>Likely MCQ/T-F (slides):</b> outside → shared, inside → private · private starts uninitialised · firstprivate copies the value in · lastprivate copies the <b>sequentially last</b> iteration out · <code>default(none)</code> forces explicit attributes · const variables are implicitly shared.</li>
+</ul></div>
+
+<h3>The attribute table (memorise)</h3>
+<table class="compare"><thead><tr><th>Attribute</th><th>Copies / address</th><th>Value at the start, inside</th><th>Value after the region</th></tr></thead><tbody>
+<tr><td><b>shared</b> (default for variables declared outside)</td><td>1, the <b>same address</b> for all threads</td><td>current value</td><td>the last write in time (a race if unsynchronised)</td></tr>
+<tr><td><code>private(v)</code></td><td>1 per thread, <b>new address</b></td><td><b>uninitialised</b> (garbage)</td><td>original value, <b>unchanged</b></td></tr>
+<tr><td><code>firstprivate(v)</code></td><td>1 per thread, new address</td><td><b>outer value copied in</b></td><td>original value, unchanged</td></tr>
+<tr><td><code>lastprivate(v)</code></td><td>1 per thread, new address</td><td>uninitialised (garbage)</td><td>value from the <b>sequentially last iteration</b></td></tr>
+<tr><td><code>reduction(op:v)</code> (L8)</td><td>1 per thread</td><td>own private copy</td><td>original value combined with all the copies by <code>op</code></td></tr>
 </tbody></table>
 <div class="grid two">
-<div class="tile"><h4>Implicit rules</h4><ul>
-<li>Declared outside → shared; inside → private; loop index → private.</li>
-<li>OpenMP does not prevent races: programmer's job. Minimize shared variables (overhead).</li>
-<li>Shared var=i over 4 iterations → 0, 1, 2 or 3 (undefined).</li>
-<li>static,6 / 3 threads / 16 iters, shared v=i → <b>5, 11, 15</b>.</li></ul></div>
-<div class="tile"><h4>Slide outputs</h4><ul>
-<li>private(i), i=10, inside i=1000 → after: 10.</li>
-<li>shared(x,y)+critical, x=2,y=0, 2 iters → 3/1, 4/2; outside 4, 2.</li>
-<li>shared(x) private(y), y=10 → outside x=4, y=10.</li>
-<li>firstprivate var=13 → inside 13, after 13. var=5 → all threads 5, after 5.</li>
-<li>lastprivate var=i+1, i&lt;5 → 5. var=i*10, i&lt;4 → 30 (inside: garbage).</li>
-<li>default(none) … reduction(+:b), b += 5+i, n=10 → <b>95</b>.</li>
-<li>default(none): list every variable; const vars implicitly shared.</li></ul></div>
+<div class="tile"><h4>Implicit rules (p. 3)</h4><ul>
+<li>Declared <b>outside</b> the region → <b>shared</b>.</li>
+<li>Declared <b>inside</b> the region or loop body → <b>private</b>.</li>
+<li>Loop index of the parallel loop → <b>private</b>.</li>
+<li><code>const</code> variables → implicitly <b>shared</b> (they cannot change, so there is no race and no need for copies).</li>
+<li>OpenMP does <b>not</b> prevent races: that is the programmer's job. Shared variables add overhead, so keep their number small.</li></ul></div>
+<div class="tile"><h4>Direction mnemonic</h4><ul>
+<li><b>private</b>: nothing in, nothing out.</li>
+<li><b>first</b>private: value goes <b>in</b> at the start.</li>
+<li><b>last</b>private: value comes <b>out</b> at the end.</li>
+<li><code>firstprivate(v) lastprivate(v)</code> together: in and out (p. 8).</li>
+<li>"Last" = last in <b>loop order</b> (i = N−1), not the thread that finishes last.</li></ul></div>
 </div>
+
+<h3>Recipe · Trace a data-sharing program</h3>
+<ol class="steps">
+<li><b>Attribute of each variable:</b> an explicit clause wins; with <code>default(none)</code> every non-const variable needs a clause (otherwise a compile error); else apply the implicit rules.</li>
+<li><b>Count the prints:</b> loop body → once per <b>iteration</b>; a <code>parallel</code> block → once per <b>thread</b>; serial code → once.</li>
+<li><b>Inside values:</b> shared = current value (changes as threads write); private / lastprivate = garbage; firstprivate = the outer value.</li>
+<li><b>Order:</b> lines of different threads may appear in any order unless <code>critical</code> or <code>ordered</code> forces it; a <code>critical</code> block keeps its lines together.</li>
+<li><b>After the region:</b> use the last column of the table above.</li>
+</ol>
+
+<h3>Slide programs: verified outputs (gcc -fopenmp, 2 threads)</h3>
+<table class="data"><thead><tr><th>Slide</th><th>Code idea</th><th>Output</th></tr></thead><tbody>
+<tr><td>p. 2</td><td>shared <code>var = 100</code>; loop of 4 does <code>var = i</code></td><td>same address everywhere; final var = 0, 1, 2 or 3 (undefined: race)</td></tr>
+<tr><td>p. 5</td><td><code>i = 10</code>; <code>parallel private(i)</code> sets <code>i = 1000</code></td><td>inside: new addresses, garbage, then "i = 1000" ×2 · after: <b>10</b></td></tr>
+<tr><td>p. 6</td><td><code>shared(x, y)</code> + whole body critical, x = 2, y = 0, 2 iterations</td><td>x 3 / y 1, x 4 / y 2 · outside <b>x = 4, y = 2</b></td></tr>
+<tr><td>p. 7</td><td><code>shared(x) private(y)</code>, x = 2, y = 10; critical x++, then y = 0</td><td>inside x 3, y 0, x 4, y 0 · outside <b>x = 4, y = 10</b></td></tr>
+<tr><td>p. 9</td><td><code>firstprivate(var)</code>, var = 13, then var += 5</td><td>"var = 13" ×2 · after <b>13</b></td></tr>
+<tr><td>p. 10</td><td><code>firstprivate(var)</code>, var = 5, loop of 4 sets var = 50</td><td>each thread prints 5 at its own address · after <b>5</b></td></tr>
+<tr><td>p. 11</td><td><code>lastprivate(var)</code>, var = i + 1, i &lt; 5</td><td>after <b>5</b> (from i = 4)</td></tr>
+<tr><td>p. 12</td><td><code>lastprivate(var)</code>, var = 5, var = i × 10, i &lt; 4</td><td>inside garbage (0, 8, …) · after <b>30</b> (from i = 3)</td></tr>
+<tr><td>p. 14</td><td><code>default(none)</code> … <code>reduction(+:b)</code>, b = 0, b += 5 + i, n = 10</td><td><b>95</b> (= 50 + 45) every run</td></tr>
+</tbody></table>
+
+<div class="worked"><div class="worked-title">🧮 Twin 1: four clauses at once (verified)</div>
+<pre><code class="language-c">int a = 1, b = 2, c = 3, d = 4;
+#pragma omp parallel for private(a) firstprivate(b) lastprivate(c) shared(d)
+for (int i = 0; i &lt; 4; i++) {
+    a = i;  c = 10 * i;
+    printf("i=%d b=%d\n", i, b);
+    #pragma omp critical
+    d = d + 1;
+}
+printf("a=%d b=%d c=%d d=%d\n", a, b, c, d);</code></pre>
+<ol class="steps"><li><b>Inside:</b> 4 lines (one per iteration, any order), each with <code>b=2</code> (firstprivate copies 2 in).</li>
+<li><b>a</b> private → outer 1 unchanged. <b>b</b> firstprivate → outer 2 unchanged.</li>
+<li><b>c</b> lastprivate → last iteration i = 3 → $10 \times 3 = 30$.</li>
+<li><b>d</b> shared, 4 protected increments → $4 + 4 = 8$.</li></ol>
+<div class="verdict">Prints <code>a=1 b=2 c=30 d=8</code>.</div></div>
+
+<div class="worked"><div class="worked-title">🧮 Twin 2: firstprivate per thread, and reduction keeps the original</div>
+<ol class="steps"><li><code>int x = 7, t = 0;</code> <code>#pragma omp parallel num_threads(3) firstprivate(x)</code> { <code>x = x + omp_get_thread_num();</code> <code>#pragma omp atomic</code> <code>t += x;</code> } → copies 7, 8, 9 → <b>t = 24</b>, outer <b>x = 7</b>.</li>
+<li>Same loop as p. 14 but starting from <code>b = 10</code> with <code>reduction(+:b)</code> → $10 + 95$ = <b>105</b>: the original value is combined with the private sums.</li></ol></div>
+
+<h3><code>default(none)</code> (pp. 13–15)</h3>
+<ul>
+<li>Turns the implicit rules off: you must <b>explicitly specify the attribute of every variable</b> used in the region. Benefits: you consider each variable's use carefully, there are fewer bugs, and the code is clearer.</li>
+<li>Without it (p. 14, second example), <code>b</code> was silently shared <b>and</b> uninitialised → race + undefined result.</li>
+<li><b>const</b> variables may be left out of <code>shared(…)</code>: they are implicitly shared. A variable declared inside the loop (<code>int b = a + i;</code>) is private and needs no clause. <span class="muted">(Answer with this slide rule in the exam. Newer compilers such as gcc 13 reject the omitted const variables under <code>default(none)</code>; listing them, <code>shared(a, n)</code>, compiles everywhere.)</span></li>
+<li>The slide puts <code>b</code> in both <code>shared</code> and <code>reduction</code>; compilers accept one clause per variable, so write <code>default(none) shared(n, a) reduction(+:b)</code>.</li>
+</ul>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>"A private copy starts with the outer value." Only <b>firstprivate</b> does; private and lastprivate start as garbage.</li>
+<li>"After <code>private(y)</code> the outer y holds the inside value." No: the original (10) is printed.</li>
+<li>"lastprivate takes the value of the thread that finished last." No: it is the last iteration in loop order.</li>
+<li>"firstprivate copies changes back out." No: the outer value stays the same.</li>
+<li>Shared <code>v = i</code> → "always N − 1" is wrong; it is one of the threads' last iterations (5, 11, 15).</li>
+<li>Shared variables have <b>one</b> address for every thread; private copies have different addresses (even thread 0's copy differs from the original).</li>
+</ul></div>

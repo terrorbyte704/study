@@ -1,41 +1,151 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> SQL is named in <b>CLO 5</b> (Intents, Services &amp; SQL, <b>10 of 30</b>, the biggest block). Old finals give SQLite one written code question (2–3 marks) plus blanks/MCQs. These are the ones in the recollected finals:</p>
+<ul>
+<li><b>"Correct or incorrect syntax? Correct it if wrong"</b> for an <code>INSERT INTO</code>, an <code>UPDATE</code> and a <code>SELECT</code> statement (past 2019). → Recipe 1.</li>
+<li><b>"Convert this SQL to a string"</b>, i.e. write the Java line that runs it (past 2021 Q3, essay section). → Recipe 2.</li>
+<li><b>"Content provider with database" code with blanks, 3 marks</b> (past 2020): the provider is backed by a <code>SQLiteOpenHelper</code> (<code>getReadableDatabase</code>/<code>getWritableDatabase</code>, <code>insert</code>, <code>update</code>, <code>delete</code>). Provider side → L9 cheatsheet.</li>
+<li><b>Compare an SQLite database with a content provider</b> (past 2018 Q3): an SQLite DB is <b>private</b> to the app that created it; to share, use a content provider.</li>
+<li>Drilled in the practice bank but <b>not</b> in the recollected finals: "fix this SQLiteOpenHelper code". It is cheap to learn (Recipe 3) and uses the same skills.</li>
+</ul></div>
+
+<h3>Which method runs which SQL</h3>
+<table class="compare"><thead><tr><th>Method</th><th>Call &amp; use</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>openOrCreateDatabase</code></td><td><code>openOrCreateDatabase("StudentDB", Context.MODE_PRIVATE, null)</code>: open the DB file, create it if missing (<code>null</code> = default CursorFactory)</td><td>SQLiteDatabase</td></tr>
+<tr><td><code>execSQL</code></td><td><code>execSQL(sql)</code>: <b>non-selection</b> SQL (CREATE, DROP, INSERT, UPDATE, DELETE)</td><td><code>void</code></td></tr>
+<tr><td><code>rawQuery</code></td><td><code>rawQuery(sql, null)</code>: <b>selection</b>, a SELECT written as raw SQL</td><td><code>Cursor</code></td></tr>
+<tr><td><code>query</code></td><td><code>query(table, cols, where, args, groupBy, having, orderBy)</code>: selection built from parameters</td><td><code>Cursor</code></td></tr>
+<tr><td><code>insert</code></td><td><code>insert(table, null, cv)</code>: add one row from a <code>ContentValues</code></td><td><code>long</code> new row id (−1 on error)</td></tr>
+<tr><td><code>update</code></td><td><code>update(table, cv, where, args)</code>: change rows</td><td><code>int</code> rows changed</td></tr>
+<tr><td><code>delete</code></td><td><code>delete(table, where, args)</code>: remove rows</td><td><code>int</code> rows deleted</td></tr>
+</tbody></table>
+<p class="muted"><b>MODE_PRIVATE</b> = default, only this app can open the file. MODE_WORLD_READABLE / WRITEABLE = deprecated.</p>
+
+<h3>Recipe 1 · "Correct or incorrect? Correct it" (SQL syntax)</h3>
+<ol class="steps">
+<li>Name the statement and write its skeleton next to it:
+<code>INSERT INTO t (c1, c2) VALUES ('v1', 'v2')</code> ·
+<code>UPDATE t SET c1 = 'v1', c2 = 'v2' WHERE …</code> ·
+<code>SELECT c1, c2 FROM t WHERE … GROUP BY … HAVING … ORDER BY …</code> ·
+<code>DELETE FROM t WHERE …</code></li>
+<li><b>Keywords:</b> INTO, VALUES (not VALUE), SET, FROM, ORDER <b>BY</b> all present? No <code>TABLE</code> after UPDATE, no <code>*</code> after DELETE.</li>
+<li><b>Order:</b> SET before WHERE; WHERE before GROUP BY / ORDER BY.</li>
+<li><b>Commas:</b> between columns, values and SET assignments; <b>none</b> after the last one.</li>
+<li><b>Quotes:</b> text values in <b>single</b> quotes (<code>'Sara'</code>), numbers bare.</li>
+<li><b>Count:</b> INSERT without a column list needs a value for <b>every</b> column.</li>
+<li>Answer per line: "Correct" or "Incorrect: <i>reason</i> →" plus the <b>whole</b> corrected statement.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Worked example (table <code>student(rollno, name, marks)</code>; every line checked in SQLite)</div>
+<table class="data"><thead><tr><th>Given</th><th>Verdict</th><th>Correction</th></tr></thead><tbody>
+<tr><td><code>INSERT student VALUES ('1','john','89');</code></td><td>Incorrect: INTO missing</td><td><code>INSERT INTO student VALUES ('1','john','89');</code></td></tr>
+<tr><td><code>UPDATE student marks = '95' WHERE rollno = '1';</code></td><td>Incorrect: SET missing</td><td><code>UPDATE student SET marks = '95' WHERE rollno = '1';</code></td></tr>
+<tr><td><code>SELECT name, marks, FROM student;</code></td><td>Incorrect: comma before FROM</td><td><code>SELECT name, marks FROM student;</code></td></tr>
+<tr><td><code>SELECT * FROM student WHERE rollno = '1' ORDER BY marks;</code></td><td>Correct</td><td>—</td></tr>
+</tbody></table></div>
+<table class="compare"><thead><tr><th>Error</th><th>Wrong</th><th>Right</th></tr></thead><tbody>
+<tr><td>VALUE</td><td><code>INSERT INTO student VALUE (…)</code></td><td><code>… VALUES (…)</code></td></tr>
+<tr><td>No quotes</td><td><code>INSERT INTO student VALUES ('5', Sara, '91')</code></td><td><code>… VALUES ('5', 'Sara', '91')</code> (else "no such column: Sara")</td></tr>
+<tr><td>Too few values</td><td><code>INSERT INTO student VALUES ('5','Sara')</code></td><td><code>INSERT INTO student (rollno, name) VALUES ('5','Sara')</code></td></tr>
+<tr><td>Extra TABLE</td><td><code>UPDATE TABLE student SET …</code></td><td><code>UPDATE student SET …</code></td></tr>
+<tr><td>Missing comma</td><td><code>SET marks='95' name='Sara'</code></td><td><code>SET marks='95', name='Sara'</code></td></tr>
+<tr><td>Clause order</td><td><code>UPDATE student WHERE rollno='5' SET marks='95'</code></td><td><code>UPDATE student SET marks='95' WHERE rollno='5'</code></td></tr>
+<tr><td>FROM / BY</td><td><code>SELECT * student</code> · <code>ORDER marks</code></td><td><code>SELECT * FROM student</code> · <code>ORDER BY marks</code></td></tr>
+<tr><td>DELETE *</td><td><code>DELETE * FROM student WHERE rollno='5'</code></td><td><code>DELETE FROM student WHERE rollno='5'</code></td></tr>
+<tr><td>CREATE</td><td><code>CREATE TABLE IF NOT EXIST t (…, name VARCHAR(40),)</code></td><td><code>IF NOT EXISTS</code>; no comma before <code>)</code></td></tr>
+</tbody></table>
+
+<h3>Recipe 2 · SQL → Java string ("convert this SQL to a string")</h3>
+<ol class="steps">
+<li>Write the SQL, then cut it at every value that comes from a variable.</li>
+<li>Put each fixed piece in Java <b>double</b> quotes; join pieces and variables with <code>+</code>.</li>
+<li>Text value: the SQL single quotes stay <b>inside</b> the Java pieces: <code>"… name = '" + n + "'"</code>. Number: no single quotes: <code>"… WHERE id = " + id</code>.</li>
+<li>Keep a space at every boundary (<code>"SELECT * FROM " + t + " WHERE …"</code>).</li>
+<li>Run it: <code>db.execSQL(sql)</code> for INSERT/UPDATE/DELETE/CREATE, <code>db.rawQuery(sql, null)</code> for SELECT.</li>
+<li>Self-check: read the string aloud with sample values; it must equal the original SQL.</li>
+</ol>
+<pre><code class="language-java">// INSERT INTO student VALUES ('1','john','89')   (values in String roll, name, marks)
+db.execSQL("INSERT INTO student VALUES('" + roll + "','" + name + "','" + marks + "');");
+// UPDATE student SET marks = '95' WHERE rollno = '7'   (m = "95", r = "7")
+db.execSQL("UPDATE student SET marks = '" + m + "' WHERE rollno = '" + r + "'");
+// SELECT * FROM student WHERE rollno = '7'  → rows come back in a Cursor
+Cursor c = db.rawQuery("SELECT * FROM student WHERE rollno = '" + r + "'", null);</code></pre>
+<p class="muted">Trace: with roll = 1, name = john, marks = 89 the first line sends exactly <code>INSERT INTO student VALUES('1','john','89');</code>. Without the space, <code>"SELECT * FROM" + "student"</code> sends <code>SELECT * FROMstudent</code>.</p>
+
+<h3>Recipe 3 · SQLiteOpenHelper: write it / fix it</h3>
+<pre><code class="language-java">public class mySQLiteHelper extends SQLiteOpenHelper {          // extends (abstract class), not implements
+    public mySQLiteHelper(Context context) {
+        super(context, DB_NAME, null, DB_VERSION);                // name + current version (null = default factory)
+    }
+    @Override
+    public void onCreate(SQLiteDatabase db) {                     // runs once, when the DB file does not exist
+        db.execSQL("create table " + TABLE_NAME + "( " + COL_ID +
+            " integer primary key autoincrement, " + COL_NAME + " text not null);");
+    }
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // runs when DB_VERSION goes up: update the schema here
+        // typical body (not on the slides): db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME); onCreate(db);
+    }
+}</code></pre>
+<ol class="steps">
+<li><code>extends SQLiteOpenHelper</code>; it is abstract, so <b>both</b> <code>onCreate</code> and <code>onUpgrade</code> must be overridden.</li>
+<li>Lowercase keywords: <code>public</code>, <code>super(…)</code>; the factory type is <code>SQLiteDatabase.CursorFactory</code> (slide typo "CursorFactor").</li>
+<li>CREATE TABLE goes through <code>execSQL</code>, never <code>rawQuery</code>; the <code>)</code> that closes the column list belongs <b>inside</b> the string: <code>" text not null);"</code>.</li>
+<li>Straight quotes <code>"</code> only (the slides show curly ones); method is <code>getWritableDatabase()</code> (slide typo "getWriteableDatabase").</li>
+</ol>
+<table class="compare"><thead><tr><th></th><th><code>getWritableDatabase()</code></th><th><code>getReadableDatabase()</code></th></tr></thead><tbody>
+<tr><td>Gives</td><td>read + write instance</td><td>read-only instance</td></tr>
+<tr><td>Use for</td><td>insert, update, delete</td><td>queries (fallback if writable fails)</td></tr>
+<tr><td>Note</td><td>can fail: disk space or permission</td><td>—</td></tr>
+</tbody></table>
+
+<h3>Recipe 4 · CRUD with ContentValues</h3>
+<pre><code class="language-java">ContentValues cv = new ContentValues();              // ONE row: column → value
+cv.put(EmpName, empname);
+cv.put(EmpSal, empsal);
+long id = database.insert(tablename, null, cv);                          // INSERT → new row id
+boolean ok = database.update(tablename, cv, EmpId + "=" + id, null) &gt; 0;  // UPDATE → rows changed &gt; 0?
+boolean gone = database.delete(tablename, EmpId + "=" + id, null) &gt; 0;   // DELETE → no ContentValues</code></pre>
+<p class="muted">ContentValues is needed for <b>insert and update</b>; <b>delete only needs the row</b> (WHERE). With id = 3 the WHERE string is <code>EmpId=3</code>. <code>&gt; 0</code> turns the row count into true/false.</p>
+
+<h3>Recipe 5 · Read rows: query() / rawQuery() + Cursor</h3>
+<ol class="steps">
+<li>Map the SELECT onto <code>query(table, columns, "col=?", new String[]{"v"}, groupBy, having, orderBy)</code>; <code>null</code> = all columns / no WHERE / default order. The <b>table comes first</b>.</li>
+<li>Find each column's number once: <code>int i = c.getColumnIndex("name");</code></li>
+<li>Loop with <code>while (c.moveToNext())</code>: a new cursor sits <b>before</b> the first row, so the first call lands on row 0; it returns false after the last row.</li>
+<li>Read with <code>c.getString(i)</code> / <code>getInt(i)</code> (they take the column <b>index</b>, not the name).</li>
+</ol>
+<pre><code class="language-java">// SELECT title, id FROM books WHERE id = 5 ORDER BY title
+String[] cols = {"title", "id"};
+Cursor c = mdb.query("books", cols, "id=?", new String[]{"5"}, null, null, "title");
+int t = c.getColumnIndex("title");
+while (c.moveToNext()) { txt.append(c.getString(t)); }</code></pre>
+<table class="compare"><thead><tr><th>Cursor operation group (p. 45)</th><th>Methods</th></tr></thead><tbody>
+<tr><td>Positional awareness</td><td><code>isFirst()</code>, <code>isLast()</code>, <code>isBeforeFirst()</code>, <code>isAfterLast()</code></td></tr>
+<tr><td>Record navigation</td><td><code>moveToFirst()</code>, <code>moveToLast()</code>, <code>moveToNext()</code>, <code>moveToPrevious()</code>, <code>move(n)</code></td></tr>
+<tr><td>Field extraction</td><td><code>getInt</code>, <code>getString</code>, <code>getFloat</code>, <code>getBlob</code></td></tr>
+<tr><td>Schema inspection</td><td><code>getColumnName(s)</code>, <code>getColumnIndex</code>, <code>getColumnCount</code>, <code>getCount</code> (rows)</td></tr>
+</tbody></table>
+
+<h3>Background facts (MCQ / blank material)</h3>
 <div class="grid two">
 <div class="tile"><h4>Storage options</h4><ul>
-<li><b>Files</b>: <code>FileOutputStream</code>+<code>OutputStreamWriter</code> write; <code>FileInputStream</code>+<code>InputStreamReader</code>+<code>BufferedReader.readLine()</code> read; file in <code>getFilesDir()</code>.</li>
-<li><b>Shared storage</b>: files shared with other apps (media, documents).</li>
-<li><b>Shared Preferences</b>: private primitive key/value; <code>getSharedPreferences(name, MODE_PRIVATE)</code> → <code>edit()</code> → <code>putX</code> → <code>apply()</code>; read <code>getString(key, default)</code>. Save in <code>onPause</code>, restore in <code>onCreate</code>. Not for passwords alone.</li>
-<li><b>Firebase</b>: Google backend cloud services (2011, bought 2014).</li>
-<li><b>SQLite</b>: local relational DB; share via Content Providers.</li></ul></div>
+<li><b>Files</b>: <code>FileOutputStream</code> + <code>OutputStreamWriter</code> to write; <code>FileInputStream</code> + <code>InputStreamReader</code> + <code>BufferedReader.readLine()</code> to read.</li>
+<li><b>Shared Preferences</b>: private <b>primitive key/value</b> pairs; <code>getSharedPreferences(name, MODE_PRIVATE)</code> → <code>edit()</code> → <code>putX</code> → <code>apply()</code>; read <code>getString(key, default)</code>; save in <code>onPause</code>, restore in <code>onCreate</code>.</li>
+<li><b>Firebase</b>: Google's cloud backend. <b>SQLite</b>: local relational DB; share it through a content provider.</li></ul></div>
 <div class="tile"><h4>SQLite facts</h4><ul>
-<li>Small <b>C library</b>: self-contained, embeddable, zero-configuration SQL engine.</li>
-<li>Open source, embedded, most of SQL-92, ≈250 KB runtime, bundled with the app, no server/accounts/setup.</li>
-<li>Relaxed typing (type per value), ACID even after crashes, backup = copy file, size ≤ file-system limit.</li>
-<li>Users: Adobe, Apple, Mozilla, Google/Android, McAfee, Philips, PHP, Python. Consortium: Adobe, Bloomberg, Mozilla, Symbian.</li></ul></div>
+<li>Small <b>C library</b>: self-contained, embeddable, <b>zero-configuration</b> SQL engine; serverless, no accounts.</li>
+<li>Open source, most of SQL-92, ≈250 KB, bundled with the app.</li>
+<li>Relaxed typing (type per value), <b>ACID</b> even after crashes, backup = copy the file.</li>
+<li>Database queries are returned as <b>Cursor</b> objects (a pointer to the result set).</li></ul></div>
 </div>
-<table class="compare"><thead><tr><th>SQLiteDatabase method</th><th>Use</th><th>Returns</th></tr></thead><tbody>
-<tr><td><code>openOrCreateDatabase(name, MODE_PRIVATE, null)</code></td><td>open/create DB file</td><td>SQLiteDatabase</td></tr>
-<tr><td><code>execSQL(sql)</code></td><td>non-selection SQL (CREATE, DROP, INSERT…)</td><td>void</td></tr>
-<tr><td><code>rawQuery(sql, args)</code> / <code>query(…)</code></td><td>SELECT</td><td>Cursor</td></tr>
-<tr><td><code>insert(table, null, cv)</code></td><td>add row</td><td>long row id</td></tr>
-<tr><td><code>update(table, cv, where, args)</code></td><td>change rows</td><td>int count</td></tr>
-<tr><td><code>delete(table, where, args)</code></td><td>remove rows</td><td>int count</td></tr>
-</tbody></table>
-<table class="compare"><thead><tr><th>Statement</th><th>Correct shape</th></tr></thead><tbody>
-<tr><td>CREATE</td><td><code>CREATE TABLE IF NOT EXISTS t (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(40))</code></td></tr>
-<tr><td>INSERT</td><td><code>INSERT INTO t (c1, c2) VALUES ('v1', 'v2')</code></td></tr>
-<tr><td>UPDATE</td><td><code>UPDATE t SET c1 = 'v1', c2 = 'v2' WHERE id = 5</code></td></tr>
-<tr><td>SELECT</td><td><code>SELECT c1, c2 FROM t WHERE … GROUP BY … HAVING … ORDER BY …</code></td></tr>
-<tr><td>DELETE</td><td><code>DELETE FROM t WHERE id = 5</code></td></tr>
-<tr><td>Java string</td><td><code>"… WHERE name = '" + n + "'"</code> (text) · <code>"… WHERE id = " + id</code> (number) · keep spaces at every <code>+</code></td></tr>
-</tbody></table>
-<div class="grid two">
-<div class="tile"><h4>Cursor &amp; query()</h4><ul>
-<li><code>query(table, cols, where "c=?", args String[], groupBy, having, orderBy[, limit])</code>; null = all/none.</li>
-<li>Positional: isFirst/isLast/isBeforeFirst/isAfterLast · Navigation: moveToFirst/Last/Next/Previous, move(n) · Extraction: getInt/getString/getFloat/getBlob · Schema: getColumnName(s)/getColumnIndex/getColumnCount/getCount.</li>
-<li>Loop: <code>int i = c.getColumnIndex("name"); while (c.moveToNext()) { c.getString(i); }</code></li></ul></div>
-<div class="tile"><h4>SQLiteOpenHelper &amp; ContentValues</h4><ul>
-<li>Abstract helper: creation + version management; hides logic, caches DB.</li>
-<li><code>class H extends SQLiteOpenHelper</code>; constructor <code>super(context, DB_NAME, null, DB_VERSION)</code>; override <code>onCreate</code> (execSQL CREATE) &amp; <code>onUpgrade</code>.</li>
-<li><code>getWritableDatabase()</code> (may fail: disk/permission) vs <code>getReadableDatabase()</code> (read-only fallback).</li>
-<li>ContentValues = one row, column → value; <code>put(key, value)</code>; for insert &amp; update; delete needs only the row.</li>
-<li>Slide typos to fix: <code>Public</code>, <code>Super</code>, <code>CursorFactor</code>, curly quotes, <code>getWriteableDatabase</code>.</li></ul></div>
-</div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li><code>execSQL</code> returns <b>void</b>: never use it for SELECT. <code>rawQuery</code>/<code>query</code> return a <b>Cursor</b>.</li>
+<li><code>SELECT name marks FROM student</code> actually runs in SQLite (it renames <code>name</code> to "marks" and returns one column), but the intent is two columns: mark it <b>incorrect</b>, missing comma.</li>
+<li>Text values without single quotes are read as column names; numbers need no quotes.</li>
+<li><code>UPDATE</code>/<code>DELETE</code> without WHERE hit <b>every</b> row.</li>
+<li>Missing <code>IF NOT EXISTS</code> → crash when CREATE runs a second time ("table already exists").</li>
+<li>Slide p. 40 calls <code>StudentDB.execSQL</code>: StudentDB is only the DB <b>name</b>; call it on the SQLiteDatabase object (<code>db.execSQL</code>).</li>
+<li>insert → <code>long</code> row id; update/delete → <code>int</code> row count.</li>
+<li>Selection args are always a <code>String[]</code>, even for a number: <code>new String[]{"5"}</code>.</li>
+</ul></div>

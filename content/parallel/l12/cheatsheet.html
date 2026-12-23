@@ -1,45 +1,105 @@
-<div class="grid two">
-<div class="tile"><h4>FLOPS formulas</h4>
-<div class="formula">$$ F_c = \frac{F_e}{F_h} $$</div>
-<p>$F_e$ = measured (algorithm), $F_h$ = peak (hardware). $F_c = 1$ ideal; $F_c &lt; 1$ overhead. Example: $5\times10^{14}/10^{15} = 0.5$ (50%).</p>
-<div class="formula">$$ \text{Peak} = \text{sockets} \times \text{cores} \times \text{clock} \times \text{FLOPs/cycle} $$</div>
-<p>$2\times8\times3\,\text{GHz}\times8 = 384$ GFLOPS. Haswell: $2.9\,\text{GHz}\times2\times9\times16 \approx 836$ GFLOPS (16 = 8 FMA × 2).</p></div>
-<div class="tile"><h4>Units &amp; milestones</h4><ul>
-<li>G = $10^9$ (31.69 yr at 1 op/s) · T = $10^{12}$ · P = $10^{15}$ · E = $10^{18}$; each step ×1,000.</li>
-<li>Frontier (ORNL, Tennessee), Nov 2022: 1.1 EFLOPS, first standalone exascale; Folding@home 2020 = distributed exascale.</li>
-<li>Top-500: #1, #500, sum; exponential growth thanks to <b>massive parallelism</b>.</li>
-<li>Nov 2022: Frontier, Fugaku, LUMI, Leonardo, Summit, Sierra, Sunway TaihuLight. Rmax/Rpeak = measured/theoretical.</li></ul></div>
-</div>
-<div class="grid two">
-<div class="tile"><h4>Matrix multiplication</h4>
-<div class="formula">$$ c_{ij} = \sum_{k=1}^{n} a_{ik} b_{kj}, \qquad \text{FLOPs} = 2n^3 $$</div>
-<p>$O(n^3)$; doubling $n$ → 8× work. Rate = $2n^3$ / time. Python n = 4096: 21042 s ≈ 6.25 MFLOPS ≈ 0.00075% of peak → use NumPy / GPU.</p></div>
-<div class="tile"><h4>Lab timings (vary by machine)</h4><ul>
-<li>Python: n = 300/400/500 → 12.01 / 40.99 / 96.41 s.</li>
-<li>Java (i,k,j): n = 1000/2000/2500 → 47.76 / 152.50 / 280.72 s.</li>
-<li>C++: n = 500/2000/2500 → 43.00 / 125.51 / 225.67 s; no-parallel n = 1000 → 7.48 s.</li>
-<li>A = 2, B = 3 → every $c_{ij} = 6n$. Java addition with A = i, B = j prints $i + j$.</li></ul></div>
-</div>
-<table class="compare"><thead><tr><th></th><th>Python</th><th>Java</th><th>C</th></tr></thead><tbody>
-<tr><td>Execution</td><td>Interpreted (read → interpret → perform → update state)</td><td>Bytecode on JVM + JIT</td><td>Compiled to machine code</td></tr>
-<tr><td>Why</td><td>Dynamic typing, late binding = overhead</td><td>Hot code compiled at runtime</td><td>Compiler-optimized, no runtime overhead</td></tr>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> part of the MCQ/T-F 30 (the last examined lecture: the final covers L1–L12). The 2022–23 recollection ("What comes in Final (220)") has no question from this lecture, so expect slide-based items:</p>
+<ul>
+<li><b>Calculations:</b> peak FLOPS = sockets × cores × clock × FLOPs/cycle (384 GFLOPS; Haswell ≈ 836) · $F_c = F_e/F_h$ · matrix-multiplication work $2n^3$ and rate = work ÷ time.</li>
+<li><b>Loop order:</b> fastest = <b>i, k, j</b>, slowest = <b>j, k, i</b> (row-major); correctness is unchanged, speed is not.</li>
+<li><b>Why Python is slow:</b> interpreted (dynamic typing, late binding) vs Java (bytecode + JIT) vs C (compiled to machine code).</li>
+<li><b>Caches T/F:</b> L1 smallest/fastest · a miss loads a whole block · write-through vs write-back (dirty flag) · spatial vs temporal locality.</li>
+<li><b>Output tracing:</b> two processors, <code>a = 1; ebx = b</code> ∥ <code>b = 1; eax = a</code> → which (ebx, eax) pairs are possible?</li>
+</ul></div>
+
+<h3>Recipe 1 · Peak FLOPS and efficiency</h3>
+<ol class="steps">
+<li>Peak $F_h$ = sockets (chips) × cores per socket × clock (Hz; 1 GHz = $10^9$) × FLOPs per cycle.</li>
+<li>FLOPs per cycle depends on the architecture (≈ 8 for SandyBridge/IvyBridge). A <b>fused multiply-add</b> counts as <b>2</b> operations.</li>
+<li>Efficiency $F_c = F_e / F_h$ (measured ÷ peak). $F_c = 1$ → maximum hardware use; $F_c &lt; 1$ → overhead or inefficiency.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slide examples (pp. 4, 16, 20)</div>
+<ol class="steps"><li><b>p. 16:</b> $2 \times 8 \times 3\times10^9 \times 8 = 384\times10^9$ → <b>384 GFLOPS</b>.</li>
+<li><b>Haswell lab machine (p. 20):</b> 8 DP operations with FMA → 16 FLOPs/cycle; $2.9\times10^9 \times 2 \times 9 \times 16 = 835.2\times10^9$ ≈ <b>836 GFLOPS</b>.</li>
+<li><b>p. 4:</b> $F_c = 5\times10^{14} / 10^{15} = 0.5$ → <b>50%</b>.</li></ol></div>
+
+<h3>Recipe 2 · Work, rate and share of peak for matrix multiplication</h3>
+<div class="formula">$$ c_{ij} = \sum_{k=1}^{n} a_{ik} b_{kj}, \qquad \text{FLOPs} = n^2 \times 2n = 2n^3, \qquad \text{rate} = \frac{2n^3}{\text{time}} $$</div>
+<ol class="steps">
+<li>Work = $2n^3$ ($n^2$ entries × ($n$ multiplications + $n$ additions)). Complexity $O(n^3)$: doubling $n$ → 8× the work.</li>
+<li>Rate = work ÷ seconds; divide by $10^6$ for MFLOPS, by $10^9$ for GFLOPS.</li>
+<li>Share of peak = rate ÷ peak.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Python, n = 4096, 21042 s (pp. 19–22)</div>
+<ol class="steps"><li>Work: $2 \times 4096^3 = 2^{37} = 137{,}438{,}953{,}472$ FLOPs.</li>
+<li>Rate: $2^{37} / 21042 \approx 6.5\times10^6$ FLOPS. The slide rounds to <b>6.25 MFLOPS</b>.</li>
+<li>Share: $6.25\times10^6 / 836\times10^9 \approx 7.5\times10^{-6}$ = <b>0.00075%</b> of peak.</li></ol>
+<div class="verdict">Python's overhead plus the naive triple loop. Fix: optimised libraries (NumPy) or GPU acceleration.</div></div>
+<table class="data"><thead><tr><th>Language (slide run)</th><th>n</th><th>Time (s)</th><th>$2n^3$</th><th>Rate (MFLOPS)</th></tr></thead><tbody>
+<tr><td>Python</td><td>300 / 400 / 500</td><td>12.01 / 40.99 / 96.41</td><td>$5.4\times10^7$ / $1.28\times10^8$ / $2.5\times10^8$</td><td>4.50 / 3.12 / 2.59</td></tr>
+<tr><td>Java (i, k, j)</td><td>1000 / 2000 / 2500</td><td>47.76 / 152.50 / 280.72</td><td>$2\times10^9$ / $1.6\times10^{10}$ / $3.125\times10^{10}$</td><td>41.9 / 104.9 / 111.3</td></tr>
+<tr><td>C++ "no parallel", A = 2, B = 3</td><td>1000</td><td>7.475</td><td>$2\times10^9$</td><td>≈ 267.6</td></tr>
 </tbody></table>
+<p class="muted">Timings come from different runs and machines ("may vary"); compare rates, not raw seconds. With A = 2, B = 3 every $c_{ij} = 6n$. The Java addition warm-up with A[i][j] = i, B[i][j] = j prints $i + j$ (row 0: 0 1 2 3, …, row 3: 3 4 5 6).</p>
+
+<h3>Python vs Java vs C (pp. 37–39)</h3>
+<table class="compare"><thead><tr><th></th><th>Python</th><th>Java</th><th>C</th></tr></thead><tbody>
+<tr><td>Execution</td><td>Interpreted: read → interpret → perform → update state, for every statement</td><td>Bytecode on the JVM; <b>JIT</b> compiles hot code to machine code at runtime</td><td>Compiled directly to machine code</td></tr>
+<tr><td>Why that speed</td><td>Dynamic typing and late binding = flexibility, but overhead (paid $n^3$ times)</td><td>Starts interpreted; frequently run code gets compiled; later runs use the compiled version</td><td>Compiler-optimised; no interpreter, no runtime compilation</td></tr>
+<tr><td>Lab result</td><td>Slowest</td><td>Middle</td><td>Fastest</td></tr>
+</tbody></table>
+
+<h3>Recipe 3 · Rank loop orders (row-major C)</h3>
+<ol class="steps">
+<li>Find the <b>innermost</b> loop variable.</li>
+<li>For each array, look at where that variable sits: in the <b>last</b> index → walks along a row, stride 1 (good spatial locality); in the <b>first</b> index → walks down a column, jumps $n$ elements (poor); absent → the element stays fixed (excellent, temporal locality).</li>
+<li>More poor column walks → slower. Correctness and $O(n^3)$ never change; only the cache behaviour does.</li>
+</ol>
+<table class="compare"><thead><tr><th>Order</th><th>Inner</th><th>C[i][j]</th><th>A[i][k]</th><th>B[k][j]</th><th>Time, n = 4096</th></tr></thead><tbody>
+<tr><td>i, k, j (and k, i, j)</td><td>j</td><td>row</td><td>fixed</td><td>row</td><td><b>177.68 s, fastest</b></td></tr>
+<tr><td>i, j, k (and j, i, k)</td><td>k</td><td>fixed</td><td>row</td><td><b>column</b></td><td>1155.77 s</td></tr>
+<tr><td>j, k, i (and k, j, i)</td><td>i</td><td><b>column</b></td><td><b>column</b></td><td>fixed</td><td><b>3056.63 s, slowest</b></td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 How much does the order matter?</div>
+<ol class="steps"><li>i, k, j vs i, j, k: $1155.77 / 177.68 \approx 6.5\times$.</li>
+<li>i, k, j vs j, k, i: $3056.63 / 177.68 \approx 17.2\times$.</li>
+<li>i, k, j rate: $2^{37}/177.68 \approx 0.77$ GFLOPS ≈ 0.09% of 836 GFLOPS, and about $21042/177.68 \approx 118\times$ faster than the Python run.</li></ol>
+<div class="verdict">Same algorithm, same answer, up to 17× apart. Only i,j,k / i,k,j / j,k,i were measured; the other three orders are predicted by the same rule.</div></div>
+<p class="muted">Slide p. 32 claims (i, k, j) "takes longer" on one C++ run; the controlled measurements (pp. 59–61) and the cache theory say it is the fastest. Answer with the theory.</p>
+
+<h3>Caches (pp. 40–53)</h3>
 <div class="grid two">
-<div class="tile"><h4>Caches</h4><ul>
-<li>Cache = memory locations accessed faster; usually on the CPU chip. L1 smallest/fastest → L3 largest/slowest.</li>
-<li>Locality: <b>spatial</b> (nearby) and <b>temporal</b> (again soon).</li>
-<li>Hit: found in cache. Miss: fetch the whole block from main memory into a line.</li>
-<li>Cache line = minimal block moved between memory and cache.</li>
-<li><b>Write-through</b>: memory updated immediately. <b>Write-back</b>: line marked dirty (1), written to memory when replaced, flag reset to 0.</li></ul></div>
-<div class="tile"><h4>Loop order (row-major, n = 4096)</h4><ul>
-<li>i,k,j 177.68 s (fastest) · i,j,k 1155.77 s · j,k,i 3056.63 s (slowest).</li>
-<li>Rule: the <b>innermost</b> index should move along rows (last index).</li>
-<li>Correctness unchanged; speed changes up to 17×.</li></ul></div>
+<div class="tile"><h4>Must-know facts</h4><ul>
+<li><b>Cache</b> = memory locations accessed faster than others, usually on the CPU chip. L1 smallest and fastest → L2 → L3 largest and slowest cache → main memory (slowest).</li>
+<li><b>Locality:</b> spatial = a nearby location next; temporal = the same location again soon.</li>
+<li><b>Hit</b> = found in a cache. <b>Miss</b> = fetch the <b>whole block</b> containing the address from main memory into a cache line, then deliver the word.</li>
+<li><b>Cache line</b> = minimal block moved between memory and cache (64 B = 8 doubles on the lab machine). CPU ↔ cache: word transfer (fast); cache ↔ memory: block transfer (slow).</li></ul></div>
+<div class="tile"><h4>Write policies (worked, pp. 52–53)</h4>
+<p>Line 0 = A[0][0…3] (4 doubles × 64 bits = 256 bits); the program sets A[0][1] = 5.</p>
+<ul>
+<li><b>Write-through:</b> cache and RAM are both updated immediately.</li>
+<li><b>Write-back:</b> update the cache and set line 0's DIRTY flag to 1 (cache ≠ RAM). Later, when line 0 must hold A[4][0…3], the dirty line is copied to RAM, the flag is reset to 0, and the line is overwritten.</li></ul></div>
 </div>
-<div class="grid two">
-<div class="tile"><h4>Reordering &amp; interleaving</h4><ul>
-<li>Independent statements may be reordered by compiler/processor (out-of-order execution).</li>
-<li>P0: a=1; ebx=b · P1: b=1; eax=a → 6 interleavings, never both 0; (0,0) only through reordering.</li></ul></div>
-<div class="tile"><h4>Speculation</h4><ul>
-<li>Needed for multiple issue; guess and execute (if z &gt; 0 then w = x); wrong guess → recalculate w = y.</li></ul></div>
-</div>
+
+<h3>Recipe 4 · Interleavings and reordering (pp. 64–74)</h3>
+<ol class="steps">
+<li>Keep each processor's own order (P0: 1 <code>a = 1</code>, 2 <code>ebx = b</code>; P1: 3 <code>b = 1</code>, 4 <code>eax = a</code>; start a = b = 0).</li>
+<li>List the $\binom{4}{2} = 6$ merges: 1234, 1324, 1342, 3124, 3142, 3412.</li>
+<li>Evaluate each: (ebx, eax) = (0, 1) for 1234 · (1, 1) for 1324, 1342, 3124, 3142 · (1, 0) for 3412.</li>
+<li>(0, 0) appears in <b>no</b> interleaving; it can only happen if the compiler or processor <b>reorders</b> a store after the independent load that follows it (out-of-order execution).</li>
+</ol>
+<p><b>Speculation:</b> to issue several instructions per cycle, the compiler or processor guesses (e.g. assumes <code>z &gt; 0</code> and computes <code>w = x</code>) and executes on that guess. A wrong guess is detected and redone (<code>w = y</code>): it costs time, never correctness.</p>
+
+<h3>FLOPS units and milestones (pp. 5–16)</h3>
+<ul>
+<li>G = $10^9$ · T = $10^{12}$ · P = $10^{15}$ · E = $10^{18}$; each step is ×1,000. At one operation per second, $10^9$ operations take 31.69 years.</li>
+<li><b>Frontier</b> (ORNL, Tennessee, Nov 2022): 1.1 EFLOPS, the first <b>standalone</b> exascale machine. Folding@home reached exascale first (2020), as a <b>distributed</b> project.</li>
+<li>Top-500 (#1, #500, sum) grows exponentially despite stagnating single-CPU speed, thanks to <b>massive parallelism</b>. Rmax = measured, Rpeak = theoretical.</li>
+</ul>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>Forgetting the factor 2 in $2n^3$, or the ×2 for FMA in FLOPs per cycle.</li>
+<li>GHz means $10^9$: $2 \times 8 \times 3 \times 8 = 384$ → 384 <b>G</b>FLOPS.</li>
+<li>"Write-back updates memory on every write." False: that is write-through.</li>
+<li>"L3 is the fastest cache." False: L1 is.</li>
+<li>"Changing the loop order changes the result or the Big-O." No: only the speed changes.</li>
+<li>The rule is about the <b>innermost</b> loop, not the outermost.</li>
+<li>Including <code>&lt;omp.h&gt;</code> or defining THREADS does not make code parallel; only a pragma does.</li>
+<li>"Frontier was the first exascale ever." Folding@home was first; Frontier was the first standalone machine.</li>
+</ul></div>

@@ -1,24 +1,143 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> content providers share <b>SQL</b> data between apps, so this lecture counts toward <b>CLO 5</b> (Intents, Services &amp; SQL, 10 of 30). Questions that came back:</p>
+<ul>
+<li><b>"Correct the code" for the ALL / SINGLE cases of <code>getType()</code></b> (past 2018 Q2, and "All item / single item" correction again in 2019). Recipe 2.</li>
+<li><b>"Compare a database with a content provider"</b> (past 2018 Q3), with notes on <b>sharing data</b>, the <b>manifest</b> registration and the <b>data (MIME) type</b>. Model answer below.</li>
+<li><b>"Content provider with database" code with blanks, 3 marks</b> (past 2020). Recipe 3 shows every line that can be blanked.</li>
+</ul></div>
+
+<h3>Definitions to write from memory</h3>
 <div class="grid two">
-<div class="tile"><h4>Why &amp; what</h4><ul>
-<li>SQLite DB = <b>private</b> to the app that created it. Provider = <b>share</b> data between apps.</li>
-<li>Provider: publishes data, consumed via <b>ContentResolver</b>; encapsulates data + security; connects data in one process to code in another.</li>
-<li>Operations: query, update (modify), insert (add), delete.</li>
-<li>Standard: Browser, CallLog, Contacts, MediaStore, Settings, SMS/MMS, UserDictionary.</li></ul></div>
-<div class="tile"><h4>Create one</h4><ul>
-<li><code>public class MyContentProvider extends ContentProvider</code></li>
-<li>Methods: onCreate, query, insert, update, delete, getType.</li>
-<li><code>&lt;provider android:name=".MyContentProvider" android:authorities="com.paad.skeletondatabaseprovider" /&gt;</code> (unique authority; <code>exported</code> true/false).</li>
-<li><code>public static final Uri CONTENT_URI = Uri.parse("content://com.paad.skeletondatabaseprovider/elements");</code></li></ul></div>
+<div class="tile"><h4>Content provider (pp. 6–9)</h4><ul>
+<li>Provides an <b>interface for publishing data</b> that is <b>consumed using a ContentResolver</b>; manages access to a central repository of structured data.</li>
+<li><b>Encapsulates</b> the data and defines <b>data security</b>; the standard interface that connects data in <b>one process</b> with code running in <b>another</b>.</li>
+<li><b>Only required</b> if you need to <b>share data between multiple applications</b>.</li>
+<li>Operations: <code>query()</code> (query), <code>update()</code> (modify), <code>insert()</code> (add), <code>delete()</code> (delete).</li>
+<li>Standard providers: Browser, CallLog, Contacts, MediaStore, Settings (+ SMS/MMS, UserDictionary).</li></ul></div>
+<div class="tile"><h4>ContentResolver (pp. 29–36)</h4><ul>
+<li>The class used to <b>query and transact with</b> a provider. A provider is <b>never accessed directly</b>, only <b>through a ContentResolver</b>: <code>getContentResolver()</code>.</li>
+<li>Enables providers across multiple apps; adds services such as <b>change notification</b>.</li>
+<li>Provider = abstraction from the <b>underlying data</b>; resolver = abstraction from the <b>provider</b>.</li>
+<li>Its query/insert/update/delete take a <b>URI</b> that says which provider to use; results come back as a <b>Cursor</b>.</li>
+<li>Do not query on the main thread: use a <b>CursorLoader</b> (asynchronous).</li></ul></div>
 </div>
-<table class="compare"><thead><tr><th>URI</th><th>UriMatcher</th><th>getType MIME</th></tr></thead><tbody>
-<tr><td><code>content://…/elements</code></td><td><code>addURI(auth, "elements", ALLROWS)</code></td><td><code>vnd.android.cursor.dir/vnd.&lt;company&gt;.&lt;type&gt;</code> (all items)</td></tr>
-<tr><td><code>content://…/elements/5</code></td><td><code>addURI(auth, "elements/#", SINGLE_ROW)</code></td><td><code>vnd.android.cursor.item/vnd.&lt;company&gt;.&lt;type&gt;</code> (single item)</td></tr>
+
+<div class="callout key"><div class="callout-title">✍️ Model answer: SQLite database vs content provider (2018 Q3)</div>
+<table class="compare"><thead><tr><th></th><th>SQLite database</th><th>Content provider</th></tr></thead><tbody>
+<tr><td>Who can use the data</td><td><b>Private</b>: visible/usable only by the app that created it</td><td><b>Shared</b> with other applications (Android's recommended model for sharing)</td></tr>
+<tr><td>Access</td><td>Directly with SQL in the same app</td><td>Indirectly, by <b>content URI</b> through a ContentResolver</td></tr>
+<tr><td>Manifest</td><td>Not registered</td><td><b>Registered</b> with a <code>&lt;provider&gt;</code> tag (name + unique authorities)</td></tr>
+<tr><td>Data type</td><td>Tables and columns</td><td>Declares a <b>MIME type</b> via <code>getType()</code>; can wrap any source (SQLite, files, network)</td></tr>
+</tbody></table></div>
+
+<h3>Recipe 1 · Read a content URI</h3>
+<table class="data"><thead><tr><th>scheme</th><th>authority</th><th>path</th><th>id</th></tr></thead><tbody>
+<tr><td><code>content://</code></td><td><code>com.paad.skeletondatabaseprovider</code></td><td><code>/elements</code></td><td><code>/5</code></td></tr>
 </tbody></table>
-<p><b>URI parts:</b> content:// (scheme) · authority (provider id) · path (data type/table) · id (record). <b>SQLiteQueryBuilder</b> builds SQL; <code>setProjectionMap</code> maps caller columns → DB columns. Large files: store path/URI, not blobs.</p>
-<pre><code class="language-java">Cursor c = getContentResolver().query(
+<ol class="steps">
+<li><b>content://</b> = served by a content provider.</li>
+<li><b>Authority</b> = the provider's unique address (the <code>android:authorities</code> value in the manifest).</li>
+<li><b>Path</b> = which data/table (<code>elements</code>).</li>
+<li><b>Ends in a number</b> (<code>/elements/5</code>) → <b>single row</b>; no number (<code>/elements</code>) → <b>all rows</b>. Providers should support both.</li>
+</ol>
+
+<h3>Recipe 2 · getType(): which MIME type? (and fixing it)</h3>
+<table class="compare"><thead><tr><th>URI</th><th>UriMatcher line</th><th>Code</th><th>getType returns</th></tr></thead><tbody>
+<tr><td><code>…/elements</code></td><td><code>addURI(auth, "elements", ALLROWS)</code></td><td>ALLROWS</td><td><code>vnd.android.cursor.<b>dir</b>/vnd.paad.elemental</code> (<b>all</b> items)</td></tr>
+<tr><td><code>…/elements/5</code></td><td><code>addURI(auth, "elements/#", SINGLE_ROW)</code> (<code>#</code> = a number)</td><td>SINGLE_ROW</td><td><code>vnd.android.cursor.<b>item</b>/vnd.paad.elemental</code> (<b>single</b> item)</td></tr>
+</tbody></table>
+<p class="muted">General form: <code>vnd.android.cursor.item/vnd.&lt;companyname&gt;.&lt;contenttype&gt;</code> and <code>vnd.android.cursor.dir/vnd.&lt;companyname&gt;.&lt;contenttype&gt;</code>. Memory hook: <b>dir</b>ectory = many rows; <b>item</b> = one row.</p>
+<ol class="steps">
+<li>Find which case each <code>addURI</code> line maps to: path without <code>#</code> → ALLROWS; path with <code>/#</code> → SINGLE_ROW.</li>
+<li>In the <code>switch (uriMatcher.match(uri))</code>, ALLROWS must return <b>cursor.dir</b> and SINGLE_ROW must return <b>cursor.item</b>.</li>
+<li>Check the spelling: <code>vnd.android.cursor.dir/</code> (not "cursor.all", "cursor.items", "cursor.directory").</li>
+<li><code>default:</code> throws <code>new IllegalArgumentException("Unsupported URI: " + uri)</code>.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Find and fix (twin of 2018 Q2)</div>
+<pre><code class="language-java">case ALLROWS:    return "vnd.android.cursor.item/vnd.paad.elemental";   // ❌ all rows marked as one item
+case SINGLE_ROW: return "vnd.android.cursor.dir/vnd.paad.elemental";    // ❌ one row marked as a directory</code></pre>
+<div class="verdict">The two MIME types are swapped. Correct: ALLROWS → <code>"vnd.android.cursor.dir/vnd.paad.elemental"</code>; SINGLE_ROW → <code>"vnd.android.cursor.item/vnd.paad.elemental"</code>.</div></div>
+
+<h3>Recipe 3 · A provider backed by SQLite (every blankable line)</h3>
+<ol class="steps">
+<li><b>Extend</b> the abstract class: <code>public class MyContentProvider extends ContentProvider</code>.</li>
+<li>Publish <code>public static final Uri CONTENT_URI = Uri.parse("content://&lt;authority&gt;/elements");</code></li>
+<li>Build a <code>UriMatcher</code> with the two forms.</li>
+<li>Implement the six methods: <b>onCreate, query, insert, update, delete, getType</b> (query <b>and</b> getType are both needed to support queries).</li>
+<li><b>Register</b> it in the manifest with a <code>&lt;provider&gt;</code> tag.</li>
+</ol>
+<pre><code class="language-java">public class MyContentProvider extends ContentProvider {
+    public static final Uri CONTENT_URI =
+        Uri.parse("content://com.paad.skeletondatabaseprovider/elements");
+    private static final int ALLROWS = 1, SINGLE_ROW = 2;
+    private static final UriMatcher uriMatcher;
+    static {
+        uriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
+        uriMatcher.addURI("com.paad.skeletondatabaseprovider", "elements", ALLROWS);
+        uriMatcher.addURI("com.paad.skeletondatabaseprovider", "elements/#", SINGLE_ROW);
+    }
+    private MySQLiteOpenHelper myOpenHelper;
+    @Override public boolean onCreate() {                         // initialize: create the helper
+        myOpenHelper = new MySQLiteOpenHelper(getContext(),
+            MySQLiteOpenHelper.DATABASE_NAME, null, MySQLiteOpenHelper.DATABASE_VERSION);
+        return true;
+    }
+    @Override public Cursor query(Uri uri, String[] projection, String selection,
+                                  String[] selectionArgs, String sortOrder) {
+        SQLiteDatabase db = myOpenHelper.getReadableDatabase();  // read-only is enough
+        SQLiteQueryBuilder queryBuilder = new SQLiteQueryBuilder();
+        queryBuilder.setTables(MySQLiteOpenHelper.DATABASE_TABLE);
+        if (uriMatcher.match(uri) == SINGLE_ROW)                  // …/elements/5
+            queryBuilder.appendWhere(MySQLiteOpenHelper.KEY_ID + "=" + uri.getPathSegments().get(1));
+        return queryBuilder.query(db, projection, selection, selectionArgs, null, null, sortOrder);
+    }
+    @Override public Uri insert(Uri uri, ContentValues values) {
+        SQLiteDatabase db = myOpenHelper.getWritableDatabase();  // writing needs the writable DB
+        long id = db.insert(MySQLiteOpenHelper.DATABASE_TABLE, null, values);
+        if (id &gt; -1) {
+            Uri insertedId = ContentUris.withAppendedId(CONTENT_URI, id);
+            getContext().getContentResolver().notifyChange(insertedId, null);  // tell observers
+            return insertedId;
+        }
+        return null;
+    }
+    // update(): db.update(TABLE, values, selection, selectionArgs) · delete(): db.delete(TABLE, selection, selectionArgs)
+    // getType(): see Recipe 2
+}</code></pre>
+<pre><code class="language-xml">&lt;!-- inside &lt;application&gt; --&gt;
+&lt;provider android:name=".MyContentProvider"
+          android:authorities="com.paad.skeletondatabaseprovider"
+          android:exported="true" /&gt;   &lt;!-- true = other apps may use it --&gt;</code></pre>
+<p class="muted">Registration is required because the ContentResolver can only <b>discover</b> registered providers; the <b>authority</b> is the address it uses to find the database, so it must be <b>unique</b>. <code>exported="false"</code> hides the provider from other apps.</p>
+
+<h3>Recipe 4 · Query through the ContentResolver</h3>
+<ol class="steps">
+<li>URI = which provider/table (plays the role of FROM).</li>
+<li><b>Projection</b> = <code>String[]</code> of <b>columns</b> (SELECT list; <code>null</code> = all).</li>
+<li><b>Selection</b> = WHERE clause defining the <b>rows</b>, with <code>?</code> wildcards; <b>selectionArgs</b> = the strings that replace the <code>?</code>s.</li>
+<li><b>Sort order</b> = ORDER BY text. The result is a <b>Cursor</b>.</li>
+</ol>
+<pre><code class="language-java">// SELECT name, phone FROM users WHERE name = 'Sara' ORDER BY name ASC
+Cursor c = getContentResolver().query(
     Uri.parse("content://com.demo.user.provider/users"),
-    projection,      // columns
-    selection,       // WHERE with ?
-    selectionArgs,   // values for ?
-    sortOrder);      // ORDER BY</code></pre>
-<p>Provider abstracts the data; resolver abstracts the provider (+ change notification). Never query on the main thread → CursorLoader.</p>
+    new String[]{"name", "phone"},   // projection
+    "name = ?",                       // selection
+    new String[]{"Sara"},             // selectionArgs
+    "name ASC");                      // sortOrder</code></pre>
+
+<h3>More facts</h3>
+<ul>
+<li><b>SQLiteQueryBuilder</b> helps build SQL queries sent to SQLiteDatabase objects; <code>setProjectionMap(Map)</code> maps the column names callers pass in to the database column names.</li>
+<li><b>Large files</b> (photos, videos, PDFs): don't store blobs in the provider; store the file elsewhere and keep a <b>fully qualified URI / path</b> in the table.</li>
+<li>Delete, insert and update are the provider's <b>transactions</b>: resolvers call them without knowing the implementation, across application boundaries.</li>
+</ul>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li><b>dir = all</b> rows, <b>item = single</b> row. Swapping them is the classic "correct the code" error.</li>
+<li><code>"elements/#"</code> (with <code>#</code>) matches <code>/elements/5</code>; <code>"elements"</code> alone matches only the whole table.</li>
+<li>Apps never call <code>new MyContentProvider().query(…)</code>: they use <code>getContentResolver()</code>.</li>
+<li>Content providers <b>must</b> be in the manifest (fragments don't need to be); the authority must be unique.</li>
+<li>Projection = <b>columns</b>, selection = <b>rows</b>.</li>
+<li>An SQLite DB is private; a provider is needed <b>only</b> to share data between apps.</li>
+<li>insert/update/delete use <code>getWritableDatabase()</code>; query can use <code>getReadableDatabase()</code>.</li>
+</ul></div>

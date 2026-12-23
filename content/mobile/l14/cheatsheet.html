@@ -1,32 +1,121 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> not named in the blueprint; responsiveness fits <b>CLO 2</b> (application requirements, 9) and the code fits <b>CLO 4</b>. In the recollected finals it is always a short code question plus MCQs:</p>
+<ul>
+<li><b>"Which line has the error, and what is it?"</b> → the line that touches a view inside the worker thread's <code>run()</code>: accessing the UI from a <b>non-UI thread</b> (a fatal error) (past 2019; 2018 Q5 recalled it as "the thread question: it has an error, what is it").</li>
+<li><b>"Correct the code"</b>, with <b>AsyncTask not allowed</b> in that question → wrap the update in <code>view.post(…)</code> (what the student used) or <code>runOnUiThread(…)</code> (past 2019). 2018 Q5 also asked to "write it another way" (e.g. as an AsyncTask, Recipe 3).</li>
+<li><b>"List the steps of AsyncTask"</b> → <b>4 steps</b> (past 2020).</li>
+<li><b>MCQs on the methods</b>: which method gets progress, runs in the background, gets the result… (past 2020, "everything in this chapter is important").</li>
+</ul></div>
+
+<h3>Rules to write from memory</h3>
 <div class="grid two">
-<div class="tile"><h4>Responsiveness &amp; ANR</h4><ul>
-<li>Activities, Services, Receivers all start on the <b>main thread</b>; slow work anywhere blocks everything.</li>
-<li>ANR = "Application Not Responding" dialog (Wait / OK).</li>
-<li>Monitored by <b>Activity Manager + Window Manager</b>.</li>
-<li>Triggers: input event not handled in <b>5 s</b>; BroadcastReceiver <code>onReceive</code> not done in <b>10 s</b>.</li>
-<li>Avoid: minimal work on UI thread (onCreate/onResume); network &amp; bitmap resizing → worker thread.</li>
-<li>Blocking ops: heavy computation, file ops, network lookups, DB transactions, complex calculations.</li></ul></div>
-<div class="tile"><h4>Main (UI) thread</h4><ul>
-<li>New Linux process, single thread of execution = main/UI thread; all components run on it by default.</li>
-<li>Draws UI, dispatches events to android.widget / android.view components.</li>
-<li>Only the UI thread may touch views. From a worker: <code>view.post(Runnable)</code> or <code>activity.runOnUiThread(Runnable)</code>.</li>
-<li>Find-the-error: <code>textView.setText(..)</code> inside a worker <code>run()</code> → wrap in post/runOnUiThread.</li></ul></div>
+<div class="tile"><h4>Main (UI) thread (p. 12)</h4><ul>
+<li>An app starts as a new Linux process with a <b>single thread of execution</b> = the <b>main thread</b> or <b>UI thread</b>.</li>
+<li><b>All components</b> (Activities, Services, Broadcast Receivers) run on it by default, so slow work in any of them blocks all of them.</li>
+<li>It <b>draws the UI</b> and <b>dispatches events</b> to the widgets (<code>android.widget</code>, <code>android.view</code>).</li>
+<li><b>Only the UI thread may touch views.</b> Methods guaranteed to run on it: <code>boolean View.post(Runnable)</code> and <code>void Activity.runOnUiThread(Runnable)</code>.</li></ul></div>
+<div class="tile"><h4>ANR: Application Not Responding (pp. 7–11)</h4><ul>
+<li>Dialog "… isn't responding. Do you want to close it?" (<b>Wait</b> / <b>OK</b>).</li>
+<li>Responsiveness is monitored by the <b>Activity Manager</b> and <b>Window Manager</b>.</li>
+<li>Triggers: no response to an <b>input event</b> within <b>5 s</b>; a BroadcastReceiver's <code>onReceive</code> not finished within <b>10 s</b>.</li>
+<li>Avoid: do as little as possible on the UI thread, especially in <code>onCreate()</code>/<code>onResume()</code>; network and bitmap resizing go to a <b>worker thread</b>.</li>
+<li>Blocking operations: heavy computation, file operations, network lookups, database transactions, complex calculations.</li></ul></div>
 </div>
-<table class="compare"><thead><tr><th>Step</th><th>Thread</th><th>Use</th><th>Gets / gives</th></tr></thead><tbody>
-<tr><td>1 <code>onPreExecute()</code></td><td>UI</td><td>set-up (show progress bar)</td><td>before the task</td></tr>
-<tr><td>2 <code>doInBackground(Params...)</code></td><td>background</td><td>long computation; may <code>publishProgress()</code></td><td>gets Params, <b>returns</b> Result</td></tr>
-<tr><td>3 <code>onProgressUpdate(Progress...)</code></td><td>UI</td><td>animate progress bar / logs</td><td>after each publishProgress; timing undefined</td></tr>
-<tr><td>4 <code>onPostExecute(Result)</code></td><td>UI</td><td>show result</td><td>gets the Result</td></tr>
+
+<h3>Recipe 1 · "Which line has the error?"</h3>
+<ol class="steps">
+<li>Find the code that runs on the worker thread: the body of <code>run()</code> inside <code>new Thread(new Runnable() { … }).start()</code> (or inside <code>doInBackground</code>).</li>
+<li>Inside it, look for <b>any view call</b>: <code>setText</code>, <code>setImageBitmap</code>, <code>setVisibility</code>, <code>setProgress</code>…</li>
+<li>Answer: "Line <i>n</i>: the TextView is updated from a <b>non-UI (background) thread</b>. Only the UI thread may access views, so the app crashes with an exception."</li>
+<li>The slow call itself (<code>downloadData()</code>) is <b>not</b> the error: it belongs on the worker thread.</li>
+</ol>
+<pre><code class="language-java">1  new Thread(new Runnable() {
+2      public void run() {
+3          String data = downloadData();    // slow work: correct place (worker thread)
+4          textView.setText(data);          // ❌ ERROR: view touched from a non-UI thread
+5      }
+6  }).start();</code></pre>
+
+<h3>Recipe 2 · Correct it without AsyncTask</h3>
+<ol class="steps">
+<li>Keep the slow work on the worker thread.</li>
+<li>Make the result <code>final</code> so the inner Runnable can use it.</li>
+<li>Wrap <b>only</b> the view update in <code>textView.post(new Runnable() { … })</code> (or <code>runOnUiThread(…)</code> inside an Activity).</li>
+</ol>
+<div class="grid two">
+<div class="tile"><h4>Fix with View.post</h4>
+<pre><code class="language-java">new Thread(new Runnable() {
+    public void run() {
+        final String data = downloadData();
+        textView.post(new Runnable() {
+            public void run() {
+                textView.setText(data);  // UI thread ✓
+            }
+        });
+    }
+}).start();</code></pre></div>
+<div class="tile"><h4>Fix with runOnUiThread</h4>
+<pre><code class="language-java">new Thread(new Runnable() {
+    public void run() {
+        final String data = downloadData();
+        runOnUiThread(new Runnable() {
+            public void run() {
+                textView.setText(data);  // UI thread ✓
+            }
+        });
+    }
+}).start();</code></pre></div>
+</div>
+<p class="muted">Moving <code>downloadData()</code> back onto the main thread removes the crash but freezes the UI → ANR. That is not an accepted fix. (The outline lists "Handlers", but this deck has no Handler slides; post and runOnUiThread are the slide-backed fixes.)</p>
+
+<h3>Recipe 3 · AsyncTask: the 4 steps ("list the steps")</h3>
+<table class="compare"><thead><tr><th>#</th><th>Method</th><th>Thread</th><th>When / used for</th></tr></thead><tbody>
+<tr><td>1</td><td><code>onPreExecute()</code></td><td>UI</td><td><b>Before</b> the task runs; set-up, e.g. <b>show a progress bar</b></td></tr>
+<tr><td>2</td><td><code>doInBackground(Params...)</code></td><td><b>Background</b></td><td>Immediately after onPreExecute; the long computation. Gets the <b>parameters</b>, <b>must return the result</b>; may call <code>publishProgress(Progress...)</code></td></tr>
+<tr><td>3</td><td><code>onProgressUpdate(Progress...)</code></td><td>UI</td><td>After each <code>publishProgress()</code> call (timing undefined); animate a progress bar, show logs</td></tr>
+<tr><td>4</td><td><code>onPostExecute(Result)</code></td><td>UI</td><td><b>After</b> the background computation; receives the <b>result</b> as its parameter</td></tr>
 </tbody></table>
+<ol class="steps">
+<li>Write the class header with the three generic types in order: <code>AsyncTask&lt;Params, Progress, Result&gt;</code>; unused → <code>Void</code>.</li>
+<li>Only <code>doInBackground</code> is mandatory; its return type = <b>Result</b>.</li>
+<li>Start it on the UI thread: <code>new MyTask().execute(params);</code></li>
+<li>Match the types: <code>execute(x)</code> → <code>doInBackground</code> (Params) · <code>publishProgress(i)</code> → <code>onProgressUpdate</code> (Progress) · <code>return r</code> → <code>onPostExecute</code> (Result).</li>
+</ol>
+<pre><code class="language-java">// The same download, "written another way" as an AsyncTask
+private class DownloadTask extends AsyncTask&lt;Void, Integer, String&gt; {
+    protected void onPreExecute() { progressBar.setVisibility(View.VISIBLE); }   // 1. UI
+    protected String doInBackground(Void... v) {                                   // 2. background
+        publishProgress(50);                       // → onProgressUpdate(50)
+        return downloadData();                     // → onPostExecute(result)
+    }
+    protected void onProgressUpdate(Integer... values) { progressBar.setProgress(values[0]); } // 3. UI
+    protected void onPostExecute(String result) { textView.setText(result); }               // 4. UI
+}
+new DownloadTask().execute();                      // call on the UI thread, once</code></pre>
+<div class="worked"><div class="worked-title">🧮 Slide p. 33: follow the three types</div>
+<p><code>class MyTask extends AsyncTask&lt;String, Integer, String&gt;</code>; <code>new MyTask().execute("my string paramater")</code>; inside, <code>publishProgress(i)</code> with <code>i = 0</code> and <code>return "some string"</code>.</p>
+<div class="verdict"><code>params[0]</code> = "my string paramater" (Params = String) · <code>onProgressUpdate</code> gets <code>values[0]</code> = 0 (Progress = Integer) · <code>onPostExecute</code> gets "some string" (Result = String).</div></div>
+
+<h3>AsyncTask facts, rules &amp; limits</h3>
 <div class="grid two">
-<div class="tile"><h4>AsyncTask facts</h4><ul>
-<li><code>AsyncTask&lt;Params, Progress, Result&gt;</code>; unused → <code>Void</code>.</li>
-<li>For <b>short-lived</b> work whose progress/results go to the UI; handles thread creation, management, synchronization.</li>
-<li>Status: PENDING → RUNNING → FINISHED.</li>
-<li>Extend it, implement <code>doInBackground()</code>; call via <code>new MyTask().execute(params)</code>.</li></ul></div>
-<div class="tile"><h4>Rules &amp; limits</h4><ul>
-<li>Load class, create instance, call <code>execute()</code> on the UI thread.</li>
-<li>Never call the 4 callbacks manually.</li>
-<li>Execute only once (second time → exception).</li>
-<li>Cancelled on orientation change (not persisted across Activity restarts); long downloads → <b>Service</b>.</li></ul></div>
+<div class="tile"><h4>What it is (pp. 14–18)</h4><ul>
+<li>A best-practice pattern for moving <b>short-lived</b>, time-consuming work to a background thread and <b>synchronizing with the UI thread</b> for progress and results.</li>
+<li>Handles all thread <b>creation, management and synchronization</b>; you write only the background work and the UI updates.</li>
+<li>A helper around <code>Thread</code> and <code>Handler</code>, for operations of a few seconds at most.</li>
+<li>Status: <b>PENDING → RUNNING → FINISHED</b>.</li></ul></div>
+<div class="tile"><h4>Threading rules (p. 19) &amp; limits (p. 32)</h4><ul>
+<li>Class loaded, instance created and <code>execute()</code> called on the <b>UI thread</b>.</li>
+<li><b>Never</b> call the four callbacks yourself.</li>
+<li>A task executes <b>only once</b> (a second execute throws an exception).</li>
+<li>Cancel: check <code>isCancelled()</code> inside doInBackground.</li>
+<li>Not persisted across Activity restarts: <b>cancelled on orientation change</b>. Long work (Internet downloads) → a <b>Service</b>.</li></ul></div>
 </div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>Updating a view inside <code>doInBackground</code> is the same bug as in <code>run()</code>: use onProgressUpdate / onPostExecute.</li>
+<li>Only <code>doInBackground</code> runs on the background thread; the other three run on the UI thread.</li>
+<li>You call <code>publishProgress()</code>; Android then calls <code>onProgressUpdate()</code>.</li>
+<li>Generics order is <b>Params, Progress, Result</b>; unused = <code>Void</code> (capital V, not <code>void</code>).</li>
+<li>5 s = input event; 10 s = onReceive. Services and receivers also start on the main thread.</li>
+<li>When AsyncTask is banned in the question, don't answer with it: use <code>post</code> / <code>runOnUiThread</code>.</li>
+</ul></div>

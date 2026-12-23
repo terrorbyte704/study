@@ -1,55 +1,107 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p>The 220 "What comes in Final" file has <b>no question taken from L4</b>, so expect L4 only inside the 30-mark MCQ / T-F part. Typical items: concurrency vs parallelism (T/F), data-parallel vs task-parallel and which hardware suits each, the timing-function table, Knuth's cycle, cache thrashing, $G = T_{comp}/T_{comm}$, and DAG reading. A short essay "compare coarse- and fine-grained parallelism" is also possible. The DAG time estimate uses the same speedup formula you practise for L11.</p></div>
+
 <div class="grid two">
-<div class="tile"><h4>Von Neumann (4.1)</h4><ul>
-<li>Fetch → decode → execute, sequentially. Bottleneck = CPU↔memory transfer speed.</li>
-<li>Pipelining: stages overlap, more throughput.</li>
-<li>Multicore: each core is Von Neumann, own task → true parallel.</li>
-<li>SIMD: one instruction on many data (graphics, science).</li>
-<li>Hyper-threading: switches threads on one core → only mimics parallelism.</li>
-<li>Flynn: SISD, SIMD, MISD, MIMD.</li></ul></div>
-<div class="tile"><h4>Concurrency vs parallelism (4.1)</h4><ul>
-<li>Concurrency: <b>design</b> property; tasks <b>in progress</b>; may take turns on 1 core.</li>
-<li>Parallelism: <b>run-time</b> property; tasks <b>executed</b> at the same moment; needs multiple cores/GPU.</li>
-<li>$P \subset C$: parallelism requires concurrency, not vice versa.</li></ul></div>
+<div class="tile"><h4>Von Neumann &amp; its parallel add-ons (4.1)</h4><ul>
+<li>Fetch → decode → execute, one instruction after another. <b>Bottleneck</b> = the speed of data transfer between CPU and memory.</li>
+<li><b>Pipelining</b>: stages of different instructions overlap, which raises throughput.</li>
+<li><b>Multicore</b>: each core is a Von Neumann machine with its own task. This is <b>true</b> parallelism.</li>
+<li><b>SIMD</b>: one instruction on many data items at once (graphics, science).</li>
+<li><b>Hyper-threading</b>: one core switches between threads. It only <b>mimics</b> parallelism.</li>
+<li>Flynn's classes, named on the slide: SISD, SIMD, MISD, MIMD (Single/Multiple Instruction × Single/Multiple Data).</li>
+</ul></div>
+<div class="tile"><h4>Concurrency vs parallelism (4.1)</h4>
+<table class="data"><thead><tr><th></th><th>Concurrency</th><th>Parallelism</th></tr></thead><tbody>
+<tr><td>Property of</td><td>the <b>design</b> (program)</td><td>the <b>run time</b></td></tr>
+<tr><td>Tasks are</td><td>in <b>progress</b> together</td><td><b>executing</b> at the same moment</td></tr>
+<tr><td>Hardware</td><td>works on 1 core (tasks take turns)</td><td>needs several cores / a GPU</td></tr>
+</tbody></table>
+<p>$P \subset C$: parallelism requires concurrency, but concurrency does not require parallelism.</p></div>
 </div>
-<h4>Problem types (4.2)</h4>
-<div class="formula">$$ D = \sum_{i=1}^{k} d_i \qquad \text{data-parallel: } f(D) = \sum_{i=1}^{k} f(d_i) \qquad \text{task-parallel: } D(S) = \sum_{i=1}^{k} d_i(S) $$</div>
-<ul>
-<li>Parallel computing: size $n$, domain split into $k \ge 2$ parts, $p$ physical processors, simultaneously.</li>
-<li>Data-parallel → <b>GPU</b> (same instructions, different data; computational physics). Task-parallel → <b>CPU</b> (different task per thread).</li>
-<li>Fork–join: master thread runs sequential parts, forks threads in parallel regions (can be nested).</li>
-</ul>
+
+<h3>Problem types (4.2)</h3>
+<p>Parallel computing = solve a problem of size $n$ by splitting its domain into $k \ge 2$ parts and solving them on $p$ <b>physical</b> processors at the same time. If the domain splits as $D = \sum_{i=1}^{k} d_i$:</p>
+<div class="formula">$$ \text{data-parallel: } f(D) = \sum_{i=1}^{k} f(d_i) \qquad\qquad \text{task-parallel: } D(S) = \sum_{i=1}^{k} d_i(S) $$</div>
+<table class="compare"><thead><tr><th></th><th>Data-parallel</th><th>Task-parallel</th></tr></thead><tbody>
+<tr><td>The pieces $d_i$ are</td><td>data chunks, all run through <b>one kernel $f$</b></td><td><b>functions</b>, all applied to <b>one data stream $S$</b></td></tr>
+<tr><td>Best hardware</td><td><b>GPU</b> (all threads run the same instructions on different data)</td><td><b>CPU</b> (each thread can run a different task)</td></tr>
+<tr><td>Example</td><td>brighten every pixel · computational physics</td><td>average + max + trend of one stock stream</td></tr>
+</tbody></table>
+<p class="muted">How to classify: ask "is this one function over many data pieces, or many functions over one data stream?". Fork–join (p. 15): the master runs the sequential parts and forks a team for each parallel region. Regions can be nested.</p>
+
+<h3>Timing &amp; benchmarking (4.3)</h3>
 <table class="compare"><thead><tr><th>Timer</th><th>Header</th><th>Precision</th><th>Measures</th><th>Portability</th></tr></thead><tbody>
-<tr><td><code>clock()</code></td><td><code>&lt;ctime&gt;</code></td><td>ms</td><td>CPU time</td><td>cross-platform</td></tr>
+<tr><td><code>clock()</code></td><td><code>&lt;ctime&gt;</code></td><td>ms</td><td><b>CPU</b> time</td><td>cross-platform</td></tr>
 <tr><td><code>std::chrono</code></td><td><code>&lt;chrono&gt;</code></td><td>ns</td><td>wall / CPU</td><td>cross-platform</td></tr>
 <tr><td><code>gettimeofday()</code></td><td><code>&lt;sys/time.h&gt;</code></td><td>µs</td><td>wall</td><td>POSIX</td></tr>
 <tr><td><code>clock_gettime()</code></td><td><code>&lt;time.h&gt;</code></td><td>ns</td><td>wall</td><td>POSIX</td></tr>
 <tr><td><code>omp_get_wtime()</code></td><td><code>&lt;omp.h&gt;</code></td><td>high</td><td>wall</td><td>OpenMP</td></tr>
 <tr><td><code>MPI_Wtime()</code></td><td><code>&lt;mpi.h&gt;</code></td><td>high</td><td>wall</td><td>MPI</td></tr>
 </tbody></table>
-<div class="grid two">
-<div class="tile"><h4>Complexity &amp; benchmarking (4.3)</h4><ul>
-<li>Sequential: Big-O (ignores constants, lower-order terms); merge sort $O(n \log n)$, bubble $O(n^2)$.</li>
-<li>Parallel: actual parallel time incl. task division + communication overhead; benchmark vs sequential.</li>
-<li>Theory misses: hardware, overhead, clock speeds, memory bandwidth, disk/network. → combine theory + benchmarking.</li>
-<li>Bad parallelism does not scale; beware false sharing &amp; race conditions.</li></ul></div>
-<div class="tile"><h4>Serial optimization (4.4)</h4><ul>
-<li>Rewrite serial → parallel (practical) vs automatic translation (very hard, limited, inefficient).</li>
-<li>Knuth: premature optimization is the root of all evil. Cycle: profile (gprof, perf, valgrind) → critical code → optimize → repeat.</li>
-<li>Hotspots: critical code, parallelizable or serial.</li>
-<li>Cache thrashing: column-first <code>matrix[j][i]</code> (0.123 s) vs row-first <code>matrix[i][j]</code> (0.012 s) ≈ 10×.</li></ul></div>
-</div>
-<h4>Granularity (4.5)</h4>
-<div class="formula">$$ G = \frac{T_{comp}}{T_{comm}} $$</div>
-<table class="compare"><thead><tr><th></th><th>Coarse grain (high G)</th><th>Fine grain (low G)</th></tr></thead><tbody>
-<tr><td>Tasks</td><td>few, large; much work between communications</td><td>many, small; assigned to many processors</td></tr>
-<tr><td>Pro</td><td>low communication &amp; sync overhead</td><td>work spread widely</td></tr>
-<tr><td>Con</td><td>load imbalance (some idle)</td><td>communication overhead, poor scaling</td></tr>
-</tbody></table>
-<p>Measure with <code>MPI_Wtime()</code>, OpenMP timers, Vampir, Intel VTune, Valgrind. Coordination: communication (partial sums), load balancing (even work), synchronization (keep pace).</p>
-<h4>DAG model (4.6)</h4>
 <ul>
-<li>Nodes = tasks (split, sort, merge); edges = dependencies; same-level independent tasks run in parallel; DAG tells the scheduler what runs in parallel and what must stall.</li>
-<li>Parallel merge sort: input → Recurse(left) ∥ Recurse(right) → merge to scratch array → copy back. 2-core: split, 2 sorts, merge. 4-core: split, 2 splits, 4 sorts, 2 merges, merge.</li>
-<li>Practice: sequential time = sum of all tasks; parallel time = slowest task per level along the chain; speedup = ratio.</li>
-<li>Small problems: overhead may make parallel slower; large: big gain if evenly distributed.</li>
+<li>Seconds from <code>clock()</code>: <code>double(end - start) / CLOCKS_PER_SEC</code>.</li>
+<li>Sequential analysis uses Big-O (it ignores constants and lower-order terms): merge sort $O(n \log n)$, bubble sort $O(n^2)$. Parallel analysis uses <b>benchmarking</b>: measure the real time of both versions, including how the tasks are divided and the communication overhead.</li>
+<li>Big-O misses: hardware, overhead, bottlenecks, clock speeds, memory bandwidth, disk / network I/O. So <b>combine theory with benchmarking</b>. Bad parallelism does not scale. Watch out for false sharing and races.</li>
 </ul>
+
+<div class="grid two">
+<div class="tile"><h4>Serial optimization first (4.4)</h4><ol class="steps">
+<li><b>Profile</b> (gprof, perf, valgrind). Example: the air-pressure function takes 80 % of the run time.</li>
+<li>Find the <b>critical code</b> (the hotspot).</li>
+<li><b>Optimize</b> it.</li>
+<li><b>Repeat</b>: profile again.</li>
+</ol>
+<p>Knuth: "premature optimization is the root of all evil" means do not optimize parts that are not bottlenecks. Rewriting serial code as parallel is the practical path. Automatic translation is very hard, has had limited success, and gives inefficient programs.</p></div>
+<div class="worked"><div class="worked-title">🧮 Cache thrashing (p. 27)</div>
+<ol class="steps"><li><b>Unfriendly:</b> <code>matrix[j][i]</code> with j in the inner loop jumps 1024 ints per step (columns first): 0.123456 s.</li>
+<li><b>Friendly:</b> <code>matrix[i][j]</code> walks along a row: 0.012345 s.</li>
+<li><b>Factor:</b> $0.123456 / 0.012345 \approx 10.0$.</li></ol>
+<div class="verdict">About 10× faster, with no extra cores.</div></div>
+</div>
+
+<h3>Granularity (4.5)</h3>
+<div class="formula">$$ G = \frac{T_{comp}}{T_{comm}} $$</div>
+<p>$T_{comp}$ = time spent on useful computation. $T_{comm}$ = time spent exchanging data or synchronizing. A high $G$ means coarse grain and usually better parallel performance. A low $G$ means fine grain. $G = 1$ means half of the time is overhead. $G &lt; 1$ means communication dominates.</p>
+<div class="worked"><div class="worked-title">🧮 Classify two decompositions</div>
+<ol class="steps"><li><b>A:</b> 40 ms compute, 5 ms comm → $G = 40/5 = 8$, coarse.</li>
+<li><b>B:</b> 3 ms compute, 6 ms comm → $G = 3/6 = 0.5$, fine.</li>
+<li><b>Twin:</b> 20 ms and 4 ms → $G = 5$, coarse.</li></ol>
+<div class="verdict">A usually performs better (communication is small compared with the work).</div></div>
+<table class="compare"><thead><tr><th></th><th>Coarse grain (high G)</th><th>Fine grain (low G)</th></tr></thead><tbody>
+<tr><td>Split</td><td>few large tasks, lots of work between communications</td><td>many small tasks spread over many processors</td></tr>
+<tr><td>Advantage</td><td>low communication &amp; synchronization overhead</td><td>work spread widely (easier load balance)</td></tr>
+<tr><td>Disadvantage</td><td><b>load imbalance</b> (some processors idle)</td><td><b>communication overhead</b>, may not scale</td></tr>
+</tbody></table>
+<p>Measure $G$ with <code>MPI_Wtime()</code>, OpenMP timers, Vampir, Intel VTune, Valgrind. Coordination between cores (p. 38): <b>communication</b> = send partial sums · <b>load balancing</b> = share work evenly · <b>synchronization</b> = don't let a core get too far ahead.</p>
+
+<h3>DAG model (4.6)</h3>
+<ul>
+<li>Nodes = tasks (split, sort, merge). Edges = <b>dependencies</b> (a merge waits for both sorted halves). Directed and acyclic.</li>
+<li>Tasks on the same level have no edge between them, so they can run <b>in parallel</b>. The DAG tells the scheduler what runs in parallel and what must <b>stall</b>.</li>
+<li>Parallel merge sort: recurse(left) ∥ recurse(right) → merge into a scratch array → copy back. 2-core DAG: split, 2 sorts, merge. 4-core DAG: split, 2 splits, 4 sorts, 2 merges, final merge.</li>
+<li>Small inputs: overhead can make the parallel version slower. Large inputs: a big gain if the work is evenly distributed.</li>
+</ul>
+<ol class="steps">
+<li><b>Sequential time</b> = add up <b>every</b> node.</li>
+<li><b>Parallel time</b> (enough cores) = at each level take the <b>slowest</b> node, then add those up along the chain from start to end.</li>
+<li><b>Speedup</b> = sequential ÷ parallel. Efficiency = speedup ÷ cores (L3).</li>
+</ol>
+<div class="grid two">
+<div class="worked"><div class="worked-title">🧮 2-core and 4-core DAGs</div>
+<ol class="steps"><li><b>2-core:</b> split 1, sorts 10 + 10, merge 3. Sequential $= 24$, parallel $= 1 + 10 + 3 = 14$, speedup $= 24/14 \approx 1.71$.</li>
+<li><b>4-core:</b> split 1, splits 1 + 1, sorts 4 × 5, merges 2 + 2, final 3. Sequential $= 30$, parallel $= 1+1+5+2+3 = 12$, speedup $= 2.5$.</li></ol>
+<div class="verdict">The speedup stays below the core count because the splits and merges are on the chain.</div></div>
+<div class="worked"><div class="worked-title">🧮 Twin: unbalanced halves</div>
+<ol class="steps"><li>Split 2, sorts <b>8</b> and <b>12</b>, merge 4.</li><li>Sequential $= 2+8+12+4 = 26$. Parallel $= 2 + \max(8,12) + 4 = 18$.</li><li>Speedup $= 26/18 \approx 1.44$, efficiency $= 1.44/2 \approx 0.72$.</li></ol>
+<div class="verdict">Load imbalance: the core with the 8-unit sort sits idle for 4 units.</div></div>
+</div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>"Concurrency requires parallelism": False (it is the other way round). Concurrency is the design, parallelism is the run time.</li>
+<li>Hyper-threading only mimics parallelism. Multicore is true parallelism.</li>
+<li>Task-parallel suits the <b>CPU</b> and data-parallel suits the <b>GPU</b>. Don't swap them.</li>
+<li><code>clock()</code> measures CPU time. The OpenMP and MPI timers measure wall time. gettimeofday and clock_gettime are POSIX only.</li>
+<li>A higher $G$ is <b>coarse</b>, not fine. Computation goes on top of the fraction.</li>
+<li>DAG parallel time = the longest chain, <b>not</b> total ÷ cores. Edges are dependencies, not data sizes.</li>
+<li>The row-first loop <code>matrix[i][j]</code> is the cache-friendly one. Knuth does not mean "never optimize": profile first.</li>
+</ul></div>

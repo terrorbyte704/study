@@ -125,7 +125,7 @@ Q: Which schedule is used when a <code>parallel for</code> has no <code>schedule
 - runtime, chosen by the OS || The slides give static as the default.
 E: Default static: each thread gets a contiguous range of indices in order of thread number.
 
-=== mcq | sub=7.3 | src=twin:220 Q10 | marks=1
+=== mcq | sub=7.3 | src=twin:220 (static vs dynamic slide) | marks=1
 Q: The work per iteration of a loop is unpredictable. Which statement about <b>dynamic</b> scheduling is correct?
 - It assigns all chunks before the loop starts || That is static scheduling.
 - It has lower overhead than static scheduling || Dynamic pays a runtime cost for each assignment.
@@ -141,7 +141,7 @@ Q: What is the default chunk size for <code>schedule(dynamic)</code>?
 - large first, then smaller || That describes guided.
 E: Static N/T; dynamic 1; guided starts large and decreases.
 
-=== mcq | sub=7.3 | src=twin:220 Q8 | marks=1
+=== mcq | sub=7.3 | src=twin:220 (in-class demo) | marks=1
 Q: <code>omp_set_num_threads(3);</code> then <code>#pragma omp parallel for schedule(static, 6)</code> over <code>for (i = 0; i &lt; 16; i++)</code>. Which iterations does thread 2 execute?
 * 12 to 15 || Correct: chunks 0–5, 6–11, 12–15 go to T0, T1, T2.
 - 10 to 15 || Chunks start at multiples of 6: 0, 6, 12.
@@ -180,7 +180,7 @@ ANS: (b) Iterations of thread 1 = 6
 S: <ol class="steps"><li><b>Given:</b> 22 iterations (0–21), 4 threads, chunk 4.</li><li><b>Chunks:</b> 0–3, 4–7, 8–11, 12–15, 16–19, 20–21 (sizes 4, 4, 4, 4, 4, 2).</li><li><b>Deal:</b> chunk 0 → T0, 1 → T1, 2 → T2, 3 → T3, 4 → T0, 5 → T1.</li><li><b>(a)</b> iteration 17: chunk ⌊17/4⌋ = 4 → 4 mod 4 = <b>T0</b>.</li><li><b>(b)</b> T1 has chunks 1 (4–7, 4 iterations) and 5 (20–21, 2 iterations) → <b>6</b>.</li></ol>
 E: Chunk number = i ÷ chunk rounded down; thread = chunk number mod T.
 
-=== essay | sub=7.3 | src=twin:220 Q10 | marks=5
+=== essay | sub=7.3 | src=twin:220 (static vs dynamic slide) | marks=5
 Q: Compare <b>static</b> and <b>dynamic</b> loop scheduling in OpenMP (how work is assigned, overhead, load balance, best use, default chunk size). Mention where guided scheduling fits.
 R: Static: iterations divided into fixed chunks assigned to threads before the loop starts (default schedule; contiguous ranges in thread order)
 R: Static: low overhead / no runtime assignment, but uneven iterations can leave threads idle (load imbalance); best for predictable even work
@@ -189,4 +189,4 @@ R: Dynamic: better load balance for irregular work, but has a runtime cost (high
 R: Default chunk: static = iterations ÷ threads, dynamic = 1
 R: Guided: large chunks first, smaller later; for highly imbalanced loops; more complex than static, can balance better than dynamic
 M: <p><b>Static scheduling</b> (the default) divides the iterations into fixed chunks and assigns them to the threads <b>before the loop starts</b>; by default each thread gets one contiguous range of about N/T iterations in order of thread number. Every thread knows its work in advance, so the overhead is <b>low</b>. However, if some iterations take longer than others, some threads finish early and <b>stay idle</b> while others are still working (load imbalance). It is best for predictable workloads where every iteration costs about the same.</p><p><b>Dynamic scheduling</b> assigns chunks <b>at runtime</b>: when a thread finishes its chunk it is given the next available one (default chunk size 1). Threads that finish early pick up more work, giving <b>better load balancing</b> and utilization for irregular or unpredictable workloads, but each assignment has a <b>runtime cost</b>, so the overhead is higher.</p><p><b>Guided scheduling</b> is in between: it hands out large chunks first and progressively smaller ones later, which suits highly imbalanced loops and avoids idle threads near the end; it is more complex than static but can balance better than dynamic in some cases.</p>
-E: The 2022–23 final summary listed exactly these contrasts (divided once at start / low overhead / imbalance vs runtime / higher overhead / reduced imbalance).
+E: The 220 past final summary listed exactly these contrasts (divided once at start / low overhead / imbalance vs runtime / higher overhead / reduced imbalance).

@@ -1,35 +1,143 @@
-<h3>Amdahl's law (fixed problem size)</h3>
-<div class="formula">$$S_p = \frac{1}{(1-c) + \dfrac{c}{p}} \qquad \lim_{p\to\infty} S_p = \frac{1}{1-c} \qquad c = \frac{1 - 1/S}{1 - 1/p}$$</div>
-<p>$c$ = parallel fraction, $1-c$ = serial fraction, $p$ = processors. Sanity check: $1 \le S_p \le \min(p, 1/(1-c))$.</p>
-<table class="data"><thead><tr><th>Case</th><th>Answer</th></tr></thead><tbody>
-<tr><td>50% serial, 100 s: 2 / 5 / 10 cores</td><td>75 / 60 / 55 s</td></tr>
-<tr><td>70% on 8 cores</td><td>1/0.3875 = 2.58</td></tr>
-<tr><td>80% on 8 cores</td><td>1/0.30 = 3.33</td></tr>
-<tr><td>95% on 8 / 3 / 1000 cores</td><td>5.93 / 2.73 / 19.63 (slides print 5.99 and 10.62)</td></tr>
-<tr><td>95% (or 19 of 20 h), p → ∞</td><td>20× (min time 1 h)</td></tr>
-<tr><td>c = 4/5, p → ∞</td><td>5×</td></tr>
-<tr><td>80× on 100 processors</td><td>c = 99.75% (0.25% sequential)</td></tr>
-<tr><td>25% serial, 16 cores (boss wants 5×)</td><td>3.4×; limit 4× → impossible</td></tr>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> MCQ/T-F (30) + Essay (10). The instructor told the class to <b>practise Amdahl's law, speedup and efficiency</b>, so expect several calculation MCQs here. There is no formula sheet: memorise the five formulas in the box below.</p>
+<ul>
+<li><b>Amdahl:</b> "X% parallel on p cores → maximum speedup?" · "limit with infinite processors?" · "what fraction may be sequential to reach speedup S?" · "the boss wants 5×, who is right?" (slides pp. 13–23).</li>
+<li><b>Speedup / efficiency</b> from measured times (L3 pp. 30–31): $S = T_1/T_p$, $E = S/p$.</li>
+<li><b>Work / span:</b> minimum runtime $\max(W/p,\ \text{span})$, parallelism $W/\text{span}$, DAG work vs span (slide Q5, Intel 183/68 example).</li>
+<li><b>Definitions (T/F):</b> span = critical path = depth; performance per watt = FLOPS/W; $B_c = B_e/B_h$; CPU 40–80 GB/s vs GPU 200–300 GB/s.</li>
+<li>The 2022–23 recollection ("What comes in Final (220)") shows no question from this lecture, so these items are the slide exercises and the instructor's hint, not past-paper copies.</li>
+</ul></div>
+
+<div class="grid two">
+<div class="tile"><h4>Formulas to write from memory</h4>
+<div class="formula">$$S_p = \frac{1}{(1-c) + \dfrac{c}{p}} \qquad \lim_{p\to\infty} S_p = \frac{1}{1-c}$$</div>
+<div class="formula">$$c = \frac{1 - 1/S}{1 - 1/p} \qquad S = \frac{T_1}{T_p} \qquad E = \frac{S}{p}$$</div>
+<div class="formula">$$T(n,p) = \max\left(\frac{T(n,1)}{p},\ T(n,\infty)\right) \qquad \text{Parallelism} = \frac{\text{Work}}{\text{Span}}$$</div></div>
+<div class="tile"><h4>Symbols</h4><ul>
+<li>$c$ = <b>parallel</b> fraction (0–1); $1-c$ = <b>serial</b> fraction, which never shrinks.</li>
+<li>$p$ = processors / cores / threads; $S_p$ = speedup on $p$.</li>
+<li>$T_1$ = time on 1 processor, $T_p$ = time on $p$; $E$ = efficiency (1 = every processor fully used).</li>
+<li>$T(n,1)$ = <b>work</b> = sum of all strand times; $T(n,\infty)$ = <b>span</b> = longest path.</li>
+<li>Sanity check: $1 \le S_p \le \min\left(p,\ \frac{1}{1-c}\right)$. Amdahl assumes a <b>fixed problem size</b> $n$.</li>
+</ul></div>
+</div>
+
+<h3>Recipe 1 · Amdahl forward: speedup on p processors</h3>
+<ol class="steps">
+<li>Get $c$ as a decimal. If the question gives the <b>serial</b> %, use $c = 1 - \text{serial}$.</li>
+<li>Compute $c/p$ first.</li>
+<li>Denominator $= (1-c) + c/p$.</li>
+<li>$S = 1 / \text{denominator}$; round to 2 decimals. Check it against $\min(p, 1/(1-c))$.</li>
+<li>If efficiency is asked: $E = S/p$.</li>
+</ol>
+<table class="data"><thead><tr><th>$c$</th><th>$p$</th><th>$c/p$</th><th>Denominator</th><th>$S_p$</th><th>$E$</th><th>Limit $\frac{1}{1-c}$</th><th>Source</th></tr></thead><tbody>
+<tr><td>0.70</td><td>8</td><td>0.0875</td><td>0.3875</td><td>2.58</td><td>0.32</td><td>3.33</td><td>p. 13</td></tr>
+<tr><td>0.80</td><td>8</td><td>0.1</td><td>0.30</td><td>3.33</td><td>0.42</td><td>5</td><td>p. 14</td></tr>
+<tr><td>0.95</td><td>8</td><td>0.11875</td><td>0.16875</td><td>5.93</td><td>0.74</td><td>20</td><td>p. 15</td></tr>
+<tr><td>0.95</td><td>3</td><td>0.31667</td><td>0.36667</td><td>2.73</td><td>0.91</td><td>20</td><td>p. 16</td></tr>
+<tr><td>0.95</td><td>1000</td><td>0.00095</td><td>0.05095</td><td>19.63</td><td>0.02</td><td>20</td><td>p. 17</td></tr>
+<tr><td>0.75</td><td>16</td><td>0.046875</td><td>0.296875</td><td>3.37</td><td>0.21</td><td>4</td><td>p. 22</td></tr>
+<tr><td>0.60</td><td>4</td><td>0.15</td><td>0.55</td><td>1.82</td><td>0.45</td><td>2.5</td><td>twin</td></tr>
+<tr><td>0.90</td><td>10</td><td>0.09</td><td>0.19</td><td>5.26</td><td>0.53</td><td>10</td><td>twin</td></tr>
+<tr><td>0.80</td><td>32</td><td>0.025</td><td>0.225</td><td>4.44</td><td>0.14</td><td>5</td><td>twin</td></tr>
 </tbody></table>
-<p>Graphs: speedup vs processors flattens at $1/(1-c)$ (25% → 1.33, 50% → 2, 90% → 10, 95% → 20). "95% parallel → never better than 20×."</p>
+<div class="callout warn"><div class="callout-title">⚠️ Slide typos (use the correct values)</div><ul>
+<li>p. 13 prints a middle line "1/.28"; the right denominator is 0.3875, which gives 2.58 ≈ 2.6 (the slide's final answer, 2.6, is right).</li>
+<li>p. 15 prints 5.99; the exact value is 1/0.16875 = <b>5.93</b>.</li>
+<li>p. 17 prints 10.62; the right value is 1/0.05095 = <b>19.63</b>. With 1000 cores the answer must be just under the 20× limit.</li>
+</ul></div>
 
-<h3>Speedup &amp; efficiency (Lecture 3)</h3>
-<div class="formula">$$S = \frac{T_1}{T_p} \qquad E = \frac{S}{p}$$</div>
+<h3>Recipe 2 · Amdahl with times instead of fractions</h3>
+<ol class="steps">
+<li>Split the 1-core time into serial seconds and parallel seconds.</li>
+<li>New time = serial + parallel ÷ p. The serial part is <b>not</b> divided.</li>
+<li>Speedup = old time ÷ new time. This gives the same number as the formula.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slide p. 4 (100 s, 50% serial) and a twin</div>
+<table class="data"><thead><tr><th>Cores</th><th>1</th><th>2</th><th>4</th><th>5</th><th>10</th><th>∞</th></tr></thead><tbody>
+<tr><td>Time (s) = 50 + 50/p</td><td>100</td><td>75</td><td>62.5</td><td>60</td><td>55</td><td>50</td></tr>
+<tr><td>Speedup = 100/time</td><td>1</td><td>1.33</td><td>1.6</td><td>1.67</td><td>1.82</td><td>2</td></tr>
+</tbody></table>
+<ol class="steps"><li><b>Twin:</b> 200 s with 40% serial on 4 cores → serial 80 s, parallel 120 s.</li>
+<li>New time: $80 + 120/4 = 80 + 30 = 110$ s.</li>
+<li>Speedup: $200/110 = 1.82$, the same as $1/(0.4 + 0.6/4) = 1/0.55$.</li></ol>
+<div class="verdict">Efficiency on 5 cores (p. 4 program): $S = 100/60 = 1.67$, $E = 1.67/5 = 0.33$.</div></div>
 
-<h3>Work &amp; span</h3>
-<div class="formula">$$T(n,p) \ge \frac{T(n,1)}{p} \qquad T(n,p) \ge T(n,\infty) \qquad T(n,p) = \max\left(\frac{T(n,1)}{p}, T(n,\infty)\right)$$</div>
-<div class="formula">$$\text{Parallelism} = \frac{\text{Work}}{\text{Span}} \;(\text{upper-bound speedup})$$</div>
-<ul>
-<li>Work = sum of all strand times (one processor). Span = longest path = critical path = depth (infinite processors).</li>
-<li>DAG: nodes = strands (uninterrupted operations), edges = dependencies; no dependency → can run in parallel.</li>
-<li>Intel example: work 183 ms (25 strands), span 68 ms, parallelism 2.69 → no gain beyond ~3 processors.</li>
-<li>Q5: work 500, span 100, p = 5 → T = max(100, 100) = 100 ms; upper bound 5×; more processors → no gain.</li>
-</ul>
+<h3>Recipe 3 · The limit and the minimum time</h3>
+<ol class="steps">
+<li>Infinite processors → the parallel part takes ≈ 0, so the <b>minimum time = the serial time</b>.</li>
+<li>Maximum speedup = $1/(1-c)$ = total time ÷ serial time.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Three versions of the same question</div>
+<ol class="steps"><li><b>20 h, 1 h serial (pp. 11–12):</b> minimum 1 h; $c = 0.95$; max speedup $1/0.05 = 20$.</li>
+<li><b>50 h, 2.5 h serial (twin):</b> minimum 2.5 h; max speedup $50/2.5 = 20$.</li>
+<li><b>$c = 4/5$ (pp. 7–9):</b> serial 1/5 → max speedup 5. <b>95% parallel (p. 21):</b> "never better than 20×".</li></ol>
+<div class="verdict">Graph values (pp. 19–21): 25% parallel → 1.33, 50% → 2, 90% → 10, 95% → 20. Every curve flattens at $1/(1-c)$.</div></div>
 
-<h3>Energy &amp; memory</h3>
-<div class="formula">$$\text{Perf/Watt} = \frac{\text{FLOPS}}{\text{Watts}} \qquad B_c = \frac{B_e}{B_h}$$</div>
-<ul>
-<li>2.1 GFLOPS on 1 W → 2.1 GFLOPS/W. Titan: 8.2 MW. Faster but wasteful → impractical.</li>
-<li>Bandwidth = data rate processor ↔ RAM (GB/s). CPU 40–80 GB/s, GPU 200–300 GB/s.</li>
-<li>$B_c = 1$ → bandwidth fully used. GPUs need aligned data, regular access, uniform chunk sizes.</li>
-</ul>
+<h3>Recipe 4 · Amdahl backwards: what fraction may be sequential?</h3>
+<ol class="steps">
+<li>Set $1/S = (1-c) + c/p$, or use $c = \dfrac{1 - 1/S}{1 - 1/p}$ directly.</li>
+<li>Sequential fraction $= 1 - c$. Give both as percentages.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slide p. 18 and twins</div>
+<ol class="steps"><li><b>S = 80, p = 100:</b> $1/80 = 0.0125 = 1 - 0.99c$ → $0.99c = 0.9875$ → $c = 0.99747$ = <b>99.75%</b> parallel, <b>0.25%</b> sequential.</li>
+<li><b>S = 10, p = 20:</b> $c = 0.9/0.95 = 0.9474$ → 94.74% parallel, <b>5.26%</b> sequential.</li>
+<li><b>S = 5, p = 16:</b> $c = 0.8/0.9375 = 0.8533$ → at most <b>14.67%</b> sequential.</li></ol></div>
+
+<h3>Recipe 5 · "The boss wants k×. Who is right?" (pp. 22–23)</h3>
+<ol class="steps">
+<li>Compute $S_p$ on the given cores (Recipe 1).</li>
+<li>Compute the ceiling $1/(1-c)$. If the target is above the ceiling, it is impossible on <b>any</b> number of cores.</li>
+<li>Answer in one line: the friend is right, and say why, quoting both numbers.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slide case and a twin</div>
+<ol class="steps"><li><b>25% serial, 16 cores, target 5×:</b> $S = 1/(0.25 + 0.046875) = 1/0.296875 = 3.37$; ceiling $1/0.25 = 4 &lt; 5$ → <b>impossible</b>. The friend is right. Reaching 5× on 16 cores needs serial ≤ 14.67% (Recipe 4).</li>
+<li><b>20% serial, 32 cores, target 6×:</b> $S = 1/(0.2 + 0.025) = 4.44$; ceiling 5 &lt; 6 → impossible.</li></ol></div>
+
+<h3>Recipe 6 · Measured speedup and efficiency (L3)</h3>
+<ol class="steps">
+<li>$S = T_1 / T_p$ (sequential time ÷ parallel time).</li>
+<li>$E = S / p$; as a percentage, multiply by 100.</li>
+<li>Read it: $E = 1$ → perfect linear speedup ($S = p$); $E = 0.5$ → only half the potential benefit is realised; $E$ falls as $p$ grows (overhead, imbalance, serial part).</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Two measured runs</div>
+<p>120 s on 1 processor, 20 s on 8 → $S = 6$, $E = 6/8 = 0.75$. · 36 s on 1 thread, 12 s on 4 → $S = 3$, $E = 0.75$.</p></div>
+
+<h3>Recipe 7 · Work, span and minimum runtime</h3>
+<ol class="steps">
+<li><b>Work</b> $T(n,1)$ = add <b>all</b> strand times. <b>Span</b> $T(n,\infty)$ = the <b>longest</b> path from start to end (critical path = depth).</li>
+<li><b>Work law:</b> $T(n,p) \ge W/p$. <b>Span law:</b> $T(n,p) \ge \text{span}$. Minimum runtime = the <b>larger</b> of the two.</li>
+<li><b>Parallelism</b> = W ÷ span = upper bound on speedup. Best speedup on $p$ = $W / T(n,p) = \min(p,\ W/\text{span})$.</li>
+<li>Once $p$ is larger than the parallelism, the span dominates and more processors give no gain.</li>
+</ol>
+<table class="data"><thead><tr><th>Work</th><th>Span</th><th>$p$</th><th>$W/p$</th><th>Min runtime</th><th>Parallelism</th><th>Best speedup</th></tr></thead><tbody>
+<tr><td>500</td><td>100</td><td>5</td><td>100</td><td>100 ms</td><td>5</td><td>5 (slide Q5, p. 35)</td></tr>
+<tr><td>600</td><td>40</td><td>10</td><td>60</td><td>60 ms</td><td>15</td><td>10</td></tr>
+<tr><td>240</td><td>80</td><td>8</td><td>30</td><td>80 ms</td><td>3</td><td>3</td></tr>
+<tr><td>183</td><td>68</td><td>∞</td><td>—</td><td>68 ms</td><td>2.69</td><td>2.69 (Intel, pp. 30–34)</td></tr>
+</tbody></table>
+<div class="worked"><div class="worked-title">🧮 DAG: A(3) → {B(6)} and {C(2) → D(5)} → E(4)</div>
+<ol class="steps"><li><b>Work:</b> $3 + 6 + 2 + 5 + 4 = 20$ ms.</li>
+<li><b>Paths:</b> A→B→E = $3 + 6 + 4 = 13$; A→C→D→E = $3 + 2 + 5 + 4 = 14$ → <b>span = 14</b> ms.</li>
+<li><b>Parallelism:</b> $20/14 = 1.43$.</li></ol>
+<div class="verdict">Slide Q5 is "realistic" because span ≤ work (100 ≤ 500). With 10 processors: $\max(50, 100) = 100$ ms, no gain.</div></div>
+
+<h3>Energy and memory (pp. 36–41)</h3>
+<div class="grid two">
+<div class="tile"><h4>Performance per watt</h4>
+<div class="formula">$$\text{Perf/W} = \frac{\text{FLOPS}}{\text{Watts}}$$</div>
+<p>2.1 GFLOPS on 1 W → 2.1 GFLOPS/W (slide) · 500 GFLOPS on 250 W → 2 GFLOPS/W. Titan needs 8.2 MW. A faster system that wastes energy may not be practical; power is "HPC's biggest challenge".</p></div>
+<div class="tile"><h4>Memory bandwidth</h4>
+<div class="formula">$$B_c = \frac{B_e}{B_h}$$</div>
+<p>Data rate between processor and RAM, in GB/s. $B_e$ = measured, $B_h$ = hardware maximum. 48/80 = 0.6 · 200/250 = 0.8 · $B_c = 1$ → bandwidth fully used. CPU 40–80 GB/s, GPU 200–300 GB/s; GPUs need aligned data and regular access to reach it.</p></div>
+</div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>Plugging the <b>serial</b> fraction in as $c$. In the slides' formula $c$ is the <b>parallel</b> fraction.</li>
+<li>Dividing the serial part by $p$ as well. Only $c$ (or the parallel seconds) is divided.</li>
+<li>"More processors always help." Speedup flattens at $1/(1-c)$, and efficiency keeps falling.</li>
+<li>Work = <b>sum</b> of all strands; span = <b>longest path</b>. Do not swap them.</li>
+<li>Minimum runtime takes the <b>max</b> of the two bounds, not the min, and the span is never divided by $p$.</li>
+<li>Efficiency is a fraction (0–1), not a speedup. $E = 2.58/8 = 0.32$, not 2.58.</li>
+<li>A speedup above $p$ or above $1/(1-c)$ means an arithmetic error.</li>
+</ul></div>

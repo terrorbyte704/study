@@ -1,22 +1,68 @@
-<div class="grid two">
-<div class="tile"><h4>Parallel loops</h4><ul>
-<li>Goal: distribute work among threads sharing one address space (SMP).</li>
-<li><code>#pragma omp parallel for</code> = <code>parallel</code> { <code>omp for</code> } (fork team + split iterations).</li>
-<li><code>omp for</code> needs an existing parallel region; independent iteration sets; <b>implicit barrier</b> at the end.</li>
-<li>Output tracing: loop body → once per <b>iteration</b>; parallel region → once per <b>thread</b>; serial → once.</li>
-<li>No braces after <code>#pragma omp parallel</code> → region = next statement only.</li>
-<li>Order across threads is not guaranteed; order within one thread is.</li></ul></div>
-<div class="tile"><h4>Clauses</h4><ul>
-<li>Default: all variables <b>shared</b>, loop index <b>private</b>.</li>
-<li><code>private(v)</code>: one copy per thread (use for temporaries declared before the loop).</li>
-<li><code>nowait</code>: drop the end-of-loop barrier; only for independent loops.</li>
-<li>Nested parallel: optional; unsupported → inner loop serial. <code>omp_get_nested()</code>, <code>omp_set_nested(1)</code>.</li></ul></div>
-</div>
-<table class="compare"><thead><tr><th></th><th>static (default)</th><th>dynamic</th><th>guided</th></tr></thead><tbody>
-<tr><td>When assigned</td><td>before the loop, fixed</td><td>at runtime, next free chunk</td><td>at runtime, shrinking chunks</td></tr>
-<tr><td>Overhead</td><td>lowest</td><td>runtime cost per chunk</td><td>more complex than static</td></tr>
-<tr><td>Load balance</td><td>idle threads if work uneven</td><td>better</td><td>good for highly irregular</td></tr>
-<tr><td>Best for</td><td>predictable, even work</td><td>unpredictable work</td><td>highly imbalanced work</td></tr>
-<tr><td>Default chunk</td><td>N ÷ threads</td><td>1</td><td>large → small</td></tr>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> part of the MCQ/T-F 30, and half of the likely <b>static vs dynamic</b> essay (with L10). The instructor stressed OpenMP <b>"possible output"</b> tracing.</p>
+<ul>
+<li><b>Past final 220 (photo):</b> <code>#pragma omp parallel</code> { <code>#pragma omp for schedule(static, 6)</code> … } with 3 threads, 16 iterations → "potential v values?" → <b>5, 11, 15</b>. This is this lecture's "separate directives" form plus a schedule clause (Recipe 2).</li>
+<li><b>Past final 220 Q5 (L6 code, same counting skill):</b> <code>printf("This ")</code>; <code>parallel num_threads(2)</code> { "has " "camel " }; <code>single</code> "a hump" → <b>"This has camel has camel a hump"</b> (Recipe 1).</li>
+<li><b>Likely MCQ/T-F (slides):</b> loop index private, everything else shared by default · <code>nowait</code> removes the implied barrier, only for independent loops · nested parallelism optional (unsupported → inner loop serial) · default schedule = static · dynamic default chunk = 1.</li>
+</ul></div>
+
+<h3>Recipe 1 · Count the lines of a "possible output" question</h3>
+<ol class="steps">
+<li><b>Serial code</b> (outside any region) → printed <b>once</b>.</li>
+<li><b>Body of a <code>parallel for</code> / <code>omp for</code></b> → once per <b>iteration</b> (the iterations are shared out, not repeated).</li>
+<li><b>Body of a plain <code>#pragma omp parallel</code></b> → once per <b>thread</b>.</li>
+<li><b>Braces decide the region:</b> without <code>{ }</code> the pragma owns only the <b>next statement</b>; with braces, the whole block.</li>
+<li><b>Order:</b> lines of different threads may interleave in any order; inside one thread the order is kept. The loop's implied barrier means nothing after the loop starts before every thread has finished.</li>
+</ol>
+<table class="data"><thead><tr><th>Slide code (8 threads on the author's PC)</th><th>Lines printed (verified with gcc, 8 threads)</th></tr></thead><tbody>
+<tr><td>p. 8: <code>parallel for</code>, i = 1 … 12, "Hello World!"</td><td>12 (iterations, whatever the thread count)</td></tr>
+<tr><td>p. 9: loop "No more Children!" · "Done" · <code>parallel</code> <b>without braces</b> "....1" · "...2"</td><td>12 · 1 · <b>8</b> · <b>1</b></td></tr>
+<tr><td>p. 10: same, but <code>parallel { "....1" "...2" }</code></td><td>12 · 1 · <b>8</b> · <b>8</b> (1/2 lines interleaved; each thread prints its 1 before its 2)</td></tr>
+<tr><td>220 Q5: "This " · <code>parallel num_threads(2)</code> { "has " "camel " } · <code>single</code> "a hump"</td><td>This ×1 · has ×2 · camel ×2 · a hump ×1 → C) "This has camel has camel a hump"</td></tr>
 </tbody></table>
-<p><b>static, chunk:</b> chunk number = ⌊i ÷ chunk⌋, thread = chunk number mod T. Slide: N=12, chunk 3, 4 threads → T0 0–2, T1 3–5, T2 6–8, T3 9–11.</p>
+<p class="muted">In Q5 the <code>single</code> sits after the region closes, so it runs on the one remaining thread: "a hump" appears once. A strict reading would also allow "This has has camel camel a hump" (interleaving), but that is not among the options.</p>
+
+<h3>Recipe 2 · Which thread gets which iterations (static)</h3>
+<ol class="steps">
+<li><b>No schedule clause</b> → static: each thread gets a <b>contiguous</b> block in thread order, sizes as equal as possible (p. 13).</li>
+<li><b><code>schedule(static, chunk)</code></b> → cut into chunks of <code>chunk</code>, deal them round-robin T0, T1, …: $\text{thread}(i) = \lfloor i/\text{chunk} \rfloor \bmod T$.</li>
+<li><b>dynamic / guided</b> → the chunks are the same idea, but the thread ids are decided at runtime: never "predict" ids, only the chunk boundaries.</li>
+</ol>
+<table class="data"><thead><tr><th>Case</th><th>T0</th><th>T1</th><th>T2</th><th>T3</th></tr></thead><tbody>
+<tr><td>p. 3: i = 1 … 999 (first = 1, size = 1000), 4 threads</td><td>1–250</td><td>251–500</td><td>501–750</td><td>751–999</td></tr>
+<tr><td>p. 19: static, 3 · N = 12 · 4 threads</td><td>0–2</td><td>3–5</td><td>6–8</td><td>9–11</td></tr>
+<tr><td>220: static, 6 · N = 16 · 3 threads</td><td>0–5</td><td>6–11</td><td>12–15</td><td>—</td></tr>
+<tr><td>static (default) · N = 10 · 4 threads, L7 rule</td><td>3</td><td>3</td><td>2</td><td>2</td></tr>
+</tbody></table>
+<div class="callout warn"><div class="callout-title">⚠️ The two slide decks disagree on the static default</div><p>Lecture 7 (p. 17) says the default static chunk is N ÷ T "as evenly as possible"; Lecture 10 (p. 23) says $\lceil N/T \rceil$. When T divides N evenly (e.g. 12 iterations on 4 threads → 3 each) both give the same answer, which is what an exam question will most likely use. If it does not divide evenly (10 iterations on 4 threads), "as evenly as possible" gives 3, 3, 2, 2 and $\lceil N/T \rceil$ gives 3, 3, 3, 1: quote the rule from the lecture the question comes from.</p></div>
+<p><b>Slide outputs pp. 20–21</b> (N = 12, chunk 3, 4 threads): dynamic → T0 0–2, T1 3–5, T0 6–8 (finished first), T1 9–11. Guided → T0 0–2, T1 3–5, T0 6–7, T1 8–9, T0 10, T1 11 (chunks shrink 3, 3, 2, 2, 1, 1). <span class="muted">L10 p. 23 calls the guided number a <b>minimum</b>, so treat p. 21 as an illustration of shrinking chunks; a gcc run of the same code gave four chunks of 3.</span></p>
+
+<h3>Directives and clauses</h3>
+<table class="compare"><thead><tr><th>Directive / clause</th><th>What it does</th><th>Remember</th></tr></thead><tbody>
+<tr><td><code>#pragma omp parallel</code> + <code>#pragma omp for</code></td><td>parallel creates the team; for splits the loop among it</td><td><code>omp for</code> only shares work if a region already exists</td></tr>
+<tr><td><code>#pragma omp parallel for</code></td><td>Both in one line</td><td>Same result as the two-directive form</td></tr>
+<tr><td>Implied barrier</td><td>All threads wait at the end of the work-sharing loop</td><td>Independent iteration sets per thread</td></tr>
+<tr><td><code>private(v)</code></td><td>Separate memory location per thread</td><td>Default: all <b>shared</b> except the loop index; use it for temporaries declared <b>before</b> the loop (<code>i2 = 2*i</code>)</td></tr>
+<tr><td><code>nowait</code></td><td>Removes the barrier at the end of an <code>omp for</code></td><td>Only if the loops are independent (loop 2 must not read loop 1's results)</td></tr>
+<tr><td><code>schedule(kind[, chunk])</code></td><td>How iterations are divided</td><td>static (default) / dynamic / guided</td></tr>
+<tr><td>Nested parallelism</td><td>A parallel construct inside another</td><td>Supported but not required; unsupported → inner loop serial; <code>omp_get_nested()</code>, <code>omp_set_nested(1)</code></td></tr>
+</tbody></table>
+
+<h3>schedule kinds (pp. 13–17)</h3>
+<table class="compare"><thead><tr><th></th><th>static (default)</th><th>dynamic</th><th>guided</th></tr></thead><tbody>
+<tr><td>When assigned</td><td>Before the loop starts; fixed; each thread knows its iterations</td><td>At runtime: the next available chunk goes to a thread as soon as it finishes</td><td>At runtime, progressively smaller chunks (large first)</td></tr>
+<tr><td>Overhead</td><td>Lowest (no runtime assignment)</td><td>Runtime cost for every hand-out</td><td>More complex than static</td></tr>
+<tr><td>Load balance</td><td>Uneven work → early finishers stay idle</td><td>Better: early finishers pick up more work</td><td>Avoids idle threads near the end; can beat dynamic on highly irregular work</td></tr>
+<tr><td>Best for</td><td>Predictable, evenly distributed work</td><td>Unpredictable or irregular work</td><td>Highly imbalanced work</td></tr>
+<tr><td>Default chunk</td><td>N ÷ T (as evenly as possible)</td><td><b>1</b></td><td>Starts large, decreases over time</td></tr>
+</tbody></table>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>"<code>parallel for</code> prints the body threads × iterations times." No: once per <b>iteration</b>.</li>
+<li>A <code>#pragma omp parallel</code> without braces covers <b>one</b> statement (p. 9: "...2" once, not 8 times).</li>
+<li>The thread count (8 on the slide) depends on the machine; "can be different on yours".</li>
+<li>"Dynamic has lower overhead than static." It is the opposite.</li>
+<li>"<code>nowait</code> is always safe." Only when the following code does not need the loop's results.</li>
+<li>"The loop index must be listed in <code>private</code>." It is private automatically; other temporaries declared outside are not.</li>
+<li>The p. 18 text says "chunk size of 5", but the code and results use <b>3</b>.</li>
+</ul></div>

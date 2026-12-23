@@ -1,48 +1,82 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p>The 220 "What comes in Final" file has <b>no question taken from L3</b>. Expect MCQ / T-F (30-mark part) on: why chips went multicore, the goals of parallelism, ILP / data / task parallelism, shared vs distributed vs hybrid memory, and cache coherence vs bandwidth. The professor said to <b>practise speedup and efficiency</b>. Those formulas start here and are reused with Amdahl's law in L11, so learn the recipe below.</p></div>
+
 <div class="grid two">
 <div class="tile"><h4>Why parallel (3.1)</h4><ul>
-<li>Smaller transistors → faster → more power → more heat → <b>unreliable</b>.</li>
-<li>Clock speed stalled (overheating) → manufacturers went <b>multicore</b>.</li>
-<li><b>End of the free lunch</b>: apps no longer speed up automatically; must be rewritten.</li>
-<li>Serial programs don't benefit (most cases). Moore's law: slowing; quantum as alternative.</li></ul></div>
+<li>Physics chain: smaller transistors → faster → <b>more power</b> → <b>more heat</b> → <b>unreliable</b>.</li>
+<li>Clock speed can't rise without overheating, so manufacturers went <b>multicore</b>. Transistor counts still grow (Moore's law, 1965), but it is slowing. Quantum computing is a possible future.</li>
+<li><b>End of the free lunch</b>: applications no longer speed up automatically with the clock rate. They must be rewritten in parallel. Serial programs don't benefit (in most cases).</li>
+</ul></div>
 <div class="tile"><h4>Goals of parallelism (3.2)</h4><ul>
-<li>Main: performance (time / throughput), governed by Amdahl's law.</li>
-<li>Power: 4N units at F/4 &lt; N units at F.</li>
-<li>Cost efficiency, scalability, less complexity (N simple units).</li>
-<li>Dependability: redundant execution in space.</li></ul></div>
+<li><b>Main goal: performance</b> (lower execution time or higher throughput). Governed by Amdahl's law (L11).</li>
+<li><b>Power</b>: 4N units at F/4 use less power than N units at F, for the same work ($4N \times F/4 = N \times F$).</li>
+<li>Cost efficiency, scalability, less complexity: N simple units are easier to build than one equally fast unit.</li>
+<li><b>Dependability</b>: redundant execution in space.</li>
+</ul></div>
 </div>
-<table class="compare"><thead><tr><th>Type</th><th>Parallel unit</th><th>Exploited by</th></tr></thead><tbody>
-<tr><td>Instruction-level</td><td>instructions of the <b>same</b> stream</td><td>pipelining, out-of-order, speculative, VLIW</td></tr>
+
+<table class="compare"><thead><tr><th>Type (p. 11–12)</th><th>What runs in parallel</th><th>Exploited by</th></tr></thead><tbody>
+<tr><td>Bit-level</td><td>many bits of one word</td><td>wide adders (64-bit)</td></tr>
+<tr><td>Instruction-level (ILP)</td><td>instructions of the <b>same</b> stream</td><td>pipelining, out-of-order, speculative execution, VLIW</td></tr>
 <tr><td>Data</td><td>pieces of data</td><td>SIMD: vector / array processing</td></tr>
 <tr><td>Task</td><td><b>separate</b> instruction streams (threads)</td><td>multithreading, multiprocessing</td></tr>
-<tr><td>Bit-level</td><td>multiple bits</td><td>wide words</td></tr>
 </tbody></table>
-<table class="compare"><thead><tr><th>Creating tasks</th><th>Notes</th></tr></thead><tbody>
-<tr><td>Partition one problem — explicit (parallel programming)</td><td>easy when tasks are natural (web/DB queries); hard when boundaries unclear</td></tr>
-<tr><td>Partition one problem — implicit (thread-level speculation)</td><td>split a single thread speculatively</td></tr>
-<tr><td>Run many independent processes</td><td>easy (batch, users, cloud) but no speedup of a single task</td></tr>
+<table class="compare"><thead><tr><th>Creating tasks (p. 10)</th><th>How / easy when</th><th>Limitation</th></tr></thead><tbody>
+<tr><td>Explicit split</td><td>parallel programming of one problem; easy when tasks are natural (web / DB queries)</td><td>hard when task boundaries are unclear</td></tr>
+<tr><td>Implicit split</td><td>thread-level speculation: hardware or compiler splits a single thread speculatively</td><td>guesses can be wrong and must be redone</td></tr>
+<tr><td>Many processes</td><td>run many independent tasks: batch jobs, many users, cloud</td><td>does <b>not</b> speed up a single task</td></tr>
 </tbody></table>
+
 <div class="grid two">
 <div class="tile"><h4>Processors (3.3)</h4><ul>
-<li>CPU: balance of performance/power; coordination &amp; scheduling.</li>
-<li>GPU: many simple cores (GTX 680 = 1536 CUDA cores); data crunching; thousands of threads; desktop cost.</li>
-<li>FPGA: customized → power-efficient. Clusters.</li>
-<li>GPU born from science (supercomputers) + video games (graphics accelerator).</li></ul></div>
+<li><b>CPU</b>: a few complex superscalar cores. Balances performance and power. Does coordination and scheduling.</li>
+<li><b>GPU</b>: many simple cores (GTX 680 = 1536 CUDA cores) and thousands of threads. Data crunching at the price of a desktop. Born from two needs: <b>science</b> (supercomputers) and <b>video games</b> (graphics accelerators).</li>
+<li><b>FPGA</b>: customized for one task, so very power-efficient.</li>
+<li>In HPC, CPUs schedule and coordinate while GPUs crunch the data.</li>
+</ul></div>
 <div class="tile"><h4>Architectures (3.4)</h4><ul>
-<li>Single-core: 1 instruction stream. Multi-core: many cores on 1 chip, shared memory/L3. Multiprocessor: many physical processors.</li>
-<li>Core → chip (≤64 cores) → node (2 sockets + memory + I/O) → supercomputer (many nodes + network + storage).</li>
-<li>Shared-memory challenges: <b>cache coherence (MESI)</b>, <b>memory bandwidth</b>.</li></ul></div>
+<li>Single-core: one stream. Multi-core: many cores on <b>one chip</b>, sharing memory and L3 (each core has its own L1/L2). Multiprocessor: many <b>physical processors</b>, tightly or loosely coupled.</li>
+<li>Hierarchy: core → chip → node (2 sockets + memory) → supercomputer (nodes + network + storage).</li>
+<li>Two shared-memory challenges: <b>cache coherence</b> (MESI = Modified, Exclusive, Shared, Invalid) and <b>memory bandwidth</b> (too many cores → stalls).</li>
+</ul></div>
 </div>
 <table class="compare"><thead><tr><th></th><th>Shared memory (tightly coupled)</th><th>Distributed memory (loosely coupled)</th><th>Hybrid</th></tr></thead><tbody>
-<tr><td>Memory</td><td>same memory for all</td><td>own memory per processor, network</td><td>shared nodes on a network</td></tr>
-<tr><td>Issues</td><td>coherence, bandwidth; fast shared access</td><td>no coherence; message passing (MPI)</td><td>most "distributed" systems</td></tr>
-<tr><td>Examples</td><td>laptops, desktops, smartphones</td><td>cloud, distributed rendering</td><td>networked multi-core PCs</td></tr>
+<tr><td>Memory</td><td>all processors use the same memory</td><td>each processor has its own memory, joined by a network</td><td>shared-memory nodes on a network</td></tr>
+<tr><td>Sharing data</td><td>directly through memory (fast)</td><td>message passing (MPI)</td><td>both</td></tr>
+<tr><td>Coherence?</td><td><b>yes</b>, plus bandwidth issues</td><td><b>not needed</b></td><td>inside the nodes</td></tr>
+<tr><td>Examples</td><td>laptops, desktops, smartphones</td><td>cloud, distributed rendering</td><td>networked multi-core PCs; most "distributed" systems</td></tr>
 </tbody></table>
-<h4>Performance formulas (3.5)</h4>
-<div class="formula">$$ \text{Speedup} = \frac{T_{\text{sequential}}}{T_{\text{parallel}}} \qquad \text{Efficiency} = \frac{\text{Speedup}}{\text{Number of threads}} $$</div>
-<div class="formula">$$ \text{FLOPS}_{\text{system}} = \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} \times \frac{\text{cores}}{\text{node}} \times \frac{\text{nodes}}{\text{system}}, \qquad \text{FLOPS}_{\text{HPC}} = \text{racks} \times \text{FLOPS}_{\text{system}} $$</div>
-<ul>
-<li>Speedup steps: run sequential (no <code>#pragma omp parallel</code>), run parallel, compare. Use best-known algorithm on each system.</li>
-<li>Efficiency 0–1: 1 = fully used; 0.5 = half the benefit; &lt; 1 due to communication overhead or load imbalance.</li>
-<li>Scalability: run with 1, 2, 4, 8 threads; good = efficiency barely drops. <b>Strong scaling</b> = fixed problem size. Limits: fine-grained communication overhead, high data dependency.</li>
-<li>Metric list: speedup, efficiency, scalability, load balancing, communication overhead/latency/bandwidth (MPI), Amdahl, Gustafson, overhead, throughput, FLOPs, power (perf-per-watt, DVFS).</li>
-</ul>
+
+<h3>Performance metrics (3.5)</h3>
+<div class="formula">$$ \text{Speedup} = \frac{T_{\text{sequential}}}{T_{\text{parallel}}} \qquad\qquad \text{Efficiency} = \frac{\text{Speedup}}{\text{Number of threads}} $$</div>
+<p>$T_{\text{sequential}}$ = time on 1 processor (run without <code>#pragma omp parallel</code>). $T_{\text{parallel}}$ = time on N processors. Efficiency runs from 0 to 1: 1 means every thread is fully used, 0.5 means half the potential, and below 1 comes from communication overhead or load imbalance. To be fair, use the best-known algorithm on each system.</p>
+<ol class="steps">
+<li>Write down $T_{seq}$, $T_{par}$ and $N$.</li>
+<li>Speedup = $T_{seq} / T_{par}$ (above 1 means the parallel version is faster).</li>
+<li>Efficiency = speedup ÷ N. Give it as a decimal <b>and</b> a %.</li>
+<li>Interpret it: compare with the ideal (speedup = N, efficiency = 1).</li>
+</ol>
+<div class="grid two">
+<div class="worked"><div class="worked-title">🧮 Speedup &amp; efficiency</div>
+<ol class="steps"><li>12 s sequential, 4 s on 4 threads.</li><li>Speedup $= 12/4 = 3$.</li><li>Efficiency $= 3/4 = 0.75$ (75 %).</li></ol>
+<div class="verdict">25 % of the threads' potential is lost (overhead, imbalance).</div></div>
+<div class="worked"><div class="worked-title">🧮 Strong-scaling table (fixed problem size)</div>
+<table class="data"><thead><tr><th>Threads</th><th>Time</th><th>Speedup</th><th>Efficiency</th></tr></thead><tbody>
+<tr><td>1</td><td>40</td><td>1.00</td><td>1.00</td></tr><tr><td>2</td><td>21</td><td>1.90</td><td>0.95</td></tr><tr><td>4</td><td>11</td><td>3.64</td><td>0.91</td></tr><tr><td>8</td><td>6.5</td><td>6.15</td><td>0.77</td></tr></tbody></table>
+<div class="verdict">The speedup rises but the efficiency falls, so the program is scaling worse.</div></div>
+</div>
+<p><b>Scalability</b>: run with 1, 2, 4, 8 threads. Good scaling means the efficiency barely drops. <b>Strong scaling</b> = the problem size stays fixed. What limits it: fine-grained communication overhead and high data dependency. Speedup is "how much faster"; scalability is "how well it improves as resources are added".</p>
+
+<div class="formula">$$ \text{FLOPS}_{\text{system}} = \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} \times \frac{\text{cores}}{\text{node}} \times \frac{\text{nodes}}{\text{system}} \qquad \text{FLOPS}_{\text{HPC}} = \text{racks} \times \text{FLOPS}_{\text{system}} $$</div>
+<div class="worked"><div class="worked-title">🧮 FLOPS chain: peak, theoretical</div>
+<ol class="steps"><li>Core: $16 \times 2.5 \times 10^9 = 40$ GFLOPS.</li><li>Node (8 cores): $40 \times 8 = 320$ GFLOPS.</li><li>System (100 nodes): $320 \times 100 = 32{,}000$ GFLOPS $= 32$ TFLOPS.</li><li>4 racks: $4 \times 32 = 128$ TFLOPS.</li></ol></div>
+<p class="muted">Metric list (p. 28): speedup, efficiency, scalability, FLOPs. Later lectures: Amdahl, Gustafson, load balancing, overhead, throughput. MPI-specific: communication overhead, latency, bandwidth. Power: performance-per-watt, FLOPs-per-watt, DVFS.</p>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>Speedup = sequential ÷ parallel (don't invert it). Efficiency divides by the <b>number of threads</b>, not by time.</li>
+<li>ILP = the same stream. Task = separate streams. SIMD / vector work is <b>data</b> parallelism.</li>
+<li>Distributed memory needs <b>no</b> cache coherence (it uses MPI). Laptops are shared-memory examples, the cloud is distributed.</li>
+<li>Running many independent processes raises throughput but does not speed up a single task.</li>
+<li>The clock stalled, not the transistor count. Multicore does not speed up serial code automatically.</li>
+<li>FLOPS is a peak, theoretical measure. Strong scaling keeps the problem size <b>constant</b>.</li>
+</ul></div>
