@@ -444,7 +444,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
       if (!qs.length) return "";
       const n = Math.min(QMAX, qs.length);
       return `<div class="sub-qs no-print"><div class="sub-qs-head"><b>🧪 Concept check · ${esc(s.id)}</b>
-          <span class="faint qs-pos">${n > 1 ? `1 / ${n}` : "1 question"}${qs.length > QMAX ? ` (of ${qs.length})` : ""}</span><span class="spacer"></span>
+          <span class="faint qs-pos">${n > 1 ? `Card 1 of ${n}` : "1 question"}</span><span class="qs-done"></span>${qs.length > QMAX ? `<span class="faint">(showing ${QMAX} of ${qs.length})</span>` : ""}<span class="spacer"></span>
           ${n > 1 ? `<button class="btn small" data-qs="-1" title="Previous question">◀</button><button class="btn small" data-qs="1" title="Next question">▶</button>` : ""}
           ${qs.length > QMAX ? `<a class="btn small" href="#/practice/${lec.id}/${s.id}">All ${qs.length} →</a>` : ""}</div>
         <div class="qstrip${n === 1 ? " one" : ""}">${qs.slice(0, QMAX).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div></div>`;
@@ -482,14 +482,23 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     const art = $("#article");
     enhance(art, D);
     $$(".sub-qs", art).forEach((box) => {
-      const strip = $(".qstrip", box), pos = $(".qs-pos", box), cards = $$(".qcard", strip);
+      const strip = $(".qstrip", box), pos = $(".qs-pos", box), doneEl = $(".qs-done", box);
+      /* answered count: separate from the scroll position so "Card 3 of 7" is never read as progress */
+      const count = () => {
+        const cs = $$(".qcard", strip), a = cs.filter((c) => { const st = $(".qstatus", c); return st && !/Unanswered/.test(st.textContent); }).length;
+        doneEl.className = "qs-done" + (a === cs.length ? " all" : "");
+        doneEl.textContent = a === cs.length ? `✅ All ${cs.length} answered` : `${a} / ${cs.length} answered`;
+      };
+      count();
+      strip.addEventListener("click", () => setTimeout(count, 0));
+      strip.addEventListener("keyup", (e) => { if (e.key === "Enter") setTimeout(count, 0); });
+      const cards = $$(".qcard", strip);
       if (cards.length < 2) return;
       const step = () => (cards[1].offsetLeft - cards[0].offsetLeft) || strip.clientWidth;
       $$("[data-qs]", box).forEach((b) => (b.onclick = () => strip.scrollBy({ left: +b.dataset.qs * step(), behavior: "smooth" })));
-      const tail = pos.textContent.replace(/^\d+ \/ \d+/, "");
       strip.addEventListener("scroll", () => {
         const k = Math.min(cards.length - 1, Math.round(strip.scrollLeft / step()));
-        pos.textContent = `${k + 1} / ${cards.length}${tail}`;
+        pos.textContent = `Card ${k + 1} of ${cards.length}`;
       }, { passive: true });
     });
     $$(".sub-body", art).forEach((sb) => addSectionBookmarks(sb, "sec", lec, sb.dataset.sub));
