@@ -1,37 +1,114 @@
-<div class="grid two">
-<div class="tile"><h4>11.1 · Foundations, History &amp; Fuzzy vs. Probability</h4><ul>
-<li><b>Fuzzy Logic:</b> Extension of ordinary logic (fuzzy propositional &amp; predicate logic) for reasoning about <b>vagueness / notions that cannot be defined precisely</b>.</li>
-<li><b>Ordered-pair definition:</b> $A = \{(x, \mu_A(x)) \mid x \in X\}$. A fuzzy set is <b>totally characterized by its membership function (MF)</b>.</li>
-<li><b>History:</b> <b>1965</b> Lotfi A. Zadeh (<i>Fuzzy Sets</i>, UC Berkeley) · <b>1972</b> Toshiro Terano (Japan) · <b>1974</b> Mamdani &amp; Assilian (steam engine) · <b>1980</b> F.L. Smidth &amp; Co. (cement kiln).</li>
-<li><b>Fuzzy vs. Probability:</b> <b>Fuzzy</b> = degree of truth / belonging (<i>"how much?"</i>, e.g. <i>"a few tanks"</i>, Bill Tall $= 0.80$). <b>Probability</b> = chance / event uncertainty (<i>"how likely?"</i>, e.g. <i>"may be two tanks"</i>, $70\%$ chance Bill is Tall).</li>
-<li><b>Linguistic variables:</b> Words (<i>cold, warm, hot</i>) mapped to numbers in $[0, 1]$ by MFs.</li>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> fuzzy logic is half of <b>CLO 3 (5 marks, shared with data science from L12)</b>. Every past paper has it: expect <b>1–3 MCQs plus one membership calculation or short essay</b>.</p>
+<ul>
+<li><b>Calculation:</b> the "WARM" triangle (18, 25, 30) is drawn as a figure. Compute $\mu(10)$ and $\mu(28)$ (past 223 Q31).</li>
+<li><b>MCQs:</b> a fuzzy set is totally characterised by its <b>membership function</b> (2023 Q5, Q&amp;A quiz p. 19). A fuzzy relation is expressed on a scale <b>0 to 1, including 0 and 1</b> (2023 Q6, Q&amp;A p. 20). Fuzzy is like Boolean logic in that <b>Boolean results can be returned by fuzzy logic</b> (2023 Q7, Q&amp;A p. 21). Fuzzy logic suits <b>notions that cannot be defined precisely</b> (Q&amp;A p. 18).</li>
+<li><b>Essays (2024):</b> compare crisp and fuzzy (Essay 4). Give a fuzzy application in medicine (Essay 5; the recall notes this answer is not on the slides, so you have to reason it out).</li>
+<li><b>Older final</b> ("Final AI" recall): <b>draw the complement of a membership function</b>.</li>
 </ul></div>
-<div class="tile"><h4>11.2 · Membership Functions &amp; Fuzzy Operations (Memorize!)</h4>
-<p><b>Range:</b> Crisp $f_A: X \to \{0, 1\}$ vs. Fuzzy $\mu_A: X \to [0, 1]$ (<b>including $0$ and $1$</b>). X-axis = Universe of Discourse; Y-axis = Membership Value.</p>
-<p><b>Triangular MF $(a, b, c)$:</b> $0$ ($x \le a$ or $x \ge c$), $\dfrac{x-a}{b-a}$ ($a \le x \le b$), $\dfrac{c-x}{c-b}$ ($b \le x \le c$).</p>
-<p><b>Trapezoidal MF $(a, b, c, d)$:</b> $0$ ($x \le a$ or $x \ge d$), $\dfrac{x-a}{b-a}$ ($a \le x \le b$), $1$ ($b \le x \le c$), $\dfrac{d-x}{d-c}$ ($c \le x \le d$).</p>
-<p><b>Common shapes:</b> Triangular, Trapezoidal, Gaussian, Sigmoid, Bell-shaped, Polynomial, Piecewise Linear, Custom (Triangular &amp; Trapezoidal are simplest to calculate/adjust).</p>
-<p><b>Fuzzy vs. Boolean:</b> Same results as Boolean logic when values are only $0$ or $1$. Operations: $\text{AND} = \min(\mu_A,\mu_B)$, $\text{OR} = \max(\mu_A,\mu_B)$, $\text{NOT} = 1 - \mu_A(x)$.</p></div>
-</div>
 
-<table class="compare"><thead><tr><th>11.3 · FLS Stage / Component</th><th>Input $\to$ Output</th><th>Key Role &amp; Formula</th></tr></thead><tbody>
-<tr><td><b>Knowledge Base</b></td><td>Database + Rule Base</td><td><b>Database</b> stores Membership Functions; <b>Rule Base</b> stores IF–THEN rules.</td></tr>
-<tr><td><b>1. Fuzzification (Fuzzifier)</b></td><td>Crisp Input $\to$ Fuzzy Input</td><td>Converts exact input (e.g. $28^\circ\text{C}$) into membership values ($\text{Cold } 0.0, \text{Warm } 0.7, \text{Hot } 0.2$).</td></tr>
-<tr><td><b>2. Fuzzy Inference (FIS)</b></td><td>Fuzzy Input $\to$ Fuzzy Output</td><td>Applies IF–THEN rules to find rule activation strengths ($\text{Low } 0.0, \text{Med } 0.7, \text{High } 0.2$).</td></tr>
-<tr><td><b>3. Defuzzification (Defuzzifier)</b></td><td>Fuzzy Output $\to$ Crisp Output</td><td><b>Weighted-Average Method:</b> $P = \dfrac{\sum w_i v_i}{\sum w_i} = \dfrac{0.0(20)+0.7(50)+0.2(90)}{0.0+0.7+0.2} = 58.9\% \approx 59\%$.</td></tr>
+<h3>📐 Formulas and definitions (no formula sheet)</h3>
+<div class="grid two">
+<div class="tile"><h4>Sets and membership</h4><ul>
+<li>Fuzzy set: $A=\{(x,\mu_A(x))\mid x\in X\}$. $X$ is the <b>universe of discourse</b> (the x-axis). $\mu_A$ is the <b>membership function</b> (y-axis) and <b>totally characterises</b> $A$.</li>
+<li><b>Crisp:</b> $f_A:X\to\{0,1\}$. <b>Fuzzy:</b> $\mu_A:X\to[0,1]$, with the endpoints included. 1 = fully in the set, 0 = not in it, in between = partly in it.</li>
+<li>Overlapping memberships need <b>not</b> sum to 1 (170 cm: short 0, average 0.5, tall 0).</li>
+<li>MF shapes: triangular, trapezoidal, Gaussian, sigmoid, bell, polynomial, piecewise linear, custom. Triangles and trapezoids are used most because they are <b>simple to calculate and easy to adjust</b>. The shape is a design choice.</li>
+</ul></div>
+<div class="tile"><h4>Operators and output</h4>
+<div class="formula">$$\mu_{A\cap B}=\min(\mu_A,\mu_B)\qquad \mu_{A\cup B}=\max(\mu_A,\mu_B)\qquad \mu_{\bar A}=1-\mu_A$$</div>
+<div class="formula">$$P=\frac{\sum_i w_i\,v_i}{\sum_i w_i}$$</div>
+<p>$w_i$ = firing (activation) strength of output set $i$. $v_i$ = that set's representative crisp value. $P$ = the crisp output. This <b>weighted average is the only defuzzification method the slides teach</b>; centroid is not taught.</p></div>
+</div>
+<div class="formula">$$\mu_{\text{tri}}(x;a,b,c)=\begin{cases}0 & x\le a \text{ or } x\ge c\\ \dfrac{x-a}{b-a} & a\le x\le b\\ \dfrac{c-x}{c-b} & b\le x\le c\end{cases}$$</div>
+<div class="formula">$$\mu_{\text{trap}}(x;a,b,c,d)=\begin{cases}0 & x\le a \text{ or } x\ge d\\ \dfrac{x-a}{b-a} & a\le x\le b\\ 1 & b\le x\le c\\ \dfrac{d-x}{d-c} & c\le x\le d\end{cases}$$</div>
+<p><b>Parameters:</b> $a$ = start (μ = 0). $b$ = peak, or the start of the plateau. $c$ = end (triangle), or the end of the plateau (trapezoid). $d$ = end (μ = 0).</p>
+
+<h3>🧮 Recipe 1: membership value from a graph or formula</h3>
+<ol class="steps">
+<li>Read the breakpoints off the axis: where μ leaves 0, where it reaches 1, where it leaves 1, and where it returns to 0.</li>
+<li>Find the <b>region</b> containing $x$: outside, rising edge, plateau or peak, or falling edge. <b>Do this before substituting.</b></li>
+<li>Rising edge: $\dfrac{x-\text{start}}{\text{top}-\text{start}}$. Falling edge: $\dfrac{\text{end}-x}{\text{end}-\text{top}}$. Outside = 0. Plateau = 1.</li>
+<li>Write the fraction, the value, and the meaning, e.g. "0.4, i.e. 40 % warm". Sanity check: $0\le\mu\le1$, and $\mu = 1$ exactly at the peak.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Past 223 Q31: WARM triangle $a=18$, $b=25$, $c=30$</div>
+<ol class="steps">
+<li>$x=10$: since $10\le a=18$, the point is outside the triangle → $\mu(10)=0$.</li>
+<li>$x=28$: since $25\le28\le30$, it is on the falling edge → $\mu(28)=\dfrac{30-28}{30-25}=\dfrac25=0.4$.</li>
+</ol>
+<div class="verdict">μ_warm(10) = 0 · μ_warm(28) = 0.4</div></div>
+<table class="compare"><thead><tr><th>MF</th><th>Shape and computation</th><th>Result</th></tr></thead><tbody>
+<tr><td>Young</td><td>1 up to age 20, falls to 0 at 30 (p. 11). $\mu(25)=\dfrac{30-25}{30-20}=\dfrac{5}{10}$</td><td><b>0.5</b></td></tr>
+<tr><td>Tall</td><td>0 at 155 cm, rises to 1 at 205 cm (p. 16). $\mu(175)=\dfrac{175-155}{205-155}=\dfrac{20}{50}$</td><td><b>0.4</b></td></tr>
+<tr><td>Tall table</td><td>Same ramp (p. 15): John 198 → 43/50 · Tom 180 → 25/50 · David 179 → 24/50</td><td>0.86 · 0.50 · 0.48</td></tr>
+<tr><td>Trapezoid</td><td>(16, 20, 26, 30): $x=18$ rising, $2/4$ · $x=23$ plateau · $x=29$ falling, $1/4$</td><td>0.5 · 1 · 0.25</td></tr>
+<tr><td>Aggressive</td><td>Read off the graph at −0.25 (p. 32)</td><td>Meek 0.5 · Medium 0.5 · Aggr. 0</td></tr>
 </tbody></table>
 
+<h3>🧮 Recipe 2: AND, OR, NOT and drawing the complement</h3>
+<ol class="steps">
+<li>AND (intersection) = <b>min</b>, the lower curve. OR (union) = <b>max</b>, the upper envelope. NOT = $1-\mu$.</li>
+<li><b>To draw NOT A:</b> flip the curve vertically. Where $\mu_A=1$, draw 0. Where $\mu_A=0$, draw 1. A triangle becomes a "V" that sits at 1 everywhere outside $[a, c]$.</li>
+<li>With only 0 and 1 as inputs, min, max and $1-\mu$ give exactly the Boolean AND, OR and NOT. That is why "fuzzy logic can return Boolean results".</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 $\mu_A=0.7$, $\mu_B=0.4$</div>
+<div class="verdict">A AND B = min = 0.4 · A OR B = max = 0.7 · NOT A = 1 − 0.7 = 0.3</div></div>
+
+<h3>🧮 Recipe 3: fuzzy logic system end to end (fuzzify → rules → weighted average)</h3>
+<ol class="steps">
+<li><b>Crisp input</b>, e.g. 28 °C.</li>
+<li><b>Fuzzification</b> (crisp → fuzzy): use the MFs (stored in the <b>database</b>) to get each input's membership in each set.</li>
+<li><b>Inference</b>: apply the IF–THEN rules (stored in the <b>rule base</b>). The firing strength of a one-condition rule equals that condition's membership. With <b>AND</b> between conditions, take the <b>min</b>. A rule with strength 0 does not fire.</li>
+<li><b>Fuzzy output:</b> list each output set with its activation strength.</li>
+<li><b>Defuzzification</b> (fuzzy → crisp): $P=\sum w_iv_i/\sum w_i$. Divide by the <b>sum of the strengths</b>, not by the number of rules.</li>
+<li><b>Crisp output</b>, e.g. "cooling power ≈ 59 %".</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slides pp. 35–37: AC control at 28 °C</div>
+<ol class="steps">
+<li>Fuzzify: Cold 0.0, Warm 0.7, Hot 0.2.</li>
+<li>Rules: Cold → Low (does not fire), Warm → Medium (0.7), Hot → High (0.2).</li>
+<li>Representative values: Low 20 %, Medium 50 %, High 90 %.</li>
+<li>$P=\dfrac{0.0(20)+0.7(50)+0.2(90)}{0.0+0.7+0.2}=\dfrac{0+35+18}{0.9}=\dfrac{53}{0.9}=58.9\%$.</li>
+</ol>
+<div class="verdict">≈ 59 % cooling: mostly Medium, pulled up a little by High.</div></div>
+<details class="explain"><summary>Twin: two-input rule with AND (fan table)</summary><div>
+<p>Temperature is Cool 0.4 and Warm 0.6. Humidity is Medium 0.8.</p>
+<ul>
+<li>From the table, <b>Cool AND Medium → Low</b>, so its strength is $\min(0.4, 0.8)=0.4$.</li>
+<li><b>Warm AND Medium → High</b>, so its strength is $\min(0.6, 0.8)=0.6$.</li>
+<li>The slides give no fan-speed values, so <i>assume</i> Low = 30 and High = 90. Then $P=\dfrac{0.4(30)+0.6(90)}{0.4+0.6}=\dfrac{12+54}{1.0}=66$.</li>
+</ul>
+<p>Boundary cases: if only one rule fires, the output equals that rule's value. Equal strengths give a plain average. If all strengths are 0 the result is undefined, because no rule covers that input.</p></div></details>
+
+<h3>⚖️ Comparisons</h3>
+<table class="compare"><thead><tr><th></th><th>Crisp / Boolean</th><th>Fuzzy</th></tr></thead><tbody>
+<tr><td>Values</td><td>Only 0 or 1 (yes / no)</td><td>Any degree in $[0,1]$</td></tr>
+<tr><td>Boundaries</td><td>Sharp and fixed</td><td>Gradual and overlapping</td></tr>
+<tr><td>Membership</td><td>Exactly one group</td><td>Several groups at once, partly</td></tr>
+<tr><td>Best for</td><td>Clear, exact conditions</td><td>Unclear, imprecise information</td></tr>
+<tr><td><b>Similarities</b></td><td colspan="2">Both are used for decisions and both use AND, OR, NOT. Fuzzy gives the <b>same results</b> as Boolean when values are only 0 or 1.</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th></th><th>Fuzzy membership</th><th>Probability</th></tr></thead><tbody>
+<tr><td>Asks</td><td>"<b>How much</b> does it belong?" (Bill is Tall to degree 0.80)</td><td>"<b>How likely</b>?" (70 % chance Bill is classified Tall)</td></tr>
+<tr><td>Scout</td><td>"a <b>few</b> tanks at NV 54"</td><td>"there <b>may be</b> two tanks". "Exactly two" is a crisp fact.</td></tr>
+</tbody></table>
 <div class="grid two">
-<div class="tile"><h4>11.4 · Applications (Smooth Control &amp; Imprecise Decisions)</h4><ul>
-<li><b>Household appliances:</b> Washing machines (load &amp; dirt $\to$ time &amp; water), ACs, refrigerators, fans.</li>
-<li><b>Cameras:</b> Autofocus &amp; image quality.</li>
-<li><b>Automotive / vehicles:</b> Speed (distance ahead), braking, automatic transmission.</li>
-<li><b>Computer games:</b> Character actions from Strength &amp; Aggressiveness.</li>
-<li><b>Expert / Decision-Support Systems &amp; Weather:</b> Imprecise diagnosis/decision support &amp; uncertain weather forecasting.</li>
-</ul></div>
-<div class="tile"><h4>11.4 · Limitation &amp; Neuro-Fuzzy Systems (ANFIS)</h4><ul>
-<li><b>Pure fuzzy limitation:</b> <b>Cannot learn automatically from experience</b>—MFs, fuzzy rules, and fuzzy operations are human-defined and fixed.</li>
-<li><b>Solution:</b> <b>Neuro-Fuzzy Systems</b>, e.g. <b>ANFIS</b> (Adaptive Neuro-Fuzzy Inference System).</li>
-<li><b>Division of labour:</b> <b>Fuzzy logic provides reasoning</b> (understandable IF–THEN rules); <b>neural networks provide learning</b> (tuning parameters &amp; rules from data).</li>
-</ul></div>
+<div class="tile"><h4>History (MCQ recall)</h4><p><b>1965 Zadeh</b> (UC Berkeley, the paper "Fuzzy Sets") · 1972 Terano (Japan research group) · 1974 <b>Mamdani &amp; Assilian</b> (steam engine control) · 1980 F.L. Smidth (cement kiln).</p></div>
+<div class="tile"><h4>Limitation → ANFIS</h4><p>Pure fuzzy logic <b>cannot learn from experience</b>. Its MFs, rules and operations are set by humans and stay fixed. A <b>neuro-fuzzy</b> system such as <b>ANFIS</b> (Adaptive Neuro-Fuzzy Inference System) fixes this: <b>fuzzy logic provides the reasoning, the neural network provides the learning</b>.</p></div>
 </div>
+
+<h3>✍️ Answer templates</h3>
+<ul>
+<li><b>Crisp vs fuzzy (2 marks):</b> give two rows of the comparison table above, plus a number. Crisp Tall (≥ 180): 179 → 0, 180 → 1. Fuzzy: 179 → 0.48, 180 → 0.50.</li>
+<li><b>Medical application (2 marks):</b> fever, blood sugar or blood pressure have no sharp cut-offs. MFs turn readings into degrees, and a rule such as "IF fever is High AND white-cell count is Elevated THEN infection risk is High" is applied. Defuzzification then gives a crisp risk score or dose. Add that ANFIS could tune the MFs and rules from patient data.</li>
+</ul>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>A membership of 0.8 is a <b>degree</b>, not an 80 % chance.</li>
+<li>The range is $[0,1]$ <b>with</b> 0 and 1 included.</li>
+<li>Falling edge is $(c-x)/(c-b)$, <b>not</b> $(x-b)/(c-b)$. Always check the region first: $\mu(10)=0$, not a negative fraction.</li>
+<li><b>Fuzzification</b> = crisp → fuzzy. <b>Defuzzification</b> = fuzzy → crisp.</li>
+<li>Weighted average divides by $\sum w_i$ (0.9), not by 3.</li>
+<li>AND = min, OR = max. Don't multiply, and don't add.</li>
+</ul></div>
+<div class="callout note"><div class="callout-title">📝 Older-syllabus items (Final AI recall)</div><p>An older final also asked "which is optional, fuzzification or defuzzification?" and to draw <b>FOU, UMF and LMF</b> (type-2 fuzzy). Neither is on this term's slides.</p></div>

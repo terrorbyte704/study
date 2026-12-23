@@ -7,6 +7,8 @@ content/<sid>/<lec>/<sub>.html        one HTML fragment per sub-lesson
 content/<sid>/<lec>/cards.txt         key-fact flashcards  (@sub / Q: / A: blocks)
 content/<sid>/<lec>/cheatsheet.html   cheat-sheet fragment (optional)
 content/<sid>/<lec>/review.html       rapid-review fragment (optional)
+content/<sid>/fullreview.html        course-level exam plan shown at the top of Full Review (optional)
+                                     -> subjects/<sid>/_fullreview.js, manifest subject gets "fr": <version>
 content/<sid>/<lec>/labs.js           interactive labs: labs.name = function(el, u){...} (optional)
 content/<sid>/<lec>/img/*             figures, referenced as src="img/<file>"
 -> subjects/<sid>/<lec>.js  and  subjects/manifest.js
@@ -174,6 +176,14 @@ def main():
             if not built:
                 m.update({"built": False, "subs": [], "cards": [], "qs": 0})
             ms["lectures"].append(m)
+        frp = os.path.join(C, s["id"], "fullreview.html")
+        if os.path.exists(frp):
+            fr = read(frp).strip()
+            js = f'(window.SH_DATA=window.SH_DATA||{{}})["{s["id"]}/_fullreview"]=' + json.dumps(fr, ensure_ascii=False) + ";\n"
+            os.makedirs(os.path.join(ROOT, "subjects", s["id"]), exist_ok=True)
+            atomic_write(os.path.join(ROOT, "subjects", s["id"], "_fullreview.js"), js)
+            ms["fr"] = hashlib.sha1(js.encode()).hexdigest()[:8]
+            print(f"  built {s['id']}/_fullreview")
         man["subjects"].append(ms)
     asset_sig = "".join(hashlib.sha1(read(os.path.join(ROOT, p)).encode()).hexdigest()[:8]
                         for p in ("assets/styles.css", "assets/core.js", "assets/app.js", "assets/quiz.js", "assets/home.js")

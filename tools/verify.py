@@ -230,6 +230,22 @@ def verify_lecture(sid, lec, src_dir, katex_jobs):
     return E, W
 
 
+def verify_fullreview(sid, katex_jobs):
+    """content/<sid>/fullreview.html: course-level exam plan at the top of Full Review."""
+    E, W = [], []
+    h = read(os.path.join(C, sid, "fullreview.html"))
+    ch = Checker(); ch.feed(h); ch.finish()
+    E += [f"fullreview: {e}" for e in ch.errors]
+    for src in ch.imgs:
+        if not src.startswith("data:"): E.append(f"fullreview: images must be inline SVG or data: URIs ({src})")
+    for u in ch.links: W.append(f"fullreview: external link {u} (check it is real)")
+    for lab in ch.labs: E.append(f"fullreview: labs are not supported here ({lab})")
+    segs, probs = math_segments(h)
+    E += [f"fullreview: {p}" for p in probs]
+    for tex, disp in segs: katex_jobs.append({"where": f"{sid}/_fullreview/fullreview", "tex": tex, "display": disp})
+    return E, W
+
+
 KATEX_JS = r"""
 const katex = require('katex'); let data=''; process.stdin.on('data',d=>data+=d).on('end',()=>{
  const jobs = JSON.parse(data); const bad=[];
@@ -252,6 +268,9 @@ def main():
             if not os.path.exists(os.path.join(C, s["id"], lec["id"], "lecture.json")): continue
             E, W = verify_lecture(s["id"], lec, a.sources, jobs)
             results.append((tag, E, W))
+        if os.path.exists(os.path.join(C, s["id"], "fullreview.html")) and (not a.only or s["id"] in a.only or any(o.startswith(s["id"] + "/") for o in a.only)):
+            E, W = verify_fullreview(s["id"], jobs)
+            results.append((f"{s['id']}/_fullreview", E, W))
     r = subprocess.run(["node", "-e", KATEX_JS], input=json.dumps(jobs), capture_output=True, text=True)
     bad = json.loads(r.stdout or "[]") if r.returncode == 0 else [{"where": "katex", "tex": "", "err": r.stderr[-300:]}]
     for tag, E, W in results:

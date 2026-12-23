@@ -1,48 +1,128 @@
-<div class="grid two">
-<div class="tile"><h4>4.1 · Search Infrastructure &amp; Cost Formulas</h4>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p>CLO 2 = <b>18 / 35 marks</b>, shared by L3–L5 (search), L8 and L12. L4 is the uninformed half of the search block.</p>
 <ul>
-<li><b>Uninformed (blind) vs. Informed (heuristic):</b> Blind uses only the problem definition (generate successors + goal test); informed uses heuristics to rank non-goal states as more promising.</li>
-<li><b>Key principle:</b> All search strategies differ solely by <b>the order in which nodes are expanded</b>.</li>
-<li><b>4 Node fields:</b> <code>n.STATE</code>, <code>n.PARENT</code>, <code>n.ACTION</code>, <code>n.PATH-COST</code> ($g(n)$).</li>
-<li><b>Queue ops:</b> <code>EMPTY</code>, <code>INSERT</code>, <code>POP</code>. Variants: <b>FIFO</b> (BFS), <b>LIFO/Stack</b> (DFS/DLS), <b>Priority Queue</b> (UCS).</li>
-<li><b>Cost relation:</b> $\text{Total Cost} = \text{Search Cost} + \text{Path Cost}$ (Search cost = time + memory).</li>
+<li><b>Trace on a weighted graph</b>, alphabetical ties, for each algorithm: <b>expanded order</b> ("total path of the algorithm"), <b>path to the goal</b>, <b>is it optimal? (yes/no + why)</b>. Past 2023 D5 asked BFS, UCS, Greedy and A* on the graph below.</li>
+<li><b>MCQs:</b> which is not complete → DFS (223 Q5) · UCS vs BFS → expands the lowest-cost node (223 Q6) · BFS time $O(b^d)$ (223 Q7) · IDS combines BFS + DFS (223 Q24) · total cost = search cost + path cost (2024 Q8) · UCS frontier = priority queue (2024 Q15) · strategies differ by order of node expansion (2024 Q24) · IDS drawback = wasted computation (2024 Q28).</li>
+<li><b>Fill-in:</b> worst uninformed space = BFS; best = IDS (or DFS) (2024 Essay 3a, 3d).</li>
+<li><b>Essay:</b> compare BFS and DFS (Final AI recollection), with $b, d, m$ defined.</li>
 </ul></div>
-<div class="tile"><h4>Complexity Symbols &amp; Formulas (Memorize!)</h4>
-<ul>
-<li>$b$: maximum branching factor · $d$: depth of shallowest/least-cost solution · $m$: maximum state-space depth (may be $\infty$) · $L$: DLS depth bound · $C^*$: optimal solution cost · $\epsilon &gt; 0$: minimum step cost.</li>
-<li><b>BFS:</b> $1 + b + b^2 + \dots + b^d = O(b^d)$ time &amp; space.</li>
-<li><b>UCS:</b> $O\!\left(b^{1 + \lfloor C^*/\epsilon \rfloor}\right)$ time &amp; space.</li>
-<li><b>DFS:</b> $O(b^m)$ time · $O(bm)$ <b>linear</b> space.</li>
-<li><b>DLS:</b> $O(b^L)$ time · $O(bL)$ space.</li>
-<li><b>IDS:</b> $O(b^d)$ time · $O(bd)$ <b>linear</b> space.</li>
+
+<div class="grid two">
+<div class="tile"><h4>Symbols (no formula sheet)</h4><ul>
+<li>$b$ = maximum branching factor (most children any node has).</li>
+<li>$d$ = depth of the shallowest / least-cost solution.</li>
+<li>$m$ = maximum depth of the state space (may be $\infty$).</li>
+<li>$L$ = depth limit of DLS · $C^*$ = cost of the optimal solution · $\epsilon$ = smallest step cost ($\epsilon &gt; 0$).</li>
+<li>$g(n)$ = path cost from the start to node $n$ = <code>n.PATH-COST</code>.</li>
+<li>Node fields: <code>STATE</code>, <code>PARENT</code>, <code>ACTION</code>, <code>PATH-COST</code>. Queue ops: <code>EMPTY</code>, <code>INSERT</code>, <code>POP</code>.</li>
+</ul></div>
+<div class="tile"><h4>Frontier per algorithm</h4><ul>
+<li><b>BFS</b> → FIFO queue (pop the oldest = shallowest).</li>
+<li><b>DFS, DLS, IDS</b> → LIFO queue = stack (pop the newest = deepest).</li>
+<li><b>UCS</b> → priority queue on $g(n)$ (pop the cheapest).</li>
+<li>$\text{Total cost} = \text{search cost} + \text{path cost}$; search cost = time + memory to find the solution.</li>
+<li>Blind search can test "is this a goal?" but cannot rank two non-goal states.</li>
 </ul></div>
 </div>
 
-<table class="compare">
-<thead><tr><th>Algorithm</th><th>Frontier</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th><th>Main Trade-off / Use Case</th></tr></thead>
-<tbody>
-<tr><td><b>BFS</b></td><td>FIFO Queue</td><td><b>Yes</b> (finite $b$)</td><td><b>Yes</b> (cost = 1)</td><td>$O(b^d)$</td><td>$O(b^d)$</td><td>Shortest hops; worst memory (stores every level)</td></tr>
-<tr><td><b>UCS</b></td><td>Priority Queue ($g$)</td><td><b>Yes</b> ($\epsilon &gt; 0$)</td><td><b>Yes</b> ($g$ nondec.)</td><td>$O(b^{1+\lfloor C^*/\epsilon \rfloor})$</td><td>$O(b^{1+\lfloor C^*/\epsilon \rfloor})$</td><td>Dijkstra variant; optimal on weighted graphs</td></tr>
-<tr><td><b>DFS</b></td><td>LIFO Stack</td><td><b>No</b></td><td><b>No</b></td><td>$O(b^m)$</td><td>$O(bm)$</td><td>Linear memory; risks infinite "blind alley"</td></tr>
-<tr><td><b>DLS</b></td><td>LIFO (limit $L$)</td><td><b>No</b> ($d \le L$ only)</td><td><b>No</b></td><td>$O(b^L)$</td><td>$O(bL)$</td><td>Guarantees termination if depth $L$ known</td></tr>
-<tr><td><b>IDS</b></td><td>LIFO ($l=0,1,\dots$)</td><td><b>Yes</b> (finite $b$)</td><td><b>Yes</b> (cost = 1)</td><td>$O(b^d)$</td><td>$O(bd)$</td><td>Combines BFS + DFS; preferred for large space &amp; unknown $d$; wasted upper-level work</td></tr>
+<h3>Rules for every hand trace (as the lessons do it)</h3>
+<ol class="steps">
+<li><b>Read the question:</b> directed or undirected, start, goal, tie rule (default <b>alphabetical</b> = left-to-right in a tree).</li>
+<li><b>Goal test when the node is POPPED</b>, never when it is generated (slides: BFS pops H at step 8; UCS waits for G(8)).</li>
+<li><b>Expanded order</b> = every node popped, in order, <b>including the goal</b>.</li>
+<li><b>Path</b> = follow parent pointers back from the popped goal (each node's parent = the node whose expansion added that copy).</li>
+<li><b>Cost</b> = add the edge weights on that path (BFS/DFS ignore weights while searching, add them only at the end).</li>
+<li><b>Optimal?</b> Compare with the cheapest path (UCS answer) and give the reason in one line.</li>
+</ol>
+
+<figure class="fig"><svg viewBox="26 11 423 203" width="423" role="img" aria-label="Undirected graph: S-A 2, S-B 3, S-D 5, B-D 2, A-C 4, D-C 3, C-G 2, D-G 5"><line x1="69.5" y1="101.2" x2="155.5" y2="48.8" class="s-line" stroke-width="1.7"/><line x1="72.0" y1="110.0" x2="153.0" y2="110.0" class="s-line" stroke-width="1.7"/><line x1="69.2" y1="119.3" x2="155.8" y2="175.7" class="s-line" stroke-width="1.7"/><line x1="170.0" y1="127.0" x2="170.0" y2="168.0" class="s-line" stroke-width="1.7"/><line x1="187.0" y1="40.0" x2="293.0" y2="40.0" class="s-line" stroke-width="1.7"/><line x1="181.8" y1="172.8" x2="298.2" y2="52.2" class="s-line" stroke-width="1.7"/><line x1="324.3" y1="49.1" x2="405.7" y2="100.9" class="s-line" stroke-width="1.7"/><line x1="186.3" y1="180.1" x2="403.7" y2="114.9" class="s-line" stroke-width="1.7"/><circle cx="55" cy="110" r="17" class="f-card"/><circle cx="55" cy="110" r="17" class="f-accent2" opacity=".18"/><circle cx="55" cy="110" r="17" class="s-accent2" stroke-width="2.4"/><text x="55" y="115" text-anchor="middle" font-size="13" font-weight="700">S</text><circle cx="170" cy="40" r="17" class="f-card"/><circle cx="170" cy="40" r="17" class="s-line" stroke-width="2"/><text x="170" y="45" text-anchor="middle" font-size="13" font-weight="700">A</text><circle cx="170" cy="110" r="17" class="f-card"/><circle cx="170" cy="110" r="17" class="s-line" stroke-width="2"/><text x="170" y="115" text-anchor="middle" font-size="13" font-weight="700">B</text><circle cx="170" cy="185" r="17" class="f-card"/><circle cx="170" cy="185" r="17" class="s-line" stroke-width="2"/><text x="170" y="190" text-anchor="middle" font-size="13" font-weight="700">D</text><circle cx="310" cy="40" r="17" class="f-card"/><circle cx="310" cy="40" r="17" class="s-line" stroke-width="2"/><text x="310" y="45" text-anchor="middle" font-size="13" font-weight="700">C</text><circle cx="420" cy="110" r="17" class="f-card"/><circle cx="420" cy="110" r="17" class="f-accent" opacity=".35"/><circle cx="420" cy="110" r="17" class="s-accent" stroke-width="2.4"/><text x="420" y="115" text-anchor="middle" font-size="13" font-weight="700">G</text><text x="420" y="141" text-anchor="middle" font-size="11" font-weight="700" class="f-accent">Goal</text><rect x="102.5" y="66.0" width="20" height="18" rx="9" class="f-card"/><rect x="102.5" y="66.0" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="112.5" y="79.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">2</text><rect x="102.5" y="101.0" width="20" height="18" rx="9" class="f-card"/><rect x="102.5" y="101.0" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="112.5" y="114.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">3</text><rect x="102.5" y="138.5" width="20" height="18" rx="9" class="f-card"/><rect x="102.5" y="138.5" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="112.5" y="151.5" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">5</text><rect x="160.0" y="138.5" width="20" height="18" rx="9" class="f-card"/><rect x="160.0" y="138.5" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="170.0" y="151.5" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">2</text><rect x="230.0" y="31.0" width="20" height="18" rx="9" class="f-card"/><rect x="230.0" y="31.0" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="240.0" y="44.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">4</text><rect x="230.0" y="103.5" width="20" height="18" rx="9" class="f-card"/><rect x="230.0" y="103.5" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="240.0" y="116.5" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">3</text><rect x="355.0" y="66.0" width="20" height="18" rx="9" class="f-card"/><rect x="355.0" y="66.0" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="365.0" y="79.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">2</text><rect x="285.0" y="138.5" width="20" height="18" rx="9" class="f-card"/><rect x="285.0" y="138.5" width="20" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="295.0" y="151.5" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">5</text></svg><figcaption>Past final 2023 D5 graph (undirected, alphabetical ties). All four recipes below run on it.</figcaption></figure>
+
+<div class="grid two">
+<div class="tile"><h4>Recipe 1 · BFS (FIFO)</h4>
+<ol class="steps">
+<li>Write two columns: <b>Out</b> (popped) | <b>Frontier</b> (front → back).</li>
+<li>Pop the front. Goal? stop. Else add its neighbours at the <b>back</b>, alphabetically, <b>skipping any state already expanded or already waiting</b>.</li>
+<li>Repeat. Ignore weights while choosing.</li>
+</ol>
+<table class="data"><thead><tr><th>Out</th><th>Frontier after</th></tr></thead><tbody>
+<tr><td>—</td><td>S</td></tr><tr><td>S</td><td>A B D</td></tr><tr><td>A</td><td>B D C</td></tr><tr><td>B</td><td>D C <span class="muted">(D already waiting)</span></td></tr><tr><td>D</td><td>C G <span class="muted">(G's parent = D)</span></td></tr><tr><td>C</td><td>G</td></tr><tr><td>G</td><td>goal ✔</td></tr>
+</tbody></table>
+<div class="verdict">Expanded S, A, B, D, C, G · path S → D → G · cost 5 + 5 = 10 · <b>not optimal</b> (BFS minimises edges, not cost; UCS finds 8).</div></div>
+
+<div class="tile"><h4>Recipe 2 · UCS (priority queue on $g$)</h4>
+<ol class="steps">
+<li>Each entry is <b>node($g$)</b> with $g(\text{child}) = g(\text{parent}) + \text{edge}$.</li>
+<li>Pop the <b>smallest $g$</b> (tie → alphabetical). Goal? stop.</li>
+<li>For each child: not seen → add; already waiting with a <b>larger</b> $g$ → replace; equal or larger new $g$ → ignore; already expanded → ignore.</li>
+</ol>
+<table class="data"><thead><tr><th>Pop</th><th>Add / update</th><th>Frontier after</th></tr></thead><tbody>
+<tr><td>S(0)</td><td>A(2), B(3), D(5)</td><td>A2, B3, D5</td></tr>
+<tr><td>A(2)</td><td>C(2+4=6)</td><td>B3, D5, C6</td></tr>
+<tr><td>B(3)</td><td>D(3+2=5) = 5 → keep old</td><td>D5, C6</td></tr>
+<tr><td>D(5)</td><td>C(8) &gt; 6 ignore; G(5+5=10)</td><td>C6, G10</td></tr>
+<tr><td>C(6)</td><td>G(6+2=8) &lt; 10 → replace</td><td>G8</td></tr>
+<tr><td>G(8)</td><td>goal ✔</td><td></td></tr>
+</tbody></table>
+<div class="verdict">Expanded S, A, B, D, C, G · path S → A → C → G · cost 8 · <b>optimal</b> (pops in increasing $g$, so the first goal popped is the cheapest). It did not stop at G(10).</div></div>
+</div>
+
+<div class="grid two">
+<div class="tile"><h4>Recipe 3 · DFS (stack)</h4>
+<ol class="steps">
+<li>Columns: <b>Out</b> | <b>Stack</b> (top first).</li>
+<li>Pop the top. Already expanded → skip it. Goal → stop.</li>
+<li>Push its not-yet-expanded neighbours in <b>reverse</b> alphabetical order, so the alphabetically <b>first sits on top</b> (= leftmost child first, as on slides pp. 35–44).</li>
+</ol>
+<table class="data"><thead><tr><th>Out</th><th>Stack after (top → bottom)</th></tr></thead><tbody>
+<tr><td>—</td><td>S</td></tr><tr><td>S</td><td>A B D</td></tr><tr><td>A</td><td>C B D</td></tr><tr><td>C</td><td>D G B D</td></tr><tr><td>D</td><td>B G G B D</td></tr><tr><td>B</td><td>G G B D <span class="muted">(nothing new)</span></td></tr><tr><td>G</td><td>goal ✔ (copy pushed by D)</td></tr>
+</tbody></table>
+<div class="verdict">Expanded S, A, C, D, B, G · path S → A → C → D → G · cost 2 + 4 + 3 + 5 = 14 · <b>not optimal</b> (DFS takes the deepest branch first and ignores cost).</div>
+<p class="muted">This is the L4 lab's rule (a newer copy is pushed even if an older one waits). If you instead never push a state that is already in the stack, G keeps parent C: S, A, C, G, path S → A → C → G (8). If the question gives no rule, write in one line which one you used.</p></div>
+
+<div class="tile"><h4>Recipe 4 · DLS and IDS</h4>
+<ol class="steps">
+<li><b>DLS($L$):</b> plain DFS, but a node at depth $L$ is goal-tested and gets <b>no children</b>. Goal deeper than $L$ → <b>fails</b> (cutoff).</li>
+<li><b>IDS:</b> run DLS with $l = 0$, then $1$, $2, \dots$, each time <b>restarting from the root</b>. Write one line per iteration; stop in the iteration where the goal is popped.</li>
+<li>Answer = the last iteration's list (and, if asked, the total of all iterations).</li>
+</ol>
+<p><b>Slide tree A–O</b> (A→B,C; B→D,E; C→F,G; D→H,I; E→J,K; F→L,M; G→N,O), goal M at depth 3:</p>
+<table class="data"><thead><tr><th>Limit</th><th>Visited (DFS order)</th></tr></thead><tbody>
+<tr><td>$l=0$</td><td>A</td></tr><tr><td>$l=1$</td><td>A B C</td></tr><tr><td>$l=2$</td><td>A B D E C F G</td></tr><tr><td>$l=3$</td><td>A B D H I E J K C F L <b>M</b> ✔</td></tr>
+</tbody></table>
+<div class="verdict">IDS finds M in iteration $l=3$; $1+3+7+12 = 23$ visits in total. DLS with $L = 2$ visits A B D E C F G and fails: terminates, but is not complete.</div>
+<p class="muted">Same tree: BFS = A … M (13 nodes); DFS = A B D H I E J K C F L M (12). All three return A → C → F → M.</p></div>
+</div>
+
+<h3>Properties and complexity (memorise)</h3>
+<table class="compare"><thead><tr><th>Algorithm</th><th>Frontier</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr></thead><tbody>
+<tr><td>BFS</td><td>FIFO</td><td>Yes (finite $b$)</td><td>Yes if every step costs the same</td><td>$O(b^d)$</td><td>$O(b^d)$</td></tr>
+<tr><td>UCS</td><td>Priority ($g$)</td><td>Yes (step $\ge \epsilon &gt; 0$)</td><td>Yes ($g$ nondecreasing)</td><td>$O(b^{1+\lfloor C^*/\epsilon\rfloor})$</td><td>same</td></tr>
+<tr><td>DFS</td><td>LIFO</td><td><b>No</b></td><td>No</td><td>$O(b^m)$</td><td>$O(bm)$ linear</td></tr>
+<tr><td>DLS</td><td>LIFO, depth $\le L$</td><td>No (only if $d \le L$)</td><td>No</td><td>$O(b^L)$</td><td>$O(bL)$</td></tr>
+<tr><td>IDS</td><td>LIFO, $l = 0,1,\dots$</td><td>Yes (finite $b$)</td><td>Yes if every step costs the same</td><td>$O(b^d)$</td><td>$O(bd)$ linear</td></tr>
 </tbody></table>
 
 <div class="grid two">
-<div class="tile"><h4>Graph Tracing Checklist (CLO 2 — 18/35 Marks!)</h4>
-<ol>
-<li><b>Check tie-breaking rule</b> (usually alphabetical, left-to-right).</li>
-<li><b>BFS:</b> Enqueue at back, pop from front; ignore edge weights when choosing order; sum weights only at the end to check if optimal.</li>
-<li><b>UCS:</b> Always store cumulative $g(n) = g(\text{parent}) + \text{edge}$; pop smallest $g(n)$; <b>only stop when goal is POPPED</b>, never when generated!</li>
-<li><b>DFS:</b> Push children so alphabetically first sits on <b>top</b> of stack; mark visited to avoid cycles on graphs.</li>
-<li><b>IDS:</b> Run full DLS from root for $l = 0$, then $l = 1$, then $l = 2, \dots$ until goal depth $d$.</li>
-</ol></div>
-<div class="tile"><h4>Classic Exam Traps to Avoid</h4>
-<ul>
-<li>BFS is <b>NOT optimal</b> on weighted graphs (e.g. Past 2023 D5: BFS returns cost 10 vs. UCS optimal cost 8).</li>
-<li>DFS space is <b>$O(bm)$</b> (linear), NOT $O(b^m)$; IDS space is <b>$O(bd)$</b>, NOT $O(b^d)$.</li>
-<li>IDS time is still <b>$O(b^d)$</b> — wasted upper-level expansions do NOT change Big-O.</li>
-<li>DLS guarantees <b>termination</b>, NOT completeness.</li>
-<li>Best uninformed space: <b>IDS</b> ($O(bd)$) / <b>DFS</b> ($O(bm)$); worst space: <b>BFS</b> ($O(b^d)$).</li>
+<div class="tile"><h4>Two quick calculations</h4>
+<p><b>BFS nodes:</b> $1 + b + b^2 + \dots + b^d$. With $b = 2,\ d = 3$: $1 + 2 + 4 + 8 = 15$ → $O(b^d)$.</p>
+<p><b>UCS exponent:</b> $1 + \lfloor C^*/\epsilon \rfloor$. With $b = 2,\ C^* = 8,\ \epsilon = 2$: $1 + 4 = 5$ → $2^5 = 32$. All steps cost 1 → $O(b^{d+1})$.</p></div>
+<div class="tile"><h4>"Compare BFS and DFS" (essay lines)</h4><ul>
+<li>Define $b$, $d$, $m$ first.</li>
+<li>Frontier: FIFO queue, shallowest first vs LIFO stack, deepest first.</li>
+<li>Complete: yes (finite $b$) vs no (infinite branch / loop).</li>
+<li>Optimal: yes for equal step costs vs no.</li>
+<li>Time $O(b^d)$ vs $O(b^m)$; space $O(b^d)$ vs $O(bm)$ (one path + siblings).</li>
 </ul></div>
 </div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps past finals punish</div><ul>
+<li>Stopping UCS when the goal is <b>generated</b> (G(10) from D) instead of <b>popped</b> (G(8) via C).</li>
+<li>Writing only the last edge as $g$: $g(C) = g(A) + 4 = 6$, not 4.</li>
+<li>"BFS is optimal" — only when all steps cost the same. 2023 D5: BFS 10 vs UCS 8.</li>
+<li>Mixing up the two lists: <b>expanded order</b> (S, A, B, D, C, G) ≠ <b>path</b> (S → D → G).</li>
+<li>DFS space is $O(bm)$, not $O(b^m)$; IDS space is $O(bd)$, not $O(b^d)$; IDS time is still $O(b^d)$ despite the repeats.</li>
+<li>DLS guarantees <b>termination</b>, not completeness.</li>
+<li>Complexity uses $d$ for BFS / IDS but $m$ for DFS.</li>
+<li>UCS is <b>uninformed</b> (uses $g$ from the problem, no heuristic).</li>
+<li>DFS order: the alphabetically <b>first</b> child is expanded first. Some student guides pop the last-written child (e.g. G before A); that is not the slides' left-to-right order.</li>
+</ul></div>

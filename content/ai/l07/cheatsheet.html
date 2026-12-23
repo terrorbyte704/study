@@ -1,43 +1,132 @@
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> Logical Agents is in <b>CLO 4</b> (7 marks, shared with L2, L9, L10 and the ML intro). Its KR schemes overlap with CLO 1. Past finals: short MCQs plus, in one recalled final, drawing tasks.</p>
+<ul>
+<li><b>MCQs:</b> Representation = <b>Syntax + Semantics + Reasoning</b> (2023 MCQ 4, Q&amp;A p. 11) · structured scheme = <b>frames</b> (2024 Q3, Q&amp;A p. 10) · <code>is-a</code> = <b>class hierarchy (inheritance)</b> (223 Q3) · primary role of inference = <b>derive conclusions</b> (223 Q27) · valid = true under <b>all</b> interpretations (Q&amp;A p. 22).</li>
+<li><b>"Final AI" recollection:</b> "choose which are propositions" (reactor is on, wing flaps are up, are you going somewhere?, it will rain tomorrow) · "semantic network is a very object-oriented approach" · <b>draw a semantic net</b> from sentences · <b>convert a semantic net to frames</b>.</li>
+<li><b>Slide exercises that fit a written question:</b> truth-table entailment (p. 45) · English → propositional sentence (p. 46) · Wumpus deduction (pp. 23–28) · penguin frame (p. 61).</li>
+</ul></div>
+
+<h3>Definitions to write from memory</h3>
 <div class="grid two">
-<div class="tile"><h4>7.1 · KB Agents &amp; Declarative vs. Procedural</h4><ul>
-<li><b>KB Agent = Knowledge Base</b> (domain-specific facts &amp; rules) + <b>Inference Engine</b> (domain-independent reasoning algorithms).</li>
-<li><b>3 Architecture Levels:</b> <b>Knowledge</b> (what it knows) → <b>Logical</b> (formal sentences) → <b>Implementation</b> (physical execution).</li>
-<li><b>KB-AGENT Loop:</b> (1) <code>TELL</code> percept($t$) → (2) <code>ASK</code> action($t$) → (3) <code>TELL</code> executed action($t$) → $t \leftarrow t+1$.</li>
-<li><b>Logical vs. KB Agent:</b> Logical = strict logic rules only; KB = broader (logic, probability, heuristics, ML, e.g., MYCIN).</li>
-<li><b>Declarative ("knowing that"):</b> TELL facts/rules → high readability, modifiability &amp; cognitive matching; <b>slower</b> inference.</li>
-<li><b>Procedural ("knowing how"):</b> hard-coded program → <b>fast &amp; efficient</b>; low modifiability, harder to explain.</li></ul></div>
-<div class="tile"><h4>7.2 · Wumpus World (4×4 Cave)</h4><ul>
-<li><b>Performance:</b> Gold + safe return = <b>+1000</b> · Death = <b>−1000</b> · Move = <b>−1</b> · Arrow = <b>−10</b>.</li>
-<li><b>Environment:</b> 16 rooms, starts <code>[1,1]</code> facing right; Wumpus, gold &amp; 3 pits anywhere except <code>[1,1]</code>. Adjacent (<b>NOT diagonal</b>): Pit → <b>Breeze</b>, Wumpus → <b>Stench</b>; same cell: Gold → <b>Glitter</b>.</li>
-<li><b>6 Actuators:</b> Move forward, Turn right, Turn left, Shoot, Grab, Release.</li>
-<li><b>5 Sensors:</b> Breeze, Stench, Glitter, Scream, Bump.</li>
-<li><b>6 Environment Properties:</b> <b>Partially observable</b>, <b>Deterministic</b>, <b>Sequential</b>, <b>Static</b>, <b>Discrete</b>, <b>Single-agent</b>.</li>
-<li><b>Deduction key:</b> Absence of percepts (no Breeze at <code>[2,1]</code>) eliminates suspects and guarantees correct conclusions if premises are true.</li></ul></div>
+<div class="tile"><h4>KB agents (7.1) &amp; Wumpus (7.2)</h4><ul>
+<li><b>KB agent</b> = knowledge base (domain-specific facts &amp; rules) + inference engine (domain-independent). Levels: knowledge → logical → implementation. A logical agent uses strict logic only; a KB agent may also use probability, heuristics or ML (e.g. MYCIN).</li>
+<li><b>Loop:</b> TELL percept(t) → ASK action(t) → TELL executed action(t) → $t \leftarrow t+1$.</li>
+<li><b>Declarative</b> ("knowing that"): readable, easy to modify, slower. <b>Procedural</b> ("knowing how"): fast, hard to modify or explain.</li>
+<li><b>Wumpus PEAS:</b> P: gold + safe return +1000, death −1000, move −1, arrow −10 · E: 4×4 cave, start [1,1] facing right, 3 pits · A (6): forward, turn left, turn right, shoot, grab, release · S (5): breeze, stench, glitter, scream, bump.</li>
+<li><b>Properties:</b> partially observable, deterministic, sequential, static, discrete, single-agent.</li>
+</ul></div>
+<div class="tile"><h4>KR, logic &amp; models (7.3)</h4><ul>
+<li><b>Representation = Syntax + Semantics + Reasoning.</b> Schemes: <b>logical</b> (propositional, predicate) · <b>network</b> (semantic nets) · <b>structured</b> (frames) · <b>procedural</b> (production rules).</li>
+<li><b>A logic needs:</b> well-defined syntax (wff), semantics (meaning) and proof theory.</li>
+<li><b>Model</b> = one true/false assignment to every symbol; $n$ symbols → $2^n$ models.</li>
+<li><b>Entailment</b> $KB \models \alpha$: $\alpha$ is true in <b>every</b> model where KB is true.</li>
+<li><b>Valid</b>: true in all models · <b>satisfiable</b>: true in at least one · <b>unsatisfiable</b>: true in none ($\neg A \land A$).</li>
+<li><b>Proposition</b>: a statement that is true or false, not both ("The reactor is on"). Not propositions: questions, "2+3", "It will rain tomorrow" (slide p. 40).</li>
+</ul></div>
 </div>
 
-<div class="grid two">
-<div class="tile"><h4>7.3 · KR, Models &amp; Entailment</h4><ul>
-<li><b>Formula:</b> $\text{Representation} = \mathbf{Syntax} + \mathbf{Semantics} + \mathbf{Reasoning}$.</li>
-<li><b>4 KR Schemes:</b> <b>Logical</b> (propositional, predicate) · <b>Network</b> (semantic nets) · <b>Structured</b> (frames) · <b>Procedural</b> (production rules).</li>
-<li><b>Formal Logic:</b> Well-defined syntax (wff) + semantics (truth in a world) + proof theory.</li>
-<li><b>Models:</b> $n$ symbols $\implies 2^n$ possible models (truth assignments).</li>
-<li><b>Entailment ($KB \models \alpha$):</b> $\alpha$ is true in <b>all</b> models where $KB$ is true ($M(KB) \subseteq M(\alpha)$). Ignore rows where $KB = F$.</li>
-<li><b>Classification:</b> <b>Valid</b> = true in ALL models · <b>Satisfiable</b> = true in $\ge 1$ model (every valid sentence is satisfiable!) · <b>Unsatisfiable</b> = false in ALL models ($\neg A \land A$).</li></ul></div>
-<div class="tile"><h4>7.4 · Propositional Logic &amp; Equivalences</h4><ul>
-<li><b>Proposition:</b> Declarative statement that is True or False (NOT questions, commands, <code>2+3</code>, or <i>"It will rain tomorrow"</i>).</li>
-<li><b>Connective Traps:</b> $P \Rightarrow Q$ is <b>False ONLY when $P=T, Q=F$</b> ($F \Rightarrow \text{anything} = T$). $P \Leftrightarrow Q$ is True iff $P, Q$ have the <b>same</b> truth value.</li>
-<li><b>Key Equivalences (memorize!):</b>
-  <ul>
-  <li>Implication elim.: $(\alpha \Rightarrow \beta) \equiv (\neg \alpha \lor \beta)$</li>
-  <li>Contraposition: $(\alpha \Rightarrow \beta) \equiv (\neg \beta \Rightarrow \neg \alpha)$</li>
-  <li>Biconditional: $(\alpha \Leftrightarrow \beta) \equiv ((\alpha \Rightarrow \beta) \land (\beta \Rightarrow \alpha))$</li>
-  <li>De Morgan: $\neg(\alpha \land \beta) \equiv \neg\alpha \lor \neg\beta$ and $\neg(\alpha \lor \beta) \equiv \neg\alpha \land \neg\beta$</li>
-  <li>Plus Commutativity, Associativity, Double-negation ($\neg\neg\alpha \equiv \alpha$), Distributivity.</li>
-  </ul></li></ul></div>
-</div>
-
-<table class="compare"><thead><tr><th>7.5 · Other KR Method</th><th>Scheme</th><th>Structure &amp; Components</th><th>Inference / Key Mechanism</th></tr></thead><tbody>
-<tr><td><b>Semantic Networks</b></td><td><b>Network</b></td><td>Named <b>nodes</b> + labeled directed <b>links</b> (<code>is-a</code>, <code>MemberOf</code>, <code>SubsetOf</code>)</td><td>Class-hierarchy <b>inheritance</b> (general-to-specific) + overriding defaults (John <code>Legs=1</code> overrides Persons <code>2</code>); deeper inheritance = slower response</td></tr>
-<tr><td><b>Frames</b></td><td><b>Structured</b></td><td>Object node with <b>Slots</b>, <b>Fillers</b>, <b>Facets</b>, <b>Procedures</b>, <b>Inheritance</b></td><td><b>Typical (<code>*</code>)</b> values act as defaults and <b>can be overridden</b> (Penguin <code>CanFly=no</code> overrides Bird <code>*yes</code>); <b>definitional</b> values cannot; supports <b>multiple inheritance</b></td></tr>
-<tr><td><b>Production Rules</b></td><td><b>Procedural</b></td><td><code>&lt;condition, action&gt;</code> pairs (<code>IF condition THEN action</code>)</td><td><b>Match</b> (find matching rules) → <b>Resolve</b> (pick 1 from <b>conflict set</b>) → <b>Act</b> (fire rule &amp; execute)</td></tr>
+<table class="data"><thead><tr><th>$P$</th><th>$Q$</th><th>$\neg P$</th><th>$P \land Q$</th><th>$P \lor Q$</th><th>$P \Rightarrow Q$</th><th>$P \Leftrightarrow Q$</th></tr></thead><tbody>
+<tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td><b>F</b></td><td>F</td></tr>
+<tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
 </tbody></table>
+
+<div class="grid two">
+<div class="tile"><h4>Equivalences (p. 47)</h4>
+<div class="math-line">$$\alpha \Rightarrow \beta \equiv \neg\alpha \lor \beta \quad\text{(implication elimination)}$$</div>
+<div class="math-line">$$\alpha \Rightarrow \beta \equiv \neg\beta \Rightarrow \neg\alpha \quad\text{(contraposition)}$$</div>
+<div class="math-line">$$\alpha \Leftrightarrow \beta \equiv (\alpha \Rightarrow \beta) \land (\beta \Rightarrow \alpha)$$</div>
+<div class="math-line">$$\neg(\alpha \land \beta) \equiv \neg\alpha \lor \neg\beta \qquad \neg(\alpha \lor \beta) \equiv \neg\alpha \land \neg\beta$$</div>
+<div class="math-line">$$\alpha \land (\beta \lor \gamma) \equiv (\alpha \land \beta) \lor (\alpha \land \gamma)$$</div>
+<div class="math-line">$$\alpha \lor (\beta \land \gamma) \equiv (\alpha \lor \beta) \land (\alpha \lor \gamma)$$</div>
+<p class="muted">Plus commutativity and associativity of ∧ and ∨, and $\neg\neg\alpha \equiv \alpha$.</p></div>
+<div class="tile"><h4>Other KR methods (7.5)</h4><ul>
+<li><b>Semantic network</b> (network scheme): named nodes + labelled links (is-a, MemberOf, SubsetOf, has). "A <b>very object-oriented</b> approach". Inference = inheritance, general → specific; a specific value overrides a default (John Legs = 1 vs Persons Legs = 2). Deeper inheritance = slower answer (canary has skin is slowest).</li>
+<li><b>Frames</b> (structured scheme): all facts about an object inside one node. Components: frame, slots, fillers, facets, procedures, inheritance. Slot kinds: identification, relationships, attributes &amp; values, defaults, unspecified values.</li>
+<li><b>Typical value</b> (marked *) can be overridden; <b>definitional</b> value cannot. Multiple inheritance allowed (Nellie: elephant + circus animal).</li>
+<li><b>Production rules</b> (procedural scheme): &lt;condition, action&gt; pairs; cycle <b>Match → Resolve</b> (pick one from the conflict set) <b>→ Act</b>.</li>
+</ul></div>
+</div>
+
+<h3>Recipe 1 · Entailment by truth table (model checking)</h3>
+<ol class="steps">
+<li>List the symbols ($n$) and write all $2^n$ rows.</li>
+<li>Add a column for each KB sentence and for $\alpha$. KB = the ∧ of all its sentences.</li>
+<li>Mark the rows where KB is <b>T</b>. Ignore every other row.</li>
+<li>If $\alpha$ is T in all marked rows → $KB \models \alpha$. If one marked row has $\alpha$ = F → not entailed; quote that row as the counterexample.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slide p. 45: does $P \Rightarrow Q$ entail $\neg P$? · twin: does $\{P \Rightarrow Q,\ P\}$ entail $Q$?</div>
+<table class="data"><thead><tr><th>$P$</th><th>$Q$</th><th>$P \Rightarrow Q$</th><th>$\neg P$</th><th>$KB_2$</th></tr></thead><tbody>
+<tr><td>T</td><td>T</td><td>T</td><td><b>F</b> ✗</td><td>T (and $Q$ = T ✓)</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>ignore</td><td>F</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>T ✓</td><td>F</td></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>T ✓</td><td>F</td></tr>
+</tbody></table>
+<p class="muted">$KB_2 = (P \Rightarrow Q) \land P$.</p>
+<div class="verdict">$P \Rightarrow Q \not\models \neg P$ (row 1: KB true, $\alpha$ false). $\{P \Rightarrow Q, P\} \models Q$: the only row with $KB_2$ true has $Q$ true.</div></div>
+
+<h3>Recipe 2 · Evaluate, classify, prove equivalent</h3>
+<ol class="steps">
+<li><b>Evaluate in one model:</b> substitute the values, work from the innermost brackets outward. Slide p. 43: $P_{1,2}$ = F, $P_{2,2}$ = T, $P_{3,1}$ = F → $\neg P_{1,2} \land (P_{2,2} \lor P_{3,1}) = \text{T} \land \text{T} = \text{T}$.</li>
+<li><b>Classify:</b> fill the sentence's column. All T → valid ($A \lor \neg A$) · some T → satisfiable ($A \land B$, true only in model 1) · none → unsatisfiable ($\neg A \land A$). Every valid sentence is also satisfiable.</li>
+<li><b>Prove equivalence:</b> two columns identical in every row (truth table), or rewrite with the laws, naming each law.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Rewrite: $\neg(P \Rightarrow Q)$</div>
+<div class="math-line">$$\neg(P \Rightarrow Q) \equiv \neg(\neg P \lor Q) \equiv \neg\neg P \land \neg Q \equiv P \land \neg Q$$</div>
+<div class="verdict">Implication elimination → De Morgan → double negation. Check: both sides are T only when $P$ = T, $Q$ = F.</div></div>
+
+<h3>Recipe 3 · English → propositional sentence (slide p. 46)</h3>
+<ol class="steps">
+<li>Define one symbol per <b>positive</b> atomic statement ($A$ = swimming is allowed, $S$ = sharks have been spotted).</li>
+<li>Map words: not → ¬ · and → ∧ · either/or → ∨ · if … then → ⇒ · if and only if → ⇔.</li>
+<li>Bracket each clause, then join the clauses with the main connective.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 "Swimming is not allowed and either swimming is allowed or sharks have not been spotted"</div>
+<div class="math-line">$$\neg A \land (A \lor \neg S) \;\equiv\; (\neg A \land A) \lor (\neg A \land \neg S) \;\equiv\; \neg A \land \neg S$$</div>
+<div class="verdict">Answer: $\neg A \land (A \lor \neg S)$; by distributivity it simplifies to $\neg A \land \neg S$.</div></div>
+
+<h3>Recipe 4 · Wumpus deduction (pp. 23–28)</h3>
+<ol class="steps">
+<li>Neighbours = up, down, left, right only (never diagonal). Glitter only in the gold's own room.</li>
+<li><b>No breeze</b> in a visited room → none of its neighbours has a pit. <b>No stench</b> → none has the Wumpus. Mark those rooms OK.</li>
+<li><b>Breeze</b> → at least one unvisited neighbour has a pit: mark "P?". Stench → "W?".</li>
+<li>Cross off each "?" that another room's <b>missing</b> percept rules out. A single "?" left must be the pit (or Wumpus).</li>
+<li>Move only into rooms proved OK. Conclusions are guaranteed correct if the percepts are correct.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slide walk-through</div>
+<ol class="steps">
+<li>[1,1]: no percepts → [1,2], [2,1] OK.</li>
+<li>[1,2]: breeze → pit in [1,3] or [2,2]. Back off to [1,1], then go to [2,1].</li>
+<li>[2,1]: stench, no breeze → no pit in [2,2] or [3,1] → <b>pit in [1,3]</b>. No stench at [1,2] → Wumpus not in [2,2] → <b>Wumpus in [3,1]</b>. So [2,2] is OK.</li>
+<li>[2,2]: no breeze, no stench → [2,3], [3,2] OK. [3,2]: breeze, glitter, stench → grab the gold.</li>
+</ol></div>
+
+<h3>Recipe 5 · Draw a semantic net, then convert it to frames</h3>
+<ol class="steps">
+<li>One <b>node</b> per object, class or value (Tom, Cat, Mammal, Ginger, John).</li>
+<li>Draw <b>is_a</b> (or instance/MemberOf) arrows from specific to general: Tom → Cat → Mammal → Animal.</li>
+<li>Every other fact becomes a <b>labelled arrow subject → object</b> (caught, is_owned_by, like, has). Attach a property to the <b>most general class</b> it is true for ("cats like cream" goes on Cat, not Tom).</li>
+<li><b>To frames:</b> one frame per class/object node. Its is_a/instance arrow → relationship slot; each outgoing labelled arrow → slot = filler. Mark defaults with *. Don't repeat inherited slots.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Slides pp. 56–57: Tom the cat</div>
+<p>Net: Tom is_a Cat · Cat is_a Mammal · Mammal is_a Animal · Bird is_a Animal · Mammal has Fur · Cat like Cream · Cat sat_on Mat · Tom caught Bird · Tom is_coloured Ginger · Tom is_owned_by John.</p>
+<table class="data"><thead><tr><th>Frame</th><th>Slots = fillers</th></tr></thead><tbody>
+<tr><td><b>Tom</b></td><td>is_a = Cat · is_coloured = Ginger · is_owned_by = John · caught = Bird</td></tr>
+<tr><td><b>Cat</b></td><td>is_a = Mammal · like = Cream · sat_on = Mat</td></tr>
+<tr><td><b>Mammal</b></td><td>is_a = Animal · has = Fur</td></tr>
+<tr><td><b>Bird</b></td><td>is_a = Animal</td></tr>
+</tbody></table>
+<div class="verdict">By inheritance Tom likes cream and has fur. Penguin (p. 61): HasLegs = 2 (from Bird's *2); CanFly = no is allowed only because Bird's CanFly = *yes is typical.</div></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>$P \Rightarrow Q$ is false <b>only</b> for T ⇒ F; F ⇒ anything is T. ⇔ is T when both sides match.</li>
+<li>Entailment: judge only the rows where KB is true. One counterexample row = not entailed.</li>
+<li>De Morgan flips ∧ ↔ ∨. Contraposition ($\neg Q \Rightarrow \neg P$) is equivalent; the converse ($Q \Rightarrow P$) is not.</li>
+<li>Inference engine is domain-<b>independent</b>; the KB is domain-specific.</li>
+<li>Wumpus World is single-agent and static (the Wumpus never moves); clues are never diagonal.</li>
+<li>Semantic net = links between nodes; frame = everything inside one node. Structured = frames; network = semantic nets; procedural = production rules.</li>
+<li>Only typical (*) values can be overridden. Deeper inheritance → slower verification.</li>
+<li>Production cycle has three steps: <b>Match → Resolve → Act</b>; don't skip Resolve.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Past-answer conflict: "It will rain tomorrow"</div><p>The student who recalled the "Final AI" exam ticked "it will rain tomorrow" as a proposition. Slide p. 40 lists it under <b>not propositions</b>, with the question "Are you going out somewhere?" and "2+3". Answer with the slide: the propositions are "the reactor is on" and "the wing-flaps are up".</p></div>

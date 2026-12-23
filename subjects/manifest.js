@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-23T13:11",
+ "built": "2026-12-23T14:04",
  "subjects": [
   {
    "id": "data-mining",
@@ -515,6 +515,47 @@ window.SH_MANIFEST={
      "l10": 1,
      "l11": 3,
      "l12": 6
+    },
+    "lecClo": {
+     "l01": [
+      "CLO 1"
+     ],
+     "l02": [
+      "CLO 4"
+     ],
+     "l03": [
+      "CLO 2"
+     ],
+     "l04": [
+      "CLO 2"
+     ],
+     "l05": [
+      "CLO 2"
+     ],
+     "l06": [
+      "CLO 1"
+     ],
+     "l07": [
+      "CLO 4"
+     ],
+     "l08": [
+      "CLO 1",
+      "CLO 2"
+     ],
+     "l09": [
+      "CLO 4"
+     ],
+     "l10": [
+      "CLO 4"
+     ],
+     "l11": [
+      "CLO 3"
+     ],
+     "l12": [
+      "CLO 2",
+      "CLO 3",
+      "CLO 4"
+     ]
     }
    },
    "lectures": [
@@ -524,7 +565,7 @@ window.SH_MANIFEST={
      "title": "Introduction to Artificial Intelligence",
      "inExam": true,
      "built": true,
-     "v": "320a196f",
+     "v": "3fcbbada",
      "subs": [
       {
        "id": "1.1",
@@ -588,7 +629,7 @@ window.SH_MANIFEST={
      "title": "Intelligent Agents",
      "inExam": true,
      "built": true,
-     "v": "bffd2e2e",
+     "v": "84b3ddc6",
      "subs": [
       {
        "id": "2.1",
@@ -645,7 +686,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "7182dd6e",
+     "v": "4f2323b2",
      "subs": [
       {
        "id": "3.1",
@@ -702,7 +743,7 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 2) — Uninformed Search",
      "inExam": true,
      "built": true,
-     "v": "dc568aab",
+     "v": "1f2c6655",
      "subs": [
       {
        "id": "4.1",
@@ -763,7 +804,7 @@ window.SH_MANIFEST={
      "title": "Informed Search Algorithms",
      "inExam": true,
      "built": true,
-     "v": "a2b36a43",
+     "v": "7eb9b481",
      "subs": [
       {
        "id": "5.1",
@@ -817,7 +858,7 @@ window.SH_MANIFEST={
      "title": "Knowledge Representation (First-Order Logic)",
      "inExam": true,
      "built": true,
-     "v": "db423a1d",
+     "v": "e0cc538f",
      "subs": [
       {
        "id": "6.1",
@@ -868,7 +909,7 @@ window.SH_MANIFEST={
      "title": "Logical Agents",
      "inExam": true,
      "built": true,
-     "v": "cc7ca04d",
+     "v": "2b35d0ef",
      "subs": [
       {
        "id": "7.1",
@@ -933,7 +974,7 @@ window.SH_MANIFEST={
      "title": "Expert Systems",
      "inExam": true,
      "built": true,
-     "v": "d3ce6a55",
+     "v": "1b59db3b",
      "subs": [
       {
        "id": "8.1",
@@ -1004,7 +1045,7 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "f02ecce8",
+     "v": "f77f9995",
      "subs": [
       {
        "id": "9.1",
@@ -1063,7 +1104,7 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 2)",
      "inExam": true,
      "built": true,
-     "v": "fee277da",
+     "v": "65f0a7c1",
      "subs": [
       {
        "id": "10.1",
@@ -1124,7 +1165,7 @@ window.SH_MANIFEST={
      "title": "Fuzzy Logic",
      "inExam": true,
      "built": true,
-     "v": "b52d2777",
+     "v": "d6de9bcf",
      "subs": [
       {
        "id": "11.1",
@@ -1179,7 +1220,7 @@ window.SH_MANIFEST={
      "title": "Introduction to Data Science and Machine Learning",
      "inExam": true,
      "built": true,
-     "v": "c9f1494e",
+     "v": "a1c5856b",
      "subs": [
       {
        "id": "12.1",
@@ -1241,7 +1282,8 @@ window.SH_MANIFEST={
      "qs": 35,
      "rv": true
     }
-   ]
+   ],
+   "fr": "21d9e901"
   },
   {
    "id": "mobile",
@@ -2633,5 +2675,5 @@ window.SH_MANIFEST={
    ]
   }
  ],
- "v": "2c8c74ce"
+ "v": "0bed1dfa"
 };

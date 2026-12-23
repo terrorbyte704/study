@@ -1,46 +1,117 @@
-<div class="grid two">
-<div class="tile"><h4>6.1 · Types of Logic &amp; Why FOL</h4>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> Knowledge Representation is in <b>CLO 1</b> (5 marks, shared with L1 &amp; L8), yet every recent final had FOL items: about 2–3 MCQs plus one written translation or evaluation.</p>
 <ul>
-<li><b>Propositional Logic (PL):</b> World = <b>facts</b> · States = <b>true / false</b>. Very limited expressiveness: no variables, cannot represent groups or general rules.</li>
-<li><b>First-Order Logic (FOL / Predicate Logic):</b> World = <b>facts, objects, relations</b> · States = <b>true / false / unknown</b>. Most expressive classical logic in this lecture.</li>
-<li><b>Other logics (p. 4):</b> <b>Temporal</b> (facts, objects, relations, times; T/F/U) · <b>Probability</b> (facts; belief $0..1$) · <b>Fuzzy</b> (degree of truth; belief $0..1$).</li>
-<li><b>Trade-off (p. 8):</b> FOL adds variables, properties &amp; relations — but <b>inferencing in FOL is more complex</b> than in PL.</li>
+<li><b>English → FOL</b> with a required quantifier: "No one likes final exam (∀)", "All successful athletes train hard", "No planets are made of gold (∃)" (past 2023 D6). The "Final AI" recollection also says "write English statements in predicate logic and vice versa; most are the same as the slides".</li>
+<li><b>FOL → English:</b> $\forall x\,(\text{Person}(x) \land \text{Likes}(x,\text{IceCream}) \Rightarrow \text{Happy}(x))$ (223 Q34) · $\forall x\,(\text{appointment}(x,\text{today}) \Rightarrow \text{booked}(x))$ = "All appointments today are booked" (2023 MCQ 3, Q&amp;A p. 6) · $\neg\exists x\,\text{Likes}(x,\text{exams})$ = "Nobody likes exams" (2024 Q27).</li>
+<li><b>Truth value on a domain:</b> 18 of 30 students Smart → $\forall x\,\text{Smart}(x)$ False, $\exists x\,\text{Smart}(x)$ True (223 Q29).</li>
+<li><b>MCQs:</b> main connective with ∀ = ⇒ (Q&amp;A p. 5); with ∃ = ∧ (2023 MCQ 2) · most expressive logic = FOL (223 Q26) · property/relation = predicate (2024 Q12) · valid = true under <b>all</b> possible interpretations (Q&amp;A p. 22).</li>
 </ul></div>
-<div class="tile"><h4>6.2 · FOL Syntax &amp; Variables</h4>
-<ul>
-<li><b>Constant:</b> names an object ($\text{Ahmad}, 3, \text{Green}$). <b>Variable:</b> placeholder ($X, Y$).</li>
-<li><b>Function vs. Predicate (p. 10):</b> Function returns a <b>value/object</b> ($\text{Multiplybytwo}(x)$, $\text{color-of}(\text{Sky})$); Predicate returns <b>True/False</b> ($\text{even}(x)$, $\text{color}(\text{Grass}, \text{Green})$). Unary = property; binary/$n$-ary = relation.</li>
-<li><b>Term vs. Ground Term:</b> Term = constant, variable, or function(terms) (denotes an object). <b>Ground term</b> = contains <b>no variables</b> ($\text{succ}(1, 2)$).</li>
-<li><b>Atomic vs. Complex:</b> Atomic = $\text{Pred}(t_1,\dots)$ or $t_1 = t_2$. Complex uses $\neg, \land, \lor, \Rightarrow, \Leftrightarrow, \forall, \exists$.</li>
-<li><b>Free vs. Bound &amp; wff:</b> Free = outside any matching quantifier's scope. Slide <b>wff</b> = sentence with <b>no free variables</b> (all bound).</li>
+
+<h3>Definitions to write from memory</h3>
+<div class="grid two">
+<div class="tile"><h4>Logics (pp. 4–8)</h4><ul>
+<li><b>Propositional:</b> world = facts; states true/false. No variables, no rules about groups.</li>
+<li><b>FOL (predicate logic):</b> world = facts, objects, relations; states true/false/unknown. Most expressive here, but <b>inference is more complex</b>.</li>
+<li>Temporal (adds times; T/F/U) · Probability (facts; belief 0..1) · Fuzzy (degree of truth; 0..1).</li>
+<li><b>Valid:</b> true under all possible interpretations, e.g. $\forall x\,(P(x) \lor \neg P(x))$.</li>
+</ul></div>
+<div class="tile"><h4>Syntax (pp. 9–16)</h4><ul>
+<li><b>Constant</b> names an object (Ahmad, 3) · <b>variable</b> is a placeholder ($x$).</li>
+<li><b>Function</b> returns an object: $\text{color-of}(\text{Sky})$, $\text{Multiplybytwo}(x)$. <b>Predicate</b> returns true/false: $\text{even}(x)$, $\text{color}(\text{Grass},\text{Green})$. Unary = property, n-ary = relation.</li>
+<li><b>Term</b> = constant, variable or function(terms); <b>ground term</b> = no variables.</li>
+<li><b>Atomic</b> = $\text{Pred}(t_1,\dots)$ or $t_1 = t_2$; <b>complex</b> adds ¬ ∧ ∨ ⇒ ⇔ ∀ ∃.</li>
+<li><b>Free</b> variable = not inside a matching quantifier's scope; <b>wff</b> (slides) = no free variables.</li>
 </ul></div>
 </div>
 
-<table class="compare">
-<thead><tr><th>6.3 · Quantifier</th><th>Meaning &amp; Expansion</th><th>True When (Domain size $N$, $k$ satisfy)</th><th>Main Connective</th><th>Classic Mistake to Avoid!</th></tr></thead>
-<tbody>
-<tr><td><b>Universal ($\forall x$)</b></td><td>"For every $x$"<br>Expands as <b>conjunction ($\land$)</b></td><td><b>True iff ALL satisfy ($k = N$)</b><br>1 counterexample → False</td><td><b>$\Rightarrow$ (Implication)</b><br>$\forall x\, (A(x) \Rightarrow B(x))$</td><td><b>$\forall$ with $\land$:</b> $\forall x\, (\text{At}(x,\text{IAU}) \land \text{Smart}(x))$ falsely claims everyone in the universe is at IAU and smart!</td></tr>
-<tr><td><b>Existential ($\exists x$)</b></td><td>"There exists at least one $x$"<br>Expands as <b>disjunction ($\lor$)</b></td><td><b>True iff AT LEAST ONE ($k \ge 1$)</b><br>Only $k = 0$ → False</td><td><b>$\land$ (Conjunction)</b><br>$\exists x\, (A(x) \land B(x))$</td><td><b>$\exists$ with $\Rightarrow$:</b> $\exists x\, (\text{At}(x,\text{IAU}) \Rightarrow \text{Smart}(x))$ is vacuously True via anyone not at IAU (False $\Rightarrow$ anything = True)!</td></tr>
-</tbody>
-</table>
-<p class="muted"><b>Validity (Q&amp;A p. 22):</b> An FOL sentence is <b>valid</b> iff it is True under <b>all possible interpretations</b>. &nbsp;|&nbsp; <b>Past 223 Q29 pattern:</b> 18/30 smart → $\forall x\, \text{Smart}(x) = \text{False}$, $\exists x\, \text{Smart}(x) = \text{True}$, $\neg\exists x\, \text{Smart}(x) = \text{False}$.</p>
+<table class="compare"><thead><tr><th></th><th>Universal $\forall x$</th><th>Existential $\exists x$</th></tr></thead><tbody>
+<tr><td><b>Reads</b></td><td>"for every $x$"; expands as a big <b>∧</b></td><td>"there is at least one $x$"; expands as a big <b>∨</b></td></tr>
+<tr><td><b>Main connective</b></td><td><b>⇒</b>: $\forall x\,(A(x) \Rightarrow B(x))$</td><td><b>∧</b>: $\exists x\,(A(x) \land B(x))$</td></tr>
+<tr><td><b>True when ($k$ of $N$ satisfy)</b></td><td>$k = N$ (one counterexample → False)</td><td>$k \ge 1$ (False only if $k = 0$)</td></tr>
+<tr><td><b>Wrong connective</b></td><td>$\forall x\,(\text{At}(x,\text{IAU}) \land \text{Smart}(x))$: everything in the universe is at IAU and smart</td><td>$\exists x\,(\text{At}(x,\text{IAU}) \Rightarrow \text{Smart}(x))$: vacuously true via anyone not at IAU</td></tr>
+</tbody></table>
 
-<div class="grid two">
-<div class="tile"><h4>6.4 · Quantifier Order &amp; Duality</h4>
+<h3>Recipe 1 · English → FOL</h3>
+<ol class="steps">
+<li><b>Objects:</b> nouns/noun phrases → constants (Grass, Ahmed). <b>Relations:</b> verbs/verb phrases → predicates (Green, Bought). No quantifier word → just an atomic sentence: $\text{Bought}(\text{America},\text{Alaska},\text{Russia})$.</li>
+<li><b>Quantifier word:</b> every/all/any/whoever → ∀ · some/somebody/something/there is → ∃ · no/nobody/nothing → ¬∃ (or ∀ … ¬).</li>
+<li><b>Restrict the domain</b> with a type predicate on the left: people → $\text{Person}(x)$, planets → $\text{Planet}(x)$.</li>
+<li><b>Connect:</b> ∀ → type (∧ extra conditions) <b>⇒</b> claim. ∃ → type <b>∧</b> claim. Put negation on the claim, or ¬ in front of ∃.</li>
+<li><b>Two variables:</b> order the quantifiers as the sentence says who is chosen first (see Recipe 4). If the question says "use ∀" or "use ∃", convert with duality.</li>
+</ol>
+<table class="compare"><thead><tr><th>English</th><th>FOL</th></tr></thead><tbody>
+<tr><td>All A are B</td><td>$\forall x\,(A(x) \Rightarrow B(x))$</td></tr>
+<tr><td>All A that are C are B</td><td>$\forall x\,((A(x) \land C(x)) \Rightarrow B(x))$</td></tr>
+<tr><td>Some A are B</td><td>$\exists x\,(A(x) \land B(x))$</td></tr>
+<tr><td>Some A are not B</td><td>$\exists x\,(A(x) \land \neg B(x))$</td></tr>
+<tr><td>No A is B (∃)</td><td>$\neg\exists x\,(A(x) \land B(x))$</td></tr>
+<tr><td>No A is B (∀)</td><td>$\forall x\,(A(x) \Rightarrow \neg B(x))$</td></tr>
+<tr><td>Not all A are B</td><td>$\exists x\,(A(x) \land \neg B(x))$</td></tr>
+<tr><td>Only A are B *</td><td>$\forall x\,(B(x) \Rightarrow A(x))$</td></tr>
+</tbody></table>
+<p class="muted">* Not on the slides (standard logic): the word after "only" goes on the <b>right</b> of ⇒. "Not all A are B" $= \neg\forall x\,(A(x) \Rightarrow B(x))$, rewritten by Recipe 3.</p>
 <ul>
-<li><b>Same quantifiers commute:</b> $\forall x \forall y \equiv \forall y \forall x$ ($\forall x, y$); $\exists x \exists y \equiv \exists y \exists x$ ($\exists x, y$).</li>
-<li><b>Mixed quantifiers DO NOT commute:</b><br>$\forall x \exists y\, \text{collects}(x, y)$ ("everyone collects something" — $y$ varies per $x$) $\not\equiv \exists y \forall x\, \text{collects}(x, y)$ ("one single thing is collected by everybody").</li>
-<li><b>Negation (push $\neg$ past quantifier → flip $\forall \leftrightarrow \exists$):</b>
-<div class="math-line">$$\neg(\forall x\, P(x)) \equiv \exists x\, \neg P(x) \qquad \neg(\exists x\, P(x)) \equiv \forall x\, \neg P(x)$$</div></li>
-<li><b>Quantifier Duality (pp. 38–39):</b>
-<div class="math-line">$$\forall x\, P(x) \equiv \neg\exists x\, \neg P(x) \qquad \exists x\, P(x) \equiv \neg\forall x\, \neg P(x)$$</div></li>
+<li><b>Slide sentences:</b> Everybody likes Domino pizza → $\forall x\,\text{likes}(x,\text{Domino\_pizza})$ · Nobody likes taxes → $\neg\exists X\,\text{likes}(X,\text{taxes})$ · Some birds can't fly → $\exists x\,(\text{Bird}(x) \land \neg\text{Can-Fly}(x))$.</li>
+<li>Omar likes everything that is tall → $\forall x\,(\text{tall}(x) \Rightarrow \text{likes}(\text{omar},x))$.</li>
+<li>Omar doesn't like anyone who likes Brussels sprouts → $\forall x\,(\text{likes}(x,\text{Brussels\_sprouts}) \Rightarrow \neg\text{likes}(\text{omar},x))$.</li>
+<li>All vegetarians don't like Domino pizza → $\forall x\,(\text{vegetarian}(x) \Rightarrow \neg\text{likes}(x,\text{Domino\_pizza}))$.</li>
+<li>Something small and slimy is on the table → $\exists x\,(\text{small}(x) \land \text{slimy}(x) \land \text{on}(x,\text{table}))$.</li>
+<li>No quantifier: If it doesn't rain tomorrow, Tom will go to the mountains → $\neg\text{weather}(\text{rain},\text{tomorrow}) \Rightarrow \text{go}(\text{tom},\text{mountains})$.</li>
+</ul>
+<div class="worked"><div class="worked-title">🧮 Past 2023 D6 (write exactly this)</div>
+<ol class="steps">
+<li>"No one likes final exam" (∀): $\forall x\,(\text{Person}(x) \Rightarrow \neg\text{Likes}(x,\text{FinalExam}))$</li>
+<li>"All successful athletes train hard": $\forall x\,((\text{Athlete}(x) \land \text{Successful}(x)) \Rightarrow \text{TrainsHard}(x))$</li>
+<li>"No planets are made of gold" (∃): $\neg\exists x\,(\text{Planet}(x) \land \text{MadeOf}(x,\text{Gold}))$</li>
+</ol>
+<div class="verdict">Pattern: ∀ always with ⇒ and the condition on the left; "no" with ∃ always as ¬∃ … ∧ ….</div></div>
+
+<h3>Recipe 2 · FOL → English</h3>
+<ol class="steps">
+<li>Read the outer symbol: ∀ → "Every/All", ∃ → "Some/There is", ¬∃ → "No/Nobody", ¬∀ → "Not every".</li>
+<li>Under ∀ ⇒: the left side (all ∧ parts) is the <b>subject phrase</b>; the right side is what is claimed. Under ∃ ∧: list all properties of one thing.</li>
+<li>Read nested quantifiers <b>left to right</b>; a later ∃ may differ for each earlier ∀.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Past 223 Q34</div>
+<div class="math-line">$$\forall x\,(\text{Person}(x) \land \text{Likes}(x,\text{IceCream}) \Rightarrow \text{Happy}(x))$$</div>
+<div class="verdict">"Every person who likes ice cream is happy." ∧ joins the two conditions on the if-side; ⇒ is the main connective of the ∀ rule.</div></div>
+
+<h3>Recipe 3 · Negation and duality</h3>
+<div class="formula">$$\neg\forall x\,P(x) \equiv \exists x\,\neg P(x) \qquad \neg\exists x\,P(x) \equiv \forall x\,\neg P(x)$$</div>
+<div class="formula">$$\forall x\,P(x) \equiv \neg\exists x\,\neg P(x) \qquad \exists x\,P(x) \equiv \neg\forall x\,\neg P(x)$$</div>
+<ol class="steps">
+<li>Move ¬ inward past a quantifier and <b>flip it</b> (∀ ↔ ∃).</li>
+<li>Inside, negate the body: $\neg(A \Rightarrow B) \equiv A \land \neg B$ and $\neg(A \land B) \equiv A \Rightarrow \neg B$.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 "Not all students are smart"</div>
+<div class="math-line">$$\neg\forall x\,(\text{Student}(x) \Rightarrow \text{Smart}(x)) \equiv \exists x\,\neg(\text{Student}(x) \Rightarrow \text{Smart}(x)) \equiv \exists x\,(\text{Student}(x) \land \neg\text{Smart}(x))$$</div>
+<div class="verdict">= "Some student is not smart". Slides: "Not everyone likes ice cream" = $\exists x\,\neg\text{Likes}(x,\text{IceCream})$; "Everyone likes ice cream" = $\neg\exists x\,\neg\text{Likes}(x,\text{IceCream})$.</div></div>
+
+<h3>Recipe 4 · Quantifier order</h3>
+<table class="compare"><thead><tr><th>Formula</th><th>Meaning</th><th>Swap?</th></tr></thead><tbody>
+<tr><td>$\forall x\,\forall y\,\text{collects}(x,y)$</td><td>Everybody collects everything</td><td>Yes: $\forall y\,\forall x$ same</td></tr>
+<tr><td>$\exists x,y\,(\text{Person}(x) \land \text{Collects}(x,y))$</td><td>Somebody collects something</td><td>Yes: $\exists y\,\exists x$ same</td></tr>
+<tr><td>$\forall x\,\exists y\,\text{collects}(x,y)$</td><td>Everybody collects something (may differ per person)</td><td rowspan="2"><b>No</b>: meanings differ</td></tr>
+<tr><td>$\exists y\,\forall x\,\text{collects}(x,y)$</td><td>Something is collected by everybody (one shared $y$)</td></tr>
+</tbody></table>
+<div class="callout warn"><div class="callout-title">⚠️ Slide p. 36 wording conflict</div><p>Slide p. 36 pairs $\forall x\,\exists y\,\text{likes}(x,y)$ with "Everyone in the world is loved by at least one person" and $\exists y\,\forall x\,\text{likes}(x,y)$ with "There is a person who loves everyone". With the slide's own convention (p. 36 and p. 44: the first argument is the subject, $\text{likes}(x,y)$ = $x$ likes $y$), they read "everyone likes at least one person" and "there is a person whom everyone likes". In a written answer, use the p. 44 (collects) reading. If an MCQ copies the p. 36 sentences word for word, choose the slide's pairing.</p></div>
+
+<h3>Recipe 5 · Truth value on a finite domain (223 Q29)</h3>
+<ol class="steps">
+<li>Count $k$ = objects that satisfy $P$, out of $N$.</li>
+<li>$\forall x\,P(x)$ True iff $k = N$ · $\exists x\,P(x)$ True iff $k \ge 1$ · $\neg\exists x\,P(x)$ True iff $k = 0$ · $\neg\forall x\,P(x)$ True iff $k &lt; N$.</li>
+<li>Write the verdict plus the reason ("12 students are counterexamples").</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 $N = 30$, $k = 18$</div>
+<div class="verdict">$\forall x\,\text{Smart}(x)$ = <b>False</b> (12 counterexamples) · $\exists x\,\text{Smart}(x)$ = <b>True</b> ($18 \ge 1$).</div></div>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>∀ with ∧, or ∃ with ⇒: the most-punished mistake.</li>
+<li>"Nobody likes exams" is $\neg\exists x\,\text{Likes}(x,\text{exams})$ or $\forall x\,\neg\text{Likes}(x,\text{exams})$, <b>not</b> $\neg\forall x\,\text{Likes}(x,\text{exams})$ ("not everyone").</li>
+<li>Several conditions go on the <b>left</b> of ⇒, joined by ∧. Don't reverse the arrow: "All A are B" is not $B \Rightarrow A$.</li>
+<li>$\forall x\,\exists y \ne \exists y\,\forall x$; same-type quantifiers do commute.</li>
+<li>Function (returns an object, e.g. $\text{MotherOf}(x)$) ≠ predicate (returns true/false).</li>
+<li>FOL is more expressive than PL, but its inference is <b>more</b> complex. PL has 2 truth states; FOL has true/false/unknown.</li>
+<li>Valid = all interpretations; true under at least one interpretation is only satisfiable.</li>
+<li>The student recollection of 2023 D6 also lists $\forall x\,\forall y\,(\text{Athletes}(x) \land \text{TrainHard}(y) \Rightarrow \text{Successful}(x,y))$. That formula does not say "successful athletes train hard"; use the one-variable answer above.</li>
 </ul></div>
-<div class="tile"><h4>6.4 · English ↔ FOL Translation Templates</h4>
-<ul>
-<li><b>Nouns/noun phrases</b> → Objects · <b>Verbs/verb phrases</b> → Relations (predicates).</li>
-<li><b>All $A$ are $B$:</b> $\forall x\, (A(x) \Rightarrow B(x))$ (multiple conditions on left joined with $\land$: $\forall x\, ((A(x) \land C(x)) \Rightarrow B(x))$).</li>
-<li><b>Some $A$ is $B$:</b> $\exists x\, (A(x) \land B(x))$.</li>
-<li><b>No $A$ is $B$ / Nobody:</b><br>With $\exists$: $\neg\exists x\, (A(x) \land B(x))$ (e.g., $\neg\exists x\, \text{Likes}(x, \text{exams})$).<br>With $\forall$: $\forall x\, (A(x) \Rightarrow \neg B(x))$ (e.g., $\forall x\, \neg\text{Likes}(x, \text{Brussels\_sprouts})$).</li>
-<li><b>Not everyone:</b> $\neg\forall x\, P(x) \equiv \exists x\, \neg P(x)$ (do NOT confuse with "nobody"!).</li>
-</ul></div>
-</div>

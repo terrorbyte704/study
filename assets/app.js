@@ -652,10 +652,39 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
   async function viewCheat(cls) {
     view.className = cls; view.innerHTML = '<div class="empty">Loading…</div>';
     await loadAll();
-    view.innerHTML = `<div class="hero"><div><h1>📋 Full Review</h1><div class="muted">Every formula, comparison table and must-know fact, lecture by lecture.</div></div>
-      <button class="btn no-print" onclick="window.print()">🖨 Print / save as PDF</button></div>
-      ${BUILT.map((l) => { const D = SH.data[SID + "/" + l.id]; return D.cheatsheet ? `<section class="panel cheat-sec" id="cheat-${l.id}"><h2>Lecture ${l.n} · ${esc(D.title)}</h2>${D.cheatsheet}</section>` : ""; }).join("")}`;
-    enhance(view, null);
+    /* course-level exam plan (content/<sid>/fullreview.html), if the course has one */
+    let plan = "";
+    if (S.fr) {
+      const key = SID + "/_fullreview";
+      if (!SH.data[key]) await new Promise((res) => { const sc = document.createElement("script"); sc.src = `subjects/${SID}/_fullreview.js?v=${S.fr}`; sc.onload = sc.onerror = res; document.head.appendChild(sc); });
+      plan = SH.data[key] || "";
+    }
+    const W = (S.exam && S.exam.simWeights) || {}, CLO = (S.exam && S.exam.lecClo) || {};
+    const hasW = Object.keys(W).length > 0;
+    let order = hasW ? SH.store.get(K("frOrder"), "weight") : "lecture";
+    const prio = (id) => { const w = W[id] || 0; return w >= 4 ? ["hot", "🔥 Top priority"] : w === 3 ? ["warm", "High priority"] : ["", "Lower priority"]; };
+    const lecs = () => { const L = BUILT.filter((l) => SH.data[SID + "/" + l.id].cheatsheet); return order === "weight" ? L.slice().sort((a, b) => (W[b.id] || 0) - (W[a.id] || 0) || a.n - b.n) : L; };
+    const render = () => {
+      const L = lecs();
+      view.innerHTML = `<div class="hero"><div><h1>📋 Full Review</h1><div class="muted">${plan ? "Exam plan first, then every formula, comparison table and must-know fact, lecture by lecture." : "Every formula, comparison table and must-know fact, lecture by lecture."}</div></div>
+        <button class="btn no-print" onclick="window.print()">🖨 Print / save as PDF</button></div>
+        ${plan ? `<section class="panel cheat-sec fr-plan" id="cheat-plan">${plan}</section>` : ""}
+        <nav class="fr-nav no-print">${hasW ? `<span class="faint">Order:</span><button class="btn small ${order === "weight" ? "on" : ""}" data-ord="weight">By exam weight</button><button class="btn small ${order === "lecture" ? "on" : ""}" data-ord="lecture">By lecture</button><span class="fr-sep"></span>` : ""}
+          ${plan ? `<a class="chip" href="#cheat-plan" data-jump="cheat-plan">🎯 Exam plan</a>` : ""}${L.map((l) => `<a class="chip" href="#cheat-${l.id}" data-jump="cheat-${l.id}">${hasW && prio(l.id)[0] === "hot" ? "🔥 " : ""}L${l.n}</a>`).join("")}</nav>
+        ${L.map((l) => { const D = SH.data[SID + "/" + l.id], p = prio(l.id), clo = CLO[l.id] || [];
+          return `<section class="panel cheat-sec" id="cheat-${l.id}"><h2>Lecture ${l.n} · ${esc(D.title)}</h2>
+            ${hasW || clo.length ? `<div class="fr-tags">${hasW ? `<span class="badge ${p[0]}">${p[1]}</span>` : ""}${clo.map((c) => `<span class="badge">${esc(c)}</span>`).join("")}
+              <a class="btn small no-print" href="#/learn/${l.id}/${l.subs[0].id}">📖 Lessons</a>${l.rv ? `<a class="btn small no-print" href="#/review/${l.id}">⚡ Chapter review</a>` : ""}${l.qs ? `<a class="btn small no-print" href="#/practice/${l.id}">🎯 Final quiz</a>` : ""}</div>` : ""}
+            ${D.cheatsheet}</section>`; }).join("")}`;
+      enhance(view, null);
+      $$("[data-ord]", view).forEach((b) => (b.onclick = () => { order = b.dataset.ord; SH.store.set(K("frOrder"), order); render(); }));
+      const tb = $("#topbar"); view.style.setProperty("--headH", (tb ? tb.offsetHeight : 60) + "px");
+      $$("[data-jump]", view).forEach((a) => (a.onclick = (e) => {
+        e.preventDefault(); const t = document.getElementById(a.dataset.jump), nv = $(".fr-nav", view); if (!t) return;
+        window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - (tb ? tb.offsetHeight : 0) - (nv ? nv.offsetHeight : 0) - 10, behavior: "smooth" });
+      }));
+    };
+    render();
   }
 
   /* ---------------- chapter review ---------------- */

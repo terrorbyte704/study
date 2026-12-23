@@ -1,42 +1,129 @@
-<h3>1. Syntactic Analysis, Tree Layers &amp; POS Tags (10.1)</h3>
-<table class="compare"><thead><tr><th>Concept</th><th>Core Fact / Rule</th><th>Slide Examples</th></tr></thead><tbody>
-<tr><td><b>Syntactic Analysis &amp; Parser</b></td><td>Checks grammatical structure against a finite set of <b>grammar rules</b>; if valid, outputs a hierarchical <b>parse tree</b>. Objects → <code>NP</code>; Actions → <code>VP</code>.</td><td><i>"The cat sat on the mat."</i> (Valid) vs. <i>"On the sat cat mat."</i> (Invalid)</td></tr>
-<tr><td><b>Three Tree Layers</b></td><td><b>Non-terminals</b> (<code>S, NP, VP</code> — phrase structure, not in final sentence) → <b>Pre-terminals / lexical non-terminals</b> (POS tags) → <b>Terminals</b> (final words, indivisible)</td><td><code>Sentence → NP VP → proper_noun verb NP → "Mary" "ate" "the" "apple"</code></td></tr>
-<tr><td><b>Key POS Tags</b></td><td><code>DT/D</code> Determiner · <code>NN/N</code> Noun · <code>PropN</code> Proper Noun · <code>PRO/PRP</code> Pronoun · <code>V/VBD</code> Verb (past) · <code>ADJ</code> Adjective · <code>ADV</code> Adverb · <code>P/IN</code> Preposition · <code>CONJ</code> Conjunction · <code>Aux</code> Modal Auxiliary</td><td><i>must, shall, will, should, would, can, could, may, might</i> (<code>Aux</code>)</td></tr>
-<tr><td><b>POS Disambiguation</b></td><td>Uses surrounding context to assign a <b>unique POS tag</b> to multi-role words.</td><td><i>"books"</i> (N vs. V); <i>"light"</i> (N: <i>the light</i>, ADJ: <i>light color</i>, V: <i>Light a candle</i>)</td></tr>
-</tbody></table>
-
-<h3>2. Phrase Structure Rules (PSG) &amp; 5-Stage Pipeline (10.2)</h3>
-<table class="compare"><thead><tr><th>Phrase</th><th>Rewrite Rules ($X \rightarrow Y$ = "rewrite $X$ as $Y$")</th><th>Slide Examples</th></tr></thead><tbody>
-<tr><td><b>NP</b></td><td><code>NP → N | DET N | DET ADJ N</code></td><td><i>John</i> · <i>The student</i> · <i>An intelligent student</i></td></tr>
-<tr><td><b>VP</b></td><td><code>VP → Aux V | Aux V NP | Aux V NP PP | Aux V N NP | Aux V NP AP</code></td><td><i>can sing</i> · <i>can hit the ball</i> · <i>Can give a flower to Mary</i> · <i>May make John the chairman</i> (p. 15) · <i>May find the book very interesting</i></td></tr>
-<tr><td><b>PP</b></td><td><code>PP → P NP</code></td><td><i>in the classroom</i> · <i>near the river</i></td></tr>
-<tr><td><b>ADJP / CP</b></td><td><code>ADJP → ADJ | ADV ADJ | ADJ PP | ADV ADJ CP</code> (<code>CP → C S</code>)</td><td><i>intelligent</i> · <i>very honest</i> · <i>fond of sweets</i> · <i>very worried [that she might have done badly...]</i></td></tr>
-</tbody></table>
-<p><b>5-Stage End-to-End Pipeline (<i>"The tall boy hit the red ball in the yard."</i>):</b> (1) <b>Tokenization</b> (lexer splits into words/punctuation) → (2) <b>POS Tagging</b> → (3) <b>PSG Derivation</b> → (4) <b>Parse Tree</b> → (5) <b>Semantics Mapping</b> (<b>WHO</b> = Subject, <b>DOES</b> = Action, <b>WHAT</b> = Object, <b>WHERE</b> = Location).</p>
-
-<h3>3. Breaking Up a String × Labeling Constituents (10.3)</h3>
-<table class="compare"><thead><tr><th>Breaking Method</th><th>How It Works</th><th>Solves Ambiguity?</th></tr></thead><tbody>
-<tr><td><b>Sequential</b></td><td>Flat, left-to-right linear split into tokens/words; finds only begin/end boundaries, no phrase grouping.</td><td><b>Yes:</b> Whitespace/punctuation, Sentence boundaries (mostly). <b>Partially:</b> Compound words. <b>No:</b> Lexical, Syntactic, Pragmatic.</td></tr>
-<tr><td><b>Hierarchical</b></td><td>Breaks into nested phrases first, then words (<code>S = NP VP</code>); produces PSG parse trees.</td><td>Separates structural groupings, e.g., <i>[Old [men and women]]</i> vs. <i>[[Old men] and women]</i>.</td></tr>
-</tbody></table>
-<table class="compare"><thead><tr><th>Labeling Type</th><th>What It Labels</th><th>Key Example &amp; Power</th></tr></thead><tbody>
-<tr><td><b>Morphological</b></td><td>Internal word structure: <b>stem</b> (part carrying lexical meaning) + affixes. Does <b>not</b> give POS!</td><td><i>unbelievable → un + believe + able</i>; <i>solved → solve(stem) + ed(affix)</i></td></tr>
-<tr><td><b>Categorical</b></td><td>POS tags &amp; phrasal categories (<code>Det, N, V, NP, VP</code>) — category, not function.</td><td><i>They(Pron) called(V) her(Pron) a(Det) taxi(N)</i> — still ambiguous</td></tr>
-<tr><td><b>Functional</b></td><td>Grammatical/semantic roles (Subject, Verb, Direct/Indirect Object, Agent, Patient, Instrument).</td><td><b>Solves ambiguity!</b> <i>"They called her a taxi"</i>: Direct/Indirect object swap separates nickname vs. cab request.</td></tr>
-</tbody></table>
-
-<h3>4. Resolving PP-Attachment Ambiguity (10.4)</h3>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> NLP (L9 + L10) is part of <b>CLO 4 (7 marks, shared with agents, logical agents and the ML intro)</b>. This lecture supplied the written NLP questions in both recent papers.</p>
 <ul>
-  <li><b>Rule:</b> An <b>Instrument</b> role logically attaches <b>only to a verb (VP)</b>, never to a noun (NP).</li>
-  <li><b><i>"I saw a man with a telescope."</i></b> Both trees are grammatically valid: <b>VP attachment</b> = Instrument (<i>I used the telescope</i>, default / <i>"...last night"</i>); <b>NP attachment</b> = Modifier/Attribute (<i>the man had the telescope</i> / <i>"...and the woman with binoculars"</i>).</li>
-  <li><b>Past 223 Q33 (<i>"The artist used a pencil to draw the girl."</i>):</b> Tree attaching <code>to draw the girl</code> to <b>VP</b> is accurate (Constituency/PSG + POS labeling).</li>
-</ul>
+<li><b>Draw a parse tree</b> for "Ali swims in streams and pools" (past 2024 Essay 1).</li>
+<li><b>Two ways to divide a string</b>: sequential and hierarchical (2024 Essay 2).</li>
+<li><b>PP attachment:</b> "The artist used a pencil to draw the girl." Two trees are given. (a) Is Interpretation 1 more accurate? (b) Which labeling technique do the trees use? (223 Q33)</li>
+<li><b>Predicate logic → English:</b> $\forall x(\text{Person}(x)\land\text{Likes}(x,\text{IceCream})\to\text{Happy}(x))$ (223 Q34).</li>
+<li><b>MCQs:</b> tokenization = splitting text into words (223 Q28). Pragmatics = context and speaker intention (223 Q25). Rules of syntax specify how words are organised, which is <b>syntactic</b> analysis (Q&amp;A quiz p. 17).</li>
+</ul></div>
 
-<h3>5. Semantics, WSD, Discourse, Pragmatics &amp; Predicate Logic (10.5)</h3>
-<table class="compare"><thead><tr><th>Stage</th><th>Must-Know Definition &amp; Key Fact</th><th>Slide / Exam Example</th></tr></thead><tbody>
-<tr><td><b>Semantics &amp; WSD</b></td><td>Meaning of words/phrases/sentences. Representations: <b>SQL Mapping</b> &amp; <b>Predicate Logic</b>. <b>First step:</b> dictionary (lexicon) lookup. <b>WSD (lexical disambiguation)</b> uses sentence context to select the right sense.</td><td><i>"Joan saw Susan's <b>diamond shimmering</b>..."</i> → eliminates shape &amp; baseball field → <b>gemstone</b></td></tr>
-<tr><td><b>Discourse &amp; Anaphora</b></td><td>Connected sentences/conversations. <b>Anaphora:</b> expression whose interpretation depends on another expression in context (can refer to an object <i>or</i> an event).</td><td><i>"Mary bought a book... She didn't like <b>it</b>"</i> (book) vs. <i>"Mary had to lie... She didn't like <b>it</b>"</i> (act of lying)</td></tr>
-<tr><td><b>Pragmatics</b></td><td><b>Practical use &amp; intended meaning in context</b> beyond literal words (Past 223 Q25).</td><td>Identical entities: <i>"Bill had a red balloon. John wanted it."</i></td></tr>
-<tr><td><b>Predicate Logic → NL</b></td><td>$\forall x\,(\text{Cond}(x) \rightarrow \text{Conc}(x))$ reads <i>"Every [Cond] is [Conc]."</i></td><td>$\forall x\,(\text{Person}(x) \land \text{Likes}(x,\text{IceCream}) \rightarrow \text{Happy}(x))$ → <b>"Every person who likes ice cream is happy."</b> (p. 53 / Past 223 Q34)</td></tr>
+<h3>🌳 Parse-tree vocabulary</h3>
+<div class="grid two">
+<div class="tile"><h4>Three layers of a tree</h4><ul>
+<li><b>Non-terminals</b> = phrase categories (S, NP, VP, PP). They never appear in the sentence.</li>
+<li><b>Pre-terminals</b> = POS tags directly above the words.</li>
+<li><b>Terminals</b> = the words themselves (leaves), which can't be broken down further.</li>
+<li><b>Parsing</b> checks the sentence against the grammar and, if it is valid, returns the parse tree. Object words are grouped as an NP, action words as a VP. A <b>grammar</b> is a finite rule set generating <b>only and all</b> sentences of the language.</li>
+</ul></div>
+<div class="tile"><h4>POS tags used in the lecture</h4><p><b>Det</b> (the, a, those) · <b>N</b> noun · <b>PropN</b> proper noun (John, Mary) · <b>Pron</b> pronoun · <b>V</b> verb · <b>Aux</b> modal (must, shall, will, should, would, can, could, may, might) · <b>Adj</b> · <b>Adv</b> · <b>P</b> preposition · <b>Conj</b> (and, or, but) · <b>C</b> complementizer ("that").</p>
+<p><b>POS tagging</b> is the foundation for parsing. Its purpose is <b>disambiguation</b>, giving each word <b>one</b> label from context: "many <i>books</i>" = N, "she <i>books</i> flights" = V. "Light" can be N, Adj or V.</p></div>
+</div>
+
+<table class="compare"><thead><tr><th>Phrase</th><th>Rules from the slides</th><th>Example</th></tr></thead><tbody>
+<tr><td>S</td><td>S → NP VP</td><td>[The boy] [hit the ball]</td></tr>
+<tr><td>NP</td><td>N · Det N · Det Adj N (written Det ADJP N in the derivation)</td><td>John · the student · an intelligent student</td></tr>
+<tr><td>VP</td><td>V NP · V NP PP · Aux V · Aux V NP · Aux V NP PP · Aux V N NP · Aux V NP AP</td><td>hit the ball · can sing · can give a flower to Mary · may make John the chairman · may find the book very interesting</td></tr>
+<tr><td>PP</td><td>P NP</td><td>in the classroom · near the river</td></tr>
+<tr><td>ADJP</td><td>Adj · Adv Adj · Adj PP · Adv Adj CP (with CP → C S)</td><td>intelligent · very honest · fond of sweets · very worried that she…</td></tr>
 </tbody></table>
+
+<h3>🧮 Recipe 1: drawing a parse tree</h3>
+<ol class="steps">
+<li><b>Tokenize:</b> write the words along the bottom, left to right.</li>
+<li><b>POS-tag</b> every word directly above it.</li>
+<li><b>Build small phrases bottom-up.</b> Det (+ Adj) + N gives an NP, and so does a PropN alone. Words joined by "and" form one NP (N Conj N). P + NP gives a PP.</li>
+<li><b>Build the VP</b> from (Aux) + V + object NP + any PP <b>that describes the action</b>, such as where, with what, or for what purpose.</li>
+<li><b>Root:</b> S → subject NP + VP. Check that every word hangs under exactly one branch and that no lines cross.</li>
+<li>If asked, add the <b>rules used</b> (S → NP VP, NP → Det N, …), or the semantics mapping WHO / DOES / WHAT / WHERE.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Past 2024 Essay 1: "Ali swims in streams and pools."</div>
+<pre><code>S
+├── NP ── PropN: Ali
+└── VP
+    ├── V: swims
+    └── PP
+        ├── P: in
+        └── NP
+            ├── N: streams
+            ├── Conj: and
+            └── N: pools</code></pre>
+<div class="verdict">Rules: S → NP VP · NP → PropN · VP → V PP · PP → P NP · NP → N Conj N</div></div>
+<div class="worked"><div class="worked-title">🧮 Slide example: "The tall boy hit the red ball in the yard."</div>
+<pre><code>S
+├── NP: Det(The) Adj(tall) N(boy)
+└── VP
+    ├── V: hit
+    ├── NP: Det(the) Adj(red) N(ball)
+    └── PP
+        ├── P: in
+        └── NP: Det(the) N(yard)</code></pre>
+<div class="verdict">Semantics mapping: WHO = the tall boy · DOES = hit · WHAT = the red ball · WHERE = in the yard</div></div>
+
+<h3>🧮 Recipe 2: writing a derivation</h3>
+<ol class="steps">
+<li>Start from <b>S</b>. Each line applies <b>one</b> rule to the <b>left-most</b> non-terminal that is still unexpanded.</li>
+<li>Write two columns, "Sentence" and "Rule used". Stop when only words are left.</li>
+</ol>
+<p><b>Slide example, "The boy hit the ball":</b> S ⇒ NP VP (S → NP VP) ⇒ Det N VP (NP → Det N) ⇒ the N VP ⇒ the boy VP ⇒ the boy V NP (VP → V NP) ⇒ the boy hit NP ⇒ the boy hit Det N ⇒ the boy hit the N ⇒ the boy hit the ball. That is 9 steps, with one rule per line.</p>
+
+<h3>✂️ Breaking up a string and labeling the constituents</h3>
+<table class="compare"><thead><tr><th>Breaking up</th><th>What it does</th><th>Example</th></tr></thead><tbody>
+<tr><td><b>Sequential</b></td><td>Splits the text linearly, left to right, keeping the order. Finds only where sentences, words and tokens begin and end. No grammar and no phrase grouping. Covers tokenization, sentence segmentation, NP chunking.</td><td>Mary | ate | the | apple</td></tr>
+<tr><td><b>Hierarchical</b></td><td>Splits into phrases first, then words. Tree-based, and it is <b>where PSG parse trees come from</b>.</td><td>S = NP VP · [Old [men and women]] vs [[Old men] and women]</td></tr>
+</tbody></table>
+<table class="compare"><thead><tr><th>Labeling</th><th>What it labels</th><th>Example</th></tr></thead><tbody>
+<tr><td><b>Morphological</b></td><td>Stem + affixes, i.e. how a word is formed. It does <b>not</b> give the POS.</td><td>solved = solve + ed · unbelievable = un + believe + able</td></tr>
+<tr><td><b>Categorical</b></td><td>POS and phrase categories (Det, N, V, NP, VP). It gives the category, not the function.</td><td>They/Pron called/V her/Pron a/Det taxi/N, which is still ambiguous</td></tr>
+<tr><td><b>Functional</b></td><td>Roles: subject, verb, direct or indirect object, agent, patient, instrument. <b>This is where ambiguity gets solved.</b></td><td>"They called her a taxi": swapping the direct and indirect object gives the nickname reading vs the cab request</td></tr>
+</tbody></table>
+<p><b>5 combinations:</b> sequential × {morphological, categorical, functional} and hierarchical × {categorical (Poor John ran away), functional}. Hierarchical + functional is the "very powerful device".</p>
+<table class="compare"><thead><tr><th>Sequential breaking solves it?</th><th>Ambiguity type (slide example)</th></tr></thead><tbody>
+<tr><td>Yes</td><td>Whitespace and punctuation ("Hello, world!")</td></tr>
+<tr><td>Yes (mostly)</td><td>Sentence boundaries ("Dr. Smith is here. He is happy.")</td></tr>
+<tr><td>Partially</td><td>Compound words ("notebook")</td></tr>
+<tr><td>No</td><td>Lexical ("bat") · syntactic/structural ("Visiting relatives can be annoying") · pragmatic ("Can you pass the salt?")</td></tr>
+</tbody></table>
+
+<h3>🧮 Recipe 3: resolving PP-attachment ambiguity</h3>
+<ol class="steps">
+<li>Draw both trees. In the <b>VP attachment</b>, the PP is a sister of V and the object NP. In the <b>NP attachment</b>, the PP sits inside the object NP, as NP → NP PP.</li>
+<li>Give each tree its <b>function</b>. A VP attachment makes the PP an <b>instrument or purpose</b> of the action. An NP attachment makes it an <b>attribute</b> of the noun.</li>
+<li>Decide. Both trees are grammatical, but <b>an instrument can attach only to a verb</b>. Without other context, readers assume the instrument reading. Context can flip it: "…and the woman with binoculars" → the NP attachment.</li>
+<li>Name the method. Sequential breaking can't solve this. You need <b>hierarchical breaking + functional labeling</b> (NP-Agent, NP-Patient, PP-Instrument).</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Past 223 Q33: "The artist used a pencil to draw the girl."</div>
+<div class="grid two"><pre><code>Interp. 1: PP inside NP
+S
+├── NP (The artist)
+└── VP
+    ├── V (used)
+    └── NP
+        ├── NP (a pencil)
+        └── PP (to draw the girl)</code></pre>
+<pre><code>Interp. 2: PP under VP
+S
+├── NP (The artist)
+└── VP
+    ├── V (used)
+    ├── NP (a pencil)
+    └── PP (to draw the girl)</code></pre></div>
+<div class="verdict">(a) <b>No.</b> Interpretation 2 is the accurate one, because "to draw the girl" is the purpose of <i>used</i> and must attach to the VP, not describe the pencil. (b) <b>Categorical labeling</b> (S, NP, VP, V, PP) on a <b>hierarchical</b> breakdown, i.e. a phrase-structure tree.</div></div>
+
+<h3>📖 After parsing: semantics, discourse, pragmatics</h3>
+<div class="grid two">
+<div class="tile"><h4>Semantics</h4><p>Meaning, represented as an <b>SQL map</b> or <b>predicate logic</b>. The first step is a <b>lexicon lookup</b>. <b>Word sense (lexical) disambiguation</b> uses context: in "Susan's <i>diamond</i> shimmering", diamond = gemstone, because shapes and baseball fields don't shimmer.</p></div>
+<div class="tile"><h4>Discourse and pragmatics</h4><p><b>Discourse:</b> <b>anaphora</b> is an expression interpreted through another one ("bought a book… didn't like <b>it</b>" → the book; "had to lie… didn't like <b>it</b>" → the lie). <b>Pragmatics:</b> practical use and intended meaning in context, e.g. identical entities ("Bill had a red balloon. John wanted <b>it</b>").</p></div>
+</div>
+<ol class="steps">
+<li><b>Recipe 4, predicate logic → English (223 Q34):</b> $\forall$ = every. Condition = left of →, conclusion = right. Write "Every [condition] is [conclusion]": <i>"Every person who likes ice cream is happy."</i></li>
+</ol>
+
+<div class="callout warn"><div class="callout-title">⚠️ Slide conflict: "Visiting relatives can be boring/annoying"</div><p>NLP Part 1 (L9, five types of ambiguity) calls this <b>semantic</b> ambiguity. This lecture's sequential-breaking table calls it <b>syntactic / structural</b>. No past answer key settles it. Answer to match the list the question is based on: in "name the type among the five" → semantic; in the "can sequential breaking solve it?" table → syntactic/structural (answer: No). Standard linguistics calls it structural.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ Traps</div><ul>
+<li>POS tagging labels words; <b>parsing</b> builds the tree. POS tags alone can't resolve "with a telescope".</li>
+<li>Morphology gives stem + affix, <b>not</b> the POS. Categorical labeling gives the category, not the role. <b>Functional</b> labeling is what solves the ambiguity.</li>
+<li>A PP of place or instrument belongs under the <b>VP</b> unless it describes the noun.</li>
+<li>Tokenization only splits text into words and punctuation; it does not parse.</li>
+<li>Pragmatics = intended meaning in context. Semantics = literal meaning. Resolving "it" across sentences = discourse (anaphora).</li>
+</ul></div>

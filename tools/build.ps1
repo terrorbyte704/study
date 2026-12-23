@@ -366,6 +366,29 @@ foreach ($s in $cfg.subjects) {
     }
     $ms["lectures"].Add($m)
   }
+  # optional course-level exam plan shown at the top of Full Review
+  $frPath = Join-Path (Join-Path $CONTENT_DIR $s.id) "fullreview.html"
+  if (Test-Path $frPath) {
+    $rawFr = Read-Utf8 $frPath
+    if ($Subject -eq "" -or $Subject -eq $s.id) {
+      $FE = New-Object System.Collections.Generic.List[string]
+      $FW = New-Object System.Collections.Generic.List[string]
+      Verify-HtmlFragment "fullreview" $rawFr (Join-Path $CONTENT_DIR $s.id) $FE $FW
+      $frStatus = if ($FE.Count -eq 0) { "OK" } else { "$($FE.Count) ERROR(S)" }
+      Write-Host "== $($s.id)/fullreview.html: $frStatus"
+      foreach ($x in $FE) { Write-Host "   ERROR: $x" -ForegroundColor Red }
+      foreach ($x in $FW) { Write-Host "   warn: $x" -ForegroundColor Yellow }
+      $totalErrors += $FE.Count
+    }
+    if (!$VerifyOnly) {
+      $frJson = ($rawFr.Trim()) | ConvertTo-Json -Compress
+      $frJs = "(window.SH_DATA=window.SH_DATA||{})[`"$($s.id)/_fullreview`"]=$frJson;`n"
+      $frDir = Join-Path (Join-Path $ROOT "subjects") $s.id
+      if (!(Test-Path $frDir)) { New-Item -ItemType Directory -Path $frDir | Out-Null }
+      Write-Utf8 (Join-Path $frDir "_fullreview.js") $frJs
+      $ms["fr"] = Get-Sha1Hex $frJs 8
+    }
+  }
   $man["subjects"].Add($ms)
 }
 

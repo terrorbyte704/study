@@ -1,51 +1,143 @@
-<div class="grid two">
-<div class="tile"><h4>8.1 · Core Concepts, Domains &amp; Suitability</h4><ul>
-<li><b>ES:</b> simulates human-expert decision making via <b>IF–THEN rules</b> (separate KB + control), not procedural code.</li>
-<li><b>Domains:</b> Problem domain (broad field) is always a <b>superset</b> of Knowledge domain (problem-solving expertise).</li>
-<li><b>Pyramid:</b> Raw data → Information (context) → Knowledge (facts + rules) → Decisions.</li>
-<li><b>Famous ES:</b> <b>MYCIN</b> (medicine/backward chaining), <b>DENDRAL</b> (chemistry), <b>CADUCEUS</b> (blood bacteria), <b>EXSYS</b> (ES dev tool), <b>FICO</b> (credit), <b>MS Support</b>, <b>PXDES/CaDet</b> (imaging/cancer).</li>
-<li><b>4 Criteria:</b> Human can solve it · definable solution · narrow scope &amp; manageable depth · documented technique.</li>
-<li><b>Disadvantages:</b> <b>Brittleness</b> (MYCIN can't diagnose broken bone), <b>No meta-knowledge</b>, <b>Knowledge bottleneck</b>. (<i>Fatigue is NOT an ES limit!</i>)</li>
-<li><b>When NOT to use ES:</b> efficient algorithm exists · computation is the challenge · knowledge can't be captured · too costly.</li>
-</ul></div>
-<div class="tile"><h4>8.2 · Team, 4 Phases &amp; Architecture</h4><ul>
-<li><b>5 Roles:</b> Domain expert · <b>Knowledge engineer</b> (interviews, designs, builds, tests ES) · Programmer (LISP/Prolog/OPS5/shells/C++/Java) · <b>Project manager</b> (deliverables &amp; milestones) · End-user (shapes UI).</li>
-<li><b>4 Phases:</b> (1) <b>Analysis</b> (is ES the answer?) → (2) <b>Specification</b> (objectives, inputs, outputs, methodology/IE) → (3) <b>Development</b> (acquire, build KB, verify &amp; validate) → (4) <b>Deployment</b> (loop: use → feedback → fix/update → redevelop).</li>
-<li><b>Verify vs. Validate:</b> Verify = <i>"building the product right?"</i> (accuracy/consistency); Validate = <i>"building the right product?"</i> (usefulness/goals).</li>
-<li><b>Core Architecture:</b> <b>Knowledge Base</b> (long-term facts/rules) + <b>Inference Engine</b> ("brain": applies rules) + <b>User Interface</b> + <b>Explanation Facility</b> (how/why) + <b>Working Memory</b> (current case facts) + Knowledge Acquisition.</li>
-</ul></div>
-</div>
-
-<div class="grid two">
-<div class="tile"><h4>8.3 · Rules, CBR &amp; MYCIN CF Formula (Memorize!)</h4>
+<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
+<p><b>Marks:</b> Expert Systems is in <b>CLO 1</b> (5 marks, shared with L1 &amp; L6) <b>and CLO 2</b> (18 marks, shared with L3–L5 &amp; L12). Past finals asked about <b>8–9 MCQs + one calculation/trace</b> from this lecture.</p>
 <ul>
-<li><b>6 Rule Kinds:</b> <b>Relation</b> (winter → cold) · <b>Recommendation</b> (take umbrella) · <b>Directive</b> (refuel) · <b>Strategy</b> (step 1 then step 2) · <b>Heuristic</b> (pH &lt; 6 &amp; vinegar smell → acetic acid) · <b>Numeric</b> (age &lt; 18 &amp; withdrawal &gt; 1000).</li>
-<li><b>Decision tree → rules:</b> node = question, branch = answer, root-to-leaf path = one AND rule.</li>
-<li><b>CBR Cycle (by analogy):</b> <b>Retrieve → Adapt → Refine → Execute → Evaluate</b> (Case base, Retriever, Adapter, Refiner, Executer, Evaluator). Examples: <b>CASEY</b>, tech support.</li>
-<li><b>4 Confidence Modes:</b> 0–10 scale · &minus;100 to +100 · Increments · <b>MYCIN formula</b>:</li>
-</ul>
-<div class="formula">$$CF_{\text{combined}} = CF_1 + CF_2 \times (1 - CF_1)$$</div>
-<p class="muted">Examples: $(0.7, 0.5) \to 0.85$ · $(0.8, 0.6) \to 0.92$ · $(0.6, 0.4) \to 0.76$. Commutative; never exceeds $1$.</p>
-</div>
-<div class="tile"><h4>8.4–8.6 · Inference, Conflicts, Meta-Rules, Prolog &amp; DSS</h4><ul>
-<li><b>Inference cycle:</b> Match → Select/fire → Execute (add facts to WM) → Repeat until no rule matches.</li>
-<li><b>3 Conflict Resolution Methods:</b> (1) <b>Highest priority</b> (order/explicit), (2) <b>Most specific</b> (longest matching = most conditions), (3) <b>Most recent data</b> (newest time-tagged fact).</li>
-<li><b>Meta-knowledge:</b> knowledge about ES's own operation/scope/limits &amp; control of domain knowledge. <b>Meta-rule:</b> rule about rules (expert over novice; life over equipment).</li>
-<li><b>Prolog ES:</b> built-in inference engine (theorem prover), search &amp; backtracking, flexible data structures.</li>
-<li><b>ES vs. DSS:</b> ES matches/exceeds human expert in a <b>narrow area</b>; <b>DSS</b> helps decision makers use <b>data &amp; models</b> for <b>semi-structured / unstructured</b> problems.</li>
-<li><b>Modern ES:</b> rules + <b>ontologies</b> (semantic meaning). Every ES is an intelligent agent, <b>not</b> every agent is an ES.</li>
+<li><b>MYCIN CF calculation:</b> combine $0.8$ and $0.6$ → $0.92$, then "rule-based or case-based?" → <b>rule-based</b> (past 223 Q32). Slide review Q6: $0.6, 0.4$ → $0.76$.</li>
+<li><b>Backward-chaining trace:</b> "rules are given, reach X with backward chaining: how many rules do you use and which?" (past "Final AI" recollection). Forward chaining defined as "starts from facts / data-driven" (past 223 Q17, 2024 Q21, Final AI).</li>
+<li><b>Components MCQs:</b> ES = <b>KB + inference engine</b> (223 Q16); inference engine applies rules (223 Q18); KB stores domain knowledge (223 Q21); rule format IF–THEN (223 Q23); ES <b>support</b> decisions, not replace humans (223 Q22).</li>
+<li><b>Definitions MCQs:</b> NOT a limitation = <b>fatigue</b> (223 Q19) · MYCIN = medical ES (223 Q20) · meta-knowledge (2023 MCQ 8, 2024 Q14) · knowledge engineer builds &amp; tests (2023 MCQ 9) · project manager keeps the project on track (Final AI) · EXSYS (2024 Q4) · confidence modes (2024 Q17).</li>
+<li><b>Mentimeter bank (Q&amp;A):</b> "winter → cold" = <b>relation</b> rule (p. 3) · objectives/inputs/outputs = <b>Specification</b> phase (p. 4) · find facts for a hypothesis / diagnosis = <b>backward</b> chaining (p. 23) · data &amp; models for semi-structured problems = <b>DSS</b> (p. 24) · strategy for using task-specific rules = <b>meta-rule</b> (p. 25).</li>
+</ul></div>
+
+<h3>Definitions to write from memory</h3>
+<div class="grid two">
+<div class="tile"><h4>What an ES is (pp. 5–9)</h4><ul>
+<li><b>Expert system:</b> simulates the decision-making of a human expert, reasoning over IF–THEN rules (not procedural code). Knowledge in → advice out; asks questions, answers narrow the options.</li>
+<li><b>Problem domain</b> (broad field, e.g. medicine) ⊃ <b>knowledge domain</b> (the expert's problem-solving knowledge inside it).</li>
+<li><b>Pyramid:</b> data → information → knowledge → decisions.</li>
+<li><b>Famous ES:</b> MYCIN (infections/antibiotics, backward chaining) · DENDRAL (chemistry) · CADUCEUS (blood bacteria) · EXSYS (tool to build ES apps) · FICO (credit) · MS Support · PXDES/CaDet (imaging, cancer).</li>
+</ul></div>
+<div class="tile"><h4>Suit / don't suit (pp. 11–20)</h4><ul>
+<li><b>4 criteria:</b> a human can solve it · solution definable · narrow scope, manageable depth · technique documented.</li>
+<li><b>Good signs:</b> high payoff · knowledge-intensive · expert exists · many test cases · no creativity/physical skill · not natural-language heavy.</li>
+<li><b>Don't use when:</b> efficient algorithm exists · computation is the challenge · knowledge can't be captured · too costly.</li>
+<li><b>3 disadvantages:</b> <b>brittleness</b> (MYCIN can't diagnose a broken bone) · <b>no meta-knowledge</b> · <b>knowledge bottleneck</b>.</li>
+</ul></div>
+<div class="tile"><h4>Team &amp; phases (pp. 24–28)</h4><ul>
+<li><b>Domain expert</b> (knowledge) · <b>Knowledge engineer</b> (interviews expert, designs, builds, tests) · <b>Programmer</b> (LISP, Prolog, OPS5, shells, C++, Java) · <b>Project manager</b> (leader: deliverables &amp; milestones on track) · <b>End-user</b> (shapes UI).</li>
+<li><b>KE workflow:</b> interview → choose representation → select tools → test &amp; integrate.</li>
+<li><b>Phases:</b> <b>Analysis</b> (is ES the answer?) → <b>Specification</b> (objectives, inputs, outputs, methodology) → <b>Development</b> (acquire, build KB, verify &amp; validate) → <b>Deployment</b> (loop: use → feedback → fix → redevelop).</li>
+<li><b>Verify</b> = building the product <i>right</i> (accuracy). <b>Validate</b> = building the <i>right</i> product (usefulness).</li>
+</ul></div>
+<div class="tile"><h4>Architecture (pp. 30–32)</h4><ul>
+<li><b>Knowledge base:</b> long-term domain facts &amp; rules (MYCIN: medical rules).</li>
+<li><b>Inference engine:</b> the "brain": matches rules to facts, decides which fire.</li>
+<li><b>Working memory:</b> short-term facts of the <i>current case</i> (patient's symptoms).</li>
+<li><b>User interface:</b> takes the query, shows results (asks the doctor questions).</li>
+<li><b>Explanation facility:</b> <i>how</i> a result was reached, <i>why</i> a fact is needed.</li>
+<li><b>Knowledge acquisition:</b> expert/KE → KB. Core that every ES needs = <b>KB + IE</b>.</li>
 </ul></div>
 </div>
 
-<table class="compare"><thead><tr><th>Comparison</th><th>Forward Chaining</th><th>Backward Chaining</th></tr></thead><tbody>
-<tr><td><b>Driven by / Direction</b></td><td><b>Data-driven</b> (Data → Goal, bottom-up)</td><td><b>Goal-driven</b> / hypothesis-driven (Goal → Data, top-down)</td></tr>
-<tr><td><b>Starts from</b></td><td>Known facts in working memory</td><td>Desired conclusion / hypothesis</td></tr>
-<tr><td><b>Best for</b></td><td>Finding <b>all possible outcomes</b> (facts known up front)</td><td>Proving a <b>specific goal</b>; <b>diagnostic</b> problems (e.g. MYCIN)</td></tr>
-<tr><td><b>Style / Efficiency</b></td><td>Breadth-first; may fire unneeded rules</td><td>Focused; stacks rules, examines only relevant rules, backtracks on dead ends</td></tr>
+<div class="grid two">
+<div class="tile"><h4>Rules &amp; reasoning types (pp. 34–40)</h4><ul>
+<li><b>6 rule kinds:</b> <b>Relation</b> (fact/cause: tank empty → won't start; winter → cold) · <b>Recommendation</b> (advice: take umbrella) · <b>Directive</b> (order: refuel) · <b>Strategy</b> (step 1, step 2) · <b>Heuristic</b> (rule of thumb: pH &lt; 6 + vinegar smell → acetic acid) · <b>Numeric</b> (age &lt; 18 AND withdrawal &gt; 1000).</li>
+<li>ELSE runs only when the IF part is false. Decision tree → rules: each root-to-leaf path = one AND rule.</li>
+<li><b>CBR</b> (analogy, case base): <b>Retrieve → Adapt → Refine → Execute → Evaluate</b> (store success / repair failure).</li>
+</ul></div>
+<div class="tile"><h4>Control knowledge (pp. 54–55, 64–69)</h4><ul>
+<li><b>Conflict set</b> = several rules match in one cycle. Pick by <b>(1) highest priority</b> (rule order or explicit priority) · <b>(2) most specific</b> (longest match = most conditions) · <b>(3) most recent data</b> (newest time-tagged fact).</li>
+<li><b>Meta-knowledge</b> = knowledge about the use and control of domain knowledge / the ES's own operation, scope, limits. <b>Meta-rule</b> = rule about rules (expert over novice; life over equipment).</li>
+<li><b>Prolog:</b> built-in inference engine (theorem prover) · search &amp; backtracking · flexible data structures.</li>
+<li><b>DSS</b> = helps decision makers use <b>data and models</b> for <b>semi-/unstructured</b> problems. Every ES is an agent; not every agent is an ES. Modern ES = rules + ontologies.</li>
+</ul></div>
+</div>
+
+<h3>Recipe 1 · Forward chaining trace (data-driven)</h3>
+<ol class="steps">
+<li>Write $\text{WM}_0$ = the given facts.</li>
+<li><b>Each cycle:</b> scan R1, R2, … in KB order. A rule matches only if <b>all</b> its IF parts are in WM and it has <b>not fired before</b>.</li>
+<li>If several match (conflict set), fire the <b>first in KB order</b> (highest priority), unless the question names another strategy.</li>
+<li>Fire <b>one</b> rule: add its THEN fact to WM. Write a row: cycle · rule fired (premises) · new WM.</li>
+<li>Stop when a full scan finds nothing (write "none → stop"). Answer: firing order, final WM, and "goal inferred: yes/no".</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Tiny example: $\text{WM}_0 = \{A, B\}$; R1: A ∧ B → C · R2: A → D · R3: C ∧ D → G</div>
+<table class="data"><thead><tr><th>Cycle</th><th>Matching (conflict set)</th><th>Fires</th><th>Working memory</th></tr></thead><tbody>
+<tr><td>1</td><td>R1, R2</td><td>R1 (first in order)</td><td>$\{A, B, C\}$</td></tr>
+<tr><td>2</td><td>R2 (R1 already fired)</td><td>R2</td><td>$\{A, B, C, D\}$</td></tr>
+<tr><td>3</td><td>R3</td><td>R3</td><td>$\{A, B, C, D, G\}$</td></tr>
+<tr><td>4</td><td>none</td><td>stop</td><td>—</td></tr>
+</tbody></table>
+<div class="verdict">Order R1 → R2 → R3; $G$ inferred. (Slide p. 48: $\{A,B,C\}$, R1 A→D, R2 C∧D→F, R3 F∧B→Z gives R1 → R2 → R3, WM $\{A,B,C,D,F,Z\}$.)</div></div>
+
+<h3>Recipe 2 · Backward chaining trace (goal-driven)</h3>
+<ol class="steps">
+<li>Put the <b>goal</b> on top. Find the <b>first rule (KB order) whose THEN part = goal</b>.</li>
+<li>Its IF parts become <b>subgoals</b> (left to right). A subgoal that is a known fact is ✓. Otherwise <b>stack</b> the rule and prove the subgoal the same way.</li>
+<li><b>Dead end:</b> a subgoal that is <b>neither a fact nor the THEN of any rule</b> fails → that rule fails → <b>backtrack</b> to the next rule with the same conclusion.</li>
+<li>Table columns as in the slides: <b>Goal · Rule · Result</b> (e.g. "K is a fact; prove D and E").</li>
+<li>When all subgoals hold, <b>fire the stacked rules in reverse order</b>. Answer: proved / cannot be inferred, rules used (count + names), and why any rule failed.</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Tiny example: facts $\{A, C\}$, goal $G$; R1: B ∧ C → G · R2: D → G · R3: A → D · R4: E → B</div>
+<table class="data"><thead><tr><th>Goal</th><th>Rule</th><th>Result</th></tr></thead><tbody>
+<tr><td>G</td><td>R1: B ∧ C</td><td>C is a fact; prove B</td></tr>
+<tr><td>B</td><td>R4: E</td><td>E is not a fact and no rule concludes E → R4 fails → B fails → <b>R1 fails</b></td></tr>
+<tr><td>G</td><td>R2: D</td><td>backtrack to R2; prove D</td></tr>
+<tr><td>D</td><td>R3: A</td><td>A is a fact ✓</td></tr>
+</tbody></table>
+<div class="verdict">G proved. Rules used in the proof: <b>2</b> (fire R3 then R2); R1 and R4 were tried and failed. (Slide Exercise 1: R4 fails because G has no rule → R6 → R2 → R5 → R1 → R3; C proved.)</div></div>
+
+<h3>Recipe 3 · MYCIN certainty-factor combination (the only CF formula taught)</h3>
+<div class="formula">$$CF_{\text{combined}} = CF_1 + CF_2 \times (1 - CF_1)$$</div>
+<p class="muted">$CF_1, CF_2$ = certainty factors of two rules that conclude the <b>same</b> thing (both conditions true) · $1 - CF_1$ = doubt left after rule 1 · result is between $\max(CF_1, CF_2)$ and $1$.</p>
+<ol class="steps">
+<li>Check both rules conclude the same hypothesis and both IF parts are true.</li>
+<li>Compute $1 - CF_1$, multiply by $CF_2$, then add $CF_1$ (multiply <b>before</b> adding).</li>
+<li>Three or more rules: combine the first two, then combine that result with the next CF. Order does not matter.</li>
+<li>Self-check: $1 - CF_{\text{combined}} = (1 - CF_1)(1 - CF_2)$.</li>
+<li>Write the answer as a CF and a percentage: "the system is 92% confident".</li>
+</ol>
+<div class="worked"><div class="worked-title">🧮 Past 223 Q32 + a three-rule twin</div>
+<div class="math-line">$$0.8 + 0.6 \times (1 - 0.8) = 0.8 + 0.6 \times 0.2 = 0.8 + 0.12 = 0.92$$</div>
+<div class="math-line">$$\text{Three rules } 0.5,\ 0.4,\ 0.2:\quad 0.5 + 0.4 \times 0.5 = 0.70;\quad 0.70 + 0.2 \times 0.30 = 0.76$$</div>
+<div class="verdict">223 Q32: combined CF $= 0.92$ (92%); reasoning type = <b>rule-based</b> (IF–THEN rules with CFs, no stored past cases). Twin check: $1 - 0.5 \times 0.6 \times 0.8 = 1 - 0.24 = 0.76$ ✓.</div></div>
+<p class="muted"><b>Confidence modes (p. 42):</b> 0–10 scale (7 = 70%) · −100 to +100 (+100 certain, −100 definitely false) · increments (+20 and +20 → +40) · custom formula (MYCIN). The slides give no formula for negative CFs or for AND/OR premises; don't use one unless the question supplies it.</p>
+
+<h3>Comparison tables</h3>
+<table class="compare"><thead><tr><th>Feature (p. 53)</th><th>Forward chaining</th><th>Backward chaining</th></tr></thead><tbody>
+<tr><td><b>Driven by</b></td><td><b>Data</b>: data → goal (bottom-up)</td><td><b>Goal / hypothesis</b>: goal → data (top-down)</td></tr>
+<tr><td><b>Starts from</b></td><td>Known facts in WM</td><td>Desired conclusion</td></tr>
+<tr><td><b>Best for</b></td><td>All possible outcomes; facts known up front</td><td>Proving one goal; <b>diagnosis</b> (MYCIN)</td></tr>
+<tr><td><b>Efficiency</b></td><td>Breadth-first; may fire rules unrelated to the goal</td><td>Focused: only relevant rules; stacks rules, backtracks</td></tr>
+<tr><td><b>Slide example</b></td><td>"What jobs can I apply for?"</td><td>"Which car should I buy?"</td></tr>
 </tbody></table>
 
-<table class="compare"><thead><tr><th>Factor</th><th>Conventional Program</th><th>Expert System</th></tr></thead><tbody>
-<tr><td><b>Control / Solution</b></td><td>Integrated; algorithm; sequential</td><td><b>Knowledge separate from control</b>; rules &amp; inference; opportunistic</td></tr>
-<tr><td><b>Input / Rep. / Mod.</b></td><td>Complete; numeric; difficult to modify; major jumps</td><td><b>Can be incomplete</b>; <b>symbolic</b>; easy to modify; <b>incremental</b></td></tr>
-<tr><td><b>Output / Interface</b></td><td>Final optimal result; command interface</td><td><b>Acceptable recommendation</b>; natural dialogue</td></tr>
+<table class="compare"><thead><tr><th>Factor</th><th>Conventional program</th><th>Expert system</th></tr></thead><tbody>
+<tr><td><b>Control / solution</b></td><td>Information and control integrated; algorithm; sequential</td><td><b>Knowledge separate from control</b>; rules + inference; opportunistic</td></tr>
+<tr><td><b>Input / representation</b></td><td>Must be complete; numeric</td><td><b>Can be incomplete</b>; symbolic</td></tr>
+<tr><td><b>Design / change</b></td><td>Structured; difficult to modify; major jumps</td><td>Little design; easy to modify; <b>incremental</b></td></tr>
+<tr><td><b>Output / interface</b></td><td>Final optimal result; command interface</td><td><b>Acceptable recommendation</b>; natural dialogue</td></tr>
 </tbody></table>
+
+<table class="compare"><thead><tr><th>Factor (p. 18)</th><th>Human expert</th><th>Expert system</th></tr></thead><tbody>
+<tr><td><b>Availability / location</b></td><td>Working day; local</td><td>Always; anywhere</td></tr>
+<tr><td><b>Safety / perishable</b></td><td>Irreplaceable; yes (retires, forgets)</td><td>Replaceable; no</td></tr>
+<tr><td><b>Performance / speed / cost</b></td><td>Variable; variable; high</td><td>Consistent; consistent, usually faster; reasonable</td></tr>
+</tbody></table>
+
+<table class="compare"><thead><tr><th>Choose</th><th>Rule-based reasoning</th><th>Case-based reasoning</th><th>DSS</th></tr></thead><tbody>
+<tr><td><b>When</b></td><td>Specific expert knowledge solved sequentially; explanation/audit trail needed</td><td>Many typical past cases; users browse similar ones</td><td>Decision makers use data &amp; models; semi-/unstructured problems</td></tr>
+<tr><td><b>Examples</b></td><td>MYCIN, DENDRAL</td><td>CASEY (cardiology), tech support</td><td>Management decisions</td></tr>
+</tbody></table>
+
+<div class="callout warn"><div class="callout-title">⚠️ Traps past finals punish</div><ul>
+<li><b>Forward = data-driven</b> (starts from facts). <b>Backward = goal-driven</b>, used for hypotheses/diagnosis. "Bottom-up" and "data-driven" are both forward.</li>
+<li>Fatigue is a <b>human</b> limit, not an ES limit. ES limits: brittleness, no meta-knowledge, knowledge bottleneck.</li>
+<li>CF: never add directly ($0.8 + 0.6 = 1.4$ is impossible); never compute $(CF_1 + CF_2)(1 - CF_1)$.</li>
+<li>Forward: fire an AND rule only when <b>every</b> premise is in WM; a rule fires <b>once</b>; one rule per cycle.</li>
+<li>Backward: when the first rule for a goal fails, <b>try the next rule with the same conclusion</b> before saying "cannot be inferred".</li>
+<li>Knowledge engineer builds &amp; tests; project manager keeps it on track; programmer only codes.</li>
+<li>Objectives, inputs, outputs → <b>Specification</b>, not Analysis. Verify ≠ validate.</li>
+<li>Working memory = current case (short-term); knowledge base = rules (long-term).</li>
+<li>"Most specific" = <b>most</b> conditions. Meta-knowledge (knowledge about itself) ≠ meta-rule (rule about rules).</li>
+<li>An ES gives an <b>acceptable</b> recommendation that <b>supports</b> decisions; it is not guaranteed optimal and does not replace humans.</li>
+</ul></div>
