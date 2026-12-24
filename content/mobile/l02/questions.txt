@@ -161,3 +161,51 @@ E: Steps: menu XML → onCreateOptionsMenu → onOptionsItemSelected / onClick �
 Q: The options menu appears in the right corner of the app bar and is used to navigate to other activities and edit app settings.
 ANS: true
 E: Slide p. 62; the three-dot overflow button shows the remaining items.
+
+=== code | sub=2.1 | src=gen | marks=2
+Q: <p>"Plumbing": show <code>res/layout/main.xml</code>, get the Button whose id is <code>myButton</code>, and run <code>updateTime()</code> when it is clicked.</p>
+C: setContentView([[R.layout.main]]);
+C: Button btn = [[findViewById]]([[R.id.myButton]]);
+C: btn.[[setOnClickListener]](new [[OnClickListener]]() {
+C:     @Override
+C:     public void [[onClick]](View v) { updateTime(); }
+C: });
+E: setContentView(R.layout.x) shows the XML; findViewById(R.id.x) turns an XML widget into a Java object; setOnClickListener + onClick handles the click.
+
+=== code | sub=2.2 | src=gen | marks=1
+Q: <p>Stack the children in a <b>column</b>. The EditText gets a new id <code>ediName</code>, is as wide as its parent and only as tall as its content.</p>
+C: <LinearLayout android:[[orientation]]="[[vertical]]"
+C:     android:layout_width="match_parent" android:layout_height="match_parent">
+C:     <EditText android:id="[[@+id/ediName]]"
+C:         android:layout_width="[[match_parent|fill_parent]]"
+C:         android:layout_height="[[wrap_content]]" />
+C: </LinearLayout>
+E: orientation vertical = column (horizontal = row); match_parent = all of the parent, wrap_content = natural size; @+id creates a new id.
+
+=== code | sub=2.3 | src=gen | marks=2
+Q: <p>RelativeLayout: put <b>Cancel</b> to the right of <b>Login</b> and parallel to it (tops aligned), and pin <b>Register new Account</b> to the bottom centre of the screen.</p>
+C: <Button android:id="@+id/btnLogin" android:layout_below="@id/inputEmail"
+C:     android:layout_alignParentLeft="true" android:text="Login" />
+C: <Button android:[[layout_toRightOf]]="[[@id/btnLogin|@+id/btnLogin]]"
+C:     android:[[layout_alignTop]]="@id/btnLogin"
+C:     android:text="Cancel" />
+C: <Button android:[[layout_alignParentBottom]]="true"
+C:     android:[[layout_centerHorizontal]]="true"
+C:     android:text="Register new Account" />
+E: Sibling rules reference an existing id (@id/btnLogin): toRightOf + alignTop = side by side and parallel. Parent rules take "true": alignParentBottom + centerHorizontal.
+
+=== code | sub=2.4 | src=gen | marks=2
+Q: <p>Options menu: inflate <code>res/menu/menu_main.xml</code> into the app bar, and react when the Settings item is chosen.</p>
+C: @Override
+C: public boolean [[onCreateOptionsMenu]](Menu menu) {
+C:     [[getMenuInflater()]].[[inflate]](R.menu.menu_main, menu);
+C:     return [[true]];
+C: }
+C: @Override
+C: public boolean onOptionsItemSelected(MenuItem item) {
+C:     switch (item.[[getItemId]]()) {
+C:         case R.id.action_settings: showSettings(); return true;
+C:         default: return super.onOptionsItemSelected(item);
+C:     }
+C: }
+E: onCreateOptionsMenu: getMenuInflater().inflate(menu XML, menu) and return true to show it; onOptionsItemSelected: switch on item.getItemId().

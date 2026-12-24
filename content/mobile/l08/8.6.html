@@ -77,6 +77,17 @@
 </ol>
 <div class="verdict">5 columns; <code>id</code> is the auto-numbered primary key and the other four may not be empty (<code>not null</code>).</div></div>
 
+<pre class="codefill" data-title="Quick practice: a helper for a student database">public class StudentHelper extends [[SQLiteOpenHelper]] {
+    public StudentHelper(Context context) {
+        [[super]](context, "students.db", null, 1);
+    }
+    @Override
+    public void [[onCreate]](SQLiteDatabase db) {
+        db.[[execSQL]]("create table student (id integer primary key autoincrement, name text not null);");
+    }
+    @Override
+    public void [[onUpgrade]](SQLiteDatabase db, int oldVersion, int newVersion) { }
+}</pre>
 <h3>Getting the database: writable vs readable <span class="src">pp. 63–64</span></h3>
 <table class="compare"><thead><tr><th></th><th><code>getWritableDatabase()</code></th><th><code>getReadableDatabase()</code></th></tr></thead><tbody>
 <tr><td>Returns</td><td>A <b>writable</b> instance (read + write)</td><td>A <b>read-only</b> instance</td></tr>
@@ -132,6 +143,13 @@ public boolean deleteEmployee(long id) {
 <details class="explain"><summary>Explain simply: what "&gt; 0" does in update/delete</summary><div>
 <p><code>update()</code> and <code>delete()</code> return <b>how many rows</b> they touched. Comparing with <code>&gt; 0</code> turns that number into a yes/no answer: <code>true</code> means "at least one employee with this id was found and changed/removed", <code>false</code> means "no such id". If id 3 exists, <code>delete</code> returns 1 → <code>1 &gt; 0</code> → <code>true</code>.</p></div></details>
 <div class="lab" data-lab="helperfix"></div>
+<pre class="codefill" data-title="Quick practice: update a row">public boolean updateEmployee(long id, String empname, int empsal) {
+    this.connect();
+    ContentValues cvalues = new ContentValues();
+    cvalues.[[put]](EmpName, empname);
+    cvalues.put(EmpSal, empsal);
+    return database.[[update]](tablename, [[cvalues]], EmpId + "=" + id, null) &gt; 0;
+}</pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Not calling <code>super(context, name, factory, version)</code> in the helper's constructor.</li>
 <li>Forgetting to override <code>onUpgrade</code>: the class is <b>abstract</b>, so both <code>onCreate</code> and <code>onUpgrade</code> must be implemented.</li>

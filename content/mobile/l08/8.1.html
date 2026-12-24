@@ -70,6 +70,14 @@ br.close(); isr.close(); fis.close();     // close in reverse order</code></pre>
 <line x1="510" y1="70" x2="500" y2="90" class="s-line" stroke-width="2"/><line x1="385" y1="90" x2="370" y2="90" class="s-line" stroke-width="2"/><line x1="245" y1="90" x2="230" y2="90" class="s-line" stroke-width="2"/><line x1="115" y1="90" x2="100" y2="90" class="s-line" stroke-width="2"/>
 </g></svg><figcaption>Top: writing wraps a writer around an output stream. Bottom: reading wraps a buffered reader around a reader around an input stream.</figcaption></figure>
 
+<pre class="codefill" data-title="Quick practice: write a text file">String text = "Score: 90";
+File file = new File([[getFilesDir()]], "score.txt");
+FileOutputStream fos = new [[FileOutputStream]](file);
+OutputStreamWriter osw = new [[OutputStreamWriter]](fos);
+osw.[[write]](text);
+osw.[[flush]]();
+osw.close();
+fos.close();</pre>
 <h3>Shared Preferences <span class="src">pp. 12–19</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Shared Preferences</b> store and retrieve <b>small amounts of primitive data as key/value pairs</b> (String, int, float…) in a <b>file on the device storage</b>. The data is kept <b>private within the scope of the application</b>.</p></div>
 <div class="grid two">
@@ -110,6 +118,14 @@ age.setText(String.valueOf(a));   // int -&gt; String for setText</code></pre></
 </g></svg><figcaption>Writing goes through an Editor and ends with <code>apply()</code>; reading uses the getters with a default value.</figcaption></figure>
 <details class="explain"><summary>Explain simply: what a key/value pair is</summary><div>
 <p>Think of a coat-check counter: you hand over your coat (the <b>value</b>) and get a ticket number (the <b>key</b>). Later you show the ticket and get the same coat back. Here the ticket is a word like <code>"name"</code> and the coat is <code>"Ahmed"</code>. If you ask for a ticket that was never given out, you get the <b>default</b> you supplied (an empty string or 0).</p></div></details>
+<pre class="codefill" data-title="Quick practice: save and read a setting">// save
+SharedPreferences sp = [[getSharedPreferences]]("Settings", MODE_PRIVATE);
+SharedPreferences.Editor ed = sp.[[edit]]();
+ed.[[putInt]]("score", 90);
+ed.[[apply]]();
+
+// read (same file name; 0 if nothing saved yet)
+int score = sp.[[getInt]]("score", 0);</pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Forgetting <code>apply()</code> after the <code>put…</code> calls: the editor's changes are never saved.</li>
 <li>Reading with a <b>different file name</b> than the one used for saving → you only get the default values.</li>

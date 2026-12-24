@@ -1,8 +1,8 @@
-/* Study Hub — question cards (MCQ, True/False, fill-in-the-blank, descriptive, calculation).
+/* Study Hub — question cards (MCQ, True/False, fill-in-the-blank, fill-in-the-code, descriptive, calculation).
    SH.quiz.html(q, n, opts) -> card HTML · SH.quiz.bind(root, sid, onChange) wires all cards inside root. */
 (function () {
   const SH = window.SH, esc = SH.esc;
-  const TYPE = { mcq: "MCQ", tf: "TRUE / FALSE", blank: "FILL IN THE BLANK", essay: "DESCRIPTIVE", calc: "CALCULATION" };
+  const TYPE = { mcq: "MCQ", tf: "TRUE / FALSE", blank: "FILL IN THE BLANK", code: "FILL IN THE CODE", essay: "DESCRIPTIVE", calc: "CALCULATION" };
   const LETTERS = "ABCDEFG";
   const reg = {};            // qid -> question (for cards currently rendered)
 
@@ -32,6 +32,7 @@
     if (q.type === "mcq") return `<div class="qopts">${q.options.map((o, i) => `<button class="qopt ${a && a.sel === i ? "sel" : ""}" data-act="mcq" data-i="${i}"><span class="ql">${LETTERS[i]}</span><span class="qt">${o.t}</span></button>`).join("")}</div>`;
     if (q.type === "tf") return `<div class="qopts tf">${[true, false].map((v) => `<button class="qopt ${a && a.sel === v ? "sel" : ""}" data-act="tf" data-v="${v}"><span class="qt">${v ? "True" : "False"}</span></button>`).join("")}</div>`;
     if (q.type === "blank") return `<div class="qrow"><input class="qin" data-k="blank" data-live="1" placeholder="Type the term…" value="${a && a.val != null ? esc(a.val) : ""}"></div>`;
+    if (q.type === "code") return cfCode(q.code || "", a && a.vals, null, true);
     if (q.type === "calc") return `<div class="qparts">${q.parts.map((p, i) => `<label class="qrow"><span class="qplabel">${p.label}</span><input class="qin num" data-k="p${i}" data-live="1" value="${a && a.vals && a.vals[i] != null ? esc(a.vals[i]) : ""}" inputmode="decimal"></label>`).join("")}</div>`;
     return `<div class="faint" style="padding:.3rem .95rem .8rem;font-size:.88rem">Write your answer on paper. After you submit, you'll self-grade it against the marking points.</div>`;
   }
@@ -60,6 +61,14 @@
         <button class="btn small primary" data-act="blank">Check</button><button class="btn small" data-act="reveal">Show exact term</button></div>
         ${answered ? `<div class="qfix"><b>Answer:</b> ${esc(q.ans[0])}${q.ans.length > 1 ? ` <span class="faint">(also accepted: ${q.ans.slice(1).map(esc).join(", ")})</span>` : ""}</div>` : ""}`;
     }
+    if (q.type === "code") {
+      const n = cfParse(q.code || "").blanks.length;
+      const wrongs = a && a.res ? a.res.filter((r) => !r).length : 0;
+      return `${cfCode(q.code || "", a && a.vals, a && a.res, false)}
+      <div class="qrow"><button class="btn small primary" data-act="code">Check</button><button class="btn small" data-act="reveal">Show answers</button>
+        ${a && a.res ? `<span class="${wrongs ? "bad-msg" : "ok-msg"}">${n - wrongs} / ${n} blanks right${a.caseHint ? " · check capital letters: Java is case-sensitive" : ""}</span>` : ""}</div>
+      ${answered && (!a.ok || a.revealed) ? `<div class="qfix"><b>Correct code:</b>${cfSolution(q.code || "")}</div>` : ""}`;
+    }
     if (q.type === "calc") {
       const vals = (a && a.vals) || {};
       return `<div class="qparts">${q.parts.map((p, i) => {
@@ -79,6 +88,37 @@
     }
     return "";
   }
+
+  /* ---- fill in the code: q.code holds the snippet, each [[answer|alt]] is one blank ---- */
+  function cfParse(code) {
+    const segs = [], blanks = []; let last = 0; const re = /\[\[(.+?)\]\]/g; let m;
+    while ((m = re.exec(code))) { segs.push(code.slice(last, m.index)); blanks.push(m[1].split("|").map((x) => x.trim()).filter(Boolean)); last = re.lastIndex; }
+    segs.push(code.slice(last));
+    return { segs, blanks };
+  }
+  const cfNorm = (s) => String(s).replace(/\s+/g, "").replace(/;$/, "");
+  const cfOk = (alts, v) => { const x = cfNorm(v); return !!x && alts.some((t) => cfNorm(t) === x); };
+  const cfCase = (alts, v) => { const x = cfNorm(v).toLowerCase(); return !!x && alts.some((t) => cfNorm(t).toLowerCase() === x); };
+  /* code with input boxes; vals/res optional (res[i] true/false marks the box) */
+  function cfCode(code, vals, res, live) {
+    const { segs, blanks } = cfParse(code);
+    let h = "";
+    segs.forEach((t, i) => {
+      h += esc(t);
+      if (i < blanks.length) {
+        const w = Math.max(4, Math.max(...blanks[i].map((x) => x.length)) + 1);
+        const r = res ? res[i] : null;
+        h += `<input class="cf-in ${r === true ? "ok" : r === false ? "bad" : ""}" data-k="c${i}" ${live ? 'data-live="1"' : ""} spellcheck="false" autocomplete="off" autocapitalize="off" style="width:${w + 1}ch" value="${vals && vals[i] != null ? esc(vals[i]) : ""}" aria-label="blank ${i + 1}">`;
+      }
+    });
+    return `<pre class="q-code-block codefill"><code>${h}</code></pre>`;
+  }
+  /* the full answer, blanks highlighted */
+  function cfSolution(code) {
+    const { segs, blanks } = cfParse(code);
+    return `<pre class="q-code-block codefill sol"><code>${segs.map((t, i) => esc(t) + (i < blanks.length ? `<mark class="cf-ans">${esc(blanks[i][0])}</mark>` : "")).join("")}</code></pre>`;
+  }
+  function cfRead(card, n) { return Array.from({ length: n }, (_, i) => { const el = card.querySelector(`[data-k="c${i}"]`); return el ? el.value : ""; }); }
 
   function fmt(x) { return Math.abs(x) >= 1000 || Number.isInteger(x) ? String(x) : String(+x.toFixed(4)); }
 
@@ -129,15 +169,22 @@
       else if (act === "mcq") { const i = +b.dataset.i; if (A[q.id] && A[q.id].sel === i) delete A[q.id]; else A[q.id] = { sel: i, ok: !!q.options[i].ok, t: Date.now() }; setA(A); }
       else if (act === "tf") { const v = b.dataset.v === "true"; if (A[q.id] && A[q.id].sel === v) delete A[q.id]; else A[q.id] = { sel: v, ok: v === q.ans, t: Date.now() }; setA(A); }
       else if (act === "blank") { const v = card.querySelector('[data-k="blank"]').value; A[q.id] = { val: v, ok: blankOk(q, v), t: Date.now() }; setA(A); }
+      else if (act === "code") {
+        const B = cfParse(q.code || "").blanks, vals = cfRead(card, B.length);
+        const res = B.map((alts, i) => cfOk(alts, vals[i]));
+        const caseHint = B.some((alts, i) => !res[i] && cfCase(alts, vals[i]));
+        A[q.id] = { vals, res, ok: res.every(Boolean), caseHint, t: Date.now() }; setA(A);
+      }
       else if (act === "calc") {
         const vals = q.parts.map((_, i) => card.querySelector(`[data-k="p${i}"]`).value);
         const res = q.parts.map((p, i) => numOk(p, vals[i]));
         A[q.id] = { vals, res, ok: res.every(Boolean), t: Date.now() }; setA(A);
       }
       else if (act === "reveal") {
-        const vals = q.type === "calc" ? q.parts.map((_, i) => card.querySelector(`[data-k="p${i}"]`).value) : null;
+        const vals = q.type === "calc" ? q.parts.map((_, i) => card.querySelector(`[data-k="p${i}"]`).value)
+          : q.type === "code" ? cfRead(card, cfParse(q.code || "").blanks.length) : null;
         const prev = A[q.id];
-        A[q.id] = q.type === "calc" ? { vals, res: prev && prev.res, ok: false, revealed: true, t: Date.now() }
+        A[q.id] = q.type === "calc" || q.type === "code" ? { vals, res: prev && prev.res, ok: false, revealed: true, t: Date.now() }
                                     : { val: card.querySelector('[data-k="blank"]').value, ok: false, revealed: true, t: Date.now() };
         if (prev && prev.ok) A[q.id].ok = true;
         setA(A);
@@ -156,14 +203,19 @@
       const card = e.target.closest(".qcard"); const q = card && reg[card.dataset.qid]; if (!q) return;
       const A = getA();
       if (q.type === "blank") { const v = e.target.value; A[q.id] = { val: v, ok: blankOk(q, v), t: Date.now() }; }
+      else if (q.type === "code") {
+        const B = cfParse(q.code || "").blanks, vals = cfRead(card, B.length), res = B.map((alts, i) => cfOk(alts, vals[i]));
+        A[q.id] = { vals, res, ok: res.every(Boolean), t: Date.now() };
+        if (vals.every((v) => !v.trim())) delete A[q.id];
+      }
       else { const vals = q.parts.map((_, i) => card.querySelector(`[data-k="p${i}"]`).value); const res = q.parts.map((p, i) => numOk(p, vals[i])); A[q.id] = { vals, res, ok: res.every(Boolean), t: Date.now() }; }
       if (!e.target.value.trim() && q.type === "blank") delete A[q.id];
       setA(A); const sEl = card.querySelector(".qstatus"); if (sEl) sEl.outerHTML = status(q, A[q.id]);
       onChange && onChange(q);
     });
     root.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" || !e.target.classList.contains("qin")) return;
-      const card = e.target.closest(".qcard"); const btn = card && card.querySelector('[data-act="blank"],[data-act="calc"]');
+      if (e.key !== "Enter" || !(e.target.classList.contains("qin") || e.target.classList.contains("cf-in"))) return;
+      const card = e.target.closest(".qcard"); const btn = card && card.querySelector('[data-act="blank"],[data-act="calc"],[data-act="code"]');
       if (btn) { e.preventDefault(); btn.click(); }
     });
   }
@@ -183,10 +235,36 @@
     if (!a) return { got: 0, max };
     if (q.type === "essay") return { got: q.rubric.length ? +(max * (a.score || 0) / q.rubric.length).toFixed(2) : 0, max };
     if (q.type === "calc") return { got: a.res ? +(max * a.res.filter(Boolean).length / q.parts.length).toFixed(2) : 0, max };
+    if (q.type === "code") return { got: a.res && a.res.length ? +(max * a.res.filter(Boolean).length / a.res.length).toFixed(2) : 0, max };
     return { got: a.ok ? max : 0, max };
   }
   function clear(ids) { const A = getA(); ids.forEach((id) => delete A[id]); setA(A); }
 
+  /* in-lesson quick practice: <pre class="codefill" data-title="…">code with [[answer|alt]] blanks</pre> (HTML-escaped code) */
+  function mountFills(root) {
+    root.querySelectorAll("pre.codefill:not(.q-code-block):not([data-built])").forEach((pre) => {
+      const code = pre.textContent.replace(/^\n/, "").replace(/\s+$/, ""), B = cfParse(code).blanks;
+      const box = document.createElement("div"); box.className = "cf-drill";
+      const draw = (vals, res, reveal) => {
+        const wrong = res ? res.filter((r) => !r).length : 0;
+        box.innerHTML = `<div class="cf-title">⌨️ ${esc(pre.dataset.title || "Quick practice: fill in the code")}</div>${cfCode(code, vals, res, false)}
+          <div class="qrow"><button class="btn small primary" data-cf="check">Check</button><button class="btn small" data-cf="show">Show answers</button><button class="btn small" data-cf="clear">Clear</button>
+          ${res ? `<span class="${wrong ? "bad-msg" : "ok-msg"}">${B.length - wrong} / ${B.length} blanks right</span>` : ""}</div>
+          ${reveal ? cfSolution(code) : ""}`;
+      };
+      draw(null, null, false);
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-cf]"); if (!b) return;
+        const vals = cfRead(box, B.length);
+        if (b.dataset.cf === "check") { const res = B.map((alts, i) => cfOk(alts, vals[i])); draw(vals, res, !res.every(Boolean)); }
+        else if (b.dataset.cf === "show") draw(vals, null, true);
+        else draw(null, null, false);
+      });
+      box.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("cf-in")) { e.preventDefault(); box.querySelector('[data-cf="check"]').click(); } });
+      pre.setAttribute("data-built", "1"); pre.replaceWith(box);
+    });
+  }
+
   function useStore(ns, exam) { st.ns = ns; st.exam = !!exam; }
-  SH.quiz = { html, bind, score, clear, useStore, answers: getA, flags: getF, TYPE };
+  SH.quiz = { html, bind, score, clear, useStore, mountFills, answers: getA, flags: getF, TYPE };
 })();

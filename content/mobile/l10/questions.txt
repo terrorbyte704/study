@@ -250,3 +250,92 @@ R: Local: LocalBroadcastManager.getInstance(this).sendBroadcast(); receivers in 
 R: Local: no inter-process communication → no security issues, more efficient
 M: <p><b>Ordered</b> broadcasts (<code>sendOrderedBroadcast()</code>) are delivered to one receiver at a time in the order of <code>android:priority</code> (higher first; same priority = arbitrary order); a receiver can pass a result to the next or call <code>abortBroadcast()</code>. <b>Normal</b> broadcasts (<code>sendBroadcast()</code>) reach all registered receivers at the same time in an undefined order; this is the most efficient way, but receivers can't propagate results or abort. <b>Local</b> broadcasts (<code>LocalBroadcastManager.getInstance(this).sendBroadcast(intent)</code>) are delivered only to receivers inside the same app; there is no inter-process communication, so they are secure and efficient.</p>
 E: Slides pp. 46–54.
+
+=== code | sub=10.2 | src=past:2019 Q-broadcast-blanks | marks=2
+Q: <p>Complete the receiver and the sender (2019 and 2020 finals: the receiving method, the sending method, and the <code>Intent</code> action string that identifies the event).</p>
+C: public class MyReceiver extends [[BroadcastReceiver]] {
+C:     @Override
+C:     public void [[onReceive]](Context context, Intent intent) {
+C:         // react to the event
+C:     }
+C: }
+C:
+C: // sender
+C: Intent intent = new Intent();
+C: intent.[[setAction]]("edu.uod.ccsit.bradocastreceiverexp.BCS7");
+C: intent.putExtra("message", "Nothing ");
+C: [[sendBroadcast]](intent);
+E: Receive: extend BroadcastReceiver and override onReceive(Context, Intent). Send: an Intent whose unique action string names the event, then sendBroadcast(intent).
+
+=== code | sub=10.3 | src=twin:2020 Q-register | marks=2
+Q: <p>Register the battery receiver <b>dynamically</b> in <code>onCreate()</code> and unregister it in <code>onDestroy()</code> (2018 asked why both are needed; 2020 asked for the two ways to register).</p>
+C: IntentFilter filter = new [[IntentFilter]](Intent.ACTION_BATTERY_CHANGED);
+C: [[registerReceiver]](batteryReceiver, filter);
+C:
+C: @Override
+C: protected void [[onDestroy]]() {
+C:     super.onDestroy();
+C:     [[unregisterReceiver]](batteryReceiver);
+C: }
+E: Dynamic = in code with registerReceiver(receiver, IntentFilter). A receiver does not respond unless registered, and forgetting unregisterReceiver reports a leaked receiver.
+
+=== code | sub=10.3 | src=twin:2020 Q-register | marks=2
+Q: <p>Register <code>MyReceiver</code> <b>statically</b> in the manifest so it hears the airplane-mode event from outside the app.</p>
+C: <[[receiver]]
+C:     android:name=".MyReceiver"
+C:     android:[[exported]]="true">
+C:     <[[intent-filter]]>
+C:         <[[action]] android:name="android.intent.action.AIRPLANE_MODE" />
+C:     </intent-filter>
+C: </receiver>
+E: Static registration: a &lt;receiver&gt; tag inside &lt;application&gt; with an &lt;intent-filter&gt; listing the &lt;action&gt; strings it listens for.
+
+=== code | sub=10.3 | src=gen | marks=2
+Q: <p>Complete the anonymous battery receiver: read the extra <code>"level"</code> (use −1 if it is missing) and show it.</p>
+C: BroadcastReceiver batteryReceiver = new [[BroadcastReceiver]]() {
+C:     @Override
+C:     public void [[onReceive]](Context context, Intent intent) {
+C:         int level = intent.[[getIntExtra]]("level", [[-1]]);
+C:         batteryText.setText("Battery Level: " + level + "%");
+C:     }
+C: };
+E: The broadcast Intent carries extras; getIntExtra(name, default) returns the default when the key is missing.
+
+=== code | sub=10.3 | src=gen | marks=2
+Q: <p>Inside <code>MyReceiver.onReceive()</code>, react only to the airplane-mode event and toast whether it is on.</p>
+C: if (Intent.ACTION_AIRPLANE_MODE_CHANGED.[[equals]](intent.[[getAction]]())) {
+C:     boolean isOn = intent.[[getBooleanExtra]]("state", false);
+C:     if (isOn) {
+C:         Toast.makeText(context, "Airplane Mode ON", Toast.LENGTH_LONG).[[show]]();
+C:     }
+C: }
+E: intent.getAction() returns the action string of the broadcast; compare it with equals(), then read the extra "state".
+
+=== code | sub=10.4 | src=twin:2019 Q-broadcast-blanks | marks=2
+Q: <p>A button sends the custom broadcast <code>MY_CUSTOM_BROADCAST</code> with a message; the receiver in the same activity shows the message.</p>
+C: // receiver
+C: public void onReceive(Context context, Intent intent) {
+C:     String message = intent.[[getStringExtra]]("message");
+C:     textView.setText(message);
+C: }
+C: // onCreate: register, then send on click
+C: IntentFilter filter = new IntentFilter([["MY_CUSTOM_BROADCAST"]]);
+C: registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+C: button.setOnClickListener(v -> {
+C:     Intent intent = new Intent("MY_CUSTOM_BROADCAST");
+C:     intent.[[putExtra]]("message", "Hello! Broadcast received.");
+C:     [[sendBroadcast]](intent);
+C: });
+E: Sender and IntentFilter must use the same action string; putExtra on the sender side, getStringExtra in onReceive.
+
+=== code | sub=10.5 | src=gen | marks=2
+Q: <p>Send an <b>ordered</b> broadcast to receivers holding a permission, stop it inside a receiver, and send a <b>local</b> broadcast inside the app.</p>
+C: [[sendOrderedBroadcast]](intent, requiredPermission);
+C:
+C: // inside a receiver: prevent the broadcast from going any further
+C: [[abortBroadcast]]();
+C:
+C: [[LocalBroadcastManager]]
+C:         .[[getInstance]](this)
+C:         .sendBroadcast(customBroadcastIntent);
+E: Ordered: sendOrderedBroadcast, receivers run one at a time and one can abortBroadcast(). Local: LocalBroadcastManager.getInstance(context).sendBroadcast(intent).

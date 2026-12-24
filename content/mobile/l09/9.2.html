@@ -4,6 +4,12 @@
 <div class="tile"><h4>2. Declare it in the Manifest</h4><p>Add a <code>&lt;provider&gt;</code> element with <code>android:name</code> and <code>android:authorities</code>.</p></div>
 </div>
 
+<pre class="codefill" data-title="Quick practice: register a student provider">&lt;application ... &gt;
+    &lt;[[provider]]
+        android:[[name]]=".StudentProvider"
+        android:[[authorities]]="edu.uod.studentprovider"
+        android:exported="true" /&gt;
+&lt;/application&gt;</pre>
 <h3>The ContentProvider class and its six methods <span class="src">p. 16</span></h3>
 <p><code>public abstract class ContentProvider extends Object implements ComponentCallbacks2</code>. The primary methods you must implement:</p>
 <table class="compare"><thead><tr><th>Method</th><th>What it does</th></tr></thead><tbody>
@@ -44,6 +50,10 @@
      exported    = true: other apps may use it
      grantUriPermissions, multiprocess = extra permission/process options shown on p. 18 --&gt;</code></pre>
 
+<pre class="codefill" data-title="Quick practice: publish the provider&#x27;s address">public class StudentProvider extends [[ContentProvider]] {
+    public static final Uri CONTENT_URI =
+        Uri.[[parse]]("[[content]]://edu.uod.studentprovider/students");
+}</pre>
 <h3>Publishing the provider's URI address <span class="src">p. 20</span></h3>
 <p>Each provider should expose its authority using a <b><code>public static CONTENT_URI</code></b> property, to make it easily discoverable. These URIs are used when accessing the provider through a Content Resolver.</p>
 <pre><code class="language-java">public static final Uri CONTENT_URI =

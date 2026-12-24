@@ -228,3 +228,81 @@ R: Crash 1: list is still null after an IOException → NullPointerException
 R: Crash 2: no match → empty list → get(0) throws IndexOutOfBoundsException; prevent with if (list != null &amp;&amp; !list.isEmpty())
 M: <p><b>1</b> Create a Geocoder for this activity. <b>2</b> Declare the result list and initialise it to null. <b>3</b> Forward-geocode "London", asking for at most 1 Address; if the network is unavailable an IOException is caught and printed. <b>4</b> Take the first Address. <b>5</b> Make a LatLng from its latitude and longitude. <b>6</b> Put a marker titled " Marker" at that point. <b>7</b> Jump the camera to that point (no animation).</p><p><b>Crash risks at line 4:</b> (a) after an IOException the list is still <code>null</code>, so <code>list.get(0)</code> throws a NullPointerException; (b) if nothing matches, the method returns an empty list (or null), so <code>get(0)</code> fails. Prevent both with <code>if (list != null &amp;&amp; !list.isEmpty()) { … }</code>.</p>
 E: Twin of the comment-each-line question, adding the "find the error" angle from p. 31's return/throws rules.
+
+=== code | sub=13.4 | src=twin:2019-2020 Q-maps | marks=3
+Q: <p>Complete the geocoding code from the 2019/2020 finals (there you commented each line): turn "Dammam" into coordinates, read the country name and place a marker titled with it.</p>
+C: Geocoder geocoder = new [[Geocoder]](this);
+C: List<Address> addressList = geocoder.[[getFromLocationName]]("Dammam", 1);
+C: Address address = addressList.[[get]](0);
+C: String country = address.[[getCountryName]]();
+C: LatLng latLng = new LatLng(address.[[getLatitude]](), address.[[getLongitude]]());
+C: mMap.[[addMarker]](new MarkerOptions().position(latLng).title(country));
+E: Geocoder(context) → getFromLocationName(name, max) returns a List of Address → get(0) is the best match → getLatitude/getLongitude build a LatLng → addMarker pins it.
+
+=== code | sub=13.4 | src=twin:2019-2020 Q-maps | marks=2
+Q: <p>Complete the slide's search code: geocode the String <code>location</code> (at most one result), handle the network error, and move the camera with animation.</p>
+C: List<Address> addressList = null;
+C: Geocoder geocoder = new Geocoder(this);
+C: try {
+C:     addressList = geocoder.getFromLocationName(location, [[1]]);
+C: } catch ([[IOException]] e) {
+C:     e.printStackTrace();
+C: }
+C: Address address = addressList.get(0);
+C: LatLng latLng = new [[LatLng]](address.getLatitude(), address.getLongitude());
+C: mMap.addMarker(new MarkerOptions().position(latLng).title(" Marker"));
+C: mMap.[[animateCamera]]([[CameraUpdateFactory]].newLatLng(latLng));
+E: getFromLocationName throws IOException when the network is unavailable; animateCamera(CameraUpdateFactory.newLatLng(…)) moves the view smoothly.
+
+=== code | sub=13.2 | src=gen | marks=3
+Q: <p>When the map is ready, put a marker titled "IAU Campus" at (26.3564625, 50.1774613) and center the view on it.</p>
+C: @Override
+C: public void [[onMapReady]](GoogleMap googleMap) {
+C:     mMap = googleMap;
+C:     LatLng iaucampus = new [[LatLng]](26.3564625, 50.1774613);
+C:     mMap.addMarker(new [[MarkerOptions]]()
+C:             .[[position]](iaucampus)
+C:             .[[title]]("IAU Campus"));
+C:     mMap.[[moveCamera]](CameraUpdateFactory.[[newLatLng]](iaucampus));
+C: }
+E: LatLng(lat, lng) is the point; addMarker(new MarkerOptions().position(…).title(…)) draws the pin; moveCamera(CameraUpdateFactory.newLatLng(…)) centers without animation.
+
+=== code | sub=13.2 | src=gen | marks=2
+Q: <p>Draw a 1 km circle around IAU (red outline, green fill), then remove everything from the map.</p>
+C: Circle circle = mMap.[[addCircle]](new [[CircleOptions]]()
+C:         .[[center]](new LatLng(26.3564625, 50.1774613))
+C:         .[[radius]](1000)
+C:         .strokeColor(Color.RED)
+C:         .fillColor(Color.GREEN));
+C: mMap.[[clear]]();
+E: addCircle(new CircleOptions().center(LatLng).radius(meters)…) returns a Circle; clear() removes all markers, circles and shapes.
+
+=== code | sub=13.1 | src=gen | marks=2
+Q: <p>Complete the Maps activity skeleton so the SDK calls you back once the map has loaded.</p>
+C: public class MapsActivity extends FragmentActivity implements [[OnMapReadyCallback]] {
+C:     private [[GoogleMap]] mMap;
+C:
+C:     @Override
+C:     public void [[onMapReady]](GoogleMap googleMap) {
+C:         mMap = [[googleMap]];
+C:     }
+C: }
+E: Implement OnMapReadyCallback; the SDK passes the ready GoogleMap to onMapReady, and you keep it in a field to draw on later.
+
+=== code | sub=13.3 | src=gen | marks=2
+Q: <p>Show the satellite photo view, zoom in one level smoothly, and turn on the "my location" dot.</p>
+C: mMap.[[setMapType]](GoogleMap.[[MAP_TYPE_SATELLITE]]);
+C: mMap.animateCamera(CameraUpdateFactory.[[zoomIn]]());
+C: mMap.[[setMyLocationEnabled]](true);
+E: setMapType(GoogleMap.MAP_TYPE_…) picks the view; CameraUpdateFactory.zoomIn()/zoomOut() change zoom; setMyLocationEnabled(true) needs the location permissions.
+
+=== code | sub=13.3 | src=gen | marks=2
+Q: <p>Add the manifest permissions a map app needs for precise location and for the network.</p>
+C: <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+C:     package="com.example.myapp" >
+C:     <[[uses-permission]] android:name="android.permission.[[ACCESS_FINE_LOCATION]]"/>
+C:     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+C:     <uses-permission android:name="android.permission.[[INTERNET]]" />
+C:     <application … > … </application>
+C: </manifest>
+E: &lt;uses-permission&gt; is a direct child of &lt;manifest&gt;, not inside &lt;application&gt;. FINE = precise location, COARSE = approximate, INTERNET = network sockets.

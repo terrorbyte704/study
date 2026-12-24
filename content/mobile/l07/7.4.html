@@ -56,6 +56,10 @@ transaction.commit();               // apply</code></pre>
 <details class="explain"><summary>Explain simply: what a "transaction" is</summary><div>
 <p>A transaction is like a shopping cart: you put several changes in it (add this fragment, replace that one), and nothing actually happens until you press "checkout" (<code>commit()</code>). Pressing <code>addToBackStack</code> before checkout is like keeping the receipt, so the Back button can undo the whole set of changes.</p></div></details>
 
+<pre class="codefill" data-title="Quick practice: add a fragment at run time">FragmentManager fm = [[getSupportFragmentManager]]();
+FragmentTransaction ft = fm.[[beginTransaction]]();
+ft.[[add]](R.id.fragment_container, new MenuFragment());
+ft.[[commit]]();</pre>
 <h3>Commit and the back stack <span class="src">p. 10</span></h3>
 <div class="grid two">
 <div class="tile"><h4>Without <code>addToBackStack()</code></h4><p>The replaced/removed fragment is <b>destroyed</b> and it is <b>not possible to navigate back</b>.</p></div>
@@ -63,6 +67,10 @@ transaction.commit();               // apply</code></pre>
 </div>
 <p>A transaction is <b>not performed until <code>commit()</code></b> is called.</p>
 
+<pre class="codefill" data-title="Quick practice: replace so that Back still works">FragmentTransaction ft = fm.beginTransaction();
+ft.[[replace]](R.id.fragment_container, new CartFragment());
+ft.[[addToBackStack]](null);   // the old fragment is stopped, not destroyed
+ft.[[commit]]();               // nothing happens before this line</pre>
 <div class="lab" data-lab="backstack"></div>
 
 <h3>Populating dynamic layouts <span class="src">p. 11</span></h3>

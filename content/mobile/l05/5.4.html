@@ -49,6 +49,17 @@ setResult(RESULT_OK, result);   // package the result
 finish();                       // close: this triggers onActivityResult in the parent</code></pre>
 <details class="explain"><summary>Explain simply: startActivity vs startActivityForResult</summary><div>
 <p><code>startActivity</code> is like sending a friend to the shop and forgetting about it. <code>startActivityForResult</code> is like saying "go to the shop and <b>call me when you're back</b> with what you bought". The request code is a ticket number so the parent knows which errand came back.</p></div></details>
+<pre class="codefill" data-title="Quick practice: get a result back from a sub-activity">// Parent
+[[startActivityForResult]](intent, SCORE_REQUEST);
+
+// Child, when it is done
+Intent back = new Intent();
+back.putExtra("score", 90);
+[[setResult]](RESULT_OK, back);
+[[finish]]();
+
+// Parent again: the handler that runs when the child closes
+protected void [[onActivityResult]](int requestCode, int resultCode, Intent data) { }</pre>
 <div class="callout note"><div class="callout-title">📝 Note</div><p>The slide describes the idea only; the method names are what past finals asked. Newer Android versions mark <code>startActivityForResult</code> as deprecated in favour of the Activity Result API, but the exam uses the classic names.</p></div>
 
 <h3>Ways to share data between activities <span class="src">p. 32</span></h3>
@@ -65,6 +76,13 @@ finish();                       // close: this triggers onActivityResult in the 
 <div class="tile"><h4>Extras</h4><p><b>One or more</b> pieces of information as a collection of <b>key-value pairs</b> in a <a href="https://developer.android.com/reference/android/os/Bundle.html">Bundle</a>. Set with <code>putExtra</code>, read with <code>get…Extra</code>.</p></div>
 </div>
 <p><b>Steps</b> <span class="src">p. 36</span>: in the <b>sending</b> activity → create the Intent → put data or extras into it → start the new activity with <code>startActivity()</code>. In the <b>receiving</b> activity → get the Intent the activity was started with (<code>getIntent()</code>) → retrieve the data or extras.</p>
+<pre class="codefill" data-title="Quick practice: pass data to the next activity">// sending activity
+Intent intent = new Intent(this, [[Second.class]]);
+intent.[[putExtra]]("level", 406);
+[[startActivity]](intent);
+
+// receiving activity (Second)
+int level = [[getIntent()]].[[getIntExtra]]("level", 0);</pre>
 <pre><code class="language-java">// Putting a URI as intent data (p. 37)
 intent.setData(Uri.parse("http://www.google.com"));                // a web page URL
 intent.setData(Uri.fromFile(new File("/sdcard/sample.jpg")));     // a sample file URI</code></pre>

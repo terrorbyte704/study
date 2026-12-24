@@ -110,6 +110,13 @@ function Parse-Questions([string]$path) {
       continue
     }
     if ($null -eq $cur -or ($line.Trim() -eq "" -and $field -notin @("q", "formula", "model", "steps", "e"))) { continue }
+    if ($raw -match '^C:(?: (.*))?$') {
+      # one line of code for a "code" (fill in the code) question; [[answer|alt]] marks a blank
+      $codeLine = if ($null -ne $Matches[1]) { $Matches[1].TrimEnd() } else { "" }
+      if ($cur.Contains("code")) { $cur["code"] = $cur["code"] + "`n" + $codeLine } else { $cur["code"] = $codeLine }
+      $field = $null
+      continue
+    }
     if ($line -match '^(Q|F|ANS|FIX|R|M|S|E):\s?(.*)$') {
       $k = $Matches[1]; $v = $Matches[2]
       switch ($k) {
@@ -291,6 +298,8 @@ foreach ($s in $cfg.subjects) {
             }
           } elseif ($q["type"] -eq "tf") {
             if ($q["ans"] -eq $false -and !$q.Contains("fix")) { $E.Add("$tag : false TF needs FIX:") }
+          } elseif ($q["type"] -eq "code") {
+            if (!$q.Contains("code") -or $q["code"] -notmatch '\[\[.+?\]\]') { $E.Add("$tag : code question needs C: lines with at least one [[blank]]") }
           } elseif ($q["type"] -eq "calc") {
             if ($q["parts"].Count -eq 0) { $E.Add("$tag : missing ANS") }
             if (!$q.Contains("steps")) { $E.Add("$tag : missing S:") }

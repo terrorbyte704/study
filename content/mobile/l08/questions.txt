@@ -272,3 +272,90 @@ Q: In <code>updateEmployee</code>, what does <code>database.update(tablename, cv
 - It returns <code>true</code> || true needs at least one updated row.
 * It returns <code>false</code> || Correct: 0 rows changed, and 0 &gt; 0 is false.
 E: update/delete return the number of affected rows; &gt; 0 turns it into a boolean.
+
+=== code | sub=8.4 | src=past:2019 Q-SQL-syntax | marks=3
+Q: <p>Complete each SQL statement so it is <b>correct</b> (the 2019 final listed INSERT INTO, UPDATE and SELECT statements and asked you to correct the wrong ones).</p>
+C: INSERT [[INTO|into]] student VALUES ('1', 'john', '89');
+C: UPDATE student [[SET|set]] marks = '95' WHERE rollno = '1';
+C: SELECT name, marks [[FROM|from]] student WHERE rollno = '1';
+E: INSERT needs INTO, UPDATE needs SET (before WHERE), SELECT needs FROM. The exact 2019 statements were not preserved; these follow the reported pattern.
+
+=== code | sub=8.4 | src=past:2021 Q-SQL-to-Java | marks=2
+Q: <p>Convert <code>INSERT INTO student VALUES ('1', 'john', '89')</code> into one Java statement. The three values come from the String variables <code>roll</code>, <code>name</code> and <code>marks</code>.</p>
+C: db.[[execSQL]]("INSERT INTO student VALUES('" + [[roll]] + "','"
+C:         + name + [["','"]] + marks + "');");
+E: Close the Java string, add + variable +, reopen it, and keep the SQL single quotes around every text value. Non-SELECT SQL goes to execSQL.
+
+=== code | sub=8.4 | src=twin:2021 Q-SQL-to-Java | marks=2
+Q: <p>Write the View button's query as Java: return the student whose roll number is in the String variable <code>r</code>, as a Cursor.</p>
+C: Cursor c = db.[[rawQuery]]("SELECT * FROM student WHERE rollno = [['" + r + "']]", [[null]]);
+E: SELECT returns rows, so it goes to rawQuery(sql, null), which returns a Cursor. Text values keep their single quotes: '" + r + "'.
+
+=== code | sub=8.4 | src=twin:2019 Q-SQL-syntax | marks=2
+Q: <p>Complete the four statements behind the Add, Modify, View All (sorted by marks) and Delete buttons.</p>
+C: INSERT INTO student (rollno, name) [[VALUES|values]] ('5', 'Sara');
+C: UPDATE student SET name = 'Sara', marks = '91' [[WHERE|where]] rollno = '5';
+C: SELECT * FROM student [[ORDER BY|order by]] marks;
+C: [[DELETE FROM|delete from]] student WHERE rollno = '5';
+E: The keyword is VALUES (not VALUE), the condition comes after SET with WHERE, sorting is ORDER BY, and DELETE takes no column list: DELETE FROM t WHERE ….
+
+=== code | sub=8.3 | src=gen | marks=2
+Q: <p>Open the database <code>StudentDB</code> (create it if it does not exist, private to this app) and create the <code>student</code> table only if it is not there yet.</p>
+C: SQLiteDatabase db;
+C: db = [[openOrCreateDatabase]]("StudentDB", Context.[[MODE_PRIVATE]], null);
+C: db.[[execSQL]]("CREATE TABLE [[IF NOT EXISTS]] student(rollno VARCHAR, name VARCHAR, marks VARCHAR);");
+E: openOrCreateDatabase(name, mode, factory) opens or creates the file; CREATE TABLE is not a SELECT, so it runs with execSQL. IF NOT EXISTS stops a crash on the second launch.
+
+=== code | sub=8.4 | src=gen | marks=2
+Q: <p>Insert a row with <b>ContentValues</b> (the second way on p. 42) and keep the id of the new row.</p>
+C: ContentValues values = new [[ContentValues]]();
+C: values.[[put]]("type", "audio");
+C: values.put("filename", "1.mp4");
+C: [[long]] newId = myDatabase.[[insert]]("student", [[null]], values);
+E: ContentValues holds (column, value) pairs; insert(table, null, values) returns the new row id as a long.
+
+=== code | sub=8.5 | src=gen | marks=2
+Q: <p>Read every customer's name from <code>tblcustomer</code> with <code>query()</code> and loop over the Cursor.</p>
+C: String[] columns = {"recID", "name", "phone"};
+C: Cursor myCur = db.[[query]]("tblcustomer", columns, null, null, null, null, null);
+C: int nameCol = myCur.[[getColumnIndex]]("name");
+C: while (myCur.[[moveToNext]]()) {
+C:     String name = myCur.[[getString]](nameCol);
+C:     txtMsg.append("\n" + name);
+C: }
+E: query() returns a Cursor; find the column position once with getColumnIndex, then moveToNext() steps row by row and returns false after the last row.
+
+=== code | sub=8.6 | src=gen | marks=3
+Q: <p>Complete the helper class that creates the grade table the first time the database is opened.</p>
+C: public class mySQLiteHelper extends [[SQLiteOpenHelper]] {
+C:     public mySQLiteHelper(Context context) {
+C:         [[super]](context, DB_NAME, null, [[DB_VERSION]]);
+C:     }
+C:     @Override
+C:     public void [[onCreate]](SQLiteDatabase db) {
+C:         db.[[execSQL]](sql_grade);
+C:     }
+C:     @Override
+C:     public void [[onUpgrade]](SQLiteDatabase db, int oldVersion, int newVersion) {
+C:     }
+C: }
+E: Extend SQLiteOpenHelper, call super(context, name, factory, version), create the tables in onCreate with execSQL, and change the schema in onUpgrade.
+
+=== code | sub=8.6 | src=gen | marks=3
+Q: <p>Complete the Employee helper: open a writable database, insert a row, and delete a row by id (returning true if a row was removed).</p>
+C: public EmployeeDBHelper connect() throws SQLException {
+C:     database = dbHelper.[[getWritableDatabase]]();
+C:     return this;
+C: }
+C: public long insertEmployee(String empname, int empsal) {
+C:     ContentValues cv = new ContentValues();
+C:     cv.put(EmpName, empname);
+C:     cv.put(EmpSal, empsal);
+C:     this.connect();
+C:     return database.[[insert]](tablename, null, [[cv]]);
+C: }
+C: public boolean deleteEmployee(long id) {
+C:     this.connect();
+C:     return database.[[delete]](tablename, EmpId + "=" + id, null) [[> 0|>0]];
+C: }
+E: getWritableDatabase() opens for read and write; insert returns the new id; delete needs no ContentValues and returns the number of rows removed, so &gt; 0 turns it into a boolean.

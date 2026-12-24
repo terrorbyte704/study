@@ -216,3 +216,45 @@ E: pp. 30–32.
 Q: In the &lt;activity&gt; tag, the attribute android:______ gives the activity's name, used as the name of the Java file and class.
 ANS: name
 E: p. 29: android:name (class name) and android:label (string that can change the activity name at run time).
+
+=== code | sub=6.3 | src=past:2023 Toast line (reconstructed) | marks=1
+Q: <p>Past 2023 asked you to complete the missing Toast line. Show the short pop-up message "Saved" from the current activity.</p>
+C: Toast.[[makeText]]([[this]], "Saved", Toast.[[LENGTH_SHORT]]).[[show]]();
+E: Toast.makeText(context, text, duration).show(): without .show() nothing appears; duration is Toast.LENGTH_SHORT or Toast.LENGTH_LONG.
+
+=== code | sub=6.3 | src=gen | marks=1
+Q: <p>Build the screen in code instead of XML: create a TextView, give it the text "Hello CCSIT", and make it the whole content of the activity.</p>
+C: TextView text = new [[TextView]]([[this]]);
+C: text.[[setText]]("Hello CCSIT");
+C: [[setContentView]](text);
+E: Programmatic approach: new TextView(this) → setText(...) → setContentView(view). The declarative approach would load an XML layout instead.
+
+=== code | sub=6.2 | src=gen | marks=2
+Q: <p>Complete the activity: build the UI from <code>activity_main.xml</code> when it is created, and override the callback that runs when it starts <b>interacting</b> with the user and the one that is the <b>first sign the user is leaving</b>.</p>
+C: public class MainActivity extends AppCompatActivity {
+C:     @Override
+C:     protected void onCreate(Bundle savedInstanceState) {
+C:         [[super.onCreate]](savedInstanceState);
+C:         [[setContentView]](R.layout.activity_main);
+C:     }
+C:     @Override
+C:     protected void [[onResume]]() {
+C:         super.onResume();
+C:     }
+C:     @Override
+C:     protected void [[onPause]]() {
+C:         super.onPause();
+C:     }
+C: }
+E: Every override calls its super method first; the UI is built once in onCreate; onResume = foreground/interacting, onPause = first indication the user is leaving.
+
+=== code | sub=6.4 | src=gen | marks=2
+Q: <p>Declare <code>MainActivity</code> in the manifest as the app's <b>main entry point</b> whose icon appears in the <b>launcher</b>.</p>
+C: <activity android:name=".MainActivity"
+C:           android:label="@string/app_name">
+C:     <[[intent-filter]]>
+C:         <[[action]] android:name="android.intent.action.[[MAIN]]" />
+C:         <[[category]] android:name="android.intent.category.[[LAUNCHER]]" />
+C:     </[[intent-filter]]>
+C: </activity>
+E: &lt;intent-filter&gt; is a child of &lt;activity&gt;; &lt;action&gt; MAIN = main entry point (no data expected); &lt;category&gt; LAUNCHER = listed in the launcher.

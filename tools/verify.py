@@ -169,7 +169,7 @@ def verify_lecture(sid, lec, src_dir, katex_jobs):
         tag = f"Q{i}({q['type']} {q.get('sub')})"
         if q["id"] in seen: E.append(f"{tag}: duplicate question stem")
         seen.add(q["id"])
-        if q["type"] not in ("mcq", "tf", "blank", "essay", "calc"): E.append(f"{tag}: unknown type"); continue
+        if q["type"] not in ("mcq", "tf", "blank", "code", "essay", "calc"): E.append(f"{tag}: unknown type"); continue
         if q.get("sub") not in ids: E.append(f"{tag}: sub '{q.get('sub')}' is not a sublesson id")
         src = q.get("src", "")
         if not re.match(r"^(past|twin|old):\S|^gen$", src): E.append(f"{tag}: src must be past:<exam> …, twin:<exam> …, old:<exam> … or gen (got '{src}')")
@@ -192,6 +192,14 @@ def verify_lecture(sid, lec, src_dir, katex_jobs):
         elif q["type"] == "blank":
             if not q.get("ans"): E.append(f"{tag}: missing ANS")
             if "__" not in q["q"]: W.append(f"{tag}: stem has no ____ blank")
+        elif q["type"] == "code":
+            code = q.get("code", "")
+            bl = re.findall(r"\[\[(.+?)\]\]", code)
+            if not bl: E.append(f"{tag}: code question needs C: lines with at least one [[blank]]")
+            if code.count("[[") != code.count("]]"): E.append(f"{tag}: unbalanced [[ ]] in code")
+            for b in bl:
+                if not b.split("|")[0].strip(): E.append(f"{tag}: empty [[ ]] blank")
+            if len(bl) > 8: W.append(f"{tag}: {len(bl)} blanks — keep code questions to ≤ 8")
         elif q["type"] == "essay":
             if len(q["rubric"]) < 2: E.append(f"{tag}: needs ≥2 R: marking points")
             if not q.get("model"): E.append(f"{tag}: needs M: model answer")

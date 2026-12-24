@@ -47,6 +47,12 @@ abortBroadcast();   // called inside a receiver: prevents the broadcast from goi
 <p><b>Ordered</b> is a relay race: the baton (the Intent) goes to the fastest runner first (highest priority), who may add a note to it (propagate a result) or stop the race (abort). <b>Normal</b> is a starting pistol: everyone hears it at the same moment, nobody can stop the others, and there is no fixed order. That is why normal is the most efficient.</p></div></details>
 <div class="lab" data-lab="ordered"></div>
 
+<pre class="codefill" data-title="Quick practice: an ordered receiver in the manifest">&lt;receiver android:name=".FirstReceiver"
+    android:[[permission]]="com.paad.MY_BROADCAST_PERMISSION"&gt;
+    &lt;intent-filter android:[[priority]]="200"&gt;
+        &lt;action android:name="com.paad.action.ORDERED_BROADCAST" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/receiver&gt;</pre>
 <h3>2. Normal broadcast <span class="src">p. 51</span></h3>
 <ul>
 <li>The <a href="https://developer.android.com/reference/android/content/Context#sendBroadcast(android.content.Intent)"><code>sendBroadcast(Intent)</code></a> method sends broadcasts to <b>all receivers in an undefined order</b> (delivers to all registered receivers at the same time).</li>
@@ -67,6 +73,9 @@ LocalBroadcastManager
         .getInstance(this)
         .sendBroadcast(customBroadcastIntent);</code></pre>
 
+<pre class="codefill" data-title="Quick practice: a local broadcast">LocalBroadcastManager
+        .[[getInstance]](this)
+        .[[sendBroadcast]](customBroadcastIntent);</pre>
 <h3>Best practices <span class="src">p. 56</span></h3>
 <div class="grid">
 <div class="tile"><h4>Unique namespace</h4><p>Make sure the <b>namespace for the intent (action) is unique</b> and you own it (e.g. <code>com.yourcompany.…</code>).</p></div>

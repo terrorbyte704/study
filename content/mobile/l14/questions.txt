@@ -224,3 +224,76 @@ ANS: Calls = 3
 ANS: Last value = 90
 S: <ol class="steps"><li><b>Given:</b> <code>execute(10)</code> → <code>p[0] = 10</code>, so $n = 10$.</li><li><b>Rule:</b> each <code>publishProgress()</code> call produces one <code>onProgressUpdate()</code> on the UI thread.</li><li><b>Loop:</b> multiples of 3 between 1 and 10 are $3, 6, 9$ → 3 calls.</li><li><b>Values:</b> $3 \times 100 / 10 = 30$, $6 \times 100 / 10 = 60$, $9 \times 100 / 10 = 90$.</li><li><b>Answer:</b> 3 calls; last value 90; then onPostExecute receives "Done 10".</li></ol>
 E: publishProgress (background) → onProgressUpdate (UI); the returned string goes to onPostExecute.
+
+=== code | sub=14.2 | src=past:2019 Q-threads | marks=3
+Q: <p>The 2019 final gave a thread that crashes because it sets a TextView from the worker thread, and asked for the corrected code <b>without AsyncTask</b>. Complete the fix with <code>View.post</code>.</p>
+C: new Thread(new [[Runnable]]() {
+C:     public void [[run]]() {
+C:         final String data = downloadData();
+C:         textView.[[post]](new Runnable() {
+C:             public void run() {
+C:                 textView.[[setText]](data);
+C:             }
+C:         });
+C:     }
+C: }).[[start]]();
+E: Slow work stays on the worker thread; the view update is handed to the UI thread with view.post(Runnable). start() (not run()) launches the new thread.
+
+=== code | sub=14.2 | src=twin:2019 Q-threads | marks=2
+Q: <p>Same crash, fixed the other way: complete the version that uses the Activity method that runs code on the UI thread.</p>
+C: new [[Thread]](new Runnable() {
+C:     public void run() {
+C:         final String data = downloadData();
+C:         [[runOnUiThread]](new [[Runnable]]() {
+C:             public void run() {
+C:                 textView.setText(data);
+C:             }
+C:         });
+C:     }
+C: }).start();
+E: Activity.runOnUiThread(Runnable) and View.post(Runnable) both run the Runnable on the UI thread, the only thread allowed to touch views.
+
+=== code | sub=14.3 | src=twin:2018 Q-threads | marks=3
+Q: <p>2018 asked to write the thread "another way". Rewrite the download with an <b>AsyncTask</b>: download in the background, show the text when done.</p>
+C: private class DownloadTask extends AsyncTask<Void, Void, [[String]]> {
+C:     @Override
+C:     protected String [[doInBackground]](Void... params) {
+C:         return downloadData();
+C:     }
+C:     @Override
+C:     protected void [[onPostExecute]](String result) {
+C:         textView.setText([[result]]);
+C:     }
+C: }
+C: // in onCreate
+C: new DownloadTask().[[execute]]();
+E: doInBackground runs on the worker thread and returns the Result; onPostExecute runs on the UI thread with that result, so it may touch views. execute() starts the task.
+
+=== code | sub=14.3 | src=gen | marks=3
+Q: <p>Complete the slide's AsyncTask (Params = String, Progress = Integer, Result = String) and start it with one String parameter.</p>
+C: new MyTask().[[execute]]("my string paramater");
+C:
+C: private class MyTask extends [[AsyncTask]]<String, Integer, String> {
+C:     @Override
+C:     protected void [[onPreExecute]]() { }
+C:     @Override
+C:     protected String doInBackground(String... params) {
+C:         String myString = params[0];
+C:         [[publishProgress]](0);
+C:         return "some string";
+C:     }
+C:     @Override
+C:     protected void [[onProgressUpdate]](Integer... values) { }
+C:     @Override
+C:     protected void onPostExecute([[String]] result) { }
+C: }
+E: The 4 steps: onPreExecute (UI) → doInBackground (worker) → onProgressUpdate (UI, after each publishProgress) → onPostExecute (UI, gets the Result).
+
+=== code | sub=14.3 | src=gen | marks=2
+Q: <p>Fill in the three generic types from the method signatures below.</p>
+C: private class CountTask extends AsyncTask<[[Integer]], [[Integer]], [[Long]]> {
+C:     protected Long doInBackground(Integer... params) { … }
+C:     protected void onProgressUpdate(Integer... values) { … }
+C:     protected void onPostExecute(Long result) { … }
+C: }
+E: AsyncTask&lt;Params, Progress, Result&gt;: Params = doInBackground's argument type, Progress = onProgressUpdate's, Result = doInBackground's return type and onPostExecute's argument.

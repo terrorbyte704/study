@@ -33,6 +33,10 @@ long newId = myDatabase.insert("student", null, values);</code></pre></div>
 </div>
 <p>With <code>insert()</code> Android writes the SQL for you, so there are no quotes to get wrong, and you get back the <b>id of the new row</b> (<code>-1</code> if it failed). The slide writes the table name as <code>" student "</code> with spaces; keep it as <code>"student"</code>.</p>
 
+<pre class="codefill" data-title="Quick practice: insert a course with ContentValues">ContentValues cv = new [[ContentValues]]();
+cv.[[put]]("code", "CS526");
+cv.put("title", "Mobile Applications");
+long newId = db.[[insert]]("course", [[null]], cv);</pre>
 <h3>SQL statement templates you must write without errors</h3>
 <figure class="fig"><svg viewBox="0 0 700 230" width="700" role="img" aria-label="Clause order templates for INSERT, UPDATE, SELECT and DELETE statements">
 <g font-size="12" font-family="monospace">
@@ -89,6 +93,14 @@ long newId = myDatabase.insert("student", null, values);</code></pre></div>
 </ol>
 <div class="verdict">Check: printing <code>sql</code> gives exactly the original SQL text.</div></div>
 
+<pre class="codefill" data-title="Quick practice: SQL into Java strings">// DELETE FROM student WHERE rollno = '&lt;r&gt;'
+db.[[execSQL]]("DELETE FROM student WHERE rollno = '" + [[r]] + "'");
+
+// UPDATE student SET name = '&lt;n&gt;' WHERE rollno = '&lt;r&gt;'
+String sql = "UPDATE student SET name = [['" + n + "']] WHERE rollno = '" + r + "'";
+
+// SELECT * FROM student  (rows come back)
+Cursor c = db.[[rawQuery]]("SELECT * FROM student", [[null]]);</pre>
 <h3>Spot-the-error clinic</h3>
 <table class="compare"><thead><tr><th>Incorrect</th><th>Correct</th><th>Why</th></tr></thead><tbody>
 <tr><td><code>INSERT student VALUES('5','Sara','91')</code></td><td><code>INSERT INTO student VALUES('5','Sara','91')</code></td><td><code>INTO</code> is required</td></tr>

@@ -37,6 +37,10 @@
 IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED); // which event to listen for
 registerReceiver(batteryReceiver, filter);                             // start listening (needs a Context)</code></pre>
 
+<pre class="codefill" data-title="Quick practice: register in code">IntentFilter filter = new [[IntentFilter]](Intent.ACTION_AIRPLANE_MODE_CHANGED);
+[[registerReceiver]](airplaneReceiver, filter);
+// later, when the activity is destroyed
+[[unregisterReceiver]](airplaneReceiver);</pre>
 <h3>Worked example: battery level, registered dynamically <span class="src">pp. 36–37</span></h3>
 <p>Layout: a centered vertical LinearLayout with one TextView <code>@+id/batteryText</code> (text "Battery Level", 25sp).</p>
 <pre><code class="language-xml">&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -104,6 +108,13 @@ registerReceiver(batteryReceiver, filter);                             // start 
 <p>The <code>MainActivity</code> of this example <span class="src">p. 31</span> only calls <code>super.onCreate()</code> and <code>setContentView(R.layout.activity_main)</code>: <b>no registration code</b>, because the receiver is declared in the manifest. Another static receiver <span class="src">p. 34</span> simply shows <code>Toast.makeText(context, "Intent Detected.", Toast.LENGTH_LONG).show();</code>.</p>
 <details class="explain"><summary>Explain simply: intent.getAction() and .equals()</summary><div>
 <p><code>intent.getAction()</code> returns the event's name (the action string). Comparing it with the constant <code>Intent.ACTION_AIRPLANE_MODE_CHANGED</code> checks "is this envelope the airplane-mode one?" before reading its contents. Putting the constant first (<code>CONSTANT.equals(…)</code>) also avoids a crash if the action is null.</p></div></details>
+<pre class="codefill" data-title="Quick practice: register in the manifest">&lt;receiver
+    android:[[name]]=".BootReceiver"
+    android:exported="true"&gt;
+    &lt;[[intent-filter]]&gt;
+        &lt;[[action]] android:name="android.intent.action.BOOT_COMPLETED" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/[[receiver]]&gt;</pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Registering dynamically but forgetting <code>unregisterReceiver()</code> → leaked receiver.</li>
 <li>Mismatched pairs: register in <code>onResume()</code> but unregister in <code>onDestroy()</code> → registered multiple times.</li>

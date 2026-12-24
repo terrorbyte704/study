@@ -234,3 +234,92 @@ R: The child calls setResult(resultCode, dataIntent) and finish()
 R: Closing the child triggers the parent's handler onActivityResult(requestCode, resultCode, data)
 M: <p>When an app uses <code>startActivity</code>, it receives <b>no notification</b> when the new activity finishes. <code>startActivityForResult(intent, requestCode)</code> launches the activity as a <b>sub-activity</b> of the parent. When the sub-activity is done it sets a result with <code>setResult(RESULT_OK, data)</code> and calls <code>finish()</code>; closing it <b>triggers an event handler in the parent</b>, <code>onActivityResult(requestCode, resultCode, data)</code>, where the parent checks the request code and result code and reads the returned extras.</p>
 E: Slide p. 34 gives the idea; method names come from the recollected past final.
+
+=== code | sub=5.4 | src=twin:2019 explicit intent | marks=3
+Q: <p>Complete the code: <code>MainActivity</code> opens <code>Child</code> and sends it the text "welcome back"; <code>Child</code> shows it in a TextView.</p>
+C: // MainActivity
+C: Intent i = new Intent(MainActivity.this, [[Child.class]]);
+C: i.[[putExtra]]("msg", "welcome back");
+C: [[startActivity]](i);
+C:
+C: // Child.onCreate(...)
+C: String msg = [[getIntent()]].[[getStringExtra]]("msg");
+C: TextView tv = findViewById(R.id.tv);
+C: tv.[[setText]](msg);
+E: Sender: new Intent(context, Target.class) → putExtra(key, value) → startActivity. Receiver: getIntent().getStringExtra(key). The 2019 student answer used setExtras("…") and getExtras().toString(), which do not compile.
+
+=== code | sub=5.1 | src=gen | marks=1
+Q: <p>Complete the code: <code>i1</code> must launch an <b>Activity</b>, <code>i2</code> must start a background <b>Service</b>, and <code>i3</code> must reach every interested <b>BroadcastReceiver</b>.</p>
+C: [[startActivity]](i1);
+C: [[startService]](i2);
+C: [[sendBroadcast]](i3);
+E: The method you pass the intent to decides which kind of component receives it: startActivity → Activity, startService → Service, sendBroadcast → BroadcastReceiver.
+
+=== code | sub=5.2 | src=past:2019 Q-implicit-code | marks=2
+Q: <p>Past 2019: write an <b>implicit</b> intent that opens the web page <code>http://www.javatutorial.com</code>. Complete the code.</p>
+C: Uri uri = [[Uri.parse]]("http://www.javatutorial.com");
+C: Intent it = new Intent([[Intent.ACTION_VIEW|ACTION_VIEW]], [[uri]]);
+C: [[startActivity]](it);
+E: Implicit intent = an action (ACTION_VIEW) + data (a Uri), no class named; Android picks the browser. The 2019 recollected answer put the Uri inside setAction(...), which does not compile: setAction takes only the action string.
+
+=== code | sub=5.2 | src=twin:2023 complete-the-line | marks=2
+Q: <p>Complete the three steps that open the dialer with <code>8005551234</code> filled in, starting the activity only if some installed app can handle it.</p>
+C: Intent intent = new Intent([[Intent.ACTION_DIAL|ACTION_DIAL]]);
+C: intent.[[setData]]([[Uri.parse]]("tel:8005551234"));
+C: if (intent.[[resolveActivity]]([[getPackageManager()]]) != [[null]]) {
+C:     startActivity(intent);
+C: }
+E: 1. intent for the action, 2. data as a Uri with setData, 3. resolveActivity(getPackageManager()) != null before startActivity, so the app does not crash when nothing can handle it.
+
+=== code | sub=5.2 | src=gen | marks=1
+Q: <p>The user pressed a Call button. Start an activity that can make a call (an action with <b>no data</b>), but only if a matching activity exists.</p>
+C: Intent intent = new Intent([[Intent.ACTION_CALL_BUTTON|ACTION_CALL_BUTTON]]);
+C: if (intent.[[resolveActivity]](getPackageManager()) != null) {
+C:     [[startActivity]](intent);
+C: }
+E: An implicit intent can carry only an action (p. 23); the package-manager check still comes before startActivity.
+
+=== code | sub=5.4 | src=past:2019 Q-explicit-code | marks=3
+Q: <p>Past 2019: from <code>MainActivity</code>, send the string "welcome back" to the activity <code>ChildClass</code> with an <b>explicit</b> intent. In <code>ChildClass</code>, read it with <code>getIntent()</code> and show it in the TextView <code>txtview</code>.</p>
+C: // MainActivity
+C: Intent in = new Intent([[this|MainActivity.this]], [[ChildClass.class]]);
+C: in.[[putExtra]]("msg", "welcome back");
+C: startActivity(in);
+C:
+C: // ChildClass.onCreate(...)
+C: TextView txtview = ([[TextView]]) findViewById(R.id.txtview);
+C: Intent i = [[getIntent]]();
+C: String s = i.[[getStringExtra]]("msg");
+C: txtview.setText(s);
+E: Explicit = new Intent(context, Target.class); the extra needs a key ("msg") that the child reads back with getIntent().getStringExtra("msg"). The recollected answer's setExtras("welcome back") and getExtras.toString() would not compile.
+
+=== code | sub=5.4 | src=gen | marks=3
+Q: <p>Pass the value of the String variable <code>city</code> to <code>SecondActivity</code> inside a <b>Bundle</b> under the key "city", then read it back in <code>SecondActivity</code>.</p>
+C: // FIRST activity
+C: Bundle b = new [[Bundle]]();
+C: b.[[putString]]("city", city);
+C: Intent in = new Intent(getApplicationContext(), SecondActivity.class);
+C: in.[[putExtras]](b);
+C: startActivity(in);
+C:
+C: // SECOND activity
+C: Bundle b2 = [[getIntent()]].[[getExtras]]();
+C: String c = b2.[[getString]]("city");
+E: Bundle route: putString → putExtras(bundle) → startActivity; receiver: getIntent().getExtras() → getString(key). putExtras (with s) attaches a whole Bundle.
+
+=== code | sub=5.4 | src=twin:recollected Q-startActivityForResult | marks=3
+Q: <p>The parent opens <code>ColorActivity</code> as a <b>sub-activity</b> with request code <code>COLOR_REQUEST</code>. The child sends back "blue" as a successful result and closes, which runs the parent's handler.</p>
+C: // Parent
+C: static final int COLOR_REQUEST = 2;
+C: Intent intent = new Intent(this, ColorActivity.class);
+C: [[startActivityForResult]](intent, [[COLOR_REQUEST]]);
+C:
+C: // Child (ColorActivity), when done
+C: Intent result = new Intent();
+C: result.putExtra("color", "blue");
+C: [[setResult]]([[RESULT_OK]], result);
+C: [[finish]]();
+C:
+C: // Parent: runs when the child closes
+C: protected void [[onActivityResult]](int requestCode, int resultCode, Intent data) { /* ... */ }
+E: startActivityForResult(intent, requestCode) → child setResult(RESULT_OK, data) + finish() → parent onActivityResult(requestCode, resultCode, data).

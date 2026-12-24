@@ -74,6 +74,16 @@
 <details class="explain"><summary>Explain simply: what "String... params" means</summary><div>
 <p>The three dots (varargs) mean "zero or more Strings", delivered as an array. <code>execute("a")</code> gives <code>params[0] == "a"</code>; <code>execute("a", "b")</code> would also give <code>params[1] == "b"</code>. Same for <code>Integer... values</code> in <code>onProgressUpdate</code>: <code>publishProgress(40)</code> arrives as <code>values[0] == 40</code>.</p></div></details>
 
+<pre class="codefill" data-title="Quick practice: a task that reports progress">private class SaveTask extends AsyncTask&lt;String, Integer, Boolean&gt; {
+    protected void [[onPreExecute]]() { /* show a progress bar */ }
+    protected Boolean [[doInBackground]](String... files) {
+        [[publishProgress]](50);
+        return true;
+    }
+    protected void onProgressUpdate([[Integer]]... values) { }
+    protected void [[onPostExecute]](Boolean result) { }
+}
+new SaveTask().[[execute]]("notes.txt");</pre>
 <h3>Threading rules <span class="src">p. 19</span></h3>
 <ul>
 <li>The AsyncTask class must be <b>loaded on the UI thread</b> (done automatically as of JELLY_BEAN).</li>

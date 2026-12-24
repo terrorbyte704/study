@@ -221,3 +221,75 @@ R: Dynamic managed by FragmentManager + FragmentTransaction (add/remove/replace,
 R: Dynamic is more responsive and flexible; fixed position but changeable content
 M: <p>A static fragment is declared in the activity's layout with a <code>&lt;fragment android:name=…&gt;</code> tag; once inflated it becomes a ViewGroup and suits a set of static layouts for different screen sizes. A dynamic fragment is a Java class extending Fragment that is placed into a container view at run time by the FragmentManager using FragmentTransactions (add, remove, replace, addToBackStack, commit). It keeps a fixed position but its content can change, so it is more responsive and flexible.</p>
 E: Part 1 pp. 33–34, Part 2 pp. 3–5.
+
+=== code | sub=7.4 | src=past:2018 Q1 addA | marks=2
+Q: <p>Past 2018 Q1 (part 1): <code>manager</code> is the activity's FragmentManager. Complete <code>addA</code> so it creates a <code>FragmentA</code> and adds it to the container <code>R.id.group</code> with the tag "A".</p>
+C: public void addA(View v) {
+C:     FragmentA f1 = [[new]] FragmentA();
+C:     FragmentTransaction transaction = manager.[[beginTransaction]]();
+C:     transaction.[[add]](R.id.group, [[f1]], "A");
+C:     transaction.[[commit]]();
+C: }
+E: Create the fragment → beginTransaction() → add(container, fragment, tag) → commit(). Nothing changes on screen before commit().
+
+=== code | sub=7.4 | src=past:2018 Q1 removeA | marks=2
+Q: <p>Past 2018 Q1 (part 2): complete <code>removeA</code>. It finds the fragment added with the tag "A"; if it exists, it removes it, otherwise it shows the short Toast "The Fragment A was not added before".</p>
+C: public void removeA(View v) {
+C:     FragmentA f1 = (FragmentA) manager.findFragmentByTag("A");
+C:     FragmentTransaction transaction = manager.[[beginTransaction]]();
+C:     if (f1 != [[null]]) {
+C:         transaction.[[remove]](f1);
+C:         transaction.[[commit]]();
+C:     } else {
+C:         Toast.[[makeText]](this, "The Fragment A was not added before", Toast.LENGTH_SHORT).[[show]]();
+C:     }
+C: }
+E: Remove = find the fragment, check it is not null, remove(f1), commit(). The Toast needs makeText(...) and .show(), or nothing appears.
+
+=== code | sub=7.4 | src=twin:2018 Q1 | marks=2
+Q: <p>Twin: replace whatever is in the container <code>R.id.panel</code> with a new <code>FragmentB</code>, and let the Back button return to the previous fragment.</p>
+C: FragmentManager man = [[getSupportFragmentManager]]();
+C: FragmentTransaction t = man.[[beginTransaction]]();
+C: t.[[replace]](R.id.panel, new FragmentB());
+C: t.[[addToBackStack]](null);
+C: t.[[commit]]();
+E: replace swaps the container's fragment; addToBackStack(null) before commit() keeps the old one stopped (not destroyed) so Back can resume it.
+
+=== code | sub=7.4 | src=gen | marks=1
+Q: <p>Remove the fragment that is currently shown in <code>R.id.fragment_container</code>.</p>
+C: FragmentManager man = getSupportFragmentManager();
+C: Fragment f = man.[[findFragmentById]](R.id.fragment_container);
+C: FragmentTransaction transaction = man.beginTransaction();
+C: transaction.[[remove]](f);
+C: transaction.[[commit]]();
+E: The manager gives access to the fragment in the container (findFragmentById); the transaction removes it, and commit() applies it.
+
+=== code | sub=7.2 | src=past:2023 Fragment line (reconstructed) | marks=2
+Q: <p>Past 2023 asked you to complete a missing line in Fragment code. Complete the fragment class so it builds its UI from <code>res/layout/my_fragment.xml</code>.</p>
+C: public class MySkeletonFragment extends [[Fragment]] {
+C:     @Override
+C:     public [[View]] [[onCreateView]](LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+C:         return inflater.[[inflate]](R.layout.my_fragment, [[container]], [[false]]);
+C:     }
+C: }
+E: onCreateView creates and returns the fragment's view hierarchy: return inflater.inflate(layout, container, false). false = do not attach now; the system does it.
+
+=== code | sub=7.2 | src=gen | marks=2
+Q: <p>Declare the weather station's list pane as a <b>static</b> fragment in the activity layout: class <code>com.paad.weatherstation.MyListFragment</code>, a new id <code>my_list_fragment</code>, and 1 share of the free width.</p>
+C: <[[fragment]]
+C:     android:[[name]]="com.paad.weatherstation.MyListFragment"
+C:     android:id="[[@+id/my_list_fragment]]"
+C:     android:layout_width="match_parent"
+C:     android:layout_height="match_parent"
+C:     android:[[layout_weight]]="1" />
+E: Static fragment = a &lt;fragment&gt; tag whose android:name is the fully qualified class name; @+id creates its id; layout_weight shares the width.
+
+=== code | sub=7.3 | src=twin:2020 onAttach-onDetach | marks=1
+Q: <p>Twin of the 2020 blank: write the name of each fragment callback described in its comment.</p>
+C: @Override
+C: public void [[onAttach]](Activity activity) { super.onAttach(activity); }  // the fragment is now associated with its activity
+C: @Override
+C: public void [[onDestroyView]]() { super.onDestroyView(); }                // clean up resources tied to its View
+C: @Override
+C: public void [[onDetach]]() { super.onDetach(); }                          // just before it stops being associated with its activity
+E: onAttach is the first callback (fragment joins its activity), onDetach the last (just before it leaves); onDestroyView cleans up the fragment's View.

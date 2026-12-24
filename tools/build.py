@@ -56,7 +56,7 @@ def atomic_write(path, text):
     os.replace(tmp, path)
 
 
-QTYPES = ("mcq", "tf", "blank", "essay", "calc")
+QTYPES = ("mcq", "tf", "blank", "code", "essay", "calc")
 
 
 def parse_questions(path):
@@ -67,7 +67,8 @@ def parse_questions(path):
     * correct option || why it is right
     ANS: value            (tf: true/false · blank: term | alt | alt · calc: Label = 2.85 ; tol=0.01)
     FIX: corrected statement (tf false)   R: rubric point (essay)   M: model answer (essay, multi-line)
-    S: worked solution (calc/any, multi-line)   E: core takeaway (all)"""
+    S: worked solution (calc/any, multi-line)   E: core takeaway (all)
+    C: one line of code (type "code"; repeat C: per line; [[answer|alt]] marks a blank)"""
     qs, cur, field = [], None, None
     def flush():
         if cur is not None:
@@ -87,6 +88,11 @@ def parse_questions(path):
             field = None
             continue
         if cur is None or (not line.strip() and field not in ("q", "formula", "model", "steps", "e")):
+            continue
+        cm = re.match(r"^C:(?: (.*)|$)", raw)
+        if cm and cur is not None:
+            cur["code"] = (cur["code"] + "\n" if "code" in cur else "") + (cm.group(1) or "").rstrip()
+            field = None
             continue
         m = re.match(r"^(Q|F|ANS|FIX|R|M|S|E):\s?(.*)$", line)
         if m:

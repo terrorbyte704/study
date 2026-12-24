@@ -72,6 +72,15 @@
 <text x="100" y="190" font-size="11" class="f-muted">screen before: "Waiting..."</text>
 </g></svg><figcaption>Tracing the p. 44 example: one click turns "Waiting..." into "Hello! Broadcast received."</figcaption></figure>
 
+<pre class="codefill" data-title="Quick practice: button sends, activity receives">IntentFilter filter = new IntentFilter("SCORE_UPDATE");
+registerReceiver(receiver, filter, Context.[[RECEIVER_EXPORTED]]);
+button.setOnClickListener(v -&gt; {
+    Intent intent = new Intent([["SCORE_UPDATE"]]);
+    intent.putExtra("score", "95");
+    sendBroadcast(intent);
+});
+// in onReceive
+String score = intent.[[getStringExtra]]("score");</pre>
 <h3>Receiver accessibility: exported vs not exported <span class="src">pp. 44–45</span></h3>
 <table class="compare"><thead><tr><th>Flag passed to <code>registerReceiver(receiver, filter, flag)</code></th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>Context.RECEIVER_EXPORTED</code></td><td>This receiver can receive broadcasts <b>from other apps as well as from this app</b>.</td></tr>
@@ -91,6 +100,9 @@ intent.setPackage("com.target.otherapp");   // only the app with this package ca
 sendBroadcast(intent);</code></pre>
 <details class="explain"><summary>Explain simply: what setPackage does</summary><div>
 <p>Without it, the broadcast is like shouting in a crowded room: anyone listening for that action, including a spy app, hears it. <code>setPackage("com.target.otherapp")</code> turns the shout into a sealed letter addressed to one specific app (identified by its package name), so no other app can receive the data.</p></div></details>
+<pre class="codefill" data-title="Quick practice: send to one app only">Intent intent = new Intent("com.example.SYNC_DONE");
+intent.[[setPackage]]("com.uod.partnerapp");
+[[sendBroadcast]](intent);</pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Sender action <code>"MY_CUSTOM_BROADCAST"</code> and filter action must be identical strings (case-sensitive).</li>
 <li><code>RECEIVER_EXPORTED</code> = other apps <b>can</b> send to it; <code>RECEIVER_NOT_EXPORTED</code> = they <b>cannot</b>.</li>

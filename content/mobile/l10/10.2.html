@@ -44,6 +44,12 @@
 <details class="explain"><summary>Explain simply: "subclass" and "override"</summary><div>
 <p><b>Subclass</b> = make your own class that is a special kind of an existing class (<code>extends BroadcastReceiver</code>), so Android knows it can deliver broadcasts to it. <b>Override</b> = write your own version of a method the parent already has. Android will call <i>your</i> <code>onReceive</code> when the event happens, like filling in the blank "what should I do when the doorbell rings?".</p></div></details>
 
+<pre class="codefill" data-title="Quick practice: a receiver class">public class SmsReceiver [[extends]] [[BroadcastReceiver]] {
+    @Override
+    public void [[onReceive]]([[Context]] context, Intent intent) {
+        // react to the event
+    }
+}</pre>
 <h3>onReceive(): its parameters and its rules <span class="src">pp. 24–26</span></h3>
 <table class="compare"><thead><tr><th>Parameter</th><th>Meaning</th><th>Typical use</th></tr></thead><tbody>
 <tr><td><code>Context context</code></td><td>The <b>Context in which the receiver is running</b></td><td><code>Toast.makeText(context, …)</code>, start a service</td></tr>
@@ -64,6 +70,10 @@ intent.putExtra("message", "Nothing ");                          // 3. extra dat
 sendBroadcast(intent);                                           // 4. send it to every matching receiver</code></pre>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Repeated past-final blanks: "a receiver overrides the <b>onReceive()</b> method", "a broadcast is sent with <b>sendBroadcast()</b>", "the Intent <b>action</b> string identifies the event being broadcast", "steps: <b>create</b> the receiver (subclass + onReceive) then <b>register</b> it (statically or dynamically)". Also "complete the missing line" in the sending code (usually <code>setAction</code> or <code>sendBroadcast</code>).</p></div>
 
+<pre class="codefill" data-title="Quick practice: send a custom broadcast">Intent intent = new Intent();
+intent.[[setAction]]("edu.uod.ccsit.EXAM_DONE");
+intent.[[putExtra]]("grade", "A");
+[[sendBroadcast]](intent);</pre>
 <h3>Receiving a system broadcast: the Android 8.0 rule <span class="src">pp. 14–15</span></h3>
 <ul>
 <li>Starting from <b>Android 8.0 (API level 26)</b>, <b>static receivers can't receive most system broadcasts</b>.</li>

@@ -182,3 +182,18 @@ E: …
 - Tables/data go in the stem as HTML tables (`<table class="data">`). Figures: inline SVG, or an image in img/.
 - Same HTML/KaTeX/escaping rules as lessons (`&lt;`, no currency `$`).
 - Run verify: it checks structure, MCQ letter balance and longest-option rate, and renders all math.
+
+### Fill in the code (`code` questions and in-lesson drills)
+Question block — one `C:` line per line of code (indentation after `C: ` is kept, code is raw text, not HTML); every `[[answer|alt|alt]]` becomes a typing box (whitespace and a trailing `;` are ignored when checking; Java/Swift case matters):
+```
+=== code | sub=5.3 | src=past:2019 Q? | marks=2
+Q: Complete the explicit intent that sends "welcome back" to <code>Child</code>.
+C: Intent i = new Intent(MainActivity.this, [[Child.class]]);
+C: i.[[putExtra]]("msg", "welcome back");
+C: [[startActivity]](i);
+E: Explicit intent = context + target class; extras carry the data.
+```
+In-lesson quick practice (no scoring) — HTML-escape the code (`&lt;`), blanks the same way:
+`<pre class="codefill" data-title="Quick practice: start the second activity">Intent i = new Intent(this, [[Second.class]]);
+[[startActivity]](i);</pre>`
+Keep each to ≤ 8 blanks and blank the parts past finals actually blank out (method names, class names, key arguments).

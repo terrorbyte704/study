@@ -178,3 +178,101 @@ R: Apps never access a provider directly; resolver methods take a URI (authority
 R: Resolver adds services such as change notification; each app gets one via getContentResolver()
 M: <p>The ContentProvider sits in the app that owns the data; it implements query/insert/update/delete/getType and hides how the data is stored. The ContentResolver is used by client apps (obtained with getContentResolver()); it has matching methods that take a content URI, finds the provider by its authority and returns results (a Cursor) without knowing the provider's implementation. Apps never talk to a provider directly. The resolver also provides change notification.</p>
 E: pp. 29–35.
+
+=== code | sub=9.3 | src=past:2018 Q2 getType | marks=2
+Q: <p>Complete <code>getType()</code> so it returns the MIME type for <b>all rows</b> and for a <b>single row</b> (the 2018 final showed this slide code; 2019 asked to correct the all item / single item lines).</p>
+C: @Override
+C: public String [[getType]](Uri uri) {
+C:     switch (uriMatcher.[[match]](uri)) {
+C:         case ALLROWS:
+C:             return "vnd.android.cursor.[[dir]]/vnd.paad.elemental";
+C:         case SINGLE_ROW:
+C:             return "vnd.android.cursor.[[item]]/vnd.paad.elemental";
+C:         default:
+C:             throw new IllegalArgumentException("Unsupported URI: " + uri);
+C:     }
+C: }
+E: All items (a directory of rows) → vnd.android.cursor.dir/…; one row → vnd.android.cursor.item/…. uriMatcher.match(uri) says which form was requested.
+
+=== code | sub=9.3 | src=twin:2019 Q-gettype | marks=3
+Q: <p>A provider with authority <code>edu.uod.studentprovider</code> serves the path <code>students</code>. Complete the UriMatcher and the two MIME types.</p>
+C: private static final int ALLROWS = 1;
+C: private static final int SINGLE_ROW = 2;
+C: private static final UriMatcher uriMatcher;
+C: static {
+C:     uriMatcher = new UriMatcher(UriMatcher.[[NO_MATCH]]);
+C:     uriMatcher.[[addURI]]("edu.uod.studentprovider", "students", ALLROWS);
+C:     uriMatcher.addURI("edu.uod.studentprovider", [["students/#"|students/#]], SINGLE_ROW);
+C: }
+C: // in getType(uri)
+C: case [[ALLROWS]]:    return "vnd.android.cursor.dir/vnd.uod.student";
+C: case [[SINGLE_ROW]]: return "vnd.android.cursor.item/vnd.uod.student";
+E: NO_MATCH is the default; "students" = all rows, "students/#" (# = any number) = one row. The dir type goes with ALLROWS, the item type with SINGLE_ROW.
+
+=== code | sub=9.3 | src=past:2020 Q-cp-blanks | marks=3
+Q: <p>Complete the database-backed content provider: create the helper in <code>onCreate()</code> and add a record in <code>insert()</code> (the 2020 final gave "content provider with database" code with blanks, 3 marks).</p>
+C: public class MyContentProvider extends [[ContentProvider]] {
+C:     @Override
+C:     public boolean onCreate() {
+C:         myOpenHelper = new MySQLiteOpenHelper(getContext(),
+C:                 MySQLiteOpenHelper.DATABASE_NAME, null, MySQLiteOpenHelper.DATABASE_VERSION);
+C:         return [[true]];
+C:     }
+C:     @Override
+C:     public Uri insert(Uri uri, ContentValues values) {
+C:         SQLiteDatabase db = myOpenHelper.[[getWritableDatabase]]();
+C:         long id = db.[[insert]](MySQLiteOpenHelper.DATABASE_TABLE, null, values);
+C:         if (id > -1) {
+C:             Uri insertedId = ContentUris.[[withAppendedId]](CONTENT_URI, id);
+C:             getContext().getContentResolver().[[notifyChange]](insertedId, null);
+C:             return insertedId;
+C:         }
+C:         return null;
+C:     }
+C: }
+E: onCreate returns true when the provider loaded; insert writes with a writable database, builds …/elements/id with ContentUris.withAppendedId and tells observers with notifyChange. The exact 2020 lines were not preserved; this is the lesson's provider.
+
+=== code | sub=9.3 | src=twin:2020 Q-cp-blanks | marks=3
+Q: <p>Complete the provider's <code>query()</code>: read from the database, and for a single-row URI such as <code>…/elements/5</code> add a WHERE on the row id.</p>
+C: @Override
+C: public Cursor [[query]](Uri uri, String[] projection, String selection,
+C:                     String[] selectionArgs, String sortOrder) {
+C:     SQLiteDatabase db = myOpenHelper.[[getReadableDatabase]]();
+C:     SQLiteQueryBuilder queryBuilder = new SQLiteQueryBuilder();
+C:     queryBuilder.[[setTables]](MySQLiteOpenHelper.DATABASE_TABLE);
+C:     if (uriMatcher.match(uri) == [[SINGLE_ROW]]) {
+C:         String rowID = uri.getPathSegments().get([[1]]);
+C:         queryBuilder.[[appendWhere]](MySQLiteOpenHelper.KEY_ID + "=" + rowID);
+C:     }
+C:     return queryBuilder.query(db, projection, selection, selectionArgs,
+C:                               null, null, sortOrder);
+C: }
+E: query only reads, so getReadableDatabase(); for …/elements/5 the path segments are ["elements", "5"], so get(1) is the row id that appendWhere adds.
+
+=== code | sub=9.2 | src=gen | marks=2
+Q: <p>Register the provider class <code>MyContentProvider</code> in <code>AndroidManifest.xml</code> with the authority <code>com.paad.skeletondatabaseprovider</code>, and let other apps use it.</p>
+C: <application ... >
+C:     <[[provider]]
+C:         android:[[name]]=".MyContentProvider"
+C:         android:[[authorities]]="com.paad.skeletondatabaseprovider"
+C:         android:[[exported]]="true" />
+C: </application>
+E: A provider is declared with a &lt;provider&gt; tag inside &lt;application&gt;: name = the class, authorities = the unique address used in content:// URIs, exported="true" = other apps may use it.
+
+=== code | sub=9.2 | src=gen | marks=2
+Q: <p>Declare the provider class and publish its address so other apps can reach the <code>elements</code> table.</p>
+C: public class MyContentProvider [[extends]] [[ContentProvider]] {
+C:     public static final Uri [[CONTENT_URI]] =
+C:         Uri.[[parse]]("[[content]]://com.paad.skeletondatabaseprovider/elements");
+C: }
+E: A provider extends the abstract ContentProvider class and publishes a public static CONTENT_URI built with Uri.parse("content://authority/path").
+
+=== code | sub=9.4 | src=gen | marks=2
+Q: <p>From another app, get the names and phones of users called "Sara", sorted by name, from <code>content://com.demo.user.provider/users</code>.</p>
+C: Cursor cursor = [[getContentResolver()]].[[query]](
+C:         Uri.parse("content://com.demo.user.provider/users"),
+C:         new String[]{"name", "phone"},
+C:         [["name = ?"]],
+C:         new String[]{"Sara"},
+C:         [["name ASC"]]);
+E: ContentResolver.query(uri, projection, selection, selectionArgs, sortOrder): the ? in the selection is replaced by the selection arguments, and the result is a Cursor.

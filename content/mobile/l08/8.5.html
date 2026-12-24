@@ -73,6 +73,12 @@
 <line x1="375" y1="32" x2="265" y2="80" class="s-warn" stroke-width="1.5"/><line x1="520" y1="32" x2="545" y2="80" class="s-hot" stroke-width="1.5"/>
 </g></svg><figcaption>Note the order: the table comes <b>first</b> in <code>query()</code>, even though FROM is second in SQL. GROUP BY and HAVING are <code>null</code> here.</figcaption></figure>
 
+<pre class="codefill" data-title="Quick practice: SQL into query()">// SELECT title, id FROM books
+String[] colsToReturn = {"title", "id"};
+Cursor c1 = mdb.[[query]]("books", [[colsToReturn]], null, null, null, null, null);
+
+// SELECT * FROM books WHERE id = 7
+Cursor c2 = mdb.query("books", [[null]], "id=?", [[new String[]{"7"}]], null, null, null);</pre>
 <h3>Extracting values from a cursor <span class="src">p. 49</span></h3>
 <pre><code class="language-java">String[] columns = {"recID", "name", "phone"};
 Cursor myCur = db.query("tblcustomer", columns, null, null, null, null, null);
@@ -96,4 +102,9 @@ while (myCur.moveToNext()) {            // false after the last row -&gt; loop e
 </ol>
 <div class="verdict">txtMsg shows three lines; the loop body ran <code>getCount()</code> = 3 times.</div></div>
 <div class="lab" data-lab="cursornav"></div>
+<pre class="codefill" data-title="Quick practice: loop over the rows">int idCol = myCur.[[getColumnIndex]]("recID");
+while (myCur.[[moveToNext]]()) {
+    int id = myCur.[[getInt]](idCol);
+    txtMsg.append("\n" + id);
+}</pre>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect: "Database queries are returned as ____ objects" (Cursor), classify a method into the 4 operator groups (e.g. <code>moveToNext</code> = record navigation, <code>getColumnIndex</code> = schema inspection), "complete the line" in the p. 49 loop, and "write the <code>query()</code> call for this SELECT".</p></div>

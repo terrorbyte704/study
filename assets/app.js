@@ -112,7 +112,8 @@
     });
   }
   function highlight(el) {
-    whenReady(() => window.hljs, () => $$("pre code", el).forEach((c) => { try { window.hljs.highlightElement(c); } catch (e) {} }));
+    if (SH.quiz && SH.quiz.mountFills) SH.quiz.mountFills(el);
+    whenReady(() => window.hljs, () => $$("pre:not(.codefill) code", el).forEach((c) => { try { window.hljs.highlightElement(c); } catch (e) {} }));
   }
   const labUtil = {
     tex: typeset,
@@ -440,14 +441,19 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     /* one horizontal strip of wide cards: scroll (or use the arrows) to move through the sub-lesson's questions */
     const QMAX = 10;
     const qBlock = (s) => {
-      const qs = (D.questions || []).filter((q) => q.sub === s.id).sort((a, b) => qRank(a) - qRank(b));
-      if (!qs.length) return "";
-      const n = Math.min(QMAX, qs.length);
+      const all = (D.questions || []).filter((q) => q.sub === s.id).sort((a, b) => qRank(a) - qRank(b));
+      if (!all.length) return "";
+      /* fill-in-the-code questions always get a place (up to 5), the rest by rank */
+      const code = all.filter((q) => q.type === "code").slice(0, 5);
+      const rest = all.filter((q) => !code.includes(q)).slice(0, Math.max(0, QMAX - code.length));
+      const pickIds = new Set([...code, ...rest]);
+      const qs = all.filter((q) => pickIds.has(q)).concat(all.filter((q) => !pickIds.has(q)));
+      const n = Math.min(Math.max(QMAX, code.length), pickIds.size);
       return `<div class="sub-qs no-print"><div class="sub-qs-head"><b>🧪 Concept check · ${esc(s.id)}</b>
-          <span class="faint qs-pos">${n > 1 ? `Card 1 of ${n}` : "1 question"}</span><span class="qs-done"></span>${qs.length > QMAX ? `<span class="faint">(showing ${QMAX} of ${qs.length})</span>` : ""}<span class="spacer"></span>
+          <span class="faint qs-pos">${n > 1 ? `Card 1 of ${n}` : "1 question"}</span><span class="qs-done"></span>${qs.length > n ? `<span class="faint">(showing ${n} of ${qs.length})</span>` : ""}<span class="spacer"></span>
           ${n > 1 ? `<button class="btn small" data-qs="-1" title="Previous question">◀</button><button class="btn small" data-qs="1" title="Next question">▶</button>` : ""}
-          ${qs.length > QMAX ? `<a class="btn small" href="#/practice/${lec.id}/${s.id}">All ${qs.length} →</a>` : ""}</div>
-        <div class="qstrip${n === 1 ? " one" : ""}">${qs.slice(0, QMAX).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div></div>`;
+          ${qs.length > n ? `<a class="btn small" href="#/practice/${lec.id}/${s.id}">All ${qs.length} →</a>` : ""}</div>
+        <div class="qstrip${n === 1 ? " one" : ""}">${qs.slice(0, n).map((q, k) => SH.quiz.html(q, k + 1, { compact: true })).join("")}</div></div>`;
     };
     const doneBtn = (s) => `<button class="btn ${isDone(s) ? "on" : ""}" data-done="${esc(s.id)}">${isDone(s) ? "✓ Completed (undo)" : "✓ Mark complete only"}</button>`;
     const endNav = (s, k) => {
@@ -766,7 +772,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
 
   /* ---------------- questions: practice bank & simulator ---------------- */
   const qRank = (q) => { const s = q.src || "gen"; return s.startsWith("past:") ? 0 : s.startsWith("twin:") ? 1 : s.startsWith("old:") ? 3 : 2; };
-  const QTYPES = { mcq: "MCQ", tf: "True / False", blank: "Fill in the blank", essay: "Descriptive", calc: "Calculation" };
+  const QTYPES = { mcq: "MCQ", tf: "True / False", blank: "Fill in the blank", code: "Fill in the code", essay: "Descriptive", calc: "Calculation" };
   function allQuestions() {
     const out = [];
     BUILT.forEach((l) => { const D = SH.data[SID + "/" + l.id]; (D.questions || []).forEach((q) => out.push({ q, l, D })); });
@@ -878,7 +884,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
         });
         return out.sort((x, y) => x.l.n - y.l.n);
       };
-      const items = [...pick(["mcq", "tf", "blank"], c.obj), ...pick(["essay", "calc"], c.desc)];
+      const items = [...pick(["mcq", "tf", "blank"], c.obj), ...pick(["code", "essay", "calc"], c.desc)];
       SH.store.del(SID + ":sim");
       sim = { items, endAt: Date.now() + c.min * 60000, min: c.min, done: false };
       paintSim();

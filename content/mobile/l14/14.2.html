@@ -68,6 +68,16 @@ new Thread(new Runnable() {
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals: "<b>Which line has the error</b>" (the <code>setText</code>/view update inside the worker's <code>run()</code>) and "<b>correct it without using AsyncTask</b>": wrap the UI update in <code>textView.post(...)</code> or <code>runOnUiThread(...)</code>. Keep the slow work in the worker thread: moving it back to the main thread "fixes" the crash but causes ANRs.</p></div>
 <div class="callout note"><div class="callout-title">📝 Note</div><p>The outline (p. 2) also mentions "Create Threads" and "Handlers", and the AsyncTask documentation calls AsyncTask a helper around <code>Thread</code> and <code>Handler</code>, but this deck has no Handler slides. The two fixes you must know from the slides are <code>View.post</code> and <code>runOnUiThread</code>.</p></div>
 
+<pre class="codefill" data-title="Quick practice: update a label from a worker thread">new Thread(new Runnable() {
+    public void [[run]]() {
+        final String weather = loadWeather();
+        statusText.[[post]](new [[Runnable]]() {
+            public void run() {
+                statusText.setText(weather);
+            }
+        });
+    }
+}).[[start]]();</pre>
 <h3>AsyncTask: the idea <span class="src">pp. 14–18</span></h3>
 <ul>
 <li>The <b>AsyncTask</b> class implements a <b>best-practice pattern</b> for moving <b>time-consuming (short-lived)</b> operations onto a background thread and <b>synchronizing with the UI thread</b> for updates and when processing is complete.</li>
@@ -89,4 +99,6 @@ new Thread(new Runnable() {
 <pre><code class="language-java">private class MyTask extends AsyncTask&lt;Void, Void, Void&gt; { … }   // no params, no progress, no result</code></pre>
 <details class="explain"><summary>Explain simply: reading AsyncTask&lt;String, Integer, Bitmap&gt;</summary><div>
 <p>Read the three slots left to right as "what I get, how I report, what I give back". <code>AsyncTask&lt;String, Integer, Bitmap&gt;</code> = "I receive Strings (e.g. a URL), I report progress as Integers (e.g. 40 %), and I give back a Bitmap (the downloaded picture)". <code>Void</code> in a slot means "nothing for this slot". Note it is capital-V <code>Void</code> (a class), because generics cannot use the primitive keyword <code>void</code>.</p></div></details>
+<pre class="codefill" data-title="Quick practice: the three generic types">// no params, no progress, no result
+private class MyTask extends [[AsyncTask]]&lt;[[Void]], Void, Void&gt; { … }</pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Writing <code>AsyncTask&lt;void, void, void&gt;</code>: generics need the class <code>Void</code>.</li><li>Mixing up the order: it is always <b>Params, Progress, Result</b>.</li></ul></div>

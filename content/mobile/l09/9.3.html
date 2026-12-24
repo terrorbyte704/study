@@ -105,6 +105,24 @@
 
 <div class="lab" data-lab="urimatch"></div>
 
+<pre class="codefill" data-title="Quick practice: update and delete in the provider">public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
+    SQLiteDatabase db = myOpenHelper.[[getWritableDatabase]]();
+    return db.[[update]](MySQLiteOpenHelper.DATABASE_TABLE, values, selection, selectionArgs);
+}
+public int delete(Uri uri, String selection, String[] selectionArgs) {
+    SQLiteDatabase db = myOpenHelper.getWritableDatabase();
+    return db.[[delete]](MySQLiteOpenHelper.DATABASE_TABLE, selection, selectionArgs);
+}</pre>
+<pre class="codefill" data-title="Quick practice: match the two URI forms">// books provider, authority com.uod.library
+uriMatcher = new UriMatcher(UriMatcher.[[NO_MATCH]]);
+uriMatcher.[[addURI]]("com.uod.library", "books", ALLROWS);
+uriMatcher.addURI("com.uod.library", "books/[[#]]", SINGLE_ROW);
+
+// getType(uri)
+switch (uriMatcher.[[match]](uri)) {
+    case ALLROWS:    return "vnd.android.cursor.[[dir]]/vnd.uod.book";
+    case SINGLE_ROW: return "vnd.android.cursor.[[item]]/vnd.uod.book";
+}</pre>
 <h3>SQLiteQueryBuilder and the projection map <span class="src">p. 22</span></h3>
 <ul>
 <li><code>android.database.sqlite.SQLiteQueryBuilder</code> is a class that <b>helps build SQL queries</b> to be sent to <code>SQLiteDatabase</code> objects.</li>

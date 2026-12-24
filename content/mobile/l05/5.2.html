@@ -48,6 +48,9 @@ startActivity(it);</code></pre>
                                Uri.parse("tel:555-2368"));   // action + data in one constructor
     startActivity(intent);                                    // the native dialer handles it
 }</code></pre>
+<pre class="codefill" data-title="Quick practice: open a web page with an implicit intent">Uri page = [[Uri.parse]]("http://www.example.com");
+Intent web = new Intent(Intent.[[ACTION_VIEW]], page);
+[[startActivity]](web);</pre>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals: <b>"Write an implicit intent that opens a web page"</b> → the three lines above with <code>Intent.ACTION_VIEW</code> and <code>Uri.parse("http://…")</code>. Also "describe an implicit intent and give an example" and "complete the missing line" (usually <code>Uri.parse</code>, <code>Intent.ACTION_VIEW</code> or <code>startActivity(it)</code>).</p></div>
 
 <h3>Native Android actions <span class="src">p. 21</span></h3>
@@ -76,6 +79,11 @@ if (intent.resolveActivity(getPackageManager()) != null) {
 }</code></pre>
 <details class="explain"><summary>Explain simply: what resolveActivity checks</summary><div>
 <p>It asks Android: "if I sent this request now, is there at least one app that would answer?" It returns that app's component, or <code>null</code> if none. On a tablet with no phone app, a DIAL request has nobody to answer, so you skip <code>startActivity</code> instead of crashing.</p></div></details>
+<pre class="codefill" data-title="Quick practice: the three safe steps">Intent call = new Intent(Intent.[[ACTION_DIAL]]);
+call.[[setData]](Uri.parse("tel:555-1234"));
+if (call.[[resolveActivity]](getPackageManager()) != null) {
+    startActivity(call);
+}</pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes ("find the error" style)</div><ul>
 <li>Slide p. 24 declares <code>Intent myIntent = …</code> but then tests <code>intent.resolveActivity(…)</code>: a variable-name mismatch, so it would not compile. Use the same name in all three lines.</li>
 <li>Forgetting <code>Uri.parse(…)</code>: the constructor needs a <code>Uri</code>, not a plain <code>String</code>.</li>

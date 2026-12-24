@@ -230,3 +230,51 @@ R: super.onCreate(savedInstanceState): calls the parent's onCreate first
 R: setContentView(R.layout.activity_main): connects/inflates the layout resource activity_main.xml (step 3)
 M: <p>Line 1: declares <code>MainActivity</code>, a Java class that extends <code>AppCompatActivity</code>, so it is an activity. Lines 2–3: overrides <code>onCreate()</code>, which runs when the activity is created (with any saved state in the Bundle). Line 4: calls the parent class's <code>onCreate</code> first. Line 5: sets the content view: inflates the layout resource <code>res/layout/activity_main.xml</code> and shows it in the activity's window. The activity must also be declared in the manifest.</p>
 E: Mirrors the "write comments on each line" format of recollected finals, using the code from slides pp. 55–56.
+
+=== code | sub=4.2 | src=twin:recollected Q-resources | marks=2
+Q: <p>Complete the <code>res/</code> tree: a default layout plus versions for <b>landscape</b> and for <b>large screens</b> (tablets), a <b>French</b> copy of the strings, and a <b>high-density</b> version of the icon.</p>
+C: res/
+C:     layout/activity_main.xml
+C:     layout-[[land]]/activity_main.xml
+C:     layout-[[large|xlarge]]/activity_main.xml
+C:     values/strings.xml
+C:     values-[[fr]]/strings.xml
+C:     drawable/icon.png
+C:     drawable-[[hdpi]]/[[icon.png]]
+E: Alternative folder = &lt;resources_name&gt;-&lt;qualifier&gt;, and the file inside keeps exactly the same name as the default, so Android can choose it at run time.
+
+=== code | sub=4.3 | src=gen | marks=2
+Q: <p>In code: show <code>res/drawable/myimage</code> in the ImageView with id <code>myimageview</code>, read the string resource <code>submit</code>, and load the string array <code>planets_array</code>.</p>
+C: ImageView imageView = (ImageView) findViewById(R.[[id]].myimageview);
+C: imageView.[[setImageResource]](R.[[drawable]].myimage);
+C: String submit = [[getString]](R.string.submit);
+C: String[] planets = getResources().[[getStringArray]](R.[[array]].planets_array);
+E: One R subclass per resource type: R.id, R.drawable, R.string, R.array. A string array is R.array, read with getStringArray.
+
+=== code | sub=4.3 | src=gen | marks=1
+Q: <p>Define the string <code>submit</code> in <code>strings.xml</code> and use it as the Button's label in XML.</p>
+C: <!-- res/values/strings.xml -->
+C: <[[resources]]>
+C:     <[[string]] name="submit">Submit</string>
+C: </resources>
+C:
+C: <!-- res/layout/activity_main.xml -->
+C: <Button
+C:     android:layout_width="match_parent"
+C:     android:layout_height="wrap_content"
+C:     android:text="[[@string/submit]]" />
+E: In XML a resource is written @string/name (no R.); in Java it is R.string.name (no @).
+
+=== code | sub=4.5 | src=gen | marks=2
+Q: <p>Steps 2–4 of a new activity: make <code>ShopActivity</code> an activity class, connect it to <code>res/layout/activity_shop.xml</code>, and declare it in the manifest.</p>
+C: public class ShopActivity extends [[AppCompatActivity]] {
+C:     @Override
+C:     protected void onCreate(Bundle savedInstanceState) {
+C:         super.[[onCreate]](savedInstanceState);
+C:         [[setContentView]]([[R.layout.activity_shop]]);
+C:     }
+C: }
+C:
+C: <!-- AndroidManifest.xml -->
+C: <activity android:[[name]]=".ShopActivity" />
+E: Layout XML → class extends AppCompatActivity → setContentView(R.layout.x) in onCreate → &lt;activity android:name&gt; in the manifest (otherwise "Activity Not Found").

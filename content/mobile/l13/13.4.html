@@ -84,6 +84,12 @@
 <div class="lab" data-lab="geocomment"></div>
 <div class="callout note"><div class="callout-title">📝 Note: Address getters used in the past final</div><p>The slides use <code>address.getLatitude()</code> and <code>address.getLongitude()</code>. The recollected past-final code also read <code>address.getCountryName()</code>, which simply returns the <b>country name</b> of that Address (e.g. "Saudi Arabia"), used as the marker title.</p></div>
 
+<pre class="codefill" data-title="Quick practice: geocode Riyadh">Geocoder geocoder = new Geocoder([[this]]);
+List&lt;Address&gt; list = geocoder.[[getFromLocationName]]("Riyadh, Riyadh-KSA", 1);
+Address a = list.get(0);
+LatLng p = new LatLng(a.[[getLatitude]](), a.[[getLongitude]]());
+mMap.addMarker(new MarkerOptions().position(p).title("Riyadh"));
+mMap.[[animateCamera]](CameraUpdateFactory.newLatLng(p));</pre>
 <div class="callout warn"><div class="callout-title">⚠️ Find the error: bugs hidden in the slide code</div><ul>
 <li><b>Wrong logical operator:</b> <code>location != null || !location.equals("")</code> should be <code>location != null &amp;&amp; !location.equals("")</code>. With <code>||</code>, a <b>null</b> location makes the left side false, so Java evaluates <code>location.equals("")</code> → <code>NullPointerException</code>; and an <b>empty</b> string still passes (left side true).</li>
 <li><b>Unchecked result:</b> <code>addressList.get(0)</code> crashes if the lookup failed (list still <code>null</code> after an IOException) or found nothing (empty list). Safer: <code>if (addressList != null &amp;&amp; !addressList.isEmpty())</code>.</li>
