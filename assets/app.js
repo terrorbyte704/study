@@ -852,20 +852,27 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     await loadAll();
     if (sim && !sim.done && sim.endAt > Date.now()) return paintSim();
     if (sim && sim.done) return paintSim();
-    const cfg = Object.assign({ obj: 15, desc: 6, min: 75, prefer: true }, SH.store.get(K("simcfg"), {}));
     const pool = allQuestions().filter((it) => it.l.inExam !== false && !(it.q.src || "").startsWith("old:"));
+    const have = (t) => pool.filter((it) => it.q.type === t).length;
+    /* four separate groups: auto-marked objective, fill in the code, calculation, and self-marked descriptive */
+    const saved = SH.store.get(K("simcfg"), {});
+    const cfg = Object.assign({ obj: 15, code: have("code") ? 3 : 0, calc: have("calc") ? 2 : 0, essay: have("essay") ? 3 : 0, min: 75, prefer: true }, saved);
+    if (saved.desc != null && saved.essay == null) { cfg.essay = Math.min(saved.desc, have("essay")); }
     const W = (S.exam && S.exam.simWeights) || {};
     view.innerHTML = `<div class="hero"><div><h1>🎯 Exam simulator</h1><div class="muted">A fresh mock final drawn from ${pool.length} questions, weighted by the blueprint marks per chapter. Answers stay hidden until you submit.</div></div></div>
       <div class="panel"><div class="sim-form">
         <label>Objective questions (MCQ / T-F / blank)<input type="number" id="sObj" min="0" max="60" value="${cfg.obj}"></label>
-        <label>Descriptive & calculation questions<input type="number" id="sDesc" min="0" max="20" value="${cfg.desc}"></label>
+        ${have("code") ? `<label>Fill in the code (auto-marked)<input type="number" id="sCode" min="0" max="20" value="${cfg.code}"></label>` : ""}
+        ${have("calc") ? `<label>Calculation questions (auto-marked)<input type="number" id="sCalc" min="0" max="20" value="${cfg.calc}"></label>` : ""}
+        ${have("essay") ? `<label>Descriptive questions (you mark them)<input type="number" id="sEssay" min="0" max="20" value="${cfg.essay}"></label>` : ""}
         <label>Time limit (minutes)<input type="number" id="sMin" min="5" max="240" value="${cfg.min}"></label>
         <label>Question sources<select id="sPref"><option value="1" ${cfg.prefer ? "selected" : ""}>Prefer past finals & exam twins</option><option value="0" ${cfg.prefer ? "" : "selected"}>Mix everything evenly</option></select></label>
       </div>
       ${Object.keys(W).length ? `<div class="faint" style="font-size:.85rem">Chapter weights (blueprint marks): ${BUILT.filter((l) => W[l.id]).map((l) => `Lecture ${l.n} = ${W[l.id]}`).join(" · ")}</div>` : ""}
       <div style="margin-top:1rem"><button class="btn primary" id="sStart">▶ Start the exam</button></div></div>`;
     $("#sStart").onclick = () => {
-      const c = { obj: +$("#sObj").value || 0, desc: +$("#sDesc").value || 0, min: +$("#sMin").value || 60, prefer: $("#sPref").value === "1" };
+      const num = (id) => ($(id) ? +$(id).value || 0 : 0);
+      const c = { obj: num("#sObj"), code: num("#sCode"), calc: num("#sCalc"), essay: num("#sEssay"), min: +$("#sMin").value || 60, prefer: $("#sPref").value === "1" };
       SH.store.set(K("simcfg"), c);
       const pick = (types, n) => {
         const cand = pool.filter((it) => types.includes(it.q.type));
@@ -884,7 +891,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
         });
         return out.sort((x, y) => x.l.n - y.l.n);
       };
-      const items = [...pick(["mcq", "tf", "blank"], c.obj), ...pick(["code", "essay", "calc"], c.desc)];
+      const items = [...pick(["mcq", "tf", "blank"], c.obj), ...pick(["code"], c.code), ...pick(["calc"], c.calc), ...pick(["essay"], c.essay)];
       SH.store.del(SID + ":sim");
       sim = { items, endAt: Date.now() + c.min * 60000, min: c.min, done: false };
       paintSim();
@@ -896,7 +903,11 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     view.innerHTML = `<div class="sim-bar no-print">${sim.done ? `<b>📊 Results</b>` : `<span class="sim-timer" id="sTime">${fmtT(sim.endAt - Date.now())}</span><span class="muted" id="sProg"></span>`}
         <span class="spacer"></span>${sim.done ? `<button class="btn" id="sNew">↺ New exam</button>` : `<button class="btn" id="sQuit">✕ Abandon</button><button class="btn primary" id="sSubmit">Submit exam</button>`}</div>
       <div id="sRes"></div>
-      <div class="qlist">${sim.items.map((it, k) => SH.quiz.html(it.q, k + 1, { showWhere: sim.done ? whereOf(it) : `Lecture ${it.l.n}` })).join("")}</div>`;
+      <div class="qlist">${(() => { const grp = (t) => (["mcq", "tf", "blank"].includes(t) ? 0 : t === "code" ? 1 : t === "calc" ? 2 : 3);
+        const NAMES = ["Objective (MCQ / True-False / blank)", "Fill in the code", "Calculation", "Descriptive (you mark these against the rubric after submitting)"];
+        let last = -1, part = 0;
+        return sim.items.map((it, k) => { const g = grp(it.q.type); const head = g !== last ? `<h2 class="sim-part">Part ${"ABCD"[part++]} · ${NAMES[g]}</h2>` : ""; last = g;
+          return head + SH.quiz.html(it.q, k + 1, { showWhere: sim.done ? whereOf(it) : `Lecture ${it.l.n}` }); }).join(""); })()}</div>`;
     enhance(view, null);
     const prog = () => { const A = SH.quiz.answers(); const el = $("#sProg"); if (el) el.textContent = `${sim.items.filter((it) => A[it.q.id]).length}/${sim.items.length} answered`; };
     if (!sim.done) {
@@ -923,8 +934,13 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     sim.items.forEach((it) => { const s = SH.quiz.score(it.q); got += s.got; max += s.max; const b = (by[it.l.id] = by[it.l.id] || { l: it.l, got: 0, max: 0 }); b.got += s.got; b.max += s.max; });
     const pct = max ? Math.round((100 * got) / max) : 0;
     const essays = sim.items.filter((it) => it.q.type === "essay").length;
+    const GROUPS = [["Objective (MCQ / T-F / blank)", ["mcq", "tf", "blank"]], ["Fill in the code", ["code"]], ["Calculation", ["calc"]], ["Descriptive (self-marked)", ["essay"]]];
+    const groupRows = GROUPS.map(([name, ts]) => { const its = sim.items.filter((it) => ts.includes(it.q.type)); if (!its.length) return "";
+      let g = 0, m = 0; its.forEach((it) => { const sc = SH.quiz.score(it.q); g += sc.got; m += sc.max; }); const p = m ? Math.round((100 * g) / m) : 0;
+      return `<div class="res-row"><span>${name} · ${its.length} q</span><div class="bar"><i style="width:${p}%;${p < 60 ? "background:var(--hot)" : ""}"></i></div><span>${+g.toFixed(2)}/${m}</span></div>`; }).join("");
     el.innerHTML = `<div class="panel" style="margin-bottom:1.4rem"><div class="row" style="align-items:baseline;gap:1rem"><div class="countdown">${pct}%</div><div class="muted">${+got.toFixed(2)} / ${max} marks${essays ? ` · tick the marking points on the ${essays} descriptive answer${essays > 1 ? "s" : ""} below to update your score` : ""}</div></div>
-      <div style="margin-top:.8rem">${Object.values(by).sort((a, b) => a.l.n - b.l.n).map((b) => { const p = b.max ? Math.round((100 * b.got) / b.max) : 0;
+      <div style="margin-top:.8rem"><div class="faint" style="font-size:.85rem;margin-bottom:.2rem">By question type</div>${groupRows}</div>
+      <div style="margin-top:.8rem"><div class="faint" style="font-size:.85rem;margin-bottom:.2rem">By lecture</div>${Object.values(by).sort((a, b) => a.l.n - b.l.n).map((b) => { const p = b.max ? Math.round((100 * b.got) / b.max) : 0;
         return `<div class="res-row"><span>Lecture ${b.l.n}: ${esc(b.l.title)}</span><div class="bar"><i style="width:${p}%;${p < 60 ? "background:var(--hot)" : ""}"></i></div><span>${p}% ${p < 60 ? `<a href="#/practice/${b.l.id}" title="Practise this lecture">→</a>` : ""}</span></div>`; }).join("")}</div></div>`;
   }
 
