@@ -11,23 +11,50 @@
     keys() { try { return Object.keys(localStorage).filter((k) => k.startsWith(PFX)).map((k) => k.slice(PFX.length)); } catch (e) { return []; } },
   };
 
-  /* themes: dark (default) → light → paper (calm, low-colour, flat; code blocks keep their colours) */
-  const THEMES = ["dark", "light", "paper"], TNAME = { dark: "Dark", light: "Light", paper: "Paper (simple)" };
+  /* themes: dark (default), light, simple (white, slide-like: one accent colour, flat, no emojis; code keeps its colours) */
+  const THEMES = ["dark", "light", "simple"];
+  const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu;
+  const LABEL = { btnBm: "Bookmarks", btnLectures: "Lectures ▾" };
+  function stripText(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) =>
+      n.parentElement && n.parentElement.closest("pre, code, textarea, script, style, .keep-emoji") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach((n) => { if (EMOJI.test(n.nodeValue)) { EMOJI.lastIndex = 0; n.nodeValue = n.nodeValue.replace(EMOJI, "").replace(/^\s+(?=\S)/, (m) => (n.previousSibling ? " " : "")).replace(/ {2,}/g, " "); } EMOJI.lastIndex = 0; });
+    const els = root.querySelectorAll ? root.querySelectorAll("button, a.btn, .qbm, .qflag, [placeholder]") : [];
+    els.forEach((el) => {
+      if (el.placeholder && EMOJI.test(el.placeholder)) { EMOJI.lastIndex = 0; el.placeholder = el.placeholder.replace(EMOJI, "").trim(); }
+      EMOJI.lastIndex = 0;
+      if ((el.tagName === "BUTTON" || el.tagName === "A") && !el.textContent.trim() && !el.querySelector("svg, img, input")) {
+        const t = LABEL[el.id] || (el.classList.contains("qbm") ? "Save" : el.classList.contains("qflag") ? "Flag" : (el.getAttribute("title") || "").split(/[\s—-]/)[0]);
+        if (t) el.insertBefore(document.createTextNode(t), el.firstChild);
+      }
+    });
+  }
+  let obs = null;
+  function plainMode(on) {
+    if (!on) { if (obs) { obs.disconnect(); obs = null; } return; }
+    const go = () => { stripText(document.body); if (!obs) { obs = new MutationObserver((ms) => { obs.disconnect(); ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) stripText(n); else if (n.nodeType === 3 && n.parentElement) stripText(n.parentElement); })); obs.observe(document.body, { childList: true, subtree: true }); }); obs.observe(document.body, { childList: true, subtree: true }); } };
+    if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+  }
   SH.theme = {
-    get() { const t = SH.store.get("theme", "dark"); return THEMES.includes(t) ? t : "dark"; },
+    get() { let t = SH.store.get("theme", "dark"); if (t === "paper") t = "simple"; return THEMES.includes(t) ? t : "dark"; },
     init() {
       const t = SH.theme.get(), h = document.documentElement;
       h.classList.toggle("dark", t === "dark");
-      h.classList.toggle("light", t !== "dark");   /* paper builds on the light rules */
-      h.classList.toggle("paper", t === "paper");
-      const b = document.getElementById("btnTheme");
-      if (b) b.title = `Theme: ${TNAME[t]} — click for ${TNAME[THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]]}`;
+      h.classList.toggle("light", t !== "dark");   /* simple builds on the light rules */
+      h.classList.toggle("simple", t === "simple");
+      h.classList.remove("paper");
+      const sel = document.getElementById("themeSel"); if (sel) sel.value = t;
+      plainMode(t === "simple");
     },
-    toggle() {
-      const t = SH.theme.get();
-      SH.store.set("theme", THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]);
+    set(t) {
+      const was = SH.theme.get();
+      SH.store.set("theme", THEMES.includes(t) ? t : "dark");
+      if (was === "simple" && t !== "simple") { location.reload(); return; }   /* bring the emojis back */
       SH.theme.init();
     },
+    toggle() { const t = SH.theme.get(); SH.theme.set(THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]); },
+    bind() { const sel = document.getElementById("themeSel"); if (!sel) return; sel.value = SH.theme.get(); sel.onchange = () => SH.theme.set(sel.value); },
   };
   SH.theme.init();
 

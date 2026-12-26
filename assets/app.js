@@ -254,7 +254,7 @@
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#modeMenu,#btnModes,#lecDrawer,#btnLectures,.searchbox")) closeDrawers();
   });
-  $("#btnTheme").onclick = () => SH.theme.toggle();
+  SH.theme.bind();
 
   function renderLecDrawer() {
     const r = parse();

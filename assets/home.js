@@ -69,7 +69,7 @@
   }
   render();
 
-  document.getElementById("btnTheme").onclick = () => SH.theme.toggle();
+  SH.theme.bind();
   document.getElementById("btnExport").onclick = () => {
     const dump = {};
     SH.store.keys().forEach((k) => (dump[k] = SH.store.get(k)));
