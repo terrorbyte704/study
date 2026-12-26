@@ -1,0 +1,101 @@
+<div class="callout note"><div class="callout-title">📝 Where this comes from</div><p>This sub-lesson and 14.5 come from the <b>70-page PDF version</b> of the Threads lecture shared in the group ("Lecture 14-15 (Threads in Android)"). It has slides the older 34-slide PowerPoint did not have. Page numbers here ("PDF p.") refer to that PDF.</p></div>
+
+<h3>Blocking the main thread in code <span class="src">PDF pp. 12–14</span></h3>
+<p>The slides list the same blocking operations as before (heavy computation such as voice recognition or updating a map display, file operations, network lookups, database transactions, complex calculations) and then show what "blocking" looks like in code:</p>
+<pre><code class="language-java">long endTime = System.currentTimeMillis() + 20*1000;   // 20 seconds from now
+while (System.currentTimeMillis() &lt; endTime) {
+    try {
+        wait(endTime - System.currentTimeMillis());      // the thread just waits…
+    } catch (Exception e) {
+    }
+}</code></pre>
+<ul>
+<li>If this loop runs in an event handler on the <b>main thread</b>, the UI is frozen for <b>20 seconds</b>: far past the <b>5-second</b> input limit, so the user gets the <b>"Unresponsive"</b> / ANR dialog ("Activity … is not responding", with <b>Force close</b> and <b>Wait</b>) shown on PDF p. 14.</li>
+</ul>
+
+<h3>Typical design guidelines <span class="src">PDF p. 15</span></h3>
+<table class="compare"><thead><tr><th>Guideline</th><th>Examples from the slide</th></tr></thead><tbody>
+<tr><td><b>Notify the user</b></td><td>A progress bar, a progress dialog, a splash screen</td></tr>
+<tr><td><b>If possible, a non-blocking, incremental UI update</b></td><td>Gradually add items (show results as they arrive)</td></tr>
+<tr><td><b>Whenever possible, release the UI thread ASAP</b></td><td>Keep event handlers simple; post heavy processing <b>off</b> the UI thread</td></tr>
+</tbody></table>
+
+<h3>How events are processed: the Looper <span class="src">PDF pp. 16–20</span></h3>
+<ul>
+<li>Android modifies the user interface and handles input events from <b>one single user interface thread</b>, also called the <b>main thread</b>. All application components run on it.</li>
+<li>If the programmer uses <b>no concurrency constructs</b>, all code of the app runs in the main thread and <b>every statement is executed one after the other</b>.</li>
+<li>Events (touches, key presses, system callbacks) are put into a <b>message queue</b> as messages. A <b>Looper</b> on the main thread takes them out <b>one at a time</b> and runs the matching <b>event handler</b>.</li>
+<li><b>Event handler and responsiveness (p. 20):</b> while one handler is running, it <b>blocks</b> the other events in the queue from being processed. A <b>slow-running handler leads to no UI response</b>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 620 190" width="620" role="img" aria-label="Events enter a message queue; the Looper on the main UI thread takes one message at a time and runs its event handler; a slow handler blocks the messages behind it">
+<g font-size="11.5">
+<text x="14" y="22" font-weight="700">UI system</text>
+<rect x="14" y="34" width="86" height="30" rx="6" class="f-card s-muted"/><text x="57" y="53" text-anchor="middle">touch event</text>
+<rect x="14" y="74" width="86" height="30" rx="6" class="f-card s-muted"/><text x="57" y="93" text-anchor="middle">key event</text>
+<rect x="14" y="114" width="86" height="30" rx="6" class="f-card s-muted"/><text x="57" y="133" text-anchor="middle">callback</text>
+<path d="M104 49 L150 84 M104 89 L150 89 M104 129 L150 94" class="s-muted" fill="none" stroke-width="1.5"/>
+<text x="250" y="22" text-anchor="middle" font-weight="700">message queue</text>
+<rect x="156" y="70" width="190" height="38" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<rect x="164" y="77" width="40" height="24" rx="4" class="f-accent2" opacity=".5"/><text x="184" y="93" text-anchor="middle" font-size="10">msg</text>
+<rect x="210" y="77" width="40" height="24" rx="4" class="f-accent2" opacity=".5"/><text x="230" y="93" text-anchor="middle" font-size="10">msg</text>
+<rect x="256" y="77" width="40" height="24" rx="4" class="f-accent2" opacity=".5"/><text x="276" y="93" text-anchor="middle" font-size="10">msg</text>
+<rect x="302" y="77" width="38" height="24" rx="4" class="f-accent2" opacity=".5"/><text x="321" y="93" text-anchor="middle" font-size="10">msg</text>
+<path d="M346 89 L390 89" class="s-accent" stroke-width="2" fill="none"/><path d="M384 84 L392 89 L384 94" class="s-accent" fill="none" stroke-width="2"/>
+<rect x="394" y="58" width="96" height="62" rx="8" fill="none" class="s-accent" stroke-width="2"/>
+<text x="442" y="84" text-anchor="middle" font-weight="700" class="f-accent">Looper</text><text x="442" y="101" text-anchor="middle" font-size="10">main / UI thread</text>
+<path d="M490 89 L520 89" class="s-accent" stroke-width="2" fill="none"/><path d="M514 84 L522 89 L514 94" class="s-accent" fill="none" stroke-width="2"/>
+<rect x="524" y="70" width="88" height="38" rx="6" class="f-warn" opacity=".5"/><text x="568" y="93" text-anchor="middle">event handler</text>
+<text x="310" y="150" text-anchor="middle" font-size="11" class="f-hot">a slow handler keeps every message behind it waiting → no UI response</text>
+<text x="310" y="170" text-anchor="middle" font-size="10.5">one message at a time, in order</text>
+</g></svg><figcaption>The main thread's event loop (redrawn from PDF pp. 19–20).</figcaption></figure>
+<details class="explain"><summary>Explain simply: the Looper</summary><div>
+<p>Picture a single cashier (the main thread) with a queue of customers (messages). The cashier serves one customer at a time. If one customer takes 20 seconds, everyone behind them waits, including the person who just tapped a button. That's why event handlers must be short.</p></div></details>
+
+<h3>The two thread rules <span class="src">PDF pp. 21, 26–28</span></h3>
+<ol>
+<li><b>Never perform time-consuming operations on the main thread.</b> A long-lasting operation (for example accessing data from the Internet) on the main thread makes the app <b>block</b> until it finishes; the whole app appears to <b>lock up</b> and the OS typically shows an <b>"Application is unresponsive"</b> warning.</li>
+<li><b>Code in a separate thread must never, under any circumstances, directly update any aspect of the user interface.</b></li>
+</ol>
+<ul>
+<li>Applications have a main thread (the <b>UI thread</b>); application components in the <b>same process use the same main thread</b>.</li>
+<li><b>User interaction, system callbacks and lifecycle methods</b> are handled in the UI thread.</li>
+<li>The <b>UI toolkit is not thread-safe</b>.</li>
+<li>Keeping the app responsive (p. 28): blocking the UI thread hurts responsiveness → run long operations in a <b>background thread</b>; <b>don't access the UI toolkit from a non-UI thread</b> → so the UI and background threads <b>need to communicate</b> (that's 14.5).</li>
+</ul>
+
+<h3>Background thread vs UI thread: why the rule exists <span class="src">PDF pp. 22–24</span></h3>
+<ul>
+<li><b>Problem:</b> the background thread and the UI thread run <b>concurrently</b> and may have <b>race conditions</b> if they modify the UI simultaneously (e.g. the UI switches to a different orientation while the worker is writing to a view).</li>
+<li>Concurrency bugs are "a major sin of programming".</li>
+<li><b>Is the Android UI thread-safe? No.</b> The main thread has control of the UI; another thread that is doing long/blocking operations must not update it directly. "Fortunately Android has a good solution for this problem" (message passing, 14.5).</li>
+<li>If a worker thread touches a view anyway, the app crashes with:</li>
+</ul>
+<pre><code>FATAL EXCEPTION: Thread-10 android.view.ViewRoot$CalledFromWrongThreadException:
+Only the original thread that created a view hierarchy can touch its views.
+    at android.view.ViewRoot.checkThread(ViewRoot.java:2932)
+    ...
+    at android.widget.TextView.setText(TextView.java:2724)
+    ...
+    at java.lang.Thread.run(Thread.java:1019)</code></pre>
+<ul>
+<li>Read the stack trace bottom-up: <code>Thread.run</code> (a worker thread) → <code>TextView.setText</code> → <code>ViewRoot.checkThread</code> throws, because the calling thread is not the one that created the views.</li>
+<li>The resulting dialog (PDF p. 32): "The application … has stopped unexpectedly. Please try again." with <b>Force close</b>. Compare with the ANR dialog on p. 14, which offers <b>Force close</b> and <b>Wait</b>.</li>
+</ul>
+<table class="compare"><thead><tr><th></th><th>ANR ("not responding")</th><th>CalledFromWrongThreadException ("stopped unexpectedly")</th></tr></thead><tbody>
+<tr><td>Cause</td><td>Slow work <b>on</b> the UI thread</td><td>A <b>worker</b> thread touched a view</td></tr>
+<tr><td>Rule broken</td><td>Rule 1</td><td>Rule 2</td></tr>
+<tr><td>Dialog buttons</td><td>Force close, Wait</td><td>Force close</td></tr>
+</tbody></table>
+
+<h3>Thread safety and its levels <span class="src">PDF pp. 29–31</span></h3>
+<ul>
+<li><b>Thread safety</b> is a programming concept for multi-threaded programs. A piece of code is <b>thread-safe</b> if it only manipulates <b>shared data structures</b> in a way that guarantees <b>safe execution by multiple threads at the same time</b>.</li>
+<li>Threads in one program share an <b>address space</b>: each thread can access virtually all of the memory of every other thread. Thread safety lets code run correctly in that environment by <b>synchronization</b>.</li>
+<li>Libraries can give partial guarantees: e.g. <b>concurrent reads</b> may be guaranteed thread-safe while <b>concurrent writes</b> are not. Whether your program is thread-safe depends on using the library <b>consistently with those guarantees</b>.</li>
+</ul>
+<table class="compare"><thead><tr><th>Level</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b>Thread safe</b></td><td>Guaranteed free of race conditions when accessed by multiple threads <b>simultaneously</b></td></tr>
+<tr><td><b>Conditionally safe</b></td><td>Different threads can access <b>different objects</b> simultaneously, and access to <b>shared data is protected</b> from race conditions</td></tr>
+<tr><td><b>Not thread safe</b></td><td>Should <b>not</b> be accessed simultaneously by different threads (the Android UI toolkit is in this group)</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely as MCQ/T-F: "Is the Android UI toolkit thread-safe?" (<b>No</b>), the <b>two thread rules</b>, the name of the crash (<code>CalledFromWrongThreadException</code>) and matching the three <b>levels of thread safety</b> to their definitions.</p></div>

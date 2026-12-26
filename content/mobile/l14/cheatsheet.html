@@ -96,6 +96,23 @@ new DownloadTask().execute();                      // call on the UI thread, onc
 <p><code>class MyTask extends AsyncTask&lt;String, Integer, String&gt;</code>; <code>new MyTask().execute("my string paramater")</code>; inside, <code>publishProgress(i)</code> with <code>i = 0</code> and <code>return "some string"</code>.</p>
 <div class="verdict"><code>params[0]</code> = "my string paramater" (Params = String) · <code>onProgressUpdate</code> gets <code>values[0]</code> = 0 (Progress = Integer) · <code>onPostExecute</code> gets "some string" (Result = String).</div></div>
 
+<h3>Recipe 4 · Handler (message passing) <span class="src">PDF pp. 56–63</span></h3>
+<pre><code class="language-java">final Handler myHandler = new Handler() {          // on the MAIN thread
+    public void handleMessage(Message msg) { updateUI((String) msg.obj); }
+};
+new Thread(new Runnable() { public void run() {
+    Message msg = myHandler.obtainMessage();
+    msg.obj = doLongOperation(1000);
+    myHandler.sendMessage(msg);
+}}).start();</code></pre>
+<ul>
+<li><b>Two rules:</b> no slow work on the main thread · no UI updates from another thread. UI toolkit is <b>not thread-safe</b> → <code>CalledFromWrongThreadException</code>.</li>
+<li><b>Looper</b> runs the main thread's message queue one message at a time.</li>
+<li><b>Thread-safety levels:</b> thread safe · conditionally safe · not thread safe.</li>
+<li><b>5 ways to reach the UI thread:</b> runOnUiThread · post · handler framework · (local) broadcast receiver · AsyncTask.</li>
+<li><b>runOnUiThread</b> (Activity): immediate if already on UI thread; needs the Activity. <b>post</b> (View): always queues, no thread check.</li>
+</ul>
+
 <h3>AsyncTask facts, rules &amp; limits</h3>
 <div class="grid two">
 <div class="tile"><h4>What it is (pp. 14–18)</h4><ul>

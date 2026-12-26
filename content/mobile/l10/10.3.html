@@ -79,6 +79,45 @@ registerReceiver(batteryReceiver, filter);                             // start 
 <details class="explain"><summary>Explain simply: getIntExtra("level", -1)</summary><div>
 <p>The battery broadcast carries a number called <code>"level"</code> inside the Intent. <code>getIntExtra</code> reads it. The second argument, <code>-1</code>, is a "default" returned if the number is missing, so the app shows −1 instead of crashing. If the extra says 80, the screen shows "Battery Level: 80%".</p></div></details>
 
+<h3>Another example from the updated slides: network connectivity changes</h3>
+<p>The 53-page version of this lecture shared in the group (“Lecture 10-11 (Broadcast Receivers) (2)”) uses a <b>system broadcast</b> for connectivity instead of airplane mode. Same pattern: register in <code>onCreate()</code>, unregister in <code>onDestroy()</code>.</p>
+<pre><code class="language-java">//BroadcastReceiverSystem
+public class MainActivity extends AppCompatActivity {
+    MyReciever myReciever;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        myReciever = new MyReciever();
+        registerReceiver(myReciever, new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE"));
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        unregisterReceiver(myReciever);            // pair with the register call
+    }
+}
+
+// Make a new class -> MyReciever
+public class MyReciever extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        // write your logic for handling the data received in intent here
+        Toast.makeText(context, "Your message from CCSIT-IAU", Toast.LENGTH_LONG).show();
+    }
+}</code></pre>
+<ul>
+<li>The <code>IntentFilter</code> can be built inline from the action string, as here, or step by step: <code>IntentFilter intentFilter = new IntentFilter(); intentFilter.addAction(...); registerReceiver(myReceiver, intentFilter);</code></li>
+<li>The same receiver could be declared statically with <code>&lt;action android:name="android.net.conn.CONNECTIVITY_CHANGE"&gt;&lt;/action&gt;</code> inside its <code>&lt;receiver&gt;</code>'s <code>&lt;intent-filter&gt;</code>.</li>
+<li><code>MyReciever</code> is spelled that way on the slide; the class name is free to choose, just keep it consistent.</li>
+</ul>
+<pre class="codefill" data-title="Quick practice: listen for connectivity changes">myReciever = new MyReciever();
+[[registerReceiver]](myReciever, new [[IntentFilter]]("android.net.conn.[[CONNECTIVITY_CHANGE]]"));
+// ... later, in onDestroy():
+[[unregisterReceiver]](myReciever);</pre>
+
 <h3>Static registration in the manifest <span class="src">pp. 30–34</span></h3>
 <p>To include a Broadcast Receiver in the application manifest, add a <b><code>receiver</code> tag within the <code>application</code> node</b>, specifying the <b>class name</b> of the receiver. The receiver node needs an <b><code>intent-filter</code></b> tag that specifies the <b>action string</b> being listened for.</p>
 <pre><code class="language-xml">&lt;!-- inside &lt;application&gt; … &lt;/application&gt; --&gt;

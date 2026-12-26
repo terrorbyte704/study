@@ -297,3 +297,119 @@ C:     protected void onProgressUpdate(Integer... values) { … }
 C:     protected void onPostExecute(Long result) { … }
 C: }
 E: AsyncTask&lt;Params, Progress, Result&gt;: Params = doInBackground's argument type, Progress = onProgressUpdate's, Result = doInBackground's return type and onPostExecute's argument.
+
+=== tf | sub=14.4 | src=gen
+Q: The Android UI toolkit is thread-safe, so any thread may safely call setText() on a TextView.
+ANS: false
+FIX: The UI toolkit is NOT thread-safe; only the main (UI) thread may touch views. A worker thread that does so crashes with CalledFromWrongThreadException.
+E: PDF pp. 23–24, 27.
+
+=== mcq | sub=14.4 | src=gen | marks=1
+Q: A worker thread calls textView.setText(result). Which exception does the app throw?
+- NetworkOnMainThreadException || That one is about doing network work ON the main thread, the opposite case.
+* CalledFromWrongThreadException || Correct: "Only the original thread that created a view hierarchy can touch its views" (PDF p. 24).
+- IllegalStateException || Not the exception shown in the slide's stack trace.
+- ActivityNotFoundException || Thrown when an Intent finds no activity, unrelated to threads.
+E: Rule 2: code in a separate thread must never directly update the UI.
+
+=== mcq | sub=14.4 | src=gen | marks=1
+Q: In the main thread's event loop, which component takes messages out of the message queue one at a time and runs their event handlers?
+- Handler || A Handler sends and handles messages, but it is not the loop that pulls them off the queue.
+- AsyncTask || AsyncTask is a helper for background work, not the event loop.
+- Activity Manager || It monitors responsiveness; it does not dispatch the queue.
+* Looper || Correct: the Looper on the main/UI thread processes the message queue (PDF pp. 19–20).
+E: A slow event handler blocks the messages behind it → no UI response.
+
+=== blank | sub=14.4 | src=gen
+Q: A piece of code that is guaranteed free of race conditions even when accessed by multiple threads simultaneously is called thread ______.
+ANS: safe | -safe
+E: Levels: thread safe · conditionally safe · not thread safe (PDF p. 31).
+
+=== mcq | sub=14.4 | src=gen | marks=1
+Q: Which level of thread safety lets different threads access different objects simultaneously, with access to shared data protected from race conditions?
+- Thread safe || Thread safe means safe for simultaneous access to the same code without such conditions.
+* Conditionally safe || Correct: different objects at once, shared data protected (PDF p. 31).
+- Not thread safe || That level must not be accessed simultaneously at all.
+- Partially safe || Not one of the three levels named on the slide.
+E: Thread safe / conditionally safe / not thread safe.
+
+=== tf | sub=14.4 | src=gen
+Q: The slide's design guidelines say to notify the user with a progress bar, progress dialog or splash screen and to release the UI thread as soon as possible.
+ANS: true
+E: PDF p. 15: notify the user; non-blocking incremental updates; keep event handlers simple and post heavy processing off the UI thread.
+
+=== essay | sub=14.4 | src=gen | marks=3
+Q: State the two key thread rules of Android application development and explain why each exists.
+R: Rule 1: never perform time-consuming operations on the main (UI) thread.
+R: Why 1: the main thread handles all UI drawing and input events; blocking it freezes the app and triggers an ANR / "unresponsive" warning.
+R: Rule 2: code in a separate thread must never directly update any aspect of the UI.
+R: Why 2: the UI toolkit is not thread-safe; concurrent UI changes cause race conditions / CalledFromWrongThreadException.
+M: <p><b>Rule 1:</b> never perform time-consuming operations (network, file, database, heavy computation) on the main thread. The main thread draws the UI and handles every input event through the Looper; a blocked main thread freezes the app and the system shows an ANR / "application is unresponsive" dialog.</p><p><b>Rule 2:</b> code running in a separate thread must never directly update the UI. The Android UI toolkit is not thread-safe, so a worker and the UI thread changing views at the same time cause race conditions; Android enforces this with <code>CalledFromWrongThreadException</code>. The worker must hand UI updates to the main thread (Handler, runOnUiThread, post, AsyncTask).</p>
+E: PDF pp. 21–24, 58.
+
+=== mcq | sub=14.5 | src=gen | marks=1
+Q: In the Handler pattern, where must the Handler be created so that handleMessage() can safely update the UI?
+* In the main (UI) thread || Correct: "creating a handler within the main thread, which receives messages from another thread" (PDF p. 58).
+- Inside the worker's run() || Then it would belong to the worker thread, which may not touch views.
+- In a separate Service || A Service is not where the slide creates the handler.
+- In the AndroidManifest.xml || Handlers are created in code, not declared in the manifest.
+E: Worker sends messages; the main-thread handler receives them and updates the UI.
+
+=== code | sub=14.5 | src=gen | marks=3
+Q: <p>Complete the slide's Handler code so the worker thread's result is shown on the UI.</p>
+C: final Handler myHandler = new Handler() {
+C:     @Override
+C:     public void [[handleMessage]](Message msg) {
+C:         updateUI((String) msg.[[obj]]);
+C:     }
+C: };
+C: (new Thread(new Runnable() {
+C:     public void run() {
+C:         Message msg = myHandler.[[obtainMessage]]();
+C:         msg.obj = doLongOperation(1000);
+C:         myHandler.[[sendMessage]](msg);
+C:     }
+C: })).[[start]]();
+E: PDF p. 59. handleMessage runs on the main thread; obtainMessage/sendMessage are called from the worker.
+
+=== mcq | sub=14.5 | src=gen | marks=1
+Q: runOnUiThread(Runnable) is called from code that is already running on the UI thread. What happens?
+- It is always queued and runs later || That describes post(), which never checks the thread.
+- It throws CalledFromWrongThreadException || No: the call is already on the right thread.
+* The action is executed immediately || Correct: it runs at once and does not post a message (PDF pp. 65–66).
+- It starts a new worker thread first || runOnUiThread never creates a thread.
+E: post() always pushes a message to the queue, even from the UI thread.
+
+=== tf | sub=14.5 | src=gen
+Q: Like runOnUiThread(), the post() method first checks whether the current thread is the UI thread and runs the action immediately if it is.
+ANS: false
+FIX: Unlike runOnUiThread(), post() does not check the current thread; it always pushes a message onto the UI thread's message queue, so it does not execute immediately.
+E: PDF p. 68.
+
+=== mcq | sub=14.5 | src=gen | marks=1
+Q: What is the disadvantage the slides give for runOnUiThread()?
+- It never runs immediately on the UI thread || That is a property of post(), and is not called a disadvantage of runOnUiThread.
+- It can only be called from a View component || post() needs a View; runOnUiThread is on the Activity.
+- It cannot carry data back from the thread || A Runnable can capture final variables; not the slide's point.
+* The thread must get hold of the Activity || Correct: runOnUiThread is defined on Activity, causing tight coupling and reuse concerns (PDF p. 66).
+E: post() avoids a direct connection to the Activity but needs a View.
+
+=== essay | sub=14.5 | src=gen | marks=3
+Q: List the ways a non-UI thread can communicate with the UI thread in Android, and compare runOnUiThread() with post().
+R: Ways: runOnUiThread(Runnable), post(Runnable), the handler framework, broadcast receiver / local broadcast receiver, AsyncTask.
+R: runOnUiThread is defined on Activity; runs immediately if already on the UI thread; otherwise posts to the event queue; needs the Activity → tight coupling.
+R: post is called on a View; always queues a message (never immediate, no thread check); avoids a direct Activity connection; needs a View.
+R: Both use almost the same event message queue under the cover.
+M: <p><b>Ways (5):</b> <code>runOnUiThread(Runnable)</code>, <code>post(Runnable)</code>, the handler framework, a broadcast receiver / local broadcast receiver, and AsyncTask.</p><p><b>runOnUiThread</b> is an Activity method: if called on the UI thread it runs immediately (no message posted); otherwise it posts the action to the UI thread's event queue. You don't need to check the current thread, but the worker must reach the Activity (tight coupling, reuse concerns).</p><p><b>post</b> is a View method: it never checks the thread and always pushes a message onto the queue, so it never runs immediately. It needs a View but lets the worker avoid a direct link to the Activity. Both use almost the same event message queue.</p>
+E: PDF pp. 64–68.
+
+=== blank | sub=14.5 | src=gen
+Q: In a Handler message, the field used to carry an arbitrary object (such as the String result) is msg.______.
+ANS: obj
+E: Message also has arg1, arg2 (ints) and what (user-defined code).
+
+=== tf | sub=14.5 | src=gen
+Q: A Timer's TimerTask.run() executes on the UI thread, so it may update views directly.
+ANS: false
+FIX: TimerTask.run() runs on the timer's own thread, so (as on the slide) it sends its result to the UI through a Handler with obtainMessage()/sendMessage().
+E: PDF p. 69.

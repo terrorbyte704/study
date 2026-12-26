@@ -1,0 +1,119 @@
+<h3>Creating your own thread <span class="src">PDF pp. 53–54</span></h3>
+<p>Besides AsyncTask, you can create a plain Java <code>Thread</code> and give it a <code>Runnable</code>:</p>
+<pre><code class="language-java">private void doLongOperationInThread() {
+    (new Thread(new Runnable() {
+        public void run() {
+            String result = doLongOperation();   // runs on the new worker thread ✓
+        }
+    })).start();                                  // start() launches the thread
+}</code></pre>
+<p><b>"What about updating UI from the other thread?"</b> (p. 54): adding <code>updateUI(result);</code> inside <code>run()</code> breaks rule 2 and crashes with <code>CalledFromWrongThreadException</code> (14.4):</p>
+<pre><code class="language-java">public void run() {
+    String result = doLongOperation();
+    updateUI(result);      // ❌ touches views from the worker thread
+}</code></pre>
+
+<h3>Message passing and the Handler <span class="src">PDF pp. 56–58</span></h3>
+<ul>
+<li>Android depends on <b>message passing</b> to solve this problem.</li>
+<li>Any change to the UI must always be performed <b>from within the main thread</b>, because the UI toolkit is <b>not thread-safe</b>; working with non-thread-safe code from several threads typically gives <b>unpredictable behaviour</b>.</li>
+<li>If code in a thread needs to interact with the UI, it must <b>synchronize with the main UI thread</b>. This is done by <b>creating a Handler within the main thread</b>; the handler <b>receives messages from another thread</b> and <b>updates the UI accordingly</b>.</li>
+<li>From the Handler documentation (p. 57): a Handler has two main uses: (1) to <b>schedule messages and runnables</b> to be executed at some point in the future, and (2) to <b>enqueue an action to be performed on a different thread</b> than your own. Scheduling uses <code>post(Runnable)</code>, <code>postAtTime</code>, <code>postDelayed</code>, <code>sendEmptyMessage(int)</code>, <code>sendMessage(Message)</code>, <code>sendMessageAtTime</code>, <code>sendMessageDelayed</code>.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 620 200" width="620" role="img" aria-label="Two worker threads each send a Message through a Handler into the main thread's message queue; the Looper on the UI thread takes messages out and the handler's handleMessage updates the UI">
+<g font-size="11.5">
+<rect x="14" y="30" width="80" height="30" rx="6" class="f-card s-hot"/><text x="54" y="49" text-anchor="middle">Thread</text>
+<rect x="14" y="130" width="80" height="30" rx="6" class="f-card s-hot"/><text x="54" y="149" text-anchor="middle">Thread</text>
+<path d="M94 45 L150 45" class="s-muted" stroke-width="1.6" fill="none"/><path d="M94 145 L150 145" class="s-muted" stroke-width="1.6" fill="none"/>
+<text x="176" y="40" text-anchor="middle" font-weight="700">Handler</text><text x="176" y="56" text-anchor="middle" font-size="10">sendMessage</text>
+<text x="176" y="140" text-anchor="middle" font-weight="700">Handler</text><text x="176" y="156" text-anchor="middle" font-size="10">sendMessage</text>
+<path d="M206 45 L300 70 M206 145 L300 120" class="s-accent" stroke-width="1.8" fill="none"/>
+<rect x="304" y="40" width="96" height="110" rx="6" fill="none" class="s-accent" stroke-width="2"/>
+<rect x="314" y="50" width="76" height="20" rx="4" class="f-accent2" opacity=".5"/><text x="352" y="64" text-anchor="middle" font-size="10">Message</text>
+<rect x="314" y="76" width="76" height="20" rx="4" class="f-accent2" opacity=".5"/><text x="352" y="90" text-anchor="middle" font-size="10">Message</text>
+<rect x="314" y="102" width="76" height="20" rx="4" class="f-accent2" opacity=".5"/><text x="352" y="116" text-anchor="middle" font-size="10">Message</text>
+<text x="352" y="170" text-anchor="middle" font-weight="700">Message Queue</text>
+<path d="M400 95 L442 95" class="s-accent" stroke-width="2" fill="none"/><path d="M436 90 L444 95 L436 100" class="s-accent" fill="none" stroke-width="2"/>
+<rect x="446" y="76" width="64" height="38" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="478" y="99" text-anchor="middle" font-weight="700" class="f-accent">Looper</text>
+<path d="M510 95 L528 95" class="s-accent" stroke-width="2" fill="none"/>
+<rect x="530" y="70" width="80" height="50" rx="6" class="f-warn" opacity=".5"/><text x="570" y="91" text-anchor="middle">UI Thread</text><text x="570" y="106" text-anchor="middle" font-size="10">(main thread)</text>
+<text x="570" y="140" text-anchor="middle" font-size="10">handleMessage()</text><text x="570" y="154" text-anchor="middle" font-size="10">updates the UI</text>
+</g></svg><figcaption>Android Handler (redrawn from PDF p. 63).</figcaption></figure>
+
+<h3>Handler code walkthrough <span class="src">PDF pp. 59–62</span></h3>
+<pre><code class="language-java">private void updateUIByHandler() {
+    final Handler myHandler = new Handler() {          // created on the MAIN thread
+        @Override
+        public void handleMessage(Message msg) {       // runs on the main thread
+            updateUI((String) msg.obj);                // ✓ safe to touch views here
+        }
+    };
+    (new Thread(new Runnable() {
+        public void run() {                            // runs on the worker thread
+            Message msg = myHandler.obtainMessage();   // get message object
+            msg.obj = doLongOperation(1000);           // put the result in it
+            myHandler.sendMessage(msg);                // send message to handle it
+        }
+    })).start();
+}</code></pre>
+<table class="compare"><thead><tr><th>Line</th><th>Thread</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>new Handler() { handleMessage … }</code></td><td>main</td><td>Creates the handler in the main thread and says what to do with each message</td></tr>
+<tr><td><code>myHandler.obtainMessage()</code></td><td>worker</td><td>Gets a <code>Message</code> object (from a global pool; the docs say this is better than <code>new Message()</code>)</td></tr>
+<tr><td><code>msg.obj = …</code></td><td>worker</td><td><code>obj</code> is an arbitrary object to send; a Message also has <code>arg1</code>, <code>arg2</code> (ints) and <code>what</code> (a user-defined message code)</td></tr>
+<tr><td><code>myHandler.sendMessage(msg)</code></td><td>worker</td><td>Puts the message on the main thread's message queue</td></tr>
+<tr><td><code>handleMessage(msg)</code></td><td>main</td><td>The Looper delivers the message; the UI is updated safely</td></tr>
+</tbody></table>
+<pre class="codefill" data-title="Quick practice: send a result to the UI with a Handler">final Handler myHandler = new [[Handler]]() {
+    @Override
+    public void [[handleMessage]](Message msg) {
+        updateUI((String) msg.[[obj]]);
+    }
+};
+new Thread(new Runnable() {
+    public void run() {
+        Message msg = myHandler.[[obtainMessage]]();
+        msg.obj = doLongOperation(1000);
+        myHandler.[[sendMessage]](msg);
+    }
+}).start();</pre>
+
+<h3>Five ways to communicate with the UI thread <span class="src">PDF p. 64</span></h3>
+<ol>
+<li><code>runOnUiThread(Runnable)</code></li>
+<li><code>post(Runnable)</code></li>
+<li>The <b>handler framework</b></li>
+<li><b>Broadcast receiver</b> / local broadcast receiver</li>
+<li><b>AsyncTask</b></li>
+</ol>
+
+<h3>runOnUiThread(Runnable) vs post(Runnable) <span class="src">PDF pp. 65–68</span></h3>
+<pre><code class="language-java">activity.runOnUiThread(new Runnable() {
+    @Override
+    public void run() { /* update the UI */ }
+});
+
+view.post(new Runnable() {
+    @Override
+    public void run() { /* update the UI */ }
+});</code></pre>
+<table class="compare"><thead><tr><th></th><th><code>runOnUiThread(Runnable)</code></th><th><code>post(Runnable)</code></th></tr></thead><tbody>
+<tr><td>Defined on</td><td>The <b>Activity</b> class</td><td>A <b>View</b> component</td></tr>
+<tr><td>Called from the UI thread</td><td>Executes <b>immediately</b>, without posting a message</td><td>Does <b>not</b> check the thread: <b>always</b> pushes a message to the queue, so it does <b>not</b> run immediately</td></tr>
+<tr><td>Called from a non-UI thread</td><td>Posts the action to the UI thread's <b>event queue</b></td><td>Posts the action to the UI thread's event queue</td></tr>
+<tr><td>Plus</td><td>You don't have to check which thread you are running on</td><td>Lets the non-UI thread avoid a direct connection to the Activity; more control of the thread and its communication</td></tr>
+<tr><td>Minus</td><td>The non-UI thread must have some way to get the <b>Activity</b> → <b>tight coupling</b> and reuse concerns</td><td>Must be aware of a <b>View</b> from the UI</td></tr>
+</tbody></table>
+<p>Under the cover both use almost the same <b>event message queue</b>.</p>
+
+<h3>Timer <span class="src">PDF p. 69</span></h3>
+<p>A <code>Timer</code> schedules a <code>TimerTask</code> to run later (here after 1000 ms) on a timer thread; because that is not the UI thread, it still reports back through the Handler. The slide says to <b>read the details from the book</b>.</p>
+<pre><code class="language-java">Timer timer = new Timer();
+timer.schedule(new TimerTask() {
+    @Override
+    public void run() {                                 // timer thread, not the UI thread
+        Message msg = myHandler.obtainMessage();
+        msg.obj = doLongOperation(1000);
+        myHandler.sendMessage(msg);
+    }
+}, 1000);                                               // delay in milliseconds</code></pre>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect "complete the Handler code" (<code>handleMessage</code>, <code>obtainMessage</code>, <code>msg.obj</code>, <code>sendMessage</code>), "list ways to communicate with the UI thread", and the <b>runOnUiThread vs post</b> difference (runOnUiThread runs immediately when already on the UI thread; post always queues).</p></div>

@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-26T13:18",
+ "built": "2026-12-26T15:15",
  "subjects": [
   {
    "id": "data-mining",
@@ -1841,7 +1841,7 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "acfebfb2",
+     "v": "b710574d",
      "subs": [
       {
        "id": "10.1",
@@ -1889,7 +1889,7 @@ window.SH_MANIFEST={
       "8f21da30",
       "729f6d76"
      ],
-     "qs": 43,
+     "qs": 44,
      "rv": true
     },
     {
@@ -1949,7 +1949,7 @@ window.SH_MANIFEST={
      "title": "Threads in Android",
      "inExam": true,
      "built": true,
-     "v": "6e92a280",
+     "v": "a2acaef9",
      "subs": [
       {
        "id": "14.1",
@@ -1964,6 +1964,16 @@ window.SH_MANIFEST={
       {
        "id": "14.3",
        "title": "AsyncTask's 4 steps, lifecycle, code walkthrough & rules",
+       "tier": "A"
+      },
+      {
+       "id": "14.4",
+       "title": "Thread rules, the Looper, CalledFromWrongThreadException & thread safety",
+       "tier": "A"
+      },
+      {
+       "id": "14.5",
+       "title": "Your own threads, Handler & message passing, runOnUiThread vs post, Timer",
        "tier": "A"
       }
      ],
@@ -1981,9 +1991,16 @@ window.SH_MANIFEST={
       "ef5a59f2",
       "50f86c78",
       "9490b058",
-      "0d997615"
+      "0d997615",
+      "795aea4b",
+      "f4db6160",
+      "acf4ac2b",
+      "60b18785",
+      "5264ecd4",
+      "f9a073bc",
+      "6bb58a80"
      ],
-     "qs": 32,
+     "qs": 47,
      "rv": true
     },
     {
@@ -2034,7 +2051,7 @@ window.SH_MANIFEST={
      "rv": true
     }
    ],
-   "fr": "6d9f0fe0"
+   "fr": "024b9427"
   },
   {
    "id": "parallel",
@@ -2783,5 +2800,5 @@ window.SH_MANIFEST={
    "fr": "a3128f35"
   }
  ],
- "v": "617719f1"
+ "v": "9dc4b084"
 };

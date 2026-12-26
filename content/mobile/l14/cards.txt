@@ -53,3 +53,31 @@ A: Not persisted across Activity restarts: cancelled when orientation changes. F
 @14.3
 Q: Can an AsyncTask instance be executed twice?
 A: No: it can be executed only once; a second <code>execute()</code> throws an exception.
+
+@14.4
+Q: State the two Android thread rules.
+A: (1) Never do time-consuming work on the main thread. (2) Code in a separate thread must never directly update the UI.
+
+@14.4
+Q: What does a Looper do?
+A: On the main thread it takes messages from the <b>message queue</b> one at a time and runs their event handlers; a slow handler blocks the rest.
+
+@14.4
+Q: What crash happens when a worker thread touches a view?
+A: <code>CalledFromWrongThreadException</code>: "Only the original thread that created a view hierarchy can touch its views."
+
+@14.4
+Q: Three levels of thread safety?
+A: <b>Thread safe</b> (no races under simultaneous access) · <b>Conditionally safe</b> (different objects at once, shared data protected) · <b>Not thread safe</b> (no simultaneous access).
+
+@14.5
+Q: Handler pattern in 4 steps?
+A: Create a <code>Handler</code> on the main thread with <code>handleMessage()</code> → worker gets <code>obtainMessage()</code> → sets <code>msg.obj</code> → <code>sendMessage(msg)</code>.
+
+@14.5
+Q: Five ways to communicate with the UI thread?
+A: runOnUiThread, post, the handler framework, broadcast receiver / local broadcast receiver, AsyncTask.
+
+@14.5
+Q: runOnUiThread vs post?
+A: runOnUiThread (Activity) runs immediately if already on the UI thread; post (View) never checks and always queues. runOnUiThread needs the Activity (tight coupling); post needs a View.
