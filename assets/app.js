@@ -43,7 +43,7 @@
       const b = BM.all(), on = !b[k];
       if (on) b[k] = Object.assign({ k, t: Date.now() }, info); else delete b[k];
       SH.store.set(K("bm"), b); updateBmCount();
-      bmToast(on ? '🔖 Bookmarked · <a href="#/bookmarks">see all</a>' : "Bookmark removed");
+      bmToast(on ? SH.BMI + ' Bookmarked · <a href="#/bookmarks">see all</a>' : "Bookmark removed");
       if (parse().mode === "bookmarks") setTimeout(route, 0);
       return on;
     },
@@ -52,7 +52,7 @@
   SH.bm = BM;
   function updateBmCount() { const el = $("#bmCount"); if (el) { const n = Object.keys(BM.all()).length; el.textContent = n ? " " + n : ""; } }
   updateBmCount();
-  /* add a 🔖 toggle to every h3 inside root; kind = "sec" (lesson) or "rsec" (review) */
+  /* add a bookmark toggle to every h3 inside root; kind = "sec" (lesson) or "rsec" (review) */
   function addSectionBookmarks(root, kind, lec, sub) {
     $$("h3", root).forEach((h) => {
       if (h.querySelector(".bm-sec")) return;
@@ -62,7 +62,7 @@
       const k = kind === "rsec" ? `rsec:${lec.id}/${sl}` : `sec:${lec.id}/${sub}/${sl}`;
       const b = document.createElement("button");
       b.className = "bm-sec no-print" + (BM.has(k) ? " on" : "");
-      b.title = "Bookmark this section"; b.setAttribute("aria-label", "Bookmark this section"); b.textContent = "🔖";
+      b.title = "Bookmark this section"; b.setAttribute("aria-label", "Bookmark this section"); b.innerHTML = SH.BMI;
       b.onclick = (e) => {
         e.preventDefault(); e.stopPropagation();
         const on = BM.toggle(k, kind === "rsec" ? { type: "rsec", lec: lec.id, slug: sl, title } : { type: "sec", lec: lec.id, sub, slug: sl, title });
@@ -146,7 +146,7 @@
     { id: "cards", icon: "🔁", label: "Flashcards", desc: "Key facts with spaced repetition" , href: "#/cards" },
     { id: "cheat", icon: "📋", label: "Full Review", desc: "Whole course on one page: formulas, tables, must-know facts", href: "#/cheat" },
     { id: "review", icon: "⚡", label: "Chapter Review", desc: "Exam-day review of each lecture: traps, answer templates", href: () => reviewHref(), soon: !BUILT.some((l) => l.rv) },
-    { id: "bookmarks", icon: "🔖", label: "Bookmarks", desc: "Sub-lessons, sections, questions & cards you saved", href: "#/bookmarks" },
+    { id: "bookmarks", icon: SH.BMI, label: "Bookmarks", desc: "Sub-lessons, sections, questions & cards you saved", href: "#/bookmarks" },
     { id: "practice", icon: "🔥", label: "Practice Bank", desc: "Past finals, exam twins & practice — every format", href: "#/practice", soon: !BUILT.some((l) => l.qs) },
     { id: "sim", icon: "🎯", label: "Exam Simulator", desc: "Timed mock final, weighted by the blueprint", href: "#/sim", soon: !BUILT.some((l) => l.qs) },
   ];
@@ -435,7 +435,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     const subHtml = (s) => { const bk = BM.has(`sub:${lec.id}/${s.id}`);
       return `<div class="sub-body" data-sub="${esc(s.id)}"><div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="tier ${s.tier}"><span class="tdot ${s.tier}"></span>Tier ${s.tier}</span>
         <span class="pages-ref">Slides ${esc(fmtPages(s.pages))}</span><span class="spacer"></span>
-        <button class="btn small bm-sub no-print ${bk ? "on" : ""}" data-bmsub="${esc(s.id)}" title="Bookmark this sub-lesson">🔖 ${bk ? "Bookmarked" : "Bookmark"}</button></div>
+        <button class="btn small bm-sub no-print ${bk ? "on" : ""}" data-bmsub="${esc(s.id)}" title="Bookmark this sub-lesson">${SH.BMI} ${bk ? "Bookmarked" : "Bookmark"}</button></div>
       <h2 class="sub-title">${esc(s.id)} · ${esc(s.title)}</h2>${s.html}</div>`; };
     /* concept check: the sub-lesson's questions (past finals first), side by side */
     /* one horizontal strip of wide cards: scroll (or use the arrows) to move through the sub-lesson's questions */
@@ -511,7 +511,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     $$(".bm-sub", art).forEach((b) => (b.onclick = () => {
       const s = subs.find((x) => x.id === b.dataset.bmsub);
       const on = BM.toggle(`sub:${lec.id}/${s.id}`, { type: "sub", lec: lec.id, sub: s.id, title: s.title });
-      b.classList.toggle("on", on); b.textContent = on ? "🔖 Bookmarked" : "🔖 Bookmark";
+      b.classList.toggle("on", on); b.innerHTML = SH.BMI + (on ? " Bookmarked" : " Bookmark");
     }));
     $$("[data-dir]").forEach((a) => a.addEventListener("click", () => (navDir = a.dataset.dir)));
     const be = $("#btnExplain"), exps = $$("details.explain", art);
@@ -634,7 +634,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
             <div class="fc-q">${cur.q}</div>${shown ? `<div class="fc-a">${cur.a}</div>` : ""}</div>
           <div class="fc-actions">${shown ? `<button class="btn" id="fcAgain">✗ Again <kbd>1</kbd></button><button class="btn primary" id="fcGood">✓ Got it <kbd>2</kbd></button>
               <a class="btn ghost" href="#/learn/${cur.lec.id}/${cur.sub}">Open lesson ${esc(cur.sub || "")}</a>
-              <button class="btn ghost ${BM.has("card:" + cur.key) ? "on" : ""}" id="fcBm" title="Bookmark this card">🔖</button>`
+              <button class="btn ghost ${BM.has("card:" + cur.key) ? "on" : ""}" id="fcBm" title="Bookmark this card">${SH.BMI}</button>`
             : `<button class="btn primary" id="fcShow">Show answer <kbd>Space</kbd></button>`}</div>`
           : `<div class="empty"><div class="big">🎉</div>Nothing due${filter !== "all" ? " in this lecture" : ""}. ${onlyDue ? 'Untick “Due only” to review everything.' : ""}</div>`}
       </div>`;
@@ -757,11 +757,11 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
           <a class="btn small" href="${hrefOf(b)}">Open →</a>${rm}</div>`;
       };
       const opt = (v, t) => `<option value="${v}" ${filt === v ? "selected" : ""}>${t}</option>`;
-      view.innerHTML = `<div class="hero"><div><h1>🔖 Bookmarks</h1><div class="muted">${all.length} saved in ${esc(S.name)}. Use the 🔖 buttons on sub-lessons, section headings, questions and flashcards.</div></div>
+      view.innerHTML = `<div class="hero"><div><h1>${SH.BMI} Bookmarks</h1><div class="muted">${all.length} saved in ${esc(S.name)}. Use the bookmark buttons on sub-lessons, section headings, questions and flashcards.</div></div>
         ${all.length ? `<div class="row no-print"><select id="bmF" class="btn">${opt("all", "Everything")}${Object.entries(BM_TYPES).map(([k, v]) => opt(k, `${v} (${counts[k] || 0})`)).join("")}</select>
           <button class="btn small ghost" id="bmClear">Clear all</button></div>` : ""}</div>
         ${items.length ? `<div class="bm-list">${items.map((b) => row(b)).join("")}</div>`
-          : `<div class="empty"><div class="big">🔖</div>${all.length ? "Nothing of this type saved." : "No bookmarks yet. Tap 🔖 next to a sub-lesson, a section heading, a question or a flashcard to save it here."}</div>`}`;
+          : `<div class="empty"><div class="big">${SH.BMI}</div>${all.length ? "Nothing of this type saved." : "No bookmarks yet. Tap the bookmark icon next to a sub-lesson, a section heading, a question or a flashcard to save it here."}</div>`}`;
       const f = $("#bmF"); if (f) f.onchange = (e) => { filt = e.target.value; SH.store.set(K("bmFilter"), filt); paint(); };
       const c = $("#bmClear"); if (c) c.onclick = () => { if (confirm("Remove all " + all.length + " bookmarks for " + S.name + "?")) { SH.store.del(K("bm")); updateBmCount(); paint(); } };
       $$("[data-rm]", view).forEach((b) => (b.onclick = () => { const B = BM.all(); delete B[b.dataset.rm]; SH.store.set(K("bm"), B); updateBmCount(); paint(); }));

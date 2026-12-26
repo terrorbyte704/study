@@ -60,6 +60,7 @@
   };
   SH.theme.init();
 
+  SH.BMI = '<svg class="bmi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 2h11.6c.66 0 1.2.54 1.2 1.2v17.6c0 .8-1.03 1.12-1.48.46l-4.96-7.3a.68.68 0 0 0-1.12 0l-4.96 7.3c-.45.66-1.48.34-1.48-.46V3.2C5 2.54 5.54 2 6.2 2z"/></svg>';
   SH.manifest = window.SH_MANIFEST || { subjects: [] };
   SH.subject = (id) => SH.manifest.subjects.find((s) => s.id === id);
 
