@@ -11,14 +11,21 @@
     keys() { try { return Object.keys(localStorage).filter((k) => k.startsWith(PFX)).map((k) => k.slice(PFX.length)); } catch (e) { return []; } },
   };
 
+  /* themes: dark (default) → light → paper (calm, low-colour, flat; code blocks keep their colours) */
+  const THEMES = ["dark", "light", "paper"], TNAME = { dark: "Dark", light: "Light", paper: "Paper (simple)" };
   SH.theme = {
+    get() { const t = SH.store.get("theme", "dark"); return THEMES.includes(t) ? t : "dark"; },
     init() {
-      const t = SH.store.get("theme", "dark");
-      document.documentElement.classList.toggle("dark", t === "dark");
-      document.documentElement.classList.toggle("light", t !== "dark");
+      const t = SH.theme.get(), h = document.documentElement;
+      h.classList.toggle("dark", t === "dark");
+      h.classList.toggle("light", t !== "dark");   /* paper builds on the light rules */
+      h.classList.toggle("paper", t === "paper");
+      const b = document.getElementById("btnTheme");
+      if (b) b.title = `Theme: ${TNAME[t]} — click for ${TNAME[THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]]}`;
     },
     toggle() {
-      SH.store.set("theme", document.documentElement.classList.contains("dark") ? "light" : "dark");
+      const t = SH.theme.get();
+      SH.store.set("theme", THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]);
       SH.theme.init();
     },
   };

@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-24T18:00",
+ "built": "2026-12-26T12:10",
  "subjects": [
   {
    "id": "data-mining",
@@ -1438,7 +1438,7 @@ window.SH_MANIFEST={
      "title": "Building the User Interface",
      "inExam": true,
      "built": true,
-     "v": "8f5d8192",
+     "v": "aaf315db",
      "subs": [
       {
        "id": "2.1",
@@ -2783,5 +2783,5 @@ window.SH_MANIFEST={
    "fr": "a3128f35"
   }
  ],
- "v": "6b3e1f9c"
+ "v": "0431eaf0"
 };
