@@ -12,7 +12,8 @@
   };
 
   /* themes: dark (default), light, simple (white, slide-like: one accent colour, flat, no emojis; code keeps its colours) */
-  const THEMES = ["dark", "light", "simple"];
+  const THEMES = ["dark", "light", "simple", "simple-dark"];
+  const PLAIN = (t) => t === "simple" || t === "simple-dark";
   const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu;
   const LABEL = { btnBm: "Bookmarks", btnLectures: "Lectures ▾" };
   function stripText(root) {
@@ -40,17 +41,18 @@
     get() { let t = SH.store.get("theme", "dark"); if (t === "paper") t = "simple"; return THEMES.includes(t) ? t : "dark"; },
     init() {
       const t = SH.theme.get(), h = document.documentElement;
-      h.classList.toggle("dark", t === "dark");
-      h.classList.toggle("light", t !== "dark");   /* simple builds on the light rules */
-      h.classList.toggle("simple", t === "simple");
+      const dk = t === "dark" || t === "simple-dark";
+      h.classList.toggle("dark", dk);
+      h.classList.toggle("light", !dk);
+      h.classList.toggle("simple", PLAIN(t));
       h.classList.remove("paper");
       const sel = document.getElementById("themeSel"); if (sel) sel.value = t;
-      plainMode(t === "simple");
+      plainMode(PLAIN(t));
     },
     set(t) {
       const was = SH.theme.get();
       SH.store.set("theme", THEMES.includes(t) ? t : "dark");
-      if (was === "simple" && t !== "simple") { location.reload(); return; }   /* bring the emojis back */
+      if (PLAIN(was) && !PLAIN(t)) { location.reload(); return; }   /* bring the emojis back */
       SH.theme.init();
     },
     toggle() { const t = SH.theme.get(); SH.theme.set(THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]); },
