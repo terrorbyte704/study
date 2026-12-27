@@ -24,12 +24,6 @@ Q: For security, the slides recommend using only MODE_PRIVATE when creating Shar
 ANS: true
 E: Other modes exist only for backward compatibility; MODE_PRIVATE means only your app can access the data (pp. 15–16).
 
-=== tf | sub=8.1 | src=gen
-Q: Shared Preferences by themselves are the best choice for storing passwords and tokens.
-ANS: false
-FIX: For passwords, tokens or other sensitive information, SharedPreferences by itself is not the best choice.
-E: Slide p. 16.
-
 === mcq | sub=8.1 | src=gen | marks=1
 Q: In the file-reading code, which object provides the <code>readLine()</code> method?
 - <code>FileInputStream</code> || It reads raw bytes only.
@@ -359,3 +353,12 @@ C:     this.connect();
 C:     return database.[[delete]](tablename, EmpId + "=" + id, null) [[> 0|>0]];
 C: }
 E: getWritableDatabase() opens for read and write; insert returns the new id; delete needs no ContentValues and returns the number of rows removed, so &gt; 0 turns it into a boolean.
+
+=== essay | sub=8.1 | src=past:2018-2023 notes Q41 | marks=2
+Q: <p>For each kind of data, say whether you would store it in <b>internal</b> or <b>external</b> storage, and why.</p><table class="data"><thead><tr><th>Data</th><th>Internal or external</th><th>Why</th></tr></thead><tbody><tr><td>A. PDF documents</td><td></td><td></td></tr><tr><td>B. Application privacy settings</td><td></td><td></td></tr><tr><td>C. Photos</td><td></td><td></td></tr><tr><td>D. Game progress information</td><td></td><td></td></tr></tbody></table>
+R: A. PDF documents → external: documents are meant to be shared with / opened by other apps
+R: B. Privacy settings → internal: private to the app, other apps must not read them
+R: C. Photos → external: media shared with other apps (gallery, sharing)
+R: D. Game progress → internal: only this app needs it; private app data
+M: <p><b>A. PDF documents → external</b> (shared storage): the user opens them with other apps (PDF reader, email).<br><b>B. Privacy settings → internal</b>: app-private data that no other app should see.<br><b>C. Photos → external</b>: media the user shares and views in other apps (gallery).<br><b>D. Game progress → internal</b>: only the game uses it; keep it private to the app.</p><p>Rule: data the app <b>intends to share</b> with other apps → external/shared storage; data that belongs <b>only to your app</b> → internal (app-private) storage.</p>
+E: L8 p. 7 storage options: shared storage = files the app intends to share (media, documents); app-private files (getFilesDir()) and Shared Preferences = only your app.

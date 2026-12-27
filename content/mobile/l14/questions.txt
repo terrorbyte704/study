@@ -347,14 +347,6 @@ R: Why 2: the UI toolkit is not thread-safe; concurrent UI changes cause race co
 M: <p><b>Rule 1:</b> never perform time-consuming operations (network, file, database, heavy computation) on the main thread. The main thread draws the UI and handles every input event through the Looper; a blocked main thread freezes the app and the system shows an ANR / "application is unresponsive" dialog.</p><p><b>Rule 2:</b> code running in a separate thread must never directly update the UI. The Android UI toolkit is not thread-safe, so a worker and the UI thread changing views at the same time cause race conditions; Android enforces this with <code>CalledFromWrongThreadException</code>. The worker must hand UI updates to the main thread (Handler, runOnUiThread, post, AsyncTask).</p>
 E: PDF pp. 21–24, 58.
 
-=== mcq | sub=14.5 | src=gen | marks=1
-Q: In the Handler pattern, where must the Handler be created so that handleMessage() can safely update the UI?
-* In the main (UI) thread || Correct: "creating a handler within the main thread, which receives messages from another thread" (PDF p. 58).
-- Inside the worker's run() || Then it would belong to the worker thread, which may not touch views.
-- In a separate Service || A Service is not where the slide creates the handler.
-- In the AndroidManifest.xml || Handlers are created in code, not declared in the manifest.
-E: Worker sends messages; the main-thread handler receives them and updates the UI.
-
 === code | sub=14.5 | src=gen | marks=3
 Q: <p>Complete the slide's Handler code so the worker thread's result is shown on the UI.</p>
 C: final Handler myHandler = new Handler() {
@@ -403,13 +395,24 @@ R: Both use almost the same event message queue under the cover.
 M: <p><b>Ways (5):</b> <code>runOnUiThread(Runnable)</code>, <code>post(Runnable)</code>, the handler framework, a broadcast receiver / local broadcast receiver, and AsyncTask.</p><p><b>runOnUiThread</b> is an Activity method: if called on the UI thread it runs immediately (no message posted); otherwise it posts the action to the UI thread's event queue. You don't need to check the current thread, but the worker must reach the Activity (tight coupling, reuse concerns).</p><p><b>post</b> is a View method: it never checks the thread and always pushes a message onto the queue, so it never runs immediately. It needs a View but lets the worker avoid a direct link to the Activity. Both use almost the same event message queue.</p>
 E: PDF pp. 64–68.
 
-=== blank | sub=14.5 | src=gen
-Q: In a Handler message, the field used to carry an arbitrary object (such as the String result) is msg.______.
-ANS: obj
-E: Message also has arg1, arg2 (ints) and what (user-defined code).
-
 === tf | sub=14.5 | src=gen
 Q: A Timer's TimerTask.run() executes on the UI thread, so it may update views directly.
 ANS: false
 FIX: TimerTask.run() runs on the timer's own thread, so (as on the slide) it sends its result to the UI through a Handler with obtainMessage()/sendMessage().
 E: PDF p. 69.
+
+=== mcq | sub=14.5 | src=past:2018-2023 notes Q10 | marks=1
+Q: Which Handler method is used in a background thread to get a message object?
+- sendMessage() || sendMessage() sends a message that you already have.
+- handleMessage() || handleMessage() runs on the main thread and receives the message.
+* obtainMessage() || Correct: Message msg = myHandler.obtainMessage(); in the worker thread (PDF p. 59).
+- publishProgress() || publishProgress() belongs to AsyncTask, not Handler.
+E: Worker: obtainMessage() → set msg.obj → sendMessage(msg). Main thread: handleMessage(msg) updates the UI.
+
+=== mcq | sub=14.5 | src=past:2018-2023 notes Q11 | marks=1
+Q: Which Handler method receives the message and is where the UI is updated?
+* handleMessage() || Correct: it runs on the main thread, so updateUI((String) msg.obj) is safe there.
+- sendMessage() || Called by the worker to send, not to receive.
+- obtainMessage() || Gets an empty Message object in the worker.
+- doInBackground() || An AsyncTask method that runs in the background, never on the UI.
+E: The Handler is created on the main thread; its handleMessage() is called there by the Looper.

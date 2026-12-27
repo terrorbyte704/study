@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-27T13:13",
+ "built": "2026-12-27T13:21",
  "subjects": [
   {
    "id": "data-mining",
@@ -1392,7 +1392,7 @@ window.SH_MANIFEST={
      "title": "Mobile Application Trends & Android OS",
      "inExam": true,
      "built": true,
-     "v": "54ff7495",
+     "v": "b7fbbe6f",
      "subs": [
       {
        "id": "1.1",
@@ -1678,7 +1678,7 @@ window.SH_MANIFEST={
      "title": "Fragments",
      "inExam": true,
      "built": true,
-     "v": "240bbc4c",
+     "v": "787de2df",
      "subs": [
       {
        "id": "7.1",
@@ -1727,7 +1727,7 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "6d8e4f97",
+     "v": "8f7f74de",
      "subs": [
       {
        "id": "8.1",
@@ -1949,7 +1949,7 @@ window.SH_MANIFEST={
      "title": "Threads in Android",
      "inExam": true,
      "built": true,
-     "v": "ad2e9b3d",
+     "v": "2108167c",
      "subs": [
       {
        "id": "14.1",
@@ -2009,7 +2009,7 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "59e69006",
+     "v": "b78f4c9b",
      "subs": [
       {
        "id": "15.1",
@@ -2800,5 +2800,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "534d2af7"
+ "v": "a23f2c7e"
 };
