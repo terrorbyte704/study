@@ -236,7 +236,7 @@ C:                 textView.[[setText]](data);
 C:             }
 C:         });
 C:     }
-C: }).[[start]]();
+C: }).[[start]]();   // launch the worker thread
 E: Slow work stays on the worker thread; the view update is handed to the UI thread with view.post(Runnable). start() (not run()) launches the new thread.
 
 === code | sub=14.2 | src=twin:2019 Q-threads | marks=2
@@ -266,7 +266,7 @@ C:         textView.setText([[result]]);
 C:     }
 C: }
 C: // in onCreate
-C: new DownloadTask().[[execute]]();
+C: new DownloadTask().[[execute]]();   // start the task
 E: doInBackground runs on the worker thread and returns the Result; onPostExecute runs on the UI thread with that result, so it may touch views. execute() starts the task.
 
 === code | sub=14.3 | src=gen | marks=3
@@ -275,11 +275,11 @@ C: new MyTask().[[execute]]("my string paramater");
 C:
 C: private class MyTask extends [[AsyncTask]]<String, Integer, String> {
 C:     @Override
-C:     protected void [[onPreExecute]]() { }
+C:     protected void [[onPreExecute]]() { }   // UI thread, before the background work
 C:     @Override
 C:     protected String doInBackground(String... params) {
 C:         String myString = params[0];
-C:         [[publishProgress]](0);
+C:         [[publishProgress]](0);             // report progress to the UI
 C:         return "some string";
 C:     }
 C:     @Override
@@ -351,17 +351,17 @@ E: PDF pp. 21–24, 58.
 Q: <p>Complete the slide's Handler code so the worker thread's result is shown on the UI.</p>
 C: final Handler myHandler = new Handler() {
 C:     @Override
-C:     public void [[handleMessage]](Message msg) {
+C:     public void [[handleMessage]](Message msg) {       // runs on the UI thread for each message
 C:         updateUI((String) msg.[[obj]]);
 C:     }
 C: };
 C: (new Thread(new Runnable() {
 C:     public void run() {
-C:         Message msg = myHandler.[[obtainMessage]]();
+C:         Message msg = myHandler.[[obtainMessage]]();   // get an empty Message from the handler
 C:         msg.obj = doLongOperation(1000);
-C:         myHandler.[[sendMessage]](msg);
+C:         myHandler.[[sendMessage]](msg);                // deliver it to the handler now
 C:     }
-C: })).[[start]]();
+C: })).[[start]]();                                       // launch the worker thread
 E: PDF p. 59. handleMessage runs on the main thread; obtainMessage/sendMessage are called from the worker.
 
 === mcq | sub=14.5 | src=gen | marks=1

@@ -201,3 +201,5 @@ Keep each to ≤ 8 blanks and blank the parts past finals actually blank out (me
 ## Hard rules added after student feedback
 - **Never describe a slide picture in words instead of showing it.** If a lesson relies on what a screenshot/photo/map/chart/diagram looks like, put the cropped slide image (`img/…jpg`, ≤900 px) or a faithful SVG redraw on the page. No "the slide shows…", no meta remarks about garbled/typo'd slides — just give the correct content.
 - **Tables must fit their column.** `table.compare` first cells wrap (no `nowrap`); long signatures in `<code>` wrap at spaces. After adding a table, check at 1300 px and 390 px that no column is pushed off-screen.
+- **Every code blank must have exactly one deducible answer.** If the line's purpose isn't forced by the visible code/stem, add a short intent comment at the end of the line (`// prints how many items are in the array`) — never the answer word itself. Never blank an author-invented name the student can't see elsewhere.
+- **Only slide content.** Don't add topics that are not in this term's slides, even if older finals asked them.

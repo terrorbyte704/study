@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-27T16:37",
+ "built": "2026-12-27T16:56",
  "subjects": [
   {
    "id": "data-mining",
@@ -1438,7 +1438,7 @@ window.SH_MANIFEST={
      "title": "Building the User Interface",
      "inExam": true,
      "built": true,
-     "v": "78ab8b9a",
+     "v": "94798b5a",
      "subs": [
       {
        "id": "2.1",
@@ -1525,7 +1525,7 @@ window.SH_MANIFEST={
      "title": "Creating Applications and Activities",
      "inExam": true,
      "built": true,
-     "v": "b3c35bfc",
+     "v": "d697578a",
      "subs": [
       {
        "id": "4.1",
@@ -1581,7 +1581,7 @@ window.SH_MANIFEST={
      "title": "Intents",
      "inExam": true,
      "built": true,
-     "v": "1dc42e61",
+     "v": "ca30b407",
      "subs": [
       {
        "id": "5.1",
@@ -1630,7 +1630,7 @@ window.SH_MANIFEST={
      "title": "Activity Lifecycle",
      "inExam": true,
      "built": true,
-     "v": "c6da6ab5",
+     "v": "291c1441",
      "subs": [
       {
        "id": "6.1",
@@ -1678,7 +1678,7 @@ window.SH_MANIFEST={
      "title": "Fragments",
      "inExam": true,
      "built": true,
-     "v": "787de2df",
+     "v": "f23ae438",
      "subs": [
       {
        "id": "7.1",
@@ -1727,7 +1727,7 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "7d3a001a",
+     "v": "e8ba8cd2",
      "subs": [
       {
        "id": "8.1",
@@ -1792,7 +1792,7 @@ window.SH_MANIFEST={
      "title": "Content Providers",
      "inExam": true,
      "built": true,
-     "v": "e8534e04",
+     "v": "b085d140",
      "subs": [
       {
        "id": "9.1",
@@ -1841,7 +1841,7 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "8853db8a",
+     "v": "e7317b59",
      "subs": [
       {
        "id": "10.1",
@@ -1898,7 +1898,7 @@ window.SH_MANIFEST={
      "title": "Maps & Location-Based Services",
      "inExam": true,
      "built": true,
-     "v": "17651826",
+     "v": "387cbdc6",
      "subs": [
       {
        "id": "13.1",
@@ -1949,7 +1949,7 @@ window.SH_MANIFEST={
      "title": "Threads in Android",
      "inExam": true,
      "built": true,
-     "v": "2108167c",
+     "v": "11620d4a",
      "subs": [
       {
        "id": "14.1",
@@ -2009,7 +2009,7 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "f2b653df",
+     "v": "0372a1b9",
      "subs": [
       {
        "id": "15.1",
@@ -2800,5 +2800,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "86030a7b"
+ "v": "ef289f9e"
 };

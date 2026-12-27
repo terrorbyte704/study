@@ -224,7 +224,7 @@ C:         SQLiteDatabase db = myOpenHelper.[[getWritableDatabase]]();
 C:         long id = db.[[insert]](MySQLiteOpenHelper.DATABASE_TABLE, null, values);
 C:         if (id > -1) {
 C:             Uri insertedId = ContentUris.[[withAppendedId]](CONTENT_URI, id);
-C:             getContext().getContentResolver().[[notifyChange]](insertedId, null);
+C:             getContext().getContentResolver().[[notifyChange]](insertedId, null);   // tell observers the data changed
 C:             return insertedId;
 C:         }
 C:         return null;
@@ -239,7 +239,7 @@ C: public Cursor [[query]](Uri uri, String[] projection, String selection,
 C:                     String[] selectionArgs, String sortOrder) {
 C:     SQLiteDatabase db = myOpenHelper.[[getReadableDatabase]]();
 C:     SQLiteQueryBuilder queryBuilder = new SQLiteQueryBuilder();
-C:     queryBuilder.[[setTables]](MySQLiteOpenHelper.DATABASE_TABLE);
+C:     queryBuilder.[[setTables]](MySQLiteOpenHelper.DATABASE_TABLE);   // the table to read from
 C:     if (uriMatcher.match(uri) == [[SINGLE_ROW]]) {
 C:         String rowID = uri.getPathSegments().get([[1]]);
 C:         queryBuilder.[[appendWhere]](MySQLiteOpenHelper.KEY_ID + "=" + rowID);
@@ -274,5 +274,5 @@ C:         Uri.parse("content://com.demo.user.provider/users"),
 C:         new String[]{"name", "phone"},
 C:         [["name = ?"]],
 C:         new String[]{"Sara"},
-C:         [["name ASC"]]);
+C:         [["name ASC"|"name"]]);
 E: ContentResolver.query(uri, projection, selection, selectionArgs, sortOrder): the ? in the selection is replaced by the selection arguments, and the result is a Cursor.

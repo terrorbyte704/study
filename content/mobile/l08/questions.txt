@@ -322,8 +322,10 @@ E: query() returns a Cursor; find the column position once with getColumnIndex, 
 === code | sub=8.6 | src=gen | marks=3
 Q: <p>Complete the helper class that creates the grade table the first time the database is opened.</p>
 C: public class mySQLiteHelper extends [[SQLiteOpenHelper]] {
+C:     private static final String DB_NAME = "grades.db";
+C:     private static final int DB_VERSION = 1;
 C:     public mySQLiteHelper(Context context) {
-C:         [[super]](context, DB_NAME, null, [[DB_VERSION]]);
+C:         [[super]](context, DB_NAME, null, [[DB_VERSION|1]]);
 C:     }
 C:     @Override
 C:     public void [[onCreate]](SQLiteDatabase db) {
@@ -350,7 +352,7 @@ C:     return database.[[insert]](tablename, null, [[cv]]);
 C: }
 C: public boolean deleteEmployee(long id) {
 C:     this.connect();
-C:     return database.[[delete]](tablename, EmpId + "=" + id, null) [[> 0|>0]];
+C:     return database.[[delete]](tablename, EmpId + "=" + id, null) [[> 0|>0|>= 1|!= 0]];
 C: }
 E: getWritableDatabase() opens for read and write; insert returns the new id; delete needs no ContentValues and returns the number of rows removed, so &gt; 0 turns it into a boolean.
 
