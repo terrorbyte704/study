@@ -169,4 +169,94 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
     window.addEventListener("DOMContentLoaded", () => setTimeout(check, 8000));
   })();
+
+  /* ---------- side calculator: a tab on the right edge that slides out ---------- */
+  (function () {
+    const ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="5" width="28" height="38" rx="4" fill="#20232b"/><rect x="14" y="9" width="20" height="9" rx="2" fill="#777"/><circle cx="17" cy="24" r="3" fill="#e0e0e0"/><circle cx="24" cy="24" r="3" fill="#e0e0e0"/><circle cx="31" cy="24" r="3" fill="#ffa940"/><circle cx="17" cy="31" r="3" fill="#e0e0e0"/><circle cx="24" cy="31" r="3" fill="#e0e0e0"/><circle cx="31" cy="31" r="3" fill="#ffa940"/><rect x="14" y="35" width="13" height="6" rx="3" fill="#e0e0e0"/><circle cx="31" cy="38" r="3" fill="#ffa940"/></svg>';
+    /* safe arithmetic: + - * / % ^ ( ) and decimals, no eval */
+    function calcEval(src) {
+      const t = src.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\s+/g, "");
+      let i = 0;
+      const peek = () => t[i], eat = (c) => (t[i] === c ? (i++, true) : false);
+      function num() {
+        let j = i; while (/[0-9.]/.test(t[i] || "")) i++;
+        if (j === i) throw 0;
+        const v = parseFloat(t.slice(j, i)); if (isNaN(v)) throw 0;
+        return eat("%") ? v / 100 : v;
+      }
+      function atom() {
+        if (eat("-")) return -atom();
+        if (eat("+")) return atom();
+        if (eat("(")) { const v = expr(); eat(")"); return eat("%") ? v / 100 : v; }
+        return num();
+      }
+      function pow() { const b = atom(); return eat("^") ? Math.pow(b, pow()) : b; }
+      function term() {
+        let v = pow();
+        for (;;) {
+          if (eat("*")) v *= pow(); else if (eat("/")) v /= pow();
+          else if (peek() === "(") v *= pow();          /* 2(3+4) */
+          else return v;
+        }
+      }
+      function expr() { let v = term(); for (;;) { if (eat("+")) v += term(); else if (eat("-")) v -= term(); else return v; } }
+      const v = expr(); if (i !== t.length) throw 0;
+      return v;
+    }
+    const fmt = (v) => (!isFinite(v) ? "Error" : String(Math.round(v * 1e10) / 1e10));
+    function mount() {
+      if (document.getElementById("calcTab")) return;
+      const tab = document.createElement("button");
+      tab.id = "calcTab"; tab.className = "calc-tab"; tab.type = "button";
+      tab.title = "Calculator"; tab.setAttribute("aria-label", "Open calculator"); tab.innerHTML = ICON;
+      const pan = document.createElement("div");
+      pan.id = "calcPanel"; pan.className = "calc-panel"; pan.setAttribute("role", "dialog"); pan.setAttribute("aria-label", "Calculator");
+      const keys = ["C", "(", ")", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "⌫", "="];
+      pan.innerHTML = '<div class="calc-head"><b>Calculator</b><button type="button" class="calc-x" aria-label="Close calculator">✕</button></div>'
+        + '<div class="calc-prev" aria-live="polite"></div><input class="calc-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Expression">'
+        + '<div class="calc-keys">' + keys.map((k) => `<button type="button" data-k="${k}" class="${/[÷×−+=]/.test(k) ? "op" : /[C⌫()]/.test(k) ? "fn" : ""}${k === "=" ? " eq" : ""}">${k}</button>`).join("") + '</div>'
+        + '<div class="calc-hint">Keyboard works · ^ power · % percent · Esc closes</div>';
+      document.body.append(tab, pan);
+      const inp = pan.querySelector(".calc-in"), prev = pan.querySelector(".calc-prev");
+      inp.value = SH.store.get("calcExpr", "");
+      let justDone = false;
+      const save = () => SH.store.set("calcExpr", inp.value);
+      const live = () => { try { const v = calcEval(inp.value); prev.textContent = inp.value && /[-+*/×÷−^%(]/.test(inp.value.slice(1)) ? "= " + fmt(v) : ""; } catch (e) { prev.textContent = ""; } };
+      const equals = () => {
+        if (!inp.value.trim()) return;
+        try { const r = fmt(calcEval(inp.value)); prev.textContent = inp.value + " ="; inp.value = r; justDone = true; }
+        catch (e) { prev.textContent = "Check the expression"; }
+        save();
+      };
+      const press = (k) => {
+        if (k === "C") { inp.value = ""; prev.textContent = ""; }
+        else if (k === "⌫") inp.value = inp.value.slice(0, -1);
+        else if (k === "=") return equals();
+        else {
+          if (justDone && /[0-9.(]/.test(k)) inp.value = "";
+          inp.value += k;
+        }
+        justDone = false; save(); live(); inp.focus();
+      };
+      pan.querySelector(".calc-keys").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) press(b.dataset.k); });
+      inp.addEventListener("input", () => { justDone = false; inp.value = inp.value.replace(/\*/g, "×").replace(/\//g, "÷").replace(/[^0-9.+\-×÷−^%()\s]/g, ""); save(); live(); });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === "=") { e.preventDefault(); equals(); }
+        else if (e.key === "Escape") { e.preventDefault(); toggle(false); }
+        else if (justDone && /^[0-9.(]$/.test(e.key)) { inp.value = ""; justDone = false; }
+      });
+      const toggle = (on) => {
+        on = on === undefined ? !pan.classList.contains("open") : on;
+        pan.classList.toggle("open", on); tab.classList.toggle("open", on);
+        tab.setAttribute("aria-label", on ? "Close calculator" : "Open calculator");
+        SH.store.set("calcOpen", on ? 1 : 0);
+        if (on) { live(); setTimeout(() => inp.focus(), 50); }
+      };
+      tab.onclick = () => toggle();
+      pan.querySelector(".calc-x").onclick = () => toggle(false);
+      if (SH.store.get("calcOpen", 0)) toggle(true);
+      SH.calc = { toggle, eval: calcEval };
+    }
+    if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+  })();
 })();
