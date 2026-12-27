@@ -5,6 +5,10 @@
 <div class="tile"><h4>✓ Provides additional services</h4><p>Such as <b>change notification</b> (observers are told when the data changes).</p></div>
 </div>
 <p><b>ContentResolver vs ContentProvider</b> <span class="src">p. 35</span>: when you query data via a ContentProvider, you <b>don't communicate with the provider directly</b>; instead, you use a <b>ContentResolver object</b> to communicate with the provider.</p>
+<div class="fig-row">
+<figure class="fig"><img src="img/resolver-uris.jpg" width="380" alt="Three app circles, each with its own Content Resolver, connected by double arrows labelled URI1, URI2 and URI3 to one orange Content Provider"><figcaption>Each app reaches the provider only through its resolver and a URI (pp. 30–31).</figcaption></figure>
+<figure class="fig"><img src="img/phonebook-provider-resolvers.jpg" width="340" alt="App-1 to App-5, each with a ContentResolver, sending arrows into a Phone book Content Provider circle that exposes URI-1 to URI-5"><figcaption>Five apps, five resolvers, one "Phone book" provider with one URI per data set (p. 35).</figcaption></figure>
+</div>
 <figure class="fig"><svg viewBox="0 0 660 200" width="660" role="img" aria-label="Your app calls getContentResolver().query with a URI; the resolver finds the provider by authority in another process; provider returns a Cursor">
 <g font-size="12" text-anchor="middle">
 <rect x="10" y="20" width="200" height="140" rx="10" class="f-card"/><rect x="10" y="20" width="200" height="140" rx="10" fill="none" class="s-line" stroke-width="1.6"/>
@@ -75,7 +79,8 @@ Cursor c = [[getContentResolver()]]
 <p>Database operations can be <b>time-consuming</b>, so database and content-provider queries must <b>not be performed on the main application thread</b>; a <b>CursorLoader</b> runs the query asynchronously (in the background) so the UI stays responsive.</p>
 
 <h3>One provider, many apps <span class="src">pp. 38–39</span></h3>
-<p>Slide p. 38: App 1, App 2, App 3 and "AppGuard Pro" all connect to one <b>Content Provider</b> on top of <b>SQLite</b>, while a red (malicious-looking) Android robot also points at the provider. Read it as a reminder that an exported provider is reachable by <b>any</b> app, which is why the provider defines data security and permissions (<code>android:exported</code>, 9.2).</p>
+<figure class="fig"><img src="img/apps-appguard-provider.jpg" width="520" alt="App 1, App 2, App 3 and AppGuard Pro boxes all connected by arrows to one Content Provider box on top of SQLite; a red angry Android robot also has an arrow into the Content Provider"><figcaption>One provider on top of SQLite, shared by many apps, including an unwanted one (red robot) (p. 38).</figcaption></figure>
+<p>An exported provider is reachable by <b>any</b> app, which is why the provider defines data security and permissions (<code>android:exported</code>, 9.2).</p>
 <p><span class="tag">Example</span> Part II of the GeeksforGeeks tutorial "Content Providers in Android with Example": creating another application to access the content provider <span class="src">p. 39</span>.</p>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Know that apps <b>never call a provider directly</b>: they call <code>getContentResolver().query(uri, projection, selection, selectionArgs, sortOrder)</code>. MCQs ask what each argument is, what is returned (a <b>Cursor</b>), and the resolver's extra service (<b>change notification</b>).</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>

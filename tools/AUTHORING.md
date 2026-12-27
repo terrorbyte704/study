@@ -197,3 +197,7 @@ In-lesson quick practice (no scoring) — HTML-escape the code (`&lt;`), blanks 
 `<pre class="codefill" data-title="Quick practice: start the second activity">Intent i = new Intent(this, [[Second.class]]);
 [[startActivity]](i);</pre>`
 Keep each to ≤ 8 blanks and blank the parts past finals actually blank out (method names, class names, key arguments).
+
+## Hard rules added after student feedback
+- **Never describe a slide picture in words instead of showing it.** If a lesson relies on what a screenshot/photo/map/chart/diagram looks like, put the cropped slide image (`img/…jpg`, ≤900 px) or a faithful SVG redraw on the page. No "the slide shows…", no meta remarks about garbled/typo'd slides — just give the correct content.
+- **Tables must fit their column.** `table.compare` first cells wrap (no `nowrap`); long signatures in `<code>` wrap at spaces. After adding a table, check at 1300 px and 390 px that no column is pushed off-screen.

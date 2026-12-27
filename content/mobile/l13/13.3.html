@@ -7,23 +7,17 @@
 <tr><td><a href="https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap.html#MAP_TYPE_TERRAIN"><code>MAP_TYPE_TERRAIN</code></a></td><td>3</td><td><b>Terrain maps</b> (relief: mountains, valleys)</td></tr>
 <tr><td><code>MAP_TYPE_HYBRID</code></td><td>4</td><td><b>Satellite maps with a transparent layer of major streets</b></td></tr>
 </tbody></table>
-<figure class="fig"><svg viewBox="0 0 640 130" width="640" role="img" aria-label="Five map types side by side">
-<g font-size="11" text-anchor="middle">
-<rect x="8" y="10" width="112" height="84" rx="6" class="f-card"/><rect x="8" y="10" width="112" height="84" rx="6" fill="none" class="s-muted" stroke-dasharray="4 3"/>
-<path d="M60,40 C50,40 47,52 60,70 C73,52 70,40 60,40 z" class="f-hot"/>
-<text x="64" y="112" font-weight="700">NONE · 0</text>
-<rect x="136" y="10" width="112" height="84" rx="6" class="f-card"/><rect x="136" y="10" width="112" height="84" rx="6" fill="none" class="s-muted"/>
-<line x1="136" y1="60" x2="248" y2="40" class="s-warn" stroke-width="4"/><line x1="180" y1="10" x2="200" y2="94" class="s-warn" stroke-width="3"/><text x="215" y="80" font-size="9">Dammam</text>
-<text x="192" y="112" font-weight="700">NORMAL · 1</text>
-<rect x="264" y="10" width="112" height="84" rx="6" class="f-accent2" opacity=".55"/><circle cx="300" cy="45" r="16" class="f-accent" opacity=".6"/><circle cx="345" cy="70" r="12" class="f-muted"/>
-<text x="320" y="112" font-weight="700">SATELLITE · 2</text>
-<rect x="392" y="10" width="112" height="84" rx="6" class="f-card"/><rect x="392" y="10" width="112" height="84" rx="6" fill="none" class="s-muted"/>
-<path d="M398,85 L425,45 L445,70 L470,30 L498,85 z" class="f-muted" opacity=".6"/><path d="M410,85 L430,58 L445,75" fill="none" class="s-accent2"/>
-<text x="448" y="112" font-weight="700">TERRAIN · 3</text>
-<rect x="520" y="10" width="112" height="84" rx="6" class="f-accent2" opacity=".55"/><circle cx="556" cy="45" r="16" class="f-accent" opacity=".6"/>
-<line x1="520" y1="60" x2="632" y2="40" class="s-warn" stroke-width="3"/><line x1="564" y1="10" x2="584" y2="94" class="s-warn" stroke-width="2"/>
-<text x="576" y="112" font-weight="700">HYBRID · 4</text>
-</g></svg><figcaption>Hybrid = satellite photo + a transparent street layer; satellite alone has no labels.</figcaption></figure>
+<p>The same IAU-marker code under each map type (NONE drawn here: no tiles at all; TERRAIN is not run on the slides):</p>
+<div class="fig-row">
+<figure class="fig"><svg viewBox="0 0 240 230" width="240" role="img" aria-label="MAP_TYPE_NONE: an empty light-grey map area with only the red IAU marker on it, no land, sea or labels">
+<rect x="0" y="0" width="240" height="230" rx="8" fill="#e9e9e9"/>
+<path d="M120,78 C100,78 94,96 120,136 C146,96 140,78 120,78 z" fill="#ea4335"/><circle cx="120" cy="97" r="7" fill="#a52714"/>
+<rect x="72" y="40" width="96" height="26" rx="3" fill="#fff"/><text x="120" y="58" text-anchor="middle" font-size="13" font-weight="700" style="fill:#222">IAU Campus</text>
+</svg><figcaption><code>NONE</code> (0): no base tiles, only your marker. <i>Illustration; the slides have no NONE screenshot.</i></figcaption></figure>
+<figure class="fig"><img src="img/iau-marker-normal.jpg" width="240" alt="MAP_TYPE_NORMAL: road map of the Middle East, light blue sea, white land, country names and the red IAU Campus marker"><figcaption><code>NORMAL</code> (1, default): basic road map with labels (p. 12).</figcaption></figure>
+<figure class="fig"><img src="img/map-type-satellite-p40.jpg" width="240" alt="MAP_TYPE_SATELLITE: satellite photo of the Arabian Peninsula, desert and dark-blue sea, red marker on the Gulf coast, no labels at all"><figcaption><code>SATELLITE</code> (2): photo, <b>no labels</b> (p. 40).</figcaption></figure>
+<figure class="fig"><img src="img/map-type-hybrid.jpg" width="240" alt="MAP_TYPE_HYBRID: the same satellite photo of the Arabian Peninsula with the red marker, now with labels Saudi Arabia, Iran, Oman, Yemen and Gulf of Aden on top"><figcaption><code>HYBRID</code> (4): the satellite photo <b>+ labels/streets</b> (p. 39).</figcaption></figure>
+</div>
 <div class="callout note"><div class="callout-title">📝 Note: two slightly different descriptions</div><p>The method page (p. 37) describes the allowed values as NORMAL = "basic map with roads", SATELLITE = "satellite view with roads", TERRAIN = "terrain view without roads". The constant table (pp. 19, 36) says SATELLITE = "<b>no labels</b>" and HYBRID = satellite + major streets. For the exam, use the constant table: <b>hybrid</b> is the one that adds streets.</p></div>
 <p><b>Public method summary (p. 20)</b> of <code>GoogleMap</code>, grouped:</p>
 <div class="grid two">
@@ -42,11 +36,15 @@
     mMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);              // photo view, no labels
     mMap.addMarker(new MarkerOptions().position(iau).title("IAU CAMPUS"));
     mMap.moveCamera(CameraUpdateFactory.newLatLng(iau));
-}
-
-// p. 39: same marker, but HYBRID → satellite photo + street/country labels
-mMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);</code></pre>
-<p>Slide outputs: SATELLITE (pp. 21, 40) shows the Arabian Peninsula photo with only the red pin; HYBRID (p. 39) shows the same photo with labels such as "Saudi Arabia", "Iran", "Oman". (The code on p. 40 is garbled in the slide: it is just <code>mMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);</code> plus the IAU marker.)</p>
+}</code></pre>
+<figure class="fig"><img src="img/map-type-satellite.jpg" width="260" alt="Zoomed-out satellite photo of the Middle East, Caspian Sea to the Arabian Sea, with a small red marker on the Gulf coast and no labels"><figcaption>Output of the p. 21 code: <code>SATELLITE</code>, no labels.</figcaption></figure>
+<pre><code class="language-java">// pp. 39–40: the same IAU marker, only the map type changes
+mMap = googleMap;
+mMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);      // p. 39 → HYBRID panel above (photo + labels)
+// mMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE); // p. 40 → SATELLITE panel above (photo only)
+LatLng iaucampus = new LatLng(26.3564625, 50.1774613);
+mMap.addMarker(new MarkerOptions().position(iaucampus).title("IAU Campus"));
+mMap.moveCamera(CameraUpdateFactory.newLatLng(iaucampus));</code></pre>
 <details class="explain"><summary>Explain simply: why pass a constant instead of the number 2</summary><div>
 <p><code>setMapType(2)</code> works, but nobody reading it knows what 2 means. <code>GoogleMap.MAP_TYPE_SATELLITE</code> is just a named label for 2, so the code reads like English. Exams sometimes ask the value (e.g. NONE = 0, HYBRID = 4), but you should always write the name in code.</p></div></details>
 

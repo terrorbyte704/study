@@ -35,7 +35,7 @@
 <line x1="190" y1="200" x2="44" y2="200" class="s-line" stroke-width="1.6" marker-end="url(#m143a)"/><circle cx="36" cy="200" r="8" fill="none" class="s-muted" stroke-width="2"/><circle cx="36" cy="200" r="4" class="f-muted"/><text x="12" y="226" font-size="10">can be GC'ed</text>
 <text x="575" y="60" font-size="10.5" class="f-muted">PENDING</text><text x="575" y="122" font-size="10.5" class="f-warn">RUNNING</text><text x="575" y="204" font-size="10.5" class="f-accent2">FINISHED</text>
 </g></svg><figcaption>Redrawn from pp. 26–27: created → <code>execute()</code> → the four steps; status goes PENDING → RUNNING → FINISHED, then the task can be garbage-collected.</figcaption></figure>
-<p>Sequence view (p. 26): the UI thread creates the AsyncTask (<b>Status: PENDING</b>) and calls <code>execute(…)</code>; while <code>onPreExecute</code> and <code>doInBackground</code> (with progress updates sent back as "UI update") run, the status is <b>RUNNING</b>; <code>onPostExecute</code> delivers the final result to the UI and the status becomes <b>FINISHED</b>.</p>
+<figure class="fig"><img src="img/asynctask-sequence-status.jpg" width="560" alt="Sequence diagram with a UI lane and a Background lane: AsyncTask created and execute() called on UI (AsyncTask.Status PENDING); onPreExecute, then doInBackground with updateProgress and onProgressUpdate sending UI updates (Status RUNNING); onPostExecute sends the result back to the UI (Status FINISHED)"><figcaption>The slide's sequence view (p. 26, PDF p. 45): <b>PENDING</b> until <code>execute()</code>, <b>RUNNING</b> through <code>doInBackground</code> with UI updates, <b>FINISHED</b> after <code>onPostExecute</code>.</figcaption></figure>
 <div class="lab" data-lab="asynctrace"></div>
 
 <h3>Code walkthrough: following the three types <span class="src">p. 33</span></h3>
@@ -70,7 +70,7 @@
         }
     }
 }</code></pre>
-<p>The slide's coloured arrows show the matching: the <b>green</b> String goes from <code>execute()</code> → the first generic type → <code>doInBackground(String... params)</code>; the <b>blue</b> Integer goes from <code>publishProgress(i)</code> → second type → <code>onProgressUpdate(Integer... values)</code>; the <b>red</b> String goes from <code>return "some string"</code> → third type → <code>onPostExecute(String result)</code>.</p>
+<figure class="fig"><img src="img/asynctask-generic-types-arrows.jpg" width="620" alt="The AsyncTaskTestActivity code with hand-drawn arrows: green from the execute(&quot;my string parameter&quot;) argument to the first generic type String and to doInBackground(String... params); blue from publishProgress(i) to the second type Integer and to onProgressUpdate(Integer... values); red from return &quot;some string&quot; to the third type String and to onPostExecute(String result)"><figcaption>The slide's arrows (p. 33, PDF p. 52): <b>green</b> = Params (String), <b>blue</b> = Progress (Integer), <b>red</b> = Result (String).</figcaption></figure>
 <details class="explain"><summary>Explain simply: what "String... params" means</summary><div>
 <p>The three dots (varargs) mean "zero or more Strings", delivered as an array. <code>execute("a")</code> gives <code>params[0] == "a"</code>; <code>execute("a", "b")</code> would also give <code>params[1] == "b"</code>. Same for <code>Integer... values</code> in <code>onProgressUpdate</code>: <code>publishProgress(40)</code> arrives as <code>values[0] == 40</code>.</p></div></details>
 

@@ -36,6 +36,7 @@
             .title("IAU Campus"));                               //   …with this title (shown when tapped)
     mMap.moveCamera(CameraUpdateFactory.newLatLng(iaucampus));   // center the view on the point (no animation)
 }</code></pre>
+<figure class="fig"><img src="img/iau-marker-normal.jpg" width="340" alt="Normal road map of the Middle East with a red marker on the Gulf coast at Dammam and the label IAU Campus above it; Saudi Arabia, Iran, Oman, Yemen, Egypt and Syria are labelled"><figcaption>Output of this code: the red marker at IAU with its title <b>IAU Campus</b> (p. 12).</figcaption></figure>
 <details class="explain"><summary>Explain simply: MarkerOptions and the "chained dots"</summary><div>
 <p><code>MarkerOptions</code> is a <b>recipe card</b> for a pin. Each method (<code>.position()</code>, <code>.title()</code>…) writes one line on the card and returns the same card, so you can keep adding dots in one statement. <code>addMarker(card)</code> then hands the finished recipe to the map, which draws the pin. <code>CameraUpdateFactory.newLatLng(point)</code> builds a "move here" instruction; <code>moveCamera</code> jumps there instantly.</p></div></details>
 
@@ -66,7 +67,7 @@ mMap.[[moveCamera]](CameraUpdateFactory.newLatLng(riyadh));</pre>
         .position(iaucampus)
         .title("IAU Campus")
         .snippet("CCSIT"));   // snippet() displays more data over the marker when it's tapped</code></pre>
-<p>When the user taps the marker, the info window shows the <b>title</b> in bold and the <b>snippet</b> underneath (here "CCSIT"). Note: the slide's comment still says "Add a marker in <i>Sydney</i>", left over from the template; the code really marks IAU.</p>
+<figure class="fig"><img src="img/iau-marker-snippet.jpg" width="250" alt="Red marker at IAU with an info window above it: IAU Campus in bold on the first line and CCSIT in grey on the second line"><figcaption>Tapped marker: <b>title</b> on top, <b>snippet</b> ("CCSIT") underneath (p. 13).</figcaption></figure>
 
 <h3>Multiple markers <span class="src">p. 14</span></h3>
 <p>Just call <code>addMarker</code> once per marker. Here the <code>googleMap</code> parameter is used directly (same object as <code>mMap</code>):</p>
@@ -76,6 +77,7 @@ mMap.[[moveCamera]](CameraUpdateFactory.newLatLng(riyadh));</pre>
 googleMap.addMarker(new MarkerOptions()
         .position(new LatLng(37.3092293, -122.1136845))
         .title("Apple"));                                      // a second, independent marker</code></pre>
+<figure class="fig"><img src="img/multiple-markers.jpg" width="300" alt="Road map of the San Francisco Bay Area with two red markers; the upper one near Redwood City shows the info window Facebook / Facebook HQ: Menlo Park, the lower one near Mountain View is Apple"><figcaption>Two <code>addMarker</code> calls = two pins; Facebook's info window shows its snippet (p. 14).</figcaption></figure>
 <p>Negative longitude (−122.24) = <b>west</b> of Greenwich: these are in California.</p>
 
 <h3>Changing the marker colour <span class="src">p. 15</span></h3>
@@ -84,7 +86,8 @@ googleMap.addMarker(new MarkerOptions()
         .title("LinkedIn")
         .icon(BitmapDescriptorFactory.defaultMarker(      // the normal pin shape…
                 BitmapDescriptorFactory.HUE_GREEN)));     // …tinted green instead of red</code></pre>
-<p>Default markers are <b>red</b>. <code>.icon(...)</code> sets the marker image; <code>BitmapDescriptorFactory.defaultMarker(hue)</code> returns the default pin in another colour (hue constant such as <code>HUE_GREEN</code>). On p. 15 LinkedIn is green while Facebook and Apple stay red.</p>
+<p>Default markers are <b>red</b>. <code>.icon(...)</code> sets the marker image; <code>BitmapDescriptorFactory.defaultMarker(hue)</code> returns the default pin in another colour (hue constant such as <code>HUE_GREEN</code>).</p>
+<figure class="fig"><img src="img/green-marker.jpg" width="260" alt="Bay Area road map with three markers: a green one (LinkedIn, Mountain View area) and two red ones (Facebook near Redwood City and Apple)"><figcaption>Only the marker with <code>.icon(...HUE_GREEN)</code> turns green; the others keep the default red (p. 15).</figcaption></figure>
 
 <pre class="codefill" data-title="Quick practice: a green marker with a snippet">googleMap.addMarker(new MarkerOptions()
         .position(new LatLng(26.3564625, 50.1774613))
@@ -103,7 +106,8 @@ googleMap.addMarker(new MarkerOptions()
         .radius(1000)                                      // 1000 meters = 1 km
         .strokeColor(Color.RED)                            // red outline
         .fillColor(Color.GREEN));                          // green inside</code></pre>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes (find the error)</div><ul><li>The slide's version writes <code>.strokeColor(Color.RED),</code> with a <b>comma</b> before <code>.fillColor</code>: that is a <b>syntax error</b>. Method chaining uses dots only; fixed above.</li><li>Radius is in <b>meters</b>, not kilometres or pixels: <code>.radius(5000)</code> = 5 km.</li></ul></div>
+<figure class="fig"><img src="img/circle-red-stroke-green-fill.jpg" width="320" alt="Road map of Dammam with a small circle at IAU: solid green inside, thick red outline"><figcaption>Output: green fill, red outline, 1 km radius around IAU (p. 16).</figcaption></figure>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes (find the error)</div><ul><li>Writing <code>.strokeColor(Color.RED),</code> with a <b>comma</b> before <code>.fillColor</code> is a <b>syntax error</b>. Method chaining uses dots only.</li><li>Radius is in <b>meters</b>, not kilometres or pixels: <code>.radius(5000)</code> = 5 km.</li></ul></div>
 
 <h3>clear(): remove everything <span class="src">p. 17</span></h3>
 <pre><code class="language-java">Circle circle = mMap.addCircle(new CircleOptions()
@@ -112,5 +116,6 @@ googleMap.addMarker(new MarkerOptions()
         .strokeColor(Color.BLUE)
         .fillColor(Color.GREEN));
 mMap.clear();                            // removes EVERYTHING drawn on the map → circle disappears</code></pre>
-<p><code>clear()</code> removes all markers, circles and other shapes from the map. Output: an ordinary map with <b>no circle</b>, because it was removed right after being added.</p>
+<p><code>clear()</code> removes all markers, circles and other shapes from the map.</p>
+<figure class="fig"><img src="img/after-clear.jpg" width="300" alt="Road map of Dammam and Al Khobar (Imam Abdulrahman Bin Faisal University, King Fahd University of Petroleum and Minerals) with no circle and no marker on it"><figcaption>Output: the plain map, <b>no circle</b>: it was removed right after being added (p. 17).</figcaption></figure>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Past finals give map code and ask you to <b>comment each line</b> or "what is the output". Know: <code>new LatLng(lat, lng)</code> = the coordinates; <code>addMarker(new MarkerOptions().position(..).title(..))</code> = puts a marker with a title at those coordinates; <code>.snippet()</code> = extra text when tapped; <code>moveCamera(CameraUpdateFactory.newLatLng(..))</code> = centers the view there; <code>addCircle</code> radius in meters; <code>clear()</code> wipes everything.</p></div>

@@ -8,6 +8,7 @@
 <tr><td><b>ConstraintLayout</b></td><td><b>Flat view hierarchy</b> (no nested view groups).</td></tr>
 <tr><td>GridLayout, …</td><td>Other containers.</td></tr>
 </tbody></table>
+<figure class="fig"><img src="img/layout-samples-linear-relative-table.jpg" alt="Three emulator screens: Hello LinearLayout with four coloured columns red, green, blue, yellow above four text rows row one to row four; Hello RelativeLayout with a Type here text box and Cancel and OK buttons aligned under its right edge; Hello TableLayout with menu-like rows Open, Save, Save As, Import, Export, Quit and shortcut keys in a right column"><figcaption>Sample screens (p. 9): <b>LinearLayout</b> (children in a row/column), <b>RelativeLayout</b> (OK and Cancel placed relative to the text box), <b>TableLayout</b> (rows and columns).</figcaption></figure>
 
 <h3>LinearLayout: a box model <span class="src">p. 20</span></h3>
 <p>All elements are displayed in a linear fashion: widgets are lined up in a <b>column or row, one after the next</b>. Besides its contents, you control <b>five main areas</b>:</p>
@@ -30,9 +31,17 @@
 <li>Indicates whether the LinearLayout is a <b>row (HORIZONTAL)</b> or a <b>column (VERTICAL)</b>.</li>
 <li>XML: <code>android:orientation="horizontal"</code> or <code>"vertical"</code>. At runtime: <code>setOrientation()</code>.</li>
 </ul>
+<div class="fig-row">
+<figure class="fig"><img src="img/linear-vertical.jpg" alt="Emulator screen with a vertical arrow: the User Name label, the maria macarena text box and the Go button are stacked one under another" width="240"><figcaption>vertical (p. 23): stacked in a column.</figcaption></figure>
+<figure class="fig"><img src="img/linear-horizontal.jpg" alt="Emulator screen with a horizontal arrow: the User Name label, the maria macarena text box and the Go button sit side by side in one row" width="240"><figcaption>horizontal (p. 24): side by side in one row.</figcaption></figure>
+</div>
 
 <h3>2. Fill model <span class="src">pp. 25–29</span></h3>
 <p>Widgets have a "natural" size based on their text. When their combined size does not match the screen width, what happens to the remaining space? Every widget in a LinearLayout <b>must supply</b> <code>android:layout_width</code> and <code>android:layout_height</code>:</p>
+<div class="fig-row">
+<figure class="fig"><img src="img/fill-model-natural-size.jpg" alt="Emulator screen where User Name, an empty text box and the Go button are only as wide as their content, with the rest of the row marked empty screen space" width="320"><figcaption>Natural sizes (p. 26): the rest of the row is <b>empty screen space</b>.</figcaption></figure>
+<figure class="fig"><img src="img/fill-model-match-parent.jpg" alt="Emulator screen where the User Name label and the text box stretch across the entire row (240 px on G1) while the Go button is a fixed 125 px wide" width="220"><figcaption>After the XML below (p. 28): label and EditText use the <b>entire row</b>; Go is a fixed <b>125 px</b>.</figcaption></figure>
+</div>
 <table class="compare"><thead><tr><th>Value</th><th>Effect</th><th>Slide example</th></tr></thead><tbody>
 <tr><td><code>match_parent</code> (old name <code>fill_parent</code>)</td><td>Use all of the row/column of the parent</td><td>TextView "User Name", EditText</td></tr>
 <tr><td><code>wrap_content</code></td><td>Only as big as its natural content</td><td>heights of the widgets</td></tr>
@@ -51,6 +60,7 @@
 
 <h3>3. Weight <span class="src">pp. 30–31</span></h3>
 <p><code>android:layout_weight</code> (1, 2, 3, …) <b>proportionally assigns the free space</b> to widgets. In the slide example the TextView and Button have weight <b>1</b> and the EditText weight <b>2</b>, so the EditText receives twice as much of the free space as each of the others.</p>
+<figure class="fig"><img src="img/linear-weight-1-2-1.jpg" alt="Emulator screen in which the User Name label, the EditText and the Go button share the vertical free space; the EditText is the tallest and is labelled Takes 2/(1+1+2) of the free space" width="460"><figcaption>Weights 1 / 2 / 1 (p. 31): the EditText <b>takes 2/(1+1+2)</b> of the free space.</figcaption></figure>
 <div class="worked"><div class="worked-title">🧮 Worked example: sharing free space by weight</div>
 <ol class="steps"><li><b>Given:</b> 400 px of free space; weights TextView = 1, EditText = 2, Button = 1.</li>
 <li><b>Total weight:</b> $1 + 2 + 1 = 4$.</li>
@@ -60,11 +70,16 @@
 
 <h3>4. Gravity <span class="src">pp. 32–33</span></h3>
 <p>Indicates how a control <b>aligns</b> on the screen. By default widgets are <b>left- and top-aligned</b>. Use <code>android:layout_gravity="…"</code> with left, center, right, top, bottom…</p>
+<figure class="fig"><img src="img/linear-gravity-right.jpg" alt="Emulator screen where the Go button sits at the right edge under the text box, with an arrow labelled Button has right gravity" width="360"><figcaption><code>android:layout_gravity="right"</code> on the Go button (p. 33).</figcaption></figure>
 <details class="explain"><summary>Explain simply: layout_gravity vs gravity</summary><div>
 <p><code>android:layout_gravity</code> moves the <b>whole widget</b> inside its parent (the box itself goes to the center). <code>android:gravity</code> (used on p. 38) moves the <b>content inside</b> the widget (the text is centered within its own box).</p></div></details>
 
 <h3>5. Padding <span class="src">pp. 34–36</span></h3>
 <p>By default widgets are tightly packed. <code>android:padding</code> (or <code>setPadding()</code> at runtime) sets the space between the boundaries of the widget's "cell" and the actual widget contents, like <b>margins in a word-processing document</b>. Example: the EditText given <b>30px</b> of padding all around.</p>
+<div class="fig-row">
+<figure class="fig"><img src="img/padding-widget-cell.jpg" alt="Diagram of a widget inside a dashed widget cell, with paddingTop, paddingBottom, paddingLeft and paddingRight marking the gaps between the widget and the cell border" width="340"><figcaption>Padding = gap between the widget and its <b>cell</b> border (p. 35).</figcaption></figure>
+<figure class="fig"><img src="img/padding-30px-before-after.jpg" alt="Two emulator screens side by side: on the left the maria macarena text box has no padding; on the right the same text box has 30px padding and is visibly taller with space around the text" width="340"><figcaption>Before / after <code>android:padding="30px"</code> on the EditText (p. 36).</figcaption></figure>
+</div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li><b>Padding</b> = space <i>inside</i> a widget's cell; <b>margin</b> (<code>layout_marginBottom</code>) = space <i>outside</i>, between widgets.</li><li>Weight shares only the <b>free/remaining</b> space, not the whole screen.</li></ul></div>
 
 <pre class="codefill" data-title="Quick practice: a row that shares its free space">&lt;LinearLayout android:[[orientation]]="horizontal"
@@ -76,4 +91,8 @@
 &lt;/LinearLayout&gt;</pre>
 <h3>Nested LinearLayouts <span class="src">pp. 37–39</span></h3>
 <p>A vertical parent (Email label, EditText, Login button) contains a <b>horizontal child</b> LinearLayout with "Home" and "About", each <code>layout_weight="1"</code> and <code>gravity="center"</code>, so they split the row equally. The Sudoku example nests a vertical layout (title + Continue + Exit buttons) inside a horizontal one and takes its texts from <code>strings.xml</code> via <code>@string/main_title</code>, <code>@string/continue_label</code>…</p>
+<div class="fig-row">
+<figure class="fig"><img src="img/nested-linear-diagram.jpg" alt="Sketch of a parent LinearLayout with android:orientation vertical containing, near the bottom, a child LinearLayout with android:orientation horizontal" width="340"><figcaption>A horizontal child inside a vertical parent (p. 37).</figcaption></figure>
+<figure class="fig"><img src="img/nested-linear-sudoku.jpg" alt="Sudoku app screen: title Android Sudoku and four stacked buttons Continue, New Game, About and Exit, with arrows from the XML pointing at the title and the Continue button" width="220"><figcaption>Sudoku menu (p. 39): title + Continue, New Game, About, Exit, texts from <code>strings.xml</code>.</figcaption></figure>
+</div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Know the five LinearLayout controls by name, and be ready to predict a screen from XML (which widget is wider with weights 1–2–1, what <code>wrap_content</code> does).</p></div>

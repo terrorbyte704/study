@@ -10,8 +10,9 @@ while (System.currentTimeMillis() &lt; endTime) {
     }
 }</code></pre>
 <ul>
-<li>If this loop runs in an event handler on the <b>main thread</b>, the UI is frozen for <b>20 seconds</b>: far past the <b>5-second</b> input limit, so the user gets the <b>"Unresponsive"</b> / ANR dialog ("Activity … is not responding", with <b>Force close</b> and <b>Wait</b>) shown on PDF p. 14.</li>
+<li>If this loop runs in an event handler on the <b>main thread</b>, the UI is frozen for <b>20 seconds</b>: far past the <b>5-second</b> input limit, so the user gets the <b>"Unresponsive"</b> / ANR dialog.</li>
 </ul>
+<figure class="fig"><img src="img/not-responding-force-close.jpg" width="250" alt="Emulator screen of the ThreadNeed app with a Sorry! dialog: Activity ThreadNeed (in application ThreadNeed) is not responding, buttons Force close and Wait"><figcaption>"Unresponsive exception": <i>Activity ThreadNeed … is not responding</i> with <b>Force close</b> / <b>Wait</b> (PDF p. 14).</figcaption></figure>
 
 <h3>Typical design guidelines <span class="src">PDF p. 15</span></h3>
 <table class="compare"><thead><tr><th>Guideline</th><th>Examples from the slide</th></tr></thead><tbody>
@@ -67,7 +68,7 @@ while (System.currentTimeMillis() &lt; endTime) {
 <ul>
 <li><b>Problem:</b> the background thread and the UI thread run <b>concurrently</b> and may have <b>race conditions</b> if they modify the UI simultaneously (e.g. the UI switches to a different orientation while the worker is writing to a view).</li>
 <li>Concurrency bugs are "a major sin of programming".</li>
-<li><b>Is the Android UI thread-safe? No.</b> The main thread has control of the UI; another thread that is doing long/blocking operations must not update it directly. "Fortunately Android has a good solution for this problem" (message passing, 14.5).</li>
+<li><b>Is the Android UI thread-safe? No.</b> The main thread has control of the UI; another thread that is doing long/blocking operations must not update it directly. "Fortunately Android has a good solution for this problem" (message passing, 14.5).<figure class="fig"><img src="img/ui-thread-not-safe.jpg" width="460" alt="Two red boxes: Main thread who has control on UI, and Other thread who is doing long/blocking operations; an arrow labelled Create goes from main to other, and an arrow labelled Update UI goes back from the other thread to the main thread"><figcaption>The main thread <b>creates</b> the worker; the worker wants to <b>update the UI</b> back on the main thread (PDF p. 23).</figcaption></figure></li>
 <li>If a worker thread touches a view anyway, the app crashes with:</li>
 </ul>
 <pre><code>FATAL EXCEPTION: Thread-10 android.view.ViewRoot$CalledFromWrongThreadException:
@@ -77,6 +78,7 @@ Only the original thread that created a view hierarchy can touch its views.
     at android.widget.TextView.setText(TextView.java:2724)
     ...
     at java.lang.Thread.run(Thread.java:1019)</code></pre>
+<figure class="fig"><img src="img/stopped-unexpectedly.jpg" width="240" alt="Emulator home screen behind a Sorry! dialog: The application ThreadNeed (process com.modonat.threadNeed) has stopped unexpectedly. Please try again. Force close button"><figcaption>What the user sees after that exception: <i>ThreadNeed has stopped unexpectedly</i> (PDF p. 32).</figcaption></figure>
 <ul>
 <li>Read the stack trace bottom-up: <code>Thread.run</code> (a worker thread) → <code>TextView.setText</code> → <code>ViewRoot.checkThread</code> throws, because the calling thread is not the one that created the views.</li>
 <li>The resulting dialog (PDF p. 32): "The application … has stopped unexpectedly. Please try again." with <b>Force close</b>. Compare with the ANR dialog on p. 14, which offers <b>Force close</b> and <b>Wait</b>.</li>
