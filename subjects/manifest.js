@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-27T13:21",
+ "built": "2026-12-27T16:37",
  "subjects": [
   {
    "id": "data-mining",
@@ -1727,7 +1727,7 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "8f7f74de",
+     "v": "7d3a001a",
      "subs": [
       {
        "id": "8.1",
@@ -2009,7 +2009,7 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "b78f4c9b",
+     "v": "f2b653df",
      "subs": [
       {
        "id": "15.1",
@@ -2051,7 +2051,7 @@ window.SH_MANIFEST={
      "rv": true
     }
    ],
-   "fr": "024b9427"
+   "fr": "43799782"
   },
   {
    "id": "parallel",
@@ -2800,5 +2800,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "a23f2c7e"
+ "v": "86030a7b"
 };
