@@ -27,6 +27,15 @@
 <li>There is an <b>implied barrier at the end</b> of a parallel section; <b>only the master</b> continues past it.</li>
 </ul>
 
+<details class="explain"><summary>Explain simply: fork, join, implicit barrier and "spin waiting" in one story</summary><div>
+<p>A manager (the <b>master thread</b>) runs the office alone. A big job arrives: the manager calls in helpers (<b>fork</b>, a team is created). Each helper works; whoever is done waits at the door until everyone is done (<b>implicit barrier</b>). Then the helpers step back and only the manager carries on (<b>join</b>). The helpers don't go home; they wait in the break room, ready for the next job (<b>worker threads spin waiting</b> on the next fork, i.e. they stay alive and keep checking for new work).</p>
+<p>Tiny trace with 3 threads:</p>
+<pre><code class="language-text">"Starting…"                ← master only (serial)
+fork: T0 T1 T2 each print   ← 3 lines, any order
+implicit barrier, join
+"Back to serial…"          ← master only, always after all 3</code></pre>
+<p><b>In exam words:</b> the master thread forks a team at a parallel region; at its end the team synchronizes (<b>implicit barrier</b>) and <b>only the master continues</b>.</p>
+</div></details>
 <h3>Fork-join in code <span class="src">p. 39</span></h3>
 <pre><code class="language-c">printf("Starting execution by master thread\n");             // serial
 #pragma omp parallel num_threads(3)                          // fork: 3 threads
@@ -97,6 +106,14 @@ printf("Final serial execution by master thread\n");</code></pre>
 }</code></pre>
 <p><span class="src">p. 44</span> <code>omp_set_num_threads(4)</code> creates a pool of 4 threads; the first region uses them; the <b>same 4 threads are reused</b> in the second region, avoiding the overhead of creating new threads. Output: 4 + 4 = 8 lines.</p>
 
+<details class="explain"><summary>Explain simply: why reuse threads, and what is a context switch?</summary><div>
+<p>A taxi company keeps its cars instead of buying a new car for every trip and scrapping it afterwards. A <b>thread pool</b> keeps its threads the same way.</p>
+<p>Made-up numbers: if creating and destroying one thread cost 50 microseconds, a program with 1,000 parallel regions of 4 threads would waste</p>
+<div class="math-line">$$ 1000 \times 4 \times 50 \ \mu s = 200{,}000 \ \mu s = 0.2 \text{ s} $$</div>
+<p>With a pool the 4 threads are created once: about $4 \times 50 = 200$ microseconds in total.</p>
+<p>A <b>context switch</b> is the core putting one thread aside and picking up another. It must <b>save</b> where the first thread was (its state) and <b>load</b> the other one's, like a cook switching recipes who has to note the current step and find the other recipe's page. 8 threads on 4 cores = each core keeps switching between 2 threads; each switch is pure overhead.</p>
+<p><b>In exam words:</b> a thread pool creates threads <b>once and reuses</b> them; <b>excess threads degrade performance</b> through memory and context-switch overhead.</p>
+</div></details>
 <h3>Nested parallelism <span class="src">pp. 45–46</span></h3>
 <ul>
 <li><b>What:</b> threads created in a parallel region can spawn more threads → <b>parallel regions inside parallel regions</b>.</li>
@@ -130,6 +147,22 @@ Outer thread: 1
 <p><span class="src">p. 47</span> Inner IDs restart at 0 in every inner team. Lines: $2$ outer $+ 2 \times 2 = 4$ inner $= 6$.</p>
 <figure class="fig"><svg viewBox="66 1 397 218" width="397" role="img" aria-label="Nested fork: the master forks outer threads 0 and 1; each outer thread forks inner threads 0 and 1"><defs><marker id="g248f5em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker><marker id="g248f5eg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-accent"/></marker></defs><line x1="245.9" y1="39.4" x2="156.6" y2="98.9" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="274.1" y1="39.4" x2="363.4" y2="98.9" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="131.7" y1="124.8" x2="104.8" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="148.3" y1="124.8" x2="175.2" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="371.7" y1="124.8" x2="344.8" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="388.3" y1="124.8" x2="415.2" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><circle cx="260" cy="30" r="17" class="f-card"/><circle cx="260" cy="30" r="17" class="s-line" stroke-width="2"/><text x="260" y="35" text-anchor="middle" font-size="13" font-weight="700">M</text><circle cx="140" cy="110" r="17" class="f-card"/><circle cx="140" cy="110" r="17" class="s-line" stroke-width="2"/><text x="140" y="115" text-anchor="middle" font-size="13" font-weight="700">T0</text><circle cx="380" cy="110" r="17" class="f-card"/><circle cx="380" cy="110" r="17" class="s-line" stroke-width="2"/><text x="380" y="115" text-anchor="middle" font-size="13" font-weight="700">T1</text><circle cx="95" cy="190" r="17" class="f-card"/><circle cx="95" cy="190" r="17" class="s-line" stroke-width="2"/><text x="95" y="195" text-anchor="middle" font-size="13" font-weight="700">0</text><circle cx="185" cy="190" r="17" class="f-card"/><circle cx="185" cy="190" r="17" class="s-line" stroke-width="2"/><text x="185" y="195" text-anchor="middle" font-size="13" font-weight="700">1</text><circle cx="335" cy="190" r="17" class="f-card"/><circle cx="335" cy="190" r="17" class="s-line" stroke-width="2"/><text x="335" y="195" text-anchor="middle" font-size="13" font-weight="700">0</text><circle cx="425" cy="190" r="17" class="f-card"/><circle cx="425" cy="190" r="17" class="s-line" stroke-width="2"/><text x="425" y="195" text-anchor="middle" font-size="13" font-weight="700">1</text><text x="290" y="34" text-anchor="start" font-size="11" class="t-muted">master forks the outer team</text><text x="260" y="114" text-anchor="middle" font-size="11" class="t-muted">each outer thread forks again</text><text x="260" y="194" text-anchor="middle" font-size="11" class="t-muted">IDs restart at 0</text></svg><figcaption>Two levels of fork and join: 2 outer × 2 inner = 4 inner threads (each inner team joins, then the outer team joins).</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: how nested teams multiply (outer 3 × inner 2)</summary><div>
+<pre><code class="language-c">omp_set_nested(1);
+#pragma omp parallel num_threads(3)        // outer team: 3
+{
+    printf("Outer\n");
+    #pragma omp parallel num_threads(2)    // each outer thread forks 2
+    printf(" Inner\n");
+}</code></pre>
+<table class="compare"><thead><tr><th>Line</th><th>Nesting on</th><th>Nesting off</th></tr></thead><tbody>
+<tr><td>Outer</td><td>3</td><td>3</td></tr>
+<tr><td>Inner</td><td>$3 \times 2 = 6$</td><td>3 (each outer thread runs the inner region alone)</td></tr>
+<tr><td>Total</td><td>9</td><td>6</td></tr>
+</tbody></table>
+<p>Inner thread IDs restart at 0 in each inner team: every outer thread sees inner threads 0 and 1.</p>
+<p><b>In exam words:</b> nested parallelism = parallel regions inside parallel regions, enabled with <code>omp_set_nested(1)</code>; outer $a$ × inner $b$ threads.</p>
+</div></details>
 <h3>Performance considerations and use cases <span class="src">p. 48</span></h3>
 <div class="grid two">
 <div class="tile"><h4>Cautions</h4><ul>
@@ -142,6 +175,15 @@ Outer thread: 1
 <li><b>QuickSort</b>: each recursive call spawns a new set of parallel tasks.</li>
 <li><b>Simulations</b> with multiple levels of subsystems (e.g. physics).</li></ul></div>
 </div>
+<details class="explain"><summary>Explain simply: why do more threads eventually make a program slower?</summary><div>
+<p>Adding cooks to a small kitchen helps until they start bumping into each other. With 8 cores (made-up example):</p>
+<ul>
+<li><b>8 threads</b> (1 per core): every thread has its own core, no switching.</li>
+<li><b>16 threads</b> (2 per core): cores keep switching; same work plus switch cost.</li>
+<li><b>Nested 8 × 8 = 64 threads</b> (8 per core): many switches, threads compete for memory, more joins to wait at.</li>
+</ul>
+<p><b>In exam words:</b> too many threads (especially nested) give <b>diminishing returns</b> from context switching and resource contention; use nested parallelism <b>only when necessary</b>.</p>
+</div></details>
 <div class="lab" data-lab="omplines"></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>T/F: "There is an implied barrier at the end of a parallel region" (True); "after the region all threads continue" (False — only the master); "a thread pool creates new threads for every parallel region" (False — it reuses them); "more threads always means more speed" (False — context switches). Count-the-output questions for fork-join and nested regions.</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>

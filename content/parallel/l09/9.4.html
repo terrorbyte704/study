@@ -7,6 +7,17 @@
 <div class="tile"><h4>Reduce bugs</h4><p>no variable is silently shared by accident.</p></div>
 <div class="tile"><h4>Improve clarity</h4><p>a reader sees each variable's role in the pragma.</p></div>
 </div>
+<details class="explain"><summary>Explain simply: what does "default(none)" actually change?</summary><div>
+<p>Normally OpenMP guesses for you: outside → shared, inside → private. <code>default(none)</code> means "<b>no guessing</b>". It is like a teacher who refuses to mark an answer unless you label every box. If you forget a label, the compiler stops with an error instead of quietly sharing the variable.</p>
+<pre><code class="language-c">int sum = 0;
+#pragma omp parallel for default(none)            // error: sum and A not labelled
+for (int i = 0; i &lt; N; i++) sum += A[i];
+
+#pragma omp parallel for default(none) shared(A) reduction(+:sum)   // OK
+for (int i = 0; i &lt; N; i++) sum += A[i];</code></pre>
+<p>(Here <code>N</code> stands for a <code>const</code> value, which needs no label; see p. 15 below.)</p>
+<p><b>In exam words:</b> default(none) forces the programmer to <b>explicitly specify the data-sharing attribute of every variable</b>, which makes you consider each variable's usage, reduces bugs and improves clarity.</p></div></details>
+
 
 <h3>default(none) example vs no default <span class="src">p. 14</span></h3>
 <div class="grid two">
@@ -33,6 +44,14 @@ printf("Final value of b: %d\n", b);
 <li>The <b>first example</b> is clear and safe: <code>default(none)</code> forces explicit data-sharing specifications, and <code>reduction(+:b)</code> makes the sum race-free.</li>
 <li>In the <b>second example</b> the programmer never said whether <code>b</code> is shared or private, so it is shared by default → <b>race condition</b>, and since <code>b</code> is uninitialized the result is <b>undefined</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: the two separate bugs in the second example</summary><div>
+<p><b>Bug 1: no starting value.</b> <code>int b;</code> holds garbage. If the garbage happens to be 1000, then even a perfect loop prints 1000 + 95 = 1095 instead of 95.</p>
+<p><b>Bug 2: race.</b> <code>b</code> is silently shared, so threads overwrite each other's additions. Example of one lost addition:</p>
+<pre><code>T0: reads b = 50    T1: reads b = 50
+T0: writes 50 + 7   T1: writes 50 + 12 = 62   ← the + 7 (a + i with i = 2) is lost</code></pre>
+<p>Together: a random start plus random losses → "unpredictable results". The first example fixes both: <code>b = 0</code> and <code>reduction(+:b)</code>.</p>
+<p><b>In exam words:</b> without explicit attributes, <code>b</code> is shared by default → race condition; being uninitialized, the result is undefined. <code>default(none)</code> would have forced the programmer to decide.</p></div></details>
+
 <div class="worked"><div class="worked-title">🧮 Worked example: value printed by the first example</div>
 <ol class="steps"><li><b>Given:</b> <code>n = 10</code>, <code>a = 5</code>, <code>b = 0</code>; each iteration adds <code>a + i</code>.</li>
 <li><b>Formula:</b><div class="math-line">$$ b = \sum_{i=0}^{9} (5 + i) = 10 \times 5 + (0 + 1 + \dots + 9) $$</div></li>
@@ -63,6 +82,14 @@ for (int i = 0; i &lt; n; i++) {
 <li><b>Constant variables are implicitly shared</b> because they <b>cannot be modified</b>, so there is no race risk and <b>no need to create private copies</b>.</li>
 <li>You may <b>omit const variables from the shared clause</b>: their attribute is determined automatically. The code is simpler, compiles correctly, and keeps the benefits of <code>default(none)</code> for the other variables.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why can a const variable be shared without any danger?</summary><div>
+<p>A <code>const</code> variable is like a notice printed on the classroom wall: everyone can read it at the same time, and nobody can change it. Races only happen when someone <b>writes</b> to shared data, so a value that can never be written can never race.</p>
+<pre><code class="language-c">const int a = 7;
+a = 8;          // compile error: a const cannot be modified
+int b = a + i;  // reading a from many threads at once is always safe</code></pre>
+<p>Making a private copy of it for each thread would just waste memory: every copy would hold the same 7.</p>
+<p><b>In exam words:</b> constant variables are <b>implicitly shared</b> because they cannot be modified; there is no race risk and no need for private copies, so they may be omitted from <code>shared(…)</code> under <code>default(none)</code>.</p></div></details>
+
 <figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="Decision flow for a variable under default(none): const means automatically shared; otherwise list it as shared, private, firstprivate, lastprivate or reduction">
 <g font-size="12">
 <rect x="20" y="60" width="140" height="40" rx="6" class="f-card"/><rect x="20" y="60" width="140" height="40" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="90" y="85" text-anchor="middle">variable in region</text>

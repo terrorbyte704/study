@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-28T15:26",
+ "built": "2026-12-28T17:12",
  "subjects": [
   {
    "id": "data-mining",
@@ -2149,7 +2149,7 @@ window.SH_MANIFEST={
      "title": "Why Parallel Computing?",
      "inExam": true,
      "built": true,
-     "v": "39644177",
+     "v": "b43e1e20",
      "subs": [
       {
        "id": "1.1",
@@ -2197,7 +2197,7 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "d9c2a33b",
+     "v": "21c7799f",
      "subs": [
       {
        "id": "2.1",
@@ -2252,7 +2252,7 @@ window.SH_MANIFEST={
      "title": "More on Introduction",
      "inExam": true,
      "built": true,
-     "v": "197328a7",
+     "v": "fef05bcf",
      "subs": [
       {
        "id": "3.1",
@@ -2309,7 +2309,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "d7f4a58c",
+     "v": "a0447e10",
      "subs": [
       {
        "id": "4.1",
@@ -2373,7 +2373,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "9b2befae",
+     "v": "58254240",
      "subs": [
       {
        "id": "5.1",
@@ -2429,7 +2429,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "7a2a8756",
+     "v": "dd265b83",
      "subs": [
       {
        "id": "6.1",
@@ -2496,7 +2496,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "51f985aa",
+     "v": "a4099662",
      "subs": [
       {
        "id": "7.1",
@@ -2537,7 +2537,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "a15594ec",
+     "v": "07859d40",
      "subs": [
       {
        "id": "8.1",
@@ -2584,7 +2584,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
      "built": true,
-     "v": "5b33e852",
+     "v": "6cebb5ae",
      "subs": [
       {
        "id": "9.1",
@@ -2630,7 +2630,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
      "built": true,
-     "v": "31375968",
+     "v": "50eab1c7",
      "subs": [
       {
        "id": "10.1",
@@ -2678,7 +2678,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "2db48423",
+     "v": "f1c7a7e4",
      "subs": [
       {
        "id": "11.1",
@@ -2727,7 +2727,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "a18c7f5d",
+     "v": "ca9dd6e3",
      "subs": [
       {
        "id": "12.1",
@@ -2802,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "0385ffe1"
+ "v": "61b0bd11"
 };

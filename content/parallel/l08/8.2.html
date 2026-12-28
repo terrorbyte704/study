@@ -1,4 +1,12 @@
 <h3>First solution: the critical section <span class="src">p. 5</span></h3>
+<dl class="defs">
+<dt>Critical section</dt><dd>A block of code that <b>only one thread at a time</b> may run. The others wait at the entrance.</dd>
+<dt>Thread contention</dt><dd>Many threads <b>competing</b> to enter the same protected place, so they spend time waiting instead of working.</dd>
+<dt>Overhead</dt><dd>Extra time spent on organising the parallel work (locking, waiting, starting threads), not on the real calculation.</dd>
+<dt>Lock</dt><dd>The "key" that a thread holds while it is inside; others cannot enter until it is released.</dd>
+<dt>Atomic / read-modify-write</dt><dd>"Atomic" = cannot be split into pieces. A read-modify-write is the 3-step "read the value, change it, write it back" done as <b>one indivisible step</b>.</dd>
+</dl>
+
 <pre><code class="language-c">#pragma omp critical
 {
     // code to be executed by one thread at a time
@@ -28,6 +36,16 @@ for (i = 0; i &lt; N; i++) {
 <text x="325" y="128" text-anchor="middle" font-size="11">any block of code: many statements OK</text>
 <text x="530" y="75" text-anchor="middle" font-size="11">waiting time =</text><text x="530" y="92" text-anchor="middle" font-size="11">contention overhead</text>
 </g></svg><figcaption>A critical section is like a single-person room: correctness is guaranteed, but threads queue at the door.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what does "only one thread at a time" look like in practice?</summary><div>
+<p>A shop with one changing room and one key. Whoever holds the key goes in; everybody else stands in line. Nobody can ever be in the room together (correct), but the line can get long (slow).</p>
+<p>With 4 threads and the loop <code>sum += array[i]</code> on <code>array = {1, 2, 3, 4}</code>:</p>
+<pre><code>T2 gets the key: sum = 0 + 3 = 3     (T0, T1, T3 wait)
+T0 gets the key: sum = 3 + 1 = 4     (T1, T3 wait)
+T3 gets the key: sum = 4 + 4 = 8     (T1 waits)
+T1 gets the key: sum = 8 + 2 = 10    → always 10, in any order</code></pre>
+<p>The order in which threads enter changes from run to run, but each one reads the latest total, so no update is lost.</p>
+<p><b>In exam words:</b> critical guarantees thread-safe execution of the whole block, at the cost of <b>overhead due to thread contention</b> when it is entered frequently.</p></div></details>
+
 
 <h3>Critical section applied to Pi <span class="src">p. 6</span></h3>
 <pre><code class="language-c">#pragma omp parallel for private(x)        // x: one copy per thread (fixes race 1)
@@ -38,6 +56,12 @@ for (i = 0; i &lt; num_steps; i++) {
 }
 pi *= step;</code></pre>
 <p><b>Output:</b> <code>Pi = 3.141592653589874</code> (correct), time <b>0.443859 s</b>: about <b>154 times slower</b> than the serial 0.002883 s, because all one million updates queue for the same lock.</p>
+<details class="explain"><summary>Explain simply: why is the correct version 154 times slower than serial?</summary><div>
+<p>The real work in each iteration is tiny (one multiply, one divide, one add). Locking and unlocking the room, and waiting in line, takes much longer than that work. And because <b>every</b> iteration needs the room, the threads end up taking turns for the whole loop: it is serial again, plus the waiting.</p>
+<div class="math-line">$$ \frac{0.443859\ \text{s}}{0.002883\ \text{s}} \approx 154 $$</div>
+<p>Analogy: 4 people fill one jar with 1,000,000 coins, but must pass a single key around before dropping each coin. One person alone, with no key, is faster.</p>
+<p><b>In exam words:</b> critical is correct but has the highest overhead; it is ideal for <b>larger blocks</b>, not for a frequently executed single update.</p></div></details>
+
 
 <h3>Second solution: atomic update <span class="src">p. 7</span></h3>
 <pre><code class="language-c">#pragma omp atomic
@@ -65,6 +89,12 @@ for (i = 0; i &lt; num_steps; i++) {
 }
 pi *= step;</code></pre>
 <p><b>Output:</b> <code>Pi = 3.141592653589860</code> (correct), time <b>0.054652 s</b>: about <b>8 times faster than critical</b>, though still slower than serial because every iteration still synchronizes on <code>pi</code>.</p>
+<details class="explain"><summary>Explain simply: why is atomic 8× faster than critical but still slower than serial?</summary><div>
+<p>Critical is a full "lock the room, do the work, unlock" ceremony. Atomic asks the processor to do the single update <code>pi += value</code> as one unbreakable step, using a special hardware instruction. Less ceremony → less time per update.</p>
+<div class="math-line">$$ \frac{0.443859}{0.054652} \approx 8.1 \qquad \frac{0.054652}{0.002883} \approx 19 $$</div>
+<p>But all threads still update the <b>same</b> <code>pi</code> one million times, so they still take turns on that one variable. That is why it remains about 19× slower than the serial loop.</p>
+<p><b>In exam words:</b> atomic minimizes locking overhead and may use optimized hardware instructions, so it is faster than critical; it is best for <b>simple increments or accumulations</b>.</p></div></details>
+
 
 <h3>atomic vs critical <span class="src">p. 9</span></h3>
 <table class="compare"><thead><tr><th></th><th><code>critical</code></th><th><code>atomic</code></th></tr></thead><tbody>
@@ -80,3 +110,17 @@ pi *= step;</code></pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Putting several statements under <code>atomic</code>: it only covers one update statement; use <code>critical</code> for a block.</li>
 <li>Believing critical is wrong or unsafe. It is correct, just slow when contended.</li></ul></div>
+<details class="explain"><summary>Explain simply: "critical locks code, atomic locks data" — what is the difference?</summary><div>
+<p><b>critical</b> locks a <b>room</b>: whatever you do inside (one line or ten lines, on any variables) happens with nobody else in the room. <b>atomic</b> locks <b>one box</b>: only the single update of one variable is protected; everything else in that line runs in parallel.</p>
+<pre><code class="language-c">// two related updates must happen together → needs critical
+#pragma omp critical
+{
+    count = count + 1;     // how many values seen
+    total = total + v;     // their sum
+}
+// one simple update of one variable → atomic is enough (and faster)
+#pragma omp atomic
+sum += v;</code></pre>
+<p>Putting <code>atomic</code> in front of the two-line block would protect only the first statement after it, not the block.</p>
+<p><b>In exam words:</b> critical can surround <b>any arbitrary block of code</b> and locks code segments; atomic covers only the <b>memory update in the next instruction</b> and locks data variables, with much lower overhead.</p></div></details>
+

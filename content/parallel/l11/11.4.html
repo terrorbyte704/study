@@ -21,6 +21,13 @@
 <ol class="steps"><li><b>Machine A:</b> 10 TFLOPS at 2,000 W → $10{,}000\ \text{GFLOPS} / 2000\ \text{W} = 5$ GFLOPS/W.</li>
 <li><b>Machine B:</b> 12 TFLOPS at 4,000 W → $12{,}000 / 4000 = 3$ GFLOPS/W.</li></ol>
 <div class="verdict">B is faster, but A is more energy-efficient (5 vs 3 GFLOPS/W).</div></div>
+<details class="explain"><summary>Explain simply: performance per watt is like kilometres per litre</summary><div>
+<p>A sports car is fast but drinks fuel; a small car is slower but goes many more kilometres per litre. Performance per watt is the "kilometres per litre" of a computer: how many calculations per second you get for each watt of electricity.</p>
+<p>FLOPS = floating-point operations per second (calculations with decimal numbers). A watt is a unit of electrical power; 1 MW = 1,000,000 W. Example with Titan's numbers (17.6 PFLOPS on 8.2 MW, Lecture 12's table):</p>
+<div class="math-line">$$ \frac{17.6 \times 10^{15}\ \text{FLOPS}}{8.2 \times 10^{6}\ \text{W}} \approx 2.1 \times 10^{9}\ \text{FLOPS/W} = 2.1\ \text{GFLOPS/W} $$</div>
+<p>Huge power bill, but still a good amount of computing per watt.</p>
+<p><b>In exam words:</b> performance per watt $=$ FLOPS ÷ power consumption (W); a system that runs faster but wastes a lot of energy might not be practical.</p></div></details>
+
 <ul><li><b>Boundary cases:</b> same FLOPS at half the power → performance per watt doubles; a faster machine whose power grows even faster has <b>lower</b> performance per watt.</li></ul>
 
 <h3>Memory bandwidth <span class="src">pp. 39–41</span></h3>
@@ -29,6 +36,13 @@
 <li>Parallel tasks are split into many smaller jobs that access memory frequently, so memory use strongly affects overall speed.</li>
 <li>If a program can't make full use of the memory bandwidth, then <b>no matter how many cores</b> you have, the system will be slower.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why more cores can't help when bandwidth is the limit</summary><div>
+<p>Memory bandwidth is the width of the road between the warehouse (RAM) and the factory (the cores). GB/s = gigabytes per second, how much data the road can carry each second.</p>
+<p>Example: a road carries 80 GB/s and each core needs 10 GB/s of data to keep working.</p>
+<div class="math-line">$$ \frac{80\ \text{GB/s}}{10\ \text{GB/s per core}} = 8 \text{ cores fully fed} $$</div>
+<p>With 16 cores, the road still only carries 80 GB/s, so each core gets 5 GB/s and spends half its time waiting for data. The extra 8 cores add almost nothing.</p>
+<p><b>In exam words:</b> memory bandwidth is the rate data moves between the processor and main memory; if a program can't use it well, adding cores does not make the system faster.</p></div></details>
+
 <figure class="fig"><svg viewBox="0 0 520 150" width="520" role="img" aria-label="Processor connected to RAM by a pipe whose width is memory bandwidth; CPU 40 to 80 GB/s versus GPU 200 to 300 GB/s">
 <rect x="20" y="45" width="110" height="60" rx="6" class="f-card s-accent" stroke-width="2"/><text x="75" y="72" text-anchor="middle" font-size="12">Processor</text><text x="75" y="88" text-anchor="middle" font-size="10">(many cores)</text>
 <rect x="390" y="45" width="110" height="60" rx="6" class="f-card s-accent2" stroke-width="2"/><text x="445" y="80" text-anchor="middle" font-size="12">Main memory (RAM)</text>

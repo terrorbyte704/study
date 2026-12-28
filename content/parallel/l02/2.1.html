@@ -48,6 +48,16 @@ mul  r1, r0, r0      ; r1 = x * x
 mul  r1, r1, r0      ; r1 = x * x * x   (numer)
 ...                  ; inner-loop arithmetic
 st   addr[r2], r0    ; store the result into result[i]</code></pre>
+<details class="explain"><summary>Explain simply: what an instruction stream is, traced for x = 2</summary><div>
+<p>A CPU cannot run C directly. The compiler rewrites each line into tiny commands that each do one thing. That list, run top to bottom, is the <b>instruction stream</b>: a recipe with very small steps. <b>Registers</b> (<code>r0</code>, <code>r1</code>, …) are tiny scratch boxes inside the core that hold the numbers being worked on.</p>
+<p>Trace the first lines for <code>x[i] = 2</code>:</p>
+<ol class="steps">
+<li><code>ld r0, addr[r1]</code>: copy <code>x[i]</code> from memory into box <code>r0</code>, so r0 = 2.</li>
+<li><code>mul r1, r0, r0</code>: r1 = 2 × 2 = 4.</li>
+<li><code>mul r1, r1, r0</code>: r1 = 4 × 2 = 8, which is $x^3$, the first <code>numer</code>.</li>
+<li>… the inner-loop arithmetic …</li>
+<li><code>st addr[r2], r0</code>: copy the final value from a register back into <code>result[i]</code> in memory.</li></ol>
+<p><b>In exam words:</b> the compiled loop body is an instruction stream: load <code>x[i]</code>, a sequence of arithmetic instructions, then store <code>result[i]</code>.</p></div></details>
 
 <h3>Execute the program on a very simple processor <span class="src">pp. 5–8</span></h3>
 <figure class="fig"><svg viewBox="0 0 560 230" width="560" role="img" aria-label="Simple processor with fetch/decode, ALU and execution context; program counter steps through ld, mul, mul">
@@ -72,6 +82,19 @@ st   addr[r2], r0    ; store the result into result[i]</code></pre>
 <dt>Execution context</dt><dd>The <b>state</b> of the running instruction stream: registers (and the PC) the instructions read and write.</dd>
 <dt>PC (program counter)</dt><dd>Points to the <b>current instruction</b>; it advances by one instruction per clock on this simple processor.</dd>
 </dl>
+<details class="explain"><summary>Explain simply: the three parts of a core, and what "one instruction per clock" means</summary><div>
+<p>Picture a clerk at a desk following a recipe card:</p>
+<ul><li><b>Fetch/Decode</b> = the clerk's eyes and brain: read the next line of the card and understand it.</li>
+<li><b>ALU</b> = the clerk's calculator: actually do the multiply or the add.</li>
+<li><b>Execution context</b> = the clerk's notepad: the numbers being worked on (registers) plus a bookmark showing which line comes next (the PC).</li></ul>
+<p>The <b>clock</b> is a metronome. On this very simple processor every tick handles exactly one line of the card:</p>
+<table class="compare"><thead><tr><th>Clock</th><th>PC points at</th><th>What happens</th></tr></thead><tbody>
+<tr><td>1</td><td><code>ld r0, addr[r1]</code></td><td>load <code>x[i]</code></td></tr>
+<tr><td>2</td><td><code>mul r1, r0, r0</code></td><td>x · x</td></tr>
+<tr><td>3</td><td><code>mul r1, r1, r0</code></td><td>x · x · x</td></tr>
+</tbody></table>
+<p>So a stream of 1,000 instructions takes 1,000 clocks: nothing overlaps.</p>
+<p><b>In exam words:</b> fetch/decode determines what instruction to run next, the ALU executes it, the execution context holds the state of the stream; the very simple processor executes one instruction per clock.</p></div></details>
 
 <h3>Superscalar processor <span class="src">p. 9</span></h3>
 <p>Recall <b>instruction-level parallelism (ILP)</b> from Lecture 1. A <b>superscalar</b> processor has <b>two fetch/decode units and two execution units</b>, so it can <b>decode and execute two instructions per clock (if possible)</b>, sharing one execution context.</p>
@@ -93,8 +116,27 @@ st   addr[r2], r0    ; store the result into result[i]</code></pre>
 </g></svg><figcaption>Two instructions per clock is only possible when they are independent. In the circled region every instruction depends on the one before it, so the second pipeline sits idle (p. 9).</figcaption></figure>
 <details class="explain"><summary>Explain simply: why the circled instructions cannot run together</summary><div>
 <p><code>mul r1, r0, r0</code> needs <code>r0</code>, which the <code>ld</code> just loaded. The next <code>mul r1, r1, r0</code> needs <code>r1</code> from the first <code>mul</code>. It is a chain: each link waits for the previous one. Having two workers does not help when the second worker has to wait for the first worker's result every time.</p></div></details>
+<details class="explain"><summary>Explain simply: when CAN a superscalar core run two instructions in one clock?</summary><div>
+<p>Two workers sharing one notepad can do two lines of the recipe in the same tick, <b>but only if neither line needs the other's answer</b>. Independent instructions inside one stream are what ILP (instruction-level parallelism) means.</p>
+<p>Compare two tiny streams of 4 instructions each:</p>
+<ul><li><b>Stream A (independent pairs):</b> <code>a = b + c</code>, <code>d = e * f</code>, <code>g = h + k</code>, <code>m = n * q</code>. No line uses another line's result.</li>
+<li><b>Stream B (dependent chain):</b> <code>r0 = x</code>, <code>r1 = r0 * r0</code>, <code>r1 = r1 * r0</code>, <code>r2 = r1 + 1</code>. Every line needs the line before.</li></ul>
+<table class="data"><thead><tr><th>Clocks</th><th>A</th><th>B</th></tr></thead><tbody>
+<tr><td>simple core</td><td>4</td><td>4</td></tr>
+<tr><td>superscalar</td><td>2</td><td>4</td></tr>
+</tbody></table>
+<p>Stream A runs two instructions per clock; stream B cannot, because each instruction waits for the one before.</p>
+<p><b>In exam words:</b> a superscalar processor decodes and executes two instructions per clock <b>if possible</b>, i.e. when ILP exists; a chain of dependent instructions has no ILP.</p></div></details>
 
 <h3>Aside: Pentium 4 <span class="src">p. 10</span></h3>
 <figure class="fig"><img src="img/pentium4.jpg" alt="Block diagram of the Intel Pentium 4: bus interface unit, instruction fetch unit and L1 instruction cache, instruction decoder with two simple and one complex decoder, branch target buffer, register alias table, reorder buffer and retirement unit, reservation station, and an execution unit with SIMD FP, floating-point, two integer and memory interface units"><figcaption>Real superscalar, out-of-order CPU (Pentium 4). Highlighted: the <b>instruction decoder</b> (3 decoders: two simple, one complex), the <b>branch target buffer</b>, the <b>reorder buffer / retirement unit</b>, the <b>retirement register file</b> and the <b>execution unit</b> with several units (SIMD FP, FPU, 2 integer, memory interface) that can work at once.</figcaption></figure>
 <p>Most of this chip's logic exists to make a <b>single instruction stream</b> run fast: decoding several instructions, predicting branches, and reordering and retiring instructions out of order.</p>
+<details class="explain"><summary>Explain simply: what all those extra Pentium 4 boxes are for</summary><div>
+<p>Almost every highlighted box exists so that <b>one</b> instruction stream never has to pause:</p>
+<ul><li><b>Several decoders:</b> read and understand several instructions per tick, so the execution units always have work.</li>
+<li><b>Branch target buffer:</b> remembers where an <code>if</code> or a loop jumped last time, so fetching can carry on before the answer is known.</li>
+<li><b>Reorder buffer / retirement unit:</b> lets independent instructions run out of order (whichever is ready first), then puts the results back in the original program order.</li>
+<li><b>Several execution units</b> (SIMD FP, FPU, 2 integer, memory): different kinds of work can happen in the same tick.</li></ul>
+<p>It is one chef with a big team of assistants preparing everything in advance, all to cook <b>one</b> recipe faster. The next sub-lesson asks: what if those transistors were spent on more chefs instead?</p>
+<p><b>In exam words:</b> the Pentium 4 is a superscalar, out-of-order core; most of its logic accelerates a single instruction stream.</p></div></details>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Know the three parts of a core (<b>fetch/decode, ALU, execution context</b>) and that a superscalar core gains nothing on a <b>chain of dependent instructions</b>: "a superscalar processor always executes two instructions per clock" is <b>false</b> (only "if possible", i.e. when ILP exists).</p></div>

@@ -12,6 +12,14 @@
 <li>Sometimes the best parallel solution is to <b>step back and devise an entirely new algorithm</b>.</li>
 </ul>
 
+<details class="explain"><summary>Explain simply: why can't a tool just turn my serial program into a parallel one?</summary><div>
+<p>A translation program sees your code line by line, like someone translating a recipe word by word. It can spot an obvious pattern, such as "do the same thing to each of 10 onions" (a loop whose iterations are independent), and split it. It cannot step back and say "this whole menu should be cooked differently".</p>
+<p>Example: a serial sum.</p>
+<pre><code class="language-c">for (i = 0; i &lt; n; i++)
+    s = s + a[i];     // each step uses the s from the step before</code></pre>
+<p>Read literally, every step needs the previous one, so a converter sees a chain it cannot split. A person who understands the <b>idea</b> rewrites it: give each core a part of the array, let each compute a <b>partial sum</b>, then add the partial sums (the "communication" pattern later in this lecture). That is the "devise an entirely new algorithm" idea.</p>
+<p><b>In exam words:</b> automatic serial-to-parallel translation is <b>very difficult</b> with <b>limited success</b>; it often gives a <b>very inefficient program</b>, and sometimes the best parallel solution is an <b>entirely new algorithm</b>.</p>
+</div></details>
 <h3>Knuth: "Premature optimization is the root of all evil" <span class="src">p. 25</span></h3>
 <p>Donald Knuth's statement means we should <b>not</b> optimize code from the beginning; instead follow a deliberate, structured, <b>incremental</b> process:</p>
 <ol>
@@ -46,6 +54,17 @@
 <details class="explain"><summary>Explain simply: profiling and hotspots</summary><div>
 <p>A profiler is like a fitness tracker for your program: it reports how long each function took. If one function eats 80% of the time, speeding it up by half saves 40% of the total, while perfecting a function that takes 1% can never save more than 1%. So you fix the big eater first, then measure again.</p></div></details>
 
+<details class="explain"><summary>Explain simply: walk once around Knuth's cycle with numbers</summary><div>
+<p>Made-up numbers for the slide's weather simulation, total runtime 100 s:</p>
+<ol>
+<li><b>Profile:</b> the profiler reports air-pressure function 80 s, reading input 15 s, printing 5 s. The 80 s function is the <b>hotspot</b>.</li>
+<li><b>Find the critical code:</b> inside it, the same value is recomputed at every grid point although it never changes (a redundant calculation).</li>
+<li><b>Optimize:</b> compute that value once, before the loop. The function drops from 80 s to 40 s → total 60 s.</li>
+<li><b>Repeat:</b> profile again. Now 40 of 60 s is still pressure, so it is still the hotspot; continue there. If reading input had become the biggest part, that would be the new target.</li>
+</ol>
+<p>Making the 5-second print function twice as fast could save at most 2.5 s. That is why you never start with parts that are not bottlenecks.</p>
+<p><b>In exam words:</b> Knuth's cycle = <b>profile</b> (gprof, perf, valgrind) → find the <b>critical code (hotspot)</b> → <b>optimize</b> → <b>repeat</b>; do not optimize parts that are not performance bottlenecks.</p>
+</div></details>
 <h3>Cache thrashing: a serial-code trap <span class="src">p. 27</span></h3>
 <p><b>Cache thrashing</b> often comes from <b>poor array access patterns</b>. In C++, the order in which you access a (multi-dimensional) array makes code either cache-friendly or cache-thrashing.</p>
 <pre><code class="language-cpp">int matrix[1024][1024];
@@ -85,6 +104,20 @@ for (int i = 0; i &lt; 1024; i++) {
 <div class="verdict">Answer: about 10× faster, with no extra cores, just a better serial access pattern.</div></div>
 <details class="explain"><summary>Explain simply: what is "thrashing"?</summary><div>
 <p>The cache is a small desk next to you; memory is a far bookshelf. When you fetch a book, the librarian brings the whole shelf section (a cache line). Reading row-first, you use every book in that section before needing another. Reading column-first, you need just one book from each section, so the desk fills up and old sections are thrown out before you use them. Constantly fetching and throwing away is thrashing.</p></div></details>
+<details class="explain"><summary>Explain simply: trace which memory cells each loop touches</summary><div>
+<p>First, the two words: the <b>cache</b> is a small, very fast memory next to the CPU; a <b>cache line</b> is a block of neighbouring memory cells that is copied into the cache together.</p>
+<p>Use a tiny 3 × 3 matrix. C++ stores it row by row, so its cells sit in memory positions 0 to 8:</p>
+<table class="data"><thead><tr><th></th><th>col 0</th><th>col 1</th><th>col 2</th></tr></thead><tbody>
+<tr><td>row 0</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>row 1</td><td>3</td><td>4</td><td>5</td></tr>
+<tr><td>row 2</td><td>6</td><td>7</td><td>8</td></tr>
+</tbody></table>
+<ul>
+<li><code>matrix[i][j]</code> with <code>j</code> changing fastest visits positions <b>0, 1, 2, 3, 4, 5, 6, 7, 8</b>: always the next-door cell, which is already in the cache line just loaded.</li>
+<li><code>matrix[j][i]</code> with <code>j</code> changing fastest visits <b>0, 3, 6, 1, 4, 7, 2, 5, 8</b>: every step jumps a whole row. With 1024 columns each jump is 1024 ints, so almost every access needs a new cache line, and older lines get thrown out before they are used again.</li>
+</ul>
+<p><b>In exam words:</b> cache thrashing comes from <b>poor array access patterns</b>; in C++ accessing <b>rows first</b> (<code>matrix[i][j]</code>) is cache-friendly, columns first is cache-unfriendly (slide: 0.123456 s vs 0.012345 s).</p>
+</div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>In C/C++, <code>matrix[i][j]</code> with <code>j</code> in the inner loop is the <b>friendly</b> one (rows first).</li>
 <li>Knuth's rule is not "never optimize": it is "don't optimize <b>prematurely</b>; profile and fix hotspots first".</li>

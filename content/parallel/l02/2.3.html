@@ -1,3 +1,16 @@
+<h3>Key words for this lesson (plain English)</h3>
+<table class="compare"><thead><tr><th>Word</th><th>Plain meaning</th></tr></thead><tbody>
+<tr><td>Instruction stream</td><td>The list of small commands (load, multiply, store…) that a core runs one after another. Think of it as a recipe.</td></tr>
+<tr><td>Fetch/Decode</td><td>The part of a core that reads the next command and works out what it means: the "teacher reading out the next step".</td></tr>
+<tr><td>ALU</td><td>Arithmetic Logic Unit: the part that actually does one calculation (add, multiply, compare): a "student with a calculator".</td></tr>
+<tr><td>Execution context</td><td>The core's notepad: its registers (tiny, very fast storage boxes inside the core) and which command comes next.</td></tr>
+<tr><td>SIMD</td><td>Single Instruction, Multiple Data: one command, carried out at the same moment by many ALUs, each on its own number.</td></tr>
+<tr><td>Lane</td><td>One ALU's slot in a SIMD operation. An 8-wide SIMD core has 8 lanes, so one instruction handles 8 numbers.</td></tr>
+<tr><td>Vector register</td><td>A wide register holding several numbers side by side: a 256-bit register holds 8 floats of 32 bits each.</td></tr>
+<tr><td>Intrinsic</td><td>A C function (e.g. <code>_mm256_mul_ps</code>) that the compiler turns directly into one vector instruction.</td></tr>
+<tr><td>Mask</td><td>A row of keep/discard switches, one per lane: "keep this lane's result" or "throw it away".</td></tr>
+<tr><td>Coherent / divergent</td><td>Coherent: all lanes need the <b>same</b> instructions. Divergent: lanes need <b>different</b> instructions (some take the <code>if</code>, some the <code>else</code>).</td></tr>
+</tbody></table>
 <h3>Idea #2: add ALUs to increase compute capability <span class="src">pp. 22–23</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Idea #2 — SIMD processing</div><p><b>Amortize the cost/complexity of managing an instruction stream across many ALUs.</b> SIMD = <b>Single Instruction, Multiple Data</b>: the <b>same instruction is broadcast to all ALUs</b> and <b>executed in parallel on all ALUs</b>.</p></div>
 <figure class="fig"><svg viewBox="0 0 560 220" width="560" role="img" aria-label="SIMD core: one fetch/decode unit broadcasting the same instruction to eight ALUs, with a larger execution context">
@@ -14,8 +27,20 @@
 <text x="320" y="130">x[0] x[1] x[2] … x[7]</text><text x="320" y="148">8 different data elements</text>
 <text x="320" y="180" class="f-accent">1 fetch/decode cost</text><text x="320" y="198" class="f-accent">shared by 8 operations</text>
 </g></svg><figcaption>One fetch/decode feeding eight ALUs: the cost of managing one instruction stream is amortized over eight arithmetic operations (pp. 22–23).</figcaption></figure>
+<p><b>Read the figure:</b> the top box is the single fetch/decode unit, the eight boxes in the middle are the eight ALUs, and the bottom box is the (wider) execution context. The one instruction on the right goes into the top box and is handed to all eight ALUs; each ALU applies it to a different element <code>x[0]</code> … <code>x[7]</code>.</p>
 <details class="explain"><summary>Explain simply: what "amortize" means here</summary><div>
 <p>Fetching and decoding an instruction is expensive hardware. Normally you pay that cost for one addition. With SIMD you pay it once and get eight additions (one on each ALU, each on its own number). It is like a teacher reading one instruction aloud to a class of eight students who all do it on their own worksheet: one instruction, eight results.</p></div></details>
+<details class="explain"><summary>Explain simply: how is one SIMD core different from having 8 cores?</summary><div>
+<p>Picture a classroom. The <b>fetch/decode</b> unit is the teacher, each <b>ALU</b> is a student with a calculator, and every student has a worksheet with a different number on it.</p>
+<ul><li><b>One SIMD core</b> = one teacher, 8 students. The teacher reads out one step ("square your number") and all 8 students do it at the same moment, each on their own number.</li>
+<li><b>8 cores</b> = 8 teachers, each with their own student. Every teacher may read out a <b>different</b> step. More flexible, but you pay for 8 teachers (8 fetch/decode units).</li></ul>
+<p>Tiny example: square the 8 numbers 1, 2, 3, 4, 5, 6, 7, 8 (one instruction per clock, as in the lecture's simple processor).</p>
+<table class="data"><thead><tr><th></th><th>1 ALU</th><th>8-wide SIMD</th></tr></thead><tbody>
+<tr><td>fetched</td><td>8 × <code>mul</code></td><td>1 × <code>vmulps</code></td></tr>
+<tr><td>clocks</td><td>8</td><td>1</td></tr>
+</tbody></table>
+<p>Both give the same answers 1, 4, 9, 16, 25, 36, 49, 64; the SIMD core paid for only one fetch/decode.</p>
+<p><b>In exam words:</b> SIMD amortizes the cost/complexity of managing an instruction stream across many ALUs: the same instruction is broadcast to all ALUs and executed in parallel on all ALUs.</p></div></details>
 
 <h3>Scalar program vs vector program <span class="src">pp. 23–26</span></h3>
 <p><b>Original compiled program (scalar):</b> the instruction stream processes <b>one array element at a time</b> using <b>scalar instructions on scalar registers</b> (e.g. 32-bit floats): <code>ld</code>, <code>mul</code>, …, <code>st</code>.</p>
@@ -59,14 +84,42 @@ vstoreps addr[xmm2], xmm0  ; store 8 results</code></pre>
 <tr><td>Instructions</td><td><code>ld, mul, st</code></td><td><code>vloadps, vmulps, vstoreps</code></td></tr>
 </tbody></table>
 <p>The wide <b>vector registers</b> are part of the core's own (wider) <b>execution context</b> (pp. 23–24). So each core has its <b>own</b> vector registers: they are <b>specific to that core</b>, not shared with other cores, not part of the cache and not stored in RAM.</p>
+<details class="explain"><summary>Explain simply: what the AVX version actually does, step by step</summary><div>
+<p>Think of a <b>256-bit vector register</b> as an egg carton with 8 slots; each slot holds one 32-bit float. Every vector instruction does the same thing to all 8 slots at once.</p>
+<div class="math-line">$$ 256 \div 32 = 8 \text{ slots (lanes)} $$</div>
+<p>Trace the first pass of the outer loop, <code>i = 0</code>, with N = 16:</p>
+<ol class="steps">
+<li><code>_mm256_load_ps(&amp;x[0])</code>: fill the carton <code>origx</code> with <code>x[0]</code> … <code>x[7]</code>.</li>
+<li><code>numer = origx * origx * origx</code>: every slot becomes its own $x^3$, using 2 vector multiplies instead of 16 scalar ones.</li>
+<li><code>_mm256_broadcast_ss(&amp;three_fact)</code>: copy the single number 6 into all 8 slots, so every lane divides by $3! = 6$.</li>
+<li>The inner <code>j</code> loop adds the Taylor terms exactly like the scalar code, but on whole cartons (8 lanes at a time).</li>
+<li><code>_mm256_store_ps(&amp;result[0], value)</code>: write all 8 answers into <code>result[0]</code> … <code>result[7]</code>.</li>
+<li><code>i += 8</code> gives <code>i = 8</code>: the second pass does <code>x[8]</code> … <code>x[15]</code>. Then <code>i = 16</code> ends the loop.</li></ol>
+<p>So 16 elements need only <b>2</b> passes of the outer loop instead of 16.</p>
+<p><b>In exam words:</b> the vector program processes eight array elements simultaneously using vector instructions on 256-bit vector registers; intrinsics are functions available to C programmers that map directly to vector instructions.</p></div></details>
 
 <h3>16 SIMD cores: 128 elements in parallel <span class="src">pp. 27–28</span></h3>
 <p>Combine both ideas: <b>16 cores × 8 ALUs = 128 ALUs</b>, so <b>128 elements in parallel</b>, with <b>16 simultaneous instruction streams</b> (one per core).</p>
 <div class="worked"><div class="worked-title">🧮 Worked example: how many elements at once?</div>
 <ol class="steps"><li><b>Given:</b> 16 cores, each with 8-wide SIMD.</li><li><b>Formula:</b> elements in parallel $=$ cores $\times$ SIMD width; instruction streams $=$ cores.</li><li><b>Compute:</b> $16 \times 8 = 128$ elements; 16 instruction streams.</li></ol>
 <div class="verdict">Answer: 128 elements in parallel, 16 instruction streams.</div></div>
+<details class="explain"><summary>Explain simply: why 128 elements but only 16 instruction streams?</summary><div>
+<p>Back to the classroom: now there are 16 classrooms (cores). Each has 1 teacher (fetch/decode) and 8 students (ALUs).</p>
+<ul><li>Students calculating at the same moment: 16 × 8 = 128, so <b>128 elements</b> in parallel.</li>
+<li>Different instructions being read out at the same moment: one per teacher, so <b>16 instruction streams</b>.</li></ul>
+<p>Example: an array of N = 1024 floats. Each core gets its own block:</p>
+<div class="math-line">$$ 1024 \div 16 = 64 \text{ elements per core} $$</div>
+<p>Each core then steps through its 64 elements with <code>i += 8</code>:</p>
+<div class="math-line">$$ 64 \div 8 = 8 \text{ loop passes per core} $$</div>
+<p><b>In exam words:</b> 16 cores × 8 ALUs/core = 128 elements in parallel, with 16 simultaneous instruction streams; the <code>forall</code> abstraction lets the compiler generate both multi-core parallel code and SIMD vector instructions.</p></div></details>
 <p>Back to the <code>forall</code> version (p. 28): the compiler understands that loop iterations are <b>independent</b> and that the <b>same loop body</b> runs on a large number of data elements. This abstraction facilitates automatic generation of <b><u>both</u></b> multi-core parallel code <b>and</b> vector instructions that use SIMD within a core.</p>
 <div class="callout note"><div class="callout-title">📝 Limitation of SIMD</div><p>SIMD broadcasts <b>one instruction to all ALUs</b> at the same time, so it only works when the element operations are <b>independent</b> of each other: no lane may need another lane's result in the same step. That is exactly what <code>forall</code> promises. The lanes also need <b>coherent</b> control flow; divergent branches waste lanes (next sections). The 2023-24 midterm asked this as "a potential limitation of SIMD".</p></div>
+<details class="explain"><summary>Explain simply: why one lane cannot use its neighbour's answer</summary><div>
+<p>All 8 lanes calculate <b>at the same instant</b>. So inside one SIMD step a lane can never wait for the result its neighbour is producing in that same step.</p>
+<ul><li><b>Works:</b> <code>result[i] = sin(x[i])</code>. Lane 3 only needs <code>x[3]</code>, lane 4 only needs <code>x[4]</code>. Nobody waits for anybody.</li>
+<li><b>Does not work:</b> <code>a[i] = a[i-1] + 1</code>. Lane 4 needs <code>a[3]</code>, but lane 3 is computing <code>a[3]</code> in the very same step.</li></ul>
+<p>Numbers: start with every <code>a</code> equal to 0. Done one by one, <code>a[1]</code> … <code>a[8]</code> become 1, 2, 3, …, 8. Done in one SIMD step, every lane reads the <b>old</b> 0 of its neighbour, so all eight become 1. Wrong answer.</p>
+<p><b>In exam words:</b> SIMD needs independent operations on the elements (what <code>forall</code> declares); a dependency between iterations is a limitation of SIMD.</p></div></details>
 
 <h3>What about conditional execution? <span class="src">pp. 29–32</span></h3>
 <p>Assume this logic runs for each element of input array <code>A</code>, producing output array <code>result</code>, on an 8-ALU SIMD core:</p>
@@ -97,13 +150,40 @@ result[i] = x;</code></pre>
 <text x="460" y="194">else-branch (2 instr.):</text><text x="460" y="210">only F lanes useful</text>
 <rect x="55" y="228" width="390" height="26" class="f-accent2" opacity=".35"/><text x="460" y="246">resume: full performance</text>
 </g></svg><figcaption>Mask (discard) output of ALU: both branches are executed one after the other by ALL lanes; lanes whose condition does not match have their results thrown away (✗). Not all ALUs do useful work (pp. 30–32).</figcaption></figure>
+<p><b>Read the figure:</b> time runs downwards, and each column is one ALU (lane). A filled box means that lane's result is kept; ✗ means the lane runs the instruction too, but its result is thrown away (masked). Top and bottom bands: all 8 lanes are useful.</p>
 <ol class="steps">
 <li>All 8 lanes run the unconditional code together (full performance).</li>
 <li>Each lane evaluates <code>x &gt; 0</code> on its own element → a <b>mask</b>, e.g. T T F T F F F F.</li>
 <li>The core has <b>one</b> instruction stream, so it runs the <b>if-branch on all lanes</b> and <b>masks (discards) the output</b> of the F lanes; then it runs the <b>else-branch</b> and discards the output of the T lanes.</li>
 <li><b>After the branch</b>: continue at full performance.</li>
 </ol>
+<details class="explain"><summary>Explain simply: a mask, traced with real numbers on 8 lanes</summary><div>
+<p>The teacher (the core's one fetch/decode) can read out only <b>one</b> instruction at a time. If some students must do the <code>if</code> steps and others the <code>else</code> steps, the teacher reads out the <code>if</code> steps first while the "else" students write along but cross out what they wrote. Then the teacher reads out the <code>else</code> steps while the "if" students cross out theirs.</p>
+<p>Let the 8 lanes hold <code>A[i]</code> = 3, 1, −2, 5, −1, −4, 0, −7.</p>
+<pre><code>lane  1  2  3  4  5  6  7  8
+x     3  1 -2  5 -1 -4  0 -7
+x&gt;0   T  T  F  T  F  F  F  F</code></pre>
+<p>The last row (T/F per lane) is the <b>mask</b>.</p>
+<p>(Lane 7 holds 0, and <code>0 &gt; 0</code> is false, so it belongs to the <code>else</code> lanes.)</p>
+<table class="compare"><thead><tr><th>Step</th><th>Instruction (all 8 lanes run it)</th><th>Lanes whose result is kept</th></tr></thead><tbody>
+<tr><td>1</td><td><code>tmp = exp(x,5.f)</code> (if)</td><td>1, 2, 4</td></tr>
+<tr><td>2</td><td><code>tmp *= kMyConst1</code> (if)</td><td>1, 2, 4</td></tr>
+<tr><td>3</td><td><code>x = tmp + kMyConst2</code> (if)</td><td>1, 2, 4</td></tr>
+<tr><td>4</td><td><code>tmp = kMyConst1</code> (else)</td><td>3, 5, 6, 7, 8</td></tr>
+<tr><td>5</td><td><code>x = 2.f * tmp</code> (else)</td><td>3, 5, 6, 7, 8</td></tr>
+</tbody></table>
+<p>In every step, the lanes not listed also run the instruction, but their results are thrown away (masked).</p>
+<p>Count the lane-slots over the 5 steps (8 lanes each):</p>
+<div class="math-line">$$ \text{kept} = 3 \times 3 + 2 \times 5 = 19 $$</div>
+<div class="math-line">$$ \text{thrown away} = 3 \times 5 + 2 \times 3 = 21 $$</div>
+<p>19 + 21 = 40 slots, so the core did less than half useful work during the branch (the worked example below gets the same 19/40).</p>
+<p><b>In exam words:</b> both branches are executed by all ALUs; the output of the ALUs whose condition doesn't match is masked (discarded), so not all ALUs do useful work.</p></div></details>
 <p><b>Not all ALUs do useful work! Worst case: 1/8 peak performance</b> (only one of the 8 lanes is doing useful work, e.g. one lane takes a long branch while the other seven sit masked).</p>
+<details class="explain"><summary>Explain simply: where does "worst case 1/8 of peak" come from?</summary><div>
+<p>Suppose only lane 1 has <code>x &gt; 0</code>, the if-branch is long (say 10 instructions) and the else-branch has nothing to do. For those 10 steps all 8 ALUs run, but only lane 1's result is kept:</p>
+<div class="math-line">$$ \frac{1 \times 10}{8 \times 10} = \frac{1}{8} = 12.5\% $$</div>
+<p>Seven of the eight students spend the whole time writing answers that get crossed out. One useful lane out of eight is the worst an 8-wide SIMD core can do.</p>
+<p><b>In exam words:</b> with divergent branches, not all ALUs do useful work; worst case 1/8 peak performance (8-wide SIMD).</p></div></details>
 <div class="worked"><div class="worked-title">🧮 Worked example: useful work in the slide's figure</div>
 <ol class="steps"><li><b>Given:</b> 8 lanes, mask T T F T F F F F (3 true, 5 false); if-branch = 3 instructions, else-branch = 2 instructions (from the code).</li>
 <li><b>Lane-slots used during the branch:</b> $(3 + 2) \times 8 = 40$.</li>
@@ -118,6 +198,21 @@ result[i] = x;</code></pre>
 <tr><td>For SIMD</td><td><b>Necessary</b> for efficient use of SIMD processing resources</td><td>Wastes SIMD lanes (masking)</td></tr>
 <tr><td>Across cores</td><td colspan="2"><b>NOT necessary</b> for efficient parallelization across cores, <b>since each core has the capability to fetch/decode a different instruction stream</b></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: coherent vs divergent, walked through row by row with one example</summary><div>
+<p>"Coherent" just means <b>everyone is on the same page</b>. "Divergent" means <b>different people need different pages at the same moment</b>. The "page" is the instruction being read out (the instruction stream).</p>
+<h4>Row 1 — Meaning</h4>
+<ul><li><b>Coherent example:</b> the <code>sinx</code> loop. Every lane runs the identical list: load, multiply, multiply, divide, add, …, store. Lane 1 (x = 0.5) and lane 8 (x = 2.0) need exactly the same instruction at every step; only their numbers differ.</li>
+<li><b>Divergent example:</b> the <code>if (x &gt; 0)</code> code with x = 3, 1, −2, 5, −1, −4, 0, −7. At the same moment lane 1 needs <code>exp(x,5.f)</code> while lane 3 needs <code>x = 2.f * tmp</code>. They want <b>different</b> instructions: a "lack of instruction stream coherence".</li></ul>
+<h4>Row 2 — For SIMD (8 lanes, one fetch/decode)</h4>
+<ul><li><b>Coherent (<code>sinx</code>):</b> the core runs the one list once, and at every step all 8 of 8 lanes do useful work: <b>100%</b> utilization.</li>
+<li><b>Divergent (the <code>if/else</code> above):</b> the core must run the 3 if-instructions <b>and then</b> the 2 else-instructions; only 19 of the 40 lane-slots are useful: <b>47.5%</b>.</li></ul>
+<p>That is why coherence is <b>necessary</b> for efficient SIMD: the 8 ALUs share one teacher, so they are only all busy when they all need the same instruction.</p>
+<h4>Row 3 — Across cores</h4>
+<p>Now give the same 8 divergent elements to <b>8 separate cores</b>, one element each. Every core has <b>its own fetch/decode</b> (its own teacher), so at the same time:</p>
+<ul><li>the cores holding 3, 1 and 5 fetch and run the 3 if-instructions;</li>
+<li>the cores holding −2, −1, −4, 0 and −7 fetch and run the 2 else-instructions.</li></ul>
+<p>No core runs a branch it doesn't need, so no result is thrown away, and the branch is over after 3 steps (the longer branch) instead of 5. Divergence costs nothing here.</p>
+<p><b>In exam words:</b> coherent execution (instruction stream coherence) is necessary for efficient use of SIMD processing resources, but NOT necessary for efficient parallelization across cores, since each core has the capability to fetch/decode a different instruction stream.</p></div></details>
 <figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="Divergent branches: in one SIMD core lanes must share one instruction stream; across two cores each core follows its own branch with its own fetch/decode">
 <g font-size="12">
 <text x="150" y="18" text-anchor="middle" font-weight="700">Inside ONE SIMD core</text>
@@ -133,6 +228,7 @@ result[i] = x;</code></pre>
 <rect x="480" y="70" width="120" height="30" class="f-accent" opacity=".5"/><text x="540" y="90" text-anchor="middle">runs else-branch</text>
 <text x="470" y="155" text-anchor="middle" class="f-accent">both busy → no waste</text>
 </g></svg><figcaption>Why the past-final answer is "each core can fetch/decode a different instruction stream".</figcaption></figure>
+<p><b>Read the figure in two halves.</b> Left: one SIMD core with one fetch/decode, so it can follow only one branch at a time; the if-lanes work while the else-lanes wait. Right: two cores, each with its own fetch/decode; one runs the if-branch while the other runs the else-branch, and both stay busy.</p>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p><b>Past final (220):</b> "Coherent execution is NOT necessary for efficient parallelization across cores — why?" → <b>because each core has its own fetch/decode and can run a different instruction stream</b>. Coherence matters only for <b>SIMD</b> (ALUs inside one core share one instruction stream). Expect it as MCQ, T/F or a short essay. Also know: divergent = lack of instruction stream coherence; worst case 1/8 peak on 8-wide SIMD.</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Don't confuse <b>instruction stream coherence</b> with <b>"cache coherence"</b> (a different, major topic later in the course).</li><li>Saying coherence is needed for multi-core efficiency: it is needed for <b>SIMD</b> efficiency only.</li></ul></div>
 
@@ -143,6 +239,17 @@ result[i] = x;</code></pre>
 </tbody></table>
 <div class="formula">$$ \text{lanes} = \frac{\text{register width (bits)}}{\text{element size (bits)}} \qquad \text{e.g. } \frac{256}{32} = 8 $$</div>
 <p>The loop step must match the lanes. AVX code uses <code>__m256</code> (256 bits) and steps <code>i+=8</code>. SSE code uses a <code>__m128</code> register (128 bits), which holds $128/32 = 4$ floats, so the loop steps <code>i+=4</code>: <code>for (int i = 0; i &lt; N; i += 4) { __m128 temp = _mm_load_ps(&amp;x[i]); … }</code>.</p>
+<details class="explain"><summary>Explain simply: SSE vs AVX in one example</summary><div>
+<p>Both are egg cartons for numbers. An SSE register is a carton with 4 slots for floats; an AVX register has 8 slots. A bigger carton means fewer trips through the loop.</p>
+<p>Example: process N = 32 floats.</p>
+<table class="data"><thead><tr><th></th><th>SSE</th><th>AVX</th></tr></thead><tbody>
+<tr><td>register bits</td><td>128</td><td>256</td></tr>
+<tr><td>floats (÷ 32)</td><td>4</td><td>8</td></tr>
+<tr><td>64-bit (÷ 64)</td><td>2</td><td>4</td></tr>
+<tr><td>loop step</td><td><code>i+=4</code></td><td><code>i+=8</code></td></tr>
+<tr><td>passes, N = 32</td><td>8</td><td>4</td></tr>
+</tbody></table>
+<p><b>In exam words:</b> SSE = 128-bit operations (4×32 bits or 2×64 bits, 4-wide float vectors); AVX = 256-bit operations (8×32 bits or 4×64 bits, 8-wide float vectors).</p></div></details>
 <p>SIMD <b>instructions are generated by the compiler</b>, in three ways:</p>
 <ol>
 <li>Parallelism <b>explicitly requested</b> by the programmer using <b>intrinsics</b>.</li>
@@ -150,3 +257,9 @@ result[i] = x;</code></pre>
 <li>Parallelism <b>inferred by dependency analysis of loops</b> (a hard problem; even the best compilers are not great on arbitrary C/C++ code).</li>
 </ol>
 <p><b>Terminology — "explicit SIMD":</b> SIMD parallelization is performed at <b>compile time</b>; you can inspect the program binary and see the vector instructions (<code>vstoreps</code>, <code>vmulps</code>, etc.).</p>
+<details class="explain"><summary>Explain simply: the three ways the compiler ends up with SIMD instructions</summary><div>
+<ul><li><b>Intrinsics (you order it):</b> you write <code>_mm256_mul_ps</code> yourself, as in the AVX <code>sinx</code> above. The compiler just translates each call into a vector instruction.</li>
+<li><b>Parallel language semantics (you promise):</b> you write <code>forall</code>, promising the iterations are independent. The compiler is then allowed to pack 8 iterations into one vector instruction.</li>
+<li><b>Dependency analysis (the compiler works it out alone):</b> you write a plain <code>for</code> loop and the compiler must prove by itself that no iteration needs another one's result. For arbitrary C/C++ code this is hard, so it often can't.</li></ul>
+<p><b>"Explicit SIMD"</b> means the decision was made at compile time: open the program binary and you can literally see <code>vmulps</code> and <code>vstoreps</code> in it.</p>
+<p><b>In exam words:</b> SIMD instructions are generated by the compiler: parallelism explicitly requested by the programmer using intrinsics, conveyed using parallel language semantics (<code>forall</code>), or inferred by dependency analysis of loops.</p></div></details>

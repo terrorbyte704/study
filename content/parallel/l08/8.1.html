@@ -1,5 +1,13 @@
 <h3>What is a race condition? <span class="src">p. 2</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>race condition</b> occurs when <b>multiple threads access and modify shared data at the same time</b>, leading to <b>unpredictable results</b>.</p></div>
+<dl class="defs">
+<dt>Thread</dt><dd>One worker inside your program. OpenMP starts several threads that run parts of the same code at the same time.</dd>
+<dt>Shared data / shared variable</dt><dd>A variable that has <b>one copy</b> in memory that every thread reads and writes (here: <code>pi</code>, <code>sum</code>, <code>x</code>).</dd>
+<dt>Lost update</dt><dd>One thread's write is overwritten by another thread's write, so its work disappears from the result.</dd>
+<dt><code>#pragma omp parallel for</code></dt><dd>"Split the iterations of the next loop among the threads."</dd>
+<dt><code>omp_get_wtime()</code></dt><dd>Returns the current wall-clock time in seconds; end − start = how long the code took (benchmarking).</dd>
+</dl>
+
 <p>This lecture gives hands-on practice with the three OpenMP fixes: <b>critical</b>, <b>atomic</b> and <b>reduction</b>.</p>
 <p>Why it happens: even <code>sum += x;</code> is three steps for the CPU: <b>read</b> sum, <b>add</b> x, <b>write</b> sum back. If two threads interleave these steps, one write overwrites the other ("lost update").</p>
 <figure class="fig"><svg viewBox="0 0 620 230" width="620" role="img" aria-label="Two threads both read sum equal to 10, add 1 and 2, then write 11 and 12; the final sum is 12 instead of 13">
@@ -52,6 +60,17 @@ int main() {
 <li><b>Sum of heights:</b> $12.587202$.</li>
 <li><b>Multiply by width:</b><div class="math-line">$$ 12.587202 \times 0.25 = 3.146801 $$</div></li></ol>
 <div class="verdict">≈ 3.1468, already close to π. With N = 1,000,000 the slide gets 3.141592653589764.</div></div>
+<details class="explain"><summary>Explain simply: what does the loop do on each pass?</summary><div>
+<p>Picture the area under a hill cut into thin vertical strips. Each pass of the loop handles one strip: it finds the middle of the strip (<code>x</code>), measures the strip's height there, and adds that height to a running total (<code>pi</code>). At the end, total height × strip width = area ≈ π.</p>
+<p>Trace of the first two passes with $N = 4$ (width 0.25):</p>
+<pre><code>i = 0:  x = 0.5 * 0.25 = 0.125   pi = 0        + 3.938462 = 3.938462
+i = 1:  x = 1.5 * 0.25 = 0.375   pi = 3.938462 + 3.506849 = 7.445311
+i = 2:  x = 0.625                pi = 7.445311 + 2.876404 = 10.321715
+i = 3:  x = 0.875                pi = 10.321715 + 2.265487 = 12.587202
+after:  pi = 12.587202 * 0.25 = 3.146801</code></pre>
+<p>One thread does all four passes in order, so every addition sees the previous total. Nothing can go wrong.</p>
+<p><b>In exam words:</b> the serial version performs a <b>sequential summation</b>; the iterations are independent, and with one thread there is no race on the sum.</p></div></details>
+
 
 <h3>Parallelizing it naively creates a race <span class="src">p. 4</span></h3>
 <pre><code class="language-c">#pragma omp parallel for                   // only change: split the loop
@@ -65,6 +84,25 @@ pi *= step;</code></pre>
 <tr><td><code>x</code></td><td>One thread computes its midpoint, another overwrites <code>x</code> before it is used</td><td><code>private(x)</code></td></tr>
 <tr><td><code>pi</code></td><td>Concurrent read-add-write on one variable → lost updates</td><td><code>critical</code>, <code>atomic</code> or <code>reduction(+:pi)</code></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how do two threads get Pi so wrong (0.90 instead of 3.14)?</summary><div>
+<p>Both bugs come from the same thing: <code>x</code> and <code>pi</code> were declared <b>before</b> the loop, so all threads use the <b>same</b> two boxes in memory, like two cooks sharing one measuring cup and one mixing bowl.</p>
+<p>A possible timeline with 2 threads (T0 starts at i = 0, T1 starts at i = 2, $N = 4$):</p>
+<pre><code>T0: x = 0.125                     (x box now holds 0.125)
+T1: x = 0.625                     (T1 overwrites the shared x!)
+T0: reads x = 0.625 → height 2.876404   ← wrong strip for i = 0
+T0: reads pi = 0
+T1: reads pi = 0
+T0: writes pi = 0 + 2.876404
+T1: writes pi = 0 + 2.876404      ← T0's addition is lost</code></pre>
+<p>Race 1 (shared <code>x</code>) adds the <b>wrong heights</b>; race 2 (shared <code>pi</code>) <b>throws away</b> additions. With a million iterations, a huge number of additions vanish, so the total comes out far too small, and a different amount is lost on every run.</p>
+<p><b>In exam words:</b> multiple threads access and modify the shared variables <code>x</code> and <code>pi</code> at the same time → race condition → unpredictable result. Fix: <code>private(x)</code> plus critical / atomic / reduction for <code>pi</code>.</p></div></details>
+<details class="explain"><summary>Explain simply: a 3-question test to spot a race in any loop</summary><div>
+<p>For every variable written inside a parallel loop, ask:</p>
+<ol><li>Is it <b>shared</b>? (declared before / outside the parallel loop)</li>
+<li>Is it <b>written</b> by more than one thread?</li>
+<li>Is that write <b>unprotected</b>? (no critical, atomic or reduction)</li></ol>
+<p>Three "yes" = race. Example: in <code>data[i] = i * 1.1;</code> each thread writes a <b>different</b> element (question 2 is "no") → safe. In <code>sum += data[i];</code> every thread writes the <b>same</b> <code>sum</code> with no protection → race.</p>
+<p><b>In exam words:</b> a race needs shared data that several threads modify at the same time without synchronization.</p></div></details>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The instructor said an essay on <b>how to solve a race condition</b> is likely. Start every answer with the definition (multiple threads, shared data, same time, unpredictable result), point to the exact shared variable, then give the fixes. The Pi program is the standard example.</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Only fixing <code>pi</code> and forgetting that <code>x</code> is also shared (it was declared before the loop).</li>

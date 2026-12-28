@@ -1,4 +1,12 @@
 <h3>The Von Neumann bottleneck <span class="src">pp. 2–3</span></h3>
+<table class="compare"><thead><tr><th>Key word</th><th>Plain meaning</th></tr></thead><tbody>
+<tr><td><b>Instruction</b></td><td>One tiny command for the CPU, e.g. "load a number", "add two numbers", "store the result".</td></tr>
+<tr><td><b>Fetch / decode / execute</b></td><td>Get the next command from memory / work out what it asks for / do it.</td></tr>
+<tr><td><b>Throughput</b></td><td>How many instructions (or jobs) are <b>finished per unit of time</b>, not how fast one single job is.</td></tr>
+<tr><td><b>Core</b></td><td>One complete processing unit inside the chip that can follow its own list of instructions.</td></tr>
+<tr><td><b>Thread</b></td><td>One list of instructions that is being worked through (one "to-do list" for a core).</td></tr>
+<tr><td><b>Instruction stream / data stream</b></td><td>The sequence of commands being followed / the sequence of values those commands work on (used in Flynn's classes below).</td></tr>
+</tbody></table>
 <p>In the Von Neumann architecture the CPU processes instructions <b>sequentially</b>, repeating the <b>fetch–decode–execute</b> cycle:</p>
 <ol>
 <li><b>Fetch:</b> the CPU retrieves an instruction from memory.</li>
@@ -17,6 +25,18 @@
 <text x="320" y="150" text-anchor="middle" font-size="11.5" class="t-muted">Everything must squeeze through this transfer: the bottleneck.</text>
 </svg><figcaption>Von Neumann bottleneck (p. 3).</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: why is the path to memory the "bottleneck"?</summary><div>
+<p>Picture a chef (the CPU) whose recipe book <b>and</b> ingredients are in a storeroom (memory) at the end of one narrow corridor. Every single step of the recipe needs a walk down that corridor, and only one walk can happen at a time. However fast the chef chops, dinner speed is set by the corridor.</p>
+<p>Tiny example: the line <code>c = a + b;</code> becomes 4 instructions. Count the trips through the CPU ↔ memory path:</p>
+<table class="data"><thead><tr><th>Instruction</th><th>Fetch trip</th><th>Data trip</th></tr></thead><tbody>
+<tr><td>load a</td><td>1</td><td>1 (bring a)</td></tr>
+<tr><td>load b</td><td>1</td><td>1 (bring b)</td></tr>
+<tr><td>add</td><td>1</td><td>0</td></tr>
+<tr><td>store c</td><td>1</td><td>1 (send c)</td></tr>
+</tbody></table>
+<p>7 trips through the narrow path for just <b>one</b> addition. The adding itself is quick; the waiting for transfers is what limits speed.</p>
+<p><b>In exam words:</b> the Von Neumann CPU runs the fetch–decode–execute cycle sequentially, and the <b>speed of data transfer between the CPU and memory</b> becomes the limiting factor (the Von Neumann bottleneck).</p>
+</div></details>
 <h3>Parallelism in a Von Neumann world <span class="src">p. 4</span></h3>
 <p>The original Von Neumann design is not inherently parallel, but modern adaptations add parallelism in four ways:</p>
 <table class="compare"><thead><tr><th>Technique</th><th>How it gives parallelism</th><th>Truly simultaneous?</th></tr></thead><tbody>
@@ -33,12 +53,41 @@
 <tr><td><b>MISD</b></td><td>Multiple Instruction, Single Data: several different instruction streams work on the same data</td><td>Named for completeness; not used in the course examples</td></tr>
 <tr><td><b>MIMD</b></td><td>Multiple Instruction, Multiple Data: several independent instruction streams, each on its own data</td><td>Multicore processors: each core has its own fetch/decode and works on a different task; <b>task-parallel</b> work</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: what is an "instruction stream" and how do I tell SISD, SIMD, MISD and MIMD apart?</summary><div>
+<p>An <b>instruction stream</b> is a list of commands someone is following. A <b>data stream</b> is the values those commands are applied to. Think of a classroom:</p>
+<ul>
+<li><b>SISD</b>: one teacher dictates to one student. One list of commands, one notebook.</li>
+<li><b>SIMD</b>: one teacher dictates the <b>same</b> sentence to a whole row of students; each writes it in their <b>own</b> notebook. One command, many data items at once.</li>
+<li><b>MIMD</b>: several teachers in separate rooms, each teaching their own lesson to their own students. Several command lists, each on its own data.</li>
+<li><b>MISD</b>: several teachers each doing a different thing to the <b>same single</b> notebook. Rare; only named in this course.</li>
+</ul>
+<p>Tiny example: add 1 to the 8 numbers 3, 1, 4, 1, 5, 9, 2, 6.</p>
+<ul>
+<li>SISD: 8 separate "add 1" steps, one number at a time.</li>
+<li>SIMD with 8 lanes (lanes = the parallel slots in one vector unit): <b>one</b> "add 1" step updates all 8 together → 4, 2, 5, 2, 6, 10, 3, 7.</li>
+<li>MIMD with 2 cores: core 1 sorts the list while core 2 computes its average, two different jobs at the same time.</li>
+</ul>
+<p><b>In exam words:</b> Flynn's classes count <b>instruction streams × data streams</b>. "Same operation on many pixels" → SIMD / data-parallel; "different tasks on different cores" → MIMD / task-parallel.</p>
+</div></details>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Mid223 Q2 gave a pipeline of tasks and asked for the class: "the same operation applied independently to many pixels" → <b>data-parallel, SIMD</b>; "two different tasks running at the same time on different CPU cores" → <b>MIMD</b> (task parallelism).</p></div>
 <details class="explain"><summary>Explain simply: pipelining like a laundry</summary><div>
 <p>Laundry has three steps: wash, dry, fold. Without a pipeline you finish one load completely before starting the next. With a pipeline, while load 1 is drying, load 2 is already washing. No single load finishes faster, but <b>more loads finish per hour</b> (higher throughput). That is what pipelining does with fetch, decode and execute.</p></div></details>
 <details class="explain"><summary>Explain simply: why hyper-threading is not "true" parallelism</summary><div>
 <p>One cook with two recipes: while the pasta boils, the cook chops salad, then switches back. Both dishes progress, but at any instant the cook's hands do only one thing. Hyper-threading switches one core between threads quickly, so it <b>looks</b> parallel. Multicore is like having two cooks.</p></div></details>
 
+<details class="explain"><summary>Explain simply: how much does a pipeline really help? (a timeline with numbers)</summary><div>
+<p>Take 3 instructions (I1, I2, I3). Each one needs 3 stages: Fetch (F), Decode (D), Execute (E). Say every stage takes 1 time unit.</p>
+<p><b>Without a pipeline</b> each instruction must finish all 3 stages before the next starts:</p>
+<div class="math-line">$$ 3 \text{ instructions} \times 3 \text{ stages} = 9 \text{ time units} $$</div>
+<p><b>With a pipeline</b> the next instruction enters Fetch as soon as the previous one moves on to Decode:</p>
+<table class="data"><thead><tr><th>Time</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+<tr><td>I1</td><td>F</td><td>D</td><td>E</td><td></td><td></td></tr>
+<tr><td>I2</td><td></td><td>F</td><td>D</td><td>E</td><td></td></tr>
+<tr><td>I3</td><td></td><td></td><td>F</td><td>D</td><td>E</td></tr>
+</tbody></table>
+<p>All 3 finish after 5 units instead of 9. Each instruction still takes 3 units on its own; what improved is how many finish per unit of time.</p>
+<p><b>In exam words:</b> pipelining splits the fetch–decode–execute cycle into <b>stages</b> so different instructions are at different stages at the same time; it raises <b>throughput</b> (overlap, not true simultaneous execution of one instruction).</p>
+</div></details>
 <h3>Concurrency vs parallelism <span class="src">pp. 5–9</span></h3>
 <p>These two terms are often debated and confused, so their difference must be clear before advanced HPC concepts.</p>
 <table class="compare"><thead><tr><th></th><th>Concurrency</th><th>Parallelism</th></tr></thead><tbody>
@@ -66,6 +115,16 @@
 </svg><figcaption>Every parallel execution is concurrent, but a concurrent program on one core is not parallel.</figcaption></figure>
 <details class="explain"><summary>Explain simply: "in progress" vs "being executed"</summary><div>
 <p>You are reading two books this month: both are <b>in progress</b>, but at any moment you read only one page of one book. That is concurrency. If you and a friend each read one of the books <b>at the same time</b>, both are <b>being executed</b> simultaneously. That is parallelism, and it needs two readers (two cores).</p></div></details>
+<details class="explain"><summary>Explain simply: why is concurrency about the design but parallelism about the run?</summary><div>
+<p>Write one program with two tasks: A downloads a file, B updates the progress bar. The program is written so neither task has to wait for the other to finish completely. That is a <b>design</b> decision, so the program is <b>concurrent</b>.</p>
+<p>Now run the <b>same</b> program on two machines:</p>
+<ul>
+<li><b>1 core:</b> A, B, A, B, … take turns very fast → concurrent, <b>not</b> parallel.</li>
+<li><b>2 cores:</b> A on core 1 and B on core 2 at the same instant → concurrent <b>and</b> parallel.</li>
+</ul>
+<p>The code did not change; only the hardware did. So whether it is <b>parallel</b> is decided when it <b>runs</b>. And there is no way to be parallel without first being split into tasks that can be in progress together, which is why P sits inside C.</p>
+<p><b>In exam words:</b> concurrency is a property of the program at <b>design level</b> (tasks <b>in progress</b> together); parallelism is a <b>run-time</b> property (tasks <b>being executed</b> simultaneously on multiple cores). $P \subset C$.</p>
+</div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>"Concurrency requires parallelism" is <b>false</b>; it is the other way round ($P \subset C$).</li>
 <li>Concurrency = <b>design-level</b> property; parallelism = <b>run-time</b> property. Don't swap them.</li>

@@ -15,9 +15,22 @@
 <li><b>More transistors = larger cache, smarter out-of-order logic, smarter branch predictor</b>, etc.</li>
 <li>Also: more transistors → <b>smaller</b> transistors → <b>higher clock frequencies</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what the "fancy" parts are, and why they only help one stream</summary><div>
+<ul><li><b>Data cache:</b> a small, fast store of recently used data right next to the core, so it rarely waits for slow main memory (more in 2.4).</li>
+<li><b>Out-of-order control logic:</b> runs later instructions early when they don't depend on the stuck ones.</li>
+<li><b>Fancy branch predictor:</b> guesses which way an <code>if</code> will go so the core doesn't pause.</li>
+<li><b>Memory pre-fetcher:</b> loads data before it is asked for (more in 2.4).</li></ul>
+<p>All four make the same single recipe go faster. None of them lets the chip cook a second recipe at the same time. In the figure they fill most of the chip, while the parts that actually compute (fetch/decode, ALU, execution context, on the left) are small.</p>
+<p><b>In exam words:</b> before multi-core, the majority of chip transistors were used to perform operations that help a single instruction stream run fast.</p></div></details>
 
 <h3>Processor: multi-core era — Idea #1 <span class="src">p. 12</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Idea #1</div><p>Use the increasing transistor count to <b>add more cores</b> to the processor, rather than using transistors to increase the sophistication of processor logic that accelerates a single instruction stream (e.g. out-of-order and speculative operations).</p></div>
+<details class="explain"><summary>Explain simply: Idea #1 as a spending choice</summary><div>
+<p>Every new chip generation gives designers more transistors to spend, like a bigger budget. There are two ways to spend it:</p>
+<ul><li><b>Old way:</b> make the one chef smarter: more assistants, better guessing (out-of-order, speculation).</li>
+<li><b>Idea #1:</b> hire more ordinary chefs (cores). Each is a bit slower than the super-chef, but they cook different dishes at the same time.</li></ul>
+<p>The next section puts numbers on it: 2 ordinary chefs at 0.75× speed do 1.5× the work, <b>if</b> there are two dishes to cook.</p>
+<p><b>In exam words:</b> use the increasing transistor count to add more cores to the processor, rather than to increase the sophistication of processor logic that accelerates a single instruction stream.</p></div></details>
 
 <h3>Two cores: compute two elements in parallel <span class="src">p. 13</span></h3>
 <figure class="fig"><svg viewBox="0 0 600 200" width="600" role="img" aria-label="Two simple cores, each with its own fetch/decode, ALU and execution context, each processing a different element x[i] and x[j]">
@@ -52,6 +65,13 @@
 
 <h3>But our program expresses no parallelism <span class="src">p. 14</span></h3>
 <p>The <code>sinx</code> program compiled with <b>gcc</b> runs as <b>one thread on one of the processor cores</b>. If each simpler core is 0.75× as fast as the original single complicated one, our program now has a "speedup" of <b>0.75 (i.e. it is slower)</b>.</p>
+<details class="explain"><summary>Explain simply: why two cores can make an unchanged program slower</summary><div>
+<p>A normal C program is <b>one</b> instruction stream, so it can run on only one core; the second core has nothing to do.</p>
+<p>Example: <code>sinx</code> takes 12 seconds on the old fancy core. A simple core runs at 0.75× that speed:</p>
+<div class="math-line">$$ 12 \div 0.75 = 16 \text{ s} $$</div>
+<p>Same program, newer chip, and it is 4 seconds <b>slower</b>, because the one core it uses is the slower simple kind. Only once the program is split into two streams (next section) can both cores work:</p>
+<div class="math-line">$$ 16 \div 2 = 8 \text{ s}, \qquad 12 \div 8 = 1.5\times $$</div>
+<p><b>In exam words:</b> the sinx program compiled with gcc runs as one thread on one of the cores; with cores 0.75× as fast, its "speedup" is 0.75 (it is slower).</p></div></details>
 
 <h3>Expressing parallelism using pthreads <span class="src">p. 15</span></h3>
 <p>One way to use two cores: create a second thread that computes the <b>first half</b> of the array while the main thread computes the <b>second half</b>.</p>
@@ -85,6 +105,13 @@ void my_thread_start(void* thread_arg)
 <details class="explain"><summary>Explain simply: what pthread_create and pthread_join do here</summary><div>
 <p><code>pthread_create</code> hires a helper (a new thread) and tells it which function to run (<code>my_thread_start</code>) and which data to use (<code>&amp;args</code>: the first half of the array). The main thread then works on the second half itself, using pointer arithmetic <code>x + args.N</code> to start in the middle of the array.</p>
 <p><code>pthread_join</code> means "wait here until the helper is finished". Without it, <code>parallel_sinx</code> could return while the first half of <code>result</code> is still being computed. Pthreads are taught in full in Lecture 5.</p></div></details>
+<details class="explain"><summary>Explain simply: which thread computes which elements (N = 8)</summary><div>
+<ol class="steps"><li><code>args.N = N/2 = 4</code>, <code>args.x = x</code>, <code>args.result = result</code>.</li>
+<li><code>pthread_create(…)</code>: the new thread runs <code>sinx(4, terms, x, result)</code>, so it computes <code>x[0]</code> … <code>x[3]</code> into <code>result[0]</code> … <code>result[3]</code>.</li>
+<li>At the same time the main thread runs <code>sinx(8 - 4, terms, x + 4, result + 4)</code>. <code>x + 4</code> means "start at <code>x[4]</code>", so it computes elements 4 … 7.</li>
+<li><code>pthread_join</code>: the main thread waits until the new thread is done; now all 8 results are ready.</li></ol>
+<p>With N = 9: <code>9/2</code> in C is 4 (integer division), so the new thread gets 4 elements and the main thread gets 9 − 4 = 5. No element is lost.</p>
+<p><b>In exam words:</b> pthreads express the parallelism explicitly: the programmer creates a thread for the first half while the main thread computes the second half.</p></div></details>
 
 <h3>Data-parallel expression <span class="src">pp. 16, 21</span></h3>
 <p>Plain C expresses a data-parallel operation as an ordinary <b><code>for</code> loop</b> over the array elements (the sinx loop above). In a <b>fictitious data-parallel language</b>, the programmer replaces the <code>for</code> loop with <code>forall</code>:</p>
@@ -112,6 +139,13 @@ void my_thread_start(void* thread_arg)
 <li>With this information, you could imagine how a <b>compiler might automatically generate parallel threaded code</b> (p. 16).</li>
 <li>Another interesting property (p. 21): <b>parallelism is across iterations of the loop</b>, and <b>all iterations do the same thing</b>: evaluate the sine of a single input number. This sets up Idea #2 (SIMD).</li>
 </ul>
+<details class="explain"><summary>Explain simply: what changes when the for loop becomes forall?</summary><div>
+<p>A <code>for</code> loop says "do iteration 0, then 1, then 2, in this order". The compiler must assume iteration 5 might need something iteration 4 produced, so it plays safe and keeps the order.</p>
+<p><code>forall</code> is the programmer's <b>promise</b>: "these iterations don't depend on each other; do them in any order, or all at once". Like a teacher handing out 100 separate exam papers to mark: who marks which paper, and in what order, doesn't matter.</p>
+<ul><li><code>sinx</code>: the sine of element 5 doesn't need the sine of element 4, so it is a valid <code>forall</code>.</li>
+<li><code>a[i] = a[i-1] + 1</code>: every iteration needs the one before, so it must stay a <code>for</code>.</li></ul>
+<p>Because every <code>sinx</code> iteration also runs the <b>same</b> code on a different number, it suits SIMD too (next sub-lesson).</p>
+<p><b>In exam words:</b> loop iterations are declared by the programmer to be independent, so a compiler might automatically generate parallel threaded code; parallelism is across iterations, and all iterations do the same thing.</p></div></details>
 
 <h3>Four, sixteen cores and real multi-core chips <span class="src">pp. 17–20</span></h3>
 <figure class="fig"><svg viewBox="0 0 520 150" width="520" role="img" aria-label="Scaling: 1 fancy core, 2 cores, 4 cores, 16 cores each running its own instruction stream">
@@ -121,6 +155,12 @@ void my_thread_start(void* thread_arg)
 <g class="f-accent" opacity=".5"><rect x="220" y="40" width="28" height="28" rx="3"/><rect x="252" y="40" width="28" height="28" rx="3"/><rect x="220" y="72" width="28" height="28" rx="3"/><rect x="252" y="72" width="28" height="28" rx="3"/></g><text x="250" y="125" text-anchor="middle">4 cores = 4 elements</text>
 <g class="f-accent" opacity=".5"><rect x="340" y="40" width="13" height="13"/><rect x="356" y="40" width="13" height="13"/><rect x="372" y="40" width="13" height="13"/><rect x="388" y="40" width="13" height="13"/><rect x="340" y="56" width="13" height="13"/><rect x="356" y="56" width="13" height="13"/><rect x="372" y="56" width="13" height="13"/><rect x="388" y="56" width="13" height="13"/><rect x="340" y="72" width="13" height="13"/><rect x="356" y="72" width="13" height="13"/><rect x="372" y="72" width="13" height="13"/><rect x="388" y="72" width="13" height="13"/><rect x="340" y="88" width="13" height="13"/><rect x="356" y="88" width="13" height="13"/><rect x="372" y="88" width="13" height="13"/><rect x="388" y="88" width="13" height="13"/></g><text x="420" y="125" text-anchor="middle">16 cores = 16 simultaneous</text><text x="420" y="139" text-anchor="middle">instruction streams</text>
 </g></svg><figcaption>Four cores compute four elements in parallel; sixteen cores compute sixteen elements, with sixteen simultaneous instruction streams (pp. 17–18).</figcaption></figure>
+<details class="explain"><summary>Explain simply: what "16 simultaneous instruction streams" means</summary><div>
+<p>Every core has its own fetch/decode, so every core reads its <b>own</b> copy of the recipe and can be at a different line of it. 16 cores = 16 recipe cards being followed at the same moment.</p>
+<p>Example: N = 1,600 elements split evenly over 16 cores:</p>
+<div class="math-line">$$ 1600 \div 16 = 100 \text{ elements per core} $$</div>
+<p>At any instant 16 elements are being worked on, one per core.</p>
+<p><b>In exam words:</b> 16 cores compute 16 elements in parallel, with 16 simultaneous instruction streams.</p></div></details>
 <table class="compare"><thead><tr><th>Multi-core example</th><th>Year</th><th>Cores</th></tr></thead><tbody>
 <tr><td>Intel "Coffee Lake" Core i7</td><td>2017</td><td><b>Hexa-core</b> (6 cores) + integrated GPU</td></tr>
 <tr><td>NVIDIA GTX 1080 GPU</td><td>2016</td><td><b>20</b> replicated processing cores ("SM")</td></tr>

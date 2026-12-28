@@ -22,6 +22,19 @@
 <rect x="420" y="110" width="120" height="30" rx="5" class="f-card"/><rect x="420" y="110" width="120" height="30" rx="5" fill="none" class="s-hot" stroke-width="2"/><text x="480" y="130" text-anchor="middle">outer var = 5</text>
 <text x="480" y="170" text-anchor="middle" font-size="11">value of the sequentially LAST iteration</text>
 </g></svg><figcaption>firstprivate fills every private copy from the outer variable; lastprivate writes the last iteration's value back (pp. 8–11).</figcaption></figure>
+<details class="explain"><summary>Explain simply: private, firstprivate and lastprivate as worksheets</summary><div>
+<p>The original variable is the teacher's master sheet. Each thread is a student who gets their own sheet:</p>
+<ul><li><b>private:</b> each student gets a <b>blank</b> sheet. Nothing goes back to the master.</li>
+<li><b>firstprivate:</b> each student gets a <b>photocopy of the master</b>. Nothing goes back.</li>
+<li><b>lastprivate:</b> each student gets a blank sheet, but whoever did the <b>last question of the worksheet</b> has their answer copied onto the master at the end.</li></ul>
+<p>Same loop, three clauses, <code>var = 13</code> before, 4 iterations doing <code>var = i * 10</code>:</p>
+<table class="data"><thead><tr><th>Clause</th><th>var when a thread starts</th><th>var after</th></tr></thead><tbody>
+<tr><td>private</td><td>garbage</td><td>13</td></tr>
+<tr><td>firstprivate</td><td>13</td><td>13</td></tr>
+<tr><td>lastprivate</td><td>garbage</td><td>30 (i = 3)</td></tr>
+</tbody></table>
+<p><b>In exam words:</b> firstprivate initializes each private copy with the outer value (value <b>in</b>); lastprivate copies the value of the sequentially last iteration to the outer variable (value <b>out</b>).</p></div></details>
+
 
 <h3><code>firstprivate</code> <span class="src">p. 9</span></h3>
 <ul>
@@ -37,6 +50,14 @@
 }
 printf("After exiting parallel region: var = %d\n", var); // 13: no change outside</code></pre>
 <p><b>Output (2 threads):</b> <code>Inside parallel region: var = 13</code> twice, then <code>After exiting parallel region: var = 13</code>.</p>
+<details class="explain"><summary>Explain simply: where do the 18s go?</summary><div>
+<p>Each thread starts with a photocopy that says 13 and prints it. Then each thread changes <b>its own photocopy</b> to 13 + 5 = 18. At the end of the region the photocopies are thrown away, so the 18s are never seen outside.</p>
+<pre><code>master var = 13
+T0 copy: 13 → prints 13 → becomes 18 → discarded
+T1 copy: 13 → prints 13 → becomes 18 → discarded
+after: master var = 13</code></pre>
+<p><b>In exam words:</b> firstprivate initializes each copy from the master thread's value; changes to the private copy <b>do not affect the outer scope</b>.</p></div></details>
+
 
 <h3><code>firstprivate</code> with memory addresses <span class="src">p. 10</span></h3>
 <pre><code class="language-c">int var = 5;
@@ -81,6 +102,14 @@ Inside loop (thread 0): var = 4, iteration = 3
 Inside loop (thread 1): var = 5, iteration = 4
 After parallel region: var = 5</code></pre>
 <p>The last iteration is <code>i = 4</code>, so <code>var = 4 + 1 = 5</code> is copied back, no matter which thread ran it or when it finished. Runnable code: <a href="https://onlinegdb.com/B_in6fYfz">https://onlinegdb.com/B_in6fYfz</a></p>
+<details class="explain"><summary>Explain simply: "last iteration" means last in the loop, not last in time</summary><div>
+<p>Imagine a 5-page exam split between two students. The teacher wants the answer from <b>page 5</b> written on the board, no matter which student finishes first or last.</p>
+<pre><code>loop order:  i = 0, 1, 2, 3, 4      ← i = 4 is the "last iteration"
+who ran it:  T1, T0, T1, T0, T1     ← T1 ran i = 4, so T1's var (= 5) is copied out
+time order:  T0 might finish after T1 — it does not matter</code></pre>
+<p>Even if thread 0's last write (var = 4 at i = 3) happens later in time, the outer <code>var</code> gets 5, because i = 4 comes last in the normal loop order.</p>
+<p><b>In exam words:</b> lastprivate transfers the value from the <b>last iteration in sequential order</b> to the outer variable after the region.</p></div></details>
+
 
 <h3><code>lastprivate</code> with memory addresses <span class="src">p. 12</span></h3>
 <pre><code class="language-c">int var = 5;
@@ -105,6 +134,15 @@ printf("After parallelism, var's address is %p, and value is %d\n", &amp;var, va
 <li>The last iteration is <code>i = 3</code>, so <code>var = 3 × 10 = 30</code> is assigned to the outer <code>var</code>.</li>
 <li><code>lastprivate</code> lets you <b>transfer values from the parallel region to the outer context</b>; it uses the last <b>logical (sequential)</b> iteration.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why 0 and 8 inside, but 30 after?</summary><div>
+<p>lastprivate does <b>not</b> photocopy the 5 in: each thread's copy starts as garbage (0, 8 on the slide), and each thread prints that garbage before its first assignment.</p>
+<pre><code>i = 0 → var = 0 * 10 = 0
+i = 1 → var = 1 * 10 = 10
+i = 2 → var = 2 * 10 = 20
+i = 3 → var = 3 * 10 = 30   ← last iteration → copied to the outer var</code></pre>
+<p>The outer variable keeps its own address (0x7fff875c4a50 before and after); only its value changes from 5 to 30.</p>
+<p><b>In exam words:</b> lastprivate copies are uninitialized inside the loop; after the loop the outer variable holds the value from the last iteration (i = 3 → 30).</p></div></details>
+
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Memorize the direction: <b>first</b>private = value goes <b>in</b> at the start; <b>last</b>private = value comes <b>out</b> at the end, from the <b>sequentially last iteration</b> (not from the thread that finishes last). Typical items: "what is printed after the region?" and "what is the value of var inside the loop?" (firstprivate: the outer value; lastprivate/private: garbage).</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Thinking lastprivate takes the value from the thread that <b>finished</b> last. It is the last iteration <b>in loop order</b>.</li>

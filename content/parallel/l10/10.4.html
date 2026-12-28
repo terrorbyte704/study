@@ -6,6 +6,16 @@
 <tr><td><b>Who decides</b></td><td>Fixed before the loop starts</td><td>Runtime: free thread takes next chunk</td><td>Runtime, with shrinking chunks (self-scheduling)</td></tr>
 <tr><td><b>Default chunk</b> <span class="src">p. 23</span></td><td>$\lceil N / T \rceil$</td><td>1</td><td>min ≈ $N / (2T)$</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: which schedule for which loop? Three concrete loops</summary><div>
+<ul>
+<li>Sum an array of 1s (p. 24): every iteration costs the same → <b>static</b>.</li>
+<li>Each iteration's time is unknown in advance and varies a lot → <b>dynamic</b>.</li>
+<li>Iteration i does $N - i$ steps (heavy first, then lighter) → <b>guided</b>.</li>
+</ul>
+<p>Why: with equal work static has nothing to balance and the least overhead; with unpredictable work, free threads keep taking new chunks; with heavy-then-light work, big chunks first and small ones at the end keep everybody busy.</p>
+<p>Analogy: seats assigned on the ticket (static), "sit at the next free table" (dynamic), big groups seated first and couples squeezed in at the end (guided).</p>
+<p><b>In exam words:</b> static = low overhead, may show high imbalance, best for uniform tasks; dynamic = higher overhead, reduces imbalance, best for unpredictable workloads; guided = moderate–high overhead, best when there is a significant initial workload.</p></div></details>
+
 <figure class="fig"><svg viewBox="0 0 560 215" width="560" role="img" aria-label="Trade-off: static low overhead high imbalance, dynamic higher overhead low imbalance, guided in between">
 <text x="10" y="18" font-size="12" font-weight="700">The trade-off: management overhead vs load imbalance</text>
 <line x1="60" y1="185" x2="520" y2="185" class="s-line" stroke-width="1.5"/><line x1="60" y1="185" x2="60" y2="32" class="s-line" stroke-width="1.5"/>
@@ -39,6 +49,12 @@
 <li><b>Assign:</b> T0 = 0–2, T1 = 3–5, T2 = 6–8, T3 = 9 (leftover, 1 iteration).</li></ol>
 <div class="verdict">Thread 3 gets 1 iteration while the others get 3: imbalance even with equal-cost iterations.</div></div>
 <ul><li><b>Boundary cases:</b> $N$ divisible by $T$ → perfectly equal blocks. $N &lt; T$ → chunk 1 and some threads get nothing.</li></ul>
+<details class="explain"><summary>Explain simply: why round UP (ceiling) and not down?</summary><div>
+<p>10 sweets for 4 children. If each child's bag holds $\lfloor 10/4 \rfloor = 2$, only 8 sweets fit and 2 are left with nobody: those iterations would never run. Rounding <b>up</b> to 3 per bag guarantees every sweet has a bag; the last bag just ends up less full.</p>
+<div class="math-line">$$ \text{round up: } 3 + 3 + 3 + 1 = 10 \qquad \text{round down: } 2 + 2 + 2 + 2 = 8 $$</div>
+<p>Rounding up covers all 10 iterations; rounding down would lose 2.</p>
+<p><b>In exam words:</b> with no chunk given, static uses chunk $= \lceil N/T \rceil$, one block per thread; the last block may be shorter.</p></div></details>
+
 
 <h4>dynamic([chunk])</h4>
 <ul>
@@ -46,6 +62,12 @@
 <li><b>Default chunk = 1</b>: each thread asks for new work after <b>every single iteration</b>.</li>
 <li>Downside: <b>increased synchronisation costs</b>, since threads frequently interact with the <b>shared work queue</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why does dynamic with chunk 1 cost so much?</summary><div>
+<p>Every time a thread takes from the shared pile, the threads must make sure two of them don't grab the same chunk. That check is a small synchronisation, like taking a numbered ticket at a counter. Taking a ticket is quick, but taking one per iteration adds up:</p>
+<div class="math-line">$$ N = 1000: \quad \text{chunk } 1 \Rightarrow 1000 \text{ trips} \qquad \text{chunk } 100 \Rightarrow 10 \text{ trips} $$</div>
+<p>If each iteration is tiny (like adding 1), the ticket-taking can take longer than the real work.</p>
+<p><b>In exam words:</b> dynamic default chunk = 1 → threads ask for new work after every iteration → <b>increased synchronisation costs</b> on the shared work queue.</p></div></details>
+
 <h4>guided([chunk])</h4>
 <ul>
 <li>Starts with <b>large chunks</b> and <b>reduces the chunk size</b> each time a new chunk is requested, based on the <b>remaining work</b> ("start large, shrink exponentially").</li>

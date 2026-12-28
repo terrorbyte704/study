@@ -1,4 +1,12 @@
 <h3>What is OpenMP? <span class="src">p. 3</span></h3>
+<table class="compare"><thead><tr><th>Key word</th><th>Plain meaning</th></tr></thead><tbody>
+<tr><td><b>API</b></td><td>A set of ready-made commands a library offers your program.</td></tr>
+<tr><td><b>Directive / <code>#pragma</code></b></td><td>A special line that gives the compiler an instruction, e.g. "run this block on many threads".</td></tr>
+<tr><td><b>Library call (runtime routine)</b></td><td>A normal function you call while the program runs, e.g. "which thread am I?".</td></tr>
+<tr><td><b>Environment variable</b></td><td>A setting outside your code that the program reads when it starts (here: how many threads).</td></tr>
+<tr><td><b>Shared memory</b></td><td>All threads see and use the same variables.</td></tr>
+<tr><td><b>Team / master thread</b></td><td>The group of threads running a parallel region / the thread that started it (ID 0).</td></tr>
+</tbody></table>
 <div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>OpenMP</b> = <b>Open</b> specification for <b>M</b>ulti-<b>P</b>rocessing: the "standard" API for writing <b>multi-threaded, shared-memory</b> programs.</p></div>
 <p>It is a <b>high-level API</b> made of three parts:</p>
 <table class="compare"><thead><tr><th>Part</th><th>Share of OpenMP use</th><th>Example</th></tr></thead><tbody>
@@ -18,6 +26,16 @@
 <text x="520" y="62" text-anchor="middle">serial code</text><text x="610" y="100" text-anchor="end">time →</text>
 </g></svg><figcaption>Redrawn from p. 3: one master thread, a team of threads for the parallel section, then back to one thread.</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: directives, library calls and environment variables in one program</summary><div>
+<p>Think of cooking with helpers. A <b>directive</b> is a sticky note on the recipe for the head chef: "split this step among the helpers". A <b>library call</b> is a question asked while cooking: "which helper number am I?". An <b>environment variable</b> is a kitchen setting fixed before cooking starts: "today we have 4 helpers".</p>
+<pre><code class="language-c">omp_set_num_threads(4);          // how many threads (the slide files this under "environment variables")
+#pragma omp parallel             // directive: run the next block on a team of threads
+{
+    int id = omp_get_thread_num();   // library call: my thread number 0..3
+}</code></pre>
+<p>Most of what you write is directives (about 80%), some library calls (about 19%), very few environment settings (about 1%).</p>
+<p><b>In exam words:</b> OpenMP is a high-level API for multi-threaded, shared-memory programs, made of <b>compiler directives</b>, <b>library calls</b> and <b>environment variables</b>.</p>
+</div></details>
 <h3>The OpenMP solution stack <span class="src">p. 4</span></h3>
 <figure class="fig"><svg viewBox="0 0 640 270" width="640" role="img" aria-label="OpenMP solution stack layers">
 <g font-size="12" text-anchor="middle">
@@ -40,6 +58,17 @@
 <rect x="80" y="240" width="470" height="22" rx="3" class="f-muted" opacity=".5"/><text x="315" y="256">Shared Address Space</text>
 </g></svg><figcaption>Redrawn from p. 4: the programmer works with directives, the library and environment variables; the runtime and OS map threads onto processors that share one address space.</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: how do I read the solution-stack figure?</summary><div>
+<p><b>Read it from top to bottom</b>, from people to hardware. Each layer only talks to the layer right below it:</p>
+<ol>
+<li><b>User layer</b>: the end user runs the application.</li>
+<li><b>Programming layer</b>: what <b>you</b> write and set: directives (turned into thread code by the compiler), OpenMP library calls, environment variables.</li>
+<li><b>System layer</b>: the OpenMP runtime library and the operating system actually create the threads and handle shared memory.</li>
+<li><b>Hardware</b>: processors Proc1 … ProcN, all using one <b>shared address space</b> (one common memory).</li>
+</ol>
+<p>So one <code>#pragma</code> line from you travels down through the compiler and runtime until real processors run real threads.</p>
+<p><b>In exam words:</b> the OpenMP solution stack: user layer → programming layer (directives, compiler, library, environment variables) → system layer (runtime library, OS support for shared memory and threading) → processors sharing one address space.</p>
+</div></details>
 <h3>How many CPUs does my system have? <span class="src">pp. 5–8</span></h3>
 <div class="grid">
 <div class="tile"><h4>Windows (GUI)</h4><p>Run <code>dxdiag</code> or <b>Task Manager → Performance</b>.</p></div>
@@ -68,6 +97,17 @@ NumberOfCores  NumberOfLogicalProcessors
 </tbody></table>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Classic T/F traps: "OpenMP automatically detects loop dependencies" (False), "OpenMP guarantees speedup" (False), "OpenMP makes programs free from data races" (False — you still need critical/atomic/reduction, see 6.3–6.4).</p></div>
 
+<details class="explain"><summary>Explain simply: why won't OpenMP detect dependencies or guarantee speedup?</summary><div>
+<p>OpenMP does what you tell it, like an obedient assistant. If you say "split this loop", it splits it, even when splitting gives wrong answers.</p>
+<pre><code class="language-c">a[0] = 0;
+#pragma omp parallel for
+for (i = 1; i &lt; 6; i++)
+    a[i] = a[i-1] + 1;      // each step needs the previous one</code></pre>
+<p>Serial result: a = 0, 1, 2, 3, 4, 5. With 2 threads, thread 1 may start at i = 3 and read <code>a[2]</code> before thread 0 has written it (still 0), giving <code>a[3] = 1</code> instead of 3. OpenMP gives no warning.</p>
+<p>Speedup is not guaranteed either: if the loop is tiny, starting the team can cost more than the work. And if threads update one shared variable without protection, you get a <b>data race</b> (threads overwriting each other); OpenMP gives you tools against it but doesn't apply them for you.</p>
+<p>"Hides stack management" means: each thread needs its own private scratch memory (its <b>stack</b>) for local variables; OpenMP sets that up for you.</p>
+<p><b>In exam words:</b> OpenMP <b>will</b> split serial/parallel regions, hide stack management and provide synchronization constructs; it will <b>not</b> parallelize or detect dependencies, guarantee speedup, or provide freedom from data races.</p>
+</div></details>
 <h3>Motivation: why not Pthreads only? <span class="src">pp. 10–11</span></h3>
 <ul>
 <li>Pthreads libraries are <b>hard to use</b>: many library calls for initialization, synchronization, thread creation, condition variables, etc.</li>
@@ -100,6 +140,17 @@ int main() {
 <li>Explicit typecasting and careful memory management required.</li></ul></div>
 <div class="tile"><h4>Why <code>&amp;i</code> is error-prone</h4><p>All threads get the address of the <b>same</b> loop variable <code>i</code>, which main keeps changing. A thread may read it after it became 2, 3 or even 4, so IDs can repeat or be wrong. Passing <code>&amp;thread_ids[i]</code> would give each thread its own value. OpenMP avoids these complications with a higher-level approach (6.2).</p></div>
 </div>
+<details class="explain"><summary>Explain simply: trace the <code>&amp;i</code> bug in the Pthreads code</summary><div>
+<p>Every thread receives the <b>same</b> address: the address of main's loop variable <code>i</code>. Main keeps changing <code>i</code> while the threads start. One possible run:</p>
+<table class="data"><thead><tr><th>main does</th><th>i</th><th>Threads read</th></tr></thead><tbody>
+<tr><td>creates T0</td><td>0</td><td>T0 not running yet</td></tr>
+<tr><td>i++, creates T1</td><td>1</td><td>–</td></tr>
+<tr><td>i++, creates T2</td><td>2</td><td>T0 reads 2</td></tr>
+<tr><td>i++, creates T3</td><td>3</td><td>T1, T2, T3 read 3</td></tr>
+</tbody></table>
+<p>Possible output: "pthread 2", "pthread 3", "pthread 3", "pthread 3" instead of 0, 1, 2, 3. Passing <code>&amp;thread_ids[i]</code> gives each thread its own box that main never changes.</p>
+<p><b>In exam words:</b> passing <code>&amp;i</code> and dereferencing <code>threadID</code> is <b>error-prone</b>; Pthreads needs explicit typecasting and careful memory management, which OpenMP avoids.</p>
+</div></details>
 <div class="callout note"><div class="callout-title">📝 Reference links from the title slide <span class="src">p. 1</span></div><ul>
 <li>OpenMP in C tutorial: <a href="https://curc.readthedocs.io/en/latest/programming/OpenMP-C.html">https://curc.readthedocs.io/en/latest/programming/OpenMP-C.html</a></li>
 <li>Introduction to OpenMP – Tim Mattson (Intel), YouTube: <a href="https://www.youtube.com/playlist?list=PLLX-Q6B8xqZ8n8bwjGdzBJ25X2utwnoEG">playlist</a></li></ul></div>

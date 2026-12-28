@@ -15,6 +15,17 @@ int main() {
 }</code></pre>
 <p>Complete code: <a href="https://onlinegdb.com/OZmItid7K">https://onlinegdb.com/OZmItid7K</a> — or compile with <code>g++ -fopenmp lec6_omp.cpp -o lec6_omp</code>. Output: four lines "Hello, world from thread = 0 … 3" in <b>any order</b>. Compare with the Pthreads version (6.1): no create/join calls, no casting, no thread arrays.</p>
 
+<details class="explain"><summary>Explain simply: what happens line by line when this program runs with 4 threads?</summary><div>
+<ol>
+<li><code>omp_set_num_threads(4)</code>: "the next team will have 4 threads".</li>
+<li><code>#pragma omp parallel private(tid)</code>: <b>fork</b>: now 4 threads exist and <b>each</b> runs the whole block. Each gets its own <code>tid</code> box.</li>
+<li><code>tid = omp_get_thread_num()</code>: the boxes now hold 0, 1, 2 and 3.</li>
+<li>Each thread prints its line; the scheduler decides the order, e.g. 2, 0, 3, 1.</li>
+<li><code>}</code>: <b>join</b>: all 4 meet, then only the master continues to <code>return 0</code>.</li>
+</ol>
+<p>Why <code>private(tid)</code>? Without it, all 4 threads write into <b>one</b> shared <code>tid</code>. Thread 0 could write 0, thread 3 overwrite it with 3, and thread 0 would then print "thread = 3".</p>
+<p><b>In exam words:</b> the directive forks a team of threads; <code>private(tid)</code> gives each thread its <b>own copy</b>; <code>omp_get_thread_num()</code> returns the calling thread's number (master = 0).</p>
+</div></details>
 <h3>The three components of the OpenMP API <span class="src">p. 13</span></h3>
 <table class="compare"><thead><tr><th>Component</th><th>In the example</th><th>What it does</th></tr></thead><tbody>
 <tr><td>1 · <b>Compiler directive</b></td><td><code>#pragma omp parallel private(tid)</code></td><td>Tells the compiler to <b>fork a team of threads</b> to run the block in parallel; <code>private(tid)</code> gives each thread its <b>own copy</b> of <code>tid</code>.</td></tr>
@@ -45,6 +56,18 @@ int main() {
 <text x="85" y="72" font-size="11">required prefix</text><text x="225" y="72" font-size="11">directive name</text><text x="460" y="72" font-size="11">optional clauses (any order)</text>
 </g></svg><figcaption>Every OpenMP directive line has the same three parts.</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: how do I read a pragma line?</summary><div>
+<p>Read it like a sentence: <code>#pragma omp</code> = "Dear compiler, about OpenMP:", the <b>directive name</b> = the verb (what to do), each <b>clause</b> = an extra detail (how to do it).</p>
+<p>Example: <code>#pragma omp parallel num_threads(4) shared(list)</code></p>
+<ul>
+<li><code>#pragma omp</code>: <b>required start</b>, "this is an OpenMP directive".</li>
+<li><code>parallel</code>: <b>directive name</b>, "run the next block on a team of threads".</li>
+<li><code>num_threads(4)</code>: <b>clause</b>, "the team has 4 threads".</li>
+<li><code>shared(list)</code>: <b>clause</b>, "all threads use the same <code>list</code>".</li>
+</ul>
+<p>The two clauses could be swapped (<code>shared(list) num_threads(4)</code>) and mean the same thing. The directive name, however, must come first.</p>
+<p><b>In exam words:</b> <code>#pragma omp directive-name [clause, ...]</code>: <code>#pragma omp</code> is required, the directive name comes after the pragma and before any clauses, clauses are optional and can be in any order.</p>
+</div></details>
 <h3>Setting up and compiling <span class="src">pp. 17–18</span></h3>
 <ul>
 <li>Most modern C/C++ compilers (<b>gcc, g++</b>) already support OpenMP — no extra installation, just enable it with the <b><code>-fopenmp</code></b> flag.</li>
@@ -70,6 +93,15 @@ g++ -fopenmp check_openmp.cpp -o check_openmp
 <tr><td><code>-o check_openmp</code></td><td>Name of the output executable</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: what do <code>-fopenmp</code> and <code>_OPENMP</code> do?</summary><div>
+<p><code>-fopenmp</code> is the switch that tells g++ "read the OpenMP lines". Without it, every <code>#pragma omp</code> is silently skipped and the program runs on one thread.</p>
+<p><code>#ifdef _OPENMP … #else … #endif</code> is an "if" that the compiler checks <b>before</b> compiling: when OpenMP is switched on, the compiler defines the name <code>_OPENMP</code>, so the first <code>printf</code> is kept; otherwise the second one is kept.</p>
+<table class="compare"><thead><tr><th>Command</th><th>Program prints</th></tr></thead><tbody>
+<tr><td><code>g++ -fopenmp check_openmp.cpp -o check_openmp</code></td><td>OpenMP is supported! Version: (a number)</td></tr>
+<tr><td><code>g++ check_openmp.cpp -o check_openmp</code></td><td>OpenMP is not supported!</td></tr>
+</tbody></table>
+<p><b>In exam words:</b> gcc/g++ support OpenMP, enabled with the <code>-fopenmp</code> flag; the compiler defines the macro <code>_OPENMP</code> when OpenMP is enabled.</p>
+</div></details>
 <h3>Timing code: <code>omp_get_wtime()</code> <span class="src">p. 25</span></h3>
 <pre><code class="language-c">double start;
 double end;
@@ -78,6 +110,13 @@ start = omp_get_wtime();          // wall-clock time in seconds
 end = omp_get_wtime();
 printf("Work took %f seconds\n", end - start);   // elapsed = end - start</code></pre>
 
+<details class="explain"><summary>Explain simply: timing with <code>omp_get_wtime()</code> in numbers</summary><div>
+<p><code>omp_get_wtime()</code> reads a <b>wall clock</b>: a stopwatch time in seconds. One reading means nothing on its own; the <b>difference</b> of two readings is the time in between.</p>
+<div class="math-line">$$ \text{start} = 12.50, \quad \text{end} = 14.75 $$</div>
+<div class="math-line">$$ \text{elapsed} = 14.75 - 12.50 = 2.25 \text{ s} $$</div>
+<p>Time the serial and the parallel versions this way, and you can compute a speedup.</p>
+<p><b>In exam words:</b> <code>omp_get_wtime()</code> is a portable way to compute <b>wall-clock time</b>; elapsed = end − start.</p>
+</div></details>
 <h3>Controlling OpenMP behaviour: runtime routines <span class="src">p. 33</span></h3>
 <table class="compare"><thead><tr><th>Routine</th><th>Question it answers / effect</th></tr></thead><tbody>
 <tr><td><code>omp_set_dynamic(int)</code> / <code>omp_get_dynamic()</code></td><td>Allow the implementation to <b>adjust the number of threads dynamically</b></td></tr>
@@ -90,6 +129,17 @@ printf("Work took %f seconds\n", end - start);   // elapsed = end - start</code>
 <tr><td><code>omp_set_num_threads(n)</code></td><td>Use <code>n</code> threads in the following parallel regions</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: what do the look-alike routines return, outside vs inside a region?</summary><div>
+<p>Machine with 8 processors; the region uses <code>num_threads(4)</code>; we ask from inside thread 2.</p>
+<ul>
+<li><code>omp_get_thread_num()</code>, "which thread am I?": <b>0</b> in a sequential part (only the master), <b>2</b> inside.</li>
+<li><code>omp_get_num_threads()</code>, "how big is my team?": <b>1</b> in a sequential part, <b>4</b> inside.</li>
+<li><code>omp_get_num_procs()</code>, "how many processors?": <b>8</b> everywhere.</li>
+<li><code>omp_in_parallel()</code>, "am I in parallel mode?": <b>false (0)</b> in a sequential part, <b>true</b> inside.</li>
+</ul>
+<p>Memory trick: <b>thread_num</b> = "my number", <b>num_threads</b> = "number of threads", <b>num_procs</b> = "number of processors" (hardware, never changes).</p>
+<p><b>In exam words:</b> <code>omp_get_thread_num()</code> = which thread am I; <code>omp_get_num_procs()</code> = processors available; <code>omp_in_parallel()</code> = am I in parallel mode.</p>
+</div></details>
 <h3>Practice from the slides <span class="src">p. 49</span></h3>
 <p><b>Task:</b> write a C program segment that sets the number of threads equal to the number of processors that are available.</p>
 <pre><code class="language-c">omp_set_num_threads(omp_get_num_procs());   // threads = available processors</code></pre>

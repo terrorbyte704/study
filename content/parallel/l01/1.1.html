@@ -37,6 +37,12 @@
 <tr><td>Sun Enterprise 10000</td><td>c. 1997</td><td>16 UltraSPARC-II processors (database era)</td></tr>
 <tr><td>Oracle Supercluster M7</td><td>"today"</td><td>4 × 32-core SPARC M2 processors; line ended ("RIP") in 2019, killed by <b>cloud computing</b></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: the unusual words in the history table</summary><div>
+<ul><li><b>Vector processor</b> (Cray XMP): one instruction works on a whole list ("vector") of numbers at once instead of on one number. It is an early form of the SIMD idea in Lecture 2.</li>
+<li><b>1-bit processor</b> (CM-2): each tiny processor handles a single bit at a time, so it is very weak on its own. The machine made up for it with sheer numbers (65,536 of them) plus 2048 floating-point co-processors, helper chips for decimal-number maths.</li>
+<li><b>Heterogeneous</b> (Bridges): the machine mixes <b>different kinds</b> of nodes instead of 800 identical ones.</li>
+<li><b>"RIP: killed by cloud computing"</b>: this product line ended in 2019 because cloud computing took over the work such big database servers used to do.</li></ul>
+<p><b>In exam words:</b> parallel computing was introduced to meet the demand for computational power in scientific research (supercomputers, 1970s); from the early '90s databases handling millions of transactions per second for web services became the second driver.</p></div></details>
 
 <h3>Single-processor performance, 1985–2003 <span class="src">pp. 10–12</span></h3>
 <p>Before multiprocessors became mainstream, single processors had been getting <b>exponentially faster</b> "since forever". The slide's plot uses a <b>log scale</b>: a straight rising line means exponential growth (about 0.1 → 1000, i.e. roughly ×10,000 from 1985 to 2003).</p>
@@ -50,6 +56,7 @@
 <circle cx="85" cy="176" r="4" class="f-accent"/><circle cx="150" cy="160" r="4" class="f-accent"/><circle cx="215" cy="138" r="4" class="f-accent"/><circle cx="280" cy="118" r="4" class="f-accent"/><circle cx="345" cy="96" r="4" class="f-accent"/><circle cx="410" cy="80" r="4" class="f-accent"/><circle cx="485" cy="52" r="4" class="f-accent"/>
 <text x="250" y="60" class="f-accent" font-weight="700">exponentially faster</text>
 </g></svg><figcaption>Straight line on a log axis = exponential growth (redrawn from p. 10; image credit on slide: Olukotun and Hammond, ACM Queue 2005).</figcaption></figure>
+<p><b>Read the plot:</b> years run left to right; on the vertical axis each grid line is 10 times the one below it (0.1, 1, 10, 100, 1000). Climbing from 0.1 to 1000 crosses 4 grid lines, so performance grew $10 \times 10 \times 10 \times 10 = 10{,}000$ times.</p>
 <p><b>Why?</b> Four technology improvements <span class="src">p. 11</span>:</p>
 <div class="grid two">
 <div class="tile"><h4>1. Wider data paths</h4><p>4 bit → 8 bit → 16 bit → 32 bit → 64 bit. More bits handled per operation.</p></div>
@@ -60,5 +67,12 @@
 <details class="explain"><summary>Explain simply: pipelining, CPI, superscalar and out-of-order</summary><div>
 <p><b>Pipelining</b> is an assembly line: while one instruction is being executed, the next is being decoded and the one after is being fetched. <b>CPI</b> (cycles per instruction) is how many clock "ticks" one instruction costs on average, so going from 3.5 to 1.1 means roughly 3× more instructions per tick.</p>
 <p><b>Superscalar</b> = the chip can start several independent instructions in the same tick (like a checkout with 4 cashiers). <b>Out-of-order</b> = if instruction 2 must wait for data, the chip runs instruction 3 first if it doesn't depend on 2, then comes back.</p></div></details>
+<details class="explain"><summary>Explain simply: what the numbers in the four tiles add up to</summary><div>
+<p><b>Wider data paths:</b> a 4-bit path handles 4 bits per operation, a 64-bit path 64 bits. Adding two 64-bit numbers on a 4-bit path takes 16 pieces; on a 64-bit path it takes one step.</p>
+<p><b>Pipelining and clock together:</b> instructions per second = clock ticks per second ÷ ticks per instruction (the CPI). Plug in the first and last values from the tiles:</p>
+<div class="math-line">$$ \frac{10 \text{ MHz}}{3.5 \text{ CPI}} \approx 2.9 \text{ million instructions/s} $$</div>
+<div class="math-line">$$ \frac{3 \text{ GHz}}{1.1 \text{ CPI}} \approx 2{,}700 \text{ million instructions/s} $$</div>
+<p>From these two improvements alone that is roughly 950 times more instructions per second, and an unchanged program got all of it for free just by running on the newer chip.</p>
+<p><b>In exam words:</b> single-processor performance grew exponentially thanks to wider data paths, more efficient pipelining (lower CPI), exploiting ILP (superscalar, out-of-order) and faster clock rates.</p></div></details>
 <p>During the 1980s and 1990s these innovations together produced <b>large exponential performance gains</b> for single processors. However, as these technologies approached their <b>limits</b>, new approaches were needed to sustain performance growth <span class="src">p. 12</span>.</p>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely MCQ/T-F: "which was NOT a reason single processors got faster (wider data paths, pipelining, ILP, clock rate)?", "superscalar issues several instructions per cycle", "the 1970s driver was scientific computing, the '90s driver was databases".</p></div>

@@ -1,4 +1,12 @@
 <h3>OpenMP basics: the goal is to share work among threads <span class="src">p. 2</span></h3>
+<table class="compare"><thead><tr><th>Key word</th><th>Plain meaning</th></tr></thead><tbody>
+<tr><td><b>Work sharing</b></td><td>Splitting one job (usually the iterations of a loop) among the threads of a team, so each does part of it.</td></tr>
+<tr><td><b>Iteration</b></td><td>One pass through the loop body, for one value of <code>i</code>.</td></tr>
+<tr><td><b>Address space</b></td><td>The memory a program can see; "same address space" = all threads see the same variables.</td></tr>
+<tr><td><b>SMP</b> (Symmetric Multiprocessing)</td><td>Several CPUs that are equal ("symmetric") and all use one shared memory.</td></tr>
+<tr><td><b>Loop-level</b> (parallelism)</td><td>Only the loops you mark run in parallel; everything between them stays serial.</td></tr>
+<tr><td><b>Implicit barrier</b></td><td>An automatic "wait for everyone" point that OpenMP adds without you writing it.</td></tr>
+</tbody></table>
 <ul>
 <li><b>Goal:</b> distribute work among <b>threads</b>.</li>
 <li><b>Multiple threads:</b> a process spawns additional tasks (threads) that use the <b>same memory address space</b>.</li>
@@ -29,6 +37,18 @@
 <line x1="470" y1="180" x2="470" y2="200" class="s-line" stroke-width="2"/><text x="480" y="198" font-size="11">serial</text>
 </g></svg><figcaption>Threads share one memory (SMP). In loop-level parallelism only the marked loops fork into threads; the parts between them run serially (p. 2).</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: what do shared memory (SMP) and loop-level parallelism look like in a real program?</summary><div>
+<p>SMP is like four office workers (CPUs) at one big shared whiteboard (memory): anyone can read or write anything on it, and nobody has a private copy unless you ask for one.</p>
+<p><b>Read the figure</b>: top part = CPU 0–3 all connected to one MEM; bottom strip = time from left to right, where only the shaded "loop" parts split into threads.</p>
+<p>A program in loop-level style:</p>
+<pre><code class="language-c">read_input();                 // serial: master thread only
+#pragma omp parallel for      // loop 1: split among the threads
+for (i = 0; i &lt; n; i++) a[i] = a[i] * 2;
+printf("halfway\n");          // serial again: printed once
+#pragma omp parallel for      // loop 2: split again
+for (i = 0; i &lt; n; i++) b[i] = a[i] + 1;</code></pre>
+<p><b>In exam words:</b> threads use the <b>same memory address space</b> (shared memory / <b>SMP</b>); in <b>loop-level</b> parallelism only the specified loops are parallelized and the code between them stays serial.</p>
+</div></details>
 <h3>Parallel for loops <span class="src">p. 3</span></h3>
 <p>C programs often express <b>data-parallel</b> operations as <code>for</code> loops. OpenMP makes it easy to say that the <b>iterations may execute in parallel</b>; the <b>compiler</b> generates the code that <b>forks/joins</b> the threads and <b>allocates the iterations</b> to them.</p>
 <pre><code class="language-c">#pragma omp parallel for                     // fork threads + split the iterations
@@ -41,6 +61,18 @@ for (i = first; i &lt; size; i += prime)
 <li><b>Result:</b> Thread 0 gets <code>i = 1</code> to <code>250</code>, Thread 1 gets <code>251</code> to <code>500</code>, and so on (Thread 2: 501–750, Thread 3: 751–999).</li></ol>
 <div class="verdict">A <b>barrier is implied at the end of the loop</b>: no thread continues past it until all threads finish their block.</div></div>
 
+<details class="explain"><summary>Explain simply: what does the compiler do for me with <code>parallel for</code>?</summary><div>
+<p>One line asks the compiler to write all the thread code for you. Roughly, for 12 iterations (<code>i = 1</code> to <code>12</code>) and 4 threads it does this:</p>
+<ol>
+<li><b>Fork</b> 4 threads.</li>
+<li><b>Allocate the iterations</b>: T0 gets i = 1–3, T1 gets 4–6, T2 gets 7–9, T3 gets 10–12.</li>
+<li>Each thread runs <b>only its own</b> iterations.</li>
+<li><b>Barrier</b>: wait until all four are done.</li>
+<li><b>Join</b>: only the master continues after the loop.</li>
+</ol>
+<p>With Pthreads (Lecture 5) you would write each of these steps by hand.</p>
+<p><b>In exam words:</b> OpenMP lets you say the iterations may run in parallel; the <b>compiler generates the code that forks/joins the threads and allocates the iterations</b>; a barrier is implied at the end of the loop.</p>
+</div></details>
 <h3>The <code>omp for</code> work-sharing construct <span class="src">p. 4</span></h3>
 <div class="grid two">
 <div class="tile"><h4>Independent iterations</h4><p>Threads are assigned an <b>independent set of iterations</b> (no two threads run the same <code>i</code>).</p></div>
@@ -85,6 +117,16 @@ for (i = 0; i &lt; MAX; i++) {
     res[i] = huge();
 }</code></pre></div>
 </div>
+<details class="explain"><summary>Explain simply: why does <code>omp for</code> need a parallel region first, and what goes wrong without <code>for</code>?</summary><div>
+<p><code>parallel</code> calls the team together; <code>for</code> divides the chores among the team. You can't split chores among helpers who haven't been called.</p>
+<table class="compare"><thead><tr><th>Code (4 threads, MAX = 8)</th><th>How many times is <code>res[i] = huge()</code> computed?</th></tr></thead><tbody>
+<tr><td><code>#pragma omp parallel</code> + <code>#pragma omp for</code> (Version 1)</td><td>8: each iteration once, split among the 4 threads</td></tr>
+<tr><td><code>#pragma omp parallel for</code> (Version 2)</td><td>8: same thing in one line</td></tr>
+<tr><td><code>#pragma omp parallel</code> alone, no <code>for</code></td><td>32: <b>every</b> thread runs the <b>whole</b> loop (4 × 8), repeating the work</td></tr>
+<tr><td><code>#pragma omp for</code> alone, outside any region</td><td>8, but on 1 thread only: there is no team to share with</td></tr>
+</tbody></table>
+<p><b>In exam words:</b> <code>omp for</code> only shares work if a <b>parallel region has already been started</b>; <code>parallel for</code> = create the team <b>and</b> distribute the iterations.</p>
+</div></details>
 <p>The family of loop directives (each clause is taught in the next sub-lessons):</p>
 <table class="compare"><thead><tr><th>Directive</th><th>What it does</th></tr></thead><tbody>
 <tr><td><code>#pragma omp parallel</code> + <code>#pragma omp for</code></td><td>Parallel region must already exist; <code>for</code> shares the loop</td></tr>
@@ -107,6 +149,15 @@ int main() {
 }</code></pre>
 <p><b>Output:</b> exactly <b>12</b> lines of <code>Hello World!</code>, whatever the number of threads. The compiler distributes the iterations among the threads; each thread handles a portion and the iterations run concurrently. Runnable code: <a href="https://onlinegdb.com/M10kdCkoJ">https://onlinegdb.com/M10kdCkoJ</a></p>
 
+<details class="explain"><summary>Explain simply: why exactly 12 lines, not "12 × number of threads"?</summary><div>
+<p>The 12 iterations are a pile of 12 cards dealt out among the threads. With 4 threads each prints 3 cards' worth; with 8 threads some print 2, some 1. However the pile is dealt, there are only 12 cards, so 12 lines.</p>
+<table class="compare"><thead><tr><th>Threads</th><th>Iterations per thread</th><th>Lines printed</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>12</td></tr>
+<tr><td>4</td><td>3, 3, 3, 3</td><td>12</td></tr>
+<tr><td>8</td><td>2, 2, 2, 2, 1, 1, 1, 1</td><td>12</td></tr>
+</tbody></table>
+<p><b>In exam words:</b> in a <code>parallel for</code> the body runs once <b>per iteration</b>; the compiler distributes the iterations among the threads.</p>
+</div></details>
 <h3>Example 1: a <code>parallel</code> without braces covers ONE statement <span class="src">p. 9</span></h3>
 <pre><code class="language-c">int N = 12;
 #pragma omp parallel for
@@ -148,6 +199,18 @@ return 0;</code></pre>
 <text x="470" y="110" text-anchor="middle" font-size="11">region = the whole block, on every thread</text>
 <text x="310" y="140" text-anchor="middle" font-size="11">shaded = executed by every thread of the team</text>
 </g></svg><figcaption>The structured block of a <code>#pragma</code> is the next statement, or the next <code>{ }</code> block (pp. 9–10).</figcaption></figure>
+<details class="explain"><summary>Explain simply: what is the "structured block" a pragma covers?</summary><div>
+<p>A pragma works exactly like an <code>if</code> without braces in C. You already know this:</p>
+<pre><code class="language-c">if (x &gt; 0)
+    a();      // only this line belongs to the if
+b();          // always runs</code></pre>
+<p>Same with <code>#pragma omp parallel</code>: without <code>{ }</code> it owns only the <b>next statement</b>; with <code>{ }</code> it owns the whole block. With 8 threads:</p>
+<ul>
+<li><b>No braces:</b> the region owns the first <code>printf</code> only → "....1" printed 8 times, "...2" once.</li>
+<li><b>Braces:</b> the region owns both <code>printf</code>s → "....1" 8 times, "...2" 8 times.</li>
+</ul>
+<p><b>In exam words:</b> the structured block of a <code>#pragma</code> is the <b>next statement</b> or the next <code>{ }</code> block; lines in the region print once <b>per thread</b>, serial lines once.</p>
+</div></details>
 <div class="lab" data-lab="ompOutput"></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The finals love "what is the possible output?" items for OpenMP code. Count three things separately: <b>loop lines</b> = number of iterations; <b>parallel-region lines</b> = number of threads; <b>serial lines</b> = 1. Then check braces: a <code>#pragma omp parallel</code> without <code>{ }</code> only owns the next statement. Lines from different threads may appear in any order.</p></div>
 <div class="worked"><div class="worked-title">🧮 Worked trace: no braces + <code>single</code> (Quiz 2, 2023)</div>

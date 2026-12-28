@@ -24,6 +24,11 @@
 <li><b>Compare</b> the time taken by the sequential and parallel versions.</li>
 </ol>
 <div class="callout key"><div class="callout-title">🔑 Fairness rule</div><p>To calculate parallel speedup <b>fairly</b>, use the <b>best-known algorithm</b> for each system with N processors (don't compare a good parallel algorithm against a deliberately poor sequential one).</p></div>
+<details class="explain"><summary>Explain simply: why compare against the best sequential algorithm?</summary><div>
+<p>Racing 4 cores against a deliberately slow method and announcing "20 times faster!" is cheating. Made-up example, sorting a big list:</p>
+<ul><li><b>Unfair:</b> a slow sequential method takes 100 s, a good parallel method on 4 cores takes 5 s, so the "speedup" is 100 ÷ 5 = 20, which is misleading.</li>
+<li><b>Fair:</b> the best-known sequential method takes 16 s, so the real speedup is 16 ÷ 5 = 3.2 on 4 cores.</li></ul>
+<p><b>In exam words:</b> to calculate parallel speedup fairly, use the best-known algorithm for each system.</p></div></details>
 
 <h3>Efficiency <span class="src">p. 31</span></h3>
 <div class="formula">$$ \text{Efficiency} = \frac{\text{Speedup}}{\text{Number of Threads}} $$</div>
@@ -89,6 +94,14 @@
 <circle cx="95" cy="170" r="4" class="f-accent"/><circle cx="140" cy="152" r="4" class="f-accent"/><circle cx="230" cy="117" r="4" class="f-accent"/><circle cx="410" cy="67" r="4" class="f-accent"/>
 <text x="350" y="40" font-size="11" class="t-muted">ideal (E = 1)</text><text x="330" y="100" font-size="11" class="f-accent">measured</text>
 </svg><figcaption>The gap between the ideal line and the measured curve is lost efficiency.</figcaption></figure>
+<p><b>Read the plot:</b> threads on the horizontal axis, speedup on the vertical one. The dashed line is the ideal (speedup = number of threads, E = 1); the solid line is the measured program from the table. The wider the gap, the more efficiency is lost.</p>
+<details class="explain"><summary>Explain simply: strong scaling, and why a program stops scaling</summary><div>
+<p><b>Strong scaling</b> = same job, more workers. Painting one fixed fence: 2 painters should take half the time, 4 painters a quarter.</p>
+<p>Two reasons it stops working, both from the slide:</p>
+<ul><li><b>Fine-grained tasks, too much communication:</b> cut the fence into 1,000 tiny strips and the painters spend more time asking "which strip is next?" than painting.</li>
+<li><b>High data dependency:</b> if painter 2 can't start until painter 1 has finished the primer, painter 2 just waits.</li></ul>
+<p>In the table: 8 threads would ideally give speedup 8, but the measured value is 6.15, so efficiency falls to 0.77.</p>
+<p><b>In exam words:</b> scalability = how well performance improves as resources are added; strong scaling keeps the problem size constant; scalability is limited by communication overhead of fine-grained tasks and by high data dependency.</p></div></details>
 
 <h3>FLOPS: floating-point operations per second <span class="src">pp. 33–35</span></h3>
 <p>FLOPS measure the <b>peak theoretical performance</b> of a core, microprocessor or system using floating-point operations. The unit is common in <b>high-performance computing</b> (supercomputers) to evaluate peak performance for scientific workloads.</p>

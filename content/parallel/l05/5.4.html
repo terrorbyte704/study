@@ -23,6 +23,17 @@
 <p>A mutex is the single key to a one-person bathroom. Whoever holds the key goes in (lock); everyone else waits in line. When the person comes out and hangs the key back (unlock), the next one can enter. If someone walks off with the key and never returns it, everyone waits forever — that is a <b>deadlock</b>.</p>
 </div></details>
 
+<details class="explain"><summary>Explain simply: watch two threads lose an update in <code>counter += 1</code></summary><div>
+<p><code>counter += 1</code> looks like one step but is really three: <b>read</b> the value, <b>add</b> 1, <b>write</b> it back. Start with counter = 5, two threads, no mutex:</p>
+<table class="data"><thead><tr><th>T1</th><th>T2</th><th>counter</th></tr></thead><tbody>
+<tr><td>reads 5</td><td></td><td>5</td></tr>
+<tr><td></td><td>reads 5</td><td>5</td></tr>
+<tr><td>writes 6</td><td></td><td>6</td></tr>
+<tr><td></td><td>writes 6</td><td>6</td></tr>
+</tbody></table>
+<p>Two increments happened but the result is 6, not 7: one update was lost. With a mutex, T2 cannot even read until T1 has written, so the result is 7.</p>
+<p><b>In exam words:</b> a <b>race condition</b> means the outcome depends on the <b>timing or order</b> of the threads; a mutex allows <b>only one thread at a time</b> in the critical section, giving data integrity and thread safety.</p>
+</div></details>
 <h3>The four mutex functions: init → lock → unlock → destroy <span class="src">pp. 22–23</span></h3>
 <table class="compare"><thead><tr><th>Step</th><th>Call</th><th>What it does</th></tr></thead><tbody>
 <tr><td>1 · Initiate</td><td><code>pthread_mutex_t lock;</code><br><code>pthread_mutex_init(&amp;lock, NULL);</code></td><td>The mutex must be <b>initialized before any thread can use it</b>.</td></tr>
@@ -31,6 +42,17 @@
 <tr><td>4 · Destroy</td><td><code>pthread_mutex_destroy(&amp;lock);</code></td><td>Once all threads have finished and the mutex is no longer needed, destroy it to <b>free up resources</b>.</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: what happens at each mutex call when two threads arrive?</summary><div>
+<table class="compare"><thead><tr><th>Time</th><th>Call</th><th>Effect</th></tr></thead><tbody>
+<tr><td>1</td><td>main: <code>pthread_mutex_init(&amp;lock, NULL)</code></td><td>The "key" now exists, unlocked.</td></tr>
+<tr><td>2</td><td>T1: <code>pthread_mutex_lock(&amp;lock)</code></td><td>Key free → T1 takes it and enters.</td></tr>
+<tr><td>3</td><td>T2: <code>pthread_mutex_lock(&amp;lock)</code></td><td>Key taken → T2 <b>waits</b> right here.</td></tr>
+<tr><td>4</td><td>T1: <code>pthread_mutex_unlock(&amp;lock)</code></td><td>T1 hands the key back → T2 gets it and enters.</td></tr>
+<tr><td>5</td><td>T2: <code>pthread_mutex_unlock(&amp;lock)</code></td><td>Key free again.</td></tr>
+<tr><td>6</td><td>main (after the joins): <code>pthread_mutex_destroy(&amp;lock)</code></td><td>Key thrown away; its resources are freed.</td></tr>
+</tbody></table>
+<p><b>In exam words:</b> init before any thread uses it → lock (wait if another thread holds it) → unlock after the critical section → destroy when no longer needed.</p>
+</div></details>
 <h3>Using a mutex in a critical section <span class="src">pp. 24–25</span></h3>
 <p>A <b>critical section</b> is the part of a program where <b>shared resources are accessed</b>. If several threads are inside it at once, data becomes inconsistent. With a mutex, only one thread can enter at a time.</p>
 <pre><code class="language-c">#include &lt;pthread.h&gt;
@@ -79,6 +101,15 @@ Job 3 has finished
 Job 4 has started
 Job 4 has finished</code></pre>
 
+<details class="explain"><summary>Explain simply: why does the output now come in neat started/finished pairs?</summary><div>
+<p>Everything between <code>lock</code> and <code>unlock</code> belongs to the critical section: the increment, the "started" print, the delay loop <b>and</b> the "finished" print. So while Job 1 is anywhere inside that block, no other thread can even increment the counter.</p>
+<ol>
+<li>T1 locks → counter = 1 → "Job 1 has started" → works → "Job 1 has finished" → unlocks.</li>
+<li>Only now can the next thread lock → counter = 2 → "Job 2 has started" → … → unlocks.</li>
+</ol>
+<p>The price: the jobs now run one after another instead of overlapping.</p>
+<p><b>In exam words:</b> with a mutex, only one thread can enter the critical section at a time, so every job starts and finishes before the next one starts.</p>
+</div></details>
 <h3>Forgetting to unlock → deadlock <span class="src">p. 26</span></h3>
 <pre><code class="language-c">void* trythis(void* arg) {
     pthread_mutex_lock(&amp;lock);
@@ -99,6 +130,15 @@ Job 4 has finished</code></pre>
 <li><b>Mutex deadlock</b>: failing to unlock prevents other threads from accessing the critical section, effectively <b>freezing</b> the program's execution.</li>
 </ul>
 
+<details class="explain"><summary>Explain simply: follow the chain of waiting that freezes the program</summary><div>
+<p>Back to the bathroom key: thread 1 goes in, comes out, and walks away <b>with the key in its pocket</b>. Now:</p>
+<ol>
+<li>T2, T3 and T4 reach <code>pthread_mutex_lock</code> and wait for a key that will never come back.</li>
+<li>main reaches <code>pthread_join(tid[1], NULL)</code> and waits for T2 to finish, which it never can.</li>
+<li>Nobody is left who could unlock, so everyone waits forever. The program compiles and starts, then freezes.</li>
+</ol>
+<p><b>In exam words:</b> failing to unlock the mutex causes a <b>deadlock</b>: other threads cannot access the critical section, effectively <b>freezing</b> the program's execution.</p>
+</div></details>
 <h3>Without a mutex <span class="src">p. 27</span></h3>
 <p>Same program with both <code>//pthread_mutex_lock(&amp;lock);</code> and <code>//pthread_mutex_unlock(&amp;lock);</code> commented out. The result would <b>likely be incorrect</b>: threads interfere with each other while incrementing the shared <code>counter</code> (job lines interleave, numbers repeat or skip, as in 5.3). Complete code: <a href="https://onlinegdb.com/AjdAYx6uf">https://onlinegdb.com/AjdAYx6uf</a></p>
 <figure class="fig"><svg viewBox="0 0 660 150" width="660" role="img" aria-label="Three outcomes: correct with mutex, deadlock without unlock, wrong without mutex">
@@ -124,6 +164,15 @@ Job 4 has finished</code></pre>
 <li><b>Printing results in a consistent order</b> from multiple threads (avoid overriding and wrong outputs).</li></ul></div>
 </div>
 
+<details class="explain"><summary>Explain simply: why keep critical sections short and lock in the same order?</summary><div>
+<p><b>Short:</b> 4 threads, each with 10 ms of work, of which only 1 ms touches the shared counter (made-up numbers).</p>
+<ul>
+<li><b>Lock the whole 10 ms:</b> threads take turns for everything → about $4 \times 10 = 40$ ms.</li>
+<li><b>Lock only the 1 ms update:</b> the 9 ms of other work overlaps and threads only queue for the tiny update → about 10 to 13 ms.</li>
+</ul>
+<p><b>Same order:</b> with two mutexes A and B, if thread 1 locks A then B while thread 2 locks B then A, each can end up holding one and waiting for the other forever. Locking in the same order everywhere avoids that.</p>
+<p><b>In exam words:</b> best practices: lock and unlock in the <b>same order</b>, <b>minimize time</b> in the critical section, always <b>unlock after</b> it.</p>
+</div></details>
 <h3>Shared vs local variables — when is a mutex needed?</h3>
 <table class="compare"><thead><tr><th></th><th>Global variable (e.g. <code>counter</code>)</th><th>Local variable inside the thread function</th></tr></thead><tbody>
 <tr><td>Copies</td><td><b>One</b> copy in the process memory, seen by every thread</td><td>Each thread's call gets its <b>own</b> copy</td></tr>

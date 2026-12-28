@@ -14,6 +14,15 @@ int main(void) {
     return 0;
 }</code></pre>
 <p>Runnable code: <a href="https://onlinegdb.com/NZGqAxEo6">https://onlinegdb.com/NZGqAxEo6</a></p>
+<dl class="defs">
+<dt>Memory address (<code>%p</code>, <code>&amp;var</code>)</dt><dd>The "house number" of a variable in RAM. <code>&amp;var</code> gives it, <code>%p</code> prints it. Same address = same variable.</dd>
+<dt>Shared</dt><dd>One copy of the variable that all threads use.</dd>
+<dt>Private</dt><dd>Each thread gets its own copy (its own address).</dd>
+<dt>Scope</dt><dd>The part of the program where a variable is declared (outside vs inside the parallel region).</dd>
+<dt>Data-sharing attribute</dt><dd>The label "shared" or "private" (or firstprivate…) that OpenMP gives each variable.</dd>
+<dt>Synchronization</dt><dd>Making threads take turns or wait for each other (e.g. <code>critical</code>, <code>atomic</code>).</dd>
+</dl>
+
 <h4>What is happening?</h4>
 <ul>
 <li><b>All threads see the same memory address</b> for <code>var</code>; the address before and after the region is the same (<code>0x000000000065FE3C</code> on the slide).</li>
@@ -31,6 +40,18 @@ int main(void) {
 <rect x="220" y="120" width="160" height="40" rx="6" class="f-card"/><rect x="220" y="120" width="160" height="40" rx="6" fill="none" class="s-hot" stroke-width="2.5"/><text x="300" y="138" text-anchor="middle" font-weight="700">var @ 0x65FE3C</text><text x="300" y="153" text-anchor="middle" font-size="11">one shared cell</text>
 <text x="300" y="182" text-anchor="middle" font-size="11">final value = whichever thread wrote LAST → 0, 1, 2 or 3</text>
 </g></svg><figcaption>One address, many writers: the result depends on timing (p. 2).</figcaption></figure>
+<details class="explain"><summary>Explain simply: what the printed addresses prove, with one possible run</summary><div>
+<p>Think of <code>var</code> as one post-it note stuck on the fridge. The address is the fridge's location. Every thread prints the <b>same</b> address, which proves they are all looking at the same post-it, not at their own copies.</p>
+<p>One possible run with 4 threads (each runs one iteration):</p>
+<pre><code>Before: address 0x65FE3C, value 100
+T0: address 0x65FE3C, value 100  → writes var = 0
+T2: address 0x65FE3C, value 0    → writes var = 2   (sees T0's write)
+T1: address 0x65FE3C, value 2    → writes var = 1
+T3: address 0x65FE3C, value 1    → writes var = 3
+After:  address 0x65FE3C, value 3</code></pre>
+<p>In another run the threads might go in the order T3, T1, T0, T2 and the final value would be 2. The address never changes; only the timing does.</p>
+<p><b>In exam words:</b> same memory address in all threads → the variable is <b>shared</b>; unsynchronized concurrent writes → race condition → final value undefined (0, 1, 2 or 3).</p></div></details>
+
 
 <h3>The implicit data-sharing rules <span class="src">p. 3</span></h3>
 <pre><code class="language-c">int n = 10;                     // outside the region → shared
@@ -74,3 +95,13 @@ printf("%d", v);            // what are the potential values of v?</code></pre>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Answering "v = 15 always" because 15 is the last loop index. That is what <code>lastprivate</code> would guarantee, not a plain shared variable.</li>
 <li>Answering "any value 0–15". Values like 3 are overwritten later by the same thread (T0 still writes 4 and 5 after 3).</li></ul></div>
+<details class="explain"><summary>Explain simply: why only 5, 11 or 15? A timeline</summary><div>
+<p>Three people write on one shared whiteboard. Person 0 writes 0, 1, 2, 3, 4, 5 in that order; person 1 writes 6 … 11; person 2 writes 12 … 15. Each new number wipes the old one. When everybody is done, the board shows the <b>last number written by whoever finished last</b>.</p>
+<pre><code>time →
+T2: 12 13 14 15                 (only 4 iterations, done first)
+T0: 0 1 2 3 4 5 .........5      (finishes second)
+T1: 6 7 8 9 10 11 ..........11  (finishes last) → v = 11</code></pre>
+<p>If T0 had been slowest, the board would show 5; if T2 was slowest, 15. A value like 9 is impossible: after writing 9, T1 always goes on to write 10 and 11.</p>
+<p>"After the barrier" means: at the end of the parallel loop all threads wait for each other, then only one thread (the master) continues to the <code>printf</code>.</p>
+<p><b>In exam words:</b> <code>v</code> is shared (declared before the region), so its final value is the last iteration of whichever thread writes last: <b>5, 11 or 15</b>.</p></div></details>
+

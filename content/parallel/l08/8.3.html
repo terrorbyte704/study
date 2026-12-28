@@ -9,6 +9,11 @@ for (i = 0; i &lt; N; i++) {
 <li><b>Highly efficient</b> for operations that can be split across threads (like summing large arrays) because it <b>avoids atomic or critical sections</b>; overhead is minimal since threads work independently.</li>
 <li><b>Best for parallel reductions</b> (sum of an array, product, max or min) where a shared variable is updated incrementally.</li>
 </ul>
+<dl class="defs">
+<dt>Reduction</dt><dd>"Reduce" many values to one value (many numbers → one sum, one product, one maximum).</dd>
+<dt>Private copy</dt><dd>A thread's own personal version of the variable; no other thread can see or change it.</dd>
+<dt>Operator</dt><dd>The rule used to combine the copies: <code>+</code> adds them, <code>*</code> multiplies them, <code>max</code> keeps the largest…</dd>
+</dl>
 <table class="compare"><thead><tr><th>Operator group</th><th>Supported operators (slide list)</th></tr></thead><tbody>
 <tr><td>Arithmetic</td><td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></td></tr>
 <tr><td>Logical</td><td><code>&amp;&amp;</code>, <code>||</code></td></tr>
@@ -31,6 +36,15 @@ for (i = 0; i &lt; num_steps; i++) {
 }
 pi *= step;                              // after the loop pi holds the combined sum</code></pre>
 <p><b>Output:</b> <code>Pi = 3.141592653589871</code> (correct), time <b>0.003733 s</b>: more than 100× faster than critical and about 15× faster than atomic.</p>
+<details class="explain"><summary>Explain simply: trace reduction(+:pi) with 2 threads and N = 4</summary><div>
+<p>Each thread gets its own private <code>pi</code> that starts at 0 (the starting value for <code>+</code>). It adds only its own strips. Nobody waits for anybody. At the end, OpenMP adds the private totals into the real <code>pi</code> once.</p>
+<pre><code>T0 (i = 0, 1):  my_pi = 0 + 3.938462 + 3.506849 = 7.445311
+T1 (i = 2, 3):  my_pi = 0 + 2.876404 + 2.265487 = 5.141891
+end of loop:    pi = 0 + 7.445311 + 5.141891 = 12.587202
+pi *= step:     pi = 12.587202 * 0.25 = 3.146801</code></pre>
+<p>Same answer as the serial trace in 8.1, but instead of 4 protected updates on one shared variable there are only 2 combine steps at the end. With a million iterations: a million locked updates (critical/atomic) vs. a handful of combine steps (reduction).</p>
+<p><b>In exam words:</b> reduction creates a <b>private copy for each thread</b>, threads work independently, and the copies are <b>combined into a single result</b> at the end of the region, avoiding atomic or critical sections.</p></div></details>
+
 
 <h3>Requesting a number of threads: <code>num_threads(n)</code> <span class="src">pp. 12–13</span></h3>
 <div class="grid two">
@@ -55,6 +69,15 @@ omp_set_num_threads(4);                  // runtime function to REQUEST a number
     int nthrds = omp_get_num_threads();  // runtime function returning the ACTUAL team size
     pooh(ID, A);                         // each thread calls pooh(ID, A) for ID = 0 to nthrds-1
 }</code></pre>
+<details class="explain"><summary>Explain simply: "requested" vs "received" threads</summary><div>
+<p>Asking for threads is like ordering 4 taxis at a busy airport: you <b>request</b> 4, but the company may only send 3. You find out how many really came by counting them once you are outside, not by reading your order.</p>
+<p>If the code above asks for 4 threads and the system gives all 4, the block runs 4 times at once:</p>
+<pre><code>thread 0: ID = 0, nthrds = 4 → pooh(0, A)
+thread 1: ID = 1, nthrds = 4 → pooh(1, A)
+thread 2: ID = 2, nthrds = 4 → pooh(2, A)
+thread 3: ID = 3, nthrds = 4 → pooh(3, A)</code></pre>
+<p>If only 3 were given, there would be 3 lines with ID 0, 1, 2 and <code>nthrds = 3</code>. That is why the slide says to call <code>omp_get_num_threads()</code> <b>inside</b> the parallel region.</p>
+<p><b>In exam words:</b> <code>omp_set_num_threads(n)</code> and <code>num_threads(n)</code> only <b>request</b> threads; the implementation may allocate fewer; the team size does not decrease during the region.</p></div></details>
 <h3>Reduction + num_threads(2) on Pi <span class="src">p. 14</span></h3>
 <pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi) num_threads(2)
 for (i = 0; i &lt; num_steps; i++) {
@@ -73,6 +96,13 @@ for (i = 0; i &lt; num_steps; i++) {
 <tr><td>reduction + num_threads(2)</td><td>3.141592653589899</td><td>0.002192</td><td>yes (fastest)</td></tr>
 </tbody></table>
 <p>The last digits differ slightly between correct versions because floating-point additions are done in a different order; all are correct to about 13 digits.</p>
+<details class="explain"><summary>Explain simply: how to read this timing table</summary><div>
+<p>Read each row as one experiment on the same machine: the code, what it printed, how long it took. First check the "Correct?" column (the race version is useless however fast it is). Then compare times by dividing:</p>
+<div class="math-line">$$ \text{critical} \div \text{reduction} = 0.443859 \div 0.003733 \approx 119 $$</div>
+<div class="math-line">$$ \text{atomic} \div \text{reduction} = 0.054652 \div 0.003733 \approx 15 $$</div>
+<p>Notice that only "reduction + num_threads(2)" beats serial. The whole loop takes about 3 thousandths of a second, so the fixed cost of organising threads is large compared with the work; in Exercise 1 (8.4) the same effect is noted for small loops.</p>
+<p><b>In exam words:</b> correct fixes ranked fastest → slowest: <b>reduction → atomic → critical</b>.</p></div></details>
+
 <figure class="fig"><svg viewBox="0 0 620 200" width="620" role="img" aria-label="Bar chart of Pi timings: critical 0.444 s far longest, atomic 0.055 s, race 0.015 s, reduction 0.0037 s, serial 0.0029 s, reduction with 2 threads 0.0022 s">
 <g font-size="11">
 <text x="130" y="28" text-anchor="end">critical</text><rect x="140" y="16" width="440" height="16" class="f-hot" opacity=".85"/><text x="575" y="28" text-anchor="end" font-weight="700">0.444</text>
@@ -89,6 +119,10 @@ for (i = 0; i &lt; num_steps; i++) {
 <tr><td>2</td><td><code>#pragma omp atomic</code> before <code>sum += f;</code></td><td>Uses a <b>built-in hardware instruction</b></td></tr>
 <tr><td>3</td><td><code>#pragma omp critical</code> before <code>sum += f;</code></td><td><b>Disables the scheduler interrupts</b> during the critical section</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: "built-in hardware instruction" and "disables the scheduler interrupts"</summary><div>
+<p><b>Built-in hardware instruction (atomic):</b> the processor has a ready-made instruction that does "read, add, write back" in one unbreakable go, like a vending machine that takes your coin and gives the drink in one motion; nobody can squeeze in between.</p>
+<p><b>Disables the scheduler interrupts (critical):</b> normally the operating system can pause a thread at any moment to let another one run. Inside the critical section, that pausing is switched off, like hanging a "do not disturb" sign until you leave. That is heavier machinery, which is why critical costs more.</p>
+<p><b>In exam words:</b> reduction = private partial sums; atomic = built-in hardware instruction; critical = disables the scheduler interrupts during the critical section.</p></div></details>
 <pre><code class="language-c">#pragma omp parallel for shared(dx) reduction(+:sum)
 for (int i = 0; i &lt; numSubdivisions; i++) {
     double x = A + dx * (float) i;       // declared inside → private

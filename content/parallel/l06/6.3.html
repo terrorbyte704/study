@@ -31,6 +31,22 @@
 <tr><td><b>reduction(op:var)</b></td><td>1 per thread</td><td>own copy</td><td>copies <b>combined</b> with op into the original</td><td>mostly for loops; any parallel region</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: the five clauses as a classroom</summary><div>
+<ul>
+<li><b>shared</b>: one whiteboard for the whole class. Everyone reads and writes the same board.</li>
+<li><b>private</b>: every student gets their own notebook, but it is <b>not cleaned</b>: it may hold leftover scribbles. "Uninitialized" means its starting value is whatever happened to be in that memory, not automatically 0.</li>
+<li><b>firstprivate</b>: every student gets a photocopy of the teacher's page, so all start with the same correct value.</li>
+<li><b>lastprivate</b>: own notebooks during class; afterwards, the notebook of whoever did the <b>last exercise in the list</b> is copied back to the teacher.</li>
+<li><b>reduction</b>: everyone counts their own pile of votes; at the end the teacher combines all the counts into one total.</li>
+</ul>
+<p>Example: <code>int x = 5;</code>, then a 4-thread region that prints x at its start:</p>
+<ul>
+<li><code>shared(x)</code>: all threads use the one x = 5; afterwards x is whatever was written last.</li>
+<li><code>private(x)</code>: each thread starts with its own x of <b>unknown</b> value; afterwards the original x is still 5.</li>
+<li><code>firstprivate(x)</code>: each thread starts with its own x = <b>5</b>; afterwards the original x is still 5.</li>
+</ul>
+<p><b>In exam words:</b> shared = one copy for all; private = one uninitialized copy per thread; firstprivate = per-thread copy initialized with the value before the region; lastprivate = last iteration's value copied back; reduction = per-thread copies combined with the operator.</p>
+</div></details>
 <h3>1 · shared <span class="src">p. 19</span></h3>
 <pre><code class="language-c">int sum = 0;
 #pragma omp parallel shared(sum)
@@ -39,6 +55,19 @@
 }</code></pre>
 <p>Use <code>shared</code> for variables that multiple threads need to access or modify — but <b>beware of race conditions</b>: with 4 threads you expect 40, yet two simultaneous <code>sum += 10</code> can lose an update. Complete code: <a href="https://onlinegdb.com/itcUob8QR">https://onlinegdb.com/itcUob8QR</a></p>
 
+<details class="explain"><summary>Explain simply: how can 4 threads each adding 10 end with 30 instead of 40?</summary><div>
+<p><code>sum += 10</code> is three steps: read, add, write. One unlucky order with 4 threads, starting at sum = 0:</p>
+<table class="data"><thead><tr><th>Thread does</th><th>sum</th></tr></thead><tbody>
+<tr><td>T0 reads 0</td><td>0</td></tr>
+<tr><td>T1 reads 0</td><td>0</td></tr>
+<tr><td>T0 writes 10</td><td>10</td></tr>
+<tr><td>T1 writes 10</td><td>10</td></tr>
+<tr><td>T2 reads 10, writes 20</td><td>20</td></tr>
+<tr><td>T3 reads 20, writes 30</td><td>30</td></tr>
+</tbody></table>
+<p>T1 read the old value before T0 wrote, so T0's +10 was overwritten. Different runs can give 40, 30, 20 or even less.</p>
+<p><b>In exam words:</b> use <code>shared</code> for variables many threads must access, but <b>beware of race conditions</b> when they modify it.</p>
+</div></details>
 <h3>2 · private <span class="src">p. 20</span></h3>
 <pre><code class="language-c">int x = 0;
 #pragma omp parallel private(x)
@@ -55,6 +84,21 @@
 }</code></pre>
 <p>Like private, but each copy is <b>initialized with the value from before the region</b>. With 4 threads the output is <code>5 5 5 5</code>. Use it when every thread needs the same starting copy. Complete code: <a href="https://onlinegdb.com/Dovzvh_C2">https://onlinegdb.com/Dovzvh_C2</a></p>
 
+<details class="explain"><summary>Explain simply: private vs firstprivate on the same code</summary><div>
+<pre><code class="language-c">int x = 5;
+// second run: firstprivate(x) instead of private(x)
+#pragma omp parallel private(x)
+{
+    printf("%d ", x);
+}
+printf("after: %d", x);</code></pre>
+<ul>
+<li><code>private(x)</code>: the 4 threads print unpredictable numbers (e.g. 0 or some random large value), because each copy is uninitialized. Last line: <code>after: 5</code>.</li>
+<li><code>firstprivate(x)</code>: the 4 threads print <code>5 5 5 5</code>. Last line: <code>after: 5</code>.</li>
+</ul>
+<p>In both cases the outer x is untouched, because the threads only changed their own copies.</p>
+<p><b>In exam words:</b> private copies are <b>uninitialized</b>; firstprivate copies are <b>initialized with the value from before the region</b>; neither updates the original afterwards.</p>
+</div></details>
 <h3>4 · lastprivate <span class="src">p. 22</span></h3>
 <pre><code class="language-c">int x = 0;
 #pragma omp parallel for lastprivate(x)
@@ -64,6 +108,15 @@ for (int i = 0; i &lt; 4; i++) {
 // After the loop, x has the value of the LAST iteration: 3</code></pre>
 <p>After the region, the value from the <b>last iteration</b> (i = 3, the sequentially last one — not the thread that happened to finish last) is copied back to the original. Use it to retain the last iteration's value. Complete code: <a href="https://onlinegdb.com/IWiUJvfiu">https://onlinegdb.com/IWiUJvfiu</a></p>
 
+<details class="explain"><summary>Explain simply: why "last iteration" and not "last thread to finish"?</summary><div>
+<p>Loop <code>for (i = 0; i &lt; 4; i++) x = i;</code> on 2 threads: T0 gets i = 0, 1 and T1 gets i = 2, 3.</p>
+<ul>
+<li><b>T0:</b> its private x ends as 1; say it was slowed down and finishes <b>last</b>.</li>
+<li><b>T1:</b> its private x ends as 3; it finishes <b>first</b>.</li>
+</ul>
+<p>"Last" means the iteration that is last in the <b>loop order</b> (i = 3), exactly what a serial loop would leave behind. So x = 3 after the loop, even though T0 finished later. That is also why lastprivate needs a loop (or sections): only there is a clear "last".</p>
+<p><b>In exam words:</b> lastprivate copies the value of the <b>sequentially last iteration</b> back to the original variable.</p>
+</div></details>
 <h3>5 · reduction <span class="src">p. 23</span></h3>
 <pre><code class="language-c">int sum = 0;
 #pragma omp parallel for reduction(+:sum)
@@ -85,6 +138,18 @@ for (int i = 0; i &lt; 100; i++) {
 <div class="verdict">Answer: sum = 4950, no matter how many threads (each i is added exactly once).</div></div>
 <p><b>Boundary cases:</b> $N = 0$ → loop never runs, sum stays 0; $N = 1$ → only $i = 0$ → 0. The thread count never changes the result — that's the point of reduction.</p>
 
+<details class="explain"><summary>Explain simply: what reduction does behind the scenes, with 4 threads</summary><div>
+<p>The 100 iterations are split into 4 parts of 25. Each thread adds its part into its <b>own</b> copy of sum, so nobody fights over one variable. At the end the copies are combined with <code>+</code>.</p>
+<table class="data"><thead><tr><th>Thread</th><th>Iterations</th><th>Its own sum</th></tr></thead><tbody>
+<tr><td>T0</td><td>0 – 24</td><td>300</td></tr>
+<tr><td>T1</td><td>25 – 49</td><td>925</td></tr>
+<tr><td>T2</td><td>50 – 74</td><td>1550</td></tr>
+<tr><td>T3</td><td>75 – 99</td><td>2175</td></tr>
+</tbody></table>
+<div class="math-line">$$ 300 + 925 + 1550 + 2175 = 4950 $$</div>
+<p>Same answer as the serial loop, with no lock needed.</p>
+<p><b>In exam words:</b> reduction gives each thread its own copy and <b>combines</b> the copies with the operator into the original at the end, removing the race.</p>
+</div></details>
 <h3>Example using multiple attributes <span class="src">p. 24</span></h3>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;
@@ -110,6 +175,11 @@ int main() {
 <li><b>Substitute:</b> $8 \times 7 / 2$.</li>
 <li><b>Compute:</b> $0+1+2+3+4+5+6+7 = 28$.</li></ol>
 <div class="verdict">Answer: Final shared_var: 28 (with 4 threads it would be 6).</div></div>
+<details class="explain"><summary>Explain simply: why does this example need both private and critical?</summary><div>
+<p><code>private_var</code> is each thread's own notebook: thread 3 writes 3 into its notebook and nobody else can touch it, so each "Thread k, private_var: k" line is always right.</p>
+<p><code>shared_var</code> is the one whiteboard. Adding to it is read–add–write, so without protection two threads could read the same old value and one addition would be lost (final value below 28). <code>#pragma omp critical</code> lets only one thread at a time do the addition.</p>
+<p><b>In exam words:</b> private = one copy per thread (no race); a shared accumulator needs <b>critical</b> (or atomic/reduction) to avoid a race.</p>
+</div></details>
 <div class="lab" data-lab="ompvals"></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>T/F and MCQ on the five clauses: "private variables are initialized with the outside value" (False — that's firstprivate), "lastprivate keeps the last iteration's value" (True), "reduction gives each thread its own copy and combines them" (True). Output questions: firstprivate print, lastprivate final value, reduction/critical sums.</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>

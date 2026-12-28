@@ -25,6 +25,16 @@ end do</code></pre>
 <p>Now imagine a relay race: runner 2 cannot start until runner 1 hands over the baton. A loop like <code>a[i] = a[i-1] + 1</code> is a relay race: iteration <code>i</code> needs the answer of iteration <code>i-1</code>, so the iterations <b>cannot</b> simply run at the same time.</p>
 </div></details>
 
+<details class="explain"><summary>Explain simply: work through the slide's loop with real numbers</summary><div>
+<p>The slide writes the loop in pseudo-code: <code>do i = 1 to max … end do</code> just means "for i from 1 to max". Take max = 3 and these arrays:</p>
+<table class="data"><thead><tr><th>i</th><th>b[i]</th><th>c[i]</th><th>d[i]</th><th>a[i] = b[i] + c[i] × d[i]</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>2</td><td>3</td><td>1 + 6 = 7</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>4</td><td>2 + 8 = 10</td></tr>
+<tr><td>3</td><td>3</td><td>2</td><td>5</td><td>3 + 10 = 13</td></tr>
+</tbody></table>
+<p>Each row uses only its own column values; no row needs the answer of another row. So three threads could each take one row and finish at the same moment, and the result is the same as doing them one by one.</p>
+<p><b>In exam words:</b> the iterations are <b>independent operations</b> (no iteration depends on another's result), so they can be <b>distributed across multiple threads or processors</b>.</p>
+</div></details>
 <h3>Program → process → thread hierarchy <span class="src">p. 3</span></h3>
 <figure class="fig"><svg viewBox="0 0 640 210" width="640" role="img" aria-label="A program containing three processes, each containing several threads">
 <g font-size="12" text-anchor="middle">
@@ -70,6 +80,15 @@ end do</code></pre>
 <tr><td>Memory model</td><td colspan="2"><b>Shared memory</b> (both)</td></tr>
 <tr><td>Choose it when…</td><td>you need <b>fine-grained control</b> over threads, task scheduling and synchronization</td><td>you want a <b>simpler interface</b> to parallelize loops or large blocks of computation without worrying about thread-management details</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: what do "low-level", "high-level" and "shared memory" mean here?</summary><div>
+<p><b>Low-level vs high-level</b> is like a manual car vs an automatic car. With a manual (Pthreads) you change every gear yourself: more control, more work, more ways to stall. With an automatic (OpenMP) you just say "go faster" and the car handles the gears.</p>
+<p>Same job, "run this loop on 4 threads":</p>
+<table class="compare"><thead><tr><th>Pthreads (you write it all)</th><th>OpenMP (you add one line)</th></tr></thead><tbody>
+<tr><td>a thread function, an array of 4 <code>pthread_t</code>, a loop of <code>pthread_create</code>, a loop of <code>pthread_join</code>, and your own split of the iterations</td><td><code>#pragma omp parallel for</code> above the loop</td></tr>
+</tbody></table>
+<p><b>Shared memory</b> means all threads read and write the <b>same</b> variables in the same memory, like cooks using one fridge. Both libraries work this way.</p>
+<p><b>In exam words:</b> Pthreads = POSIX, 1995, <b>low-level</b>, general use, fine-grained control; OpenMP = 1997, <b>high-level</b>, scientific computing, simpler loop parallelization; <b>both shared memory</b>.</p>
+</div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Don't mix them</div><p>Both libraries maximize performance in <b>different ways</b>. Mixing them in one program might give <b>poor performance</b> because their different models of thread management interact badly.</p></div>
 
 <h3>Pthreads overview <span class="src">pp. 7–8</span></h3>
@@ -79,4 +98,14 @@ end do</code></pre>
 <li>It gives <b>fine-grained control</b> over thread <b>creation</b>, <b>synchronization</b> (e.g. <b>mutexes</b>, <b>condition variables</b>) and <b>management</b>.</li>
 <li>It is a <b>low-level API</b>: the programmer must <b>manually</b> handle all aspects of thread management — <b>resource allocation</b>, <b>synchronization</b> and <b>task division</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what exactly must I do "manually" in Pthreads?</summary><div>
+<p>Pthreads gives you building blocks, not a finished plan. For a loop of 100 iterations on 4 threads you must handle all of this yourself:</p>
+<table class="compare"><thead><tr><th>Job</th><th>What you write yourself</th></tr></thead><tbody>
+<tr><td><b>Task division</b></td><td>Decide that thread 0 does i = 0–24, thread 1 does 25–49, thread 2 does 50–74, thread 3 does 75–99.</td></tr>
+<tr><td><b>Creation</b></td><td>Call <code>pthread_create</code> once per thread (5.2).</td></tr>
+<tr><td><b>Synchronization</b></td><td>Wait for threads with <code>pthread_join</code> (5.3); protect shared data with a <b>mutex</b> (a lock, 5.4). A <b>condition variable</b> is another such tool: it lets a thread sleep until another thread signals it; it is only named in this course.</td></tr>
+<tr><td><b>Resource allocation</b></td><td>Declare the thread-ID array, create and later destroy the mutex.</td></tr>
+</tbody></table>
+<p><b>In exam words:</b> Pthreads is a <b>low-level API</b>; the programmer must manually handle <b>resource allocation, synchronization and task division</b>, using <code>#include &lt;pthread.h&gt;</code>.</p>
+</div></details>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Typical MCQ/T-F: "Pthreads is low-level / OpenMP is high-level", "both are shared-memory", "which header?" (<code>pthread.h</code>), "which one for scientific loops?" (OpenMP). The instructor stressed Pthreads and OpenMP because they were implemented in class.</p></div>

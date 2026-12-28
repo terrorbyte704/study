@@ -6,9 +6,31 @@
 <tr><td>$p$</td><td>integer</td><td>Number of physical processors solving the parts at the same time</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: what do n, k and p mean in the definition, with real numbers?</summary><div>
+<p>Example: sort 1,000,000 numbers on a 4-core laptop.</p>
+<ul>
+<li>$n$ = 1,000,000: the size of the problem.</li>
+<li>$k$ = 4: cut the list into 4 parts of 250,000 numbers each.</li>
+<li>$p$ = 4: four <b>physical</b> (real hardware) cores each sort one part <b>at the same time</b>.</li>
+</ul>
+<p>What would <b>not</b> count: $k = 1$ (nothing was divided), or 4 parts handled by 1 core taking turns (the parts are not solved simultaneously by physical processors, so that is only concurrency).</p>
+<p><b>In exam words:</b> parallel computing solves a problem of size $n$ by dividing its domain into $k \ge 2$ parts solved by $p$ physical processors <b>simultaneously</b>.</p>
+</div></details>
 <h3>Decomposing a problem <span class="src">p. 11</span></h3>
 <p>Identifying the <b>type of problem</b> is essential when formulating a parallel algorithm. Let $P_D$ be a problem with domain $D$. If $P_D$ is parallelizable, $D$ can be decomposed into $k$ sub-problems:</p>
 <div class="formula">$$ D = d_1 + d_2 + \cdots + d_k = \sum_{i=1}^{k} d_i $$</div>
+<details class="explain"><summary>Explain simply: what does "D = d1 + d2 + … + dk" mean?</summary><div>
+<p>The <b>domain</b> $D$ is simply "the whole job". The pieces $d_1, d_2, \dots$ are the parts you cut it into, like slices of one pizza. The "+" means "all the pieces together make the whole".</p>
+<p>Tiny example: add up the 12 numbers below with $k = 3$ pieces.</p>
+<table class="data"><thead><tr><th>Piece</th><th>Numbers</th><th>Partial sum</th></tr></thead><tbody>
+<tr><td>$d_1$</td><td>2, 4, 6, 8</td><td>20</td></tr>
+<tr><td>$d_2$</td><td>1, 3, 5, 7</td><td>16</td></tr>
+<tr><td>$d_3$</td><td>10, 10, 10, 10</td><td>40</td></tr>
+</tbody></table>
+<div class="math-line">$$ 20 + 16 + 40 = 76 $$</div>
+<p>Three cores can each add one piece at the same time; the small final addition puts the answers together.</p>
+<p><b>In exam words:</b> if a problem $P_D$ is parallelizable, its domain $D$ can be decomposed into $k$ sub-problems, $D = \sum d_i$.</p>
+</div></details>
 <p>There are two kinds, depending on what the pieces $d_i$ are:</p>
 
 <h3>Data-parallel vs task-parallel problems <span class="src">pp. 12–13</span></h3>
@@ -67,6 +89,15 @@
 <tr><td>Typical example</td><td><b>Computational physics</b> problems (often data-parallel → massive GPU parallelization)</td><td>Different independent jobs on the same data</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: why does the GPU suit data-parallel work but the CPU suit task-parallel work?</summary><div>
+<p>A GPU is like one teacher dictating to a very long row of students: everyone writes the <b>same</b> sentence at the same time, each in their own notebook. Perfect when all the work is "do the same thing to every item".</p>
+<p>A CPU is like a few separate teachers in separate rooms: each can teach a <b>different</b> lesson. Perfect when the jobs are different from each other.</p>
+<ul>
+<li><b>Add 10 to the brightness of all 8,000,000 pixels:</b> one "add 10" for every item → <b>GPU</b>.</li>
+<li><b>On one stream of prices, compute the average, the maximum and a trend line:</b> three different calculations → <b>CPU</b> (one task per thread).</li>
+</ul>
+<p><b>In exam words:</b> GPU architecture works best when <b>all threads execute the same instructions on different data</b> (data-parallel); CPU architecture allows <b>different tasks on each thread</b> (task-parallel).</p>
+</div></details>
 <h3>Parallel programming: the fork–join picture <span class="src">p. 15</span></h3>
 <figure class="fig"><svg viewBox="0 0 680 170" width="680" role="img" aria-label="Master thread runs sequential parts, forks into parallel regions of several threads, joins back; one region contains a nested parallel region">
 <line x1="10" y1="85" x2="670" y2="85" class="s-hot" stroke-width="3"/>
@@ -83,6 +114,16 @@
 <g font-size="10.5" text-anchor="middle" class="t-muted"><text x="60" y="110">sequential</text><text x="295" y="110">sequential</text><text x="580" y="110">sequential</text></g>
 </svg><figcaption>Slide p. 15: a master thread (red) runs the sequential parts and forks a team of threads for each parallel region; regions can be nested.</figcaption></figure>
 <p>A parallel program alternates <b>sequential parts</b> (only the master thread) and <b>parallel regions</b> (a team of threads), and a parallel region may contain a <b>nested parallel region</b>. This is exactly the OpenMP model used later in the course.</p>
+<details class="explain"><summary>Explain simply: how do I read the fork–join picture, and what do "fork", "join" and "master thread" mean?</summary><div>
+<p><b>Read it left to right</b>: left to right is time. The thick red line is the <b>master thread</b> (the one thread every program starts with). Where it splits into several lines, it <b>forks</b> (calls in helper threads). Where the lines meet again, they <b>join</b> (everyone reports back and only the master goes on). Each dashed box is a <b>parallel region</b>; the small orange lines inside the second box are a <b>nested</b> region (a helper itself splits again).</p>
+<p>Analogy: a tour guide walks the group alone, at the museum splits it into 4 small teams, waits at the exit until every team is back, then walks on alone again.</p>
+<p>Tiny trace: a program prints "start" (1 thread), then a parallel region of 4 threads each prints "hi", then prints "end".</p>
+<pre><code class="language-text">start          ← master only
+hi hi hi hi    ← 4 threads after the fork (any order)
+end            ← master only, after the join</code></pre>
+<p>That is 1 + 4 + 1 = 6 lines.</p>
+<p><b>In exam words:</b> a parallel program alternates <b>sequential parts</b> (master thread only) and <b>parallel regions</b> (a team of threads), and regions can be <b>nested</b>.</p>
+</div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Swapping the formulas: data-parallel applies <b>one</b> $f$ to many $d_i$; task-parallel applies many $d_i$ (functions) to <b>one</b> $S$.</li>
 <li>Assigning task-parallel problems to the GPU: the slide says they are best suited for the <b>CPU</b>.</li>

@@ -8,6 +8,17 @@
 <tr><td>$T_{comm}$</td><td>time (s)</td><td>Communication time: sending data between threads, waiting for synchronization</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: what counts as computation and what counts as communication?</summary><div>
+<p><b>Computation</b> = the useful work itself. <b>Communication</b> = everything spent coordinating instead of working: sending results to another thread, waiting for others (synchronization), sharing data. Communication is <b>overhead</b>: time that does not move the answer forward.</p>
+<p>Example (made-up numbers): 4 cores add up 400 numbers, 100 each.</p>
+<ul>
+<li>Each core adds its 100 numbers: $T_{comp} = 100$ microseconds.</li>
+<li>Each core then sends its partial sum to core 0 and waits: $T_{comm} = 20$ microseconds.</li>
+</ul>
+<div class="math-line">$$ G = \frac{T_{comp}}{T_{comm}} = \frac{100}{20} = 5 $$</div>
+<p>Each task spends 5 times longer working than talking, so this split is fairly <b>coarse</b>.</p>
+<p><b>In exam words:</b> granularity $G = T_{comp} / T_{comm}$ is the ratio of computation time to communication time; a higher $G$ usually means better parallel performance.</p>
+</div></details>
 <h3>Measuring granularity in practice <span class="src">p. 30</span></h3>
 <p>Quantify (1) <b>computation time</b> and (2) <b>communication time</b> by <b>profiling</b>. Tools: <code>MPI_Wtime()</code>, OpenMP timers, and profilers such as <b>Vampir, Intel VTune, Valgrind</b>.</p>
 <ul>
@@ -62,6 +73,17 @@
 <tr><td>Disadvantage</td><td>Possible <b>load imbalance</b>: some tasks process the bulk of the data while others are idle</td><td>High communication overhead; may <b>not scale</b> (Lecture 3, scalability)</td></tr>
 </tbody></table>
 
+<details class="explain"><summary>Explain simply: why does coarse grain risk idle cores while fine grain risks too much talking?</summary><div>
+<p>The same job, 12 units of work, on 3 cores. Sending one result costs 1 unit.</p>
+<p><b>Coarse: 3 big tasks.</b> The data happens to split unevenly into tasks of 6, 3 and 3 units; each task communicates once (1 unit).</p>
+<div class="math-line">$$ \text{finish} = 6 + 1 = 7 $$</div>
+<p>Cores 2 and 3 sit idle for 3 units: <b>load imbalance</b>.</p>
+<p><b>Fine: 12 tiny tasks.</b> 12 tasks of 1 unit, each followed by 1 unit of communication; each core does 4.</p>
+<div class="math-line">$$ \text{finish} = 4 \times (1 + 1) = 8 $$</div>
+<p>Everyone is busy, but half of the time is talking: <b>communication overhead</b> ($G = 1$).</p>
+<p>Neither is automatically best: coarse keeps overhead low, fine spreads the work evenly.</p>
+<p><b>In exam words:</b> coarse grain = large tasks, <b>low communication and synchronization overhead</b>, risk of <b>load imbalance</b>; fine grain = many small tasks spread over many processors, <b>high communication overhead</b>, may not scale.</p>
+</div></details>
 <h3>Coordination in cores <span class="src">p. 38</span></h3>
 <p>Cores usually need to <b>coordinate</b> their work. Three kinds of coordination:</p>
 <div class="grid">
@@ -70,6 +92,17 @@
 <div class="tile"><h4>Synchronization</h4><p>Each core works at its own pace, so make sure cores <b>do not get too far ahead</b> of the rest.</p></div>
 </div>
 <p>Tools like <b>timing outputs</b> and <b>profiling</b> help identify performance bottlenecks related to these issues and suggest improvements.</p>
+<details class="explain"><summary>Explain simply: communication, load balancing and synchronization in one example</summary><div>
+<p>Three cashiers count the shop's money at closing time; the manager needs the total. In computer terms: 3 cores sum the numbers 1 to 9.</p>
+<ol>
+<li><b>Load balancing:</b> give each core 3 numbers, so nobody has much more work: core 0 gets 1, 2, 3; core 1 gets 4, 5, 6; core 2 gets 7, 8, 9.</li>
+<li>Each core computes its partial sum: 6, 15 and 24.</li>
+<li><b>Communication:</b> cores 1 and 2 send 15 and 24 to core 0.</li>
+<li><b>Synchronization:</b> core 0 must not add before <b>both</b> numbers have arrived; it waits so it doesn't run ahead of the others.</li>
+</ol>
+<div class="math-line">$$ 6 + 15 + 24 = 45 $$</div>
+<p><b>In exam words:</b> <b>communication</b> = cores send their partial sums to another core; <b>load balancing</b> = share the work evenly; <b>synchronization</b> = make sure cores don't get too far ahead of the rest.</p>
+</div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Higher $G$ = <b>coarse</b>, lower $G$ = <b>fine</b>. Don't flip the formula: computation is on top.</li>
 <li>Coarse grain's risk is <b>load imbalance</b>; its benefit is <b>low overhead</b>.</li>

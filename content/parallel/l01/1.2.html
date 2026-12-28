@@ -10,11 +10,12 @@
 <ul>
 <li>Hobbyists who test chip speeds found Intel's newest microprocessor running <b>slower and hotter</b> than its predecessor, a major threat to Intel's long-standing approach of <b>relentlessly raising the clock speed</b> of its chips.</li>
 <li>Intel publicly acknowledged it had hit a <b>"thermal wall"</b>, changed its product strategy and <b>abandoned two advanced chip projects</b>, code-named <b>Tejas and Jayhawk</b>.</li>
-<li>Intel joined rivals in <b>obtaining more computing power by stamping multiple processors on a single chip</b> rather than straining to increase the speed of a single processor.</li>
+<li>Intel joined rivals in <b>obtaining more computing power by stamping multiple processors on a single chip</b> rather than straining to increase the speed of a single processor (in other words: <b>multi-core chips</b>).</li>
 </ul>
 
 <h3>ILP tapped out + end of frequency scaling <span class="src">p. 15</span></h3>
 <figure class="fig"><img src="img/intel-cpu-trends.jpg" alt="Intel CPU trends 1970-2010: transistor density keeps rising, clock frequency and power flatten around 2005, instruction-level parallelism flattens even earlier"><figcaption>Intel CPU trends (image credit on slide: Herb Sutter, "The Free Lunch is Over", Dr. Dobbs 2005). Transistor density keeps climbing, but <b>processor clock rate stops increasing</b> and there is <b>no further benefit from ILP</b>.</figcaption></figure>
+<p><b>Read the chart:</b> years run left to right (1970 → 2010) and the vertical axis is a log scale. Follow each marker shape from the legend: the green squares (transistor density) keep climbing to the end; the dark dots (clock frequency) and the triangles (power) bend flat around 2005; the purple dots (ILP) were already flattening around 2000. The two red boxes mark where clock rate stops increasing and ILP stops helping.</p>
 <table class="compare"><thead><tr><th>Curve</th><th>Trend after ~2004</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>Transistor density</td><td>Still rising (Pentium → Pentium 4 → Dual-Core Itanium 2)</td><td>We keep getting more transistors per chip</td></tr>
 <tr><td>Clock frequency</td><td><b>Flat</b></td><td>End of frequency scaling</td></tr>
@@ -22,6 +23,11 @@
 <tr><td>ILP</td><td><b>Flat</b></td><td>ILP is "tapped out": no further benefit</td></tr>
 </tbody></table>
 <p><b>"Do we still need ILP?"</b> Yes: ILP still runs inside every core (superscalar, out-of-order); it just <b>stopped giving additional gains</b>, so extra transistors are spent on more cores instead.</p>
+<details class="explain"><summary>Explain simply: what "ILP is tapped out" means</summary><div>
+<p>"Tapped out" = the well has run dry. Superscalar and out-of-order hardware can only overlap instructions that are <b>independent</b>, and an ordinary program has only a few of those close together.</p>
+<p>Example: <code>a = b + c;</code> then <code>d = a * 2;</code> then <code>e = d - 1;</code>. Each line needs the result of the line before, so even a core able to start 4 instructions per cycle starts only 1 here. Building even more ILP hardware finds almost nothing extra to run.</p>
+<p>So after 2004: transistors kept coming, a faster clock meant too much heat, and more ILP hardware gave no benefit. The good use left for the extra transistors was <b>more cores</b>.</p>
+<p><b>In exam words:</b> transistor density keeps rising, but processor clock rate stops increasing and there is no further benefit from ILP; ILP is still used inside each core.</p></div></details>
 
 <h3>ILP vs TLP <span class="src">p. 16</span></h3>
 <table class="compare"><thead><tr><th></th><th>Instruction-Level Parallelism (ILP)</th><th>Thread-Level Parallelism (TLP)</th></tr></thead><tbody>
@@ -66,6 +72,11 @@
 <tr><td>Why</td><td>Processor speeds were rising rapidly, so upgrading hardware was the simplest fix. Parallel computing was a <b>niche</b> interest, not mainstream.</td><td>Processor speed improvements <b>plateaued</b> ("Moore's Law slowdown", covered in later lectures), so software optimization became essential; parallelism became <b>crucial</b>.</td></tr>
 <tr><td>Slogan</td><td><b>"Power is free, transistors are expensive."</b> Power consumption was not a major concern; transistors were limited and costly.</td><td><b>"Power wall: power is expensive, transistors are free."</b> Chips can hold <b>more transistors than can be powered simultaneously</b>, so <b>power efficiency</b> is critical to performance engineering.</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: the two slogans, "power is free, transistors are expensive" and the reverse</summary><div>
+<ul><li><b>Before 2004:</b> picture a workshop with very few tools (transistors were scarce and costly) but free, unlimited electricity. You burn electricity freely to run your few tools faster: a higher clock speed.</li>
+<li><b>After 2004:</b> the workshop is now full of tools (billions of cheap transistors), but electricity and cooling are capped. You can't even switch all the tools on at once ("more transistors than can be powered simultaneously"), so the skill is using power wisely: several slower, efficient cores instead of one hot, fast one.</li></ul>
+<p>For you as a programmer, "wait 6 months for a faster machine" stopped working: the program itself must be written to run in parallel.</p>
+<p><b>In exam words:</b> single-core era: "power is free, transistors are expensive"; multi-core era: "power wall: power is expensive, transistors are free", so power efficiency is critical and you need to write fast/parallel software.</p></div></details>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Classic T/F traps: swapping the two slogans ("power is free, transistors are expensive" belongs to the <b>single-core</b> era), saying ILP runs threads of different programs (that is <b>TLP</b>), or giving the wrong year (the wall was hit around <b>2004</b>). An MCQ may ask "why did Intel switch to multi-core?" → heat/power density (thermal wall), not a lack of transistors.</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Thinking transistor counts stopped growing in 2004. They kept growing; it was <b>clock frequency, power and ILP</b> that flattened.</li>

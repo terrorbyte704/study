@@ -1,4 +1,12 @@
 <h3>Creating a thread: <code>pthread_create</code> <span class="src">p. 9</span></h3>
+<table class="compare"><thead><tr><th>Key word</th><th>Plain meaning</th></tr></thead><tbody>
+<tr><td><b>Main thread</b></td><td>The thread that runs <code>main()</code>; every program starts with it.</td></tr>
+<tr><td><b>Child thread</b></td><td>A new thread that main creates to run some function.</td></tr>
+<tr><td><b>Address (<code>&amp;x</code>)</b></td><td>Where variable <code>x</code> lives in memory, so a function can write into it.</td></tr>
+<tr><td><b><code>NULL</code></b></td><td>"Nothing here": no special settings, or no argument.</td></tr>
+<tr><td><b>Scheduler</b></td><td>The part of the operating system that decides which thread runs on which processor and when.</td></tr>
+<tr><td><b>Premature termination</b></td><td>The program ends before a thread has finished its job.</td></tr>
+</tbody></table>
 <pre><code class="language-c">pthread_create(&amp;tid, &amp;tattr, start_routine, arg);</code></pre>
 <table class="compare"><thead><tr><th>Argument</th><th>Meaning</th><th>Typical value</th></tr></thead><tbody>
 <tr><td><code>&amp;tid</code></td><td><b>Thread identifier</b>: address of a <code>pthread_t</code> variable where the new thread's ID is stored</td><td><code>&amp;child1</code></td></tr>
@@ -55,6 +63,17 @@ void main() {
 <text x="500" y="114" class="f-hot" font-size="16" font-weight="700">✗ never runs</text>
 </g></svg><figcaption>Main reaches <code>exit(0)</code> before the child gets the CPU, so the child is killed with the process.</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: why does the child's "Hello World" usually never appear?</summary><div>
+<p>A shop owner (main) hires a helper (child) to greet customers, then immediately locks the shop and goes home (<code>exit(0)</code>). The helper was hired, but the doors closed before they could say a word.</p>
+<p>A possible timeline:</p>
+<ol>
+<li><b>Main</b> calls <code>pthread_create</code>: the child exists now. <b>Child</b>: waiting for the scheduler to give it a processor.</li>
+<li><b>Main</b> prints "No more Children!". <b>Child</b>: still waiting.</li>
+<li><b>Main</b> calls <code>exit(0)</code>: the whole process ends. <b>Child</b>: killed before it ever ran.</li>
+</ol>
+<p>Nothing in the code tells main to wait, so whether the child gets a turn before moment 3 is pure luck of scheduling.</p>
+<p><b>In exam words:</b> main <b>does not wait</b> for the child, so it may terminate before the child prints; this is <b>premature termination</b> of the main thread. Output: <code>No more Children!</code> only.</p>
+</div></details>
 <h3>"Improved" version: a dummy loop keeps main alive <span class="src">p. 13</span></h3>
 <pre><code class="language-c">main() {
     pthread_t child1;
@@ -67,6 +86,12 @@ void main() {
 //         Hello World</code></pre>
 <p>The main thread may terminate before the child prints "Hello World". To prevent this, a <b>dummy loop</b> keeps the main thread active for a short time. It works in practice but is <b>not a guarantee</b> (a slow machine may still need more time) — the proper tool is <code>pthread_join</code> (5.3).</p>
 
+<details class="explain"><summary>Explain simply: why is a "dummy loop" a poor way to wait?</summary><div>
+<p>A dummy (busy) loop is counting to ten million doing nothing, just to burn time. It's like waiting for a friend by counting to 1,000 instead of looking out for them: if they're late, you leave without them.</p>
+<p>Rough numbers: if one empty iteration takes about 1 nanosecond, 10,000,000 iterations take about 0.01 seconds. If the child needs longer than that (busy or slow machine), main still calls <code>exit(0)</code> first and the child is killed.</p>
+<p>The reliable way is "wait until the child is <b>actually</b> finished", which is <code>pthread_join</code> (5.3).</p>
+<p><b>In exam words:</b> the dummy loop keeps the main thread active for a short time; it works in practice but is <b>not a guarantee</b>.</p>
+</div></details>
 <h3>Two threads example <span class="src">p. 14</span></h3>
 <pre><code class="language-c">void *myfunc1(void *p) { printf("Function1 called \n"); }
 void *myfunc2(void *p) { printf("Function2 called \n"); }
@@ -104,6 +129,18 @@ int main() {
 <li>Because main pauses after each <code>pthread_create</code>, each child prints before the next step → the order above.</li>
 </ul>
 
+<details class="explain"><summary>Explain simply: trace the usleep program step by step</summary><div>
+<p><code>usleep(3000)</code> makes main pause for 3000 microseconds:</p>
+<div class="math-line">$$ 3000 \ \mu s = 3 \ \text{ms} = 0.003 \ \text{s} $$</div>
+<p>That short pause is enough for a child to get a processor and print.</p>
+<ol>
+<li>main creates child1 → main <b>pauses</b> → child1 runs and prints "Function1 called".</li>
+<li>main wakes, creates child2 → main <b>pauses</b> → child2 prints "Function2 called".</li>
+<li>main wakes, prints "No more Children!" and exits; both children are already done.</li>
+</ol>
+<p>Analogy: a teacher hands out task 1, waits a moment for that student to start talking, then hands out task 2, then speaks.</p>
+<p><b>In exam words:</b> <code>usleep()</code> <b>delays the main thread</b>, which lets us control when threads are created and executed (simulating asynchronous behaviour).</p>
+</div></details>
 <h3>Cross-platform sleep <span class="src">p. 16</span></h3>
 <table class="compare"><thead><tr><th>System</th><th>Header</th><th>Call</th><th>Unit</th></tr></thead><tbody>
 <tr><td>Windows</td><td><code>&lt;windows.h&gt;</code></td><td><code>Sleep(ms)</code> — capital <b>S</b></td><td><b>milliseconds</b>: <code>Sleep(3000)</code> = 3 s</td></tr>
@@ -133,6 +170,21 @@ int main() {
 <rect x="285" y="75" width="90" height="20" rx="4" class="f-accent2"/><text x="330" y="89" text-anchor="middle" font-size="11">"Good day "</text>
 </g></svg><figcaption>The child wakes at 1 s, main at 2 s → probable output <b>"Good day The main"</b>.</figcaption></figure>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus (220 past final)</div><p>Asked as "What is the <b>probable</b> output?" Compare the sleep times: the shorter sleeper prints first. Answer: <b>Good day The main</b>. "Probable" because scheduling is never 100% guaranteed, but a 1-second head start makes it practically certain. Watch for twins where the times are swapped, or where main has <b>no join</b> and calls <code>exit</code> before the child wakes (then the child's text never appears). For the lab below you only need one fact about <code>pthread_join(child1, NULL)</code>: main stops there and waits until the child has finished, so a child that wakes later still gets to print (5.3 covers join fully).</p></div>
+<details class="explain"><summary>Explain simply: a 3-step recipe for any "probable output" question with sleep</summary><div>
+<ol>
+<li><b>Write each thread's wake-up time</b> (time 0 = when it was created).</li>
+<li><b>Sort the prints by wake-up time</b>: the earliest one prints first.</li>
+<li><b>Check the ending</b>: does main <code>join</code> the child, or does it <code>exit</code>/return first? A child that wakes after main ends without a join never prints.</li>
+</ol>
+<p>Try a twin: the child does <code>sleep(3)</code> then prints "Good day ", while main does <code>sleep(1)</code>, prints "The main ", then <code>pthread_join(child1, NULL)</code>.</p>
+<table class="compare"><thead><tr><th>Time</th><th>Event</th></tr></thead><tbody>
+<tr><td>1 s</td><td>main wakes → prints "The main "</td></tr>
+<tr><td>1 s</td><td>main reaches join → waits for the child</td></tr>
+<tr><td>3 s</td><td>child wakes → prints "Good day " → child ends → join returns</td></tr>
+</tbody></table>
+<p>Probable output: <b>The main Good day</b>. Without the join, main would end at about 1 s and "Good day " would never appear.</p>
+<p><b>In exam words:</b> the thread with the <b>shorter sleep</b> prints first; scheduling makes it "probable", not guaranteed.</p>
+</div></details>
 <div class="lab" data-lab="sleeptrace"></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Assuming the order of <code>pthread_create</code> calls = order of output. Threads run when the scheduler decides.</li>

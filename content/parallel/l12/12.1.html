@@ -49,9 +49,21 @@
 </ul>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>"The first exascale ever was Frontier" is a T/F trap: Folding@home reached exascale first (2020) but as a <i>distributed</i> project; Frontier (2022) is the first <i>standalone</i> exascale machine.</li></ul></div>
 
+<details class="explain"><summary>Explain simply: distributed (Folding@home) vs standalone (Frontier)</summary><div>
+<p><b>Distributed:</b> millions of volunteers let their home computers work on pieces of one big problem over the internet, like a whole city each solving one page of a giant puzzle at home and mailing it in. Together they passed $10^{18}$ operations per second in 2020.</p>
+<p><b>Standalone:</b> one machine in one building (Frontier, Oak Ridge, 2022) that alone reaches 1.1 exaFLOPS, like one huge team in one hall.</p>
+<p>So both statements are true: Folding@home broke the exascale barrier first, Frontier is the first <b>single machine</b> to do it.</p>
+<p><b>In exam words:</b> exascale = $10^{18}$ FLOPS; first reached by the distributed Folding@home project (2020); Frontier is the first standalone exascale supercomputer (1.1 exaFLOPS).</p></div></details>
 <h3>Top-500 trends <span class="src">pp. 7, 12–13, 15</span></h3>
 <p>The <a href="http://www.top500.org/">top-500 list</a> tracks the fastest computer (#1), the 500th fastest (#500) and the <b>sum</b> of all 500. All three curves rise in a straight line on a <b>logarithmic</b> y-axis (GFLOPS), i.e. <b>exponential growth</b> (see <a href="https://en.wikipedia.org/wiki/FLOPS">FLOPS</a>).</p>
 <figure class="fig"><img src="img/top500-nov2022.jpg" alt="Top500 Performance Development chart, November 2022: logarithmic y-axis from 100 MFlop/s to 10 EFlop/s, years 1993 to 2022; three dotted series all rising almost in straight lines: Sum on top (about 1 TFlop/s in 1993 to about 5 EFlop/s), number 1 in the middle (about 60 GFlop/s to about 1 EFlop/s) and number 500 at the bottom (about 0.4 GFlop/s to about 2 PFlop/s)"><figcaption>Top-500 performance development (Nov 2022, p. 15). Straight lines on a log axis = exponential growth, driven by <b>massive parallelism</b> while single-CPU performance stagnates.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how to read a logarithmic axis</summary><div>
+<p>On a normal axis each grid step <b>adds</b> the same amount (0, 10, 20, 30). On a logarithmic axis each grid step <b>multiplies</b> by the same amount (1, 10, 100, 1000…). That lets one picture show both 100 MFLOPS and 10 EFLOPS.</p>
+<pre><code>normal axis:      0 ─ 10 ─ 20 ─ 30       (+10 per step)
+logarithmic axis: 1 ─ 10 ─ 100 ─ 1000    (×10 per step)</code></pre>
+<p>So a <b>straight</b> rising line on a log axis means "multiplied by the same factor every year": exponential growth. Read the chart by following one line (e.g. #1) from left (1993) to right (2022) and counting how many ×10 steps it climbs.</p>
+<p><b>In exam words:</b> top-500 performance (#1, #500 and sum) grows exponentially, driven by <b>massive parallelism</b>.</p></div></details>
+
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely MCQ/T-F: "What keeps top-500 performance growing exponentially although single-CPU speed stagnates?" → <b>massive parallelism</b>. Also know the unit ladder (exa = $10^{18}$ = 1,000 peta).</p></div>
 
 <h3>The quest for higher performance: top systems over time <span class="src">pp. 8–11, 14</span></h3>
@@ -93,5 +105,11 @@
 <li><b>Compute:</b> $2\times 8 = 16$; $16 \times 8 = 128$; $128 \times 3\times 10^{9} = 384\times 10^{9}$.</li></ol>
 <div class="verdict">Answer: Peak = <b>384 GFLOPS</b>.</div></div>
 <ul><li><b>Boundary intuition:</b> each factor multiplies the peak, so doubling any one (sockets, cores, GHz or FLOPs/cycle) doubles the peak. Finding cores and clock is easy; <b>FLOPs per cycle</b> is the tricky, architecture-dependent factor.</li></ul>
+<details class="explain"><summary>Explain simply: what the four factors in the peak formula mean</summary><div>
+<p>Think of a bakery chain: <b>sockets</b> = number of shops (CPU chips on the board), <b>cores per socket</b> = ovens per shop, <b>clock</b> = how many times per second each oven runs a batch, <b>FLOPs per cycle</b> = how many loaves each batch makes. Total loaves per second = all four multiplied.</p>
+<p>A small laptop example: 1 socket, 4 cores, 2 GHz, 8 FLOPs per cycle:</p>
+<div class="math-line">$$ 1 \times 4 \times (2 \times 10^{9}) \times 8 = 64 \times 10^{9} = 64\ \text{GFLOPS} $$</div>
+<p>"GHz" means billions of cycles per second, so 2 GHz = $2 \times 10^9$. Forgetting the $10^9$ is the most common slip.</p>
+<p><b>In exam words:</b> Peak FLOPS = sockets × cores per socket × clock cycles/sec × FLOPs per cycle; FLOPs per cycle depends on the CPU architecture.</p></div></details>
 <div class="lab" data-lab="peakFlops"></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>A calculation MCQ is very likely: multiply the four factors (watch GHz = $10^9$), or compute $F_c = F_e/F_h$ and turn it into a percentage.</p></div>

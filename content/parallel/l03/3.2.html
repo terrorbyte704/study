@@ -10,6 +10,10 @@
 <p>Both set-ups do the same amount of work per second: four times as many units, each running at a quarter of the speed.</p>
 <div class="math-line">$$ 4N \times \tfrac{F}{4} = N \times F $$</div>
 <p>But a chip's power does not grow in step with its speed: to run faster, a chip also needs a higher voltage, and power rises with the <b>square</b> of the voltage. So one fast unit pays a big "speed penalty" in power, while many slow units can run at a low voltage. It is like four people walking calmly versus one person sprinting the same total distance: the sprinter burns far more energy.</p></div></details>
+<details class="explain"><summary>Explain simply: the other two goals, lower cost/complexity and dependability</summary><div>
+<p><b>Cost and complexity:</b> designing one super-fast unit is like building one 100-storey tower: every part is special and very hard to get right. Building N simple units is like building many identical houses from one tested plan: easier, cheaper, and you can simply add more later (scalability).</p>
+<p><b>Dependability, "redundant execution in space":</b> let 3 units compute the same result at the same time ("in space" = on different hardware, not by repeating it later). If they answer 42, 42 and 17, the 17 is clearly a fault: the error is detected, and the majority answer 42 can still be used.</p>
+<p><b>In exam words:</b> it is harder to design a single unit that performs as well as N simpler units (cost efficiency, scalability, reduced complexity); dependability is improved by redundant execution in space.</p></div></details>
 
 <h3>Task-level parallelism: creating tasks <span class="src">pp. 10, 13</span></h3>
 <p>There are two ways to get tasks to run in parallel (slide p. 13 repeats p. 10):</p>
@@ -59,6 +63,14 @@
 <div class="tile"><h4>Instruction-level</h4><p>Executing different instructions <b>from the same instruction stream</b> in parallel.</p></div>
 <div class="tile"><h4>Task-level</h4><p>Executing <b>separate instruction streams</b> in parallel.</p></div>
 </div>
+<details class="explain"><summary>Explain simply: bit-level, instruction-level and task-level with real examples</summary><div>
+<table class="compare"><thead><tr><th>Level</th><th>Example</th></tr></thead><tbody>
+<tr><td>Bit-level</td><td>Adding two 64-bit numbers. A 64-bit adder handles all 64 bits in one step; an 8-bit processor would need 64 ÷ 8 = 8 pieces.</td></tr>
+<tr><td>Instruction-level</td><td>Inside <b>one</b> program: <code>a = b + c;</code> and <code>d = e * f;</code> don't depend on each other, so the core can run them at the same time.</td></tr>
+<tr><td>Task-level</td><td><b>Separate</b> programs or threads: a browser downloading a file on one core while a music player plays a song on another.</td></tr>
+</tbody></table>
+<p>From small to large: bits inside one operation → instructions inside one stream → whole separate streams.</p>
+<p><b>In exam words:</b> bit-level = processing multiple bits of data at once; instruction-level = executing different instructions from the same instruction stream in parallel; task-level = executing separate instruction streams in parallel.</p></div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Instruction-level = <b>same</b> stream; task-level = <b>separate</b> streams. Swapping these is the classic trap.</li>
 <li>SIMD/vector processing belongs to <b>data</b> parallelism, not task parallelism.</li>

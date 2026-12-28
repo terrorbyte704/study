@@ -4,6 +4,20 @@
 <li>Both matter because they give <b>limits</b> to parallel computing and introduce the notion of <b>work</b>.</li>
 <li>Parallel algorithms must be <b>fast</b> but also generate the <b>minimum amount of extra work</b>; doing less extra work makes them more <b>efficient</b>.</li>
 </ul>
+<dl class="defs">
+<dt>Strand</dt><dd>A piece of work that runs from start to end without stopping or waiting (one node or arrow of the DAG).</dd>
+<dt>Dependency</dt><dd>"B needs A's result", so B can only start after A has finished.</dd>
+<dt>DAG (Directed Acyclic Graph)</dt><dd>A drawing of strands connected by one-way arrows (directed) with no loops back (acyclic).</dd>
+<dt>Critical path</dt><dd>The longest chain of strands that must happen one after another; nothing can make it shorter.</dd>
+<dt>Lower bound</dt><dd>A value the running time can never go below.</dd>
+</dl>
+<details class="explain"><summary>Explain simply: what is "extra work" in a parallel algorithm?</summary><div>
+<p>Splitting a job among people often adds jobs the single worker never had: handing out the pieces, and putting the results back together. In Lecture 8, the reduction version of Pi adds the private partial sums at the end; the serial loop never needed those extra additions.</p>
+<p>Example with the Pi loop ($N = 1{,}000{,}000$ additions, 4 threads): serial = 1,000,000 additions into <code>pi</code>. Reduction = the same 1,000,000 additions into the private copies, <b>plus</b> 4 more to combine them:</p>
+<div class="math-line">$$ 1000000 + 4 = 1000004 	ext{ additions} $$</div>
+<p>Only 4 extra operations: tiny extra work, which is one reason reduction was so efficient. A design that, say, copied the whole array for every thread would add far more.</p>
+<p><b>In exam words:</b> a good parallel algorithm is fast <b>and</b> generates the minimum amount of extra work; less extra work = more efficient.</p></div></details>
+
 
 <h3>What are work and span? <span class="src">pp. 25, 30</span></h3>
 <table class="compare"><thead><tr><th></th><th>Work $T(n,1)$</th><th>Span $T(n,\infty)$</th></tr></thead><tbody>
@@ -12,6 +26,13 @@
 <tr><td><b>Think of it as</b></td><td>"How long if nothing is parallelised?"</td><td>"How long with <b>infinite processors</b>?" (only dependencies cause delay)</td></tr>
 <tr><td><b>In a DAG</b></td><td><b>Sum of all strand times</b></td><td><b>Longest path</b> in the DAG</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: work and span when making tea</summary><div>
+<p>Making tea has four strands: boil water (3 min), get a cup (1 min), put in a teabag (1 min), pour the water (1 min). Pouring needs the boiled water <b>and</b> the cup with the teabag.</p>
+<div class="math-line">$$ \text{Work} = 3 + 1 + 1 + 1 = 6 \text{ min} \quad (\text{one person does everything}) $$</div>
+<div class="math-line">$$ \text{Span} = \text{boil} + \text{pour} = 3 + 1 = 4 \text{ min} $$</div>
+<p>The span is 4 minutes because while the water boils, a helper can fetch the cup and teabag (1 + 1 = 2 min, shorter than 3), but pouring still has to wait for the kettle. No number of helpers can make tea in less than 4 minutes.</p>
+<p><b>In exam words:</b> work $T(n,1)$ = total time of all operations on one processor; span $T(n,\infty)$ = length of the <b>longest chain of dependent operations</b> (critical path).</p></div></details>
+
 
 <h3>Two lower bounds: the work law and the span law <span class="src">pp. 26–28</span></h3>
 <div class="formula">$$\text{Work law: } T(n,p) \ge \frac{T(n,1)}{p} \qquad\qquad \text{Span law: } T(n,p) \ge T(n,\infty)$$</div>
@@ -39,12 +60,33 @@
 <li>Two nodes with <b>no dependency</b> can run <b>in parallel</b>; a path of nodes that must occur one after another forms a <b>critical path</b>.</li>
 </ul>
 <figure class="fig"><svg viewBox="31 -32 408 376" width="408" role="img" aria-label="Small DAG: start strand A (2 ms); three parallel branches B (5), C (4) then D (3), and E (6); join strand F (1); critical path A, C, D, F highlighted"><defs><marker id="g1fdfc7m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker><marker id="g1fdfc7g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-accent"/></marker></defs><line x1="75.2" y1="122.4" x2="222.1" y2="48.9" class="s-line" stroke-width="1.7" marker-end="url(#g1fdfc7m)"/><line x1="77.0" y1="130.0" x2="160.0" y2="130.0" class="s-accent" stroke-width="3" marker-end="url(#g1fdfc7g)"/><line x1="75.2" y1="137.6" x2="222.1" y2="211.1" class="s-line" stroke-width="1.7" marker-end="url(#g1fdfc7m)"/><line x1="197.0" y1="130.0" x2="280.0" y2="130.0" class="s-accent" stroke-width="3" marker-end="url(#g1fdfc7g)"/><line x1="255.0" y1="48.0" x2="392.3" y2="120.6" class="s-line" stroke-width="1.7" marker-end="url(#g1fdfc7m)"/><line x1="317.0" y1="130.0" x2="390.0" y2="130.0" class="s-accent" stroke-width="3" marker-end="url(#g1fdfc7g)"/><line x1="255.0" y1="212.0" x2="392.3" y2="139.4" class="s-line" stroke-width="1.7" marker-end="url(#g1fdfc7m)"/><circle cx="60" cy="130" r="17" class="f-card"/><circle cx="60" cy="130" r="17" class="f-accent2" opacity=".18"/><circle cx="60" cy="130" r="17" class="s-accent2" stroke-width="2.4"/><text x="60" y="135" text-anchor="middle" font-size="13" font-weight="700">A</text><circle cx="240" cy="40" r="17" class="f-card"/><circle cx="240" cy="40" r="17" class="s-line" stroke-width="2"/><text x="240" y="45" text-anchor="middle" font-size="13" font-weight="700">B</text><circle cx="180" cy="130" r="17" class="f-card"/><circle cx="180" cy="130" r="17" class="s-accent" stroke-width="2.4"/><text x="180" y="135" text-anchor="middle" font-size="13" font-weight="700">C</text><circle cx="300" cy="130" r="17" class="f-card"/><circle cx="300" cy="130" r="17" class="s-accent" stroke-width="2.4"/><text x="300" y="135" text-anchor="middle" font-size="13" font-weight="700">D</text><circle cx="240" cy="220" r="17" class="f-card"/><circle cx="240" cy="220" r="17" class="s-line" stroke-width="2"/><text x="240" y="225" text-anchor="middle" font-size="13" font-weight="700">E</text><circle cx="410" cy="130" r="17" class="f-card"/><circle cx="410" cy="130" r="17" class="s-accent" stroke-width="2.4"/><text x="410" y="135" text-anchor="middle" font-size="13" font-weight="700">F</text><rect x="42.0" y="90.0" width="36" height="18" rx="9" class="f-card"/><rect x="42.0" y="90.0" width="36" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="60.0" y="103.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">2 ms</text><rect x="222.0" y="0.0" width="36" height="18" rx="9" class="f-card"/><rect x="222.0" y="0.0" width="36" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="240.0" y="13.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">5 ms</text><rect x="162.0" y="90.0" width="36" height="18" rx="9" class="f-card"/><rect x="162.0" y="90.0" width="36" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="180.0" y="103.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">4 ms</text><rect x="282.0" y="90.0" width="36" height="18" rx="9" class="f-card"/><rect x="282.0" y="90.0" width="36" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="300.0" y="103.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">3 ms</text><rect x="222.0" y="180.0" width="36" height="18" rx="9" class="f-card"/><rect x="222.0" y="180.0" width="36" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="240.0" y="193.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">6 ms</text><rect x="392.0" y="90.0" width="36" height="18" rx="9" class="f-card"/><rect x="392.0" y="90.0" width="36" height="18" rx="9" fill="none" class="s-warn" stroke-width="1.2"/><text x="410.0" y="103.0" text-anchor="middle" font-size="11.5" font-weight="700" class="f-warn">1 ms</text><text x="235" y="275" text-anchor="middle" font-size="11.5">Work = 2+5+4+3+6+1 = 21 ms</text><text x="235" y="292" text-anchor="middle" font-size="11.5" font-weight="700" class="f-accent">Span = 2+4+3+1 = 10 ms (green critical path A→C→D→F)</text><text x="235" y="309" text-anchor="middle" font-size="11.5">Parallelism = 21/10 = 2.1</text><text x="235" y="-12" text-anchor="middle" font-size="12.5" font-weight="700" class="f-accent2">Mini DAG (strand times in ms)</text><text x="235" y="332" text-anchor="middle" font-size="10.5" class="t-muted">badge = strand time · arrow = dependency</text></svg><figcaption>Branches B (5 ms), C→D (4→3 ms) and E (6 ms) have no dependency on each other, so they can run in parallel; the longest chain A→C→D→F (2+4+3+1 = 10 ms) is the critical path.</figcaption></figure>
+<p><b>How to read the DAG:</b> each badge is a strand and its time; an arrow from X to Y means Y can start only after X has finished. Strands with no path between them (B, C→D, E) can run at the same time. To get the span, list every start-to-end path and take the heaviest.</p>
+<details class="explain"><summary>Explain simply: find work and span of the mini DAG by listing paths</summary><div>
+<p><b>Work</b>: add every strand once.</p>
+<div class="math-line">$$ 2 + 5 + 4 + 3 + 6 + 1 = 21 \text{ ms} $$</div>
+<p><b>Span</b>: there are three ways to go from A to F:</p>
+<pre><code>A → B → F       = 2 + 5 + 1     = 8 ms
+A → C → D → F   = 2 + 4 + 3 + 1 = 10 ms   ← heaviest = span
+A → E → F       = 2 + 6 + 1     = 9 ms</code></pre>
+<p>F cannot start until <b>all</b> of B, D and E are done, so it waits for the slowest branch (C → D, 7 ms after A).</p>
+<p><b>In exam words:</b> work = <b>sum of all strand times</b>; span = <b>longest path</b> in the DAG (critical path).</p></div></details>
 <div class="worked"><div class="worked-title">🧮 Mini DAG on p = 2 processors</div>
 <ol class="steps"><li><b>Work law:</b> $T \ge 21/2 = 10.5$ ms.</li>
 <li><b>Span law:</b> $T \ge 10$ ms.</li>
 <li><b>Combined:</b> $T(n,2) = \max(10.5, 10) = 10.5$ ms.</li>
 <li><b>With p = 4:</b> $\max(21/4, 10) = \max(5.25, 10) = 10$ ms — the span now dominates.</li></ol>
 <div class="verdict">Beyond about 2 processors (parallelism 2.1) extra processors give no gain.</div></div>
+<details class="explain"><summary>Explain simply: why do we take the MAX of the two laws?</summary><div>
+<p>Both laws are "you can't go faster than this" rules. If one rule says "at least 10.5 ms" and the other says "at least 10 ms", then the time must satisfy <b>both</b>, so it is at least 10.5 ms. The stricter (bigger) limit wins.</p>
+<table class="data"><thead><tr><th>p</th><th>$21/p$</th><th>span</th><th>max</th></tr></thead><tbody>
+<tr><td>1</td><td>21</td><td>10</td><td>21 ms</td></tr>
+<tr><td>2</td><td>10.5</td><td>10</td><td>10.5 ms</td></tr>
+<tr><td>3</td><td>7</td><td>10</td><td>10 ms</td></tr>
+<tr><td>10</td><td>2.1</td><td>10</td><td>10 ms</td></tr>
+</tbody></table>
+<p>From $p = 3$ on, the span law decides, so more processors change nothing.</p>
+<p><b>In exam words:</b> $T(n,p) = \max\left(T(n,1)/p,\ T(n,\infty)\right)$; for large $p$ the span dominates.</p></div></details>
+
 
 <h3>Intel Cilk Plus example: work = 183 ms, span = 68 ms <span class="src">pp. 30–34</span></h3>
 <ul>
@@ -78,6 +120,16 @@
 <li><b>3. Minimum runtime:</b> $T(n,5) = \max(500/5,\ 100) = \max(100, 100) = 100$ ms. Both bounds meet: the 5 processors are perfectly matched to the program.</li>
 <li><b>4. Upper-bound speedup:</b> $500/100 = 5$. With 5 processors the speedup is already $500/100 = 5$, the maximum. With 10 processors: $\max(50, 100) = 100$ ms — no improvement.</li></ol>
 <div class="verdict">T(n,5) = 100 ms, maximum speedup = 5×; beyond 5 processors the span law dominates → diminishing returns (no further gain).</div></div>
+<details class="explain"><summary>Explain simply: what happens to Q5 with 2, 5 and 10 processors?</summary><div>
+<p>The span law is always 100 ms here, so only the work law $500/p$ changes:</p>
+<ul>
+<li>$p = 2$: max(250, 100) = 250 ms → speedup 500 ÷ 250 = 2</li>
+<li>$p = 5$: max(100, 100) = 100 ms → speedup 5</li>
+<li>$p = 10$: max(50, 100) = 100 ms → speedup still 5</li>
+</ul>
+<p>Doubling from 5 to 10 processors costs twice the hardware and gives the same 100 ms: the critical path (span) is now the bottleneck.</p>
+<p><b>In exam words:</b> parallelism = work / span = 5 is the upper bound on speedup; beyond 5 processors the span law dominates.</p></div></details>
+
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect "work = W, span = S, p processors → minimum time?" (take the max of W/p and S), "what is the parallelism / upper-bound speedup?" (W/S), and T/F traps such as "span is the sum of all strand times" (that is work).</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Swapping the two: work = <b>sum</b> of all strands; span = <b>longest path</b>.</li>

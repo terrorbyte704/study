@@ -2,6 +2,12 @@
 <dl class="defs">
 <dt>Bit</dt><dd>The smallest unit of data in a computer: either a <b>0</b> or a <b>1</b>.</dd>
 <dt>Processor word size</dt><dd>How many bits a processor can handle <b>at once</b>. Common sizes: <b>8-bit, 16-bit, 32-bit, 64-bit</b>.</dd>
+<dt>Instruction</dt><dd>One basic command the CPU executes, e.g. "add these two numbers" or "load this value from memory".</dd>
+<dt>Clock cycle</dt><dd>One "tick" of the CPU's internal clock; the CPU does one step of work per tick.</dd>
+<dt>Pipeline</dt><dd>Splitting each instruction into stages (fetch, decode, execute, memory, write back) so different instructions can be in different stages at once.</dd>
+<dt>Throughput</dt><dd>How many instructions (or results) come out <b>per unit of time</b>, not how long one takes.</dd>
+<dt>Core</dt><dd>One complete processing unit inside a CPU chip. A 4-core chip can run 4 threads truly at the same time.</dd>
+
 </dl>
 <p>The slides name <b>four types of parallelism</b>, from the lowest (inside one instruction) to the highest (whole tasks and data sets):</p>
 <table class="compare"><thead><tr><th>#</th><th>Type</th><th>What runs in parallel</th><th>Where it lives</th></tr></thead><tbody>
@@ -67,12 +73,31 @@
 <text x="250" y="184" font-size="10" class="f-hot">one clock cycle: 5 instructions are in 5 different stages</text>
 <text x="480" y="60" font-size="10">IF fetch</text><text x="480" y="76" font-size="10">ID decode</text><text x="480" y="92" font-size="10">EX execute</text><text x="480" y="108" font-size="10">MA memory</text><text x="480" y="124" font-size="10">WB write back</text>
 </svg><figcaption>Slide p. 8 pipeline: each instruction needs 5 clock cycles, but a new one starts every cycle, so throughput is about one instruction per cycle.</figcaption></figure>
+<p><b>How to read the pipeline figure:</b> each row is one instruction, each box is one clock cycle, and time runs left to right. Follow the dashed red line down: at that single moment five different instructions are each in a different stage.</p>
+
 <div class="callout note"><div class="callout-title">📝 Benefits of ILP <span class="src">p. 8</span></div><ul>
 <li>Enhanced <b>throughput</b> and reduced processing time.</li>
 <li>Better utilisation of modern <b>multi-core</b> processor architectures.</li>
 <li>Ability to <b>scale</b> performance as the complexity and size of data grow.</li></ul></div>
 <details class="explain"><summary>Explain simply: what a pipeline is</summary><div>
 <p>A laundry line: wash, dry, fold. While load 1 is drying, load 2 can already be washing. Each load still takes three steps, but a finished load comes out every step. A CPU does the same with the five stages of an instruction.</p></div></details>
+<details class="explain"><summary>Explain simply: count the cycles with and without a pipeline</summary><div>
+<p>Each instruction needs 5 stages of 1 clock cycle each. Five instructions:</p>
+<div class="math-line">$$ \text{no pipeline: } 5 \times 5 = 25 \text{ cycles} $$</div>
+<div class="math-line">$$ \text{pipeline: } 5 + (5 - 1) = 9 \text{ cycles} $$</div>
+<p>In the figure, instruction 1 finishes at cycle 5, and after that one more instruction finishes every cycle (6, 7, 8, 9). One instruction did not get faster (still 5 cycles); <b>more instructions finish per second</b>. That is "higher throughput".</p>
+<p><b>In exam words:</b> ILP maximises throughput by keeping an instruction in <b>every stage</b> of the pipeline.</p></div></details>
+<details class="explain"><summary>Explain simply: instruction dependencies, superscalar and out-of-order execution</summary><div>
+<p>Look at three instructions:</p>
+<pre><code class="language-c">a = b + c;     // (1)
+d = a * 2;     // (2) needs a → must wait for (1): a DEPENDENCY
+e = f + g;     // (3) needs nothing from (1) or (2): independent</code></pre>
+<ul><li><b>Instruction dependency:</b> (2) cannot start its calculation before (1) has produced <code>a</code>.</li>
+<li><b>Out-of-order execution:</b> instead of idling while (2) waits, the CPU runs (3) first. The final values of a, d and e are exactly the same.</li>
+<li><b>Superscalar execution:</b> the CPU has more than one execution unit, so it can execute two independent instructions, like (1) and (3), in the <b>same</b> clock cycle.</li></ul>
+<p>Analogy: a kitchen. You can't ice a cake before it is baked (dependency), but while it bakes you wash the dishes (out of order), and with two cooks two independent jobs happen at once (superscalar).</p>
+<p><b>In exam words:</b> modern CPUs <b>reorder and group independent instructions</b> so they run concurrently <b>without changing the program's result</b>: pipelining, superscalar and out-of-order execution.</p></div></details>
+
 
 <h3>Why hardware matters <span class="src">pp. 5–8</span></h3>
 <ul>
@@ -90,6 +115,15 @@
 <figure class="fig"><img src="img/hardware-matters-sockets.jpg" alt="Hardware matters 1: a homogeneous multicore chip with four Core A cores and a heterogeneous multicore chip with two Core A and four smaller Core B cores, linked by dashed arrows to photos of a quad-socket motherboard, a dual-socket motherboard and a single-socket motherboard"><figcaption>Homogeneous chip = same cores; heterogeneous = mixed Core A + Core B; one board can hold 1, 2 or 4 such chips (p. 7).</figcaption></figure>
 <figure class="fig"><img src="img/hardware-matters-shared-memory.jpg" alt="Hardware matters 2: processors P1 to Pn, each with local memory m1 to mn, connected through a memory access unit (MAU) to a single unbound shared memory; beside it a five-stage pipeline IF ID EX MA WB in which five instructions overlap by one clock cycle each"><figcaption>Left: P1…Pn with local memories m1…mn reach one <b>shared memory</b> through the <b>Memory Access Unit (MAU)</b>. Right: the 5-stage ILP pipeline (p. 8).</figcaption></figure>
 </div>
+<details class="explain"><summary>Explain simply: socket, core, homogeneous, heterogeneous, MAU</summary><div>
+<p>Think of an office building:</p>
+<ul><li>The <b>motherboard</b> is the building. A <b>socket</b> is a slot where one CPU chip (one office) is plugged in. A single-socket board has one office; dual/quad-socket boards have 2 or 4.</li>
+<li>A <b>core</b> is one worker in that office. A chip with four "Core A" has four workers.</li>
+<li><b>Homogeneous</b>: all workers are the same kind (4 × Core A). <b>Heterogeneous</b>: mixed kinds, e.g. 2 big Core A + 4 small Core B, like senior and junior staff.</li>
+<li><b>Shared memory + MAU</b> (right figure): every processor P1…Pn has its own small local memory (m1…mn, a personal desk) and they all reach one big shared memory (the filing room) through one door, the Memory Access Unit.</li></ul>
+<p>Example: a quad-socket board with a 4-core chip in each socket has $4 \times 4 = 16$ cores, so up to 16 OpenMP threads can truly run at the same time.</p>
+<p><b>In exam words:</b> OpenMP threads are spread across CPU cores to keep pipelines busy and <b>minimise idle CPU cycles</b>; ILP stays inside each core and is not directly used by OpenMP.</p></div></details>
+
 <pre><code class="language-c">#include &lt;omp.h&gt;
 #define SIZE 1000
 int main() {
@@ -130,6 +164,14 @@ int main() {
   return 0;
 }</code></pre>
 <p>The <code>#pragma omp section</code> directive marks <b>distinct blocks of code</b> that run in parallel: this is task parallelism.</p>
+<details class="explain"><summary>Explain simply: trace the sections program</summary><div>
+<p>Two cooks in one kitchen: one makes the rice, the other makes the salad. They do <b>different jobs</b> at the same time. Each <code>section</code> is one job; OpenMP gives each job to a thread of the team.</p>
+<p>A possible output with 2 threads:</p>
+<pre><code>Task 2 is running on thread 1
+Task 1 is running on thread 0</code></pre>
+<p>Another run might print them in the other order, or (if only one thread is available) both lines with thread 0. Each task still runs exactly once.</p>
+<p><b>In exam words:</b> task parallelism = different threads execute <b>different parts (functional blocks)</b> of the program simultaneously, written with <code>#pragma omp parallel sections</code> / <code>#pragma omp section</code>.</p></div></details>
+
 
 <h3>4. Data-level parallelism (DLP) <span class="src">pp. 11–12</span></h3>
 <ul>
@@ -150,8 +192,24 @@ int main() {
   return 0;
 }</code></pre>
 <p>Each thread performs the same multiplication independently on different elements. Complete code: <a href="https://onlinegdb.com/jhGrYW6mK">https://onlinegdb.com/jhGrYW6mK</a></p>
+<details class="explain"><summary>Explain simply: data parallelism vs task parallelism on the same array</summary><div>
+<p><b>Data parallelism</b> = many workers doing the <b>same job</b> on different pieces: 2 people each painting half of the same fence. <b>Task parallelism</b> = workers doing <b>different jobs</b>: one paints the fence, the other mows the lawn.</p>
+<p>The slide code with 2 threads (default static split of 10 iterations):</p>
+<pre><code>thread 0: i = 0..4 → array[0..4] = 2, 4, 6, 8, 10
+thread 1: i = 5..9 → array[5..9] = 12, 14, 16, 18, 20
+result:   {2, 4, 6, 8, 10, 12, 14, 16, 18, 20}</code></pre>
+<p>Task-parallel version of the same data (p. 9 idea): thread 0 computes one statistic of <code>array</code> (say, the average), thread 1 another (say, the largest value): two different operations at once.</p>
+<p><b>In exam words:</b> DLP = <b>same operation on different data</b> (<code>parallel for</code>); task parallelism = <b>different tasks</b> run concurrently (<code>sections</code>).</p></div></details>
+
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Typical MCQ: "Same operation on different data" = <b>data parallelism</b> (<code>parallel for</code>); "different functions at the same time" = <b>task parallelism</b> (<code>sections</code>); "wider word size" = <b>bit-level</b>; "pipelining / superscalar / out-of-order" = <b>ILP</b>.</p></div>
 
 <h3>Parallelism mechanism in OpenMP with multiple CPU threads <span class="src">p. 13</span></h3>
 <figure class="fig"><svg viewBox="0 0 380 402" width="380" role="img" aria-label="Fork-join: the fork time stamp t f splits into three threads that start at t 1 s to t 3 s, run on CPU1 to CPU3 with allocated memory, complete at t 1 c to t 3 c and meet at the join t j"><defs><marker id="p101fj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs><text x="230" y="14" text-anchor="middle" font-size="12" font-weight="700" class="f-hot">#pragma omp parallel for</text><line x1="230" y1="63" x2="150" y2="97" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="63" x2="230" y2="97" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="63" x2="310" y2="97" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="150" y1="133" x2="150" y2="144" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="150" y1="236" x2="150" y2="249" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="150" y1="285" x2="230" y2="317" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="133" x2="230" y2="144" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="236" x2="230" y2="249" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="285" x2="230" y2="317" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="310" y1="133" x2="310" y2="144" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="310" y1="236" x2="310" y2="249" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="310" y1="285" x2="230" y2="317" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><circle cx="230" cy="46" r="17" class="f-card"/><circle cx="230" cy="46" r="17" fill="none" class="s-accent" stroke-width="2"/><text x="229" y="50" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">f</tspan></text><circle cx="150" cy="116" r="17" class="f-card"/><circle cx="150" cy="116" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="149" y="120" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">1,s</tspan></text><circle cx="150" cy="268" r="17" class="f-card"/><circle cx="150" cy="268" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="149" y="272" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">1,c</tspan></text><circle cx="230" cy="116" r="17" class="f-card"/><circle cx="230" cy="116" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="229" y="120" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">2,s</tspan></text><circle cx="230" cy="268" r="17" class="f-card"/><circle cx="230" cy="268" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="229" y="272" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">2,c</tspan></text><circle cx="310" cy="116" r="17" class="f-card"/><circle cx="310" cy="116" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="309" y="120" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">3,s</tspan></text><circle cx="310" cy="268" r="17" class="f-card"/><circle cx="310" cy="268" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="309" y="272" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">3,c</tspan></text><circle cx="230" cy="336" r="17" class="f-card"/><circle cx="230" cy="336" r="17" fill="none" class="s-accent" stroke-width="2"/><text x="229" y="340" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">j</tspan></text><rect x="100" y="146" width="260" height="90" rx="6" fill="none" class="s-muted" stroke-dasharray="5 3"/><rect x="110" y="154" width="240" height="26" rx="4" class="f-card"/><rect x="110" y="154" width="240" height="26" rx="4" fill="none" class="s-line"/><text x="230" y="171" text-anchor="middle" font-size="10.5">shared memory: a block allocated per thread</text><rect x="120" y="192" width="60" height="32" rx="4" class="f-card"/><rect x="120" y="192" width="60" height="32" rx="4" fill="none" class="s-line"/><text x="150" y="212" text-anchor="middle" font-size="11.5">CPU1</text><rect x="200" y="192" width="60" height="32" rx="4" class="f-card"/><rect x="200" y="192" width="60" height="32" rx="4" fill="none" class="s-line"/><text x="230" y="212" text-anchor="middle" font-size="11.5">CPU2</text><rect x="280" y="192" width="60" height="32" rx="4" class="f-card"/><rect x="280" y="192" width="60" height="32" rx="4" fill="none" class="s-line"/><text x="310" y="212" text-anchor="middle" font-size="11.5">CPU3</text><text x="10" y="50" font-size="11" class="t-muted">fork</text><text x="10" y="120" font-size="11" class="t-muted">start</text><text x="10" y="189.0" font-size="11" class="t-muted">parallel</text><text x="10" y="203.0" font-size="11" class="t-muted">block</text><text x="10" y="272" font-size="11" class="t-muted">complete</text><text x="10" y="340" font-size="11" class="t-muted">join</text><text x="230" y="376" text-anchor="middle" font-size="11" class="t-muted">t<tspan font-size="8.5" dy="2.5">f</tspan><tspan dy="-2.5"> / t</tspan><tspan font-size="8.5" dy="2.5">j</tspan><tspan dy="-2.5"> = time stamp at the fork / join</tspan></text><text x="230" y="393" text-anchor="middle" font-size="11" class="t-muted">t<tspan font-size="8.5" dy="2.5">1,s</tspan><tspan dy="-2.5"> = thread 1 created · t</tspan><tspan font-size="8.5" dy="2.5">1,c</tspan><tspan dy="-2.5"> = thread 1 completes</tspan></text></svg><figcaption>Slide p. 13: <code>#pragma omp parallel for</code> forks threads (one per CPU, each with its allocated memory) at $t_f$; each thread has a start and completion time stamp; all meet at the join $t_j$.</figcaption></figure>
 <p>The parallel block finishes only when the <b>last</b> thread completes, so the join time $t_j$ is set by the slowest thread. That is exactly why <b>loop scheduling</b> (the rest of this lecture) matters: unequal work per thread delays the join.</p>
+<details class="explain"><summary>Explain simply: read the fork–join figure with real times</summary><div>
+<p>Read the figure top to bottom. At the <b>fork</b> ($t_f$) one thread becomes three. Each thread starts (s), works on its own CPU, completes (c), and then everybody meets at the <b>join</b> ($t_j$), like friends who split up in a shop and meet at the exit before driving home together.</p>
+<p>Suppose the threads start at time 0 and finish after 3 ms, 5 ms and 9 ms:</p>
+<div class="math-line">$$ t_j = \max(3, 5, 9) = 9 \text{ ms} $$</div>
+<p>Thread 1 waits idle for $9 - 3 = 6$ ms and thread 2 for $9 - 5 = 4$ ms. If the work were split evenly (total 17 ms), each would finish at about 5.7 ms and the join would come much sooner.</p>
+<p><b>In exam words:</b> <code>#pragma omp parallel for</code> forks threads and joins them at the end; the parallel block ends when the <b>last</b> thread completes, so load imbalance delays the join.</p></div></details>
+

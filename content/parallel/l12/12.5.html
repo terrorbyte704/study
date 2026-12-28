@@ -18,6 +18,14 @@ a = b + 5;     // still logically correct: the two statements are independent</c
 
 <h3>Interleaving <span class="src">p. 65</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Interleaving</b> is a process or methodology to make a system more efficient, fast and reliable by <b>arranging data</b>. For threads, an interleaving is one possible merged order in which the steps of different threads actually execute.</p></div>
+<details class="explain"><summary>Explain simply: an interleaving is a way of shuffling two to-do lists together</summary><div>
+<p>Two people share one kitchen. Ali's list: (1) boil water, (2) make tea. Sara's list: (3) cut bread, (4) make toast. Each person keeps their own order, but their steps can be mixed in time in different ways:</p>
+<pre><code>1, 2, 3, 4     1, 3, 2, 4     1, 3, 4, 2
+3, 1, 2, 4     3, 1, 4, 2     3, 4, 1, 2</code></pre>
+<p>That is all 6 ways: choose which 2 of the 4 time slots belong to Ali.</p>
+<div class="math-line">$$ \binom{4}{2} = \frac{4 \times 3}{2} = 6 $$</div>
+<p><b>In exam words:</b> an interleaving is one possible merged execution order of the threads' steps that keeps each thread's own order.</p></div></details>
+
 
 <h3>Guess the outputs: two threads, two shared variables <span class="src">pp. 66–72</span></h3>
 <div class="grid two">
@@ -51,6 +59,15 @@ d = a;     // (4) load   — mov a, %eax</code></pre></div>
 <rect x="450" y="118" width="120" height="26" rx="5" class="f-card"/><text x="510" y="136" text-anchor="middle" font-size="11">P1: b = 1</text>
 <text x="300" y="164" text-anchor="middle" font-size="11">→ eax = ebx = 0, a result no interleaving of the original code can give</text>
 </svg><figcaption>Reordering that is harmless for one thread can create "impossible" results between threads.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how reordering makes (0, 0) possible</summary><div>
+<p>Inside processor 0, <code>a = 1</code> and <code>c = b</code> don't depend on each other, so the hardware may do the load first (the same reordering as p. 64). Processor 1 may do the same with <code>b = 1</code> and <code>d = a</code>. Then the real order in time can be:</p>
+<pre><code>(2) c = b   → b is still 0 → %ebx = 0
+(4) d = a   → a is still 0 → %eax = 0
+(1) a = 1
+(3) b = 1
+result: %ebx = 0, %eax = 0</code></pre>
+<p>Each processor alone still gets a correct result for its own code, but together they produce an outcome no "honest" interleaving could.</p>
+<p><b>In exam words:</b> without reordering, every interleaving gives at least one 1; with compiler/processor reordering of independent instructions, (0, 0) becomes possible.</p></div></details>
 <div class="lab" data-lab="interleave"></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Output-tracing MCQs like the Pthreads/OpenMP finals: "Which outputs are possible?" List the interleavings that keep each thread's own order, evaluate each, then remember that compiler/processor reordering can add (0, 0). This links to race conditions on shared variables.</p></div>
 

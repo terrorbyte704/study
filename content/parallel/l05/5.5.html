@@ -46,6 +46,16 @@ int main() {
 <p>The thread receives a <b>street address</b> written on a blank card (<code>void *</code> = "an address of something, type unknown"). <b>Casting</b> <code>(int *)p</code> writes on the card "this is the address of a house holding an int". <b>Dereferencing</b> <code>*pp</code> means walking to that house and reading the number inside. <code>num = *pp</code> copies that number into your own notebook — if the house's number changes later, your notebook doesn't.</p>
 </div></details>
 
+<details class="explain"><summary>Explain simply: why pass an address, and what is stored where?</summary><div>
+<p><code>pthread_create</code> has exactly one slot for an argument, and it is of type <code>void *</code> ("an address of something"). So you can't hand over the number 4 itself; you hand over <b>where</b> the 4 is kept.</p>
+<p>Suppose <code>i</code> lives at memory address 1000 (a made-up address):</p>
+<ul>
+<li><code>p</code> = <b>1000</b>: the address received, type unknown.</li>
+<li><code>(int *)p</code> = <b>1000</b>: the same address, now labelled "an int lives here".</li>
+<li><code>*pp</code> (with <code>pp = (int *)p</code>) = <b>4</b>: go to address 1000 and read the int there.</li>
+</ul>
+<p><b>In exam words:</b> pass <code>&amp;i</code> as the 4th argument; inside the thread <b>cast</b> the <code>void *</code> to <code>int *</code> and <b>dereference</b> it to get the value.</p>
+</div></details>
 <h3>Same example in one line: <code>int num = *(int *) p;</code> <span class="src">p. 30</span></h3>
 <pre><code class="language-c">void *myfunc1(void *p) {
     int num = *(int *) p;   // cast the void pointer to int pointer AND dereference, in one step
@@ -59,6 +69,16 @@ int main() {
 <p>Complete code: <a href="https://onlinegdb.com/rD2kK5TUK">https://onlinegdb.com/rD2kK5TUK</a>. The two lines <code>int *pp = (int *)p; int num = *pp;</code> and the single line <code>int num = *(int *) p;</code> do exactly the same thing.</p>
 <div class="callout note"><div class="callout-title">📝 Order of the two "Function" lines</div><p>The slides show Function1 before Function2, but the two threads run concurrently, so they may appear in either order. Only "No more Children!" is guaranteed to be last (it comes after both joins).</p></div>
 
+<details class="explain"><summary>Explain simply: how do I read <code>*(int *) p</code>?</summary><div>
+<p>Read it from the <b>inside out</b>, like opening a parcel:</p>
+<ol>
+<li><code>(int *) p</code>: put the label "contains an int" on the plain box <code>p</code> (cast).</li>
+<li><code>*( … )</code>: open the box and take out what is inside (dereference).</li>
+<li><code>int num = …</code>: write that number into your own notebook <code>num</code>.</li>
+</ol>
+<p>With <code>i = 5</code>: <code>p</code> holds the address of i → the cast keeps that address but says "int" → the star reads 5 → <code>num = 5</code> → prints "Function1 called - 5".</p>
+<p><b>In exam words:</b> <code>int num = *(int *) p;</code> casts the void pointer to an int pointer <b>and</b> dereferences it in one step; it equals <code>int *pp = (int *)p; int num = *pp;</code>.</p>
+</div></details>
 <h3>Passing the address of a shared global (past final)</h3>
 <pre><code class="language-c">int i = 6;                          // GLOBAL: shared by main and the thread
 void *myfunc1(void *p) {
@@ -79,6 +99,21 @@ int main() {
 <li><b>Add:</b> <code>num = num + i = 6 + 7 = 13</code>.</li>
 <li><b>Print:</b> <code>printf("%d %d", num, i)</code>.</li></ol>
 <div class="verdict">Answer: 13 7</div></div>
+<details class="explain"><summary>Explain simply: why does num stay 6 while *pp becomes 7?</summary><div>
+<p><code>pp</code> is a <b>pointer</b>: a note saying "look at the global i". Every time you read <code>*pp</code>, you look at i <b>now</b>. <code>num</code> is a <b>copy</b>: a number written into the thread's own notebook at one moment. Write the value of every variable after each line:</p>
+<pre><code class="language-c">int *pp = (int *)p;   // line 1
+int num = *pp;        // line 2
+i++;                  // line 3
+num = num + i;        // line 4</code></pre>
+<table class="data"><thead><tr><th>After line</th><th>i</th><th>*pp</th><th>num</th></tr></thead><tbody>
+<tr><td>1</td><td>6</td><td>6</td><td>–</td></tr>
+<tr><td>2</td><td>6</td><td>6</td><td>6</td></tr>
+<tr><td>3</td><td>7</td><td>7</td><td>6</td></tr>
+<tr><td>4</td><td>7</td><td>7</td><td>13</td></tr>
+</tbody></table>
+<p>The print shows <code>num</code> and <code>i</code>: <b>13 7</b>.</p>
+<p><b>In exam words:</b> the thread receives the <b>address</b> of the global; dereferencing copies the value at that moment; later changes to the global change <code>*pp</code> but not the copy.</p>
+</div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Traps in this question</div><ul>
 <li><b>12 7</b>: adding 6 + 6, i.e. forgetting that <code>i</code> was incremented before the addition.</li>
 <li><b>13 13</b>: thinking <code>num</code> and <code>i</code> are the same variable. <code>num</code> is a copy.</li>

@@ -5,6 +5,14 @@
 <tr><td><b>Cost</b></td><td>These features <b>lead to overhead</b> → slower than compiled languages</td><td>Some start-up interpretation before hot code is compiled</td><td>Less flexible (fixed types, compiled per architecture)</td></tr>
 <tr><td><b>Speed in the lab</b></td><td>Slowest</td><td>Middle</td><td>Fastest</td></tr>
 </tbody></table>
+<dl class="defs">
+<dt>Machine code</dt><dd>The 0/1 instructions the CPU understands directly.</dd>
+<dt>Compiler</dt><dd>A program that translates your whole source code into machine code <b>once, before</b> running (C).</dd>
+<dt>Interpreter</dt><dd>A program that reads your code and carries it out <b>statement by statement while running</b> (Python).</dd>
+<dt>Bytecode / JVM</dt><dd>Java is first translated into an in-between code (bytecode) that the Java Virtual Machine runs.</dd>
+<dt>JIT (just-in-time) compilation</dt><dd>Translating frequently used pieces into machine code <b>during</b> the run.</dd>
+<dt>Late binding</dt><dd>Deciding <b>while running</b> which method or variable a name refers to, instead of in advance.</dd>
+</dl>
 <details class="explain"><summary>Explain simply: interpreted vs compiled, with a cooking example</summary><div>
 <p><b>Compiled (C)</b>: a chef translates the whole recipe into their own language once, then cooks fast without looking anything up. <b>Interpreted (Python)</b>: the chef reads one line of a foreign recipe, translates it, does it, then reads the next line — every single time, even on the 1,000th repeat of the same step. <b>JIT (Java)</b>: the chef starts by translating line by line, but notices which steps repeat a lot and writes a translated copy of those, so later repeats are fast.</p>
 <p>"Dynamic typing" means a variable's kind (number, text…) is checked while running, not fixed in advance — handy, but it costs a check on every use.</p>
@@ -26,6 +34,12 @@
 </svg><figcaption>The interpreter reads, interprets and performs each statement, then updates the machine state.</figcaption></figure>
 <ul><li>Interpreters can easily support <b>high-level programming features</b> — such as <b>dynamic code alteration</b> — <b>at the cost of performance</b>.</li>
 <li>In the triple loop, <code>C[i][j] += A[i][k]*B[k][j]</code> goes round this loop $n^3$ times: the overhead is paid billions of times.</li></ul>
+<details class="explain"><summary>Explain simply: how many times does the interpreter loop run for n = 4096?</summary><div>
+<p>Read the figure as a circle: read the statement → work out what it means → do it → update the state → back to the start. For C this "work out what it means" step was done once by the compiler. Python repeats it every single time.</p>
+<div class="math-line">$$ n^3 = 4096^3 = 68{,}719{,}476{,}736 \approx 69 \text{ billion} $$</div>
+<p>So the innermost statement alone goes round the interpreter loop about 69 billion times, each time re-checking the types of <code>C[i][j]</code>, <code>A[i][k]</code> and <code>B[k][j]</code>. That repeated checking is why the Python run took 21042 s.</p>
+<p><b>In exam words:</b> an interpreter reads, interprets and performs each statement and updates the machine state; it supports high-level features at the cost of performance.</p></div></details>
+
 
 <h3>JIT compilation <span class="src">p. 39</span></h3>
 <ol>
@@ -35,10 +49,24 @@
 <li>Whenever a piece of code executes <b>sufficiently frequently</b>, it gets <b>compiled to machine code in real time</b>.</li>
 <li><b>Future executions</b> of that code use the more efficient compiled version.</li>
 </ol>
+<details class="explain"><summary>Explain simply: JIT with a phrasebook</summary><div>
+<p>A tourist reads a foreign phrasebook word by word (interpreting). After saying "one coffee, please" for the tenth time, they have memorised it and say it instantly (compiled). Rare phrases they keep reading slowly; frequent ones become fast.</p>
+<p>In the Java matrix code, the triple-loop body runs millions of times:</p>
+<pre><code>first executions:  interpreted (slow), the runtime counts how often it runs
+count is high:     the loop body is compiled to machine code in real time
+all later runs:    use the fast compiled version</code></pre>
+<p>That is why Java sits between Python and C: some interpreted start-up, then mostly compiled speed.</p>
+<p><b>In exam words:</b> code is first interpreted; the runtime tracks how often pieces execute; sufficiently frequent code is compiled to machine code in real time and future executions use it.</p></div></details>
+
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Short essay or MCQ: "Why does the same matrix multiplication run much faster in C than in Python?" — interpreter overhead (dynamic typing, late binding, read-interpret-perform for every statement) vs direct machine code; Java sits in the middle thanks to bytecode + JIT.</p></div>
 
 <h3>Basics of caching <span class="src">p. 40</span></h3>
 <div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>cache</b> is a collection of memory locations that can be accessed in <b>less time</b> than some other memory locations. A <b>CPU cache</b> is typically on the <b>same chip</b>, or one that can be accessed much faster than ordinary memory.</p></div>
+<details class="explain"><summary>Explain simply: a cache is your desk drawer, main memory is the library</summary><div>
+<p>Fetching a book from the library (main memory) takes a long walk. Keeping the books you are using in your desk drawer (cache) means most of the time you just open the drawer. The drawer is small, so you can only keep a few books there.</p>
+<p>Example: if a drawer lookup costs 1 unit and a library trip costs 100, then 100 lookups that all hit the drawer cost 100 units, while 100 library trips cost 10,000. Programs that reuse nearby data are fast because almost everything comes from the drawer.</p>
+<p><b>In exam words:</b> a cache is a set of memory locations accessed in less time than others; a CPU cache is on the same chip or much faster to reach than ordinary memory.</p></div></details>
+
 
 <h3>Principle of locality <span class="src">pp. 41–42</span></h3>
 <p>The tendency of a processor to <b>access the same set of memory locations repetitively over a short period of time</b>.</p>
@@ -73,6 +101,18 @@ for (i = 0; i &lt; 1000; i++)
 <dt>Cache miss (p. 45)</dt><dd><code>x</code> is in none of L1/L2/L3 (L1 holds <code>y sum</code>, L2 <code>r1 z total</code>, L3 <code>A[] radius center</code>) → it must be fetched from <b>main memory</b> → slow.</dd>
 <dt>Single vs three-level cache (p. 46)</dt><dd>(a) CPU ↔ cache ↔ main memory: <b>word transfer</b> between CPU and cache is fast, <b>block transfer</b> between cache and memory is slow. (b) CPU → L1 (fastest) → L2 (fast) → L3 (less fast) → main memory (slow).</dd>
 </dl>
+<details class="explain"><summary>Explain simply: count hits and misses in the sum loop</summary><div>
+<p><b>Word</b> = one value (e.g. one float). <b>Block</b> = a group of neighbouring words that is moved together. On the lab machine a block (cache line) is 64 bytes; a <code>float</code> is 4 bytes, so one block holds 16 floats.</p>
+<pre><code>z[0]  → miss: load block z[0..15] from main memory
+z[1]  → hit  (already in the block)
+...
+z[15] → hit
+z[16] → miss: load block z[16..31]
+...</code></pre>
+<div class="math-line">$$ 1000 \div 16 = 62.5 \Rightarrow \text{about } 63 \text{ misses and } 937 \text{ hits} $$</div>
+<p>And <code>sum</code> is used every iteration, so it stays in L1: always a hit (temporal locality).</p>
+<p><b>In exam words:</b> a hit = the data is found in a cache (fast); a miss = it must be fetched from main memory (slow), and a whole block is transferred.</p></div></details>
+
 
 <h3>Cache/main-memory structure and the cache read operation <span class="src">pp. 47–48</span></h3>
 <div class="grid two">
@@ -96,4 +136,10 @@ for (i = 0; i &lt; 1000; i++)
 <rect x="340" y="120" width="200" height="56" rx="8" class="f-hot" opacity=".25"/><text x="440" y="140" text-anchor="middle" font-size="11">No (miss): read block from memory,</text><text x="440" y="156" text-anchor="middle" font-size="11">allocate slot, load block,</text><text x="440" y="170" text-anchor="middle" font-size="11">deliver RA word → CPU</text>
 <line x1="270" y1="78" x2="340" y2="40" class="s-accent" stroke-width="1.8"/><line x1="270" y1="114" x2="340" y2="146" class="s-hot" stroke-width="1.8"/>
 </svg><figcaption>Every miss brings a whole <b>block</b> into a cache line — that is why neighbouring data then becomes a hit.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what the tag is for, with a small address</summary><div>
+<p>The cache has only a few lines, but memory has many blocks, so each line needs a label saying <b>which block it is holding right now</b>. That label is the <b>tag</b>, like a sticker on a drawer folder saying which library shelf it came from.</p>
+<p>Example: blocks of $K = 4$ words. Which block contains word address 13?</p>
+<div class="math-line">$$ 13 \div 4 = 3 \text{ remainder } 1 \Rightarrow \text{block } 3, \text{ word } 1 \text{ inside it} $$</div>
+<p>Read operation: the CPU asks for address 13 → the cache checks the tags: is block 3 in some line? <b>Yes</b> → deliver word 1 of that line (hit). <b>No</b> → read block 3 (addresses 12–15) from memory, put it in a line, set that line's tag to 3, deliver the word (miss). Next, asking for address 14 is a hit.</p>
+<p><b>In exam words:</b> main memory = $M$ blocks of $K$ words; the cache = $C$ lines, each holding one block plus a tag; on a miss the block containing RA is loaded into a cache slot and the RA word is delivered to the CPU.</p></div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>L1 is the <b>smallest and fastest</b>; L3 is the <b>largest and slowest</b> cache (but still faster than main memory). Swapping these is a classic T/F trap.</li><li>A miss does not fetch only the requested word: it loads the whole block that contains it.</li></ul></div>

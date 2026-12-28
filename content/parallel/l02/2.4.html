@@ -6,6 +6,12 @@
 </tbody></table>
 <details class="explain"><summary>Explain simply: latency vs bandwidth with a water pipe</summary><div>
 <p>Turn on a garden hose: <b>latency</b> is how long you wait until the first water comes out of the end. <b>Bandwidth</b> is how many litres per second flow once it is running. A long thin hose has high latency and low bandwidth; a short fat hose has low latency and high bandwidth. They are different things: you can improve one without the other.</p></div></details>
+<details class="explain"><summary>Explain simply: latency and bandwidth with the slide's numbers</summary><div>
+<ul><li><b>Latency of 100 cycles:</b> the core asks for one number and the answer arrives 100 clock ticks later, however small the request.</li>
+<li><b>Bandwidth of 20 GB/s:</b> once data is flowing, memory delivers 20 gigabytes every second. Moving 1 GB therefore takes:</li></ul>
+<div class="math-line">$$ 1 \div 20 = 0.05 \text{ s} = 50 \text{ ms} $$</div>
+<p>One answers "how long is the wait?" (a time), the other "how much per second?" (a rate).</p>
+<p><b>In exam words:</b> memory latency = the amount of time for a memory request to be serviced (e.g. 100 cycles, 100 nsec); memory bandwidth = the rate at which the memory system can provide data to a processor (e.g. 20 GB/s).</p></div></details>
 
 <h3>Stalls <span class="src">p. 37</span></h3>
 <p>A processor <b>"stalls"</b> when it <b>cannot run the next instruction</b> in an instruction stream because of a <b>dependency on a previous instruction</b>.</p>
@@ -26,6 +32,17 @@ add r0, r0, r1     ; Dependency: cannot execute 'add' until data at
 <rect x="526" y="30" width="50" height="26" class="f-warn" opacity=".7"/><text x="551" y="47" text-anchor="middle">add</text>
 <text x="314" y="80" text-anchor="middle">the ALU sits idle; no useful work</text>
 </g></svg><figcaption>Without help, every load that goes to DRAM leaves the core idle for hundreds of cycles.</figcaption></figure>
+<details class="explain"><summary>Explain simply: a stall, clock by clock</summary><div>
+<p>It is like ordering food and waiting at the door: you can't eat (<code>add</code>) until the food (<code>r0</code> and <code>r1</code>) has arrived. <b>DRAM</b> is the main memory chips: big but far away in clock ticks.</p>
+<p>Assume each load takes about 100 cycles and the two loads are sent off one after the other:</p>
+<table class="compare"><thead><tr><th>Cycle</th><th>What the core does</th></tr></thead><tbody>
+<tr><td>1</td><td>sends off <code>ld r0 mem[r2]</code></td></tr>
+<tr><td>2</td><td>sends off <code>ld r1 mem[r3]</code></td></tr>
+<tr><td>3 to about 101</td><td><b>nothing</b>: <code>add</code> needs r0 and r1, which haven't arrived yet (the stall)</td></tr>
+<tr><td>about 102</td><td>runs <code>add r0, r0, r1</code></td></tr>
+</tbody></table>
+<p>Three instructions, yet the core sits idle for roughly 99 of about 102 cycles.</p>
+<p><b>In exam words:</b> a processor stalls when it cannot run the next instruction in an instruction stream because of a dependency on a previous instruction; memory access (latency of 100s of cycles) is a major source of stalls.</p></div></details>
 
 <h3>Why do modern processors have caches? <span class="src">pp. 38–39</span></h3>
 <figure class="fig"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="Memory hierarchy: cores 1 to N each with private L1 32 KB and L2 256 KB caches, shared L3 8 MB, connected at 25 GB/s to DDR3 DRAM memory of gigabytes">
@@ -46,6 +63,7 @@ add r0, r0, r1     ; Dependency: cannot execute 'add' until data at
 <rect x="485" y="70" width="140" height="90" rx="4" class="f-card"/><rect x="485" y="70" width="140" height="90" rx="4" fill="none" class="s-line"/><text x="555" y="102" text-anchor="middle" font-weight="700">Memory</text><text x="555" y="120" text-anchor="middle">DDR3 DRAM</text><text x="555" y="138" text-anchor="middle">(Gigabytes)</text>
 <text x="150" y="226" text-anchor="middle" font-size="10">small + fast, close to the core  ←</text><text x="555" y="226" text-anchor="middle" font-size="10">→ big + slow</text>
 </g></svg><figcaption>Each core has a private L1 (32 KB) and L2 (256 KB); all cores share an 8 MB L3; main memory (DDR3 DRAM, gigabytes) is reached at 25 GB/sec (pp. 38–39).</figcaption></figure>
+<p><b>Read the figure left to right:</b> each core has its own small L1 (32 KB) and L2 (256 KB) right beside it; the 8 MB L3 in the middle is shared by all cores; main memory (DRAM, gigabytes) on the right is reached over the 25 GB/s link. Moving right, each level is bigger but slower.</p>
 <ul>
 <li><b>Caches reduce the length of stalls (reduce latency):</b> processors run efficiently when data is <b>resident in caches</b>, because caches reduce memory access latency.</li>
 <li>Caches <b>also provide high-bandwidth data transfer</b> to the CPU.</li>
@@ -71,4 +89,10 @@ add r0, r0, r1</code></pre>
 <tr><td>How</td><td>Keep recently used data close to the core</td><td>Predict future accesses and load them early</td></tr>
 <tr><td>Risk</td><td>—</td><td>Wrong guesses hog bandwidth and pollute caches</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: "reduce latency" vs "hide latency", and how a wrong prefetch hurts</summary><div>
+<ul><li><b>Cache = reduce:</b> the fridge in your kitchen. Getting milk takes seconds instead of a trip to the shop: the wait itself is shorter.</li>
+<li><b>Prefetch = hide:</b> you notice you will run out of milk tomorrow and order it today. The shop is just as slow, but the waiting happens while you do other things, so you never stand at the door.</li></ul>
+<p>With numbers: a load from memory costs about 100 cycles. If the prefetcher starts that load 100 cycles before <code>ld r0 mem[r2]</code> runs, and the core does other work meanwhile, the data is already <b>resident in the cache</b> (already sitting there) when the <code>ld</code> runs, and the stall is close to 0 cycles.</p>
+<p><b>Wrong guess:</b> you order 10 crates of something you won't use. They take up the delivery van (<b>hog bandwidth</b>) and fill your fridge, pushing out food you needed (<b>pollute the cache</b>).</p>
+<p><b>In exam words:</b> caches reduce the length of stalls (reduce latency); prefetching reduces stalls (hides latency) because data is already resident in cache when accessed; wrong prefetches can reduce performance.</p></div></details>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Definitions are prime MCQ/T-F material: latency = <b>time</b> to service a request (100 cycles), bandwidth = <b>rate</b> of data (20 GB/s); a stall = can't run the next instruction because of a dependency; memory is a major source of stalls; caches <b>reduce</b> latency, prefetching <b>hides</b> latency; wrong prefetches hurt. Multi-threaded execution (next sub-lesson) is the third way to fight stalls.</p></div>

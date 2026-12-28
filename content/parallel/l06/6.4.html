@@ -23,6 +23,16 @@ update_statement</code></pre>
 <p>"Atomic" means <b>indivisible</b>: the read–add–write of <code>sum += 1</code> happens as one unbreakable step, so no other thread can sneak in between the read and the write. It's like a turnstile that counts one person at a time — two people can't be counted as one.</p>
 </div></details>
 
+<details class="explain"><summary>Explain simply: what does "the evaluation of expr is not atomic" mean?</summary><div>
+<p>Take <code>#pragma omp atomic</code> followed by <code>sum += a[i] * 2;</code>. Two different things happen:</p>
+<ol>
+<li>Compute <code>a[i] * 2</code>: this part is <b>not</b> protected. It is ordinary code.</li>
+<li>Add the result into <code>sum</code> (read–add–write): <b>only this</b> is done as one unbreakable step.</li>
+</ol>
+<p>Like a turnstile: it counts each person exactly once, but it does not check what they did before reaching it. If the expression itself reads something other threads are changing, atomic doesn't help.</p>
+<p>"Scalar" means a single value such as one <code>int</code> or one <code>double</code>, not a whole array or a block of code.</p>
+<p><b>In exam words:</b> atomic protects a <b>single scalar variable update</b> (<code>var op= expr</code>, <code>var++</code>, …) and can be cheaper than critical; the evaluation of <code>expr</code> is not atomic.</p>
+</div></details>
 <h3>Barrier: wait for all threads <span class="src">p. 32</span></h3>
 <p>A <b>barrier</b> is a point in a program that <b>all threads must reach before any thread is allowed to proceed</b>. <code>#pragma omp barrier</code> performs barrier synchronization between all threads of a team at that point.</p>
 <pre><code class="language-c">#pragma omp parallel
@@ -45,6 +55,21 @@ update_statement</code></pre>
 <text x="210" y="15" text-anchor="middle" font-size="11">part 1 (dashed = waiting)</text><text x="490" y="15" text-anchor="middle" font-size="11">part 2 starts together</text>
 </g></svg><figcaption>Early threads wait at the barrier until the slowest one (T1) arrives.</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: a barrier with numbers (and how to read the figure)</summary><div>
+<p><b>Read the figure left to right</b>: each row is a thread; solid bar = part 1 work, dashed = waiting at the barrier; part 2 starts for everyone at the same vertical line.</p>
+<p>Three threads finish part 1 at different times and add their results 10, 20 and 30:</p>
+<table class="data"><thead><tr><th>Thread</th><th>Part 1 ends</th><th>Adds</th></tr></thead><tbody>
+<tr><td>T0</td><td>2 s</td><td>10</td></tr>
+<tr><td>T1</td><td>5 s</td><td>20</td></tr>
+<tr><td>T2</td><td>3 s</td><td>30</td></tr>
+</tbody></table>
+<ul>
+<li><b>With the barrier:</b> all three start part 2 at 5 s and all see sum = 60.</li>
+<li><b>Without it:</b> T0 starts part 2 at 2 s and sees sum = 10; T2 starts at 3 s and sees 40. Both use an incomplete sum.</li>
+</ul>
+<p>The barrier costs T0 3 s of waiting, but it guarantees everybody uses the complete sum.</p>
+<p><b>In exam words:</b> a barrier is a point <b>all threads must reach before any thread may proceed</b> (<code>#pragma omp barrier</code>).</p>
+</div></details>
 <h3>Critical sections <span class="src">p. 34</span></h3>
 <pre><code class="language-c">#pragma omp critical [name]</code></pre>
 <ul>
@@ -55,6 +80,16 @@ update_statement</code></pre>
 <li><b>Named</b> critical sections with the <b>same name</b> are mutually exclusive <b>only among themselves</b>.</li>
 </ul>
 
+<details class="explain"><summary>Explain simply: unnamed vs named critical sections</summary><div>
+<p><b>Unnamed</b> critical sections are like one single key for <b>every</b> bathroom in the building: while one person is in any of them, all the others are locked. <b>Named</b> sections give each name its own key.</p>
+<pre><code class="language-c">#pragma omp critical (counter)
+count++;                  // only one thread at a time in "counter"
+
+#pragma omp critical (printer)
+printf("done\n");         // only one thread at a time in "printer"</code></pre>
+<p>Thread A can be in <code>counter</code> while thread B is in <code>printer</code>: different names do not block each other. If both were unnamed, B would have to wait for A.</p>
+<p><b>In exam words:</b> unnamed critical sections are mutually exclusive across the <b>whole program</b>; named ones with the <b>same name</b> exclude only each other.</p>
+</div></details>
 <h3>Explicit locking <span class="src">pp. 35–36</span></h3>
 <p>Used for <b>fine-grained</b> synchronization: you pass and manage <b>lock variables</b> explicitly, and can build more involved synchronization constructs. Use it for complex cases needing precise control.</p>
 <table class="compare"><thead><tr><th>Function</th><th>Effect</th></tr></thead><tbody>
@@ -83,6 +118,17 @@ int main() {
 }</code></pre>
 <p>Same life cycle as a Pthreads mutex (Lecture 5): <b>init → set (lock) → unset (unlock) → destroy</b>. Final sum = 0 + 1 + … + 99 = 4950.</p>
 
+<details class="explain"><summary>Explain simply: you already know explicit locks from Pthreads</summary><div>
+<p>An OpenMP lock is the Pthreads mutex with new names:</p>
+<ul>
+<li><b>Create:</b> <code>pthread_mutex_init</code> → <code>omp_init_lock</code></li>
+<li><b>Take the key (wait if busy):</b> <code>pthread_mutex_lock</code> → <code>omp_set_lock</code></li>
+<li><b>Give the key back:</b> <code>pthread_mutex_unlock</code> → <code>omp_unset_lock</code></li>
+<li><b>Throw away:</b> <code>pthread_mutex_destroy</code> → <code>omp_destroy_lock</code></li>
+</ul>
+<p>The extra one, <code>omp_test_lock</code>, is "knock once": if the key is free, take it; if not, don't stand in line, go do something else.</p>
+<p><b>In exam words:</b> explicit locking = <b>fine-grained</b> synchronization with lock variables: init → set → unset → destroy; <code>omp_test_lock</code> tries to set the lock without waiting.</p>
+</div></details>
 <h3>Critical sections vs explicit locking <span class="src">p. 37</span></h3>
 <table class="compare"><thead><tr><th>Feature</th><th>Critical sections</th><th>Explicit locking</th></tr></thead><tbody>
 <tr><td>Ease of use</td><td><b>Easier</b>: just <code>#pragma omp critical</code></td><td>More control with functions (<code>omp_set_lock</code>, …)</td></tr>
@@ -98,6 +144,15 @@ int main() {
 <circle cx="500" cy="60" r="10" class="f-warn"/><text x="500" y="35" font-weight="700">explicit locks</text><text x="500" y="90" font-size="11">fine-grained,</text><text x="500" y="104" font-size="11">complex needs</text>
 <text x="610" y="48" font-size="10.5" text-anchor="end" class="t-muted">more control →</text>
 </g></svg><figcaption>Choosing a mutual-exclusion tool in OpenMP.</figcaption></figure>
+<details class="explain"><summary>Explain simply: which tool should I pick for which job?</summary><div>
+<ul>
+<li><code>count++</code> on one shared int → <code>atomic</code> (one scalar update, cheapest).</li>
+<li>Update two shared variables together, or print a few lines without mixing → <code>critical</code> (small block, easy, one thread at a time).</li>
+<li>Different shared resources need different locks, or you want to try a lock without waiting → <b>explicit locks</b> (fine-grained control).</li>
+<li>Adding up a total over a loop → <code>reduction</code> (6.3: private copies combined at the end, no lock).</li>
+</ul>
+<p><b>In exam words:</b> critical sections are easier, global in scope and suit small sections; explicit locks give fine-grained control and suit larger, complex synchronization.</p>
+</div></details>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus (instructor note)</div><p>Essay likely: <b>how to solve a race condition</b>. In OpenMP the tools are: <code>#pragma omp critical</code> (block, one thread at a time), <code>#pragma omp atomic</code> (single scalar update, cheaper), <b>explicit locks</b> (<code>omp_set_lock</code>/<code>omp_unset_lock</code>), and the <code>reduction</code> clause (6.3, private copies combined at the end). A <b>barrier</b> doesn't stop a race by itself — it only makes threads wait for each other.</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Using <code>atomic</code> on a whole block — it covers only one update statement.</li>

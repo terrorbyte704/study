@@ -24,6 +24,18 @@ pthread_join(child2, NULL);   // wait for the second child thread to finish</cod
 <line x1="470" y1="150" x2="470" y2="30" class="s-warn" stroke-dasharray="3 3"/>
 </g></svg><figcaption>Main resumes only after the <b>last</b> joined child ends, so its message is always printed last.</figcaption></figure>
 
+<details class="explain"><summary>Explain simply: what does "blocks the calling thread" mean?</summary><div>
+<p>"Blocks" means "stops here and waits". Picture a parent at the school gate: <code>pthread_join(child1, NULL)</code> = "I'm not leaving until child1 comes out". The parent waits for <b>that</b> child only.</p>
+<p>Example timing: child1 needs 2 s, child2 needs 5 s.</p>
+<table class="compare"><thead><tr><th>Time</th><th>main is at…</th></tr></thead><tbody>
+<tr><td>0 s</td><td><code>pthread_join(child1)</code> → waits</td></tr>
+<tr><td>2 s</td><td>child1 done → moves to <code>pthread_join(child2)</code> → waits</td></tr>
+<tr><td>5 s</td><td>child2 done → main continues and prints its message last</td></tr>
+</tbody></table>
+<p>If a child is already finished when main reaches its join, the join returns at once.</p>
+<p>Why <code>&amp;child1</code> in create but <code>child1</code> in join? <code>pthread_create</code> must <b>write</b> the new ID into your variable, so it needs its address. <code>pthread_join</code> only needs to <b>know</b> which thread to wait for, so the value is enough.</p>
+<p><b>In exam words:</b> <code>pthread_join(thread, NULL)</code> <b>blocks the calling (main) thread until that specific child thread finishes</b>; <code>NULL</code> = no return value expected.</p>
+</div></details>
 <h3>Code example for <code>pthread_join</code> <span class="src">p. 18</span></h3>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;pthread.h&gt;
@@ -67,6 +79,19 @@ int main() {
 // Output: "Hello Thread" printed 4 times</code></pre>
 <p>Pattern to memorise: <b>one loop to create, a second loop to join</b>. Joining inside the creation loop would make the threads run one after another (no parallelism).</p>
 
+<details class="explain"><summary>Explain simply: why must "create" and "join" be in two separate loops?</summary><div>
+<p>Suppose each thread works for 1 second.</p>
+<ul>
+<li><b>Loop 1 creates all 4, loop 2 joins all 4:</b> all 4 threads run at the same time, then main waits → about <b>1 s</b>.</li>
+<li><b>One loop that creates thread i and then joins thread i:</b> thread 0 runs alone while main waits; only then is thread 1 created, and so on → about <b>4 s</b>.</li>
+</ul>
+<pre><code class="language-c">for (int i = 0; i &lt; 4; i++) {
+    pthread_create(&amp;tid[i], NULL, hello, NULL);
+    pthread_join(tid[i], NULL);     // waits here → next thread not created yet
+}</code></pre>
+<p>The second version is correct but has no parallelism: it is a slow serial program.</p>
+<p><b>In exam words:</b> create every thread first, then join them, so the threads run <b>concurrently</b>.</p>
+</div></details>
 <h3>Multiple jobs with a shared counter <span class="src">p. 20</span></h3>
 <pre><code class="language-c">pthread_t tid[4];                 // array for 4 thread IDs
 int counter = 0;                  // GLOBAL counter: shared by all threads
@@ -106,6 +131,17 @@ Job 3 has finished</code></pre>
 <p>Think of one whiteboard with a number on it that four people keep updating. Person 1 writes "1" and starts working. Person 2 changes it to "2". When person 1 finishes and reads the board to announce "Job … finished", the board already says 2 (or more). Everyone reads the same board, so the announcements mix up.</p>
 </div></details>
 
+<details class="explain"><summary>Explain simply: trace two threads to see where "Job 2 has finished" twice comes from</summary><div>
+<p>Execution here is <b>asynchronous</b>: each thread moves at its own pace, not in step with the others. One possible order with 2 threads:</p>
+<ol>
+<li>T1 adds 1 → counter = 1 → prints "Job 1 has started".</li>
+<li>T2 adds 1 → counter = 2 → prints "Job 2 has started".</li>
+<li>T1 finishes its delay loop and reads counter (2) → prints "Job 2 has finished".</li>
+<li>T2 finishes and reads counter (2) → prints "Job 2 has finished".</li>
+</ol>
+<p>"Job 1 has finished" never appears and "Job 2 has finished" appears twice, because the number printed is whatever the shared counter holds at that moment.</p>
+<p><b>In exam words:</b> threads start in order but finish at different times; they all modify the <b>shared global counter</b> without protection, which is a <b>race condition</b> (fixed with a mutex in 5.4).</p>
+</div></details>
 <h3>Joining only some of the children (past quiz)</h3>
 <p>A join protects <b>only the thread you name</b>. A child that is never joined has no guarantee: <code>return 0;</code> in main ends the whole process, and that child may be killed before it prints (premature termination, 5.2).</p>
 <pre><code class="language-c">void *myfunc1(void *p) { printf("Good day "); }

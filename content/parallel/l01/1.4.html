@@ -11,6 +11,18 @@
 <rect x="430" y="22" width="12" height="12" class="f-accent" opacity=".7"/><text x="448" y="32">computation</text>
 <rect x="430" y="42" width="12" height="12" class="f-hot" opacity=".7"/><text x="448" y="52">communication</text>
 </g></svg><figcaption>Illustration: splitting the work shrinks computation time, but the cost of exchanging data grows with more processors, so total time stops improving.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why more processors can mean more waiting (made-up numbers)</summary><div>
+<p>Think of a group essay: splitting it among more students shortens the writing, but every extra student adds messages, meetings and merging.</p>
+<p>Suppose the computation takes 80 s on 1 processor and divides evenly, while communication costs 2 s for every extra processor:</p>
+<table class="data"><thead><tr><th>procs</th><th>compute + comm.</th><th>total</th></tr></thead><tbody>
+<tr><td>1</td><td>80 + 0</td><td>80 s</td></tr>
+<tr><td>2</td><td>40 + 2</td><td>42 s</td></tr>
+<tr><td>4</td><td>20 + 6</td><td>26 s</td></tr>
+<tr><td>8</td><td>10 + 14</td><td>24 s</td></tr>
+<tr><td>16</td><td>5 + 30</td><td>35 s</td></tr>
+</tbody></table>
+<p>Going from 4 to 8 processors saves only 2 s, and at 16 the program is <b>slower</b> than at 8: communication now costs far more than the computation.</p>
+<p><b>In exam words:</b> communication overhead (time spent exchanging data instead of computing) can significantly limit the theoretical speedup, so it is a critical factor in parallel algorithm design.</p></div></details>
 
 <h3>Theme 1: designing and writing parallel programs that scale <span class="src">p. 27</span></h3>
 <ol class="steps">
@@ -36,6 +48,13 @@
 <line x1="534" y1="75" x2="560" y2="75" class="s-line" stroke-width="2"/><polygon points="560,70 570,75 560,80" class="f-muted"/>
 <rect x="575" y="45" width="60" height="60" rx="6" class="f-accent2" opacity=".5"/><text x="605" y="72" text-anchor="middle">final</text><text x="605" y="86" text-anchor="middle">image</text>
 </g></svg><figcaption>The three steps of parallel thinking using the slide's image-processing example.</figcaption></figure>
+<details class="explain"><summary>Explain simply: decompose, assign, communicate and synchronize, with one photo</summary><div>
+<p>Task: brighten a 1000 × 1000-pixel photo on a 4-core CPU.</p>
+<ol class="steps"><li><b>Decompose:</b> cut it into 4 tiles of 500 × 500 = 250,000 pixels each. Brightening one pixel never needs another pixel, so the tiles are independent.</li>
+<li><b>Assign:</b> tile 1 → core 1, tile 2 → core 2, and so on. Each core gets the same amount of work, so none sits idle.</li>
+<li><b>Communicate:</b> each core hands its finished tile to the core that assembles the final photo.</li>
+<li><b>Synchronize:</b> that core must <b>wait until all 4 tiles are finished</b>; saving earlier would give a photo that is only partly brightened.</li></ol>
+<p><b>In exam words:</b> decompose a large task into smaller independent pieces; assign them to processors to maximize use of computational resources; manage communication (share data without significant delay) and synchronization (prevent conflicts, ensure consistency).</p></div></details>
 
 <h3>Theme 2: parallel computer hardware, how parallel computers work <span class="src">p. 28</span></h3>
 <p>Understanding the hardware is crucial for writing efficient parallel programs: this theme studies the <b>mechanisms used to implement abstractions efficiently</b>.</p>
@@ -43,6 +62,10 @@
 <div class="tile"><h4>Performance characteristics</h4><p>Each architecture has its own traits. <b>GPUs</b> excel at <b>massive parallelism with simple computations</b> (e.g. image processing); <b>CPUs</b> are better for tasks needing <b>complex logic and control flow</b>.</p></div>
 <div class="tile"><h4>Design trade-offs</h4><p>Balance <b>performance, convenience and cost</b>. Custom <b>supercomputers</b>: top performance but expensive and complex. <b>Cloud-based clusters</b>: more convenient and scalable but may offer lower performance.</p></div>
 </div>
+<details class="explain"><summary>Explain simply: why the type of hardware matters, and what a "trade-off" is</summary><div>
+<p>A GPU is like a stadium crowd holding up coloured cards: thousands of people, each doing one very simple thing at the same moment. That is perfect for an image, where every pixel needs the same small calculation. A CPU is like a small team of experts: few of them, but each copes well with complicated decisions (many <code>if</code>s, unpredictable steps).</p>
+<p>A <b>trade-off</b> means you can't max out everything at once. A custom supercomputer buys top performance with a lot of money and complexity; a cloud cluster buys convenience and easy growth (scalability) at the price of some performance.</p>
+<p><b>In exam words:</b> GPUs excel at massive parallelism with simple computations, CPUs at tasks needing complex logic and control flow; design trade-offs balance performance, convenience and cost.</p></div></details>
 
 <h3>Theme 3: thinking about efficiency (fast ≠ efficient) <span class="src">p. 29</span></h3>
 <ul>

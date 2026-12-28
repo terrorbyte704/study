@@ -31,6 +31,16 @@ int main() {
 <li><b>Second parallel loop:</b> <code>sum</code> is declared before the loop, so it is <b>shared</b>; every thread does read-add-write on it at the same time → <b>race condition on <code>sum</code></b> (lost updates, unpredictable total).</li>
 <li><b>Correct total:</b><div class="math-line">$$ \text{sum} = 1.1 \times (0+1+\dots+9) = 1.1 \times 45 = 49.5 $$</div></li></ol>
 <div class="verdict">The race is on the shared variable <code>sum</code> in the second loop. Correct output: <code>sum: 49.500000</code>.</div></div>
+<details class="explain"><summary>Explain simply: why is <code>data[i] = add(i)</code> safe but <code>sum += data[i]</code> not?</summary><div>
+<p>The first loop is like each student writing their answer in <b>their own numbered box</b> on a sheet: box 3 is only ever touched by whoever has iteration 3. The second loop is like every student adding their number to <b>one single box</b> at the same time.</p>
+<p>A possible run of the second loop with 2 threads (T0 has i = 0–4, T1 has i = 5–9):</p>
+<pre><code>T0: reads sum = 0        T1: reads sum = 0
+T0: writes 0 + 0.0 = 0   T1: writes 0 + 5.5 = 5.5
+T0: reads sum = 5.5      T1: reads sum = 5.5
+T0: writes 5.5+1.1=6.6  T1: writes 5.5 + 6.6 = 12.1   ← T0's 1.1 is lost</code></pre>
+<p>So the printed sum can be less than 49.5 and can change every run.</p>
+<p><b>In exam words:</b> different array elements per iteration → no shared write → no race; one shared accumulator updated by all threads → race condition on <code>sum</code>.</p></div></details>
+
 <h4>Step 2: the three fixes (with Step 3 benchmarking)</h4>
 <div class="grid">
 <div class="tile"><h4>Critical</h4><pre><code class="language-c">double sum = 0.0;
@@ -94,6 +104,14 @@ int main() {
 <li><b>Fix with atomic:</b> put <code>#pragma omp atomic</code> before <code>ave += A[i];</code></li>
 <li><b>Fix with reduction (best):</b> <code>#pragma omp parallel for reduction(+:ave)</code></li></ol>
 <div class="verdict">Correct output: <code>Average: 500.500000</code>. With the race, the printed average is usually smaller and changes between runs (lost additions).</div></div>
+<details class="explain"><summary>Explain simply: why does the race make the average smaller, not bigger?</summary><div>
+<p>A lost update means one addition simply never makes it into <code>ave</code>. Numbers only go missing; nothing is ever added twice. So the sum can only shrink.</p>
+<p>Example: suppose in one run the additions of 1000, 999 and 998 are lost:</p>
+<div class="math-line">$$ 500500 - (1000 + 999 + 998) = 500500 - 2997 = 497503 $$</div>
+<div class="math-line">$$ \text{Average} = 497503 \div 1000 = 497.503 $$</div>
+<p>Next run, different additions get lost → a different wrong average.</p>
+<p><b>In exam words:</b> the race causes lost updates on the shared <code>ave</code>, giving unpredictable (and here too small) results; <code>reduction(+:ave)</code> is the best fix.</p></div></details>
+
 <figure class="fig"><svg viewBox="0 0 620 120" width="620" role="img" aria-label="Decision guide: simple update of one variable use atomic; accumulating a sum, product, min or max use reduction; several statements on shared data use critical">
 <g font-size="12">
 <rect x="10" y="15" width="190" height="90" rx="8" class="f-card"/><rect x="10" y="15" width="190" height="90" rx="8" fill="none" class="s-accent" stroke-width="2"/>
@@ -133,6 +151,10 @@ int main() {
 <tr><td><code>sum</code></td><td><b>Yes</b></td><td>Shared read → add → write: lost updates.</td><td><code>atomic</code> or <code>critical</code> before the update, or <code>reduction(+:sum)</code></td></tr>
 <tr><td><code>step</code></td><td><b>Yes</b></td><td>Global and written by every thread; and iteration i needs the step the previous iteration left (step = 1/16 + i).</td><td>a private per-thread copy that starts at the right value</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: why does <code>step</code> break even though each thread only adds 1?</summary><div>
+<p>In the serial program <code>step</code> works like a counter: iteration 0 uses 1/16, iteration 1 uses 1/16 + 1, iteration 2 uses 1/16 + 2, and so on. Iteration $i$ needs exactly $i$ additions to have happened before it.</p>
+<p>In parallel, 4 threads add 1 to the same <code>step</code> in a random mix. Thread 1's first iteration (i = 4) should see 1/16 + 4 = 4.0625, but it might see 1/16 + 1 or 1/16 + 6, depending on how many other increments happened first (and some increments can be lost, just like with <code>sum</code>).</p>
+<p><b>In exam words:</b> <code>step</code> is a shared global that every thread writes, and each iteration depends on the value left by the previous one → race; it needs a private copy initialised to the correct starting value.</p></div></details>
 <h4>Fixing step: each thread starts where the serial run would be</h4>
 <p>With the default static schedule the 16 iterations are cut into 4 contiguous blocks, so thread t starts at iteration 4t, where the serial step is 1/16 + 4t:</p>
 <div class="formula">$$ \text{th\_step} = \text{step} + \text{tid} \times \frac{\text{num\_steps}}{4} = \frac{1}{16} + 4\,\text{tid} $$</div>
@@ -152,5 +174,14 @@ int main() {
     }
 }</code></pre>
 <p>This is the instructor's solution; it prints <code>sum = 6.176481</code> again, the same as the serial code. <code>reduction(+:sum)</code> on the for would also fix sum, and faster.</p>
+<details class="explain"><summary>Explain simply: plug numbers into the th_step line</summary><div>
+<p>The line is <code>th_step = step + omp_get_thread_num()*num_steps/4;</code> with <code>step = 1/16 = 0.0625</code> and <code>num_steps = 16</code>:</p>
+<pre><code>thread 0: 0.0625 + 0*16/4 = 0.0625 + 0  = 0.0625   (first iteration i = 0)
+thread 1: 0.0625 + 1*16/4 = 0.0625 + 4  = 4.0625   (first iteration i = 4)
+thread 2: 0.0625 + 2*16/4 = 0.0625 + 8  = 8.0625   (first iteration i = 8)
+thread 3: 0.0625 + 3*16/4 = 0.0625 + 12 = 12.0625  (first iteration i = 12)</code></pre>
+<p>Check thread 2 against the serial run: at i = 8 the serial <code>step</code> has been increased 8 times, so it is 0.0625 + 8 = 8.0625. Same value. Each thread then adds 1 to its <b>own</b> <code>th_step</code> per iteration, exactly as the serial code did.</p>
+<p><b>In exam words:</b> declaring <code>th_step</code> inside the parallel region makes it private, and initialising it per thread reproduces the serial values, removing the race on <code>step</code>.</p></div></details>
+
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Saying i or temp race: the loop index and variables declared inside the loop are private.</li><li>Fixing step with private/firstprivate: the copies start with garbage / the same 1/16.</li><li>The th_step trick depends on the static split into blocks of 4; with <code>schedule(dynamic)</code> a thread would not know which iterations it gets.</li></ul></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect "find the race in this code" and "rewrite the pragma to fix it". The essay "How do you solve a race condition?" is best answered with: definition → example (shared sum) → private for temporaries → critical → atomic → reduction → comparison of overhead and when to use each.</p></div>

@@ -64,6 +64,21 @@ print '%0.6f' % (end - start)              # Python 2 print; running time = 2104
 <tr><td>L3-cache (LLC)</td><td>25 MB shared 20-way set associative</td></tr>
 <tr><td>DRAM</td><td>60 GB</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: the words in the machine table</summary><div>
+<dl class="defs">
+<dt>Microarchitecture (Haswell)</dt><dd>The design generation of the processor, like a car model year.</dd>
+<dt>Clock frequency 2.9 GHz</dt><dd>Each core "ticks" 2.9 billion times per second.</dd>
+<dt>Processor chips 2, cores 9 per chip</dt><dd>2 CPU chips on the board, each with 9 cores → 18 cores in total.</dd>
+<dt>Hyperthreading 2 way</dt><dd>Each core can hold 2 threads and switch between them; the peak formula still counts the 18 physical cores.</dd>
+<dt>Floating-point unit</dt><dd>The part of a core that does decimal-number arithmetic: here 8 double-precision FMA per cycle.</dd>
+<dt>Cache-line size 64 B</dt><dd>Data moves between memory and cache in packets of 64 bytes (8 doubles).</dd>
+<dt>L1 / L2 / L3 cache, private / shared</dt><dd>Small fast memories near the core (L1 smallest and fastest, L3 largest). "Private" = one per core; "shared" = all cores use it.</dd>
+<dt>8-way set associative</dt><dd>A given memory block may be stored in any one of 8 places of the cache.</dd>
+<dt>DRAM 60 GB</dt><dd>The main memory (RAM).</dd>
+</dl>
+<p>Only clock, chips, cores and FLOPs per cycle go into the peak formula: $2.9 \times 10^9 \times 2 \times 9 \times 16 \approx 836$ GFLOPS (below). The cache rows matter in 12.3–12.4.</p>
+<p><b>In exam words:</b> peak = clock × chips × cores per chip × FLOPs per cycle.</p></div></details>
+
 <div class="formula">$$ \text{Peak} = (\text{Clock}) \times (\text{Chips}) \times (\text{Cores per chip}) \times (\text{FLOPs per cycle}) $$</div>
 <div class="worked"><div class="worked-title">🧮 Worked example (slides pp. 20, 22): peak and Python's share</div>
 <ol class="steps"><li><b>FLOPs per cycle = 16:</b> each core does 8 double-precision operations per cycle, and they are <b>fused multiply-add</b> operations that count as 2 operations each → $8 \times 2 = 16$.</li>
@@ -102,6 +117,12 @@ print("Time taken:", end - start)</code></pre>
 <p>The measured time grew by $96.41 / 12.01 \approx 8.0$ — even worse than cubic, because bigger matrices no longer fit in the cache (see 12.3–12.4), so each operation also gets slower.</p>
 </div></details>
 
+<details class="explain"><summary>Explain simply: how the MFLOPS column is calculated</summary><div>
+<p>Rate = how many operations ÷ how many seconds. Take the $n = 300$ row:</p>
+<div class="math-line">$$ \text{operations} = 2 \times 300^3 = 2 \times 27{,}000{,}000 = 54{,}000{,}000 $$</div>
+<div class="math-line">$$ \text{rate} = \frac{54{,}000{,}000}{12.01\ \text{s}} \approx 4{,}496{,}000\ \text{FLOPS} \approx 4.50\ \text{MFLOPS} $$</div>
+<p>"M" = mega = one million. Like a typing speed: words typed ÷ minutes = words per minute.</p>
+<p><b>In exam words:</b> achieved FLOPS = $2n^3$ ÷ running time; compare it with the peak to judge how well the hardware is used.</p></div></details>
 <h3>Java warm-up: matrix addition <span class="src">pp. 26–27</span></h3>
 <pre><code class="language-java">public class Tmp1 {
   public static void main(String args[]) {
@@ -165,6 +186,15 @@ public class Mat {
 <tr><td>2000</td><td>152.50</td><td>≈ 104.9</td></tr>
 <tr><td>2500</td><td>280.72</td><td>≈ 111.3</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: <code>System.nanoTime()</code> and the <code>1e-9</code></summary><div>
+<p><code>nanoTime()</code> reads a stopwatch that counts in <b>nanoseconds</b> (billionths of a second). Stop − start gives nanoseconds; multiplying by <code>1e-9</code> (= 0.000000001) turns them into seconds.</p>
+<pre><code>stop - start = 47,760,000,000 ns
+47,760,000,000 * 1e-9 = 47.76 s</code></pre>
+<p>Then the rate for $n = 1000$:</p>
+<div class="math-line">$$ \frac{2 \times 1000^3}{47.76} = \frac{2 \times 10^{9}}{47.76} \approx 41.9 \times 10^{6} = 41.9\ \text{MFLOPS} $$</div>
+<p>Java (≈ 42–111 MFLOPS) is already 10–40 times faster per operation than the Python runs (≈ 2.6–4.5 MFLOPS).</p>
+<p><b>In exam words:</b> the timer is read before and after the triple loop; elapsed time = (stop − start) × $10^{-9}$ seconds.</p></div></details>
+
 <p>p. 30: "time taken may vary" — another run printed 63.24 s for $n = 200$ (i, k, j). Timings depend on the machine and what else is running, so compare only runs from the same machine.</p>
 
 <h3>C++ versions <span class="src">pp. 31–36</span></h3>

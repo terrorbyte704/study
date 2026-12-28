@@ -8,6 +8,14 @@
 <li>Big-O <b>ignores practical considerations</b> (hardware, overhead…).</li>
 </ul>
 
+<details class="explain"><summary>Explain simply: what do O(n log n) and O(n²) mean in real numbers?</summary><div>
+<p>Big-O answers: "if the input gets bigger, how fast does the amount of work grow?" Take an array of $n = 1{,}000$ numbers (and $\log_2 1000 \approx 10$):</p>
+<div class="math-line">$$ \text{Bubble sort: } n^2 = 1000 \times 1000 = 1{,}000{,}000 \text{ steps} $$</div>
+<div class="math-line">$$ \text{Merge sort: } n \log_2 n \approx 1000 \times 10 = 10{,}000 \text{ steps} $$</div>
+<p>So merge sort needs about 100 times fewer steps here, and the gap grows as $n$ grows.</p>
+<p>"Ignoring constants and lower-order terms" means a program doing $3n^2 + 5n$ steps is still called $O(n^2)$: for large $n$ the $n^2$ part dominates, so the 3 and the $5n$ are dropped. That is also why Big-O cannot tell you the real number of seconds.</p>
+<p><b>In exam words:</b> time complexity = number of operations relative to input size; Big-O expresses how execution time scales, <b>ignoring constants, lower-order terms and practical considerations</b> (hardware, overhead).</p>
+</div></details>
 <h3>Complexity of parallel algorithms &amp; benchmarking <span class="src">p. 18</span></h3>
 <p>Parallel algorithms can achieve significant speedup, but need <b>careful benchmarking</b> to evaluate the real gain: the problem is broken into smaller tasks that run simultaneously on several processors/threads, then performance is <b>compared to the sequential version</b>.</p>
 <table class="compare"><thead><tr><th></th><th>Sequential analysis</th><th>Parallel analysis</th></tr></thead><tbody>
@@ -16,6 +24,16 @@
 </tbody></table>
 <div class="callout key"><div class="callout-title">🔑 Benchmarking</div><p><b>Measuring the actual execution time</b> of both sequential and parallel versions to give insight into real-world performance. It is critical for understanding the real impact of parallelism, accounting for <b>speedup, overhead and processor utilization</b> (see Lecture 3's performance measures).</p></div>
 
+<details class="explain"><summary>Explain simply: what does benchmarking look like with numbers?</summary><div>
+<p>Benchmarking = running both versions and <b>timing them with a stopwatch</b>, instead of only predicting on paper. Example (made-up numbers):</p>
+<table class="data"><thead><tr><th>Version</th><th>Measured time</th></tr></thead><tbody>
+<tr><td>Sequential (1 core)</td><td>8.0 s</td></tr>
+<tr><td>Parallel (4 cores)</td><td>2.5 s</td></tr>
+</tbody></table>
+<div class="math-line">$$ \text{Speedup} = \frac{8.0}{2.5} = 3.2 $$</div>
+<p>Paper would promise 4 times faster with 4 cores. The measurement shows 3.2, because dividing the work and the <b>communication overhead</b> between processors (cores sending results, waiting for each other) cost time. Only benchmarking reveals that.</p>
+<p><b>In exam words:</b> benchmarking measures the <b>actual execution time</b> of the sequential and parallel versions, accounting for <b>speedup, overhead and processor utilization</b>.</p>
+</div></details>
 <h3>Benchmarking code: timing with <code>clock()</code> <span class="src">p. 19</span></h3>
 <pre><code class="language-cpp">#include &lt;ctime&gt;    // For clock(), CLOCKS_PER_SEC
 
@@ -45,6 +63,16 @@ printf("Sequential Time taken: %.6f seconds\n", sequential_elapsed); // print wi
 <details class="explain"><summary>Explain simply: CPU time vs wall-clock time</summary><div>
 <p><b>Wall-clock time</b> is what a stopwatch on the wall shows from start to finish. <b>CPU time</b> adds up the time processors were busy. If 4 threads each work 1 second at the same time, the wall clock shows about 1 second but the CPU time can add up to about 4 seconds. That is why wall-clock timers such as <code>omp_get_wtime()</code> are the natural choice for measuring a parallel speedup.</p></div></details>
 
+<details class="explain"><summary>Explain simply: which timer from the table should I pick?</summary><div>
+<p>Read the table as three questions:</p>
+<ol>
+<li><b>What does it measure?</b> <code>clock()</code> counts <b>CPU time</b>; all the others can give <b>wall-clock time</b> (stopwatch time).</li>
+<li><b>How fine is it?</b> milliseconds (<code>clock()</code>) → microseconds (<code>gettimeofday()</code>) → nanoseconds (<code>std::chrono</code>, <code>clock_gettime()</code>).</li>
+<li><b>Where does it work?</b> "Cross-platform" = Windows, Linux and Mac. "POSIX" (Portable Operating System Interface) = the Unix family such as Linux and macOS. "OpenMP/MPI-supported" = wherever that library is used.</li>
+</ol>
+<p>Quick picks: an OpenMP program → <code>omp_get_wtime()</code> from <code>&lt;omp.h&gt;</code>; an MPI program → <code>MPI_Wtime()</code> from <code>&lt;mpi.h&gt;</code>; portable C++ with nanoseconds → <code>std::chrono</code>.</p>
+<p><b>In exam words:</b> <code>clock()</code> = <code>&lt;ctime&gt;</code>, ms, CPU time, cross-platform; <code>omp_get_wtime()</code> = <code>&lt;omp.h&gt;</code>, wall-clock, OpenMP-supported.</p>
+</div></details>
 <h3>Why theoretical complexity alone isn't enough <span class="src">p. 21</span></h3>
 <div class="grid">
 <div class="tile"><h4>Hardware</h4><p>Performance depends on number of cores, memory bandwidth, etc.</p></div>
@@ -69,6 +97,16 @@ printf("Sequential Time taken: %.6f seconds\n", sequential_elapsed); // print wi
 <text x="310" y="138" text-anchor="middle" font-size="11" class="t-muted">Big-O alone misses bottlenecks; benchmarks alone miss how it scales.</text>
 </svg><figcaption>Slide p. 22: combine theoretical analysis with benchmarking.</figcaption></figure>
 <p>Theoretical complexity gives a <b>baseline</b> of how an algorithm scales, crucial for <b>algorithm selection and optimization</b>. But hardware limits, parallelization overhead and specific optimizations can change actual performance a lot. Practitioners should <b>combine theoretical analysis with benchmarking</b> to see bottlenecks and inefficiencies that Big-O alone misses.</p>
+<details class="explain"><summary>Explain simply: why can two programs with the same Big-O take very different times?</summary><div>
+<p>Big-O is like the <b>distance</b> of a trip on a map. Two routes can both be 10 km, yet one is an empty highway and the other is city streets with traffic lights. The map distance (Big-O) is the same; the real travel time depends on the road (hardware, memory bandwidth, overhead, disk/network I/O).</p>
+<p>Example (made-up numbers): two $O(n)$ programs each process 1,000,000 items.</p>
+<ul>
+<li><b>Program 1</b> reads each item from memory: about 1 microsecond per item → about <b>1 s</b>.</li>
+<li><b>Program 2</b> reads each item from the disk: about 100 microseconds per item → about <b>100 s</b>.</li>
+</ul>
+<p>Same complexity, 100 times different. That is why the slide says: use Big-O as a <b>baseline</b>, then <b>benchmark</b> to find the real bottlenecks.</p>
+<p><b>In exam words:</b> theoretical complexity ignores hardware, overhead, bottlenecks, clock speeds, memory bandwidth and disk/network I/O, so practitioners <b>combine theoretical analysis with benchmarking</b>.</p>
+</div></details>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li><code>clock()</code> measures <b>CPU time</b> (milliseconds); the OpenMP and MPI timers measure <b>wall-clock time</b>.</li>
 <li><code>gettimeofday()</code> and <code>clock_gettime()</code> are <b>POSIX</b>, not cross-platform.</li>

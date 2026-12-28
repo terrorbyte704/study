@@ -6,6 +6,13 @@
 <li><b>Invert</b> the denominator and round (2 decimals).</li>
 </ol>
 <div class="formula">$$S_p = \frac{1}{(1-c) + \dfrac{c}{p}}$$</div>
+<details class="explain"><summary>Explain simply: the most common slip is the order of operations</summary><div>
+<p>The whole bottom line, $(1-c) + c/p$, must be finished <b>before</b> you divide 1 by it. Example: $c = 0.7$, $p = 8$.</p>
+<div class="math-line">$$ \text{right: } \frac{1}{0.3 + 0.0875} = \frac{1}{0.3875} = 2.58 $$</div>
+<div class="math-line">$$ \text{wrong: } \frac{1}{0.3} + 0.0875 = 3.42 $$</div>
+<p>The wrong answer 3.42 is even bigger than the limit $1/0.3 = 3.33$, which is impossible. On a calculator, type <code>1 / (0.3 + 0.7 / 8)</code> with the brackets.</p>
+<p><b>In exam words:</b> compute $c/p$, add the serial fraction $(1-c)$, then take the reciprocal.</p></div></details>
+
 
 <h3>Slide examples, recomputed step by step <span class="src">pp. 13–17</span></h3>
 <div class="worked"><div class="worked-title">🧮 p. 13 — 70% parallel, 8 cores</div>
@@ -56,6 +63,18 @@
 <li><b>Simplify:</b> $1 - c + 0.01c = 0.0125$ ⇒ $1 - 0.99c = 0.0125$ ⇒ $0.99c = 0.9875$.</li>
 <li><b>Solve:</b> $c = 0.9875 / 0.99 = 0.99747 \approx 99.75\%$.</li></ol>
 <div class="verdict">Parallel part = 99.75%, so only <b>0.25%</b> of the computation time can be sequential.</div></div>
+<details class="explain"><summary>Explain simply: how the "backwards" formula is obtained</summary><div>
+<p>Start from Amdahl's law and turn both sides upside down (take the reciprocal):</p>
+<div class="math-line">$$ \frac{1}{S} = 1 - c + \frac{c}{p} $$</div>
+<p>Collect the two terms that contain $c$:</p>
+<div class="math-line">$$ \frac{1}{S} = 1 - c\left(1 - \frac{1}{p}\right) $$</div>
+<p>Move things around to get $c$ alone:</p>
+<div class="math-line">$$ c\left(1 - \frac{1}{p}\right) = 1 - \frac{1}{S} \quad\Longrightarrow\quad c = \frac{1 - 1/S}{1 - 1/p} $$</div>
+<p>Plug in the slide's numbers $S = 80$, $p = 100$:</p>
+<div class="math-line">$$ c = \frac{1 - 0.0125}{1 - 0.01} = \frac{0.9875}{0.99} = 0.99747 $$</div>
+<p>Same answer as the step-by-step solution. You can use either method in the exam.</p>
+<p><b>In exam words:</b> solving Amdahl's law for $c$ gives the parallel fraction needed for a target speedup; the allowed sequential fraction is $1 - c$.</p></div></details>
+
 
 <h3>Thought experiment: who is right? <span class="src">pp. 22–23</span></h3>
 <p>The boss gives code with <b>25% inherently serial</b> operations, a <b>16-core</b> machine, and expects <b>5× speedup</b>. Your friend says it is impossible; the boss says you haven't thought hard enough.</p>
@@ -87,5 +106,13 @@
 <li><b>95%, 1000 cores:</b> $E = 19.63/1000 = 0.0196$ (≈ 2%).</li>
 <li><b>Measured times:</b> the p. 4 program, 100 s → 60 s on 5 cores: $S = 100/60 = 1.67$, $E = 1.67/5 = 0.33$.</li></ol>
 <div class="verdict">Adding processors raises speedup but lowers efficiency: the serial part leaves more and more processors idle.</div></div>
+<details class="explain"><summary>Explain simply: efficiency as "how many workers are really working"</summary><div>
+<p>Hire 8 painters and the job gets 2.58 times faster. That is as if only 2.58 of the 8 painters were really painting all the time; the rest of the paid time is waiting.</p>
+<div class="math-line">$$ E = \frac{2.58}{8} = 0.32 = 32\% $$</div>
+<p>With 3 painters on a 95% parallel job the speedup is 2.73, i.e. almost all 3 are busy:</p>
+<div class="math-line">$$ E = \frac{2.73}{3} = 0.91 = 91\% $$</div>
+<p>Speedup says <b>how much faster</b>; efficiency says <b>how well the hardware you paid for is used</b>. More processors usually means more speedup but lower efficiency.</p>
+<p><b>In exam words:</b> $S = T_1 / T_p$ and $E = S/p$; $E = 1$ only for perfect linear speedup.</p></div></details>
+
 <ul><li><b>Boundary cases:</b> $E = 1$ only with perfect linear speedup ($S = p$); efficiency below 1 signals overhead or load imbalance; as $p \to \infty$ with any serial part, $E \to 0$.</li></ul>
 <div class="lab" data-lab="amdahl"></div>

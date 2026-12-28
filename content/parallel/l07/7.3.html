@@ -19,6 +19,15 @@ for (int i = 0; i &lt; N; i++) {
     // loop body
 }</code></pre>
 
+<details class="explain"><summary>Explain simply: static scheduling's weak spot, with numbers</summary><div>
+<p>8 iterations on 2 threads. Iterations 0–3 take 1 s each; iterations 4–7 take 3 s each (some work is heavier).</p>
+<table class="compare"><thead><tr><th>Thread</th><th>Static gives it</th><th>Time</th></tr></thead><tbody>
+<tr><td>T0</td><td>0, 1, 2, 3</td><td>$4 \times 1 = 4$ s, then idle</td></tr>
+<tr><td>T1</td><td>4, 5, 6, 7</td><td>$4 \times 3 = 12$ s</td></tr>
+</tbody></table>
+<p>The loop ends at 12 s and T0 sits idle for 8 s. Static was fair in the <b>number</b> of iterations, not in the <b>amount of work</b>.</p>
+<p><b>In exam words:</b> static assigns a fixed chunk to each thread <b>before the loop starts</b> (low overhead); drawback: if some iterations take longer, threads finish early and <b>stay idle</b> (load imbalance).</p>
+</div></details>
 <h3>Dynamic scheduling <span class="src">p. 15</span></h3>
 <ul>
 <li>Each thread is assigned a chunk <b>dynamically</b>: when a thread finishes its chunk, it is given the <b>next available chunk</b>.</li>
@@ -31,6 +40,18 @@ for (int i = 0; i &lt; N; i++) {
     // loop body
 }</code></pre>
 
+<details class="explain"><summary>Explain simply: the same loop with dynamic scheduling</summary><div>
+<p>Same 8 iterations (0–3 take 1 s, 4–7 take 3 s), <code>schedule(dynamic)</code> with the default chunk of 1: a free thread grabs the next iteration.</p>
+<table class="data"><thead><tr><th>Time</th><th>T0 takes</th><th>T1 takes</th></tr></thead><tbody>
+<tr><td>0 s</td><td>0</td><td>1</td></tr>
+<tr><td>1 s</td><td>2</td><td>3</td></tr>
+<tr><td>2 s</td><td>4</td><td>5</td></tr>
+<tr><td>5 s</td><td>6</td><td>7</td></tr>
+<tr><td>8 s</td><td>done</td><td>done</td></tr>
+</tbody></table>
+<p>Finished at 8 s instead of 12 s, and nobody was idle. The price: 8 hand-outs at run time instead of 2 fixed blocks.</p>
+<p><b>In exam words:</b> dynamic gives each thread the <b>next available chunk</b> when it finishes; <b>better load balancing</b> for varying work, at a <b>runtime cost</b>.</p>
+</div></details>
 <h3>Guided scheduling <span class="src">p. 16</span></h3>
 <ul>
 <li>Assigns <b>progressively smaller chunks</b> as the loop progresses: <b>larger chunks first, smaller chunks later</b>, so threads can handle uneven workloads.</li>
@@ -47,6 +68,11 @@ for (int i = 0; i &lt; N; i++) {
 <li><b>Dynamic</b>: graders take 3 essays at a time from the desk and come back for more when done. Nobody sits idle, but everyone keeps walking to the desk (that walking is the "runtime cost").</li>
 <li><b>Guided</b>: the first trips take big piles, later trips take smaller and smaller piles, so near the end everyone finishes at about the same time with fewer trips than dynamic.</li></ul></div></details>
 
+<details class="explain"><summary>Explain simply: why shrink the chunks in guided scheduling?</summary><div>
+<p>Big pieces at the start mean few hand-outs (low overhead). Small pieces at the end mean no thread is stuck with one large last piece while the others are already finished.</p>
+<p>Think of sharing out 100 sweets among friends who eat at different speeds: hand out big handfuls first, then single sweets at the end, so everybody finishes at about the same time and you didn't have to hand out 100 single sweets.</p>
+<p><b>In exam words:</b> guided assigns <b>progressively smaller chunks</b> (larger first, smaller later), which helps avoid idle threads for <b>highly irregular</b> workloads; more complex than static, sometimes better balanced than dynamic.</p>
+</div></details>
 <h3>Chunk size <span class="src">p. 17</span></h3>
 <p>The <b>chunk size</b> controls <b>how many iterations are assigned to a thread at a time</b>: <code>schedule(kind, chunk)</code>.</p>
 <table class="compare"><thead><tr><th></th><th>Static</th><th>Dynamic</th><th>Guided</th></tr></thead><tbody>
@@ -62,6 +88,16 @@ for (int i = 0; i &lt; N; i++) {
 </tbody></table>
 <p><b>Boundary cases:</b> if $N$ is a multiple of $T$ every thread gets exactly $N/T$ iterations; if not, some threads get one extra iteration (e.g. $N = 10$, $T = 4$ → 3, 3, 2, 2). If there are more threads than iterations, some threads get no iterations at all.</p>
 
+<details class="explain"><summary>Explain simply: chunk sizes with N = 10 iterations and 4 threads</summary><div>
+<ul>
+<li><code>schedule(static)</code>: chunks of 3, 3, 2, 2 (default ≈ N ÷ T), fixed before the loop: T0 gets 0–2, T1 3–5, T2 6–7, T3 8–9.</li>
+<li><code>schedule(static, 2)</code>: 5 chunks of 2, dealt in thread order: T0 0–1, T1 2–3, T2 4–5, T3 6–7, then T0 again 8–9.</li>
+<li><code>schedule(dynamic)</code>: 10 chunks of 1 (default chunk = 1); whichever thread is free takes the next one.</li>
+<li><code>schedule(dynamic, 2)</code>: 5 chunks of 2; whichever thread is free takes the next pair.</li>
+</ul>
+<div class="math-line">$$ \frac{N}{T} = \frac{10}{4} = 2.5 \ \Rightarrow\ 3, 3, 2, 2 $$</div>
+<p><b>In exam words:</b> the chunk size is <b>how many iterations are assigned to a thread at a time</b>; default chunk = iterations ÷ threads for static, <b>1</b> for dynamic.</p>
+</div></details>
 <h3>Slide example: N = 12, chunk = 3, 4 threads <span class="src">pp. 18–21</span></h3>
 <pre><code class="language-c">#include &lt;omp.h&gt;
 #include &lt;stdio.h&gt;
@@ -112,6 +148,15 @@ int main() {
 <p>Cut the iterations into pieces of size <i>chunk</i>, numbered 0, 1, 2, … from the start. Piece 0 goes to thread 0, piece 1 to thread 1, and so on in thread order. So you divide the index by the chunk size (drop the remainder) to get the piece number. If there are more pieces than threads, the dealing continues round-robin from thread 0 again (Lecture 10 shows this with <code>schedule(static, 2)</code>).</p>
 <div class="math-line">$$ \text{piece} = \left\lfloor \frac{i}{\text{chunk}} \right\rfloor, \qquad \text{thread} = \text{piece} \bmod T $$</div>
 <p>Example: iteration 7 with chunk 3 and 4 threads: piece 2, so thread 2.</p></div></details>
+<details class="explain"><summary>Explain simply: how do I read the slide's three tiles and the figure?</summary><div>
+<p><b>Read the figure left to right</b>: the iteration index goes 0 → 11; each coloured block is one chunk, labelled with the thread that ran it.</p>
+<ul>
+<li><b>static</b>: four blocks of 3, dealt in thread order T0, T1, T2, T3. Always the same, every run.</li>
+<li><b>dynamic</b>: also blocks of 3, but given out on demand. In the slide's run only T0 and T1 got work: T0 finished 0–2 first and came back for 6–8. Another run may show different thread IDs.</li>
+<li><b>guided</b>: the blocks shrink (3, 3, 2, 2, 1, 1): big pieces first, small pieces at the end.</li>
+</ul>
+<p><b>In exam words:</b> only <b>static</b> assignment is known in advance; dynamic and guided thread IDs depend on which thread is free at run time.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Worked example: schedule(static, 6), 3 threads, 16 iterations</div>
 <ol class="steps"><li><b>Given:</b> <code>omp_set_num_threads(3)</code>, <code>#pragma omp for schedule(static, 6)</code>, <code>for (i = 0; i &lt; 16; i++)</code>.</li>
 <li><b>Cut into chunks of 6:</b> 0–5, 6–11, 12–15 (the last chunk only has 4 iterations left).</li>
