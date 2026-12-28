@@ -25,6 +25,22 @@ Q: Manufacturers turned to multicore because more transistors fit in the same sp
 ANS: true
 E: Slide p. 20: chip makers gave up making processors run faster and harness multiple processors on a single task instead.
 
+=== mcq | sub=3.1 | src=past:quiz-2021 Q3 | marks=0.5
+Q: Processors become unreliable when the following situation happens:
+- They are made up of over 1000 cores || The slide's chain is about heat, not a core count.
+* They are overheated || Correct: "Increased heat = unreliable processors!!" (p. 4).
+- Their parallel programs are poorly designed || Bad programs run slowly or wrongly, but they do not make the processor unreliable.
+- They have too many cores || Multicore is the answer to the heat problem, not its cause.
+E: 2021 online quiz (option C was cut off in the screenshot; its wording is reconstructed). Smaller transistors = faster processors = more power = more heat = unreliable processors.
+
+=== mcq | sub=3.1 | src=past:midterm-2022-23 A-3 (FormB A-2) | marks=0.75
+Q: Which of the following is expected to grow in the near future?
+- The clock speed of processors || Clock speed cannot be increased without overheating (p. 20).
+- The instruction-level parallelism (ILP) || ILP is tapped out: no further benefit (Lecture 1).
+- The number of caches per core || The cache levels per core are not what keeps growing.
+* The number of logical cores per chip || Correct: more transistors fit on a chip, so manufacturers add cores (multicore, p. 20).
+E: Midterm 2022-23 (Form A; original wording "logical cores per microprocessor").
+
 === mcq | sub=3.2 | src=gen | marks=1
 Q: Which technique belongs to <b>data</b> parallelism?
 - Out-of-order execution in a pipeline || That is instruction-level parallelism.
@@ -158,6 +174,26 @@ R: Hybrid: combines both; most distributed networks are hybrids (networked multi
 M: <p><b>Shared memory:</b> multiple cores/processors access the same memory (laptops, desktops, smartphones). Access to shared data is fast, but local caches must be kept coherent (MESI) and memory bandwidth can become a bottleneck as cores are added.</p><p><b>Distributed memory:</b> each processor has its own memory and they are connected over a network (cloud computing, distributed rendering). No cache coherence is needed, but data must be exchanged by message passing such as MPI.</p><p><b>Hybrid:</b> shared-memory machines connected in a distributed network, e.g. thousands of multi-core desktops working on one problem. Most "distributed memory" systems are actually hybrids.</p>
 E: Know definition + example + main issue for each.
 
+=== mcq | sub=3.4 | src=past:quiz-2021 Q6 | marks=0.5
+Q: Distributed memory is used in ______
+- the registers of the processor || Registers are private storage inside one core.
+* cluster computing || Correct: a cluster is many nodes, each with its own memory, connected by a network.
+- multithreading || Threads of one process share the same memory.
+- vectorization || Vectorization (SIMD) works on registers inside one core.
+E: 2021 online quiz. Distributed memory = each processor has its own memory, connected over a network.
+
+=== tf | sub=3.4 | src=past:quiz-2021 Q1 | marks=0.5
+Q: Two processors that communicate over an interconnection network share the address space in memory.
+ANS: false
+FIX: Processors that communicate over an interconnection network each have their own memory (distributed memory, loosely coupled) and exchange data by message passing; they do not share an address space.
+E: 2021 online quiz. Network + own memory = loosely coupled; shared memory = tightly coupled.
+
+=== tf | sub=3.4 | src=past:quiz-2021 (13 Sep) Q1 | marks=0.5
+Q: Tightly coupled processors share access to the same L1 cache memory.
+ANS: false
+FIX: Tightly coupled processors share main memory; each core keeps its own private L1 (and L2) cache, which is why cache coherence is needed.
+E: 2021 online quiz (13 September version). Only the L3 cache is shared among the cores of a chip.
+
 === mcq | sub=3.5 | src=gen | marks=1
 Q: How is speedup calculated?
 * Sequential time divided by parallel time || Correct: $T_{\text{sequential}} / T_{\text{parallel}}$.
@@ -221,3 +257,11 @@ ANS: System (GFLOPS) = 19200
 ANS: Racks (GFLOPS) = 38400
 S: <ol class="steps"><li><b>Core:</b> $8 \times 3\times10^9 = 24\times10^9$ → $24$ GFLOPS.</li><li><b>Node:</b> $24 \times 16 = 384$ GFLOPS.</li><li><b>System:</b> $384 \times 50 = 19{,}200$ GFLOPS ($19.2$ TFLOPS).</li><li><b>Racks:</b> $2 \times 19{,}200 = 38{,}400$ GFLOPS ($38.4$ TFLOPS).</li></ol>
 E: Each level multiplies by one more "per" factor: cores/node, nodes/system, racks.
+
+=== mcq | sub=3.4 | src=past:midterm-2023-24 FormA A-9 | marks=0.75
+Q: In the context of multi-core architecture, cache coherency refers to:
+- Increasing the size of the cache of every core || Coherence is about keeping copies consistent, not about cache capacity.
+- Reducing the latency of each cache access || Lower latency is why caches exist at all; coherence is a correctness problem between caches.
+* Ensuring data integrity across multiple caches || Correct: each core has a local cache, and coherence keeps those caches consistent so all cores see the most up-to-date data; MESI manages it (p. 26).
+- Storing redundant data copies in each cache || Copies of the same data can sit in several caches; coherence is the mechanism that keeps those copies consistent, not the act of storing them.
+E: Shared memory + local caches → the cache-coherence challenge (MESI: Modified, Exclusive, Shared, Invalid). Distributed-memory systems have no shared memory, so they need no coherence mechanism.

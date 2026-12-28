@@ -112,11 +112,26 @@ printf("Work took %f seconds\n", end - start);   // elapsed = end - start</code>
 <line x1="161" y1="37" x2="161" y2="195" class="s-line" stroke-width="2"/>
 </g></svg><figcaption>Redrawn from p. 49: in a sequential part only the master thread runs; a parallel region uses the whole team.</figcaption></figure>
 
-<h3>Processors vs threads in a sequential part (past final)</h3>
+<h3>Processors vs threads: <code>n = omp_get_num_procs()</code>, <code>m = omp_get_num_threads()</code> (past final + past quiz)</h3>
 <pre><code class="language-c">n = omp_get_num_procs();     // processors available, e.g. n = 4
 m = omp_get_num_threads();   // threads in the CURRENT team</code></pre>
-<p>In a <b>sequential part</b> only the master thread exists (p. 29), so the current team has exactly <b>one</b> thread: <code>m = 1</code>. Therefore with <code>n = 4</code>, <b><code>m</code> must be smaller than <code>n</code></b>. (<code>omp_get_num_threads()</code> — "how many threads are in my team right now" — is used again in Lecture 8; inside a parallel region it returns the team size.)</p>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus (220 past final)</div><p>MCQ: "In a sequential part, <code>n = omp_get_num_procs(); m = omp_get_num_threads();</code> and n = 4. Then…" → <b>m must be smaller than n</b> (m = 1). Don't confuse <code>omp_get_num_procs</code> (hardware processors) with <code>omp_get_num_threads</code> (current team size) or <code>omp_get_thread_num</code> (my ID).</p></div>
+<p>The two calls answer different questions. <code>n</code> is fixed by the hardware. <code>m</code> is the size of the team that is running <b>at the line where it is called</b>, so the answer depends on <b>where</b> the line is:</p>
+<table class="compare"><thead><tr><th>Where is <code>m = omp_get_num_threads();</code>?</th><th>Value of <code>m</code> (with n = 4)</th><th>Why</th></tr></thead><tbody>
+<tr><td>In a <b>sequential part</b></td><td><code>m = 1</code> → smaller than n</td><td>Only the master thread exists in a sequential region (p. 29).</td></tr>
+<tr><td>Inside a region with <code>num_threads(4)</code> (or the default on 4 processors)</td><td><code>m = 4</code> → equal to n</td><td>The team has 4 threads.</td></tr>
+<tr><td>Inside a region with <code>num_threads(2)</code></td><td><code>m = 2</code> → smaller than n</td><td>You may ask for fewer threads than processors.</td></tr>
+<tr><td>Inside a region with <code>num_threads(8)</code></td><td><code>m = 8</code> → larger than n</td><td>You may also ask for more threads than processors: "the CPU still processes them", with context-switch overhead (p. 7, p. 43).</td></tr>
+</tbody></table>
+<details class="explain"><summary>Explain simply: why can the number of threads be bigger than the number of processors?</summary><div>
+<p>A processor is like a cashier, and a thread is like a customer queue. A shop with 4 cashiers can still open 8 queues. The cashiers switch between queues, which costs time, but nothing stops you from opening 8. So the thread count is chosen by the programmer, while the processor count is fixed by the machine.</p>
+</div></details>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus: the wording decides the answer</div>
+<ul>
+<li><b>220 past final</b> says the two lines are "in a <b>sequential part</b>" → <code>m = 1</code> → answer "<b>m must be smaller than n</b>".</li>
+<li><b>Quiz 2 key</b> shows the two lines with "….." around them and gives <b>no</b> location → the line could be in a sequential part or in any parallel region → answer "<b>m can be equal, larger or smaller than n</b>".</li>
+<li>Rule: first look for where the call is. "Sequential/serial part" → m = 1. Location unknown → anything is possible. Inside a region with a known team size → m = that team size.</li>
+</ul>
+<p>Don't confuse <code>omp_get_num_procs</code> (hardware processors) with <code>omp_get_num_threads</code> (current team size) or <code>omp_get_thread_num</code> (my ID).</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li><code>omp_get_thread_num()</code> = <b>my ID</b> (0 … team−1); <code>omp_get_num_threads()</code> = <b>team size</b>. One letter apart, very different meaning.</li>
 <li>Forgetting <code>-fopenmp</code>: the program compiles but runs on one thread (pragmas ignored).</li>

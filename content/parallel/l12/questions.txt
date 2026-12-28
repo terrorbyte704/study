@@ -49,6 +49,14 @@ Q: An $F_c$ value less than 1 indicates some performance ______ or inefficiency 
 ANS: overhead
 E: Slide p. 3: $F_c &lt; 1$ means overhead or inefficiency; room for optimization.
 
+=== mcq | sub=12.1 | src=past:quiz-2021 | marks=0.5
+Q: The fastest supercomputer today has on the order of ______ cores.
+- Billions || No machine on the Top-500 list comes close to a billion cores.
+- Hundreds of thousands || That fits Titan's 560,640 cores in 2012, not today's leaders.
+* Millions || Correct: Frontier has 8,730,112 cores and Fugaku 7,630,848 (Nov 2022 list, p. 14).
+- Tens of thousands || Far too few; even the 2012 leaders had over half a million cores.
+E: The trend in the Top-500 tables: from thousands to <b>millions</b> of cores, from TFLOPS to EFLOPS.
+
 === mcq | sub=12.2 | src=gen | marks=1
 Q: How many floating-point operations does the standard triple-loop multiplication of two $n \times n$ matrices perform?
 - $n^2$ operations in total || $n^2$ is only the number of entries in C.
@@ -161,6 +169,38 @@ R: C is compiled directly to machine code optimized for the architecture, with n
 M: <p>Python is an interpreted language: for every execution of <code>C[i][j] += A[i][k]*B[k][j]</code> the interpreter must read, interpret and perform the statement and update the state, checking types dynamically (late binding). That overhead is paid $n^3$ times, so Python reached only ≈ 6.25 MFLOPS. Java compiles to bytecode for the JVM; hot code is compiled just-in-time to native code, so it recovers much of the loss. C is compiled directly to optimized machine code, so it runs fastest, with no interpreter and no runtime compilation.</p>
 E: Slides pp. 37–39.
 
+=== mcq | sub=12.3 | src=past:quiz2-2023 | marks=1
+Q: Why does code written in Java run faster than Python, but slower than C/C++?
+* Because of just-in-time (JIT) compilation || Correct: the JVM interprets bytecode and JIT-compiles hot code to native machine code, faster than Python's interpreter but with runtime work that C/C++ does not need (p. 37).
+- Because Python is machine dependent || Python's speed problem is interpreter overhead (dynamic typing, late binding), not machine dependence.
+- Because Java has more APIs || The number of libraries does not change how fast the code executes.
+- Because Java is machine dependent || Java bytecode runs on the JVM; machine dependence is not the reason for its speed.
+E: Python: interpreted at runtime → slowest. Java: bytecode + JIT on the JVM → middle. C/C++: compiled directly to optimized machine code → fastest.
+
+=== mcq | sub=12.3 | src=past:quiz2-2022-23 afternoon Q3 | marks=0.5
+Q: This question refers to how languages execute their programs. Which of the following languages runs the program by interpreting already compiled byte-code?
+- C++ || C++ is compiled directly into machine code, like C.
+- Python || Python's interpreter processes the script (source) at runtime; it is not the bytecode-on-a-VM language of the slides.
+* Java || Correct: Java is compiled into bytecode, which the JVM interprets or JIT-compiles at runtime (p. 37).
+- C || C is compiled directly into machine code for the target architecture.
+E: Bytecode + JVM = Java. Interpreted script = Python. Direct machine code = C/C++.
+
+=== mcq | sub=12.3 | src=past:quiz2-2022-23 morning Q3 | marks=0.5
+Q: This question refers to how languages execute their programs. Which of the following languages interprets the original source code at runtime?
+- C++ || C++ is compiled to machine code before it runs.
+- Java || Java runs already compiled bytecode on the JVM, not the original source.
+- C || C is compiled directly into machine code before it runs.
+* Python || Correct: Python is interpreted; the interpreter reads, interprets and performs each statement at runtime (pp. 37–38).
+E: Python = source interpreted at runtime; Java = compiled bytecode interpreted/JIT-compiled by the JVM.
+
+=== mcq | sub=12.3 | src=past:quiz2-2022-23 afternoon Q6 | marks=0.5
+Q: Suppose a code has temporal locality. This means that:
+- The access to the faster cache happens before the access to the slower cache. || That is the order of the cache lookup (L1, then L2, then L3), not locality.
+- The variables that have been recently accessed are located close to the variables that will be accessed in the near future. || That is spatial locality: accessing a nearby location.
+- The access to the cache and the memory happen at the same time. || Locality says nothing about simultaneous cache and memory access.
+* The variables that have been accessed, will be accessed again soon. || Correct: temporal locality = accessing the same location again in the near future (p. 41).
+E: In <code>sum += z[i]</code>, <code>sum</code> shows temporal locality (reused every iteration) and <code>z[i]</code> shows spatial locality (neighbouring elements).
+
 === mcq | sub=12.4 | src=gen | marks=1
 Q: Which cache write policy marks the line as <b>dirty</b> and updates main memory only when the line is replaced?
 - Write-through caching policy || Write-through updates main memory at the time of the write.
@@ -214,6 +254,41 @@ R: The innermost loop decides the access pattern: walking a row = stride 1 = goo
 R: i,k,j (inner j) is fastest (177.68 s), i,j,k medium (1155.77 s), j,k,i slowest (3056.63 s)
 M: <p>Yes. Any of the six orders computes the same C, but performance differs greatly. Matrices are stored row-major, and each cache miss loads a whole cache line of neighbouring elements of the same row. If the innermost loop moves along rows (index j in i,k,j: C[i][j] and B[k][j]), consecutive accesses hit the same line (excellent spatial locality). If it moves down columns (index i in j,k,i: C[i][j] and A[i][k]), each access is n elements away and causes a miss. Measured with n = 4096: i,k,j 177.68 s, i,j,k 1155.77 s, j,k,i 3056.63 s — a 17× difference.</p>
 E: Slides pp. 54–61.
+
+=== tf | sub=12.4 | src=past:quiz2-2023
+Q: Consider the two methods of updating the memory from the cache: <b>write-through</b> and <b>write-back</b>. In general, the update of a variable is effected in memory (RAM) earlier in the case of write-through, and later in the case of write-back.
+ANS: true
+E: Write-through updates main memory at the time the data is written to cache; write-back only marks the line dirty and writes it to memory later, when the line is replaced (pp. 49, 52–53).
+
+=== mcq | sub=12.4 | src=past:quiz2-2022-23 morning Q6 | marks=0.5
+Q: What does it mean that a cache line is dirty?
+- All values in the cache line have been updated and are ready to be copied to RAM. || One updated value is enough; in the slide example only A[0][1] changed and the line became dirty.
+* Some values in the cache line have been updated and are different from the values stored in the RAM. || Correct: DIRTY = 1 means updated, a mismatch between the cache and the RAM (p. 53).
+- The values in the RAM have just been copied into the cache line. || A freshly loaded line matches the RAM, so it is clean (DIRTY = 0).
+- The values in the cache line have just been copied into the RAM. || After the copy to RAM the flag is reset to 0: the line is clean again.
+E: Write-back: write into the cache and set DIRTY = 1; when the line is replaced, copy it to RAM and reset DIRTY to 0.
+
+=== mcq | sub=12.4 | src=past:quiz2-2022-23 afternoon Q1 | marks=0.75
+Q: <p>What is the spatial locality for the following matrix multiplication?</p><pre class="q-code-block"><code>for (int k = 0; k &lt; n; k++)
+  for (int j = 0; j &lt; n; j++)
+    for (int i = 0; i &lt; n; i++)
+      C[j][k] += A[j][i] * B[i][k];</code></pre>
+- C - good, A - poor, B - good || A[j][i] changes its last index with i, so A walks along a row (good), and B[i][k] walks down a column (poor).
+- C - poor, A - excellent, B - poor || C[j][k] does not depend on i, so it is the same element (excellent), not poor.
+- C - good, A - good, B - excellent || B[i][k] changes its first index with i, so it jumps n elements each step (poor).
+* C - excellent, A - good, B - poor || Correct: inner index i: C[j][k] fixed (excellent), A[j][i] along a row (good), B[i][k] down a column (poor).
+E: Look only at the innermost index (here i). Not in the element → same element (excellent); in the last position → row walk, stride 1 (good); in the first position → column walk, stride n (poor).
+
+=== mcq | sub=12.4 | src=past:quiz2-2022-23 morning Q1 | marks=0.75
+Q: <p>What is the spatial locality for the following matrix multiplication?</p><pre class="q-code-block"><code>for (int k = 0; k &lt; n; k++)
+  for (int j = 0; j &lt; n; j++)
+    for (int i = 0; i &lt; n; i++)
+      C[i][j] += A[i][k] * B[k][j];</code></pre>
+- C - good, A - poor, B - good || C[i][j] has i in the first position, so C walks down a column (poor), and B[k][j] does not change with i.
+* C - poor, A - poor, B - excellent || Correct: inner index i: C[i][j] and A[i][k] walk down columns (poor); B[k][j] is the same element (excellent).
+- C - good, A - good, B - excellent || C and A both have i as their first index, so they jump n elements per step (poor), not good.
+- C - poor, A - poor, B - good || B[k][j] does not depend on i at all, so it is excellent, not just good.
+E: Same access pattern as the slowest order j, k, i of the MIT measurement (3056.63 s): inner i walks columns of C and A.
 
 === mcq | sub=12.5 | src=gen | marks=1
 Q: Initially <code>a = b = 0</code>. Processor 0 runs <code>a = 1; ebx = b;</code> and Processor 1 runs <code>b = 1; eax = a;</code>. Which result is produced by the interleaving 3, 4, 1, 2?

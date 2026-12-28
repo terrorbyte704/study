@@ -106,6 +106,23 @@ Job 3 has finished</code></pre>
 <p>Think of one whiteboard with a number on it that four people keep updating. Person 1 writes "1" and starts working. Person 2 changes it to "2". When person 1 finishes and reads the board to announce "Job … finished", the board already says 2 (or more). Everyone reads the same board, so the announcements mix up.</p>
 </div></details>
 
+<h3>Joining only some of the children (past quiz)</h3>
+<p>A join protects <b>only the thread you name</b>. A child that is never joined has no guarantee: <code>return 0;</code> in main ends the whole process, and that child may be killed before it prints (premature termination, 5.2).</p>
+<pre><code class="language-c">void *myfunc1(void *p) { printf("Good day "); }
+void *myfunc2(void *p) { printf(" to you"); }
+int main() {
+    pthread_t child1; pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    pthread_t child2; pthread_create(&amp;child2, NULL, myfunc2, NULL);
+    pthread_join(child2, NULL);   // waits for child2 ONLY
+    printf(" Hello ");
+    return 0;                     // child1 was never joined
+}</code></pre>
+<table class="compare"><thead><tr><th>Output part</th><th>Guaranteed?</th></tr></thead><tbody>
+<tr><td>" to you" before " Hello "</td><td>✅ Yes: main waits for child2 before printing</td></tr>
+<tr><td>"Good day "</td><td>❌ No: child1 is not joined, so main may return and end the process first</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus (Quiz 2, 2023): follow what the joins guarantee</div><p>The quiz key answer is <b>"to you Hello"</b>: count only the output that the joins guarantee. On a real machine "Good day to you Hello" also often appears, because child1 was created first and may finish in time. That is why the question says "probable". In the exam, pick the option built from the <b>joined</b> threads plus main.</p></div>
+
 <div class="callout exam"><div class="callout-title">🔥 Exam focus (220 past final)</div><p>MCQ: "A programmer forgot to call <code>join</code> on the child threads. The program ___". Answer: <b>may not show the correct result</b> — main can finish (and end the process) before the children complete. It is <b>not</b> a compilation error, not a guaranteed runtime error, and not "surely wrong" (on a lucky run the children may finish in time).</p></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Thinking <code>pthread_join</code> fixes races. It only makes main <b>wait</b>; it does not stop children from colliding with each other on shared data.</li>

@@ -130,7 +130,7 @@ Q: A programmer forgot to call <code>join</code> on the child threads. The progr
 * may not show the correct result || Correct: main may terminate before the children finish their work.
 - will surely give a wrong result || On a lucky run the children may finish in time, so it is not certain.
 - will give a runtime error || Nothing crashes; main simply does not wait.
-E: 220 past final (verbatim). Without join, main does not wait, so output is unreliable.
+E: 220 past final (verbatim); also Quiz 2 2022-23 afternoon Q7 and the Quiz 2 answer key Q10. Without join, main does not wait, so output is unreliable.
 
 === mcq | sub=5.3 | src=twin:220 Q-pthreads-join | marks=1
 Q: Four threads each add work to a result; main prints the result <b>without</b> calling <code>pthread_join</code>. What is true?
@@ -216,7 +216,7 @@ E: Never forget to unlock: a held mutex blocks everyone else forever.
 Q: Using only local variables within the threads, the programmer needs mutexes to avoid faulty values.
 ANS: false
 FIX: Local variables are private to each thread, so no mutex is needed; mutexes are needed only for shared data such as global variables.
-E: 220 past final (verbatim). Races need shared data.
+E: 220 past final (verbatim); also the Quiz 2 answer key Q25. Races need shared data.
 
 === tf | sub=5.4 | src=twin:220 Q-pthreads-local
 Q: Four threads that each execute <code>counter += 1;</code> on a global <code>counter</code> need a mutex to guarantee the correct final value.
@@ -277,7 +277,7 @@ int main() {
 * 13 7 || Correct: num = 6, i becomes 7, num = 6 + 7 = 13.
 - 12 6 || i++ makes i equal to 7.
 - 12 7 || i is incremented before the addition, so num = 6 + 7, not 6 + 6.
-E: 220 past final (verbatim options). num is a copy taken before i++.
+E: 220 past final (verbatim options); also Quiz 2 2022-23 afternoon Q8 and the Quiz 2 answer key Q11. num is a copy taken before i++.
 
 === mcq | sub=5.5 | src=twin:220 Q-pthreads-pointer | marks=1
 Q: What is printed?
@@ -327,3 +327,192 @@ E: Slide p. 30.
 Q: In the p. 29 program, main passes <code>&amp;i</code> (i = 4) to child1 and <code>&amp;j</code> (j = 10) to child2, so child1 prints "Function1 called - 4".
 ANS: true
 E: The thread dereferences the address it received: *(&amp;i) = 4.
+
+=== tf | sub=5.1 | src=past:quiz1-222 (2025) Q1 | marks=0.5
+Q: A program can have multiple processes, and each process can create multiple threads.
+ANS: true
+E: Slide p. 3 hierarchy: program → processes → threads. Threads of one process share its memory space.
+
+=== mcq | sub=5.2 | src=past:quiz2-2022-23 afternoon Q2 | marks=0.75
+Q: The code is embedded with the correct libraries so it can run. <code>sleep(1);</code> means sleep for 1 second. What is the <b>probable</b> output?
+<pre class="q-code-block"><code>void *myfunc1(void *p) { sleep(1); printf("Good day "); }
+
+int main() {
+    pthread_t child1;
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    printf("The main ");
+    return 0;
+}</code></pre>
+- The main Good day || That needs main to wait for the child, but there is no pthread_join.
+- Good day The main || The child sleeps 1 s first, and main prints at once.
+* The main || Correct: main prints immediately and returns, which ends the process while the child is still asleep.
+- Good day || Main's printf runs immediately; only the child's text is lost.
+E: No join + return from main = premature termination: every thread dies with the process. The quiz 2 answer key (Q7) asks the same with Windows <code>Sleep(1)</code>; the answer is the same.
+
+=== mcq | sub=5.3 | src=past:quiz2-2022-23 morning Q2 | marks=0.75
+Q: The code is embedded with the correct libraries so it can run. <code>sleep(1);</code> means sleep for 1 second. What is the <b>probable</b> output?
+<pre class="q-code-block"><code>void *myfunc1(void *p) { sleep(1); printf("Good day "); }
+
+int main() {
+    pthread_t child1;
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    printf("The main ");
+    pthread_join(child1, NULL);
+    return 0;
+}</code></pre>
+* The main Good day || Correct: main prints at once, then waits in pthread_join until the child prints after 1 s.
+- Good day The main || Main prints before it reaches the join; the child is still asleep.
+- The main || The join keeps the process alive, so the child's text appears too.
+- Good day || Main's printf is not skipped; it comes first.
+E: Join = main waits, so a late child still prints. The quiz 2 answer key (Q12) asks the same with Windows <code>Sleep(1)</code>.
+
+=== mcq | sub=5.3 | src=past:quiz2 answer-key Q26 | marks=0.5
+Q: The code is embedded with the correct libraries. On Windows, <code>Sleep()</code> takes milliseconds (<code>Sleep(1000)</code> = 1 second). What is the <b>probable</b> output?
+<pre class="q-code-block"><code>void *myfunc1(void *p) {
+    Sleep(1);
+    printf("Good day ");
+}
+int main() {
+    pthread_t child1;
+    pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    printf("The main ");
+    Sleep(2);
+    pthread_join(child1, NULL);
+    return 0;
+}</code></pre>
+- Good day The main || Main prints before its own Sleep(2), while the child is still in Sleep(1).
+* The main Good day || Correct: main prints first, then sleeps and joins; the child prints after waking.
+- The main || The join waits for the child, so "Good day" is printed too.
+- Good day || Main's printf is never skipped.
+E: Look at where main's Sleep is: here it comes <b>after</b> the printf, so it changes nothing about the order. In the 220 final, main sleeps <b>before</b> printing, which flips the answer to "Good day The main".
+
+=== mcq | sub=5.3 | src=past:quiz2-2023
+Q: The code is embedded with the correct libraries so it can run. What is the <b>probable</b> output?
+<pre class="q-code-block"><code>void *myfunc1(void *p) { printf("Good day "); }
+void *myfunc2(void *p) { printf(" to you"); }
+
+int main() {
+    pthread_t child1; pthread_create(&amp;child1, NULL, myfunc1, NULL);
+    pthread_t child2; pthread_create(&amp;child2, NULL, myfunc2, NULL);
+    pthread_join(child2, NULL);
+    printf(" Hello ");
+    return 0;
+}</code></pre>
+- Good day to you Hello || child1 is never joined, so "Good day" is not guaranteed to appear.
+- Good day Hello || child2 is joined, so " to you" is certain to print before " Hello ".
+* to you Hello || Correct (quiz key): only child2 is joined, so only " to you" is guaranteed before " Hello ".
+- Good day || Main always prints " Hello ", and child2's text is guaranteed.
+E: The key counts only what the joins guarantee: joined child2 + main. On a real run "Good day to you Hello" can also appear, since child1 may finish in time, but it is not guaranteed. For the exam, follow the key: <b>to you Hello</b>.
+
+=== mcq | sub=5.4 | src=past:quiz2-2023
+Q: The <code>pthread_mutex_destroy()</code> function destroys the ______.
+- pthread || Threads end when their function returns; they are not destroyed by this call.
+* mutex || Correct: step 4 frees the mutex once all threads are done with it (p. 23).
+- function || Functions are not created or destroyed at run time.
+- shared variable || The shared data stays; only the lock that protects it is freed.
+E: init → lock → unlock → destroy. Destroy frees the mutex's resources. The same question was on the 2023-24 midterm (Form A, A-2) with the options mutex / pthread / function / array.
+
+=== mcq | sub=5.4 | src=past:quiz2-2022-23 afternoon Q4 | marks=0.5
+Q: Suppose several Pthreads work in parallel. If a variable, say <code>int x;</code>, is defined local to the thread code, then ______.
+- Every access to x must be inside a mutex || Each thread has its own copy of a local x, so there is nothing to protect.
+* No mutex is needed to access x || Correct: local variables are private to each thread; races need shared data.
+- It is an error, so the run will surely fail || Local variables in a thread function are normal and safe.
+- It is an error, so the code cannot compile || Declaring local variables in a thread function is valid C.
+E: Mutexes protect shared data (globals). Local variables are not shared, so they need no mutex.
+
+=== tf | sub=5.4 | src=past:quiz2-2022-23 afternoon Q9 | marks=0.5
+Q: In a parallel program with threads and shared variables, the function <code>pthread_mutex_unlock()</code> comes before <code>pthread_mutex_lock()</code>.
+ANS: false
+FIX: <code>pthread_mutex_lock()</code> comes first (before the critical section) and <code>pthread_mutex_unlock()</code> after it: init → lock → unlock → destroy.
+E: Slides pp. 22–23.
+
+=== mcq | sub=5.4 | src=past:quiz2-2022-23 morning Q4 | marks=0.5
+Q: Mutexes are used when threads work with ______.
+* Shared variables || Correct: a mutex lets one thread at a time update data that several threads share.
+- Local variables || Local variables are private to each thread; no mutex is needed.
+- Thread arguments || The argument is passed once at creation; a mutex is about shared updates.
+- Command line arguments || These are read by main and are unrelated to thread synchronization.
+E: Shared data (e.g. a global counter) + several threads = race risk → mutex.
+
+=== tf | sub=5.4 | src=past:quiz2-2022-23 morning Q9 | marks=0.5
+Q: In a parallel program with threads and shared variables, the function <code>pthread_mutex_init()</code> comes before <code>pthread_mutex_destroy()</code>.
+ANS: true
+E: init is step 1 and destroy is step 4 (pp. 22–23).
+
+=== tf | sub=5.4 | src=past:quiz1-222 (2025) Q3 | marks=0.75
+Q: Initializing a mutex is mandatory before use.
+ANS: true
+E: Slide p. 22: before any thread can use the mutex, it must be initialized with <code>pthread_mutex_init(&amp;lock, NULL)</code>.
+
+=== mcq | sub=5.5 | src=past:quiz2-2022-23 morning Q8 | marks=0.5
+Q: What is a possible output of the code?
+<pre class="q-code-block"><code>void *myfunc1(void *p) {
+    int *pp = (int *) p;
+    int num = *pp;
+    int i = 7;
+    num = num + i;
+    printf("%d", num);
+}
+int main() {
+    int i = 5;
+    pthread_t child1;
+    pthread_create(&amp;child1, NULL, myfunc1, &amp;i);
+    pthread_join(child1, NULL);
+    return 0;
+}</code></pre>
+- 2 || That would be 7 − 5; the code adds.
+- 5 || That is num before the addition.
+- 7 || That is the thread's local i, not num.
+* 12 || Correct: num = *pp = 5 (main's i), local i = 7, num = 5 + 7 = 12.
+E: The thread's <code>i</code> is a new local variable; pp still points to main's <code>i</code> (5). The quiz 2 answer key (Q16) has the same question.
+
+=== mcq | sub=5.5 | src=past:quiz2 answer-key Q24 | marks=0.5
+Q: What is a possible output of the code?
+<pre class="q-code-block"><code>void *myfunc1(void *p) {
+    int *pp = (int *) p;
+    int num = *pp;
+    int i = num;
+    num = num + i;
+    printf("%d", num);
+}
+int main() {
+    int i = 5;
+    pthread_t child1;
+    pthread_create(&amp;child1, NULL, myfunc1, &amp;i);
+    pthread_join(child1, NULL);
+    return 0;
+}</code></pre>
+- 2 || Nothing is subtracted or divided.
+- 5 || That is num before the addition.
+* 10 || Correct: num = 5, i = num = 5, num = 5 + 5 = 10.
+- 12 || That is the morning-quiz version, where i = 7.
+E: Trace every line: num = 5 → i = 5 → num = 10.
+
+=== code | sub=5.4 | src=past:mid223 Q4 | marks=4
+Q: <p>Fill in the four missing lines to complete the following C program using the Pthreads library. Five threads each add 1 to the shared <code>counter</code>, protected by a mutex.</p>
+C: #include <stdio.h>
+C: #include <stdlib.h>
+C: [[#include <pthread.h>]]               // header for the Pthreads functions and pthread_mutex_t
+C: #define NUM_THREADS 5
+C: int counter = 0;
+C: pthread_mutex_t lock;
+C: void *incrementCounter(void *arg) {
+C:     [[pthread_mutex_lock(&lock)]];      // enter the critical section
+C:     counter++;
+C:     [[pthread_mutex_unlock(&lock)]];    // leave the critical section
+C:     return NULL;
+C: }
+C: int main() {
+C:     pthread_t threads[NUM_THREADS];
+C:     pthread_mutex_init(&lock, NULL);
+C:     for (int i = 0; i < NUM_THREADS; i++) {
+C:         pthread_create(&threads[i], NULL, incrementCounter, NULL);
+C:     }
+C:     for (int i = 0; i < NUM_THREADS; i++) {
+C:         pthread_join(threads[i], NULL);
+C:     }
+C:     printf("Final counter value: %d\n", counter);
+C:     [[pthread_mutex_destroy(&lock)]];   // free the mutex: no thread needs it any more
+C:     return 0;
+C: }
+E: The four mutex steps in order: init (already there) → lock → unlock → destroy (pp. 22–23). <code>&lt;pthread.h&gt;</code> declares <code>pthread_create</code>, <code>pthread_join</code> and the mutex functions. Output: <code>Final counter value: 5</code>.

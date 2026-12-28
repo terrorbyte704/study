@@ -25,7 +25,15 @@
 <tr><td><b>3. SIMD</b></td><td>One instruction executed simultaneously across <b>multiple data points</b>; useful in graphics and scientific computing.</td><td>Yes, on many data items</td></tr>
 <tr><td><b>4. Hyper-threading</b></td><td>A single core executes multiple threads by <b>switching between tasks efficiently</b>.</td><td><b>No</b>: mimics parallelism; threads are actually executed one after the other</td></tr>
 </tbody></table>
-<p>Other architectures (Flynn's classes) are <b>SISD, SIMD, MISD, MIMD</b>; the slide asks you to watch a video and list their pros and cons: <a href="https://learnlearn.uk/alevelcs/sisd-simd-misd-mimd/">learnlearn.uk</a>.</p>
+<h4>Flynn's four classes <span class="src">pp. 1, 4</span> <span class="tag">Self-study (video)</span></h4>
+<p>The lecture title names <b>SISD, SIMD, MISD, MIMD</b>, and the slide asks you to watch a video and list their pros and cons: <a href="https://learnlearn.uk/alevelcs/sisd-simd-misd-mimd/">learnlearn.uk</a>. Each name says how many <b>instruction streams</b> work on how many <b>data streams</b>:</p>
+<table class="compare"><thead><tr><th>Class</th><th>Meaning</th><th>Where you meet it in this course</th></tr></thead><tbody>
+<tr><td><b>SISD</b></td><td>Single Instruction, Single Data: one instruction stream works on one data item at a time</td><td>The plain Von Neumann single core (sequential execution)</td></tr>
+<tr><td><b>SIMD</b></td><td>Single Instruction, Multiple Data: one instruction is executed on many data items at once</td><td>Vector lanes inside one core (AVX, Lecture 2); graphics; <b>data-parallel</b> work such as one operation on every pixel</td></tr>
+<tr><td><b>MISD</b></td><td>Multiple Instruction, Single Data: several different instruction streams work on the same data</td><td>Named for completeness; not used in the course examples</td></tr>
+<tr><td><b>MIMD</b></td><td>Multiple Instruction, Multiple Data: several independent instruction streams, each on its own data</td><td>Multicore processors: each core has its own fetch/decode and works on a different task; <b>task-parallel</b> work</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Mid223 Q2 gave a pipeline of tasks and asked for the class: "the same operation applied independently to many pixels" → <b>data-parallel, SIMD</b>; "two different tasks running at the same time on different CPU cores" → <b>MIMD</b> (task parallelism).</p></div>
 <details class="explain"><summary>Explain simply: pipelining like a laundry</summary><div>
 <p>Laundry has three steps: wash, dry, fold. Without a pipeline you finish one load completely before starting the next. With a pipeline, while load 1 is drying, load 2 is already washing. No single load finishes faster, but <b>more loads finish per hour</b> (higher throughput). That is what pipelining does with fetch, decode and execute.</p></div></details>
 <details class="explain"><summary>Explain simply: why hyper-threading is not "true" parallelism</summary><div>

@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-27T17:11",
+ "built": "2026-12-28T14:17",
  "subjects": [
   {
    "id": "data-mining",
@@ -2149,7 +2149,7 @@ window.SH_MANIFEST={
      "title": "Why Parallel Computing?",
      "inExam": true,
      "built": true,
-     "v": "49997e97",
+     "v": "442b5b49",
      "subs": [
       {
        "id": "1.1",
@@ -2188,7 +2188,7 @@ window.SH_MANIFEST={
       "60bd3d80",
       "916c45f9"
      ],
-     "qs": 27,
+     "qs": 35,
      "rv": true
     },
     {
@@ -2197,7 +2197,7 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "c47cf2c3",
+     "v": "d9c2a33b",
      "subs": [
       {
        "id": "2.1",
@@ -2243,7 +2243,7 @@ window.SH_MANIFEST={
       "b67cc949",
       "d343af49"
      ],
-     "qs": 34,
+     "qs": 56,
      "rv": true
     },
     {
@@ -2252,7 +2252,7 @@ window.SH_MANIFEST={
      "title": "More on Introduction",
      "inExam": true,
      "built": true,
-     "v": "733a3dc7",
+     "v": "197328a7",
      "subs": [
       {
        "id": "3.1",
@@ -2300,7 +2300,7 @@ window.SH_MANIFEST={
       "409eacb0",
       "0088d1d7"
      ],
-     "qs": 32,
+     "qs": 38,
      "rv": true
     },
     {
@@ -2309,7 +2309,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "54026c7d",
+     "v": "aa5661dd",
      "subs": [
       {
        "id": "4.1",
@@ -2361,9 +2361,10 @@ window.SH_MANIFEST={
       "8e1a175c",
       "9434f00b",
       "beedf11b",
-      "b42f64b8"
+      "b42f64b8",
+      "de77fb71"
      ],
-     "qs": 36,
+     "qs": 52,
      "rv": true
     },
     {
@@ -2372,7 +2373,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "13a3bd84",
+     "v": "9b2befae",
      "subs": [
       {
        "id": "5.1",
@@ -2419,7 +2420,7 @@ window.SH_MANIFEST={
       "6f38c795",
       "daaaf75e"
      ],
-     "qs": 38,
+     "qs": 52,
      "rv": true
     },
     {
@@ -2428,7 +2429,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "f695b08d",
+     "v": "7a2a8756",
      "subs": [
       {
        "id": "6.1",
@@ -2486,7 +2487,7 @@ window.SH_MANIFEST={
       "a261638d",
       "ea15cd7a"
      ],
-     "qs": 41,
+     "qs": 54,
      "rv": true
     },
     {
@@ -2495,7 +2496,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "66607971",
+     "v": "51f985aa",
      "subs": [
       {
        "id": "7.1",
@@ -2527,7 +2528,7 @@ window.SH_MANIFEST={
       "011e8972",
       "b91a56a5"
      ],
-     "qs": 26,
+     "qs": 31,
      "rv": true
     },
     {
@@ -2536,7 +2537,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "dbdc9807",
+     "v": "a15594ec",
      "subs": [
       {
        "id": "8.1",
@@ -2571,9 +2572,10 @@ window.SH_MANIFEST={
       "5fc0989a",
       "2140b407",
       "7c2dcffa",
-      "8df5f717"
+      "8df5f717",
+      "04cb51ac"
      ],
-     "qs": 26,
+     "qs": 29,
      "rv": true
     },
     {
@@ -2582,7 +2584,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
      "built": true,
-     "v": "016cd38a",
+     "v": "5b33e852",
      "subs": [
       {
        "id": "9.1",
@@ -2619,7 +2621,7 @@ window.SH_MANIFEST={
       "46d18f18",
       "07ba9410"
      ],
-     "qs": 26,
+     "qs": 29,
      "rv": true
     },
     {
@@ -2676,7 +2678,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "a92c7a6f",
+     "v": "37f8c6ee",
      "subs": [
       {
        "id": "11.1",
@@ -2716,7 +2718,7 @@ window.SH_MANIFEST={
       "b69ce0ab",
       "b8697c62"
      ],
-     "qs": 43,
+     "qs": 49,
      "rv": true
     },
     {
@@ -2725,7 +2727,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "cbb50dd3",
+     "v": "1a378ae4",
      "subs": [
       {
        "id": "12.1",
@@ -2773,7 +2775,7 @@ window.SH_MANIFEST={
       "188e5685",
       "9df0f020"
      ],
-     "qs": 36,
+     "qs": 45,
      "rv": true
     },
     {
@@ -2800,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "9a36842f"
+ "v": "62a00912"
 };

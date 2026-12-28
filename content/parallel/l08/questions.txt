@@ -210,3 +210,81 @@ for (i = 0; i &lt; num_steps; i++) {
 }</code></pre><p>Each thread gets a private copy of pi and adds into it independently; at the end of the region the copies are combined with + into one result. No locking during the loop, so overhead is minimal (0.0037 s; 0.0022 s with <code>num_threads(2)</code>). Best for parallel reductions such as sums, products, min and max.</p>
 <p><b>Comparison.</b> All three give the correct π. Speed: reduction &gt; atomic &gt; critical. Use reduction for accumulations, atomic for a single simple update, and critical when a whole block of several statements on shared data must be protected.</p>
 E: The instructor flagged "how to solve a race condition" as a likely essay. A strong answer always has: definition, the shared variable, three fixes with code, and the trade-off.
+
+=== tf | sub=8.1 | src=past:quiz1-222 (2025) Q2 | marks=0.75
+Q: Race conditions cannot occur if multiple threads access shared data.
+ANS: false
+FIX: Race conditions occur exactly when multiple threads access and modify shared data at the same time without synchronization.
+E: Slide p. 2 definition: shared data + concurrent updates → the result depends on timing.
+
+=== essay | sub=8.4 | src=past:midterm-2023-24 FormA B (race) | marks=8
+Q: <p>The code below computes a "silly" sum. It is sequential, and when it runs it prints <code>sum = 6.176481</code>. It must be parallelized by adding lines 8 and 10, which are now commented out. What problems arise from adding lines 8 and 10?</p>
+<pre class="q-code-block"><code> 1  static long num_steps = 16;
+ 2  double step;
+ 3  int main() {
+ 4      int i;
+ 5      double x, sum = 0.0;
+ 6      step = 1.0/(double) num_steps;
+ 7      omp_set_num_threads(4);
+ 8      //#pragma omp parallel
+ 9      {
+10          //#pragma omp for
+11          for (i = 0; i &lt; num_steps; i++)
+12          {
+13              double temp;
+14              x = (double)i*step;
+15              temp = 4.0/(1.0+x*x);
+16              sum = sum + temp;
+17              step = step + 1;
+18          } }
+19      printf("sum = %f \n", sum);
+20      return 0;
+21  }</code></pre>
+<p>For each variable <code>num_steps</code>, <code>i</code>, <code>temp</code>, <code>x</code>, <code>sum</code> and <code>step</code>: (a) Does the variable produce a race condition? Explain. (b) If yes, give a solution that eliminates the race condition.</p>
+R: x: YES — declared before the region, so shared; each thread writes it (line 14) and reads it (line 15), so another thread can overwrite it in between → fix with <code>private(x)</code> (or declare x inside the loop)
+R: sum: YES — shared read-modify-write on line 16 loses updates → fix with <code>#pragma omp atomic</code> (or critical) before line 16, or <code>reduction(+:sum)</code>
+R: step: YES — global (shared) and written by every thread on line 17, and each iteration needs the value the previous iteration left → fix with a private per-thread copy that starts at the right value, e.g. <code>th_step = step + omp_get_thread_num()*num_steps/4</code>, and increment th_step instead
+R: temp: NO — declared inside the loop body, so every thread has its own copy
+R: i: NO — the loop index of <code>omp for</code> is private automatically
+R: num_steps: NO — shared but only read, never written, inside the region
+M: <table class="compare"><thead><tr><th>Variable</th><th>Race?</th><th>Explanation</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>num_steps</code></td><td>No</td><td>Shared global, but the threads only read it.</td><td>—</td></tr>
+<tr><td><code>i</code></td><td>No</td><td>It is the loop index of <code>#pragma omp for</code>, which OpenMP makes private.</td><td>—</td></tr>
+<tr><td><code>temp</code></td><td>No</td><td>Declared inside the loop body (line 13), so each thread has its own copy.</td><td>—</td></tr>
+<tr><td><code>x</code></td><td>Yes</td><td>Declared on line 5, before the region, so all threads share one x. A thread writes x on line 14; before it uses x on line 15, another thread can overwrite it.</td><td><code>#pragma omp parallel private(x)</code>, or declare <code>double x</code> inside the loop.</td></tr>
+<tr><td><code>sum</code></td><td>Yes</td><td>All threads do read → add → write on the same shared sum (line 16). Two threads can read the same old value, and one addition is lost.</td><td><code>#pragma omp atomic</code> (or <code>critical</code>) before line 16, or <code>reduction(+:sum)</code> on the for.</td></tr>
+<tr><td><code>step</code></td><td>Yes</td><td>Global, so shared, and every thread writes it on line 17. Also, iteration i needs the step left by iteration i − 1 (step = 1/16 + i), which another thread may not have run yet.</td><td>Give each thread its own copy that starts at the right value and increment that copy instead.</td></tr>
+</tbody></table>
+<p>For step, plain <code>private(step)</code> is wrong (the copy starts uninitialised), and <code>firstprivate(step)</code> is right only for thread 0 (every copy starts at 1/16). With the default static schedule, 16 iterations on 4 threads are split into blocks of 4: thread t runs iterations 4t to 4t + 3, so it must start at 1/16 + 4t.</p>
+<pre><code class="language-c">#pragma omp parallel private(x)
+{
+    double th_step = step + omp_get_thread_num()*num_steps/4;   // 1/16 + 4*tid
+    #pragma omp for
+    for (i = 0; i &lt; num_steps; i++) {
+        double temp;
+        x = (double)i*th_step;
+        temp = 4.0/(1.0+x*x);
+        #pragma omp atomic
+        sum = sum + temp;
+        th_step = th_step + 1;
+    }
+}</code></pre>
+<p>This version prints sum = 6.176481 again, the same as the sequential code.</p>
+E: The fixed code is the instructor's projected solution (private(x), th_step, atomic). The variable list was printed on a page missing from the available copies; the six variables above are every variable the code uses. Mark scheme pattern: for each variable, yes/no + reason + fix.
+
+=== code | sub=8.4 | src=twin:midterm-2023-24 FormA B (race) | marks=3
+Q: <p>Complete the race-free version of the "silly sum" (4 threads, <code>num_steps = 16</code>, default static schedule). It must still print <code>sum = 6.176481</code>.</p>
+C: #pragma omp parallel [[private(x)]]                   // give every thread its own x
+C: {
+C:     double th_step = step + [[omp_get_thread_num()]]*num_steps/4;   // this thread's ID picks its starting step
+C:     #pragma omp for
+C:     for (i = 0; i < num_steps; i++) {
+C:         double temp;
+C:         x = (double)i*th_step;
+C:         temp = 4.0/(1.0+x*x);
+C:         #pragma omp [[atomic|critical]]               // one-line, hardware-supported protection of sum
+C:         sum = sum + temp;
+C:         th_step = th_step + 1;
+C:     }
+C: }
+E: private(x) removes the race on x; each thread's th_step starts at 1/16 + 4 × ID because thread t runs iterations 4t … 4t + 3; atomic (critical also works, but is slower) protects the update of sum. Here <code>reduction(+:sum)</code> on the for would be the fastest fix of all.

@@ -49,7 +49,7 @@ Q: In a <b>sequential</b> part of an OpenMP program: <code>n = omp_get_num_procs
 * m must be smaller than n || Correct: m = 1, since only the master thread runs a sequential part.
 - m must be larger than n || The team in a serial part has a single thread.
 - m cannot be determined in advance || It is always 1 outside a parallel region.
-E: 220 past final (options reconstructed). Sequential region → only the master thread → team size 1.
+E: 220 past final (options reconstructed). Sequential region → only the master thread → team size 1. The wording decides: the Quiz 2 key version gives no location, so there the answer is "m can be equal, larger or smaller than n".
 
 === mcq | sub=6.2 | src=twin:220 Q-omp-procs | marks=1
 Q: A machine has 8 processors. Inside <code>#pragma omp parallel num_threads(3)</code>, a thread calls <code>omp_get_num_procs()</code> and <code>omp_get_thread_num()</code>. Which pair of values is possible?
@@ -217,7 +217,7 @@ printf("a hump");</code></pre>
 - This has camel a hump has camel || The region ends with an implicit barrier before "a hump" is printed.
 * This has camel has camel a hump || Correct: "This" once, each of 2 threads prints "has camel", then single prints "a hump" once.
 - This has camel has camel a hump a hump || single runs the statement by one thread only, once.
-E: 220 past final (options reconstructed). Serial ×1, region × threads, single ×1.
+E: 220 past final (options reconstructed); the same code is the Quiz 2 answer key Q18. Serial ×1, region × threads, single ×1.
 
 === mcq | sub=6.5 | src=twin:220 Q-omp-camel | marks=1
 Q: Which output is possible?
@@ -301,3 +301,161 @@ R: thread pool: threads created once and reused; workers spin waiting on the nex
 R: avoids creation/destruction overhead each region; too many threads → context-switch overhead
 M: <p>An OpenMP program begins with one <b>master thread</b> that runs the serial parts. When it reaches a parallel region it <b>forks</b> a team of threads (by default one per core) and becomes the team's master; the block is duplicated and every thread executes it. At the end of the region there is an <b>implicit barrier</b>: the threads synchronize and only the master continues (<b>join</b>). This alternates serial and parallel parts.</p><p>Creating and destroying threads for every region would be expensive, so implementations keep a <b>thread pool</b>: threads are created once and reused, and worker threads spin waiting for the next fork. The pool size should not greatly exceed the cores, because excess threads cause context switches and memory overhead.</p>
 E: Slides pp. 38–44.
+
+=== mcq | sub=6.6 | src=past:quiz2-2023
+Q: With <code>#pragma omp parallel</code>, there is ______ at the end of a parallel section.
+- no implicit barrier || The team always synchronizes at the end of a parallel region.
+* an implicit barrier || Correct: all threads wait there, then only the master continues (join).
+- an explicit barrier || Explicit means written by the programmer (#pragma omp barrier); this one is automatic.
+- no explicit barrier || True in a sense, but the question asks what IS there: an implicit barrier.
+E: Implied barrier at the end of every parallel region (pp. 40–41).
+
+=== mcq | sub=6.2 | src=past:quiz2-2023
+Q: The following code runs on a machine with 16 logical cores (16 threads). Which option is true?
+<pre class="q-code-block"><code>int main() {
+    int tid;
+    omp_set_num_threads(4);
+    #pragma omp parallel
+    {
+        printf("I am running in parallel region \n");
+    }
+    return 0;
+}</code></pre>
+* The program prints the message 4 times || Correct: omp_set_num_threads(4) replaces the default team size for the next region.
+- The program prints the message 16 times || 16 is only the default when no thread count has been set.
+- The program prints the message 1 time || The block is inside a parallel region, so every thread runs it.
+- The program prints the message 8 times || Nothing in the code or hardware gives 8 threads.
+E: Explicitly set count → that many threads; nothing set → the default (often the number of cores) (p. 13).
+
+=== mcq | sub=6.5 | src=past:quiz2-2022-23 afternoon Q5 | marks=0.5
+Q: The code uses OpenMP and is embedded with the correct libraries so it can run in parallel. What is a <b>possible</b> output?
+<pre class="q-code-block"><code>int main() {
+    printf("This ");
+    omp_set_num_threads(3);
+    #pragma omp parallel
+    {
+        printf("has ");
+        printf("camel ");
+    }
+    #pragma omp parallel num_threads(2)
+    printf("a hump ");
+    return 0;
+}</code></pre>
+- This camel has camel has camel has a hump a hump || Each thread prints "has" before its own "camel", so the region cannot start with "camel".
+* This has camel has camel has camel a hump a hump || Correct: 3 threads print "has camel", then 2 threads print the one statement "a hump".
+- This has camel has camel has camel a hump || The second region has 2 threads, so "a hump" appears twice.
+- This This has camel has camel has camel a hump a hump || "This" is serial code before any region: printed once.
+E: Region 1 has no clause → the 3 from omp_set_num_threads. Region 2 has no braces → only the next statement, 2 threads.
+
+=== mcq | sub=6.5 | src=past:quiz2-2022-23 morning Q5 | marks=0.5
+Q: The code uses OpenMP and is embedded with the correct libraries so it can run in parallel. What is a <b>possible</b> output?
+<pre class="q-code-block"><code>int main() {
+    printf("This ");
+    omp_set_num_threads(3);
+    #pragma omp parallel num_threads(2)
+    {
+        printf("has ");
+        printf("camel ");
+    }
+    #pragma omp single
+    printf("a hump");
+    return 0;
+}</code></pre>
+- This camel has camel has a hump || Each thread prints "has" before its own "camel".
+- This camel has a hump camel has || "a hump" cannot appear before the region's implicit barrier.
+* This has camel has camel a hump || Correct: the num_threads(2) clause wins for this region → 2 × "has camel", then single → "a hump" once.
+- This has camel has camel has camel a hump || That needs 3 threads, but the clause sets 2 for this region.
+E: omp_set_num_threads sets the following regions; a num_threads clause sets its own region and takes over (pp. 13, 28).
+
+=== mcq | sub=6.2 | src=past:quiz2-2022-23 morning Q7 | marks=0.5
+Q: Suppose a C program uses OpenMP. The programmer uses the compiler directive <code>#pragma omp parallel</code>. In this case the program ______.
+- runs on a team of exactly 8 threads || 8 is not fixed; it depends on what was set or on the machine's default.
+- runs on the main thread only || A parallel region forks a team of threads.
+- creates the largest team the system can handle || OpenMP does not grab as many threads as possible.
+* creates a team of the previously set size, implicit or explicit || Correct: omp_set_num_threads(n) sets it explicitly; otherwise the default is used.
+E: Team size = the number set before (omp_set_num_threads, a clause) or, if nothing was set, the default (p. 13).
+
+=== mcq | sub=6.2 | src=past:quiz2 answer-key Q17 | marks=0.5
+Q: The program contains the lines:
+<pre class="q-code-block"><code>.....
+int n = omp_get_num_procs();
+int m = omp_get_num_threads();
+.....</code></pre>
+You print the value of n and see n = 4. What can you say about the value of m?
+* m can be equal, larger or smaller than n || Correct: nothing says where the lines are, so m can be 1 (sequential part) or any team size.
+- m can be equal or smaller than n, only || A region may request more threads than processors, e.g. num_threads(8) → m = 8.
+- m must be equal to n || Only if the lines sit in a region whose team has exactly 4 threads.
+- m can be equal or larger than n, only || In a sequential part m = 1, which is smaller than 4.
+E: The wording decides the answer. Here no location is given → equal, larger or smaller (the key answer). In the 220 final the stem says "in a <b>sequential part</b>" → m = 1 → "m must be smaller than n".
+
+=== mcq | sub=6.5 | src=past:quiz2 answer-key Q23 | marks=0.5
+Q: What does the compiler directive <code>#pragma omp master</code> mean for the block after it?
+- runs on a team of exactly 8 threads || master does not create a team.
+- runs on any one thread, but one only || That is #pragma omp single.
+* runs on the main (master) thread only || Correct: only thread ID 0 executes it, and the others do not wait (p. 30).
+- creates a team of the previously set size || That describes #pragma omp parallel.
+E: master = thread 0, no wait; single = any one thread, others wait.
+
+=== mcq | sub=6.6 | src=past:midterm-2023-24 FormA A-1 | marks=0.75
+Q: If a parallel region does not explicitly set the number of threads, then ______.
+- The number of threads will be one || One thread is the sequential part (master only); a parallel region always forks a team.
+- The number of threads will be the maximum the OS allows || OpenMP does not grab as many threads as the operating system permits.
+* The number of threads will be the number of cores || Correct (p. 41): "By default OpenMP creates as many threads as cores available in the system."
+- The number of threads will be exactly two || No rule fixes the default at two; it depends on the machine's cores.
+E: Nothing set (no <code>omp_set_num_threads</code>, no <code>num_threads</code> clause) → the default team = one thread per available core (p. 41; p. 13: "the number recommended by the multi-core CPU").
+
+=== mcq | sub=6.2 | src=past:midterm-2023-24 FormA A-3 | marks=0.75
+Q: The <code>#pragma</code> directive is the method specified by the C standard for providing additional ______, beyond what is conveyed in the language itself.
+- information to the programmer || Comments speak to the programmer; a pragma is read by the compiler.
+- information to the file system || The file system stores files; it never reads directives inside source code.
+- information to the processor || The processor only runs machine code; the compiler turns the pragma into thread code first.
+* information to the compiler || Correct (p. 14): #pragma gives the compiler extra information beyond the language itself.
+E: That is why <code>-fopenmp</code> matters: without it the compiler ignores the OpenMP pragmas.
+
+=== mcq | sub=6.1 | src=past:midterm-2023-24 FormA A-14 | marks=0.75
+Q: Which of the following is an essential concept in parallel programming with OpenMP?
+- Inheritance || An object-oriented (class) concept, not part of OpenMP.
+* Shared memory || Correct (pp. 3, 9): OpenMP is the standard API for multi-threaded, shared-memory programs.
+- Polymorphism || An object-oriented concept, not part of OpenMP.
+- Encapsulation || An object-oriented concept, not part of OpenMP.
+E: All threads of an OpenMP program share one address space; the three distractors are OOP terms.
+
+=== mcq | sub=6.1 | src=past:midterm-2023-24 FormA A-15 | marks=0.75
+Q: Which statement regarding OpenMP's API components is accurate?
+- It consists only of compiler directives, nothing else. || Library calls (~19 %) and environment variables (~1 %) are also part of it.
+* Mostly compiler directives, plus some library calls. || Correct (p. 3): directives ~80 %, library calls ~19 %, environment variables ~1 %.
+- It is made up of library calls and nothing else. || Directives are the biggest part (~80 %), e.g. #pragma omp parallel.
+- It uses neither compiler directives nor library calls. || Both are core components of the API.
+E: Directives (#pragma omp …) + runtime library routines (omp_get_thread_num() …) + environment variables.
+
+=== mcq | sub=6.5 | src=past:midterm-2023-24 FormA A-16 | marks=0.75
+Q: Given the code below, how many times will the message be printed?
+<pre class="q-code-block"><code>#pragma omp parallel
+{
+    #pragma omp master
+    {
+        printf("Hello \n");
+    }
+}</code></pre>
+* Exactly once || Correct (p. 29): only the master thread (ID 0) runs a master block.
+- Exactly twice || No thread count is mentioned, and master never runs on two threads.
+- Once per thread || That would be the region without the master directive.
+- Unpredictable count || The count is fixed at one; only the timing of other threads varies.
+E: master = thread 0 only (others skip it and do not wait); single = any one thread (others wait). Both print once.
+
+=== mcq | sub=6.5 | src=past:midterm-2023-24 FormA A-17 | marks=0.75
+Q: Look at the code below. How many times will the string "Now " be printed?
+<pre class="q-code-block"><code>omp_set_num_threads(5);
+#pragma omp parallel
+{
+    printf("Now ");
+    #pragma omp single
+    {
+        printf("Now ");
+    }
+}</code></pre>
+- 1 time || That counts only the single block and forgets the line every thread runs.
+- 2 times || The first printf runs on all 5 threads, not once.
+- 5 times || That forgets the extra "Now " printed by the single block.
+* 6 times || Correct: 5 (one per thread) + 1 (single = one thread only).
+E: Count each part: region line × team size (5) + single block × 1 = 6 (p. 30).

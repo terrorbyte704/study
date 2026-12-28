@@ -150,6 +150,15 @@ return 0;</code></pre>
 </g></svg><figcaption>The structured block of a <code>#pragma</code> is the next statement, or the next <code>{ }</code> block (pp. 9–10).</figcaption></figure>
 <div class="lab" data-lab="ompOutput"></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The finals love "what is the possible output?" items for OpenMP code. Count three things separately: <b>loop lines</b> = number of iterations; <b>parallel-region lines</b> = number of threads; <b>serial lines</b> = 1. Then check braces: a <code>#pragma omp parallel</code> without <code>{ }</code> only owns the next statement. Lines from different threads may appear in any order.</p></div>
+<div class="worked"><div class="worked-title">🧮 Worked trace: no braces + <code>single</code> (Quiz 2, 2023)</div>
+<pre><code class="language-c">printf("We have a ");
+#pragma omp parallel num_threads(3)
+printf("long ");          // the ONLY statement in the region → 3 times
+printf("quiz ");          // serial → once
+#pragma omp single
+printf("today ");         // not inside any region → runs once</code></pre>
+<ol class="steps"><li><b>Serial:</b> "We have a " once.</li><li><b>Region (no braces):</b> only <code>printf("long ")</code> belongs to it → 3 threads → "long long long".</li><li><b>Serial again:</b> "quiz " once.</li><li><b><code>single</code></b> means "one thread only" (Lecture 6, 6.5); here there is only the master anyway → "today " once.</li></ol>
+<div class="verdict">Output: We have a long long long quiz today</div></div>
 <div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
 <li>Thinking <code>parallel for</code> prints the loop body "threads × iterations" times. It prints it once per <b>iteration</b>; the iterations are just split up.</li>
 <li>Assuming outputs come in a fixed order. Across threads the order is not guaranteed; only the order <b>inside one thread</b> is.</li>

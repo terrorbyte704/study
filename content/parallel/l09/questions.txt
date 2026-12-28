@@ -134,6 +134,28 @@ Q: The clause ______(list) gives each thread its own independent copy of the var
 ANS: private
 E: OpenMP replicates the variable for each thread.
 
+=== mcq | sub=9.2 | src=past:mid223 Q5 (private) | marks=1.5
+Q: <p>Read the following code (default number of threads assumed; the region asks for 2):</p><pre class="q-code-block"><code>#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+
+int main() {
+    int x = 5;
+
+    #pragma omp parallel private(x) num_threads(2)
+    {
+        x += 1;
+        printf("Thread %d: x = %d \n", omp_get_thread_num(), x);
+    }
+
+    printf("Final value of x = %d\n", x);
+    return 0;
+}</code></pre><p>What is printed?</p>
+- Thread 0: x = 6, Thread 1: x = 6, Final x = 5 || That is the <code>firstprivate(x)</code> output: only firstprivate copies the 5 into each thread's copy.
+- Thread 0: x = 6, Thread 1: x = 7, Final x = 7 || That would need x to be shared (and no lost update); with private(x) each thread has its own copy, and the copies vanish after the region.
+* Thread 0: x = any, Thread 1: x = any, Final x = 5 || Correct: each private copy starts uninitialized, so it prints garbage + 1; the original x is never touched and stays 5 (p. 5).
+- Thread 0: x = any, Thread 1: x = any, Final x = 7 || The private copies are discarded at the end of the region; nothing is copied back, so the original x is still 5.
+E: Answer key: “Thread 0: x = any, Thread 1: x = any, Final value of x = 5”. The two thread lines may appear in either order. private = no value in, no value out.
+
 === mcq | sub=9.3 | src=gen | marks=1
 Q: <pre class="q-code-block"><code>int var = 10;
 #pragma omp parallel for lastprivate(var)
@@ -194,6 +216,37 @@ E: Slide p. 12 shows inside values 0, 8, 0, 0 although var was 5.
 Q: The ______ clause initializes each private copy with the value from the outer scope (master thread) before the parallel region.
 ANS: firstprivate | first private
 E: firstprivate and lastprivate are special cases of private.
+
+=== calc | sub=9.3 | src=past:mid223 Q5 (firstprivate) | marks=1.5
+Q: <p>Read the following code (default number of threads assumed; the region asks for 2):</p><pre class="q-code-block"><code>#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+
+int main() {
+    int x = 5;
+
+    #pragma omp parallel firstprivate(x) num_threads(2)
+    {
+        x += 1;
+        printf("Thread %d: x = %d \n", omp_get_thread_num(), x);
+    }
+
+    printf("Final value of x = %d\n", x);
+    return 0;
+}</code></pre><p>Give the values printed by each thread and the final value of x.</p>
+ANS: Thread 0 prints x = 6
+ANS: Thread 1 prints x = 6
+ANS: Final value of x = 5
+S: <ol class="steps"><li><b>Given:</b> x = 5 outside; <code>num_threads(2)</code> → threads 0 and 1.</li><li><b>Rule:</b> firstprivate gives each thread its own copy, initialized with the outer value 5.</li><li><b>Inside:</b> each thread does 5 + 1 on its own copy → prints x = 6 (the two lines may come in either order).</li><li><b>After:</b> the copies are discarded and nothing is copied back → <code>Final value of x = 5</code>.</li></ol>
+E: Answer key: Thread 0: x = 6, Thread 1: x = 6, Final value of x = 5. Compare the <code>private(x)</code> version of the same code: there the copies start uninitialized, so the threads print garbage + 1, and the final value is still 5.
+
+=== essay | sub=9.3 | src=past:mid223 Q5 (explain) | marks=1
+Q: Explain how the <code>firstprivate</code> and <code>lastprivate</code> clauses are different.
+R: Both are special cases of private: every thread gets its own copy of the variable
+R: firstprivate: each copy is initialized with the value the variable had before the region (value goes IN)
+R: lastprivate: copies start uninitialized; after the loop, the original variable receives the value from the sequentially last iteration (value comes OUT)
+R: firstprivate does not copy anything back, so the original keeps its old value unless lastprivate is also used
+M: <p>Both clauses make the variable private, so each thread works on its own copy at its own address. <b>firstprivate</b> initializes every thread's copy with the value of the original variable before the region: in the code above each copy starts at 5, so both threads print 6, and the original x is still 5 afterwards because nothing is copied back. <b>lastprivate</b> works in the other direction: the private copies start uninitialized, and after the loop the value from the logically (sequentially) last iteration is copied back to the original variable. Short rule: firstprivate = value in at the start; lastprivate = value out at the end. They can be combined, e.g. <code>#pragma omp parallel for firstprivate(var) lastprivate(var)</code>.</p>
+E: The answer key wrote that with lastprivate “the original x receives the value from the logically last loop iteration, which is 6”. That needs a loop, as in every slide example (<code>#pragma omp parallel for lastprivate(var)</code>), because “last iteration” only exists for a loop; with a lastprivate copy that also starts at 5 (firstprivate + lastprivate) and one iteration per thread, the last iteration leaves x = 6.
 
 === mcq | sub=9.4 | src=gen | marks=1
 Q: What does <code>default(none)</code> force the programmer to do?

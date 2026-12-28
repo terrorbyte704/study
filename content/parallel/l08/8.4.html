@@ -103,4 +103,54 @@ int main() {
 <rect x="420" y="15" width="190" height="90" rx="8" class="f-card"/><rect x="420" y="15" width="190" height="90" rx="8" fill="none" class="s-hot" stroke-width="2"/>
 <text x="515" y="38" text-anchor="middle" font-weight="700">several statements on</text><text x="515" y="62" text-anchor="middle">shared data?</text><text x="515" y="88" text-anchor="middle" font-weight="700">→ critical</text>
 </g></svg><figcaption>Choosing a fix: each technique is "best for" a different situation (pp. 5, 7, 10).</figcaption></figure>
+<h3>Past midterm (2023-24, Part B): check every variable of the "silly sum" <span class="src">uses pp. 4–10 · Lecture 7 pp. 3, 5</span></h3>
+<p>The 8-mark midterm question gives a serial loop that prints <code>sum = 6.176481</code> and asks what breaks when <code>#pragma omp parallel</code> and <code>#pragma omp for</code> are added. The method: go through <b>every variable</b>, decide shared or private, then ask "is it written by several threads?"</p>
+<pre><code class="language-c">static long num_steps = 16;
+double step;                          // global → shared
+int main() {
+    int i;
+    double x, sum = 0.0;              // declared before the region → shared
+    step = 1.0/(double) num_steps;
+    omp_set_num_threads(4);
+    #pragma omp parallel              // added line 8
+    {
+        #pragma omp for               // added line 10
+        for (i = 0; i &lt; num_steps; i++) {
+            double temp;              // declared inside the loop → private
+            x = (double)i*step;
+            temp = 4.0/(1.0+x*x);
+            sum = sum + temp;
+            step = step + 1;          // every iteration changes step
+        } }
+    printf("sum = %f \n", sum);
+    return 0;
+}</code></pre>
+<table class="compare"><thead><tr><th>Variable</th><th>Race?</th><th>Why</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>num_steps</code></td><td>No</td><td>Shared, but only read.</td><td>—</td></tr>
+<tr><td><code>i</code></td><td>No</td><td>Loop index of <code>omp for</code> → private by default (Lecture 7, p. 5).</td><td>—</td></tr>
+<tr><td><code>temp</code></td><td>No</td><td>Declared inside the loop body → each thread has its own copy.</td><td>—</td></tr>
+<tr><td><code>x</code></td><td><b>Yes</b></td><td>Declared before the region → shared. Written on one line, read on the next: another thread can overwrite it in between (the same bug as x in the Pi program, p. 4).</td><td><code>private(x)</code>, or declare x inside the loop</td></tr>
+<tr><td><code>sum</code></td><td><b>Yes</b></td><td>Shared read → add → write: lost updates.</td><td><code>atomic</code> or <code>critical</code> before the update, or <code>reduction(+:sum)</code></td></tr>
+<tr><td><code>step</code></td><td><b>Yes</b></td><td>Global and written by every thread; and iteration i needs the step the previous iteration left (step = 1/16 + i).</td><td>a private per-thread copy that starts at the right value</td></tr>
+</tbody></table>
+<h4>Fixing step: each thread starts where the serial run would be</h4>
+<p>With the default static schedule the 16 iterations are cut into 4 contiguous blocks, so thread t starts at iteration 4t, where the serial step is 1/16 + 4t:</p>
+<div class="formula">$$ \text{th\_step} = \text{step} + \text{tid} \times \frac{\text{num\_steps}}{4} = \frac{1}{16} + 4\,\text{tid} $$</div>
+<figure class="fig"><svg viewBox="0 0 800 180" width="720" role="img" aria-label="16 iterations split into 4 contiguous blocks of 4; thread t starts at iteration 4t, so its th_step starts at 1/16 + 4t"><text x="90" y="22" font-size="12" class="t-muted">iteration i (highlighted = first iteration of the thread)</text><text x="10" y="55" font-weight="700">Thread 0</text><rect x="90" y="38" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="90" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="105" y="55" text-anchor="middle" font-size="11">0</text><rect x="124" y="38" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="124" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="139" y="55" text-anchor="middle" font-size="11">1</text><rect x="158" y="38" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="158" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="173" y="55" text-anchor="middle" font-size="11">2</text><rect x="192" y="38" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="192" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="207" y="55" text-anchor="middle" font-size="11">3</text><text x="640" y="55" font-size="12">th_step starts at 0.0625</text><text x="10" y="89" font-weight="700">Thread 1</text><rect x="226" y="72" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="226" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="241" y="89" text-anchor="middle" font-size="11">4</text><rect x="260" y="72" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="260" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="275" y="89" text-anchor="middle" font-size="11">5</text><rect x="294" y="72" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="294" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="309" y="89" text-anchor="middle" font-size="11">6</text><rect x="328" y="72" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="328" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="343" y="89" text-anchor="middle" font-size="11">7</text><text x="640" y="89" font-size="12">th_step starts at 4.0625</text><text x="10" y="123" font-weight="700">Thread 2</text><rect x="362" y="106" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="362" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="377" y="123" text-anchor="middle" font-size="11">8</text><rect x="396" y="106" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="396" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="411" y="123" text-anchor="middle" font-size="11">9</text><rect x="430" y="106" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="430" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="445" y="123" text-anchor="middle" font-size="11">10</text><rect x="464" y="106" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="464" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="479" y="123" text-anchor="middle" font-size="11">11</text><text x="640" y="123" font-size="12">th_step starts at 8.0625</text><text x="10" y="157" font-weight="700">Thread 3</text><rect x="498" y="140" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="498" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="513" y="157" text-anchor="middle" font-size="11">12</text><rect x="532" y="140" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="532" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="547" y="157" text-anchor="middle" font-size="11">13</text><rect x="566" y="140" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="566" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="581" y="157" text-anchor="middle" font-size="11">14</text><rect x="600" y="140" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="600" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="615" y="157" text-anchor="middle" font-size="11">15</text><text x="640" y="157" font-size="12">th_step starts at 12.0625</text></svg><figcaption>Default static schedule: thread t runs iterations 4t to 4t + 3, so its private step must start at 1/16 + 4t (Lecture 7, p. 3).</figcaption></figure>
+<details class="explain"><summary>Explain simply: why not just make step private or firstprivate?</summary><div><p>Think of four runners each doing one quarter of a relay course, and each needs to know the distance already covered when they start. <b>private</b> hands each runner a blank note (an uninitialised copy: garbage). <b>firstprivate</b> hands every runner the starting line's value (1/16), which is only right for the first runner. The fix hands each runner the distance at the start of their own quarter: 1/16 + 4 × their number.</p></div></details>
+<pre><code class="language-c">#pragma omp parallel private(x)                                  // fix for x
+{
+    double th_step = step + omp_get_thread_num()*num_steps/4;   // fix for step: 1/16 + 4*tid
+    #pragma omp for
+    for (i = 0; i &lt; num_steps; i++) {
+        double temp;
+        x = (double)i*th_step;
+        temp = 4.0/(1.0+x*x);
+        #pragma omp atomic                                       // fix for sum
+        sum = sum + temp;
+        th_step = th_step + 1;
+    }
+}</code></pre>
+<p>This is the instructor's solution; it prints <code>sum = 6.176481</code> again, the same as the serial code. <code>reduction(+:sum)</code> on the for would also fix sum, and faster.</p>
+<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Saying i or temp race: the loop index and variables declared inside the loop are private.</li><li>Fixing step with private/firstprivate: the copies start with garbage / the same 1/16.</li><li>The th_step trick depends on the static split into blocks of 4; with <code>schedule(dynamic)</code> a thread would not know which iterations it gets.</li></ul></div>
 <div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect "find the race in this code" and "rewrite the pragma to fix it". The essay "How do you solve a race condition?" is best answered with: definition → example (shared sum) → private for temporaries → critical → atomic → reduction → comparison of overhead and when to use each.</p></div>

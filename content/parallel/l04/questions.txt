@@ -30,7 +30,7 @@ Q: Which statement correctly describes <b>concurrency</b>?
 - It is a run-time property of execution || Parallelism is the run-time property.
 E: Concurrency = how the program is designed; parallelism = how it actually executes.
 
-=== tf | sub=4.1 | src=gen
+=== tf | sub=4.1 | src=twin:midterm-2023-24 FormA A-11
 Q: Parallelism requires concurrency, but concurrency does not require parallelism.
 ANS: true
 E: $P \subset C$ (slide p. 9).
@@ -91,6 +91,22 @@ Q: In a data-parallel problem, the function $f$ applied to every piece of the do
 ANS: kernel
 E: $f(D) = f(d_1) + \cdots + f(d_k)$.
 
+=== mcq | sub=4.2 | src=past:quiz2-key Q19 | marks=0.5
+Q: <p>A parallel problem is defined by the following formula, where the function $f$ represents an arbitrary computational function and $d_i$ is a subdomain:</p><div class="math-line">$$ f(D) = f(d_1) + f(d_2) + \cdots + f(d_k) = \sum_{i=1}^{k} f(d_i) $$</div><p>In this case, the parallel problem is ______</p>
+* a data-parallel problem || Correct: one kernel $f$ is applied to every data subdomain $d_i$.
+- a task-parallel problem || Task-parallel applies different functions $d_i$ to one data stream $S$.
+- a problem that shows no parallelism || The subdomains can be solved at the same time, so it is parallel.
+- a problem with shared variables || The formula describes how the problem splits, not variable sharing.
+E: Quiz 2 answer-key compilation (Q19). Same $f$, different data → data-parallel; different $d_i$, same $S$ → task-parallel.
+
+=== mcq | sub=4.2 | src=past:quiz2-key Q20 | marks=0.5
+Q: <p>A parallel problem is written as follows, where $S$ is the data stream:</p><div class="math-line">$$ D(S) = d_1(S) + d_2(S) + \cdots + d_k(S) = \sum_{i=1}^{k} d_i(S) $$</div><p>In this case, the parallel problem is ______</p>
+- a data-parallel problem || Data-parallel applies ONE kernel $f$ to many data pieces $d_i$.
+- a problem that shows no parallelism || The functions can run at the same time, so it is parallel.
+- a problem with shared variables || The formula describes how the problem splits, not variable sharing.
+* a task-parallel problem || Correct: each function $d_i$ is applied to the common data stream $S$.
+E: Quiz 2 answer-key compilation (Q20, the twin of Q19). The key printed only the correct option; the other options are taken from Q19.
+
 === mcq | sub=4.3 | src=gen | marks=1
 Q: Which timing function measures wall-clock time and is provided by <code>&lt;omp.h&gt;</code>?
 - <code>clock_gettime()</code> || <code>clock_gettime()</code> is POSIX, in <code>&lt;time.h&gt;</code>; <code>clock()</code> is in <code>&lt;ctime&gt;</code> and measures CPU time.
@@ -126,6 +142,16 @@ R: Disk / network access can slow an algorithm regardless of its complexity
 R: Combine theoretical analysis (baseline of scaling) with benchmarking to find real bottlenecks
 M: <p>Big-O shows how an algorithm scales with input size but ignores practical factors. A parallel algorithm's real speed depends on the hardware (number of cores, clock speeds, memory bandwidth), on overhead (managing tasks, synchronizing data, communication between processors) and on disk or network access, which can slow it down whatever its complexity. Therefore practitioners should use theoretical complexity as a baseline for choosing algorithms and combine it with benchmarking (measuring sequential and parallel run times) to find bottlenecks that Big-O misses.</p>
 E: Theory = baseline; benchmarking = reality.
+
+=== blank | sub=4.3 | src=past:quiz2-key Q27
+Q: The time complexity of the entire sequential merge sort program is ______.
+ANS: O(n log n) | O(nlogn) | O(n*log n) | O(n * log n) | O(n log(n)) | n log n | nlogn
+E: Quiz 2 answer-key compilation (Q27). Slide p. 17: for an array of size n, merge sort takes O(n log n).
+
+=== blank | sub=4.3 | src=past:quiz2-key Q28
+Q: The time complexity of the entire sequential bubble sort program is ______.
+ANS: O(n^2) | O(n²) | O(n2) | O(n*n) | n^2 | n²
+E: Quiz 2 answer-key compilation (Q28). Slide p. 17: bubble sort takes O(n^2), so it grows much faster than merge sort's O(n log n).
 
 === mcq | sub=4.4 | src=gen | marks=1
 Q: What is the <b>first</b> step of Knuth's performance-optimization cycle?
@@ -208,6 +234,30 @@ R: Fine disadvantage: high communication overhead, may not scale
 M: <p><b>Granularity</b> is the ratio of computation time to communication time of a task, $G = T_{comp}/T_{comm}$. In <b>coarse-grained</b> parallelism the program is split into a few large tasks with much computation between communication events, so $G$ is high; it has low communication and synchronization overhead but may suffer from load imbalance, with some processors doing the bulk of the work while others are idle. In <b>fine-grained</b> parallelism the program is broken into many small tasks assigned to many processors, with little computation between communication events, so $G$ is low; communication plays a larger role, which adds overhead and can limit scalability.</p>
 E: Higher G = coarse, lower G = fine.
 
+=== mcq | sub=4.5 | src=past:quiz2-key Q21 | marks=0.5
+Q: A parallel program that has few tasks and little communication overhead is ______
+- a sequential program || A sequential program has no parallel tasks at all.
+* a coarse-grain program || Correct: large tasks, much computation between rare communication events (p. 31).
+- a fine-grain program || Fine grain means many small tasks with frequent communication.
+- a scalable program || Scalability is about adding processors, not task size.
+E: Quiz 2 answer-key compilation (Q21). Few large tasks → high $G$ → coarse grain.
+
+=== mcq | sub=4.5 | src=past:quiz2-key Q22 | marks=0.5
+Q: A parallel program that has many small tasks and more communication between the tasks is ______
+- a sequential program || A sequential program has no parallel tasks at all.
+- a coarse-grain program || Coarse grain means few large tasks with little communication.
+* a fine-grain program || Correct: many small tasks assigned to many processors, frequent communication (p. 31).
+- a scalable program || Fine-grained programs may in fact not scale, because of communication overhead.
+E: Quiz 2 answer-key compilation (Q22). Many small tasks → low $G$ → fine grain.
+
+=== mcq | sub=4.5 | src=past:midterm-2022-23 A-11 (FormB A-7) | marks=0.75
+Q: In order to compute the granularity of a task, you need to know ______
+- the number of cores it runs on and its communication time || The core count is not part of $G$.
+* the communication time and the computation time of the task || Correct: $G = T_{comp}/T_{comm}$ (p. 30).
+- the computation time of the task and the number of threads || The thread count is not part of $G$.
+- the number of memory accesses and the number of computations || $G$ uses times, not counts of memory accesses.
+E: Midterm 2022-23 (Form A). Granularity = computation time ÷ communication time.
+
 === mcq | sub=4.6 | src=gen | marks=1
 Q: In the DAG model of merge sort, what do the <b>edges</b> represent?
 - The size of each subarray || Size is not what edges encode.
@@ -250,3 +300,89 @@ ANS: Parallel time = 16
 ANS: Speedup = 2.31 ; tol=0.01
 S: <ol class="steps"><li><b>Sequential:</b> $1 + (1+1) + (6+6+6+8) + (2+2) + 4 = 1 + 2 + 26 + 4 + 4 = 37$.</li><li><b>Parallel:</b> each level costs its slowest task: $1 + 1 + \max(6,6,6,8) + 2 + 4 = 1 + 1 + 8 + 2 + 4 = 16$.</li><li><b>Speedup:</b> $37/16 = 2.3125 \approx 2.31$.</li></ol>
 E: The slowest sort (8) makes the others stall before their merges; uneven work lowers the speedup (load balancing).
+
+=== mcq | sub=4.1 | src=past:midterm-2023-24 FormA A-11 | marks=0.75
+Q: What is the key difference between concurrency and parallelism?
+- Concurrency requires parallelism, but parallelism does not require concurrency. || Reversed: $P \subset C$, so it is parallelism that requires concurrency.
+- Parallelism is a design-level property, while concurrency is a run-time property. || Swapped: concurrency is the design-level property of a program; parallelism is the run-time (actual execution) property.
+* Parallelism requires concurrency, but concurrency does not require parallelism. || Correct: slide p. 9, $P \subset C$. Every parallel run is concurrent, but a concurrent program on one core takes turns and is not parallel.
+- There is no difference; the terms can be used interchangeably. || The slides stress that the two are often confused but different: "in progress" is not the same as "being executed".
+E: Concurrency = tasks in progress at the same time (design level, works on one core). Parallelism = tasks executed at the same moment (run time, needs several cores).
+
+=== mcq | sub=4.1 | src=past:mid223 Q1.1 | marks=1
+Q: Why is SIMD well-suited for graphics processing tasks?
+- It is designed mainly for task-parallel problems || Task-parallel problems apply different functions to the same data and suit the CPU; SIMD applies one instruction to many data items.
+- It can perform different operations across multiple data points simultaneously || Different operations at once means multiple instruction streams (MIMD), not a single instruction.
+- It uses fewer cores than the other architectures || SIMD is not defined by its core count; it is one instruction executed on many data items at once.
+* It can perform the same operation across multiple data points simultaneously || Correct: slide p. 4: SIMD executes an instruction simultaneously across multiple data points, which is useful in graphics processing.
+E: Graphics applies the same operation to huge numbers of pixels: a perfect fit for Single Instruction, Multiple Data.
+
+=== mcq | sub=4.2 | src=past:midterm-2023-24 FormA A-12 | marks=0.75
+Q: What characterizes a task-parallel problem?
+- $D$ is composed of data elements and requires a kernel function applied to the entire domain. || That is the data-parallel definition (p. 12): $f(D) = \sum f(d_i)$.
+* $D$ is composed of functions and requires applying each function to a common stream of data. || Correct: slide p. 13: $D(S) = \sum d_i(S)$, each function $d_i$ is applied to the same stream $S$.
+- $D$ is composed of data elements and requires applying each data element to a kernel function. || Still describes data elements (data-parallel), with the roles garbled: the kernel is applied to the data, not the data to the kernel.
+- $D$ is a problem that can be solved in parallel without any decomposition. || Every parallel problem is first decomposed into parts solved by the processors (pp. 10–11).
+E: Data-parallel: $D$ = data elements, one kernel $f$. Task-parallel: $D$ = functions, one common data stream $S$.
+
+=== mcq | sub=4.2 | src=past:mid223 Q1.2 | marks=1
+Q: What distinguishes task parallelism from data parallelism?
+* Task parallelism applies multiple functions to the same data; data parallelism applies one function to many data items. || Correct: task-parallel $D(S) = \sum d_i(S)$ vs data-parallel $f(D) = \sum f(d_i)$ (pp. 12–13).
+- Task parallelism requires a single data stream; data parallelism requires multiple data streams. || The number of streams is not the distinction; the slides define the classes by what $D$ is made of: functions (task) or data elements (data).
+- Task parallelism can only be achieved with hyper-threading. || Hyper-threading only mimics parallelism (p. 4); task-parallel problems are best suited to multi-core CPUs (p. 14).
+- Data parallelism is only possible with SIMD architectures. || Too strong: a data-parallel domain can be split into parts solved by several processors or cores (p. 10), and GPUs suit it for massive parallelization (p. 14).
+E: Original wording of the key: "Task parallelism requires multiple functions on the same data; data parallelism applies one function to multiple data items."
+
+=== mcq | sub=4.3 | src=past:midterm-2023-24 FormA A-13 | marks=0.75
+Q: What does computational complexity determine for sequential algorithms?
+- The number of threads required for execution. || A sequential algorithm runs as one instruction stream; complexity counts operations, not threads.
+- The type of architecture best suited for the algorithm. || Matching problems to CPU or GPU is a different question (data- vs task-parallel, p. 14).
+* The time or space required by the algorithm as a function of input size. || Correct: slide p. 17: time complexity = number of operations relative to the input size, written in Big-O (merge sort $O(n \log n)$, bubble sort $O(n^2)$).
+- The number of data elements in the domain. || That is the input size $n$ itself; complexity describes how the cost grows with it.
+E: Complexity = how cost grows with input size (Big-O). For parallel algorithms it is not enough: benchmark the real run time (p. 18).
+
+=== mcq | sub=4.5 | src=past:mid223 Q1.3 | marks=1
+Q: In parallel computing, what does "load balancing" refer to?
+* Ensuring all cores have an equal amount of work || Correct: slide p. 38: "share the work evenly among the cores so that one is not heavily loaded".
+- Synchronizing the clocks of all processors || The slide's "synchronization" means cores keeping pace with each other's progress, not clocks, and it is a separate coordination item.
+- Reducing the memory consumption of each task || Load balancing is about how work is spread, not memory use.
+- Optimizing how each core uses its cache || Cache-friendly access is serial code optimization (4.4), not load balancing.
+E: Coordination in cores = communication, load balancing, synchronization (p. 38).
+
+=== mcq | sub=4.5 | src=past:mid223 Q1.4 | marks=1
+Q: What is the primary impact of a high communication-to-computation ratio in parallel algorithms?
+- Improved performance || More communication per unit of computation means more overhead, which lowers performance.
+- Lower memory usage || The ratio is about time spent communicating, not memory.
+- Faster parallel execution || Communication overhead slows parallel execution down.
+* Increased overhead || Correct: a high communication-to-computation ratio is a low granularity $G = T_{comp}/T_{comm}$, i.e. fine grain, where communication plays a larger role and adds synchronization and data-transfer overhead (p. 30).
+E: Flip the ratio: high communication/computation = low $G$ = fine-grained = more overhead.
+
+=== essay | sub=4.2 | src=past:mid223 Q2 (A–B) | marks=4
+Q: <p>A research center is developing a parallel computing system to process medical images. The system consists of the following tasks:</p><table class="data"><thead><tr><th>Task</th><th>Description</th></tr></thead><tbody><tr><td>A</td><td>Load the image data.</td></tr><tr><td>B</td><td>Apply the same image-processing operation independently to multiple pixels.</td></tr><tr><td>C</td><td>Extract image metadata and prepare a summary.</td></tr><tr><td>D</td><td>Combine the results of Tasks B and C.</td></tr></tbody></table><p>Tasks B and C can start only after Task A is completed. Task D can start only after both Tasks B and C are completed.</p><p><b>A.</b> Identify the type of parallel problem (data-parallel or task-parallel) and the most suitable architecture (SISD, SIMD, MISD or MIMD) for Task B. Explain your answer. [2 marks]</p><p><b>B.</b> Suppose Tasks B and C are executed simultaneously on different CPU cores. Identify the most suitable architecture (SISD, SIMD, MISD or MIMD) and explain why. [2 marks]</p>
+R: A: Task B is a data-parallel problem (0.5)
+R: A: the most suitable architecture is SIMD (0.5)
+R: A: because the same operation is applied independently to many data elements, the pixels (1)
+R: B: MIMD (1)
+R: B: because different cores execute different instructions (B's and C's) on different data, i.e. task parallelism (1)
+M: <p><b>A.</b> Task B is a <b>data-parallel</b> problem: its domain is made of data elements (the pixels) and the same kernel function, the image-processing operation, is applied independently to every pixel ($f(D) = \sum f(d_i)$). The most suitable architecture is <b>SIMD</b> (Single Instruction, Multiple Data): one instruction is executed simultaneously on many pixels, which is why SIMD is useful in graphics processing.</p><p><b>B.</b> When B and C run at the same time on different cores, the most suitable architecture is <b>MIMD</b> (Multiple Instruction, Multiple Data). Each core fetches and decodes its own instruction stream, so one core runs the pixel operation (B) while another extracts metadata (C): different instructions on different data. Running different functions at the same time is <b>task parallelism</b>.</p>
+E: Mark scheme from the Mid223 answer key. Part C (the DAG) is in sub-lesson 4.6. Flynn's four classes are in 4.1.
+
+=== essay | sub=4.6 | src=past:mid223 Q2 (C) | marks=2
+Q: <p>A research center is developing a parallel computing system to process medical images. The system consists of the following tasks:</p><table class="data"><thead><tr><th>Task</th><th>Description</th></tr></thead><tbody><tr><td>A</td><td>Load the image data.</td></tr><tr><td>B</td><td>Apply the same image-processing operation independently to multiple pixels.</td></tr><tr><td>C</td><td>Extract image metadata and prepare a summary.</td></tr><tr><td>D</td><td>Combine the results of Tasks B and C.</td></tr></tbody></table><p>Tasks B and C can start only after Task A is completed. Task D can start only after both Tasks B and C are completed.</p><p><b>C.</b> Draw a Directed Acyclic Graph (DAG) representing the dependencies between Tasks A, B, C and D. Identify which tasks can execute in parallel. [2 marks]</p>
+R: Edges A → B and A → C (B and C wait for A)
+R: Edges B → D and C → D (D waits for both B and C)
+R: B and C identified as independent tasks that can execute in parallel
+M: <figure class="fig"><svg viewBox="0 0 360 250" width="360" role="img" aria-label="DAG: A at the top with edges to B and C; B and C each have an edge to D at the bottom; B and C are marked as parallel tasks">
+<defs><marker id="arrM223" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-muted"/></marker></defs>
+<rect x="60" y="100" width="240" height="56" rx="10" class="f-accent2" opacity=".15"/>
+<text x="180" y="174" text-anchor="middle" font-size="11" class="f-accent2">parallel tasks (independent)</text>
+<g class="s-line" stroke-width="2" marker-end="url(#arrM223)" fill="none">
+<line x1="168" y1="46" x2="104" y2="104"/><line x1="192" y1="46" x2="256" y2="104"/>
+<line x1="104" y1="152" x2="168" y2="208"/><line x1="256" y1="152" x2="192" y2="208"/></g>
+<g font-size="13" font-weight="700" text-anchor="middle">
+<circle cx="180" cy="32" r="18" class="f-card s-accent" stroke-width="2"/><text x="180" y="37">A</text>
+<circle cx="92" cy="128" r="18" class="f-card s-accent" stroke-width="2"/><text x="92" y="133">B</text>
+<circle cx="268" cy="128" r="18" class="f-card s-accent" stroke-width="2"/><text x="268" y="133">C</text>
+<circle cx="180" cy="222" r="18" class="f-card s-accent" stroke-width="2"/><text x="180" y="227">D</text></g>
+</svg><figcaption>A → B, A → C, B → D, C → D. B and C can run in parallel.</figcaption></figure><p>Nodes are the tasks and edges are the dependencies: A must finish before B and C start, and D starts only after both B and C finish. B and C do not depend on each other, so <b>B and C can execute in parallel</b>; A and D must run alone, before and after them.</p>
+E: Examiners look for the diamond shape (one start, two parallel middle tasks, one join) and for B and C named as the parallel tasks.

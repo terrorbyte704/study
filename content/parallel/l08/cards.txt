@@ -45,3 +45,7 @@ A: In the second loop, <code>sum += data[i]</code> on the shared <code>sum</code
 @8.4
 Q: Exercise 2: correct average of A[i] = i+1 for i &lt; 1000?
 A: 500500 / 1000 = <b>500.5</b>; fix with <code>reduction(+:ave)</code> (or atomic / critical).
+
+@8.4
+Q: Midterm "silly sum": which variables race after adding <code>parallel</code> + <code>omp for</code>?
+A: <b>x</b> (shared temp → <code>private(x)</code>), <b>sum</b> (→ atomic/critical/reduction) and <b>step</b> (global, written each iteration → per-thread <code>th_step = step + tid*num_steps/4</code>). No race: i (loop index), temp (declared in loop), num_steps (read only).

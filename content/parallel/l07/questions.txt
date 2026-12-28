@@ -190,3 +190,78 @@ R: Default chunk: static = iterations ÷ threads, dynamic = 1
 R: Guided: large chunks first, smaller later; for highly imbalanced loops; more complex than static, can balance better than dynamic
 M: <p><b>Static scheduling</b> (the default) divides the iterations into fixed chunks and assigns them to the threads <b>before the loop starts</b>; by default each thread gets one contiguous range of about N/T iterations in order of thread number. Every thread knows its work in advance, so the overhead is <b>low</b>. However, if some iterations take longer than others, some threads finish early and <b>stay idle</b> while others are still working (load imbalance). It is best for predictable workloads where every iteration costs about the same.</p><p><b>Dynamic scheduling</b> assigns chunks <b>at runtime</b>: when a thread finishes its chunk it is given the next available one (default chunk size 1). Threads that finish early pick up more work, giving <b>better load balancing</b> and utilization for irregular or unpredictable workloads, but each assignment has a <b>runtime cost</b>, so the overhead is higher.</p><p><b>Guided scheduling</b> is in between: it hands out large chunks first and progressively smaller ones later, which suits highly imbalanced loops and avoids idle threads near the end; it is more complex than static but can balance better than dynamic in some cases.</p>
 E: The 220 past final summary listed exactly these contrasts (divided once at start / low overhead / imbalance vs runtime / higher overhead / reduced imbalance).
+
+=== mcq | sub=7.1 | src=past:quiz2-2023
+Q: The code uses OpenMP and is embedded with the correct libraries. What is the <b>probable</b> output?
+<pre class="q-code-block"><code>int main() {
+    printf("We have a ");
+    #pragma omp parallel num_threads(3)
+    printf("long ");
+    printf("quiz ");
+    #pragma omp single
+    printf("today ");
+    return 0;
+}</code></pre>
+- We have a long long long quiz quiz quiz today || "quiz " is after the one-statement region, so it is serial: once.
+* We have a long long long quiz today || Correct: only printf("long ") is in the 3-thread region; the rest prints once.
+- We have a long quiz today || The region runs printf("long ") on 3 threads.
+- We have a long quiz long || All three "long" lines come before the serial "quiz ".
+E: No braces → the pragma owns only the next statement (p. 9). The single outside a region runs once. The quiz 2 answer key (Q4) has the same question.
+
+=== mcq | sub=7.2 | src=past:midterm-2023-24 FormA A-4 | marks=0.75
+Q: A barrier is implied at the end of the parallel block and ______ with a <code>nowait</code> clause.
+- can be emphasized || nowait never adds synchronization; it takes the wait away.
+- can not be removed || Removing that barrier is exactly what nowait is for.
+* can be removed || Correct (p. 12): nowait "allows you to avoid the implicit barrier" at the end of a work-sharing for loop.
+- can be strengthened || Wrong direction: nowait weakens synchronization, it does not add any.
+E: Answer: <b>can be removed</b> (the exam key). Precisely, nowait removes the implicit barrier at the end of a work-sharing loop (<code>omp for</code> / <code>parallel for … nowait</code>, pp. 6, 12). The barrier at the very end of a plain <code>#pragma omp parallel</code> region always stays (Lecture 6, p. 41), so read "parallel block" here as the parallel loop.
+
+=== mcq | sub=7.1 | src=past:midterm-2023-24 FormA A-6 | marks=0.75
+Q: The code below is run on 8 cores. Three possible beginnings of its output are shown. Which of them are possible?
+<pre class="q-code-block"><code>#pragma omp parallel
+{
+    printf("day   ");
+    printf("night   ");
+}</code></pre>
+<p>I. day night …<br>II. day day …<br>III. night night …</p>
+- I only || II is also possible: a second thread can print its "day" before the first thread prints "night".
+- II only || I is also possible: the first thread can print "day" and then its own "night" straight away.
+* I and II only || Correct: the first word is always some thread's "day"; the second can be that thread's "night" or another thread's "day".
+- I, II and III || III is impossible: every thread prints "day" before its own "night", so the output cannot start with "night".
+E: Inside one thread the order is fixed (day, then night); across threads any interleaving is possible (p. 10). So the first word printed must be "day".
+
+=== mcq | sub=7.2 | src=past:midterm-2023-24 FormA A-7 | marks=0.75
+Q: Look at the code below. How many times is the letter "a" printed?
+<pre class="q-code-block"><code>int main() {
+    omp_set_num_threads(2);
+    printf("a");
+    #pragma omp parallel
+    {
+        printf("a");
+        #pragma omp for nowait
+        for (int i = 0; i &lt; 5; ++i)
+            printf("a");
+    }
+    return 0;
+}</code></pre>
+- 6 || That is 1 + 5: it forgets that each of the 2 threads runs the first printf in the region.
+* 8 || Correct: 1 (serial) + 2 (once per thread) + 5 (the 5 iterations are shared out, not copied).
+- 9 || That counts the serial printf once per thread (2 + 2 + 5); serial code runs once.
+- 11 || That is 1 + 2 × 5: omp for splits the 5 iterations between the threads, it does not repeat them.
+E: Count separately: serial = 1, region line = team size (2), work-shared loop = number of iterations (5). <code>nowait</code> only removes the barrier after the loop; it does not change how many times anything prints.
+
+=== mcq | sub=7.1 | src=past:midterm-2023-24 FormA A-8 | marks=0.75
+Q: When the code below is run on four threads, in the output ______.
+<pre class="q-code-block"><code>#pragma omp parallel
+{
+    #pragma omp for
+    for (int i = 0; i &lt; 10; ++i) {
+        printf("nice\n");
+    }
+    printf("rainy\n");
+}</code></pre>
+- the word "rainy" can appear before the word "nice" || The barrier at the end of omp for stops every thread until all 10 "nice" lines are done.
+- the word "rainy" must appear before the word "nice" || "rainy" comes after the loop in every thread, so it can never be first.
+- only some occurrences of "nice" appear before "rainy" || No "nice" can come after a "rainy": all threads wait at the loop's implicit barrier.
+* all occurrences of "nice" appear before "rainy" || Correct (p. 4): omp for (no nowait) ends with an implicit barrier, so all 10 "nice" print first, then 4 "rainy".
+E: 10 "nice" (one per iteration) → barrier → 4 "rainy" (one per thread). With <code>nowait</code> on the loop, "rainy" could appear before some "nice".
