@@ -170,6 +170,23 @@
     window.addEventListener("DOMContentLoaded", () => setTimeout(check, 8000));
   })();
 
+
+  /* ---------- tables: keep a short first column on one line; long ones may wrap at spaces ---------- */
+  SH.fitTables = function (root) {
+    (root || document).querySelectorAll("table").forEach((t) => {
+      let mx = 0;
+      t.querySelectorAll("tr").forEach((r) => { const c = r.cells && r.cells[0]; if (c) mx = Math.max(mx, c.textContent.trim().length); });
+      t.classList.toggle("fc-tight", mx > 0 && mx <= 28);
+    });
+  };
+  (function () {
+    const go = () => {
+      SH.fitTables(document);
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.tagName === "TABLE" || n.querySelector("table"))) SH.fitTables(n.tagName === "TABLE" ? n.parentElement || n : n); })
+        .observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+  })();
   /* ---------- side calculator: a tab on the right edge that slides out ---------- */
   (function () {
     const ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="5" width="28" height="38" rx="4" fill="#20232b"/><rect x="14" y="9" width="20" height="9" rx="2" fill="#777"/><circle cx="17" cy="24" r="3" fill="#e0e0e0"/><circle cx="24" cy="24" r="3" fill="#e0e0e0"/><circle cx="31" cy="24" r="3" fill="#ffa940"/><circle cx="17" cy="31" r="3" fill="#e0e0e0"/><circle cx="24" cy="31" r="3" fill="#e0e0e0"/><circle cx="31" cy="31" r="3" fill="#ffa940"/><rect x="14" y="35" width="13" height="6" rx="3" fill="#e0e0e0"/><circle cx="31" cy="38" r="3" fill="#ffa940"/></svg>';
@@ -252,7 +269,29 @@
         SH.store.set("calcOpen", on ? 1 : 0);
         if (on) { live(); setTimeout(() => inp.focus(), 50); }
       };
-      tab.onclick = () => toggle();
+      /* drag the tab up/down, or across to the other side; a click (no drag) opens/closes */
+      const place = () => {
+        const pos = SH.store.get("calcPos", { side: "right", y: 50 });
+        const y = Math.min(92, Math.max(8, +pos.y || 50));
+        document.documentElement.classList.toggle("calc-left", pos.side === "left");
+        tab.style.top = y + "%";
+        const h = pan.offsetHeight || 420, py = Math.min(innerHeight - h / 2 - 8, Math.max(h / 2 + 8, (y / 100) * innerHeight));
+        pan.style.top = py + "px";
+      };
+      place(); addEventListener("resize", place);
+      let drag = null;
+      tab.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: false }; tab.setPointerCapture(e.pointerId); });
+      tab.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        drag.moved = true; tab.classList.add("dragging");
+        const y = (e.clientY / innerHeight) * 100, side = e.clientX < innerWidth / 2 ? "left" : "right";
+        SH.store.set("calcPos", { side, y: Math.min(92, Math.max(8, y)) }); place();
+      });
+      const end = () => { if (drag) { const m = drag.moved; drag = null; tab.classList.remove("dragging"); if (!m) toggle(); } };
+      tab.addEventListener("pointerup", end);
+      tab.addEventListener("pointercancel", () => { drag = null; tab.classList.remove("dragging"); });
+      tab.title = "Calculator: click to open · drag to move";
       pan.querySelector(".calc-x").onclick = () => toggle(false);
       if (SH.store.get("calcOpen", 0)) toggle(true);
       SH.calc = { toggle, eval: calcEval };

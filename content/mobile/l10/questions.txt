@@ -166,7 +166,22 @@ M: <p><b>Static</b> receivers (manifest-declared) are registered in AndroidManif
 E: Slides pp. 13–14, 27–35, 56.
 
 === mcq | sub=10.4 | src=gen | marks=1
-Q: In the p. 44 example the user taps "Send Broadcast" once. What does the TextView show afterwards?
+Q: In the p. 44 example the user taps "Send Broadcast" once. What does the TextView show afterwards?<pre class="q-code-block"><code>// layout: Button "Send Broadcast" (@+id/button), TextView "Waiting..." (@+id/textView)
+BroadcastReceiver receiver = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        String message = intent.getStringExtra("message");
+        textView.setText(message);
+    }
+};
+// in onCreate()
+IntentFilter filter = new IntentFilter("MY_CUSTOM_BROADCAST");
+registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+button.setOnClickListener(v -&gt; {
+    Intent intent = new Intent("MY_CUSTOM_BROADCAST");
+    intent.putExtra("message", "Hello! Broadcast received.");
+    sendBroadcast(intent);
+});</code></pre>
 - Waiting... (the text does not change) || "Waiting..." is only the starting text; onReceive replaces it.
 - Intent Detected. || That Toast text belongs to the MyReceiver example.
 * Hello! Broadcast received. || Correct: the extra "message" is read and set on the TextView.

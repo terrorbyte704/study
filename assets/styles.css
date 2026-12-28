@@ -522,8 +522,10 @@ html.simple.dark .btn.primary{color:var(--accent-ink)}
 .topbar .theme-sel{padding:0 .5em;font-size:.85rem}
 /* table cells: never let one long label/code push the other columns off-screen */
 table.compare td:first-child{white-space:normal;min-width:8rem;max-width:min(45ch,45%)}
-td code,th code{white-space:normal;overflow-wrap:break-word}
-table.compare td:first-child code{word-break:normal}
+td code,th code{white-space:normal;overflow-wrap:normal;word-break:normal}
+/* first column short enough → never wrap it (set by SH.fitTables) */
+table.fc-tight td:first-child,table.fc-tight th:first-child{white-space:nowrap;max-width:none;min-width:0}
+table.fc-tight td:first-child code{white-space:nowrap}
 /* ---------- side calculator ---------- */
 .calc-tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:60;width:42px;height:50px;padding:4px;border:1px solid var(--line2);border-right:0;border-radius:12px 0 0 12px;background:#d0d8de;cursor:pointer;box-shadow:var(--shadow);transition:right .25s ease,background .2s}
 .calc-tab svg{width:100%;height:100%;display:block}
@@ -547,3 +549,17 @@ table.compare td:first-child code{word-break:normal}
 html.simple .calc-tab{background:var(--card2)}
 html.simple .calc-keys .op{background:var(--card2);color:var(--accent);border-color:var(--line2)}
 @media print{.calc-tab,.calc-panel{display:none}}
+
+/* simulator setup: labels of different lengths, inputs aligned on one line */
+.sim-form label{justify-content:space-between}
+.sim-form label>input,.sim-form label>select{margin-top:auto}
+.sim-form{align-items:stretch}
+/* calculator tab position (draggable) */
+.calc-tab{touch-action:none}
+.calc-tab.dragging{cursor:grabbing;opacity:.85;transition:none}
+html.calc-left .calc-tab{right:auto;left:0;border-radius:0 12px 12px 0;border-right:1px solid var(--line2);border-left:0}
+html.calc-left .calc-tab.open{left:288px;right:auto}
+html.calc-left .calc-panel{right:auto;left:0;transform:translate(-100%,-50%);border-radius:0 12px 12px 0;border-right:1px solid var(--line2);border-left:0}
+html.calc-left .calc-panel.open{transform:translate(0,-50%)}
+.calc-panel{max-height:96vh;overflow:auto}
+@media (max-width:520px){.calc-tab,.calc-panel{bottom:auto}.calc-tab{transform:translateY(-50%)}.calc-panel{transform:translate(100%,-50%)}.calc-panel.open{transform:translate(0,-50%)}html.calc-left .calc-panel{transform:translate(-100%,-50%)}html.calc-left .calc-panel.open{transform:translate(0,-50%)}}

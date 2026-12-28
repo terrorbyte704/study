@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-28T14:17",
+ "built": "2026-12-28T15:22",
  "subjects": [
   {
    "id": "data-mining",
@@ -1630,7 +1630,7 @@ window.SH_MANIFEST={
      "title": "Activity Lifecycle",
      "inExam": true,
      "built": true,
-     "v": "291c1441",
+     "v": "5e9f7044",
      "subs": [
       {
        "id": "6.1",
@@ -1678,7 +1678,7 @@ window.SH_MANIFEST={
      "title": "Fragments",
      "inExam": true,
      "built": true,
-     "v": "f23ae438",
+     "v": "37de7b75",
      "subs": [
       {
        "id": "7.1",
@@ -1727,7 +1727,7 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "e8ba8cd2",
+     "v": "a55cadc8",
      "subs": [
       {
        "id": "8.1",
@@ -1841,7 +1841,7 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "e7317b59",
+     "v": "e442c40a",
      "subs": [
       {
        "id": "10.1",
@@ -2009,7 +2009,7 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "0372a1b9",
+     "v": "b39bd45e",
      "subs": [
       {
        "id": "15.1",
@@ -2149,7 +2149,7 @@ window.SH_MANIFEST={
      "title": "Why Parallel Computing?",
      "inExam": true,
      "built": true,
-     "v": "442b5b49",
+     "v": "39644177",
      "subs": [
       {
        "id": "1.1",
@@ -2178,7 +2178,7 @@ window.SH_MANIFEST={
       "5820f8a0",
       "bd868976",
       "a0bbd3be",
-      "6691cafd",
+      "134d2862",
       "3365907d",
       "d1d4eaa3",
       "ca8e3061",
@@ -2309,7 +2309,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "aa5661dd",
+     "v": "d7f4a58c",
      "subs": [
       {
        "id": "4.1",
@@ -2678,7 +2678,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "37f8c6ee",
+     "v": "2db48423",
      "subs": [
       {
        "id": "11.1",
@@ -2727,7 +2727,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "1a378ae4",
+     "v": "a18c7f5d",
      "subs": [
       {
        "id": "12.1",
@@ -2802,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "62a00912"
+ "v": "c7ef1aef"
 };

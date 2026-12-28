@@ -254,6 +254,11 @@ foreach ($s in $cfg.subjects) {
           if (!$subIds.Contains([string]$c["sub"])) { $E.Add("card @sub '$($c['sub'])' unknown") }
         }
       }
+      foreach ($c in $cards) {
+        foreach ($k in @("q", "a")) {
+          if ($c.Contains($k) -and $c[$k]) { $c[$k] = $c[$k] -replace 'src="img/', "src=`"$imgBase" }
+        }
+      }
 
       $cheatPath = Join-Path $lecDir "cheatsheet.html"
       $cheat = ""

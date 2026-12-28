@@ -149,6 +149,9 @@ def build_lecture(sid, lec):
     for q in questions:
         for k in ("q", "formula", "model", "steps", "e", "fix"):
             if q.get(k): q[k] = re.sub(r'src="img/', f'src="{img_base}', q[k])
+    for c in cards:
+        for k in ("q", "a"):
+            if c.get(k): c[k] = re.sub(r'src="img/', f'src="{img_base}', c[k])
     data = {"id": lec["id"], "n": lec["n"], "title": L.get("title", lec["title"]), "sources": lec["sources"],
             "inExam": lec.get("inExam", True), "summary": L.get("summary", ""), "sublessons": subs, "cards": cards, "cheatsheet": cheat, "review": review, "questions": questions}
     key = json.dumps(f"{sid}/{lec['id']}")
