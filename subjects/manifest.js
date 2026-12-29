@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-29T12:01",
+ "built": "2026-12-29T14:39",
  "subjects": [
   {
    "id": "data-mining",
@@ -2429,7 +2429,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "8c90d51b",
+     "v": "70d85794",
      "subs": [
       {
        "id": "6.1",
@@ -2802,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "6689ce30"
+ "v": "08baa20b"
 };

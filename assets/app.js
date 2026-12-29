@@ -148,11 +148,78 @@
       try { fn(node, labUtil); typeset(node); keepColours(node); } catch (e) { node.innerHTML = `<div class="lab-error">Lab error: ${esc(e.message)}</div>`; console.error(e); }
     });
   }
+  /* ---------------- links between sub-lessons ----------------
+     Text like "in 5.4", "(see 6.3)", "lesson 11.1", "8.2 and 8.3" or "Lecture 10" becomes a link.
+     A bare number is linked only when the words around it say it is a lesson, so "2.5 times faster" stays plain text. */
+  const SUBS = {}, LECN = {};
+  BUILT.forEach((l) => { LECN[l.n] = l; l.subs.forEach((x) => { SUBS[x.id] = { l, x }; }); });
+  const X_ID = /(?<![\d.,$])(\d{1,2}\.\d{1,2})(?![\d%]|\.\d)|\b(Lecture)\s(\d{1,2})\b(?!\s*[–-]\s*\d|\.\d|\s*·)/g;
+  const X_UNIT = /^\s*(?:CPI|times|×|x\b|%|[KMGTPE]?Hz|[KMGTPE]B|[mµun]?s\b|sec|min|hour|core|unit|point|mark|[KMGTPE]?i?FLOP|exa(?!mp)|peta|tera|giga|million|billion|to\s\d|→|=|\+|\*|\/|<|>)/i;
+  function xrefs(el) {
+    const cur = parse();
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
+      if (!/\d/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      return n.parentElement.closest("a,button,select,textarea,code,pre,svg,h1,h2,h3,summary,.katex,.opt,.lab,.formula,.math-line,.crumb,.sub-head,.lesson-nav,.no-xref") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    } });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach((n) => {
+      const t = n.nodeValue, out = []; let last = 0, prevEnd = -1, m;
+      const prev = n.previousSibling ? (n.previousSibling.textContent || "").slice(-24) : (n.parentElement.previousSibling && /^(B|STRONG|I|EM)$/.test(n.parentElement.tagName) ? (n.parentElement.previousSibling.textContent || "").slice(-24) : "");
+      const onlyIds = n.parentElement.classList.contains("src") && /^[\s\d.,·&–-]+$/.test(t);
+      X_ID.lastIndex = 0;
+      while ((m = X_ID.exec(t))) {
+        const end = m.index + m[0].length;
+        if ((t.slice(0, m.index).match(/\$/g) || []).length % 2) continue;
+        let href, title;
+        if (m[1]) {
+          const h = SUBS[m[1]]; if (!h) continue;
+          const b = (prev + t.slice(0, m.index)).slice(-40), a = t.slice(end, end + 14);
+          const chained = prevEnd >= 0 && /^\s*(?:,|–|-|&|\/|and|or|, and)\s*$/.test(t.slice(prevEnd, m.index));
+          const ok = onlyIds || chained
+            || (!X_UNIT.test(a) && (/\b(?:(?:sub-?)?lessons?|parts?|sections?|see|revisit)\s+$/i.test(b)
+              || /\bL\d{1,2} · $/.test(b) || /^ (?:shows|explains|covers|teaches|comes back|removes|continues)\b/.test(a)
+              || /(?:^|[\s(])(?:in|from|of|(?:key|go|back|jump) to)\s+$/i.test(b)
+              || (/\($/.test(b) && /^\s*(?:\)|[–,:;]|and\s)/.test(a))));
+          if (!ok) continue;
+          prevEnd = end;
+          if (cur.mode === "learn" && cur.b === m[1]) continue;
+          href = `#/learn/${h.l.id}/${m[1]}`; title = `${m[1]} ${stripTxt(h.x.title)}`;
+        } else {
+          const l = LECN[m[3]]; if (!l || (cur.mode === "learn" && cur.a === l.id)) continue;
+          href = `#/learn/${l.id}/${l.subs[0].id}`; title = `Lecture ${l.n}: ${stripTxt(l.title)}`;
+        }
+        out.push(document.createTextNode(t.slice(last, m.index)));
+        const k = document.createElement("a"); k.className = "xref"; k.href = href; k.title = title; k.textContent = m[0];
+        out.push(k); last = end;
+      }
+      if (last) { out.push(document.createTextNode(t.slice(last))); n.replaceWith(...out); }
+    });
+  }
+  SH.xrefs = xrefs;
+  /* After following such a link, a small button brings the reader back to the exact place. */
+  let xBack = null;
+  document.addEventListener("click", (e) => {
+    const k = e.target.closest && e.target.closest("a.xref"); if (!k || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const r = parse(), at = r.mode === "learn" && r.b ? r.b : ({ cheat: "the full review", review: "the review", practice: "practice", bookmarks: "bookmarks" }[r.mode] || "where I was");
+    xBack = { hash: location.hash, to: k.getAttribute("href"), y: window.scrollY, at };
+  });
+  function showBack() {
+    let b = document.getElementById("xBack");
+    if (!xBack || location.hash.indexOf(xBack.to) !== 0) { xBack = null; if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.id = "xBack"; b.className = "btn small primary xback no-print"; document.body.appendChild(b); }
+    b.textContent = `← Back to ${xBack.at}`;
+    b.onclick = () => {
+      const x = xBack; xBack = null; b.remove(); location.hash = x.hash;
+      const t0 = Date.now(), put = () => { if (document.documentElement.scrollHeight >= x.y + window.innerHeight * 0.5) window.scrollTo({ top: x.y }); if (Date.now() - t0 < 900) setTimeout(put, 60); };
+      setTimeout(put, 60);
+    };
+  }
   function enhance(el, data) {
     $$("table", el).forEach((t) => {
       if (!t.parentElement.classList.contains("table-wrap")) { const w = document.createElement("div"); w.className = "table-wrap"; t.replaceWith(w); w.appendChild(t); }
     });
     mountLabs(el, data);
+    xrefs(el);
     typeset(el);
     highlight(el);
   }
@@ -338,7 +405,7 @@
       view.innerHTML = `<div class="empty"><div class="big">⚠️</div>${esc(e.message)}<br><a href="#/">Back to overview</a></div>`;
     }
   }
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => { showBack(); route(); });
 
   /* ---------------- overview ---------------- */
   let ovTimer = null;

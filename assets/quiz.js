@@ -225,6 +225,7 @@
     const tmp = document.createElement("div");
     tmp.innerHTML = html(q, n, { compact: card.classList.contains("compact"), showWhere: where ? where.innerHTML : "" });
     const nc = tmp.firstElementChild; card.replaceWith(nc);
+    if (SH.xrefs) SH.xrefs(nc);
     if (window.renderMathInElement) try { window.renderMathInElement(nc, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false }); } catch (e) {}
     nc.querySelectorAll(".qopt.sel,.qfix,.qtake,.qrubric").forEach((el) => el.classList.add("pop"));
   }
