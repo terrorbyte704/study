@@ -77,7 +77,8 @@ labs.dagMerge = function (el, u) {
   function vals() { var o = {}; ["seq", "par", "s"].forEach(function (k) { o[k] = el.querySelector('[data-k="' + k + '"]').value; }); return o; }
   function paint(show, msg, keep) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: time a merge-sort DAG</div>' +
-      '<div>' + desc() + ' (time units)</div>' +
+      '<div>' + desc() + '</div>' +
+      '<div style="margin:.45rem 0;font-size:.92rem"><b>How to read it:</b> each arrow leads to the next level. The numbers are how long each task takes, in time units. Sequential time: add every task. Parallel time: take the slowest task of each level and add those. Speedup: sequential ÷ parallel (2 decimals).</div>' +
       '<div class="lab-row">Sequential time <input type="number" step="any" data-k="seq"> Parallel time <input type="number" step="any" data-k="par"> Speedup <input type="number" step="any" data-k="s"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="check">Check</button><button class="btn small" data-a="steps">Show steps</button><button class="btn small" data-a="new">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || "") + (show ? steps() : "") + '</div>';
@@ -105,29 +106,29 @@ labs.cacheWalk = function (el, u) {
   function reset() { st = { k: 0, cache: [], marks: {}, hits: 0, miss: 0, last: '', pred: null }; paint(); }
   function step() {
     var s = seq(); if (st.k >= s.length) return;
-    var r = s[st.k][0], c = s[st.k][1], pos = st.cache.indexOf(r), msg = 'Access <code>matrix[' + r + '][' + c + ']</code> → ';
+    var r = s[st.k][0], c = s[st.k][1], pos = st.cache.indexOf(r), msg = 'Visit <code>matrix[' + r + '][' + c + ']</code> → ';
     if (pos >= 0) {
       st.hits++; st.marks[r + ',' + c] = 'H'; st.cache.splice(pos, 1); st.cache.push(r);
-      msg += 'row ' + r + ' is already in the cache → <b>HIT</b> (fast).';
+      msg += 'row ' + r + ' is already in the cache: <b>hit</b> (fast).';
     } else {
       st.miss++; st.marks[r + ',' + c] = 'M';
       var ev = st.cache.length >= CAP ? st.cache.shift() : null; st.cache.push(r);
-      msg += 'row ' + r + ' is not in the cache → <b>MISS</b>: load the whole line (row ' + r + ')' + (ev !== null ? ' and evict row ' + ev + ' (least recently used)' : '') + '.';
+      msg += 'row ' + r + ' is not in the cache: <b>miss</b>. Copy the whole row ' + r + ' from main memory' + (ev !== null ? ', and throw out row ' + ev + ' to make room' : '') + '.';
     }
     st.k++; st.last = msg;
   }
   function svg() {
-    var s = seq(), cur = st.k > 0 ? s[st.k - 1] : null, cs = 46, ox = 34, oy = 22, out = '';
-    out += '<svg viewBox="0 0 230 220" width="230" style="max-width:100%" role="img" aria-label="4 by 4 matrix showing cached rows, hits and misses">';
-    for (var j = 0; j < N; j++) out += '<text x="' + (ox + j * cs + cs / 2) + '" y="15" text-anchor="middle" font-size="11" class="t-muted">j=' + j + '</text>';
+    var s = seq(), cur = st.k > 0 ? s[st.k - 1] : null, cs = 46, ox = 40, oy = 22, out = '';
+    out += '<svg viewBox="0 0 236 220" width="236" style="max-width:100%" role="img" aria-label="4 by 4 matrix showing cached rows, hits and misses">';
+    for (var j = 0; j < N; j++) out += '<text x="' + (ox + j * cs + cs / 2) + '" y="15" text-anchor="middle" font-size="11" class="t-muted">col ' + j + '</text>';
     for (var i = 0; i < N; i++) {
-      out += '<text x="4" y="' + (oy + i * cs + cs / 2 + 4) + '" font-size="11" class="t-muted">i=' + i + '</text>';
+      out += '<text x="4" y="' + (oy + i * cs + cs / 2 + 4) + '" font-size="11" class="t-muted">row ' + i + '</text>';
       for (j = 0; j < N; j++) {
         var x = ox + j * cs, y = oy + i * cs, inC = st.cache.indexOf(i) >= 0, isCur = cur && cur[0] === i && cur[1] === j;
         out += '<rect x="' + x + '" y="' + y + '" width="' + (cs - 4) + '" height="' + (cs - 4) + '" rx="5" class="' + (isCur ? 'f-warn' : (inC ? 'f-accent2' : 'f-card')) + '"' + (inC && !isCur ? ' opacity=".35"' : '') + '/>';
         out += '<rect x="' + x + '" y="' + y + '" width="' + (cs - 4) + '" height="' + (cs - 4) + '" rx="5" fill="none" class="s-line"/>';
         var m = st.marks[i + ',' + j];
-        if (m) out += '<text x="' + (x + (cs - 4) / 2) + '" y="' + (y + (cs - 4) / 2 + 5) + '" text-anchor="middle" font-size="14" font-weight="700" class="' + (m === 'H' ? 'f-accent' : 'f-hot') + '">' + m + '</text>';
+        if (m) out += '<text x="' + (x + (cs - 4) / 2) + '" y="' + (y + (cs - 4) / 2 + 5) + '" text-anchor="middle" font-size="14" font-weight="700"' + (isCur ? ' style="fill:#111"' : ' class="' + (m === 'H' ? 'f-accent' : 'f-hot') + '"') + '>' + m + '</text>';
       }
     }
     return out + '</svg>';
@@ -137,24 +138,27 @@ labs.cacheWalk = function (el, u) {
     if (st.k < total) return '';
     var good = rowFirst;
     var s = '<div class="' + (good ? 'ok-msg' : 'bad-msg') + '">' + (good ? '✅ Rows first: ' : '❌ Columns first: ') + st.miss + ' misses, ' + st.hits + ' hits out of ' + total + '.</div><p>' +
-      (good ? 'Each miss loads a row and the next 3 accesses use that same row: every loaded line is fully used before it is thrown away. This is the cache-friendly <code>matrix[i][j]</code> loop.'
-            : 'Each step jumps to the next row, so every access needs a different line. The small cache evicts a row before its other cells are used, then has to load it again later: constant load-and-evict = <b>cache thrashing</b>. On the slide\'s real 1024 × 1024 matrix this cost 0.123456 s vs 0.012345 s (about 10× slower).') + '</p>';
+      (good ? 'Each miss copies one row, and the next 3 visits use that same row. Every row is fully used before it is thrown out. This is the cache-friendly <code>matrix[i][j]</code> loop.'
+            : 'Each visit jumps to another row. A row is thrown out before its other cells are used, and must be copied again later. This constant copying in and throwing out is <b>cache thrashing</b>. On the slide\'s real 1024 × 1024 matrix this cost 0.123456 s vs 0.012345 s (about 10× slower).') + '</p>';
     if (st.pred !== null) s += '<p>Your prediction: <b>' + st.pred + '</b> misses → ' + (st.pred === st.miss ? '✅ correct.' : '❌ actual ' + st.miss + '.') + '</p>';
     return s;
   }
   function paint() {
     var s = seq(), keep = el.querySelector('[data-k="p"]') ? el.querySelector('[data-k="p"]').value : '';
-    el.innerHTML = '<div class="lab-title">🧪 Simulate: cache hits vs misses for two loop orders</div>' +
-      '<div>Toy model: a 4 × 4 <code>int</code> matrix stored row by row; one cache line holds one row; the cache holds <b>' + CAP + '</b> lines. Pick a loop order, predict how many of the 16 accesses miss, then step through.</div>' +
+    el.innerHTML = '<div class="lab-title">🧪 Simulate: how often does each loop find its data in the cache?</div>' +
+      '<div>A loop visits all 16 cells of a 4 × 4 matrix, one after another. Each time, the CPU first looks for the cell in the <b>cache</b> (small and fast). Here the cache has room for only <b>' + CAP + ' rows</b>. Choose a loop, guess how many of the 16 visits miss, then step through it.</div>' +
+      '<div style="margin:.45rem 0;padding:.5rem .7rem;border-left:3px solid var(--accent);background:var(--bg2);border-radius:6px;font-size:.92rem">' +
+      '<b>How to read it:</b> <b>H = hit</b>: the cell was found in the cache (fast). <b>M = miss</b>: it was <b>not</b> in the cache, so its <b>whole row</b> had to be copied from slow main memory. If the cache was full, the row that was not used for the longest time is thrown out. ' +
+      'The tinted rows are the ones in the cache right now. The fewer M, the faster the loop.</div>' +
       '<div class="lab-row">Loop body: <button class="btn small' + (!rowFirst ? ' primary' : '') + '" data-o="c"' + BTN + '>matrix[j][i] (columns first)</button><button class="btn small' + (rowFirst ? ' primary' : '') + '" data-o="r"' + BTN + '>matrix[i][j] (rows first)</button></div>' +
       '<pre><code class="language-cpp">for (int i = 0; i &lt; 4; i++)\n    for (int j = 0; j &lt; 4; j++)\n        ' + (rowFirst ? 'matrix[i][j]' : 'matrix[j][i]') + ' = i + j;</code></pre>' +
       '<div class="lab-row">Predicted misses <input type="number" step="1" min="0" max="16" data-k="p"><button class="btn small" data-a="chk"' + BTN + '>Check prediction</button></div>' +
       '<div class="lab-row" style="align-items:flex-start">' + svg() + '<div style="flex:1 1 200px;min-width:0">' +
-      '<div>Access <b>' + st.k + '</b> / 16 · hits <b>' + st.hits + '</b> · misses <b>' + st.miss + '</b></div>' +
+      '<div>Visit <b>' + st.k + '</b> / 16 · hits <b>' + st.hits + '</b> · misses <b>' + st.miss + '</b></div>' +
       '<div>Cache holds: <b>' + (st.cache.length ? st.cache.map(function (r) { return 'row ' + r; }).join(', ') : 'nothing yet') + '</b></div>' +
-      '<div style="margin-top:.4rem">' + (st.last || 'Tap <b>Next access</b> to start.') + '</div>' +
-      '<div style="margin-top:.4rem;font-size:.85rem;opacity:.8">Tinted = rows in the cache · solid = cell just accessed · H = hit · M = miss</div></div></div>' +
-      '<div class="lab-row"><button class="btn small primary" data-a="s"' + BTN + (st.k >= s.length ? ' disabled' : '') + '>Next access ▶</button><button class="btn small" data-a="all"' + BTN + '>Run to the end</button><button class="btn small" data-a="r"' + BTN + '>Reset</button></div>' +
+      '<div style="margin-top:.4rem">' + (st.last || 'Tap <b>Next visit</b> to start.') + '</div>' +
+      '<div style="margin-top:.4rem;font-size:.85rem;opacity:.8">Tinted = rows in the cache · solid = the cell just visited</div></div></div>' +
+      '<div class="lab-row"><button class="btn small primary" data-a="s"' + BTN + (st.k >= s.length ? ' disabled' : '') + '>Next visit ▶</button><button class="btn small" data-a="all"' + BTN + '>Run to the end</button><button class="btn small" data-a="r"' + BTN + '>Reset</button></div>' +
       '<div class="lab-out">' + summary() + '</div>';
     el.querySelector('[data-k="p"]').value = keep;
     el.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { rowFirst = b.getAttribute('data-o') === 'r'; reset(); }; });

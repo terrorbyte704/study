@@ -1,57 +1,51 @@
-<h3>Granularity: computation vs communication <span class="src">p. 29</span></h3>
-<p><b>Granularity</b> is the ratio of <b>computation</b> (the actual work done by each process or thread) to <b>communication</b> (the overhead of coordination, data sharing or synchronization between processes or threads).</p>
-<p>Formally: the ratio of <b>computation time</b> (time to perform a task's computation) to <b>communication time</b> (time to exchange data between processors):</p>
+<h3 data-was="Granularity: computation vs communication p. 29">Working time vs talking time <span class="src">p. 29</span></h3>
+<p>Suppose 4 cores add up 400 numbers. Each core gets 100 numbers and does two different things:</p>
+<ol>
+<li>It <b>adds</b> its 100 numbers. This takes 100 microseconds.</li>
+<li>It <b>sends</b> its subtotal to core 0 and waits for the others. This takes 20 microseconds.</li>
+</ol>
+<p>Only the first part moves the answer forward. The second part exists only because we split the job. The slides call these two parts:</p>
+<ul>
+<li><b>Computation</b>: the actual work each thread does (calculating, processing data).</li>
+<li><b>Communication</b>: the extra cost of working together (sending data, sharing data, waiting for each other). It is pure <b>overhead</b>.</li>
+</ul>
+<p>Splitting a job pays off only if the cores spend much more time working than talking. So we compare the two times by dividing them. The result is called <b>granularity</b>:</p>
 <div class="formula">$$ G = \frac{T_{comp}}{T_{comm}} $$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$G$</td><td>ratio (no unit)</td><td>Granularity of the task</td></tr>
-<tr><td>$T_{comp}$</td><td>time (s)</td><td>Computation time: useful work (calculations, processing data)</td></tr>
-<tr><td>$T_{comm}$</td><td>time (s)</td><td>Communication time: sending data between threads, waiting for synchronization</td></tr>
+<tr><td>$T_{comp}$</td><td>time</td><td>Computation time: how long the task's own work takes</td></tr>
+<tr><td>$T_{comm}$</td><td>time</td><td>Communication time: how long it spends exchanging data between processors</td></tr>
+<tr><td>$G$</td><td>a plain number, no unit</td><td>How many times longer the task works than it talks</td></tr>
 </tbody></table>
+<p>For our 4 cores:</p>
+<div class="math-line">$$ G = \frac{100}{20} = 5 $$</div>
+<p>Read it as a sentence: <b>each core works 5 times longer than it talks.</b></p>
 
-<details class="explain"><summary>Explain simply: what counts as computation and what counts as communication?</summary><div>
-<p><b>Computation</b> = the useful work itself. <b>Communication</b> = everything spent coordinating instead of working: sending results to another thread, waiting for others (synchronization), sharing data. Communication is <b>overhead</b>: time that does not move the answer forward.</p>
-<p>Example (made-up numbers): 4 cores add up 400 numbers, 100 each.</p>
-<ul>
-<li>Each core adds its 100 numbers: $T_{comp} = 100$ microseconds.</li>
-<li>Each core then sends its partial sum to core 0 and waits: $T_{comm} = 20$ microseconds.</li>
-</ul>
-<div class="math-line">$$ G = \frac{T_{comp}}{T_{comm}} = \frac{100}{20} = 5 $$</div>
-<p>Each task spends 5 times longer working than talking, so this split is fairly <b>coarse</b>.</p>
-<p><b>In exam words:</b> granularity $G = T_{comp} / T_{comm}$ is the ratio of computation time to communication time; a higher $G$ usually means better parallel performance.</p>
-</div></details>
-<h3>Measuring granularity in practice <span class="src">p. 30</span></h3>
-<p>Quantify (1) <b>computation time</b> and (2) <b>communication time</b> by <b>profiling</b>. Tools: <code>MPI_Wtime()</code>, OpenMP timers, and profilers such as <b>Vampir, Intel VTune, Valgrind</b>.</p>
-<ul>
-<li><b>Higher $G$</b> → more time on computation relative to communication → typically <b>better parallel performance</b> (less synchronization/data-transfer overhead).</li>
-<li>Higher value → <b>coarse-grained</b> parallelism (computation dominates). Lower value → <b>fine-grained</b> parallelism (communication plays a larger role).</li>
-</ul>
-<h4>Boundary cases</h4>
-<table class="compare"><thead><tr><th>Value</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$G$ much larger than 1</td><td>Computation dominates: coarse-grained, little overhead</td></tr>
-<tr><td>$G = 1$</td><td>As much time communicating as computing: half of each task's time is overhead</td></tr>
-<tr><td>$G$ below 1</td><td>Communication dominates: very fine-grained, overhead outweighs the work</td></tr>
-<tr><td>$T_{comm} \to 0$</td><td>$G$ grows without limit: tasks almost never need to talk (ideal for parallelism)</td></tr>
+<h3 data-was="Measuring granularity in practice p. 30">Is my G good or bad? <span class="src">p. 30</span></h3>
+<p>A bigger G is usually better, because less time is lost to overhead.</p>
+<table class="compare"><thead><tr><th>G</th><th>What is happening</th><th>Name</th></tr></thead><tbody>
+<tr><td>High (much more than 1)</td><td>Mostly working, rarely talking. Usually <b>better parallel performance</b>.</td><td><b>Coarse-grained</b></td></tr>
+<tr><td>Exactly 1</td><td>Half the time is overhead</td><td>the break-even point</td></tr>
+<tr><td>Low</td><td>Communication plays a large role. Below 1, the task talks more than it works</td><td><b>Fine-grained</b></td></tr>
 </tbody></table>
-<div class="worked"><div class="worked-title">🧮 Worked example: compare two decompositions</div>
+<p>If the tasks hardly need to talk at all, $T_{comm}$ gets close to 0 and G becomes huge. That is the ideal case.</p>
+<div class="worked"><div class="worked-title">🧮 Worked example: which version is better?</div>
 <ol class="steps">
-<li><b>Given:</b> Version A: each task computes for $40$ ms and communicates for $5$ ms. Version B: each task computes for $3$ ms and communicates for $6$ ms.</li>
-<li><b>Formula:</b> $G = T_{comp} / T_{comm}$.</li>
+<li><b>Given:</b> in version A each task computes for 40 ms and communicates for 5 ms. In version B each task computes for 3 ms and communicates for 6 ms.</li>
+<li><b>Formula:</b> work on top, talk on the bottom: $G = T_{comp} / T_{comm}$.</li>
 <li><b>Substitute:</b> <div class="math-line">$$ G_A = \frac{40}{5} = 8 \qquad G_B = \frac{3}{6} = 0.5 $$</div></li>
-<li><b>Interpret:</b> A is <b>coarse-grained</b> (computation dominates); B is <b>fine-grained</b> (it spends twice as long communicating as computing).</li>
+<li><b>Read the result:</b> A works 8 times longer than it talks. B talks twice as long as it works.</li>
 </ol>
-<div class="verdict">Answer: $G_A = 8$ (coarse), $G_B = 0.5$ (fine). A will typically give better parallel performance.</div></div>
-<details class="explain"><summary>Explain simply: granularity with a group project</summary><div>
-<p>Splitting a report among friends: if each friend writes a whole chapter alone (lots of work, one short meeting), work dominates talking: <b>coarse grain</b>, high $G$. If each friend writes one sentence and must check with the others after every sentence, the group spends more time talking than writing: <b>fine grain</b>, low $G$.</p></div></details>
+<div class="verdict">Answer: A is coarse-grained ($G = 8$), B is fine-grained ($G = 0.5$). A will typically perform better.</div></div>
 <div class="lab" data-lab="granularity"></div>
+<p><b>Where do the two times come from?</b> You measure them by <b>profiling</b>: running the program with a tool that records where the time goes. The slides name <code>MPI_Wtime()</code>, <b>OpenMP timers</b>, and the profilers <b>Vampir</b>, <b>Intel VTune</b> and <b>Valgrind</b>.</p>
 
-<h3>Coarse grain vs fine grain <span class="src">p. 31</span></h3>
-<p>Granularity is a <b>qualitative</b> measure of the ratio of computation to communication.</p>
+<h3 data-was="Coarse grain vs fine grain p. 31">Coarse grain vs fine grain: big pieces or small pieces? <span class="src">p. 31</span></h3>
+<p>Think of sand and rocks. <b>Fine grain</b> means the job is broken into many tiny tasks. <b>Coarse grain</b> means it is broken into a few large ones. Every task has to report back, so more tasks means more talking:</p>
 <figure class="fig"><svg viewBox="0 0 660 190" width="660" role="img" aria-label="Timeline: coarse grain has long compute blocks with few communication events; fine grain has many short compute blocks with frequent communication">
-<text x="20" y="22" font-size="12" font-weight="700" class="f-accent">Coarse grain: large tasks, rare communication</text>
-<rect x="20" y="34" width="250" height="26" class="f-accent" opacity=".45"/><rect x="270" y="34" width="20" height="26" class="f-hot" opacity=".7"/><rect x="290" y="34" width="250" height="26" class="f-accent" opacity=".45"/><rect x="540" y="34" width="20" height="26" class="f-hot" opacity=".7"/>
-<text x="145" y="52" text-anchor="middle" font-size="11">compute</text><text x="415" y="52" text-anchor="middle" font-size="11">compute</text>
-<text x="20" y="102" font-size="12" font-weight="700" class="f-warn">Fine grain: many small tasks, frequent communication</text>
-<g>
+<text x="20" y="22" font-size="12" font-weight="700" class="f-accent">Coarse grain: 2 large tasks, 2 talks</text>
+<rect x="20" y="34" width="180" height="26" class="f-accent" opacity=".45"/><rect x="200" y="34" width="20" height="26" class="f-hot" opacity=".7"/><rect x="220" y="34" width="180" height="26" class="f-accent" opacity=".45"/><rect x="400" y="34" width="20" height="26" class="f-hot" opacity=".7"/>
+<text x="110" y="52" text-anchor="middle" font-size="11">compute</text><text x="310" y="52" text-anchor="middle" font-size="11">compute</text><text x="430" y="52" font-size="11">finished</text>
+<text x="20" y="102" font-size="12" font-weight="700" class="f-warn">Fine grain: 9 small tasks, 9 talks</text>
 <rect x="20" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="60" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
 <rect x="80" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="120" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
 <rect x="140" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="180" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
@@ -61,50 +55,39 @@
 <rect x="380" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="420" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
 <rect x="440" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="480" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
 <rect x="500" y="114" width="40" height="26" class="f-accent" opacity=".45"/><rect x="540" y="114" width="20" height="26" class="f-hot" opacity=".7"/>
-</g>
-<rect x="20" y="164" width="14" height="12" class="f-accent" opacity=".45"/><text x="40" y="174" font-size="11">computation</text>
-<rect x="140" y="164" width="14" height="12" class="f-hot" opacity=".7"/><text x="160" y="174" font-size="11">communication / synchronization</text>
-</svg><figcaption>Same total work: fine grain pays the communication cost many more times.</figcaption></figure>
+<text x="570" y="132" font-size="11">finished</text>
+<rect x="20" y="164" width="14" height="12" class="f-accent" opacity=".45"/><text x="40" y="174" font-size="11">computation (same total in both)</text>
+<rect x="250" y="164" width="14" height="12" class="f-hot" opacity=".7"/><text x="270" y="174" font-size="11">communication / synchronization</text>
+</svg><figcaption>One core doing the same amount of work both ways. The fine-grained version finishes later only because it talks more often.</figcaption></figure>
+<p>So why not always use big tasks? Because big tasks can come out <b>uneven</b>. Take 12 units of work on 3 cores, where each report costs 1 unit:</p>
+<div class="grid two">
+<div class="tile"><h4>Coarse: 3 big tasks</h4><p>The data happens to split into 6, 3 and 3. The slowest core decides when the job ends: 6 + 1 = <b>7</b>. The other two finish at 3 + 1 = 4 and then sit <b>idle</b>. This is <b>load imbalance</b>.</p></div>
+<div class="tile"><h4>Fine: 12 tasks of 1 unit</h4><p>Each core does 4 tasks, and reports after each: 4 × (1 + 1) = <b>8</b>. Nobody is idle, but half of the time is spent talking.</p></div>
+</div>
+<p>Each choice has its own problem, and that trade-off is what the exam asks about:</p>
 <table class="compare"><thead><tr><th></th><th>Coarse grain</th><th>Fine grain</th></tr></thead><tbody>
-<tr><td>Work between communication events</td><td><b>Relatively large</b></td><td><b>Relatively small</b></td></tr>
-<tr><td>How the program is split</td><td>Into <b>large tasks</b>; a large amount of computation in each processor</td><td>Into a <b>large number of small tasks</b>, assigned individually to many processors</td></tr>
-<tr><td>Granularity $G$</td><td>High</td><td>Low</td></tr>
-<tr><td>Advantage</td><td><b>Low communication and synchronization overhead</b></td><td>Work spread over many processors (easier to balance the load)</td></tr>
-<tr><td>Disadvantage</td><td>Possible <b>load imbalance</b>: some tasks process the bulk of the data while others are idle</td><td>High communication overhead; may <b>not scale</b> (Lecture 3, scalability)</td></tr>
+<tr><td>Split into</td><td>a few <b>large</b> tasks</td><td>a <b>large number of small</b> tasks, assigned individually to many processors</td></tr>
+<tr><td>Work between two talks</td><td>relatively large</td><td>relatively small</td></tr>
+<tr><td>G</td><td>high</td><td>low</td></tr>
+<tr><td>Good</td><td><b>low communication and synchronization overhead</b></td><td>work is easier to spread evenly</td></tr>
+<tr><td>Bad</td><td>may cause <b>load imbalance</b>: some cores overloaded, others idle</td><td>high communication overhead, so it may <b>not scale</b>: adding cores stops helping</td></tr>
 </tbody></table>
 
-<details class="explain"><summary>Explain simply: why does coarse grain risk idle cores while fine grain risks too much talking?</summary><div>
-<p>The same job, 12 units of work, on 3 cores. Sending one result costs 1 unit.</p>
-<p><b>Coarse: 3 big tasks.</b> The data happens to split unevenly into tasks of 6, 3 and 3 units; each task communicates once (1 unit).</p>
-<div class="math-line">$$ \text{finish} = 6 + 1 = 7 $$</div>
-<p>Cores 2 and 3 sit idle for 3 units: <b>load imbalance</b>.</p>
-<p><b>Fine: 12 tiny tasks.</b> 12 tasks of 1 unit, each followed by 1 unit of communication; each core does 4.</p>
-<div class="math-line">$$ \text{finish} = 4 \times (1 + 1) = 8 $$</div>
-<p>Everyone is busy, but half of the time is talking: <b>communication overhead</b> ($G = 1$).</p>
-<p>Neither is automatically best: coarse keeps overhead low, fine spreads the work evenly.</p>
-<p><b>In exam words:</b> coarse grain = large tasks, <b>low communication and synchronization overhead</b>, risk of <b>load imbalance</b>; fine grain = many small tasks spread over many processors, <b>high communication overhead</b>, may not scale.</p>
-</div></details>
-<h3>Coordination in cores <span class="src">p. 38</span></h3>
-<p>Cores usually need to <b>coordinate</b> their work. Three kinds of coordination:</p>
-<div class="grid">
-<div class="tile"><h4>Communication</h4><p>One or more cores <b>send their current partial sums</b> to another core.</p></div>
-<div class="tile"><h4>Load balancing</h4><p><b>Share the work evenly</b> among the cores so that one is not heavily loaded.</p></div>
-<div class="tile"><h4>Synchronization</h4><p>Each core works at its own pace, so make sure cores <b>do not get too far ahead</b> of the rest.</p></div>
-</div>
-<p>Tools like <b>timing outputs</b> and <b>profiling</b> help identify performance bottlenecks related to these issues and suggest improvements.</p>
-<details class="explain"><summary>Explain simply: communication, load balancing and synchronization in one example</summary><div>
-<p>Three cashiers count the shop's money at closing time; the manager needs the total. In computer terms: 3 cores sum the numbers 1 to 9.</p>
+<h3 data-was="Coordination in cores p. 38">The three ways cores coordinate <span class="src">p. 38</span></h3>
+<p>Three cores add the numbers 1 to 9. Follow the job from start to end, and each kind of coordination shows up once:</p>
 <ol>
-<li><b>Load balancing:</b> give each core 3 numbers, so nobody has much more work: core 0 gets 1, 2, 3; core 1 gets 4, 5, 6; core 2 gets 7, 8, 9.</li>
-<li>Each core computes its partial sum: 6, 15 and 24.</li>
-<li><b>Communication:</b> cores 1 and 2 send 15 and 24 to core 0.</li>
-<li><b>Synchronization:</b> core 0 must not add before <b>both</b> numbers have arrived; it waits so it doesn't run ahead of the others.</li>
+<li><b>Load balancing</b>: share the work evenly, so that no core is heavily loaded. Each core gets 3 numbers: 1 2 3, then 4 5 6, then 7 8 9.</li>
+<li>Each core adds its own numbers and gets a <b>partial sum</b>: 6, 15 and 24.</li>
+<li><b>Communication</b>: cores send their partial sums to another core. Cores 1 and 2 send 15 and 24 to core 0.</li>
+<li><b>Synchronization</b>: cores work at different speeds, so make sure none gets too far ahead of the rest. Core 0 must wait until both numbers have arrived before it adds 6 + 15 + 24 = 45.</li>
 </ol>
-<div class="math-line">$$ 6 + 15 + 24 = 45 $$</div>
-<p><b>In exam words:</b> <b>communication</b> = cores send their partial sums to another core; <b>load balancing</b> = share the work evenly; <b>synchronization</b> = make sure cores don't get too far ahead of the rest.</p>
-</div></details>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Higher $G$ = <b>coarse</b>, lower $G$ = <b>fine</b>. Don't flip the formula: computation is on top.</li>
-<li>Coarse grain's risk is <b>load imbalance</b>; its benefit is <b>low overhead</b>.</li>
-<li>Load balancing = even work; synchronization = keeping pace; communication = sending partial results.</li></ul></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Very likely: "Compare coarse-grained and fine-grained parallelism" (essay), "$T_{comp}$ = 20 ms, $T_{comm}$ = 4 ms → G?" (5, coarse), T/F "a higher granularity value indicates fine-grained parallelism" (False), and matching the three coordination terms.</p></div>
+<p>If a program is slower than expected, timing outputs and profiling help show which of these is the bottleneck.</p>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>Granularity</b> = the ratio of computation time to communication time. To calculate it you need <b>both</b> times.</li>
+<li><b>Coarse</b> = large tasks, high G, low overhead, risk of load imbalance. <b>Fine</b> = many small tasks, low G, high communication overhead.</li>
+<li>"Few tasks and little communication" describes coarse. "Many small tasks and more communication" describes fine.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>A question may give you the ratio <b>upside down</b>: a high <i>communication-to-computation</i> ratio is bad (lots of overhead), while a high G is good.</li>
+<li><b>Load balancing</b> is about how much work each core gets. <b>Synchronization</b> is about waiting for each other.</li></ul></div>

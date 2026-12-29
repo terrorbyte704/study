@@ -57,9 +57,12 @@
     $$("h3", root).forEach((h) => {
       if (h.querySelector(".bm-sec")) return;
       const title = h.textContent.replace(/\s+/g, " ").trim();
-      const sl = slug(title);
-      h.dataset.slug = sl;
-      const k = kind === "rsec" ? `rsec:${lec.id}/${sl}` : `sec:${lec.id}/${sub}/${sl}`;
+      const mk = (x) => (kind === "rsec" ? `rsec:${lec.id}/${x}` : `sec:${lec.id}/${sub}/${x}`);
+      /* data-was="Old title|Older title": a renamed section keeps the bookmarks saved under its old title */
+      const slugs = [slug(title)].concat((h.dataset.was || "").split("|").filter(Boolean).map(slug));
+      const sl = slugs.find((x) => BM.has(mk(x))) || slugs[0];
+      h.dataset.slug = slugs.join(" ");
+      const k = mk(sl);
       const b = document.createElement("button");
       b.className = "bm-sec no-print" + (BM.has(k) ? " on" : "");
       b.title = "Bookmark this section"; b.setAttribute("aria-label", "Bookmark this section"); b.innerHTML = SH.BMI;
@@ -73,7 +76,7 @@
   }
   function jumpToSection(root, sl) {
     if (!sl) return;
-    const h = $$("h3", root).find((x) => x.dataset.slug === sl);
+    const h = $$("h3", root).find((x) => (x.dataset.slug || "").split(" ").includes(sl));
     if (!h) return;
     setTimeout(() => { h.scrollIntoView({ block: "start", behavior: "smooth" }); h.classList.add("flash"); setTimeout(() => h.classList.remove("flash"), 2200); }, 80);
   }

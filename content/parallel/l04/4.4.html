@@ -1,125 +1,188 @@
-<h3>Approaches to the serial problem <span class="src">pp. 23–24</span></h3>
-<p>Before parallelizing, optimize the serial code. To get from serial to parallel there are two approaches:</p>
-<table class="compare"><thead><tr><th>Approach</th><th>Status</th></tr></thead><tbody>
-<tr><td><b>Rewrite</b> serial programs so that they're parallel</td><td>The practical path (done by the programmer)</td></tr>
-<tr><td>Write <b>translation programs</b> that automatically convert serial programs into parallel programs</td><td><b>Very difficult</b> to do; <b>success has been limited</b></td></tr>
+<h3 data-was="Knuth: &quot;Premature optimization is the root of all evil&quot; p. 25|Knuth's optimization cycle p. 26">Your program is slow: what do you fix first? <span class="src">pp. 23, 25–26</span></h3>
+<p>A weather simulation runs for 100 seconds on one core. Before you make it parallel, make the <b>serial</b> version fast (serial means one step after another, on one core). But which part should you work on? Measure how long each part takes:</p>
+<table class="data"><thead><tr><th>Part of the program</th><th>Time</th></tr></thead><tbody>
+<tr><td>calculate the air pressure at each grid point</td><td><b>80 s</b></td></tr>
+<tr><td>read the input</td><td>15 s</td></tr>
+<tr><td>print the results</td><td>5 s</td></tr>
 </tbody></table>
-
-<h3>More problems with automatic conversion <span class="src">p. 28</span></h3>
-<ul>
-<li>Some coding constructs <b>can</b> be recognized by an automatic program generator and converted to a parallel construct.</li>
-<li>However, the result is likely to be a <b>very inefficient program</b>.</li>
-<li>Sometimes the best parallel solution is to <b>step back and devise an entirely new algorithm</b>.</li>
-</ul>
-
-<details class="explain"><summary>Explain simply: why can't a tool just turn my serial program into a parallel one?</summary><div>
-<p>A translation program sees your code line by line, like someone translating a recipe word by word. It can spot an obvious pattern, such as "do the same thing to each of 10 onions" (a loop whose iterations are independent), and split it. It cannot step back and say "this whole menu should be cooked differently".</p>
-<p>Example: a serial sum.</p>
-<pre><code class="language-c">for (i = 0; i &lt; n; i++)
-    s = s + a[i];     // each step uses the s from the step before</code></pre>
-<p>Read literally, every step needs the previous one, so a converter sees a chain it cannot split. A person who understands the <b>idea</b> rewrites it: give each core a part of the array, let each compute a <b>partial sum</b>, then add the partial sums (the "communication" pattern later in this lecture). That is the "devise an entirely new algorithm" idea.</p>
-<p><b>In exam words:</b> automatic serial-to-parallel translation is <b>very difficult</b> with <b>limited success</b>; it often gives a <b>very inefficient program</b>, and sometimes the best parallel solution is an <b>entirely new algorithm</b>.</p>
-</div></details>
-<h3>Knuth: "Premature optimization is the root of all evil" <span class="src">p. 25</span></h3>
-<p>Donald Knuth's statement means we should <b>not</b> optimize code from the beginning; instead follow a deliberate, structured, <b>incremental</b> process:</p>
+<p>Suppose you spend a week making the printing twice as fast. You save 2.5 seconds out of 100. Make the air pressure function twice as fast and you save 40 seconds. So work on the big part first.</p>
+<p>The part where most of the time goes is called a <b>hotspot</b>: a critical part of your code. A hotspot can be <b>parallelizable or serial</b>. Which one it is depends on the nature of the tasks it performs.</p>
+<p>Optimizing before you know where the hotspots are is the mistake that Donald Knuth warns about: <b>"Premature optimization is the root of all evil."</b> (Premature means too early.) The slides turn his advice into a process. First, assume you already have the best algorithm. Then improve the code step by step with <b>Knuth's cycle</b>:</p>
+<figure class="fig"><svg viewBox="0 0 618 134" width="618" role="img" aria-label="Cycle: profile, find the critical code, optimize, repeat by profiling again">
+<defs><marker id="d44a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>
+<rect x="6" y="14" width="180" height="66" rx="7" class="f-card"/><rect x="6" y="14" width="180" height="66" rx="7" class="f-accent2" opacity=".16"/><rect x="6" y="14" width="180" height="66" rx="7" fill="none" class="s-accent2" stroke-width="1.6"/><text x="96.0" y="35.2" text-anchor="middle" font-size="12" font-weight="600">1. Profile</text><text x="96.0" y="51.2" text-anchor="middle" font-size="11">which part takes</text><text x="96.0" y="67.2" text-anchor="middle" font-size="11">the most time?</text>
+<line x1="186" y1="47" x2="216" y2="47" class="s-muted" stroke-width="1.7" marker-end="url(#d44a)"/>
+<rect x="218" y="14" width="180" height="66" rx="7" class="f-card"/><rect x="218" y="14" width="180" height="66" rx="7" class="f-warn" opacity=".16"/><rect x="218" y="14" width="180" height="66" rx="7" fill="none" class="s-warn" stroke-width="1.6"/><text x="308.0" y="35.2" text-anchor="middle" font-size="12" font-weight="600">2. Find the critical code</text><text x="308.0" y="51.2" text-anchor="middle" font-size="11">is it doing more work</text><text x="308.0" y="67.2" text-anchor="middle" font-size="11">than necessary?</text>
+<line x1="398" y1="47" x2="428" y2="47" class="s-muted" stroke-width="1.7" marker-end="url(#d44a)"/>
+<rect x="430" y="14" width="180" height="66" rx="7" class="f-card"/><rect x="430" y="14" width="180" height="66" rx="7" class="f-accent" opacity=".16"/><rect x="430" y="14" width="180" height="66" rx="7" fill="none" class="s-accent" stroke-width="1.6"/><text x="520.0" y="35.2" text-anchor="middle" font-size="12" font-weight="600">3. Optimize</text><text x="520.0" y="51.2" text-anchor="middle" font-size="11">rewrite that part</text><text x="520.0" y="67.2" text-anchor="middle" font-size="11">to be efficient</text>
+<path d="M520 80 L520 116 L96 116 L96 83" fill="none" class="s-muted" stroke-width="1.7" marker-end="url(#d44a)"/>
+<rect x="212" y="102" width="192" height="28" rx="7" class="f-card"/>
+<text x="308" y="121" text-anchor="middle" font-size="12" font-weight="700">4. Repeat: profile again</text>
+</svg></figure>
+<p>Here is one round of the cycle for the weather simulation:</p>
 <ol>
-<li>Assume we have the <b>best algorithm implementation</b>.</li>
-<li>Then follow <b>Knuth's cycle</b>: an iterative process that identifies the <b>hotspots</b> of the code and optimizes them incrementally.</li>
+<li><b>Profile.</b> Run the program with a <b>profiling tool</b>, a tool that reports how long each part took. In C/C++ these are <b>gprof, perf and valgrind</b>. It says that the air pressure function consumes 80% of the run time.</li>
+<li><b>Find the critical code.</b> Look inside that function. Is there a redundant calculation? Is it doing more work than necessary? You find a value that is calculated again at every grid point although it never changes.</li>
+<li><b>Optimize.</b> Rewrite the function so that it calculates the value only once. The function drops from 80 s to 40 s, and the whole program from 100 s to 60 s.</li>
+<li><b>Repeat.</b> Profile again to see how much it improved. If a new bottleneck (slowest part) appears, for example in another calculation, repeat the process there.</li>
 </ol>
-<div class="callout key"><div class="callout-title">🔑 Hotspots</div><p>Critical parts of your code (where most time is spent). They can be <b>parallelizable or serial</b>; whether they can be parallelized depends on the <b>nature of the tasks</b> they perform.</p></div>
+<p>The rule to remember: <b>do not attempt to optimize parts that are not performance bottlenecks.</b></p>
 
-<h3>Knuth's optimization cycle <span class="src">p. 26</span></h3>
-<figure class="fig"><svg viewBox="0 0 560 250" width="560" role="img" aria-label="Cycle: profile, find critical code, optimize, repeat">
-<defs><marker id="p44a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>
-<rect x="200" y="10" width="160" height="50" rx="10" class="f-card"/><rect x="200" y="10" width="160" height="50" rx="10" fill="none" class="s-accent" stroke-width="2"/>
-<text x="280" y="32" text-anchor="middle" font-size="13" font-weight="700">1. Profile</text><text x="280" y="49" text-anchor="middle" font-size="10.5">gprof, perf, valgrind</text>
-<rect x="380" y="100" width="170" height="50" rx="10" class="f-card"/><rect x="380" y="100" width="170" height="50" rx="10" fill="none" class="s-warn" stroke-width="2"/>
-<text x="465" y="122" text-anchor="middle" font-size="13" font-weight="700">2. Find critical code</text><text x="465" y="139" text-anchor="middle" font-size="10.5">the hotspot (e.g. 80%)</text>
-<rect x="200" y="190" width="160" height="50" rx="10" class="f-card"/><rect x="200" y="190" width="160" height="50" rx="10" fill="none" class="s-hot" stroke-width="2"/>
-<text x="280" y="212" text-anchor="middle" font-size="13" font-weight="700">3. Optimize</text><text x="280" y="229" text-anchor="middle" font-size="10.5">rewrite that function</text>
-<rect x="10" y="100" width="170" height="50" rx="10" class="f-card"/><rect x="10" y="100" width="170" height="50" rx="10" fill="none" class="s-accent2" stroke-width="2"/>
-<text x="95" y="122" text-anchor="middle" font-size="13" font-weight="700">4. Repeat</text><text x="95" y="139" text-anchor="middle" font-size="10.5">re-profile, new bottleneck?</text>
-<path d="M360 40 Q450 50 462 98" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
-<path d="M462 152 Q450 205 362 214" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
-<path d="M198 214 Q110 205 98 152" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
-<path d="M98 98 Q110 50 198 38" fill="none" class="s-muted" stroke-width="2" marker-end="url(#p44a)"/>
-</svg><figcaption>Knuth's cycle applied to the slide's air-pressure simulation (p. 26).</figcaption></figure>
-<table class="compare"><thead><tr><th>Step</th><th>What to do (slide example: weather simulation)</th></tr></thead><tbody>
-<tr><td><b>1. Profile</b></td><td>Run with profiling tools to see which part takes the most time, e.g. a function computing <b>air pressure at each grid point consumes 80%</b> of the runtime. C/C++ tools: <b>gprof, perf, valgrind</b>.</td></tr>
-<tr><td><b>2. Find the critical code</b></td><td>Focus on that function: is there a redundant calculation? Is it doing more work than necessary?</td></tr>
-<tr><td><b>3. Optimize</b></td><td>Rewrite the function for efficiency.</td></tr>
-<tr><td><b>4. Repeat</b></td><td>Re-run the profile to see the improvement; if a new bottleneck appears, repeat.</td></tr>
-</tbody></table>
-<div class="callout note"><div class="callout-title">📝 Rule</div><p><b>Do not optimize parts that are not performance bottlenecks.</b> That is exactly Knuth's advice against premature optimization.</p></div>
-<details class="explain"><summary>Explain simply: profiling and hotspots</summary><div>
-<p>A profiler is like a fitness tracker for your program: it reports how long each function took. If one function eats 80% of the time, speeding it up by half saves 40% of the total, while perfecting a function that takes 1% can never save more than 1%. So you fix the big eater first, then measure again.</p></div></details>
-
-<details class="explain"><summary>Explain simply: walk once around Knuth's cycle with numbers</summary><div>
-<p>Made-up numbers for the slide's weather simulation, total runtime 100 s:</p>
-<ol>
-<li><b>Profile:</b> the profiler reports air-pressure function 80 s, reading input 15 s, printing 5 s. The 80 s function is the <b>hotspot</b>.</li>
-<li><b>Find the critical code:</b> inside it, the same value is recomputed at every grid point although it never changes (a redundant calculation).</li>
-<li><b>Optimize:</b> compute that value once, before the loop. The function drops from 80 s to 40 s → total 60 s.</li>
-<li><b>Repeat:</b> profile again. Now 40 of 60 s is still pressure, so it is still the hotspot; continue there. If reading input had become the biggest part, that would be the new target.</li>
-</ol>
-<p>Making the 5-second print function twice as fast could save at most 2.5 s. That is why you never start with parts that are not bottlenecks.</p>
-<p><b>In exam words:</b> Knuth's cycle = <b>profile</b> (gprof, perf, valgrind) → find the <b>critical code (hotspot)</b> → <b>optimize</b> → <b>repeat</b>; do not optimize parts that are not performance bottlenecks.</p>
-</div></details>
-<h3>Cache thrashing: a serial-code trap <span class="src">p. 27</span></h3>
-<p><b>Cache thrashing</b> often comes from <b>poor array access patterns</b>. In C++, the order in which you access a (multi-dimensional) array makes code either cache-friendly or cache-thrashing.</p>
+<h3 data-was="Cache thrashing: a serial-code trap p. 27">A hidden slowdown: cache thrashing <span class="src">p. 27</span></h3>
+<p>These two loops store the same values in the same matrix. Only <code>i</code> and <code>j</code> are swapped in the brackets:</p>
 <pre><code class="language-cpp">int matrix[1024][1024];
+
 // Poor access pattern (cache unfriendly)
-for (int i = 0; i &lt; 1024; i++) {
-    for (int j = 0; j &lt; 1024; j++) {
-        matrix[j][i] = i + j;  // Accessing columns first: jumps 1024 ints each step
-    }
-}
+for (int i = 0; i &lt; 1024; i++)
+    for (int j = 0; j &lt; 1024; j++)
+        matrix[j][i] = i + j;  // Accessing columns first
+
 // Better access pattern (cache friendly)
-for (int i = 0; i &lt; 1024; i++) {
-    for (int j = 0; j &lt; 1024; j++) {
-        matrix[i][j] = i + j;  // Accessing rows first: neighbours in memory
-    }
-}</code></pre>
-<p>Slide output: cache-unfriendly <b>0.123456 s</b>, cache-friendly <b>0.012345 s</b>. Complete code: <a href="https://onlinegdb.com/Swt1jE66D8">onlinegdb.com/Swt1jE66D8</a> (or use Coda Lab).</p>
-<figure class="fig"><svg viewBox="0 0 640 170" width="640" role="img" aria-label="Row-major memory: row-first access walks consecutive cells; column-first jumps a whole row each step">
-<text x="20" y="20" font-size="12" font-weight="700">C++ stores a 2D array row by row in memory:</text>
-<g font-size="10" text-anchor="middle">
-<rect x="20" y="34" width="600" height="28" class="f-card"/>
-<rect x="20" y="34" width="150" height="28" fill="none" class="s-accent" stroke-width="2"/><text x="95" y="53">row 0: [0][0] [0][1] [0][2] …</text>
-<rect x="170" y="34" width="150" height="28" fill="none" class="s-line"/><text x="245" y="53">row 1: [1][0] [1][1] …</text>
-<rect x="320" y="34" width="150" height="28" fill="none" class="s-line"/><text x="395" y="53">row 2: [2][0] [2][1] …</text>
-<rect x="470" y="34" width="150" height="28" fill="none" class="s-line"/><text x="545" y="53">row 3 …</text>
-</g>
-<path d="M30 80 l30 0 l30 0 l30 0" fill="none" class="s-accent" stroke-width="2.5"/><text x="140" y="85" font-size="11" class="f-accent">matrix[i][j]: next cell is next door → cache hits</text>
-<path d="M30 120 C80 100 160 100 190 120 C240 100 320 100 340 120 C390 100 470 100 490 120" fill="none" class="s-hot" stroke-width="2.5"/>
-<text x="30" y="150" font-size="11" class="f-hot">matrix[j][i]: each step jumps a whole row (1024 ints) → loads new cache lines, evicts old ones</text>
-</svg><figcaption>Row-first access uses each loaded cache line fully; column-first keeps throwing lines away (thrashing).</figcaption></figure>
-<div class="lab" data-lab="cacheWalk"></div>
-<div class="worked"><div class="worked-title">🧮 Worked example: how much did fixing the access pattern help?</div>
-<ol class="steps">
-<li><b>Given:</b> unfriendly $0.123456$ s, friendly $0.012345$ s.</li>
-<li><b>Formula:</b> improvement factor = old time ÷ new time (same idea as speedup).</li>
-<li><b>Substitute:</b> <div class="math-line">$$ \frac{0.123456}{0.012345} \approx 10.0 $$</div></li>
-</ol>
-<div class="verdict">Answer: about 10× faster, with no extra cores, just a better serial access pattern.</div></div>
-<details class="explain"><summary>Explain simply: what is "thrashing"?</summary><div>
-<p>The cache is a small desk next to you; memory is a far bookshelf. When you fetch a book, the librarian brings the whole shelf section (a cache line). Reading row-first, you use every book in that section before needing another. Reading column-first, you need just one book from each section, so the desk fills up and old sections are thrown out before you use them. Constantly fetching and throwing away is thrashing.</p></div></details>
-<details class="explain"><summary>Explain simply: trace which memory cells each loop touches</summary><div>
-<p>First, the two words: the <b>cache</b> is a small, very fast memory next to the CPU; a <b>cache line</b> is a block of neighbouring memory cells that is copied into the cache together.</p>
-<p>Use a tiny 3 × 3 matrix. C++ stores it row by row, so its cells sit in memory positions 0 to 8:</p>
-<table class="data"><thead><tr><th></th><th>col 0</th><th>col 1</th><th>col 2</th></tr></thead><tbody>
-<tr><td>row 0</td><td>0</td><td>1</td><td>2</td></tr>
-<tr><td>row 1</td><td>3</td><td>4</td><td>5</td></tr>
-<tr><td>row 2</td><td>6</td><td>7</td><td>8</td></tr>
+for (int i = 0; i &lt; 1024; i++)
+    for (int j = 0; j &lt; 1024; j++)
+        matrix[i][j] = i + j;  // Accessing rows first</code></pre>
+<p>The slide's measured times are very different:</p>
+<table class="data"><thead><tr><th>Version</th><th>Access time</th></tr></thead><tbody>
+<tr><td><code>matrix[j][i]</code>, columns first</td><td>0.123456 seconds</td></tr>
+<tr><td><code>matrix[i][j]</code>, rows first</td><td>0.012345 seconds</td></tr>
 </tbody></table>
+<div class="math-line">$$ \frac{0.123456}{0.012345} \approx 10 $$</div>
+<p>The second version is about <b>10 times faster</b>, on the same single core. To see why, you need two facts:</p>
+<ol>
+<li>C++ stores a matrix in memory <b>row by row</b>: all of row 0, then all of row 1, and so on.</li>
+<li>Main memory is slow, so the CPU keeps copies of recently used data in the <b>cache</b>, a small and very fast memory next to it. It never copies just one number. It copies a whole block of neighbours, called a <b>cache line</b>. The cache is small, so a new line pushes an old one out.</li>
+</ol>
+<p>Try both loops on a tiny 3 × 3 matrix, where one cache line holds one row. The inner loop changes <code>j</code> fastest. Follow the big numbers 1, 2, 3 and so on:</p>
+<figure class="fig"><svg viewBox="0 0 570 258" width="570" role="img" aria-label="The nine cells of a 3 by 3 matrix in memory order, numbered by when the loop visits them. Rows first: 1 to 9 in order. Columns first: 1 4 7 2 5 8 3 6 9">
+<text x="10" y="16" text-anchor="start" font-size="13" font-weight="700" class="f-accent">matrix[i][j]: rows first</text>
+<rect x="10" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="10" y="46" width="54" height="34" rx="4" class="f-accent2" opacity=".2"/>
+<rect x="10" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="37" y="69" text-anchor="middle" font-size="16" font-weight="700">1</text>
+<text x="37" y="95" text-anchor="middle" font-size="11" class="t-muted">[0][0]</text>
+<rect x="68" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="68" y="46" width="54" height="34" rx="4" class="f-accent2" opacity=".2"/>
+<rect x="68" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="95" y="69" text-anchor="middle" font-size="16" font-weight="700">2</text>
+<text x="95" y="95" text-anchor="middle" font-size="11" class="t-muted">[0][1]</text>
+<rect x="126" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="126" y="46" width="54" height="34" rx="4" class="f-accent2" opacity=".2"/>
+<rect x="126" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="153" y="69" text-anchor="middle" font-size="16" font-weight="700">3</text>
+<text x="153" y="95" text-anchor="middle" font-size="11" class="t-muted">[0][2]</text>
+<rect x="198" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="198" y="46" width="54" height="34" rx="4" class="f-warn" opacity=".2"/>
+<rect x="198" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="225" y="69" text-anchor="middle" font-size="16" font-weight="700">4</text>
+<text x="225" y="95" text-anchor="middle" font-size="11" class="t-muted">[1][0]</text>
+<rect x="256" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="256" y="46" width="54" height="34" rx="4" class="f-warn" opacity=".2"/>
+<rect x="256" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="283" y="69" text-anchor="middle" font-size="16" font-weight="700">5</text>
+<text x="283" y="95" text-anchor="middle" font-size="11" class="t-muted">[1][1]</text>
+<rect x="314" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="314" y="46" width="54" height="34" rx="4" class="f-warn" opacity=".2"/>
+<rect x="314" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="341" y="69" text-anchor="middle" font-size="16" font-weight="700">6</text>
+<text x="341" y="95" text-anchor="middle" font-size="11" class="t-muted">[1][2]</text>
+<rect x="386" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="386" y="46" width="54" height="34" rx="4" class="f-accent" opacity=".2"/>
+<rect x="386" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="413" y="69" text-anchor="middle" font-size="16" font-weight="700">7</text>
+<text x="413" y="95" text-anchor="middle" font-size="11" class="t-muted">[2][0]</text>
+<rect x="444" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="444" y="46" width="54" height="34" rx="4" class="f-accent" opacity=".2"/>
+<rect x="444" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="471" y="69" text-anchor="middle" font-size="16" font-weight="700">8</text>
+<text x="471" y="95" text-anchor="middle" font-size="11" class="t-muted">[2][1]</text>
+<rect x="502" y="46" width="54" height="34" rx="4" class="f-card"/>
+<rect x="502" y="46" width="54" height="34" rx="4" class="f-accent" opacity=".2"/>
+<rect x="502" y="46" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="529" y="69" text-anchor="middle" font-size="16" font-weight="700">9</text>
+<text x="529" y="95" text-anchor="middle" font-size="11" class="t-muted">[2][2]</text>
+<text x="95" y="38" text-anchor="middle" font-size="12" font-weight="600">row 0</text>
+<text x="283" y="38" text-anchor="middle" font-size="12" font-weight="600">row 1</text>
+<text x="471" y="38" text-anchor="middle" font-size="12" font-weight="600">row 2</text>
+<text x="10" y="116" text-anchor="start" font-size="12">Always the next cell. Each row is copied once, then used 3 times: 3 slow copies.</text>
+<text x="10" y="150" text-anchor="start" font-size="13" font-weight="700" class="f-hot">matrix[j][i]: columns first</text>
+<rect x="10" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="10" y="180" width="54" height="34" rx="4" class="f-accent2" opacity=".2"/>
+<rect x="10" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="37" y="203" text-anchor="middle" font-size="16" font-weight="700">1</text>
+<text x="37" y="229" text-anchor="middle" font-size="11" class="t-muted">[0][0]</text>
+<rect x="68" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="68" y="180" width="54" height="34" rx="4" class="f-accent2" opacity=".2"/>
+<rect x="68" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="95" y="203" text-anchor="middle" font-size="16" font-weight="700">4</text>
+<text x="95" y="229" text-anchor="middle" font-size="11" class="t-muted">[0][1]</text>
+<rect x="126" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="126" y="180" width="54" height="34" rx="4" class="f-accent2" opacity=".2"/>
+<rect x="126" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="153" y="203" text-anchor="middle" font-size="16" font-weight="700">7</text>
+<text x="153" y="229" text-anchor="middle" font-size="11" class="t-muted">[0][2]</text>
+<rect x="198" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="198" y="180" width="54" height="34" rx="4" class="f-warn" opacity=".2"/>
+<rect x="198" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="225" y="203" text-anchor="middle" font-size="16" font-weight="700">2</text>
+<text x="225" y="229" text-anchor="middle" font-size="11" class="t-muted">[1][0]</text>
+<rect x="256" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="256" y="180" width="54" height="34" rx="4" class="f-warn" opacity=".2"/>
+<rect x="256" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="283" y="203" text-anchor="middle" font-size="16" font-weight="700">5</text>
+<text x="283" y="229" text-anchor="middle" font-size="11" class="t-muted">[1][1]</text>
+<rect x="314" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="314" y="180" width="54" height="34" rx="4" class="f-warn" opacity=".2"/>
+<rect x="314" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="341" y="203" text-anchor="middle" font-size="16" font-weight="700">8</text>
+<text x="341" y="229" text-anchor="middle" font-size="11" class="t-muted">[1][2]</text>
+<rect x="386" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="386" y="180" width="54" height="34" rx="4" class="f-accent" opacity=".2"/>
+<rect x="386" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="413" y="203" text-anchor="middle" font-size="16" font-weight="700">3</text>
+<text x="413" y="229" text-anchor="middle" font-size="11" class="t-muted">[2][0]</text>
+<rect x="444" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="444" y="180" width="54" height="34" rx="4" class="f-accent" opacity=".2"/>
+<rect x="444" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="471" y="203" text-anchor="middle" font-size="16" font-weight="700">6</text>
+<text x="471" y="229" text-anchor="middle" font-size="11" class="t-muted">[2][1]</text>
+<rect x="502" y="180" width="54" height="34" rx="4" class="f-card"/>
+<rect x="502" y="180" width="54" height="34" rx="4" class="f-accent" opacity=".2"/>
+<rect x="502" y="180" width="54" height="34" rx="4" fill="none" class="s-line"/>
+<text x="529" y="203" text-anchor="middle" font-size="16" font-weight="700">9</text>
+<text x="529" y="229" text-anchor="middle" font-size="11" class="t-muted">[2][2]</text>
+<text x="95" y="172" text-anchor="middle" font-size="12" font-weight="600">row 0</text>
+<text x="283" y="172" text-anchor="middle" font-size="12" font-weight="600">row 1</text>
+<text x="471" y="172" text-anchor="middle" font-size="12" font-weight="600">row 2</text>
+<text x="10" y="250" text-anchor="start" font-size="12">Jumps to another row every time. The needed row is never in the cache: 9 slow copies.</text>
+</svg><figcaption>The boxes show how the matrix lies in memory: row after row. The big number is when the loop visits that cell (1 = first). The cache here has room for 2 rows.</figcaption></figure>
+<p>In the second loop, a row is copied into the cache, used <b>once</b>, and pushed out before the loop comes back to it. Copying lines in and throwing them out again all the time is called <b>cache thrashing</b>. It often occurs due to <b>poor array access patterns</b>.</p>
+<p>Now do it yourself, one access at a time, with a 4 × 4 matrix:</p>
+<div class="lab" data-lab="cacheWalk"></div>
+<p>Complete code from the slide: <a href="https://onlinegdb.com/Swt1jE66D8">onlinegdb.com/Swt1jE66D8</a> (or use Coda Lab).</p>
+
+<h3 data-was="Approaches to the serial problem pp. 23–24|More problems with automatic conversion p. 28">From serial to parallel: rewrite it yourself or let a tool do it? <span class="src">pp. 24, 28</span></h3>
+<p>The serial code is fast now. To make it parallel, there are two approaches:</p>
+<ol>
+<li><b>Rewrite</b> the serial program so that it is parallel. A programmer does this.</li>
+<li>Write a <b>translation program</b> that automatically converts serial programs into parallel programs. This is <b>very difficult</b> to do, and <b>success has been limited</b>.</li>
+</ol>
+<p>Why is it so hard for a tool? Look at this loop that adds up an array:</p>
+<pre><code class="language-c">for (i = 0; i &lt; n; i++)
+    s = s + a[i];     // each step needs the s from the step before</code></pre>
+<p>Read line by line, every step must wait for the previous one, so there is nothing to split. A person sees the goal behind the code, the total, and changes the method: each core adds its own part of the array, and the partial sums are added at the end.</p>
+<p>The slides say it like this:</p>
 <ul>
-<li><code>matrix[i][j]</code> with <code>j</code> changing fastest visits positions <b>0, 1, 2, 3, 4, 5, 6, 7, 8</b>: always the next-door cell, which is already in the cache line just loaded.</li>
-<li><code>matrix[j][i]</code> with <code>j</code> changing fastest visits <b>0, 3, 6, 1, 4, 7, 2, 5, 8</b>: every step jumps a whole row. With 1024 columns each jump is 1024 ints, so almost every access needs a new cache line, and older lines get thrown out before they are used again.</li>
+<li>Some coding constructs (patterns in the code, such as simple loops) <b>can</b> be recognized by an automatic program generator and converted to a parallel construct.</li>
+<li>However, it is likely that the result will be a <b>very inefficient program</b>.</li>
+<li>Sometimes the best parallel solution is to step back and <b>devise an entirely new algorithm</b>.</li>
 </ul>
-<p><b>In exam words:</b> cache thrashing comes from <b>poor array access patterns</b>; in C++ accessing <b>rows first</b> (<code>matrix[i][j]</code>) is cache-friendly, columns first is cache-unfriendly (slide: 0.123456 s vs 0.012345 s).</p>
-</div></details>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>In C/C++, <code>matrix[i][j]</code> with <code>j</code> in the inner loop is the <b>friendly</b> one (rows first).</li>
-<li>Knuth's rule is not "never optimize": it is "don't optimize <b>prematurely</b>; profile and fix hotspots first".</li>
-<li>Automatic serial-to-parallel translation exists in limited form, but usually gives <b>inefficient</b> programs.</li></ul></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>T/F: "Automatic translation of serial to parallel programs has been very successful" (False). MCQ: "Which loop is cache-friendly?" (row-first <code>matrix[i][j]</code>), "What is the first step of Knuth's cycle?" (profile), "What are hotspots?"</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>Knuth's cycle:</b> profile, find the critical code, optimize, repeat. The first step is always <b>profile</b>.</li>
+<li><b>Hotspots</b> = critical parts of the code, where most of the run time is spent. They can be parallelizable or serial.</li>
+<li><b>Cache-friendly loop in C++:</b> <code>matrix[i][j]</code> with <code>j</code> in the inner loop (rows first).</li>
+<li><b>Automatic translation</b> of serial programs into parallel ones: very difficult, limited success, often very inefficient results.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>Knuth does not say "never optimize". He says: not too early, and not the parts that are not bottlenecks.</li>
+<li><code>matrix[j][i]</code> is only the bad one because <code>j</code> is the <b>inner</b> loop variable. The inner variable should be in the <b>last</b> bracket.</li></ul></div>

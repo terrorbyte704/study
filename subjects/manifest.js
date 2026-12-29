@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-28T17:12",
+ "built": "2026-12-29T10:39",
  "subjects": [
   {
    "id": "data-mining",
@@ -2309,7 +2309,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "a0447e10",
+     "v": "a9c71587",
      "subs": [
       {
        "id": "4.1",
@@ -2802,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "61b0bd11"
+ "v": "24b75f80"
 };
