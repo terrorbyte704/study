@@ -116,7 +116,22 @@
   }
   function highlight(el) {
     if (SH.quiz && SH.quiz.mountFills) SH.quiz.mountFills(el);
-    whenReady(() => window.hljs, () => $$("pre:not(.codefill) code", el).forEach((c) => { try { window.hljs.highlightElement(c); } catch (e) {} }));
+    whenReady(() => window.hljs, () => $$("pre:not(.codefill) code", el).forEach((c) => {
+      if (c.closest(".lab")) return colourLab(c);
+      try { window.hljs.highlightElement(c); } catch (e) {}
+    }));
+  }
+  /* Labs redraw their own HTML ("New numbers", "Check", "Step"), which throws the colours away: colour again after every redraw.
+     Code that a lab marks up itself (current line, blanks) is left alone. */
+  function colourLab(c) {
+    if (!window.hljs || [...c.children].some((k) => k.tagName !== "B") || (!c.children.length && c._coloured === c.textContent)) return;
+    c.removeAttribute("data-highlighted");
+    try { window.hljs.highlightElement(c); } catch (e) {}
+    c._coloured = c.textContent;
+  }
+  function keepColours(node) {
+    const mo = new MutationObserver(() => { $$("pre:not(.codefill) code", node).forEach(colourLab); mo.takeRecords(); });
+    mo.observe(node, { childList: true, subtree: true });
   }
   const labUtil = {
     tex: typeset,
@@ -130,7 +145,7 @@
       const name = node.getAttribute("data-lab");
       const fn = data && data.labs && data.labs[name];
       if (!fn) { node.innerHTML = `<div class="lab-error">Lab “${esc(name)}” is missing.</div>`; return; }
-      try { fn(node, labUtil); typeset(node); } catch (e) { node.innerHTML = `<div class="lab-error">Lab error: ${esc(e.message)}</div>`; console.error(e); }
+      try { fn(node, labUtil); typeset(node); keepColours(node); } catch (e) { node.innerHTML = `<div class="lab-error">Lab error: ${esc(e.message)}</div>`; console.error(e); }
     });
   }
   function enhance(el, data) {
