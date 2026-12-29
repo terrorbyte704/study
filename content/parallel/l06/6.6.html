@@ -36,6 +36,16 @@ printf("Final serial execution by master thread\n");         // serial</code></p
 <p>To count the lines, a serial <code>printf</code> prints once and a <code>printf</code> in a region prints once per thread. There are 4 serial lines, and regions with 3, 4 and 2 threads:</p>
 <div class="math-line">$$ 4 + 3 + 4 + 2 = 13 \text{ lines} $$</div>
 <p>Inside one region the thread numbers can appear in any order. But all lines of region 1 come before the first "Back to serial", because of the join.</p>
+<details class="explain"><summary>Explain simply: fork and join as a day in an office</summary><div>
+<p>A manager (the <b>master thread</b>) works alone. Then a big job arrives.</p>
+<ol>
+<li><b>Fork:</b> the manager calls 2 helpers. Now 3 people work, because the manager works too.</li>
+<li>Everybody does the job. They finish at different times.</li>
+<li><b>Join:</b> whoever is finished waits at the door until the last one is done.</li>
+<li>Only the manager goes back to the desk and continues alone.</li>
+</ol>
+<p>So <code>num_threads(3)</code> means 3 people <b>in total</b>, not 3 extra helpers. And "Back to serial" can never appear in the middle of the job, because the manager is one of the people waiting at the door.</p>
+</div></details>
 
 <h3>The rules of a parallel region <span class="src">pp. 40–41</span></h3>
 <ul>
@@ -48,8 +58,7 @@ printf("Final serial execution by master thread\n");         // serial</code></p
 </ul>
 
 <h3 data-was="Thread pool pp. 42–44">Why keep the workers? The thread pool <span class="src">pp. 42–44</span></h3>
-<p>Creating a thread and destroying it takes time. Suppose it costs 50 microseconds, and a program has 1,000 parallel regions with 4 threads. Creating new threads every time would waste 1000 × 4 × 50 = 200,000 microseconds, or 0.2 seconds. Creating 4 threads once costs only 200 microseconds.</p>
-<p>So OpenMP uses a <b>thread pool</b>: a group of threads that are <b>created once and reused multiple times</b> during the execution of a program. Follow one task through the figure, from step 1 to step 4:</p>
+<p>Creating a thread and destroying it takes time. Paying this price again for every parallel region would be a waste. So OpenMP uses a <b>thread pool</b>: a group of threads that are <b>created once and reused multiple times</b> during the execution of a program. Follow one task through the figure, from step 1 to step 4:</p>
 <figure class="fig"><svg viewBox="0 0 700 190" width="700" role="img" aria-label="Tasks wait in a queue, a free thread of the pool takes one, executes it, puts it in completed, and is free again">
 <g font-size="12">
 <text x="10" y="34" font-weight="700">1. Task queue</text>
@@ -77,8 +86,28 @@ printf("Final serial execution by master thread\n");         // serial</code></p
     printf("Thread %d is executing another task\n", thread_id);
 }</code></pre>
 <p>It prints 4 + 4 = 8 lines, but only 4 threads were created. So the full cost of thread creation and destruction is <b>not incurred for each parallel region</b>.</p>
+<details class="explain"><summary>Explain simply: how much time does a pool save?</summary><div>
+<p>A taxi company keeps its cars. It does not buy a new car for every trip and throw it away afterwards.</p>
+<p>Say creating and destroying one thread costs 50 microseconds. A program has 1,000 parallel regions with 4 threads each:</p>
+<ul>
+<li>New threads every time:
+<div class="math-line">$$ 1000 \times 4 \times 50 = 200{,}000 \ \mu s = 0.2 \text{ s} $$</div></li>
+<li>A pool, created once:
+<div class="math-line">$$ 4 \times 50 = 200 \ \mu s $$</div></li>
+</ul>
+<p>Between two regions the threads are like taxis at the taxi stand. They are not working, but they are ready, so the next region can begin almost at once.</p>
+</div></details>
 <h4>Why not make the pool very big?</h4>
 <p><b>Excess threads can degrade performance.</b> A CPU can only run a limited number of threads at the same moment. If there are more threads than available cores, the CPU must stop one thread and run another, which is called a <b>context switch</b>. Each time it must <b>save</b> the state of the first thread (where it was, what values it had) and <b>restore</b> the state of the second. This costs <b>time and memory</b> and does no useful work.</p>
+<details class="explain"><summary>Explain simply: what is saved and restored in a context switch?</summary><div>
+<p>One cook makes two dishes, but there is only one stove. Before changing to the second dish, the cook writes down: "Soup, step 4, salt is already in." Then they take out the notes for the second dish and read where they stopped.</p>
+<p>The notes are the <b>state</b> of the thread. Writing and reading them takes time, and in this time no food gets cooked.</p>
+<ul>
+<li>4 threads on 4 cores: every cook has one dish and needs no notes.</li>
+<li>8 threads on 4 cores: every cook has two dishes and changes all the time.</li>
+</ul>
+<p>The amount of cooking is the same in both cases. The second kitchen only has more note-taking.</p>
+</div></details>
 
 <h3 data-was="Nested parallelism pp. 45–46">A region inside a region: nested parallelism <span class="src">pp. 45–47</span></h3>
 <p>What happens if a thread that is already in a team reaches another <code>parallel</code> line?</p>
@@ -110,6 +139,22 @@ Outer thread: 1
  Inner thread: 1 (from outer thread 1)</code></pre>
 <p>This is the slide's output. In another run the lines of the two outer threads can be mixed. The count stays the same: 2 outer lines and 2 × 2 = 4 inner lines, 6 in total. In general, multiply: <b>outer threads × inner threads</b>. With 3 outer and 2 inner threads you get 3 × 2 = 6 inner lines. The inner numbers <b>restart at 0</b> in each inner team.</p>
 <p>Without <code>omp_set_nested(1)</code>, nesting may be switched off. Then each outer thread runs the inner region alone.</p>
+<details class="explain"><summary>Explain simply: count the lines for 3 outer and 2 inner threads</summary><div>
+<p>Three team leaders arrive. Each one calls their own team of 2, and the leader is one of the two.</p>
+<pre><code class="language-c">omp_set_nested(1);
+#pragma omp parallel num_threads(3)
+{
+    printf("Outer\n");
+    #pragma omp parallel num_threads(2)
+    printf(" Inner\n");
+}</code></pre>
+<table class="data"><thead><tr><th>Line</th><th>Nesting on</th><th>Nesting off</th></tr></thead><tbody>
+<tr><td>Outer</td><td>3</td><td>3</td></tr>
+<tr><td>Inner</td><td>3 × 2 = 6</td><td>3 × 1 = 3</td></tr>
+<tr><td>Total</td><td>9</td><td>6</td></tr>
+</tbody></table>
+<p>Each team counts its own people from 0. So there are three threads with inner number 0, one in each team. To know exactly which thread is speaking, you need both numbers, the outer and the inner one.</p>
+</div></details>
 <p>The slide's wording: with nested parallelism, <b>threads created in a parallel region can further spawn more threads</b>, leading to parallel regions within other parallel regions. It gives <b>more control over the thread hierarchy</b> and <b>finer granularity</b> in dividing tasks, and the nesting complication is handled at compile-time. Its advantages:</p>
 <ul>
 <li>Better control of complex algorithms that need <b>multiple levels</b> of parallelization, such as matrix multiplication and divide-and-conquer.</li>
@@ -124,6 +169,15 @@ Outer thread: 1
 <li>More levels mean <b>more frequent joins</b>, and at every join threads wait. This can slow the program down.</li>
 <li>Use nested parallelism <b>only when necessary</b>, when a task inside a parallel region really needs further parallelization.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why do more helpers make it slower?</summary><div>
+<p>One cook in a small kitchen is slow. Three are faster. With twenty cooks, they stand in front of the fridge, bump into each other and wait for a free knife.</p>
+<table class="data"><thead><tr><th>On 8 cores</th><th>Threads per core</th><th>What happens</th></tr></thead><tbody>
+<tr><td>8 threads</td><td>1</td><td>every thread has its own core</td></tr>
+<tr><td>16 threads</td><td>2</td><td>the cores switch between two threads</td></tr>
+<tr><td>8 × 8 = 64 threads</td><td>8</td><td>a lot of switching, and all want the same memory</td></tr>
+</tbody></table>
+<p>The machine did not get more cores, so it cannot do more work at the same moment. After about one thread per logical processor, new threads bring almost only extra organisation.</p>
+</div></details>
 <p>Good use cases:</p>
 <ul>
 <li><b>Matrix multiplication</b>: rows in parallel, and within each thread the element-wise multiplication in parallel.</li>

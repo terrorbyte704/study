@@ -46,6 +46,15 @@
 <tr><td>Do the others wait?</td><td><b>Yes</b>, until the block is finished</td><td><b>No</b>, there is no synchronization</td></tr>
 <tr><td>How often does it run?</td><td>once</td><td>once</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: single and master in a classroom</summary><div>
+<p><b>single:</b> the teacher says "Somebody please hand out the exam papers." Any student can do it, usually the one who gets up first. Nobody can start before the papers are there, so everybody waits.</p>
+<p><b>master:</b> the teacher says "Student number 0, please write the date on the board." It must be this one student. The others keep working, because they do not need the date.</p>
+<p>Do not mix up two questions: <b>who</b> does it, and <b>who waits</b>.</p>
+<ul>
+<li>With single, "who" is open, but the waiting is strict.</li>
+<li>With master, "who" is strict, but there is no waiting.</li>
+</ul>
+</div></details>
 
 <h3 data-was="Example: single vs master output p. 31">Reading a real output <span class="src">p. 31</span></h3>
 <p>The slide's program prints a line at each of the four points:</p>
@@ -81,6 +90,21 @@ Thread 5 is processing</code></pre>
 <li><b>(c)</b> The master line always says Thread 0. Other threads were already processing before it, which is allowed, because nobody waits for master.</li>
 <li><b>(d)</b> Thread 0 processes only after its own master line. <b>Inside one thread the order of the code never changes.</b></li>
 </ul>
+<details class="explain"><summary>Explain simply: how do I check whether an output is possible?</summary><div>
+<p>Use 3 threads and ask these questions in order. Stop at the first "no":</p>
+<ol>
+<li>Are there 3 preprocessing lines, 3 processing lines, 1 single line and 1 master line?</li>
+<li>Does the master line say Thread 0?</li>
+<li>Are all processing lines <b>below</b> the single line and below all preprocessing lines?</li>
+<li>Is Thread 0's processing line below the master line?</li>
+</ol>
+<table class="data"><thead><tr><th>Somebody claims</th><th>Possible?</th></tr></thead><tbody>
+<tr><td>Master thread (Thread 2) is notifying ...</td><td>No, question 2</td></tr>
+<tr><td>Thread 1 is processing, and later the single line</td><td>No, question 3</td></tr>
+<tr><td>Thread 2 is processing, and later the master line</td><td>Yes, nobody waits for master</td></tr>
+</tbody></table>
+<p>If all answers are yes, the output is possible, even if it looks strange.</p>
+</div></details>
 
 <h3 data-was="Work sharing: sections p. 27">Different jobs for different threads: <code>sections</code> <span class="src">p. 27</span></h3>
 <p>So far all threads did the same work. Now look at these three lines:</p>
@@ -97,6 +121,19 @@ if (answer1 != answer2) { ... }</code></pre>
 }
 if (answer1 != answer2) { ... }        // after both are finished</code></pre>
 <p>Each section is executed <b>once</b>, by one thread of the team. With 4 threads and 2 sections, two threads have nothing to do here. Directives that divide work among the threads like this are called <b>work-sharing constructs</b>. The <code>sections</code> block must be inside a parallel region, otherwise there is only one thread to do both jobs. Complete code: <a href="https://onlinegdb.com/rmVJkg1nL">https://onlinegdb.com/rmVJkg1nL</a></p>
+<details class="explain"><summary>Explain simply: parallel or sections, who does what?</summary><div>
+<p>A family comes home, and there are two errands: go to the bank and go to the supermarket.</p>
+<ul>
+<li>A normal <b>parallel</b> block says "everybody does the whole list". Four people go to the bank, and all four go to the supermarket too.</li>
+<li><b>sections</b> says "here are separate errands, each one needs one person". One goes to the bank, another to the supermarket, and the other two stay at home.</li>
+</ul>
+<p>Count the prints with a team of 4 threads:</p>
+<table class="data"><thead><tr><th>Code</th><th>Lines printed</th></tr></thead><tbody>
+<tr><td>one <code>printf</code> directly in the parallel block</td><td>4</td></tr>
+<tr><td>two sections with one <code>printf</code> each</td><td>2</td></tr>
+</tbody></table>
+<p>The time is decided by the longer errand. If the bank takes 10 minutes and the supermarket 30, the family is done after 30 minutes, not 40.</p>
+</div></details>
 
 <h3 data-was="Controlling granularity: if and num_threads p. 28|Camel variants: who decides the number of threads? (past quizzes)">Choosing the team size: <code>num_threads</code> and <code>if</code> <span class="src">p. 28</span></h3>
 <p>Two clauses on the <code>parallel</code> line control how many threads the region gets:</p>
@@ -111,6 +148,15 @@ if (answer1 != answer2) { ... }        // after both are finished</code></pre>
 <li>If not, was <code>omp_set_num_threads(n)</code> called before? Then it is n.</li>
 <li>If not, it is the default, one thread per available core.</li>
 </ol>
+<details class="explain"><summary>Explain simply: why would I ever switch parallelism off?</summary><div>
+<p>You have to move three chairs. Calling four friends and waiting for them takes longer than carrying the chairs yourself. For a whole house, the call is worth it.</p>
+<p>Say starting the team costs 50 microseconds, and each item needs 1 microsecond of work:</p>
+<table class="data"><thead><tr><th>n</th><th>Alone</th><th>With 4 threads</th><th>Better</th></tr></thead><tbody>
+<tr><td>4</td><td>4</td><td>50 + 1 = 51</td><td>alone</td></tr>
+<tr><td>1000</td><td>1000</td><td>50 + 250 = 300</td><td>the team</td></tr>
+</tbody></table>
+<p>With <code>if(...)</code> the program decides by itself each time it runs. In a real program you would choose a bigger limit than 5. The slide uses a small number only to show how to write it.</p>
+</div></details>
 
 <h3 data-was="Output tracing with num_threads and single (past final)">The camel question: which output is possible? (past final)</h3>
 <pre><code class="language-c">printf("This ");
@@ -135,6 +181,16 @@ printf("a hump");</code></pre>
 <li>"This has camel <b>a hump</b> has camel": "a hump" comes after the end of the block, when both threads are done.</li>
 <li>"… a hump <b>a hump</b>": single runs it once.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how do two threads mix their words?</summary><div>
+<p>Two people each read the same two cards aloud: first "has", then "camel". Each one keeps the order of their own cards, but they do not listen to each other. Call them A and B:</p>
+<table class="data"><thead><tr><th>Who speaks</th><th>You hear</th></tr></thead><tbody>
+<tr><td>A, A, B, B</td><td>has camel has camel</td></tr>
+<tr><td>A, B, A, B</td><td>has has camel camel</td></tr>
+<tr><td>A, B, B, A</td><td>has has camel camel</td></tr>
+</tbody></table>
+<p>If B starts first, you hear the same two results. So there are only two possible texts for this block.</p>
+<p>To test an option in the exam, read it from left to right and count. At no point may there be more "camel" than "has". In "camel has ..." the count is 1 to 0 at the very first word, so it is impossible.</p>
+</div></details>
 <p>The quizzes changed the number of threads. Two versions from Quiz 2 (2022-23):</p>
 <div class="grid two">
 <div class="tile"><h4>Morning version</h4>

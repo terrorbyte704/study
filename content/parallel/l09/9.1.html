@@ -25,6 +25,12 @@ int main(void) {
 <tr><td>after the loop</td><td>0x65FE3C</td><td><b>3</b></td><td></td></tr>
 </tbody></table>
 <p>The address is <b>the same everywhere</b>. So there is only one <code>var</code>, and all threads use it: <code>var</code> is <b>shared</b>. The value changes because each thread overwrites what the one before it wrote.</p>
+<details class="explain"><summary>Explain simply: what does the address tell me?</summary><div>
+<p>An address in memory is like the address of a house. If two people tell you that they live at 12 Green Street, they live in the <b>same</b> house. If one of them paints the kitchen blue, the other one sees a blue kitchen.</p>
+<p>All four threads print <code>0x65FE3C</code>. So they are all in the same house: there is only one <code>var</code>. When thread 0 writes 0 into it, thread 2 then finds 0 there and not 100.</p>
+<p>In 9.2 you will see threads that print <b>different</b> addresses for a variable with the same name. That is like two people called Ali in two different houses. What one Ali does in his kitchen changes nothing for the other.</p>
+<p>The strange number itself is not important, and it will be different on your computer. Only compare: same or different?</p>
+</div></details>
 <p>In another run the threads may come in another order, and then another thread writes last (T0 = thread 0, and so on):</p>
 <figure class="fig"><svg viewBox="0 0 600 175" width="600" role="img" aria-label="Four threads all write to the one shared variable var; the last write stays">
 <g font-size="12">
@@ -52,6 +58,14 @@ for (int i = 0; i &lt; n; i++) {
 <tr><td>declared <b>inside</b> the region (in the loop or a block)</td><td><b>private</b>: each thread has its own copy</td><td><code>b</code></td></tr>
 <tr><td>the index of the parallel loop</td><td><b>private</b></td><td><code>i</code></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: why does the place of the declaration matter?</summary><div>
+<p>Think about <b>when</b> the variable is created.</p>
+<ul>
+<li><code>n</code> and <code>a</code> are created while there is still only one thread. So only one of each is made. When the team starts, the threads find them already there, like a whiteboard on the office wall. Everybody uses the same one: <b>shared</b>.</li>
+<li><code>int b</code> is a line <b>inside</b> the loop. Every thread runs this line itself, so every thread makes its own <code>b</code>, like a personal notepad: <b>private</b>.</li>
+</ul>
+<p>With 4 threads there is one <code>n</code>, one <code>a</code>, and four different <code>b</code>s in memory. And <code>i</code>? Every thread must count its own iterations, so OpenMP gives each one its own <code>i</code>, wherever it was declared.</p>
+</div></details>
 <p>These are the <b>implicit</b> data-sharing rules: they apply without you writing anything. Two warnings come with shared variables:</p>
 <ul>
 <li>OpenMP <b>does not prevent data races</b> between shared variables. Avoiding them is the <b>programmer's responsibility</b>.</li>
@@ -73,7 +87,17 @@ printf("%d", v);            // what are the potential values of v?</code></pre>
 <li><b>What does each thread write last?</b> Inside one thread the iterations run in order. Thread 0 writes 0, 1, 2, 3, 4, 5, so its last write is <b>5</b>. For thread 1 it is <b>11</b>, and for thread 2 it is <b>15</b>.</li>
 <li><b>Which thread is the last of all?</b> Nobody knows. It can be any of the three.</li></ol>
 <div class="verdict">Potential values of v: 5, 11 or 15</div></div>
-<p>A value such as 9 is impossible at the end: thread 1 always writes 10 and 11 after it. The photo shows this demo in class. Look at the ends of the two runs: the first ends with <b>v = 11</b>, the second with <b>v = 5</b>.</p>
+<p>A value such as 9 is impossible at the end: thread 1 always writes 10 and 11 after it.</p>
+<details class="explain"><summary>Explain simply: why only three values? Look at a timeline</summary><div>
+<p>Three people write numbers on one board. Each new number wipes out the old one. Every person has a list and works through it from start to end:</p>
+<table class="data"><thead><tr><th>Thread</th><th>Writes in this order</th><th>Leaves the board</th></tr></thead><tbody>
+<tr><td>2</td><td>12, 13, 14, <b>15</b></td><td>first (shortest list)</td></tr>
+<tr><td>0</td><td>0, 1, 2, 3, 4, <b>5</b></td><td>second</td></tr>
+<tr><td>1</td><td>6, 7, 8, 9, 10, <b>11</b></td><td>last</td></tr></tbody></table>
+<p>In this run the board shows <b>11</b>, because thread 1 was the last to leave. If thread 0 leaves last, it shows 5. If thread 2 leaves last, it shows 15.</p>
+<p>Whoever leaves last has just written the <b>last number of their own list</b>. So only the ends of the lists can stay on the board. That is why you look for each thread's last iteration.</p>
+</div></details>
+<p>The photo shows this demo in class. Look at the ends of the two runs: the first ends with <b>v = 11</b>, the second with <b>v = 5</b>.</p>
 <figure class="fig"><img src="img/class-demo-static6.jpg" alt="Photo of the in-class demo projected on screen: the OpenMP code with omp_set_num_threads(3), #pragma omp parallel, #pragma omp for schedule(static, 6) over i = 0 to 15 printing thread and iteration and setting v = i, and the terminal output of two runs: the first ends with v = 11, the second run lists thread 0 iterations 0 to 5, thread 1 iterations 6 to 11, thread 2 iterations 12 to 15 interleaved, and ends with v = 5 circled; the caption asks What are the potential v values?"><figcaption>The in-class demo behind the past-final question.</figcaption></figure>
 <div class="lab" data-lab="lastwrite"></div>
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>

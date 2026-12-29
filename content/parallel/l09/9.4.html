@@ -14,6 +14,15 @@ printf("Final value of b: %d\n", b);   // may produce unpredictable results</cod
 <li><b><code>b</code> is shared.</b> It is declared outside the region, so OpenMP makes it shared without telling you. All threads update it at the same time, which is a <b>race condition</b>: some additions get lost.</li>
 </ul>
 <p>The second bug happened because the programmer never decided whether <code>b</code> is shared or private. OpenMP decided silently.</p>
+<details class="explain"><summary>Explain simply: look at the two bugs one at a time</summary><div>
+<p><b>Bug 1, no starting value.</b> You count people entering a room with a clicker, but you forget to set it to 0 first. It shows 1000 from yesterday. You count 95 people perfectly, and it says 1095.</p>
+<p><b>Bug 2, the race.</b> Now set it to 0, but two people press the same clicker at the same time. Some clicks are lost. In code, with <code>b</code> at 50:</p>
+<table class="data"><thead><tr><th>Step</th><th>Thread 0 (<code>i = 2</code>)</th><th>Thread 1 (<code>i = 7</code>)</th><th>b</th></tr></thead><tbody>
+<tr><td>1</td><td>reads 50</td><td>reads 50</td><td>50</td></tr>
+<tr><td>2</td><td>writes 50 + 7</td><td></td><td>57</td></tr>
+<tr><td>3</td><td></td><td>writes 50 + 12</td><td>62, not 69</td></tr></tbody></table>
+<p>Each bug alone is enough to give a wrong result. So the fix needs two changes: <code>int b = 0;</code> and <code>reduction(+:b)</code>.</p>
+</div></details>
 
 <h3 data-was="The default(none) clause p. 13"><code>default(none)</code>: no silent decisions <span class="src">pp. 13–14</span></h3>
 <p>Add one clause and OpenMP stops deciding for you:</p>
@@ -41,6 +50,14 @@ printf("Final value of b: %d\n", b);</code></pre>
 <li><b>Reduce bugs</b>: nothing is shared by accident</li>
 <li><b>Improve code clarity</b>: the pragma shows the role of every variable</li>
 </ol>
+<details class="explain"><summary>Explain simply: why would I want the compiler to complain?</summary><div>
+<p>At an airport every bag needs a label. A bag without a label is stopped at the desk, <b>before</b> the flight. That is annoying for a minute, but it is much better than losing the bag.</p>
+<p>Without <code>default(none)</code>, OpenMP takes a bag with no label and puts it on the "shared" belt without telling you. The program runs, the result is sometimes wrong, and you search for hours.</p>
+<p>With <code>default(none)</code>, you forget <code>b</code>, and the compiler stops with a message like this:</p>
+<pre><code>error: 'b' not specified in enclosing 'parallel'</code></pre>
+<p>Now you know in one second which variable you forgot. The clause itself does not make the code safe. You could still write <code>shared(b)</code> and have a race. It only makes sure that <b>you</b> made the decision.</p>
+</div></details>
+
 
 <h3 data-was="default(none) with const variables p. 15">Constant variables are a special case <span class="src">p. 15</span></h3>
 <p>A race needs somebody who <b>writes</b>. A <code>const</code> variable can never be changed after its declaration, so all threads can read it at the same time without danger:</p>
@@ -68,6 +85,14 @@ for (int i = 0; i &lt; n; i++) {
 <li>So you may <b>omit const variables from the <code>shared</code> clause</b>: their attribute is determined automatically. The code is simpler, and <code>default(none)</code> still checks all other variables.</li>
 <li><code>b</code> is not listed because it is declared <b>inside</b> the loop, so it is private anyway. The loop index <code>i</code> is private too.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why is a shared constant never dangerous?</summary><div>
+<p>A <code>const</code> variable is like a sign on the wall that says "7". Forty people can read it at the same time, and nobody can change it. There is nothing to fight about.</p>
+<pre><code class="language-c">const int a = 7;
+a = 8;            // compile error: a cannot be changed
+int b = a + i;    // reading is always safe</code></pre>
+<p>Remember what a race needs: at least one thread that <b>writes</b>. The compiler does not allow any write to <code>a</code>, so no race on <code>a</code> is possible.</p>
+<p>Would private copies help? Each of the 8 threads would get its own sign, and all 8 signs would say 7. That only costs memory. So everybody reads the same sign, and there is nothing for you to decide.</p>
+</div></details>
 <p>The picture shows the questions to ask for each variable that you use in the region:</p>
 <figure class="fig"><svg viewBox="0 0 660 160" width="660" role="img" aria-label="Under default(none): loop index or declared inside the region means private automatically; const means shared automatically; everything else must be listed">
 <g font-size="12">

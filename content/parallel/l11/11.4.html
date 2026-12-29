@@ -9,6 +9,11 @@
 <p>The slide's example: a computer performs 2.1 GFLOPS and consumes 1 watt.</p>
 <div class="math-line">$$ \frac{2.1 \text{ GFLOPS}}{1 \text{ W}} = 2.1 \text{ GFLOPS/W} $$</div>
 <p>Read it as: the system delivers <b>2.1 billion floating-point operations per second for every watt</b> of power it uses.</p>
+<details class="explain"><summary>Explain simply: performance per watt is like kilometres per litre</summary><div>
+<p>A sports car is fast but drinks a lot of fuel. A small car is slower but drives many more kilometres with each litre. If you pay for the fuel yourself, "how fast?" is not your only question. You also ask "how far do I get per litre?".</p>
+<p>For a computer, the electricity is the fuel. The calculations per second are the speed. FLOPS per watt tells you how much speed you get from each unit of power.</p>
+<p>Same speed with half the power means the performance per watt <b>doubles</b>. Twice the speed with three times the power means it gets <b>worse</b>, although the machine is faster.</p>
+</div></details>
 <p><b>Why does anyone care?</b> As computers get more powerful, they use more electricity. For a supercomputer the <b>power bill</b> is a big concern, so making systems <b>energy-efficient</b> is a top priority for researchers. The slides give two examples:</p>
 <ul>
 <li>The <b>Titan</b> supercomputer needs <b>8.2 megawatts</b> to operate (8.2 million watts). That is a lot of energy, but Titan still offers a relatively high amount of computing power per watt.</li>
@@ -25,6 +30,15 @@
 </ul>
 <p>That 80 GB/s is the <b>memory bandwidth</b>: the <b>rate at which data can move between the processor (CPU or GPU) and main memory (RAM)</b>. It tells you how fast the computer can read from or write to its memory. It is usually measured in <b>gigabytes per second (GB/s)</b>.</p>
 <p>Parallel programs split the job into many small tasks that all access memory often. So if a program cannot make full use of the memory bandwidth, then <b>no matter how many cores you have, the system will be slower</b>.</p>
+<details class="explain"><summary>Explain simply: why do extra cores not help when the data is too slow?</summary><div>
+<p>A bakery gets its flour from one truck. The truck brings 80 bags per hour, and each baker uses 10 bags per hour.</p>
+<ul>
+<li>With 8 bakers, every bag that arrives is used at once.</li>
+<li>With 16 bakers, still only 80 bags arrive. Each baker gets 5 bags, works half an hour, and waits half an hour.</li>
+</ul>
+<p>The number of breads per hour is the same in both cases. Hiring bakers was the wrong investment. A bigger truck would have helped.</p>
+<p>The bakers are the cores, the flour is the data, and the truck is the memory bandwidth.</p>
+</div></details>
 <p><b>How much of the bandwidth does your program really use?</b> The hardware may allow 250 GB/s, while your program only reaches 200 GB/s in practice. Divide what you get by what is possible: 200 / 250 = 0.8, so you use 80% of it. This share is the <b>efficiency of memory usage</b>:</p>
 <div class="formula">$$B_c = \frac{B_e}{B_h}$$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
@@ -32,11 +46,29 @@
 <tr><td>$B_h$</td><td>GB/s</td><td>Maximum <b>hardware</b> bandwidth: what the system could achieve</td></tr>
 <tr><td>$B_c$</td><td>0 to 1</td><td>Efficiency of memory usage. Closer to 1 is better. $B_c = 1$ means the system <b>fully uses</b> its memory bandwidth</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: what do the three B letters mean?</summary><div>
+<p>Think of an internet contract. The company promises <b>up to</b> 250 megabits per second. You test your connection at home and get 200.</p>
+<ul>
+<li>250 is what the line <b>could</b> do: that is $B_h$ (h for hardware).</li>
+<li>200 is what you <b>really</b> get in your experiment: that is $B_e$ (e for experimental).</li>
+<li>200 / 250 = 0.8 is how much of the promise you use: that is $B_c$.</li>
+</ul>
+<p>You can never get more than the line can carry, so the result is never above 1. If you get 2.0, you put the numbers the wrong way round.</p>
+</div></details>
 <p><b>CPUs and GPUs differ a lot here.</b> A GPU (graphics processor) has very many small cores that run large parallel tasks, so it is built with a much wider connection to memory. But that full speed is harder to reach, because it depends on how your data is organised:</p>
 <ul>
 <li>Data must be <b>aligned properly</b>. Memory is delivered in blocks of a fixed size, and "aligned" means your data starts where a block starts, so no block is fetched for nothing.</li>
 <li><b>Irregular access patterns</b> (jumping around in memory) or <b>varying chunk sizes</b> (pieces of different sizes) reduce the efficiency.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why does the position of the data matter?</summary><div>
+<p>Suppose memory always delivers whole boxes of 8 numbers: numbers 0 to 7, then 8 to 15, and so on. You need 8 numbers:</p>
+<table class="data"><thead><tr><th>Which numbers you need</th><th>Boxes delivered</th><th>Useful part</th></tr></thead><tbody>
+<tr><td>0 to 7 (starts where a box starts: aligned)</td><td>1</td><td>8 of 8</td></tr>
+<tr><td>4 to 11 (starts in the middle: not aligned)</td><td>2</td><td>8 of 16</td></tr>
+<tr><td>0, 8, 16, 24, 32, 40, 48, 56 (jumping around)</td><td>8</td><td>8 of 64</td></tr>
+</tbody></table>
+<p>You always get your 8 numbers. But in the last case the memory moved 64 numbers, and 56 of them were not needed. The hardware was busy, and your program still got its data slowly.</p>
+</div></details>
 <table class="compare"><thead><tr><th></th><th>High-end CPU</th><th>High-end GPU</th></tr></thead><tbody>
 <tr><td>Memory bandwidth</td><td><b>40 to 80 GB/s</b></td><td><b>200 to 300 GB/s</b></td></tr>
 <tr><td>Why</td><td>not built mainly for large parallel tasks</td><td>handles large, parallel tasks better, so it needs more data per second</td></tr>

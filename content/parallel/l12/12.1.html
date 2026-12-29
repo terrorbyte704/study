@@ -16,6 +16,18 @@
 </tbody></table>
 <div class="math-line">$$ 2 \times 8 \times 3{,}000{,}000{,}000 \times 8 = 384{,}000{,}000{,}000 = 384\ \text{GFLOPS} $$</div>
 <p>The number of cores and the clock speed are easy to find. The <b>FLOPs per cycle</b> depend on the CPU architecture (the design of the processor). Around 8 is common for SandyBridge and IvyBridge processors, but always check with the manufacturer, because it changes the result a lot.</p>
+<details class="explain"><summary>Explain simply: the peak formula as a bakery chain</summary><div>
+<p>How many loaves can a bakery chain bake per hour?</p>
+<ul>
+<li>It has 2 shops (sockets).</li>
+<li>Each shop has 8 ovens (cores per socket).</li>
+<li>Each oven bakes 3 times per hour (clock).</li>
+<li>8 loaves fit into an oven each time (FLOPs per cycle).</li>
+</ul>
+<div class="math-line">$$ 2 \times 8 \times 3 \times 8 = 384 \text{ loaves} $$</div>
+<p>The computer has the same four numbers. The only difference is that its ovens bake 3 <b>billion</b> times per second, so the answer is 384 billion.</p>
+<p>It is a peak because it assumes that every oven is full every time. If you double any one of the four numbers, the peak doubles too.</p>
+</div></details>
 <div class="lab" data-lab="peakFlops"></div>
 
 <h3 data-was="The FLOPS unit ladder pp. 5, 21">Giga, tera, peta, exa <span class="src">pp. 5, 21</span></h3>
@@ -26,6 +38,16 @@
 <tr><td>1 PetaFLOPS (PFLOPS)</td><td>one quadrillion, $10^{15}$</td><td>1,000 TFLOPS</td><td>31,688,765 years</td></tr>
 <tr><td>1 ExaFLOPS (EFLOPS)</td><td>one quintillion, $10^{18}$</td><td>1,000 PFLOPS</td><td>31,688,765,000 years</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: where do the 31.69 years come from?</summary><div>
+<p>One billion calculations at one per second take one billion seconds. How long is that?</p>
+<ul>
+<li>One day has 24 × 60 × 60 = 86,400 seconds.</li>
+<li>One year has about 365.25 × 86,400 = 31.56 million seconds.</li>
+</ul>
+<div class="math-line">$$ \frac{1{,}000{,}000{,}000}{31{,}557{,}600} = 31.69 \text{ years} $$</div>
+<p>So a machine with 1 GFLOPS does in <b>one second</b> what would take you almost 32 years without sleeping.</p>
+<p>The next unit is 1,000 times larger, so the years are 1,000 times larger too. You do not need to memorise the years. Memorise the steps: giga, tera, peta, exa, each times 1,000.</p>
+</div></details>
 
 <h3 data-was="Computational efficiency $F_c$ pp. 3–4|computational efficiency fcf cfc pp 3 4">How much of that speed does your program use? <span class="src">pp. 3–4</span></h3>
 <p>A supercomputer has a peak of 1 petaFLOPS, which is 1,000 teraFLOPS. You run your program on it and measure only 500 teraFLOPS. So you use 500 / 1000 = 0.5, or half of what the machine could do. This share is called the <b>computational efficiency</b>:</p>
@@ -45,6 +67,12 @@
 <li>$F_c = 1$ means <b>maximum hardware utilization</b>, the ideal case. A program can never go above the peak, so $F_c$ is never more than 1.</li>
 <li>$F_c$ below 1 means there is some <b>performance overhead or inefficiency</b>, so there is room to optimise the algorithm or the system configuration.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why can $F_c$ never be more than 1?</summary><div>
+<p>A car has a top speed of 200 km/h. You measure your average on a real trip: 100 km/h.</p>
+<div class="math-line">$$ \frac{100}{200} = 0.5 $$</div>
+<p>You used half of what the car can do. There were traffic lights, curves and other cars. For a program, the "traffic lights" are waiting for data from memory, or cores that have nothing to do.</p>
+<p>Can you get more than 1? Only if you drive faster than the top speed, which is impossible. So if you calculate 2 instead of 0.5, you divided the wrong way round. What you <b>measured</b> is always on top.</p>
+</div></details>
 <div class="lab" data-lab="fcEff"></div>
 
 <h3 data-was="The exascale race pp. 5–6">The race to exascale <span class="src">pp. 5–6</span></h3>
@@ -53,6 +81,14 @@
 <li><b>Folding@home</b> broke the exascale barrier first, in <b>2020</b>. But it is a <b>distributed</b> project: very many home computers working together over the internet (<a href="https://www.sciencealert.com/so-many-people-are-running-folding-home-that-it-s-created-the-world-s-biggest-supercomputer">ScienceAlert</a>).</li>
 <li><b>Frontier</b> is the first <b>standalone</b> machine (one supercomputer in one place) to do it. It was built at <b>Oak Ridge National Laboratory</b> in Tennessee and reached <b>1.1 exaFLOPS</b> (milestone of 14 November 2022, <a href="https://www.olcf.ornl.gov/frontier/">OLCF</a>). It fulfilled a pledge that President Obama had made almost seven years before (<a href="https://www.sciencealert.com/obama-pledges-us-will-build-exascale-supercomputers-within-10-years">ScienceAlert</a>).</li>
 </ul>
+<details class="explain"><summary>Explain simply: distributed or standalone, what is the difference?</summary><div>
+<p>A huge puzzle must be solved.</p>
+<ul>
+<li><b>Distributed:</b> you send a few pieces to thousands of families. Each family solves its part at home and sends it back. Together they are very fast, but there is no single place where the puzzle is solved. That is Folding@home.</li>
+<li><b>Standalone:</b> one big hall, one team, one table. That is Frontier.</li>
+</ul>
+<p>So "Who was first?" has two correct answers, and the exam question will contain the word that decides. "First to reach exascale" is Folding@home in 2020. "First <b>standalone</b> machine" is Frontier.</p>
+</div></details>
 
 <h3 data-was="Top-500 trends pp. 7, 12–13, 15|The quest for higher performance: top systems over time pp. 8–11, 14">How supercomputers became so fast <span class="src">pp. 7–15</span></h3>
 <p>The <a href="http://www.top500.org/">top-500 list</a> ranks the 500 fastest computers in the world. Look at the number one over the years, and compare the third and fourth columns:</p>
@@ -65,6 +101,13 @@
 </tbody></table>
 <p>A single CPU hardly gets faster any more (the slides say single-CPU performance is <b>stagnating</b>). The total still grows because the machines use more and more processors, today <b>millions of cores</b>. In the slide's words: <b>massive parallelism accounts for the continued exponential growth</b> of total performance.</p>
 <p>The chart shows the same thing for the fastest computer (#1), the 500th fastest (#500) and the <b>sum</b> of all 500. Before you read it, look at the left axis: each step is not "plus 10" but "<b>times 10</b>". This is called a <b>logarithmic axis</b>. A straight rising line on such an axis means growth by the same factor every year, which is exponential growth.</p>
+<details class="explain"><summary>Explain simply: how do I read an axis that goes "times 10"?</summary><div>
+<p>Compare the two kinds of axis:</p>
+<pre><code>normal axis:       0    10    20    30     each step: plus 10
+logarithmic axis:  1    10    100   1000   each step: times 10</code></pre>
+<p>On a normal axis, 100 MFLOPS and 1 EFLOPS would not fit into one picture. If 1 EFLOPS were as high as a house, 100 MFLOPS would be far too small to see.</p>
+<p>Follow the triangles (#1) from 1993 to 2022. They start below the 100 GFlop/s line and end at the 1 EFlop/s line. That is more than 7 steps up. Each step is times 10, so the fastest computer became more than 10 million times faster.</p>
+</div></details>
 <figure class="fig"><img src="img/top500-nov2022.jpg" alt="Top500 performance development, 1993 to 2022, logarithmic axis: three almost straight rising series for the sum, number 1 and number 500"><figcaption>Top-500 performance development, November 2022 (p. 15).</figcaption></figure>
 <p>This is the top of the November 2022 list. <b>Rpeak</b> is the theoretical peak, like $F_h$. <b>Rmax</b> is the highest speed that was really measured, like $F_e$. (PFlop/s means petaFLOPS; more about the unit <a href="https://en.wikipedia.org/wiki/FLOPS">FLOPS</a>.)</p>
 <table class="data"><thead><tr><th>Rank</th><th>System (site, country)</th><th>Cores</th><th>Rmax (PFlop/s)</th><th>Rpeak (PFlop/s)</th><th>Power (kW)</th></tr></thead><tbody>

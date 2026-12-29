@@ -8,7 +8,13 @@
 <li><b>Divide 1 by the bottom.</b> <div class="math-line">$$ S_8 = \frac{1}{0.3875} = 2.58 $$</div></li>
 </ol>
 <div class="verdict">Answer: about 2.6. Eight cores make this program only 2.6 times faster.</div></div>
-<p>The most common slip is doing $1/0.3$ first and adding 0.0875 afterwards. That gives 3.42, which is wrong. On a calculator type <code>1 / (0.3 + 0.7 / 8)</code> with the brackets.</p>
+<p>Finish the whole bottom before you divide. On a calculator type <code>1 / (0.3 + 0.7 / 8)</code> with the brackets.</p>
+<details class="explain"><summary>Explain simply: why must the bottom be finished first?</summary><div>
+<p>The bottom is one thing: the <b>new running time</b>, as a share of the old one. Here the new time is 0.3875, so the program now needs 38.75% of the old time. You need the complete new time before you can compare it with the old one.</p>
+<p>The common slip is to divide too early:</p>
+<div class="math-line">$$ \frac{1}{0.3} + 0.0875 = 3.42 \quad \text{(wrong)} $$</div>
+<p>This adds a <b>time</b> to a <b>speedup</b>, which makes no sense. You can also see that it is wrong from the size: with 30% serial code the limit is 1 / 0.3 = 3.33, and 3.42 is above it.</p>
+</div></details>
 
 <h3 data-was="Slide examples, recomputed step by step pp. 13–17">The other slide examples <span class="src">pp. 14–17</span></h3>
 <p>Same 4 steps every time. Cover the last two columns and try each row yourself first:</p>
@@ -19,6 +25,16 @@
 <tr><td>95% parallel, 1000 cores <span class="src">p. 17</span></td><td>0.95 / 1000 = 0.00095</td><td>0.05 + 0.00095 = 0.05095</td><td><b>19.63</b></td></tr>
 </tbody></table>
 <p><b>Check your answer in two seconds.</b> A speedup can never be bigger than the number of cores, and never bigger than the limit $1/(1-c)$ from lesson 11.1. For 95% parallel the limit is 1 / 0.05 = 20. So on 1000 cores the answer must be just under 20, and 19.63 is.</p>
+<details class="explain"><summary>Explain simply: why can the answer never be above those two limits?</summary><div>
+<p><b>Limit 1, the number of cores.</b> Eight people can do at most 8 times the work of one person in the same time. So 8 cores give a speedup of at most 8, and only if nothing is serial.</p>
+<p><b>Limit 2, the serial part.</b> With 5% serial code, 5 of every 100 seconds always remain. 100 / 5 = 20, so never above 20.</p>
+<p>The <b>smaller</b> of the two is your ceiling:</p>
+<ul>
+<li>95% on 8 cores: limits 8 and 20. The answer must be below 8. We got 5.93.</li>
+<li>95% on 1000 cores: limits 1000 and 20. The answer must be below 20. We got 19.63.</li>
+</ul>
+<p>In a multiple-choice question this often removes one or two options before you calculate anything.</p>
+</div></details>
 <p>If your printed slides show 5.99 (p. 15) and 10.62 (p. 17), those are arithmetic slips. The slides' own formula gives 5.93 and 19.63.</p>
 
 <h3 data-was="Thought experiment: who is right? pp. 22–23">Is the boss right? <span class="src">pp. 22–23</span></h3>
@@ -46,9 +62,21 @@
 <div class="verdict">Answer: only 0.25% of the computation time can be sequential.</div></div>
 <p>If you do this algebra with letters instead of numbers, you get a shortcut you may use directly:</p>
 <div class="formula">$$ c = \frac{1 - \dfrac{1}{S_p}}{1 - \dfrac{1}{p}} $$</div>
-<p>Try it on the boss: what would the code need for a speedup of 5 on 16 cores?</p>
+<details class="explain"><summary>Explain simply: where does the shortcut come from?</summary><div>
+<p>It is the same algebra as above, with letters. Start from Amdahl's law with both sides flipped:</p>
+<div class="math-line">$$ \frac{1}{S_p} = 1 - c + \frac{c}{p} $$</div>
+<p>Two terms contain $c$. Put them together:</p>
+<div class="math-line">$$ \frac{1}{S_p} = 1 - c \left(1 - \frac{1}{p}\right) $$</div>
+<p>Bring the $c$ term to the left and $1/S_p$ to the right:</p>
+<div class="math-line">$$ c \left(1 - \frac{1}{p}\right) = 1 - \frac{1}{S_p} $$</div>
+<p>Divide by the bracket and you have the shortcut. Test it with the slide's numbers: (1 − 1/80) / (1 − 1/100) = 0.9875 / 0.99 = 0.9975, the same as before.</p>
+</div></details>
+<details class="explain"><summary>Explain simply: what would the boss from the last section need?</summary><div>
+<p>He wants a speedup of 5 on 16 cores. Work backwards to see how much of the code must be parallel:</p>
 <div class="math-line">$$ c = \frac{1 - 1/5}{1 - 1/16} = \frac{0.8}{0.9375} = 0.853 $$</div>
-<p>So 85.3% must be parallel. The serial part would have to drop from 25% to about 14.7%, which means changing the code itself.</p>
+<p>So 85.3% must be parallel and at most 14.7% may be serial. His code is 25% serial. That is why trying harder with the same code cannot work: somebody has to <b>rewrite</b> part of the serial code so that it can be shared.</p>
+<p>Notice the two directions. Forwards you know the code and ask "how fast?". Backwards you know the speed you want and ask "what must the code look like?".</p>
+</div></details>
 
 <h3 data-was="Speedup and efficiency (definitions from Lecture 3)">Efficiency: are the cores really busy? <span class="src">Lecture 3, pp. 30–31</span></h3>
 <p>In the first example you paid for 8 cores and got a speedup of 2.58. That is as if only 2.58 of the 8 cores worked the whole time. As a share, that is 2.58 / 8 = 0.32, or 32%. This share is the <b>efficiency</b>: how effectively the processors are used.</p>
@@ -60,6 +88,14 @@
 <tr><td>$E$</td><td>0 to 1 (0% to 100%)</td><td>Efficiency. 1 = all processors fully used. 0.5 = only half of the possible benefit is achieved</td></tr>
 </tbody></table>
 <p>Use $S = T_1/T_p$ when the question gives you <b>measured times</b>. Use Amdahl's law when it gives you a <b>parallel percentage</b>. Either way, divide by $p$ to get the efficiency.</p>
+<details class="explain"><summary>Explain simply: what is the difference between speedup and efficiency?</summary><div>
+<p>You hire painters for your house. One painter needs 8 days.</p>
+<ul>
+<li>You hire 4 painters and they need 2 days. Speedup 8 / 2 = 4. Efficiency 4 / 4 = 1. Everybody painted all the time.</li>
+<li>You hire 8 painters and they need 2 days as well, because they stand in each other's way. Speedup is still 4. Efficiency 4 / 8 = 0.5. You paid for 8 people and got the work of 4.</li>
+</ul>
+<p><b>Speedup</b> is what you care about when you are in a hurry: how much faster is it done? <b>Efficiency</b> is what you care about when you pay the bill: how much of what I paid for was really used?</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Two set-ups: which is faster, which is more efficient?</div>
 <ol class="steps">
 <li><b>Given:</b> one processor needs 600 s. Set-up A has 4 processors and needs 200 s. Set-up B has 12 processors and needs 100 s.</li>
@@ -74,6 +110,15 @@
 <tr><td>8</td><td>5.93</td><td>5.93 / 8 = 0.74 (74%)</td></tr>
 <tr><td>1000</td><td>19.63</td><td>19.63 / 1000 = 0.02 (2%)</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: why does efficiency drop when I add cores?</summary><div>
+<p>Count the core-seconds you pay for. The 95% program needs 100 s on one core: 5 s serial and 95 s parallel.</p>
+<p><b>3 cores:</b> the run takes 5 + 95/3 = 36.7 s. Three cores are reserved for that long:</p>
+<div class="math-line">$$ 3 \times 36.7 = 110 \text{ core-seconds} $$</div>
+<p>Only 100 of them are real work, so 100 / 110 = 91%.</p>
+<p><b>1000 cores:</b> the run takes 5 + 0.095 = 5.095 s:</p>
+<div class="math-line">$$ 1000 \times 5.095 = 5095 \text{ core-seconds} $$</div>
+<p>Again only 100 are real work: about 2%. Where did the rest go? During the 5 serial seconds one core works and 999 wait. More cores mean more waiting cores.</p>
+</div></details>
 <p>Practise until the steps feel automatic. The three buttons switch between "find the speedup", "unlimited processors" and "work backwards":</p>
 <div class="lab" data-lab="amdahl"></div>
 

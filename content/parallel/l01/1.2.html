@@ -1,6 +1,11 @@
 <h3 data-was="The power density wall: an inflection point (2004) p. 13">A faster clock makes a hotter chip <span class="src">p. 13</span></h3>
 <p>In 1.1 a processor went from 10 MHz to 3 GHz. Why not continue to 30 GHz?</p>
 <p>A chip is made of millions of tiny switches, called <b>transistors</b>. Every clock tick makes many of them switch, and every switch turns a little electricity into heat. More ticks per second means <b>more power used and more heat</b>, all from a chip the size of a fingernail.</p>
+<details class="explain"><summary>Explain simply: why does speed make heat?</summary><div>
+<p>Rub your hands together slowly. You feel almost nothing. Now rub them very fast. They get hot. Each movement makes a little heat, and more movements per second make more heat per second.</p>
+<p>A transistor that switches is one such small movement. At 10 MHz the clock ticks 10 million times per second. At 3 GHz it ticks 3 billion times, which is 300 times as often.</p>
+<p>The second problem is the <b>area</b>. The heat of a room heater is not dangerous, because the heater is big. The same heat from a surface as small as a fingernail destroys it. That is why the chart shows watts <b>per square centimetre</b> and not just watts.</p>
+</div></details>
 <p>The chart shows <b>power density</b>: how many watts come out of each square centimetre. Follow the dots to the right and compare them with the names in the picture.</p>
 <figure class="fig"><img src="img/power-density-wall.jpg" alt="Intel chart: power density in watts per square centimetre rising from about 2 for the 4004 to about 1000 for Pentium IV era designs, compared with a hot plate, a nuclear reactor, a rocket nozzle and the Sun's surface"><figcaption>The Pentium generation reached the level of a hot plate. If the line continued, chips would reach a nuclear reactor, a rocket nozzle and then the Sun's surface (p. 13, source: Intel).</figcaption></figure>
 <p>You cannot cool a chip like that. Around <b>2004</b>, further increases in clock speed gave <b>diminishing returns</b> (less and less benefit for each step) because of <b>excessive heat and power consumption</b>. This is called hitting the <b>thermal wall</b>, or the <b>power density wall</b>.</p>
@@ -18,6 +23,13 @@ e = d - 1;</code></pre><p>Line 2 needs <code>a</code>, and line 3 needs <code>d<
 </div>
 <p>Independent instructions leave you free to choose. You can run them one after the other, overlap them in a pipeline, or run them on two different cores.</p>
 <p>Real programs have only a few independent instructions close together. Once a core can find those, adding more ILP hardware finds nothing more to run. The slide calls this <b>"ILP tapped out"</b> (used up).</p>
+<details class="explain"><summary>Explain simply: why does more ILP hardware not help?</summary><div>
+<p>You make tea: boil water, put a tea bag into the cup, pour the water, add sugar.</p>
+<ul><li>Boiling the water and preparing the cup are independent. Two people can do them together.</li>
+<li>Pouring must wait for both. The sugar must wait for the pouring.</li></ul>
+<p>So a second person helps a little. A third and a fourth person only stand in the kitchen. You did not run out of people. You ran out of <b>steps that can be done together</b>.</p>
+<p>A program is the same. A core that can start 4 instructions per tick is often given only 1 or 2 that are ready. Building a core for 8 per tick would leave even more places empty.</p>
+</div></details>
 
 <h3 data-was="ILP tapped out + end of frequency scaling p. 15">What stopped growing, and what did not <span class="src">p. 15</span></h3>
 <p>This chart puts four trends of Intel CPUs together. Look at the right side, from about 2004. Three curves become flat, and only the green squares keep climbing.</p>
@@ -41,6 +53,12 @@ e = d - 1;</code></pre><p>Line 2 needs <code>a</code>, and line 3 needs <code>d<
 <figure class="fig"><svg viewBox="0 0 584 154" width="584" role="img" aria-label="ILP runs an add, a multiply and a load from one thread together on one core; TLP runs two different threads on two cores">
 <text x="4" y="16" text-anchor="start" font-size="12" font-weight="700">ILP: one thread on one core</text><rect x="4" y="26" width="270" height="122" rx="8" class="f-card"/><rect x="4" y="26" width="270" height="122" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="16" y="48" text-anchor="start" font-size="11">same clock tick:</text><rect x="16" y="58" width="78" height="26" rx="3" class="f-accent" opacity="0.6"/><text x="55.0" y="75.0" text-anchor="middle" font-size="11">add</text><rect x="98" y="58" width="78" height="26" rx="3" class="f-accent" opacity="0.6"/><text x="137.0" y="75.0" text-anchor="middle" font-size="11">multiply</text><rect x="180" y="58" width="78" height="26" rx="3" class="f-accent" opacity="0.6"/><text x="219.0" y="75.0" text-anchor="middle" font-size="11">load</text><text x="16" y="108" text-anchor="start" font-size="11">3 independent instructions</text><text x="16" y="124" text-anchor="start" font-size="11">from the same list</text><text x="310" y="16" text-anchor="start" font-size="12" font-weight="700">TLP: two threads on two cores</text><rect x="310" y="26" width="130" height="122" rx="8" class="f-card"/><rect x="310" y="26" width="130" height="122" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="375" y="48" text-anchor="middle" font-size="12" font-weight="700">Core 1</text><rect x="320" y="58" width="110" height="26" rx="3" class="f-accent2" opacity="0.45"/><text x="375.0" y="75.0" text-anchor="middle" font-size="11">user input</text><text x="375" y="108" text-anchor="middle" font-size="11">its own list</text><text x="375" y="124" text-anchor="middle" font-size="11">of instructions</text><rect x="450" y="26" width="130" height="122" rx="8" class="f-card"/><rect x="450" y="26" width="130" height="122" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="515" y="48" text-anchor="middle" font-size="12" font-weight="700">Core 2</text><rect x="460" y="58" width="110" height="26" rx="3" class="f-accent2" opacity="0.45"/><text x="515.0" y="75.0" text-anchor="middle" font-size="11">background</text><text x="515" y="108" text-anchor="middle" font-size="11">its own list</text><text x="515" y="124" text-anchor="middle" font-size="11">of instructions</text>
 </svg><figcaption>ILP finds parallelism inside one list of instructions. TLP runs several lists.</figcaption></figure>
+<details class="explain"><summary>Explain simply: two hands or two people?</summary><div>
+<p><b>ILP is one person using both hands.</b> You read one recipe. The left hand stirs while the right hand adds salt. From the outside it is still one person doing one job.</p>
+<p><b>TLP is two people.</b> Each has their own recipe and works alone. They may cook for the same dinner (threads of the same program), or for two different families (threads of different programs).</p>
+<p>In real life: you type in a text editor while the spelling check runs in the background. Those are two threads. One core can take the typing and another core the checking.</p>
+<p>A quick test for a question: count the lists of instructions. One list means ILP. More than one means TLP.</p>
+</div></details>
 <table class="compare"><thead><tr><th></th><th>ILP</th><th>TLP</th></tr></thead><tbody>
 <tr><td>What runs together</td><td>several <b>instructions of one thread</b></td><td>several <b>different threads</b>, from the same or different programs</td></tr>
 <tr><td>How you get it</td><td>pipelining, superscalar, out-of-order execution</td><td>multiple cores</td></tr>
@@ -54,6 +72,11 @@ e = d - 1;</code></pre><p>Line 2 needs <code>a</code>, and line 3 needs <code>d<
 <tr><td>Slogan</td><td><b>"Power is free, transistors are expensive."</b></td><td><b>"Power wall: power is expensive, transistors are free."</b></td></tr>
 </tbody></table>
 <p>The slogans tell you what was in short supply. Before, nobody worried about power, but transistors were limited and costly. Now a chip can contain <b>more transistors than can be powered simultaneously</b>, so using power well (<b>power efficiency</b>) decides how fast it can be.</p>
+<details class="explain"><summary>Explain simply: the two slogans as a workshop</summary><div>
+<p><b>Before 2004:</b> your workshop has only 3 machines, because machines are expensive. Electricity costs almost nothing. So you let the 3 machines run as fast as they can, day and night. <i>Power is free, transistors are expensive.</i></p>
+<p><b>After 2004:</b> machines have become so cheap that you own 100. But the electric cable can feed only 30 of them. If you switch on all 100, the fuse blows. <i>Power is expensive, transistors are free.</i></p>
+<p>Now a faster machine is not what you need. You need machines that use little electricity, and a good plan for which ones to switch on. That is why chips today have several calmer cores instead of one very fast, hot one.</p>
+</div></details>
 
 <h3 data-was="Summary of the story p. 17">The whole story in four steps <span class="src">p. 17</span></h3>
 <p>If an essay asks why the industry moved to multi-core, write these four steps:</p>

@@ -20,6 +20,17 @@ int main() {
     return 0;
 }</code></pre>
 <p>That is a lot of code for one line of text, and it is also <b>wrong</b>. In a test of 500 runs the most common output was 0, 4, 4, 4. The mistake is <code>&amp;i</code>. All four threads receive the address of the <b>same</b> variable <code>i</code>, and main keeps increasing <code>i</code> while they start. A thread that is slow to start reads 2, 3 or even 4. Passing <code>&amp;thread_ids[i]</code> would repair it, because then each thread gets a box of its own that main does not change again.</p>
+<details class="explain"><summary>Explain simply: how can a thread read the wrong number?</summary><div>
+<p>Main writes a number on a board and tells each worker: "Your number is on the board." Then it wipes the board and writes the next number. A worker who looks a little late reads somebody else's number.</p>
+<table class="data"><thead><tr><th>main</th><th>i on the board</th><th>Who looks now</th></tr></thead><tbody>
+<tr><td>creates T0</td><td>0</td><td>nobody, T0 is still starting</td></tr>
+<tr><td>creates T1</td><td>1</td><td>nobody</td></tr>
+<tr><td>creates T2</td><td>2</td><td>T0 reads <b>2</b></td></tr>
+<tr><td>creates T3</td><td>3</td><td>T1 and T2 read <b>3</b></td></tr>
+<tr><td>loop ends</td><td>4</td><td>T3 reads <b>4</b></td></tr>
+</tbody></table>
+<p>This run prints 2, 3, 3, 4 instead of 0, 1, 2, 3. With <code>&amp;thread_ids[i]</code> every worker gets a private note with the number on it, and nobody wipes it.</p>
+</div></details>
 <p>The slide calls this old way <b>tedious</b>, and gives these reasons:</p>
 <ul>
 <li>You <b>create the threads by hand</b>.</li>
@@ -40,6 +51,15 @@ printf("Hello from thread %d\n", omp_get_thread_num());     // ask: which thread
 <tr><td><b>Library calls</b></td><td>Normal functions you call while the program runs</td><td><code>omp_get_thread_num()</code></td><td>about <b>19%</b></td></tr>
 <tr><td><b>Environment variables</b></td><td>Settings made outside your code, which the program reads when it starts</td><td>the number of threads</td><td>about <b>1%</b></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: three ways to talk to OpenMP</summary><div>
+<p>You cook with helpers.</p>
+<ul>
+<li>A <b>directive</b> is a note in the recipe: "Here, everybody chops onions." It is written down before the cooking starts, and the person who prepares the kitchen (the compiler) reads it.</li>
+<li>A <b>library call</b> is a question asked during the cooking: "Which helper am I?" The answer comes at that moment.</li>
+<li>An <b>environment variable</b> is a rule on the kitchen door: "Today we have 4 helpers." It is not in the recipe at all, so you can change it without rewriting the recipe.</li>
+</ul>
+<p>Most of the work is done by the notes in the recipe. That is why directives have the biggest share.</p>
+</div></details>
 <p>Follow the line in the figure from left to right. The program starts with one thread, the <b>master thread</b>. At a parallel section more threads are created, they work at the same time, then they join and one thread goes on. (6.6 comes back to this.)</p>
 <figure class="fig"><svg viewBox="0 0 620 150" width="620" role="img" aria-label="Master thread, create, data parallel section with four threads, join, serial code">
 <g font-size="12" text-anchor="middle">
@@ -61,6 +81,15 @@ printf("Hello from thread %d\n", omp_get_thread_num());     // ask: which thread
 for (int i = 1; i &lt; 6; i++)
     a[i] = a[i-1] + 1;             // needs the previous result</code></pre>
 <p>With one thread, <code>a</code> becomes 0 1 2 3 4 5. With 2 threads you can get <b>0 1 2 3 1 2</b>: the second thread starts at i = 4 and reads <code>a[3]</code> while it is still 0, before the first thread has written it. There is no warning. Such a "this step needs that step" relation is called a <b>dependency</b>, and finding it is <b>your</b> job.</p>
+<details class="explain"><summary>Explain simply: where do the wrong numbers come from?</summary><div>
+<p>The array starts with zeros. Thread 0 gets i = 1, 2, 3 and thread 1 gets i = 4, 5. They start together:</p>
+<table class="data"><thead><tr><th>Thread 1 does</th><th>It reads</th><th>It writes</th></tr></thead><tbody>
+<tr><td>i = 4</td><td>a[3] = 0 (thread 0 is not there yet)</td><td>a[4] = 0 + 1 = 1</td></tr>
+<tr><td>i = 5</td><td>a[4] = 1</td><td>a[5] = 1 + 1 = 2</td></tr>
+</tbody></table>
+<p>Thread 0 calculates 1, 2, 3 correctly, but <code>a[3] = 3</code> comes too late for thread 1. The array is now 0 1 2 3 1 2.</p>
+<p>OpenMP is like a worker who follows every order without asking. "Split this loop" is a clear order, so it splits the loop. It does not check whether the order makes sense.</p>
+</div></details>
 <table class="compare"><thead><tr><th>OpenMP will</th><th>OpenMP will not</th></tr></thead><tbody>
 <tr><td>let you separate a program into <b>serial regions</b> (one thread) and <b>parallel regions</b> (many threads)</td><td><b>parallelize, or even detect, dependencies</b></td></tr>
 <tr><td><b>hide stack management</b>: each thread needs private memory (a stack) for its local variables, and OpenMP sets it up</td><td><b>guarantee speedup</b>: for a tiny loop, starting the team can cost more than the work</td></tr>
@@ -90,6 +119,16 @@ for (int i = 1; i &lt; 6; i++)
 <rect x="590" y="198" width="100" height="24" rx="3" class="f-card"/><rect x="590" y="198" width="100" height="24" rx="3" fill="none" class="s-line"/><text x="640" y="215">ProcN</text>
 <rect x="140" y="228" width="550" height="24" rx="3" class="f-muted" opacity=".45"/><text x="415" y="245">Shared Address Space (one memory for all processors)</text>
 </g></svg></figure>
+<details class="explain"><summary>Explain simply: what does each layer do with my one line?</summary><div>
+<p>You order a pizza. You do not talk to the oven. Your order goes through several hands. Your line <code>#pragma omp parallel</code> does the same:</p>
+<ol>
+<li><b>User layer:</b> somebody starts your application and wants a result.</li>
+<li><b>Programming layer:</b> you wrote the directive. The compiler turns it into calls to the runtime library.</li>
+<li><b>System layer:</b> the runtime library decides "I need 4 threads" and asks the operating system for them.</li>
+<li><b>Hardware:</b> the processors run the threads. They all use one memory, so the threads can share variables.</li>
+</ol>
+<p>Each layer talks only to its neighbours. That is why you can write one short line and do not need to know how the processor starts a thread.</p>
+</div></details>
 
 <h3 data-was="How many CPUs does my system have? pp. 5–8">How many threads can my computer really run? <span class="src">pp. 5–8</span></h3>
 <p>You will soon choose a number of threads, so first look at what your machine has:</p>
@@ -105,6 +144,14 @@ NumberOfCores  NumberOfLogicalProcessors
 <p>Why are there two numbers? The chip has <b>4 physical cores</b>, the parts that really calculate. Each of them can work on two threads, so the system sees <b>8 logical processors</b>. This feature is called <b>hyperthreading</b>, and 8 is more than 4, so it is <b>enabled</b>. In the <code>dxdiag</code> window below, look at the Processor line: its "(8 CPUs)" counts the logical processors.</p>
 <figure class="fig"><img src="img/dxdiag-system-info.jpg" alt="dxdiag System Information panel: Windows 10 Enterprise 64-bit, Dell OptiPlex 3050, Processor Intel Core i7-7700 CPU at 3.60 GHz (8 CPUs), 16384 MB RAM, DirectX 12"><figcaption><code>dxdiag</code> output (p. 5).</figcaption></figure>
 <p>You may start more than two threads per core, and the CPU still processes them. But then it has to pause one thread to run another (<b>context switching</b>), and the threads fight for the same hardware (<b>resource contention</b>). So you may not see a <b>linear</b> gain: twice the threads does not give twice the speed. For best performance keep the number of threads <b>equal to or slightly above the number of logical processors</b>.</p>
+<details class="explain"><summary>Explain simply: why does one core count as two?</summary><div>
+<p>A core is a cashier. Customers often stop to look for coins, and then the cashier has nothing to do. With <b>hyperthreading</b>, each cashier serves two queues. While one customer looks for coins, the cashier helps the other one.</p>
+<ul>
+<li>4 cashiers with 2 queues each look like 8 checkouts. These are the 8 logical processors.</li>
+<li>There are still only 4 cashiers. So 8 queues are faster than 4, but not twice as fast.</li>
+<li>With 30 queues, the cashiers run from queue to queue. The running is the context switching, and it serves nobody.</li>
+</ul>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>OpenMP</b>: Open specification for Multi-Processing, a standard high-level API for multi-threaded <b>shared-memory</b> programs. It is <b>mostly compiler directives</b> (80%), plus library calls (19%) and environment variables (1%). Both facts were on the 2023-24 midterm.</li>

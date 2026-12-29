@@ -32,6 +32,15 @@ for (i = 0; i &lt; N; i++) {
 <li><b>Cost:</b> the waiting. Many threads competing for the same place is called <b>thread contention</b>. If the block is entered often, it causes <b>significant overhead</b> (extra time that is not real work).</li>
 <li><b>Ideal</b> for a <b>larger block of code</b> that does more than one simple update, for example several operations on shared data.</li>
 </ul>
+<details class="explain"><summary>Explain simply: critical is a changing room with one key</summary><div>
+<p>A shop has one changing room and one key. Whoever holds the key goes in. The others stand in line. When the person comes out, the next one takes the key.</p>
+<ul>
+<li><b>Correct:</b> two people are never inside together. So nobody can come in between "read" and "write".</li>
+<li><b>Slow:</b> if everyone needs the room all the time, the line gets long. That line is the <b>contention</b>.</li>
+<li><b>It does not matter how much you do inside.</b> You may try on one shirt or ten. In the same way, the block may have one line or ten lines, and all of them are protected.</li>
+</ul>
+<p>The order of the people in the line can change every day, but at the end of the day everybody has been in. In the same way, every thread runs its turn and no addition is lost.</p>
+</div></details>
 
 <h3 data-was="Critical section applied to Pi p. 6">Critical in the Pi program <span class="src">p. 6</span></h3>
 <p>Pi had two races. <code>private(x)</code> fixes the first one by giving every thread its own <code>x</code>. <code>critical</code> fixes the second one:</p>
@@ -44,7 +53,14 @@ for (i = 0; i &lt; num_steps; i++) {
 pi *= step;</code></pre>
 <p><b>Output:</b> <code>Pi = 3.141592653589874</code> in <b>0.443859 s</b>. Correct, but about <b>154 times slower</b> than the serial program:</p>
 <div class="math-line">$$ \frac{0.443859}{0.002883} \approx 154 $$</div>
-<p>Why so slow? The real work in one iteration is tiny: a few multiplications, a division and an addition. Entering and leaving the critical section takes much longer than that, and it happens <b>one million times</b>. The threads take turns all the time, so almost nothing runs in parallel.</p>
+<p>All one million updates wait for the same critical section, so the threads take turns all the time and almost nothing runs in parallel.</p>
+<details class="explain"><summary>Explain simply: how can a whole team be 154 times slower than one worker?</summary><div>
+<p>One person drops a million coins into a jar. That is quick: drop, drop, drop.</p>
+<p>Now a whole team does it together, but there is a rule: before you drop a coin you must get the key, and after it you must pass the key on. Dropping a coin takes a moment. Getting the key, waiting for it and passing it on takes many times longer. And only one person can drop at a time anyway.</p>
+<p>In the Pi loop, the coin is one addition. The key is the critical section. The work per turn is tiny, and the number of turns is huge. That is the worst case for <code>critical</code>.</p>
+<p>If each turn had a lot of work <b>outside</b> the critical section, passing the key would hardly matter, and critical would be fine.</p>
+</div></details>
+
 
 <h3 data-was="Second solution: atomic update p. 7">Second solution: protect only the update <span class="src">p. 7</span></h3>
 <p>In <code>pi += 4.0 / (1.0 + x * x);</code> only the last part is dangerous: read <code>pi</code>, add, write <code>pi</code>. Calculating the height on the right side uses the thread's own <code>x</code>, so all threads could do that at the same time. <code>atomic</code> protects exactly the dangerous part:</p>
@@ -60,6 +76,13 @@ for (i = 0; i &lt; N; i++) {
 <li>It is <b>faster than a critical section</b> because there is less locking overhead. The compiler may use an <b>optimized hardware instruction</b>: one CPU instruction that does the whole update.</li>
 <li><b>Best for simple operations</b> such as increments or accumulations (adding many values into one variable).</li>
 </ul>
+<details class="explain"><summary>Explain simply: what does "only the memory update is atomic" mean?</summary><div>
+<p>Many people pay money into one bank account. Filling in the form takes a minute. Putting the money into the account takes a second. With <code>atomic</code>, everybody fills in their own form at their own desk, all at the same time. Only the last second is one at a time.</p>
+<table class="data"><thead><tr><th>Part of <code>pi += 4.0 / (1.0 + x * x)</code></th><th>Several threads at once?</th></tr></thead><tbody>
+<tr><td>calculate <code>4.0 / (1.0 + x * x)</code></td><td>yes (filling in the form)</td></tr>
+<tr><td>read <code>pi</code>, add, write <code>pi</code></td><td>no, one unbreakable step</td></tr></tbody></table>
+<p>With <code>critical</code>, the whole line is inside, so people would even have to fill in the form at the counter while the others wait.</p>
+</div></details>
 
 <h3 data-was="Atomic applied to Pi p. 8">Atomic in the Pi program <span class="src">p. 8</span></h3>
 <pre><code class="language-c">#pragma omp parallel for private(x)
@@ -84,6 +107,15 @@ pi *= step;</code></pre>
 #pragma omp atomic
 sum += v;                  // one simple update: atomic is enough, and faster</code></pre>
 <p><code>atomic</code> in front of the two-line block would not work: it covers only <b>one</b> update.</p>
+<details class="explain"><summary>Explain simply: why is atomic not enough for two lines?</summary><div>
+<p><code>critical</code> locks a <b>room</b>: everything you do in there is protected. <code>atomic</code> locks one <b>box</b> for one moment.</p>
+<p>Say <code>count</code> is 2 and <code>total</code> is 30 (two values so far, 10 and 20). A thread now adds the value 60 with two separate steps. Another thread looks in between them:</p>
+<table class="data"><thead><tr><th>Step</th><th>count</th><th>total</th><th>average = total / count</th></tr></thead><tbody>
+<tr><td>before</td><td>2</td><td>30</td><td>15</td></tr>
+<tr><td>after <code>count = count + 1</code></td><td>3</td><td>30</td><td><b>10, wrong</b></td></tr>
+<tr><td>after <code>total = total + v</code></td><td>3</td><td>90</td><td>30</td></tr></tbody></table>
+<p>Both updates belong together. With one critical block around everything that uses <code>count</code> and <code>total</code>, no thread can see the wrong middle state.</p>
+</div></details>
 <table class="compare"><thead><tr><th></th><th><code>critical</code></th><th><code>atomic</code></th></tr></thead><tbody>
 <tr><td>What it protects</td><td>Completely general: <b>any arbitrary block of code</b></td><td>Only the <b>memory update</b> in the <b>next instruction</b></td></tr>
 <tr><td>What it locks</td><td><b>Code segments</b></td><td><b>Data variables</b></td></tr>

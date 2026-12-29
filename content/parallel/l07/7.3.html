@@ -16,6 +16,12 @@ for (int i = 0; i &lt; N; i++) {
 <li>It is the <b>default</b> if you give no schedule. Each thread gets a <b>contiguous range of indices in order of thread number</b>, and the ranges are <b>as equal as possible</b>.</li>
 <li><b>Drawback:</b> if some iterations take longer than others, certain threads finish early and <b>stay idle</b>. This uneven sharing is called <b>load imbalance</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: both threads got 4 iterations, so why is that unfair?</summary><div>
+<p>You and a friend must wash 8 things. You split them fairly by number: 4 for you, 4 for your friend. But your 4 are cups and your friend's 4 are big burnt pots. You are finished quickly and then you sit and watch.</p>
+<p>Static scheduling does exactly this. It counts <b>iterations</b>. It does not know how long each one takes, and it never changes the plan afterwards.</p>
+<p>When every iteration takes about the same time (all cups), this is perfect: the split is fair and nobody wastes time asking for work. That is why static is "best for predictable workloads".</p>
+</div></details>
+
 
 <h3 data-was="Dynamic scheduling p. 15|Guided scheduling p. 16">Two ways to avoid idle threads <span class="src">pp. 15–16</span></h3>
 <p>Instead of dividing everything at the start, let threads come back for more. With <b>dynamic</b> scheduling, a thread takes one chunk, and <b>when it finishes, it is given the next available chunk</b>. With <b>guided</b> scheduling it is the same, but the chunks are <b>large first and get progressively smaller</b>.</p>
@@ -26,11 +32,27 @@ for (int i = 0; i &lt; N; i++) {
 <li>It gives <b>better load balancing when the work in each iteration varies</b>: threads that finish earlier pick up more work, so all threads are used efficiently.</li>
 <li><b>Drawback:</b> there is a <b>runtime cost</b> to assigning chunks while the program runs. Here the threads had to ask for work 8 times instead of 2.</li>
 </ul>
+<details class="explain"><summary>Explain simply: follow the dynamic picture second by second</summary><div>
+<p>Think of a pile of 8 jobs on a table. Whoever is free takes the next one from the top.</p>
+<table class="data"><thead><tr><th>Time</th><th>Thread 0</th><th>Thread 1</th></tr></thead><tbody>
+<tr><td>0 s</td><td>takes 0 (1 s)</td><td>takes 1 (1 s)</td></tr>
+<tr><td>1 s</td><td>free, takes 2 (1 s)</td><td>free, takes 3 (1 s)</td></tr>
+<tr><td>2 s</td><td>free, takes 4 (3 s)</td><td>free, takes 5 (3 s)</td></tr>
+<tr><td>5 s</td><td>free, takes 6 (3 s)</td><td>free, takes 7 (3 s)</td></tr>
+<tr><td>8 s</td><td colspan="2">the pile is empty, both are finished</td></tr></tbody></table>
+<p>The slow jobs 4 to 7 are now shared by both threads. In the static plan thread 1 had to do all four of them.</p>
+<p>The price is that somebody has to walk to the table 8 times. With millions of tiny jobs, the walking can take longer than the jobs. That is the <b>runtime cost</b>.</p>
+</div></details>
 <p><b>Guided</b> <code>schedule(guided)</code>: the big first chunks mean few hand-outs (only 4), and the small last chunks mean that no thread is left with a big piece at the end.</p>
 <ul>
 <li>It helps <b>avoid idle threads</b> when the workload is <b>highly irregular</b> (iteration times differ a lot).</li>
 <li>It is <b>more complex than static</b>, but for some cases it can balance the load <b>better than dynamic</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why start with big chunks and end with small ones?</summary><div>
+<p>You share out 100 sweets among friends who eat at different speeds. Handing out one sweet at a time is fair, but you make 100 trips. Handing out 25 each needs only 4 trips, but a slow eater is still busy long after the others have finished.</p>
+<p>So you mix both ideas. Give big handfuls first, when there is plenty left. Near the end give one or two at a time, so that everybody finishes at about the same moment.</p>
+<p>In the picture: the pieces 4, 2, 1, 1 need only 4 trips instead of 8. The loop ends at 9 s, almost as good as dynamic (8 s) and much better than static (12 s).</p>
+</div></details>
 
 <h3 data-was="Chunk size p. 17">Chunk size: how many iterations at a time <span class="src">p. 17</span></h3>
 <p>You can also choose the size of the pieces with a second value: <code>schedule(kind, chunk)</code>. The <b>chunk size</b> is <b>how many iterations are assigned to a thread at a time</b>. If you leave it out, each kind has its own default:</p>
@@ -44,6 +66,15 @@ for (int i = 0; i &lt; N; i++) {
 <p>When $N$ does not divide evenly, some threads get one iteration more. With 10 iterations and 4 threads:</p>
 <div class="math-line">$$ \frac{10}{4} = 2.5 \ \Rightarrow\ 3, 3, 2, 2 $$</div>
 <p>(Lecture 10 rounds up instead: chunks of 3, so 3, 3, 3, 1. When $N$ divides evenly by $T$, both rules give the same answer.) If there are more threads than iterations, some threads get nothing.</p>
+<details class="explain"><summary>Explain simply: what does each schedule do with 10 iterations and 4 threads?</summary><div>
+<ul>
+<li><code>schedule(static)</code>: four chunks of 3, 3, 2, 2. Thread 0 gets 0–2, thread 1 gets 3–5, thread 2 gets 6–7, thread 3 gets 8–9.</li>
+<li><code>schedule(static, 2)</code>: five chunks of 2, given out in order. Threads 0, 1, 2, 3 get 0–1, 2–3, 4–5, 6–7. One chunk is left, so thread 0 also gets 8–9.</li>
+<li><code>schedule(dynamic)</code>: ten chunks of 1. Whoever is free takes the next one.</li>
+<li><code>schedule(dynamic, 2)</code>: five chunks of 2. Whoever is free takes the next pair.</li>
+</ul>
+<p>A bigger chunk means fewer trips for work, but less balance at the end. A smaller chunk means the opposite.</p>
+</div></details>
 
 <h3 data-was="Slide example: N = 12, chunk = 3, 4 threads pp. 18–21">The slide example: 12 iterations, chunk 3, 4 threads <span class="src">pp. 18–21</span></h3>
 <p>This program prints which thread ran each iteration. The function <code>omp_get_thread_num()</code> returns the number of the thread that calls it.</p>
@@ -104,6 +135,14 @@ int main() {
 <p>To find the thread for one iteration without listing everything, divide twice. Dividing $i$ by the chunk size and dropping the remainder gives the chunk number (counting from 0). Dividing that by the number of threads and keeping <b>only the remainder</b> (this is what mod means) gives the thread:</p>
 <div class="formula">$$ \text{chunk number} = \left\lfloor \frac{i}{\text{chunk size}} \right\rfloor \qquad \text{thread} = \text{chunk number} \bmod T $$</div>
 <p>Example: chunk size 4, 4 threads, iteration 17. $17 / 4$ is 4 (remainder dropped), so it is in chunk number 4. $4 \bmod 4 = 0$, so <b>thread 0</b> runs it.</p>
+<details class="explain"><summary>Explain simply: why do the two divisions work?</summary><div>
+<p>Write the chunks in a list and number them from 0. For chunk size 4 and 4 threads:</p>
+<table class="data"><thead><tr><th>Chunk number</th><th>Iterations</th><th>Thread</th></tr></thead><tbody>
+<tr><td>0</td><td>0–3</td><td>0</td></tr><tr><td>1</td><td>4–7</td><td>1</td></tr><tr><td>2</td><td>8–11</td><td>2</td></tr><tr><td>3</td><td>12–15</td><td>3</td></tr><tr><td>4</td><td>16–19</td><td>0 again</td></tr></tbody></table>
+<p><b>First division:</b> each row holds 4 iterations. 17 ÷ 4 asks "how many full rows come before iteration 17?" The answer is 4, so it sits in row 4.</p>
+<p><b>Second division:</b> the threads repeat 0, 1, 2, 3, 0, 1, 2, 3, … The remainder after dividing by 4 tells you where you are in this repeating pattern. Row 4 has remainder 0: thread 0.</p>
+<p>If you forget the formula in the exam, just write the list. It always works.</p>
+</div></details>
 <div class="lab" data-lab="schedstatic"></div>
 
 <h3>The comparison to memorise</h3>

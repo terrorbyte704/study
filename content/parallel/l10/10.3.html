@@ -19,6 +19,12 @@
 <li><b>Can effectively reduce workload imbalances</b> by assigning tasks to threads as they become available.</li>
 <li><b>Suited for</b> situations where the workload is <b>unpredictable or highly variable</b>, ensuring better utilisation of processing resources.</li>
 </ul>
+<details class="explain"><summary>Explain simply: dynamic is one queue in a supermarket</summary><div>
+<p><b>Static</b> is a shop where you must choose a till when you come in. If the customer in front of you has a full trolley, you wait, although the till next to you is free.</p>
+<p><b>Dynamic</b> is a shop with one long queue for all tills. Whichever till is free calls the next customer. One slow customer blocks only one till, and the others keep working.</p>
+<p>The price: somebody has to call each customer, and people have to walk to the free till. If every customer buys only one bottle of water, this walking takes longer than the paying.</p>
+<p>So the single queue is good when customers are very different, and a waste of time when they are all the same.</p>
+</div></details>
 
 <h3 data-was="Slide code: schedule(dynamic, 2), 4 threads, 8 iterations p. 18|Slide question: schedule(dynamic, 8) p. 19">Reading dynamic code <span class="src">pp. 18–19</span></h3>
 <p>This is the same program as in 10.2, with <code>static</code> replaced by <code>dynamic</code>:</p>
@@ -45,6 +51,17 @@ int main() {
 <li><b>Certain:</b> the iterations are printed in the order 0 to 7 (because of <code>ordered</code>), and the two iterations of one chunk always show the same thread.</li>
 <li><b>Not certain:</b> which thread number that is. It can change from run to run.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how can one thread take two chunks and another none?</summary><div>
+<p>The threads do not wake up at exactly the same moment. Here is run 1 from the table in slow motion:</p>
+<table class="data"><thead><tr><th>Moment</th><th>What happens</th><th>Chunks left</th></tr></thead><tbody>
+<tr><td>1</td><td>thread 2 is awake first and takes {0,1}</td><td>3</td></tr>
+<tr><td>2</td><td>thread 0 takes {2,3}</td><td>2</td></tr>
+<tr><td>3</td><td>thread 2 is already finished and takes {4,5}</td><td>1</td></tr>
+<tr><td>4</td><td>thread 1 takes {6,7}</td><td>0</td></tr>
+<tr><td>5</td><td>thread 3 finally asks. The queue is empty</td><td>0</td></tr>
+</tbody></table>
+<p>Nothing went wrong here. Dynamic does not promise that everybody gets the same number of chunks. It only promises that a free thread gets the next one.</p>
+</div></details>
 <p><b>Slide question (p. 19): how many threads will be running this parallel section?</b></p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;
@@ -62,12 +79,33 @@ int main() {
 <p>With dynamic you must choose a chunk size, and both choices have a problem. Small chunks mean many visits to the queue. Big chunks mean that near the end one thread may still hold a big chunk while the others have nothing left to do.</p>
 <p><b>Guided scheduling</b> uses both. It starts with large chunks and makes them smaller each time, based on how much work is left. This is a real run of <code>schedule(guided, 2)</code> with 40 iterations and 4 threads:</p>
 <figure class="fig"><svg viewBox="0 0 620 72" width="620" role="img" aria-label="Guided chunk sizes for 40 iterations and 4 threads: 10, 8, 6, 4, 3, 3, 2, 2, 2"><rect x="10" y="12" width="148" height="32" class="f-accent" opacity=".5"/><text x="84.0" y="33" text-anchor="middle" font-size="13" font-weight="700">10</text><rect x="160" y="12" width="118" height="32" class="f-accent2" opacity=".5"/><text x="219.0" y="33" text-anchor="middle" font-size="13" font-weight="700">8</text><rect x="280" y="12" width="88" height="32" class="f-accent" opacity=".5"/><text x="324.0" y="33" text-anchor="middle" font-size="13" font-weight="700">6</text><rect x="370" y="12" width="58" height="32" class="f-accent2" opacity=".5"/><text x="399.0" y="33" text-anchor="middle" font-size="13" font-weight="700">4</text><rect x="430" y="12" width="43" height="32" class="f-accent" opacity=".5"/><text x="451.5" y="33" text-anchor="middle" font-size="13" font-weight="700">3</text><rect x="475" y="12" width="43" height="32" class="f-accent2" opacity=".5"/><text x="496.5" y="33" text-anchor="middle" font-size="13" font-weight="700">3</text><rect x="520" y="12" width="28" height="32" class="f-accent" opacity=".5"/><text x="534.0" y="33" text-anchor="middle" font-size="13" font-weight="700">2</text><rect x="550" y="12" width="28" height="32" class="f-accent2" opacity=".5"/><text x="564.0" y="33" text-anchor="middle" font-size="13" font-weight="700">2</text><rect x="580" y="12" width="28" height="32" class="f-accent" opacity=".5"/><text x="594.0" y="33" text-anchor="middle" font-size="13" font-weight="700">2</text><text x="10" y="63" font-size="11">first iteration</text><text x="608" y="63" font-size="11" text-anchor="end">last iteration</text></svg><figcaption>Each box is one chunk. The number is how many iterations it has.</figcaption></figure>
+<details class="explain"><summary>Explain simply: where do the sizes 10, 8, 6, 4, … come from?</summary><div>
+<p>The compiler used here divides the <b>remaining</b> iterations by the number of threads and rounds up:</p>
+<table class="data"><thead><tr><th>Iterations left</th><th>Divided by 4 threads</th><th>Next chunk</th></tr></thead><tbody>
+<tr><td>40</td><td>10</td><td>10</td></tr>
+<tr><td>30</td><td>7.5</td><td>8</td></tr>
+<tr><td>22</td><td>5.5</td><td>6</td></tr>
+<tr><td>16</td><td>4</td><td>4</td></tr>
+<tr><td>12</td><td>3</td><td>3</td></tr>
+<tr><td>9</td><td>2.25</td><td>3</td></tr>
+<tr><td>6</td><td>1.5</td><td>2</td></tr>
+<tr><td>4</td><td>1</td><td>2 (the minimum)</td></tr>
+<tr><td>2</td><td>0.5</td><td>2 (the minimum)</td></tr>
+</tbody></table>
+<p>Less work left means a smaller share, so the chunks shrink by themselves. The minimum stops them from becoming tiny. You do not need to calculate this in the exam. Know that it starts large and shrinks with the remaining work.</p>
+</div></details>
 <p>The number in <code>guided, 2</code> is the <b>minimum</b> chunk size: the pieces shrink, but never below 2 (only a leftover at the very end may be smaller). Which thread takes which chunk is decided at runtime, as with dynamic. Because the processors pick their next piece themselves, the slides call this <b>self-scheduling</b>.</p>
 <ul>
 <li><b>Overhead varies</b> (moderate to high): it starts with larger chunks that progressively decrease, which requires <b>continuous management</b>.</li>
 <li>Most efficient when there is a <b>significant initial workload</b>.</li>
 <li><b>Best for</b> tasks that <b>start with heavy workloads and become lighter</b>. The gradual decrease in chunk size keeps the threads well used until the end.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why start big and end small?</summary><div>
+<p>Friends help you to fold 200 letters. At the start you give everybody a thick stack, so they do not come back every minute to ask for more. That saves time.</p>
+<p>Near the end you hand out only two or three letters at a time. If you gave the last 30 letters to one friend, all the others would sit and watch.</p>
+<p>So big pieces at the start keep the <b>overhead</b> low, and small pieces at the end keep the <b>balance</b> good.</p>
+<p>It also explains why guided fits work that starts heavy and becomes lighter. There is enough heavy work at the start for everybody, and the light rest is easy to share out.</p>
+</div></details>
 <p>The slide's program is the same one again, now with <code>schedule (guided, 2)</code>:</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;time.h&gt;
@@ -105,6 +143,16 @@ Thread name &lt;3&gt; executing 1
 Thread name &lt;3&gt; executing 2
 ...
 Thread name &lt;3&gt; executing 8</code></pre>
+<details class="explain"><summary>Explain simply: why is the first line always thread 0?</summary><div>
+<p>A restaurant owner opens the door in the morning alone. At noon the waiters arrive, everybody works, and then the waiters go home.</p>
+<p>The program is the same. It starts with one thread, the master thread, number 0. The other threads exist only during the parallel loop:</p>
+<table class="data"><thead><tr><th>Part of the program</th><th>Threads that exist</th><th>Who can print</th></tr></thead><tbody>
+<tr><td>before <code>#pragma omp parallel for</code></td><td>only 0</td><td>only 0</td></tr>
+<tr><td>inside the loop</td><td>the whole team</td><td>any thread that has a chunk</td></tr>
+<tr><td>after the loop</td><td>only 0</td><td>only 0</td></tr>
+</tbody></table>
+<p>So whenever a <code>printf</code> stands outside the parallel part, the answer is thread 0.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>Dynamic:</b> chunks are given to threads during execution as they become available. Higher overhead, reduces imbalance, for unpredictable or highly variable work.</li>

@@ -10,12 +10,16 @@ int main() {
     return 0;
 }</code></pre>
 <p>Without that line, one <b>thread</b> (one worker running your code) prints all 12 lines. With it, OpenMP starts a <b>team</b> of threads and deals out the 12 <b>iterations</b>. An iteration is one pass through the loop, for one value of <code>i</code>.</p>
+<p>The output is always <b>12</b> lines. The threads split the 12 iterations; they do not each repeat all 12. So the body of a <code>parallel for</code> runs <b>once per iteration</b>, however many threads there are.</p>
+<details class="explain"><summary>Explain simply: why 12 lines and not 12 × the number of threads?</summary><div>
+<p>Think of 12 cards dealt to the players at a table. With 4 players each one gets 3 cards. With 8 players some get 2 and some get 1. There are still only 12 cards.</p>
 <table class="data"><thead><tr><th>Threads in the team</th><th>Iterations each thread runs</th><th>Lines printed</th></tr></thead><tbody>
 <tr><td>1</td><td>12</td><td>12</td></tr>
 <tr><td>4</td><td>3, 3, 3, 3</td><td>12</td></tr>
 <tr><td>8</td><td>2, 2, 2, 2, 1, 1, 1, 1</td><td>12</td></tr>
 </tbody></table>
-<p>The output is always <b>12</b> lines. The threads split the 12 iterations; they do not each repeat all 12. So the body of a <code>parallel for</code> runs <b>once per iteration</b>, however many threads there are.</p>
+<p>The iterations are the cards and the threads are the players. More threads means fewer cards each, not more cards. (The slide's computer had 8 threads, and it still printed 12 lines.)</p>
+</div></details>
 <p>Splitting one job among the threads like this is called <b>work sharing</b>. The slide's wording: the directive tells the compiler to distribute the loop iterations among multiple threads; each thread handles a portion, and the iterations are executed <b>concurrently</b> (at the same time). Runnable code: <a href="https://onlinegdb.com/M10kdCkoJ">https://onlinegdb.com/M10kdCkoJ</a></p>
 
 <h3 data-was="Parallel for loops p. 3|The omp for work-sharing construct p. 4">What happens from start to end <span class="src">pp. 3–4</span></h3>
@@ -46,6 +50,13 @@ for (i = 1; i &lt; N+1; i++)
 <li><b>Wait</b>: at the end of the loop every thread stops until all of them have finished. This waiting point is called a <b>barrier</b>. It is an <b>implicit</b> barrier because you never wrote it: OpenMP adds it by itself.</li>
 <li><b>Join</b>: the team ends, and one thread goes on with the code after the loop.</li>
 </ol>
+<details class="explain"><summary>Explain simply: what is the barrier for?</summary><div>
+<p>Three friends each paint one third of a fence. Nobody hangs up the "finished" sign until all three parts are painted. The fast painters stand and wait for the slowest one.</p>
+<p>Now with numbers. The three threads need 2 s, 5 s and 3 s for their parts of the loop:</p>
+<table class="data"><thead><tr><th>Thread</th><th>Finishes at</th><th>Waits at the barrier</th></tr></thead><tbody>
+<tr><td>0</td><td>2 s</td><td>3 s</td></tr><tr><td>1</td><td>5 s</td><td>0 s</td></tr><tr><td>2</td><td>3 s</td><td>2 s</td></tr></tbody></table>
+<p>The code after the loop starts at 5 s. The waiting costs time, but it gives you a guarantee: when the next line runs, the <b>whole</b> array <code>c</code> is ready. Without the barrier, the next line could use <code>c[7]</code> before thread 1 has calculated it.</p>
+</div></details>
 <p>You write one line, and <b>the compiler generates the code that forks and joins the threads and allocates the iterations</b>. With Pthreads (Lecture 5) you had to write all of this yourself.</p>
 <p>The same split with bigger numbers, the slide's other example:</p>
 <pre><code class="language-c">#pragma omp parallel for
@@ -77,6 +88,16 @@ for (i = first; i &lt; size; i += prime)
 <text x="635" y="212" text-anchor="middle" font-size="11">4 threads all the way</text>
 </g></svg><figcaption>Time runs from top to bottom. Red lines are threads running in parallel (p. 2).</figcaption></figure>
 <p>In <b>loop-level parallelism</b> only the <b>specified loops are parallelized</b>. This is also the approach taken by <b>automatic parallelization tools</b> (programs that add the parallelism for you). In every case the goal is the same: <b>distribute work among threads</b>.</p>
+<details class="explain"><summary>Explain simply: what does a loop-level program look like?</summary><div>
+<p>Shared memory is like one big whiteboard in an office. Every worker can read and write on it. In a loop-level program one worker is usually alone at the board, and the others help only when a marked loop comes:</p>
+<pre><code class="language-c">read_input();                      // serial: 1 thread
+#pragma omp parallel for           // loop 1: the team works
+for (i = 0; i &lt; n; i++) a[i] = a[i] * 2;
+printf("halfway\n");               // serial again: printed once
+#pragma omp parallel for           // loop 2: the team works again
+for (i = 0; i &lt; n; i++) b[i] = a[i] + 1;</code></pre>
+<p>Loop 2 can read the values that loop 1 wrote, because all threads use the same whiteboard. The line <code>halfway</code> is printed once, because no team is active there.</p>
+</div></details>
 
 <h3 data-was="Two ways to write a parallel loop pp. 6–7"><code>parallel</code> starts the team, <code>for</code> splits the loop <span class="src">pp. 6–7</span></h3>
 <p><code>parallel for</code> is really two directives written together, and each has its own job. These two programs are <b>equivalent</b>:</p>
@@ -100,6 +121,15 @@ for (i = 0; i &lt; MAX; i++) {
 <tr><td><code>for</code> only, outside any parallel region</td><td><b>8</b>, all on 1 thread</td><td>There is no team to share the work with</td></tr>
 </tbody></table>
 <p>So <code>#pragma omp for</code> shares work only if a <b>parallel region has already been started</b>. A parallel region is the code that <code>#pragma omp parallel</code> makes every thread run.</p>
+<details class="explain"><summary>Explain simply: what goes wrong if I forget the word "for"?</summary><div>
+<p><code>parallel</code> calls the workers into the room. <code>for</code> divides the jobs among them. If you call 2 workers and give both the full list, both do the full list.</p>
+<p>2 threads, and a loop over <code>i = 0, 1, 2, 3</code>:</p>
+<table class="data"><thead><tr><th>You write</th><th>Thread 0 runs</th><th>Thread 1 runs</th><th>Total</th></tr></thead><tbody>
+<tr><td><code>parallel for</code></td><td>0, 1</td><td>2, 3</td><td>4</td></tr>
+<tr><td><code>parallel</code></td><td>0, 1, 2, 3</td><td>0, 1, 2, 3</td><td>8</td></tr>
+<tr><td><code>for</code></td><td>0, 1, 2, 3</td><td>not there</td><td>4</td></tr></tbody></table>
+<p>The middle row is the dangerous one. The program compiles and runs, but everything is done twice, so it is not faster at all.</p>
+</div></details>
 <p>The two-directive form is useful when the region holds more than the loop. The barrier then matters for the output:</p>
 <pre><code class="language-c">#pragma omp parallel              // 4 threads
 {
@@ -143,10 +173,27 @@ exit(0);</code></pre>
 <rect x="350" y="26" width="270" height="76" rx="5" class="f-hot" opacity=".35"/><text x="360" y="44">#pragma omp parallel {</text><text x="375" y="62">printf "....1"</text><text x="610" y="62" text-anchor="end" font-weight="700">× 8</text><text x="375" y="80">printf "...2"</text><text x="610" y="80" text-anchor="end" font-weight="700">× 8</text><text x="360" y="97">}</text>
 </g></svg><figcaption>Red = the parallel region, run by every one of the 8 threads.</figcaption></figure>
 <p>Runnable code: <a href="https://onlinegdb.com/2tCMsp7as">https://onlinegdb.com/2tCMsp7as</a> (Example 1) and <a href="https://onlinegdb.com/YCD1Bc6AM">https://onlinegdb.com/YCD1Bc6AM</a> (Example 2).</p>
+<details class="explain"><summary>Explain simply: why does the second printf fall outside?</summary><div>
+<p>You already know this rule from <code>if</code>:</p>
+<pre><code class="language-c">if (x &gt; 0)
+    a();      // belongs to the if
+b();          // always runs</code></pre>
+<p>Without braces, <code>if</code> takes only the next statement. <code>#pragma omp parallel</code> does the same. Spaces at the start of a line do not matter: C looks only at the braces.</p>
+<p>So when you see a pragma in an exam question, put your finger on the next character. Is it <code>{</code>? Then everything up to the matching <code>}</code> is repeated by every thread. Is it a statement? Then only that one statement is repeated. With <code>parallel for</code> the "next statement" is the whole <code>for</code> loop.</p>
+</div></details>
 
 <h3>In what order do the lines come out?</h3>
 <p>Inside one thread the order is fixed: it prints its own <code>....1</code>, then its own <code>...2</code>. Between threads there is <b>no fixed order</b>. In Example 2 the slide's run starts with three <code>....1</code> lines, then two <code>...2</code> lines, then another <code>....1</code>. The lines are <b>interleaved</b> (mixed), and the next run may mix them differently.</p>
 <p>This lets you say which outputs are possible. If every thread runs <code>printf("day "); printf("night ");</code>, then <code>day night …</code> and <code>day day …</code> are both possible beginnings. <code>night …</code> is impossible, because each thread must print its <code>day</code> before its <code>night</code>.</p>
+<details class="explain"><summary>Explain simply: how can the lines get mixed?</summary><div>
+<p>Two friends each read the same two-line poem aloud at the same time. Each one reads line 1 before line 2. But you may hear them in different orders:</p>
+<table class="data"><thead><tr><th>What you hear (A and B are the threads)</th><th>Possible?</th></tr></thead><tbody>
+<tr><td>A day, A night, B day, B night</td><td>yes: A was much faster</td></tr>
+<tr><td>A day, B day, A night, B night</td><td>yes: they read side by side</td></tr>
+<tr><td>A day, B day, B night, A night</td><td>yes: B overtook A</td></tr>
+<tr><td>A night, A day, …</td><td><b>no</b>: A cannot skip its own first line</td></tr></tbody></table>
+<p>To check an answer in the exam: at every point, count the words printed so far. There can never be more <code>night</code> than <code>day</code>.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Worked trace: Quiz 2, 2023</div>
 <pre><code class="language-c">printf("We have a ");
 #pragma omp parallel num_threads(3)

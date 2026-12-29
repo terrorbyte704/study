@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-29T11:45",
+ "built": "2026-12-29T11:49",
  "subjects": [
   {
    "id": "data-mining",
@@ -2149,7 +2149,7 @@ window.SH_MANIFEST={
      "title": "Why Parallel Computing?",
      "inExam": true,
      "built": true,
-     "v": "0fcf93df",
+     "v": "eb312668",
      "subs": [
       {
        "id": "1.1",
@@ -2197,7 +2197,7 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "36719b0a",
+     "v": "7df91985",
      "subs": [
       {
        "id": "2.1",
@@ -2373,7 +2373,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "b661beb1",
+     "v": "96817e46",
      "subs": [
       {
        "id": "5.1",
@@ -2429,7 +2429,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "b62f6f02",
+     "v": "8c90d51b",
      "subs": [
       {
        "id": "6.1",
@@ -2496,7 +2496,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "0e3fb411",
+     "v": "a695f45e",
      "subs": [
       {
        "id": "7.1",
@@ -2537,7 +2537,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "982aab2e",
+     "v": "368b5de4",
      "subs": [
       {
        "id": "8.1",
@@ -2584,7 +2584,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
      "built": true,
-     "v": "9de64aec",
+     "v": "9e092e5b",
      "subs": [
       {
        "id": "9.1",
@@ -2630,7 +2630,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
      "built": true,
-     "v": "f7da65a9",
+     "v": "00725f33",
      "subs": [
       {
        "id": "10.1",
@@ -2678,7 +2678,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "ee7a6bc4",
+     "v": "445ca528",
      "subs": [
       {
        "id": "11.1",
@@ -2727,7 +2727,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "65aea15e",
+     "v": "c5c3b380",
      "subs": [
       {
        "id": "12.1",
@@ -2802,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "99a7b401"
+ "v": "6b305d64"
 };

@@ -8,6 +8,15 @@
 <li>A <b>16-bit processor</b> fits the whole number and does it with <b>1 instruction</b>.</li>
 </ul>
 <p>This is <b>bit-level parallelism</b>: processing multiple bits of data in one operation, by <b>increasing the processor word size</b>. It <b>reduces the number of instructions</b> needed for a task on large data. It is a matter of <b>processor design</b>, so you do not program it.</p>
+<details class="explain"><summary>Explain simply: why does a wider processor need fewer instructions?</summary><div>
+<p>Imagine a calculator with a display for only <b>two digits</b>. You want 4729 + 1385. You must cut the numbers into pieces:</p>
+<ol>
+<li>Right halves: 29 + 85 = 114. Write down 14 and remember the 1 (the carry).</li>
+<li>Left halves: 47 + 13 + 1 = 61.</li>
+</ol>
+<p>Put together: 6114. That took <b>two</b> calculations. A calculator with four digits does 4729 + 1385 = 6114 in <b>one</b>.</p>
+<p>An 8-bit processor is the small calculator, and the 16-bit number is too wide for it. The problem did not change. Only the machine can handle more digits at once.</p>
+</div></details>
 
 <h3 data-was="2. Instruction-level parallelism (ILP) pp. 4, 8">2. Instruction-level parallelism (ILP): overlap the instructions <span class="src">pp. 4, 8</span></h3>
 <p>One instruction is not done in one go. It passes through five steps, called <b>stages</b>: <b>IF</b> fetch the instruction, <b>ID</b> decode it (work out what it means), <b>EX</b> execute it, <b>MA</b> access memory, <b>WB</b> write the result back. Each stage takes one <b>clock cycle</b>, one tick of the processor's clock.</p>
@@ -49,6 +58,14 @@
 <text x="480" y="60" font-size="10">IF fetch</text><text x="480" y="76" font-size="10">ID decode</text><text x="480" y="92" font-size="10">EX execute</text><text x="480" y="108" font-size="10">MA memory</text><text x="480" y="124" font-size="10">WB write back</text>
 </svg><figcaption>All 5 instructions are finished after 9 cycles instead of 25.</figcaption></figure>
 <p>This overlapping is called a <b>pipeline</b>. A single instruction is not faster (it still needs 5 cycles), but more instructions are finished per second. The number of results per unit of time is called the <b>throughput</b>.</p>
+<details class="explain"><summary>Explain simply: a pipeline is like doing laundry</summary><div>
+<p>Each load of laundry must be washed, dried and folded. Each step takes one hour, and you have 3 loads.</p>
+<ul>
+<li><b>Without overlap:</b> you finish load 1 completely before you start load 2: 3 × 3 = 9 hours. The washing machine is empty most of the time.</li>
+<li><b>With overlap:</b> while load 1 is in the dryer, load 2 is already in the washing machine. Load 1 is ready after 3 hours, load 2 after 4, load 3 after 5.</li>
+</ul>
+<p>Each load still takes 3 hours, so nothing became faster for a single load. But all of them are done after 5 hours instead of 9. The processor does the same with its five stages.</p>
+</div></details>
 <p>Overlapping only works for instructions that do not need each other:</p>
 <pre><code class="language-c">a = b + c;     // (1)
 d = a * 2;     // (2) needs a, so it must wait for (1)
@@ -59,6 +76,15 @@ e = f + g;     // (3) needs nothing from (1) or (2)</code></pre>
 <li><b>Superscalar execution</b>: the processor has more than one execution unit, so it can start (1) and (3) in the same cycle.</li>
 <li><b>Out-of-order execution</b>: while (2) waits for <code>a</code>, the processor already does (3).</li>
 </ul>
+<details class="explain"><summary>Explain simply: dependency, superscalar and out-of-order in a kitchen</summary><div>
+<p>You bake a cake, put icing on it, and wash the dishes.</p>
+<ul>
+<li><b>Dependency:</b> you cannot put icing on a cake that is not baked yet. Icing needs the result of baking, like line (2) needs <code>a</code>.</li>
+<li><b>Out-of-order:</b> your list says "bake, ice, wash". While the cake is in the oven, you do not stand and wait. You wash the dishes first, although they were last on the list.</li>
+<li><b>Superscalar:</b> there are two people in the kitchen, so two independent jobs can start at the same moment.</li>
+</ul>
+<p>At the end you have an iced cake and clean dishes, exactly as if you had followed the list. That is what "without affecting the program's correctness" means.</p>
+</div></details>
 <p>So bit-level parallelism does <b>more work per instruction</b>, and <b>instruction-level parallelism</b> processes <b>multiple instructions at the same time within the CPU</b>, keeping every stage of the pipeline busy. The benefits listed on the slides:</p>
 <ul>
 <li>higher <b>throughput</b> and reduced processing time;</li>
@@ -73,6 +99,17 @@ e = f + g;     // (3) needs nothing from (1) or (2)</code></pre>
 <li><b>Homogeneous multicore</b>: all cores on the chip are the <b>same type</b>.</li>
 <li><b>Heterogeneous multicore</b>: the chip has cores of <b>different types</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: socket, chip and core as an office building</summary><div>
+<ul>
+<li>The <b>motherboard</b> is the building.</li>
+<li>A <b>socket</b> is a room in the building. One CPU chip fits into it, like one team.</li>
+<li>A <b>core</b> is one worker of the team.</li>
+<li><b>Homogeneous</b> team: all workers have the same skills. <b>Heterogeneous</b> team: some strong workers for hard jobs and some lighter ones for small jobs.</li>
+</ul>
+<p>To know how many workers you have, multiply. A board with 4 sockets and a 4-core chip in each socket has:</p>
+<div class="math-line">$$ 4 \times 4 = 16 \text{ cores} $$</div>
+<p>So 16 threads can really run at the same moment. If you start 32 threads, they have to take turns.</p>
+</div></details>
 <p>All processors reach the same main memory. In the left half of the next picture, each processor P has a small local memory m, and they all go through one <b>memory access unit (MAU)</b> to the <b>shared memory</b>. The right half is the slide's version of the pipeline above.</p>
 <figure class="fig"><img src="img/hardware-matters-shared-memory.jpg" alt="Left: processors P1 to Pn with local memories m1 to mn connected through a memory access unit to one shared memory. Right: a five-stage pipeline with five overlapping instructions"><figcaption>Shared memory (left) and the instruction pipeline (right), p. 8.</figcaption></figure>
 <p>To use all those cores, your program needs several threads. (A thread is one flow of execution, and each core can run one.) That is what OpenMP does. This program adds two lists of 1000 numbers:</p>
@@ -145,11 +182,29 @@ int main() {
 <tr><td>3. Task</td><td><b>Different tasks</b> on several processing units</td><td>you: <code>parallel sections</code></td></tr>
 <tr><td>4. Data-level (DLP)</td><td>The <b>same operation</b> on different data</td><td>you: <code>parallel for</code></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how do I tell task and data parallelism apart?</summary><div>
+<p>Two people work in a garden.</p>
+<ul>
+<li>One paints the fence and the other cuts the grass. <b>Different jobs</b>: task parallelism.</li>
+<li>Both paint the fence, one from the left end and one from the right end. <b>Same job, different part</b>: data parallelism.</li>
+</ul>
+<p>In an exam question, ask what each thread is <b>doing</b>. If you can describe all threads with one sentence ("each thread multiplies some elements by 2"), it is data parallelism. If you need a different sentence for each thread ("one finds the average, the other finds the largest"), it is task parallelism. It does not matter that both use the same array.</p>
+</div></details>
 
 <h3 data-was="Parallelism mechanism in OpenMP with multiple CPU threads p. 13">What happens during a parallel for <span class="src">p. 13</span></h3>
 <p>Read this picture from top to bottom. One thread splits into three (the <b>fork</b>). Each thread works on its own CPU with its own piece of memory. At the end they all meet again and become one thread (the <b>join</b>). The slide's letters are clock times: <b>f</b> = fork, <b>j</b> = join, <b>s</b> = a thread starts, <b>c</b> = a thread completes.</p>
 <figure class="fig"><svg viewBox="0 0 380 402" width="380" role="img" aria-label="Fork-join: the fork time stamp t f splits into three threads that start at t 1 s to t 3 s, run on CPU1 to CPU3 with allocated memory, complete at t 1 c to t 3 c and meet at the join t j"><defs><marker id="p101fj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs><text x="230" y="14" text-anchor="middle" font-size="12" font-weight="700" class="f-hot">#pragma omp parallel for</text><line x1="230" y1="63" x2="150" y2="97" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="63" x2="230" y2="97" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="63" x2="310" y2="97" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="150" y1="133" x2="150" y2="144" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="150" y1="236" x2="150" y2="249" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="150" y1="285" x2="230" y2="317" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="133" x2="230" y2="144" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="236" x2="230" y2="249" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="230" y1="285" x2="230" y2="317" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="310" y1="133" x2="310" y2="144" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="310" y1="236" x2="310" y2="249" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><line x1="310" y1="285" x2="230" y2="317" class="s-line" stroke-width="1.7" marker-end="url(#p101fj)"/><circle cx="230" cy="46" r="17" class="f-card"/><circle cx="230" cy="46" r="17" fill="none" class="s-accent" stroke-width="2"/><text x="229" y="50" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">f</tspan></text><circle cx="150" cy="116" r="17" class="f-card"/><circle cx="150" cy="116" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="149" y="120" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">1,s</tspan></text><circle cx="150" cy="268" r="17" class="f-card"/><circle cx="150" cy="268" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="149" y="272" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">1,c</tspan></text><circle cx="230" cy="116" r="17" class="f-card"/><circle cx="230" cy="116" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="229" y="120" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">2,s</tspan></text><circle cx="230" cy="268" r="17" class="f-card"/><circle cx="230" cy="268" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="229" y="272" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">2,c</tspan></text><circle cx="310" cy="116" r="17" class="f-card"/><circle cx="310" cy="116" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="309" y="120" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">3,s</tspan></text><circle cx="310" cy="268" r="17" class="f-card"/><circle cx="310" cy="268" r="17" fill="none" class="s-accent2" stroke-width="2"/><text x="309" y="272" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">3,c</tspan></text><circle cx="230" cy="336" r="17" class="f-card"/><circle cx="230" cy="336" r="17" fill="none" class="s-accent" stroke-width="2"/><text x="229" y="340" text-anchor="middle" font-size="12.5" font-weight="700">t<tspan font-size="9" dy="3">j</tspan></text><rect x="100" y="146" width="260" height="90" rx="6" fill="none" class="s-muted" stroke-dasharray="5 3"/><rect x="110" y="154" width="240" height="26" rx="4" class="f-card"/><rect x="110" y="154" width="240" height="26" rx="4" fill="none" class="s-line"/><text x="230" y="171" text-anchor="middle" font-size="10.5">shared memory: a block allocated per thread</text><rect x="120" y="192" width="60" height="32" rx="4" class="f-card"/><rect x="120" y="192" width="60" height="32" rx="4" fill="none" class="s-line"/><text x="150" y="212" text-anchor="middle" font-size="11.5">CPU1</text><rect x="200" y="192" width="60" height="32" rx="4" class="f-card"/><rect x="200" y="192" width="60" height="32" rx="4" fill="none" class="s-line"/><text x="230" y="212" text-anchor="middle" font-size="11.5">CPU2</text><rect x="280" y="192" width="60" height="32" rx="4" class="f-card"/><rect x="280" y="192" width="60" height="32" rx="4" fill="none" class="s-line"/><text x="310" y="212" text-anchor="middle" font-size="11.5">CPU3</text><text x="10" y="50" font-size="11" class="t-muted">fork</text><text x="10" y="120" font-size="11" class="t-muted">start</text><text x="10" y="189.0" font-size="11" class="t-muted">parallel</text><text x="10" y="203.0" font-size="11" class="t-muted">block</text><text x="10" y="272" font-size="11" class="t-muted">complete</text><text x="10" y="340" font-size="11" class="t-muted">join</text><text x="230" y="376" text-anchor="middle" font-size="11" class="t-muted">t<tspan font-size="8.5" dy="2.5">f</tspan><tspan dy="-2.5"> / t</tspan><tspan font-size="8.5" dy="2.5">j</tspan><tspan dy="-2.5"> = time stamp at the fork / join</tspan></text><text x="230" y="393" text-anchor="middle" font-size="11" class="t-muted">t<tspan font-size="8.5" dy="2.5">1,s</tspan><tspan dy="-2.5"> = thread 1 created · t</tspan><tspan font-size="8.5" dy="2.5">1,c</tspan><tspan dy="-2.5"> = thread 1 completes</tspan></text></svg><figcaption>A parallel for, from fork to join.</figcaption></figure>
-<p>The join has to wait for <b>all</b> threads. Suppose the three threads need 3, 5 and 9 ms. Then the join is at 9 ms, and the first two threads sit idle for 6 ms and 4 ms. If the same 17 ms were shared equally, everything would be finished after about 5.7 ms. So it matters a lot <b>which thread gets which loop rounds</b>. That is called <b>loop scheduling</b>, and it is the topic of the next three lessons.</p>
+<p>The join has to wait for <b>all</b> threads, so the slowest thread decides when the loop is finished. That is why it matters a lot <b>which thread gets which loop rounds</b>. That is called <b>loop scheduling</b>, and it is the topic of the next three lessons.</p>
+<details class="explain"><summary>Explain simply: what does the join cost if one thread is slow?</summary><div>
+<p>Three friends split up in a supermarket and meet again at the exit. They can only drive home when all three are there. One needs 3 minutes, one 5, and one 9. They leave after 9 minutes.</p>
+<p>The same with threads that need 3, 5 and 9 ms:</p>
+<ul>
+<li>The join is at 9 ms.</li>
+<li>Thread 1 waits 9 − 3 = 6 ms. Thread 2 waits 9 − 5 = 4 ms.</li>
+<li>Total work: 3 + 5 + 9 = 17 ms. Shared equally, each thread would have about 5.7 ms.</li>
+</ul>
+<p>So a fair split would finish after 5.7 ms instead of 9 ms, with the same threads and the same work.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li>"Larger word size, fewer instructions" → <b>bit-level</b>. Example: adding two 16-bit integers takes 2 instructions on an 8-bit processor, 1 on a 16-bit processor.</li>

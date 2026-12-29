@@ -22,7 +22,9 @@
 {
     sum += 10;          // all threads update the same sum
 }</code></pre>
-<p>With 4 threads you expect 4 × 10 = 40, and most of the time you get it. But <code>sum += 10</code> means read, add, write, and two threads can do it at the same moment:</p>
+<p>With 4 threads you expect 4 × 10 = 40, and most of the time you get it. But <code>sum += 10</code> means read, add, write, and if two threads do it at the same moment, one update can be lost. Then you get 30 or less. This is the <b>race condition</b> you know from 5.4: the result depends on the timing of the threads. So use <code>shared</code> for variables that <b>multiple threads need to access or modify</b>, but beware of race conditions when they modify it. Complete code: <a href="https://onlinegdb.com/itcUob8QR">https://onlinegdb.com/itcUob8QR</a></p>
+<details class="explain"><summary>Explain simply: how can 4 threads that each add 10 end at 30?</summary><div>
+<p>Four people each put 10 coins on a pile and update the note that says how many there are. Two of them read the note at the same time:</p>
 <table class="data"><thead><tr><th>Step</th><th>What happens</th><th>sum</th></tr></thead><tbody>
 <tr><td>1</td><td>T0 reads 0, T1 also reads 0</td><td>0</td></tr>
 <tr><td>2</td><td>T0 writes 10</td><td>10</td></tr>
@@ -30,7 +32,8 @@
 <tr><td>4</td><td>T2 reads 10, writes 20</td><td>20</td></tr>
 <tr><td>5</td><td>T3 reads 20, writes 30</td><td>30</td></tr>
 </tbody></table>
-<p>This is the <b>race condition</b> you know from 5.4: the result depends on the timing of the threads. So use <code>shared</code> for variables that <b>multiple threads need to access or modify</b>, but beware of race conditions when they modify it. Complete code: <a href="https://onlinegdb.com/itcUob8QR">https://onlinegdb.com/itcUob8QR</a></p>
+<p>All 40 coins are there, but the note says 30, because T1 did not know about T0's coins. If two threads collide twice, you can even get 20. With luck nobody collides and you get 40.</p>
+</div></details>
 
 <h3 data-was="2 · private p. 20">2. private: every thread gets its own empty box <span class="src">p. 20</span></h3>
 <pre><code class="language-c">int x = 0;
@@ -40,6 +43,14 @@
 }</code></pre>
 <p>Thread 3 stores 3 in its box and thread 1 stores 1 in its own, so nobody overwrites anybody. Use <code>private</code> for variables that should not be shared between threads. Complete code: <a href="https://onlinegdb.com/VT_D-vBH5">https://onlinegdb.com/VT_D-vBH5</a></p>
 <p>There is one trap. The new box is <b>uninitialized</b>: it does <b>not</b> receive the 0 from outside. It holds whatever was in that piece of memory before, so you must write into it before you read it.</p>
+<details class="explain"><summary>Explain simply: why is the private box not 0?</summary><div>
+<p>You check into a hotel room that nobody cleaned. There may be an old newspaper or a sock on the floor. You cannot know what you will find, only that it is not yours.</p>
+<p>Memory is like that. When a thread gets its private <code>x</code>, it gets a place that something else used before. OpenMP does not clean it, because cleaning costs time and you may not need it.</p>
+<ul>
+<li><code>x = omp_get_thread_num();</code> as the first line is fine. You throw everything out and put your own value in.</li>
+<li><code>x = x + 1;</code> as the first line is a mistake. You add 1 to the old rubbish.</li>
+</ul>
+</div></details>
 
 <h3 data-was="3 · firstprivate p. 21">3. firstprivate: own box, filled with the outside value <span class="src">p. 21</span></h3>
 <pre><code class="language-c">int x = 5;
@@ -49,6 +60,17 @@
 }</code></pre>
 <p>With 4 threads this prints <code>5 5 5 5</code>. Everything is as with private, except that each copy is <b>initialized with the value from before the parallel region</b>. Use it when each thread should have the same starting copy. Complete code: <a href="https://onlinegdb.com/Dovzvh_C2">https://onlinegdb.com/Dovzvh_C2</a></p>
 <p>Put <code>private(x)</code> in the same program and the four numbers are unpredictable. One test printed 32520 four times. In both versions the original <code>x</code> outside is still <b>5</b> after the region, because the threads only touched their own copies.</p>
+<details class="explain"><summary>Explain simply: what if the threads change their copy?</summary><div>
+<p>A teacher has a page with the number 5 and gives every student a photocopy. Students may write on their copy. The teacher's page stays clean.</p>
+<p>Let 4 threads run <code>x = x + omp_get_thread_num();</code> with <code>firstprivate(x)</code> and x = 5:</p>
+<table class="data"><thead><tr><th>Thread</th><th>starts with</th><th>ends with</th></tr></thead><tbody>
+<tr><td>T0</td><td>5</td><td>5 + 0 = 5</td></tr>
+<tr><td>T1</td><td>5</td><td>5 + 1 = 6</td></tr>
+<tr><td>T2</td><td>5</td><td>5 + 2 = 7</td></tr>
+<tr><td>T3</td><td>5</td><td>5 + 3 = 8</td></tr>
+</tbody></table>
+<p>After the region the copies are thrown away. If you print the original <code>x</code> now, you see <b>5</b>. With <code>private(x)</code> the students would get used paper instead of a photocopy, so the start values would be unknown.</p>
+</div></details>
 
 <h3 data-was="4 · lastprivate p. 22">4. lastprivate: own box, and the last value comes back <span class="src">p. 22</span></h3>
 <p>With private and firstprivate the threads' values disappear at the end. Sometimes you want to keep one, as a normal loop would:</p>
@@ -60,6 +82,15 @@ for (int i = 0; i &lt; 4; i++) {
 // After the loop, x is 3</code></pre>
 <p>Say thread 0 does i = 0, 1 and thread 1 does i = 2, 3. Their own boxes end with 1 and 3. Which one is copied back to the original <code>x</code>? The one from the <b>last iteration</b>, i = 3. It does not matter which thread finished last. The result is always 3, as in the serial loop.</p>
 <p>So lastprivate needs something with a clear "last". It is primarily used with <b>for loops</b>, or with other work-sharing constructs like <b>sections</b> (6.5). Complete code: <a href="https://onlinegdb.com/IWiUJvfiu">https://onlinegdb.com/IWiUJvfiu</a></p>
+<details class="explain"><summary>Explain simply: what if the other thread finishes last?</summary><div>
+<p>Two friends copy a book. One writes chapters 1 and 2, the other chapters 3 and 4. You ask: "How does the book end?" You need chapter 4, no matter who was the last to put the pen down.</p>
+<table class="data"><thead><tr><th>Time</th><th>T0 (i = 0, 1)</th><th>T1 (i = 2, 3)</th></tr></thead><tbody>
+<tr><td>1 s</td><td></td><td>finished, its x = 3</td></tr>
+<tr><td>5 s</td><td>finished, its x = 1</td><td></td></tr>
+</tbody></table>
+<p>T0 finished last on the clock, but i = 3 is last in the <b>loop</b>. So lastprivate takes T1's value, and x becomes 3.</p>
+<p>If the clock decided, the result would change from run to run. With the loop order it is always the same.</p>
+</div></details>
 
 <h3 data-was="5 · reduction p. 23">5. reduction: own boxes, added together at the end <span class="src">p. 23</span></h3>
 <p>Often you need not one thread's value but the <b>total</b> of all. This loop adds 0 + 1 + … + 99:</p>
@@ -78,13 +109,32 @@ for (int i = 0; i &lt; 100; i++) {
 <tr><td colspan="2"><b>Combined with +</b></td><td><b>4950</b></td></tr>
 </tbody></table>
 <p>In <code>reduction(+:sum)</code> the part before the colon is the operation used for combining. Supported are <code>+</code>, <code>*</code>, <code>&amp;</code>, <code>|</code>, <code>^</code> and others. It is most common with for loops but can be applied to any parallel region. Use it when you need to <b>aggregate results across multiple threads</b>. Complete code: <a href="https://onlinegdb.com/IZajOShII">https://onlinegdb.com/IZajOShII</a></p>
-<p>In the exam you will not add 100 numbers by hand. There is a formula for the sum 0 + 1 + … up to N − 1. Pair the smallest with the largest number: every pair gives N − 1, and there are N/2 pairs:</p>
+<details class="explain"><summary>Explain simply: counting votes with four helpers</summary><div>
+<p>There are 100 votes to count and one board for the total. If four helpers all run to the board after every vote, they push each other and make mistakes. That is <code>shared</code>.</p>
+<p>A better way: each helper takes 25 votes and counts on their <b>own paper</b>. At the end the four papers are added up once. That is <code>reduction(+:sum)</code>.</p>
+<ul>
+<li>During the counting nobody has to wait, because nobody touches the board.</li>
+<li>Only the short last step, adding four numbers, uses the common total. OpenMP does this step for you and does it safely.</li>
+</ul>
+</div></details>
+<p>In the exam you will not add 100 numbers by hand. There is a formula for the sum 0 + 1 + … up to N − 1. With the last number N − 1 and N numbers in total, it is:</p>
 <div class="formula">$$ \text{sum} = \frac{N(N-1)}{2} $$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>$N$</td><td>integer</td><td>the loop limit in <code>i &lt; N</code>, so how many numbers are added (here 100)</td></tr>
 </tbody></table>
 <div class="math-line">$$ \text{sum} = \frac{100 \times 99}{2} = \frac{9900}{2} = 4950 $$</div>
 <p>The loop gives 4950 with any number of threads, because every i is added exactly once.</p>
+<details class="explain"><summary>Explain simply: where does the formula come from?</summary><div>
+<p>Take a small case, <code>i &lt; 6</code>. The numbers are 0, 1, 2, 3, 4, 5. Pair the smallest with the largest, then go inwards:</p>
+<ul>
+<li>0 + 5 = 5</li>
+<li>1 + 4 = 5</li>
+<li>2 + 3 = 5</li>
+</ul>
+<p>Every pair gives 5, which is N − 1. There are 3 pairs, which is N / 2:</p>
+<div class="math-line">$$ 3 \times 5 = 15 = \frac{6 \times 5}{2} $$</div>
+<p>For <code>i &lt; 100</code> it is the same: 50 pairs, and each pair gives 99. That is 50 × 99 = 4950. The loop stops <b>before</b> 100, so 100 itself is never added. If you use 100 × 101 / 2 you get 5050, a typical wrong answer.</p>
+</div></details>
 
 <h3 data-was="Example using multiple attributes p. 24">All together: the slide's example <span class="src">p. 24</span></h3>
 <pre><code class="language-c">int shared_var = 0;

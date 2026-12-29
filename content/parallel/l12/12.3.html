@@ -6,6 +6,15 @@
 <li><b>Python</b> translates <b>while</b> the program runs. A program called the <b>interpreter</b> reads the line, works out what it means, and does it. In round two it does all of that again, and again in every later round.</li>
 <li><b>Java</b> does something in between, explained below.</li>
 </ul>
+<details class="explain"><summary>Explain simply: compiler and interpreter as a foreign recipe</summary><div>
+<p>A cook gets a recipe in a language they do not speak. They have to stir the soup 1000 times, and the recipe has one line for it.</p>
+<ul>
+<li><b>Compiler (C):</b> the cook translates the whole recipe once, on paper. Then they cook from the translated paper and never open the dictionary again.</li>
+<li><b>Interpreter (Python):</b> the cook reads one line, looks up the words, and does it. For the next round they read the same line again and look up the same words again. 1000 rounds, 1000 times the dictionary.</li>
+</ul>
+<p>The soup is the same. The time in the dictionary is the overhead.</p>
+<p>The interpreter also has an advantage: if somebody changes the recipe while the cook is working, that is no problem.</p>
+</div></details>
 <p>Why does Python have more to work out? Because it lets you write very flexible code. A variable can hold a number now and a text later, so the kind of value must be checked each time (<b>dynamic typing</b>). And what a name refers to is decided only while the program runs (<b>late binding</b>). This makes Python easy to use, but the extra checks are <b>overhead</b>: time that does not move your calculation forward.</p>
 
 <h3 data-was="The interpreter loop p. 38">What the interpreter does, again and again <span class="src">p. 38</span></h3>
@@ -34,6 +43,16 @@
 <li><b>Future executions</b> of that piece use the more efficient compiled version.</li>
 </ol>
 <p>So a loop body that runs a billion times is soon compiled. JIT compilers <b>recover some of the performance lost by interpretation</b>, and Java can adapt to how the program behaves while it runs.</p>
+<details class="explain"><summary>Explain simply: JIT as learning phrases by heart</summary><div>
+<p>You are on holiday with a phrasebook. For every sentence you look up the words, which is slow.</p>
+<p>But you order coffee five times a day. After a while you know "one coffee, please" by heart and say it at once. "Where is the museum?" you needed only once, so you never learned it, and that was fine.</p>
+<ul>
+<li>Looking up words = interpreting.</li>
+<li>Noticing that you use one sentence very often = the runtime counts executions.</li>
+<li>Learning it by heart = compiling this piece to machine code.</li>
+</ul>
+<p>In the matrix program, the line inside the three loops is the coffee. It becomes fast after a short time. Learning it still took some time during the holiday, which is why Java stays a little behind C.</p>
+</div></details>
 <table class="compare"><thead><tr><th></th><th>Python</th><th>Java</th><th>C</th></tr></thead><tbody>
 <tr><td>How it runs</td><td><b>Interpreted</b>: the script is processed at runtime</td><td>Compiled to <b>bytecode</b>, which the <b>JVM</b> interprets or compiles on the fly (<b>JIT</b>)</td><td><b>Compiled directly to machine code</b> for the target architecture</td></tr>
 <tr><td>Good</td><td>Flexible and easy to use</td><td>Optimises performance dynamically while running</td><td>Highly optimised by the compiler, no interpreter and no runtime compilation</td></tr>
@@ -52,6 +71,16 @@
 <li><code>x</code> is <b>not</b> in the cache. It is missing there. This is called a <b>cache miss</b>. The CPU has to wait until <code>x</code> is fetched from main memory, which is slow.</li>
 </ul>
 <p>So a "miss" is not an error, and the program still gets the right value. It only means: <b>looked in the cache, did not find it, had to wait for the slow memory</b>.</p>
+<details class="explain"><summary>Explain simply: hit and miss with a fridge and a shop</summary><div>
+<p>You want milk. First you open the <b>fridge</b>.</p>
+<ul>
+<li>There is milk: a <b>hit</b>. It took five seconds.</li>
+<li>There is no milk: a <b>miss</b>. You walk to the <b>shop</b>, which takes 20 minutes. You put the milk into the fridge, so next time it is a hit.</li>
+</ul>
+<p>In both cases you get your milk. The miss only costs time.</p>
+<p>The fridge is the cache: close and fast, but small. The shop is the main memory: it has everything, but it is far away. Because the fridge is small, you sometimes must throw something out to make room, and if you need it later, that is a miss again.</p>
+<p>A fast program is one that finds almost everything in the fridge.</p>
+</div></details>
 <p>Real processors have not one cache but usually three, called <b>L1, L2 and L3</b> (levels 1 to 3). <b>L1 is the smallest and fastest</b>. <b>L3 is the largest and slowest</b> of the three, but still faster than main memory. The CPU looks in L1, then L2, then L3, and only then goes to main memory. Find <code>x</code> in both halves of the picture:</p>
 <figure class="fig"><svg viewBox="0 0 660 224" width="660" role="img" aria-label="Left, a hit: L1 holds x and sum. Right, a miss: L1 holds y and sum, L2 holds r1, z and total, L3 holds A, radius and center, and x is only in main memory">
 <g font-size="13" font-weight="700"><text x="10" y="18" class="f-accent">Cache hit: x is in L1</text><text x="340" y="18" class="f-hot">Cache miss: x is in no cache</text></g>
@@ -79,11 +108,28 @@ for (i = 0; i &lt; 1000; i++)
 <li>It asks for <code>z[4]</code>. Not there: <b>miss</b>. The next block is copied, and so on.</li>
 </ol>
 <p>So of the 1000 reads only 1000 / 4 = 250 are misses, and 750 are hits. Without blocks, all 1000 would be slow. (On the machine from 12.2, a block has 64 bytes and holds 16 floats. There, only about 63 of the 1000 reads are misses.)</p>
+<details class="explain"><summary>Explain simply: where does the 63 come from?</summary><div>
+<p>A <code>float</code> needs 4 bytes, and a block on that machine has 64 bytes. So one block holds:</p>
+<div class="math-line">$$ \frac{64}{4} = 16 \text{ floats} $$</div>
+<p>Each block costs one miss, and then gives 15 hits. How many blocks do 1000 floats need?</p>
+<div class="math-line">$$ \frac{1000}{16} = 62.5 $$</div>
+<p>The last block is only half used, but it must still be fetched. So 63 misses, and 1000 − 63 = 937 hits.</p>
+<p>The rule is simple: the more neighbours fit into one block, the fewer misses you get, <b>if</b> your program really uses the neighbours. A program that jumps around does not profit from large blocks.</p>
+</div></details>
 <p>This works because programs behave in a predictable way. The slides call it the <b>principle of locality</b>: the tendency of a processor to access the same set of memory locations repetitively over a short period of time. There are two kinds, and both are in this loop:</p>
 <ul>
 <li><b>Spatial locality</b>: accessing a <b>nearby location</b>. After <code>z[0]</code> comes its neighbour <code>z[1]</code>. (Spatial = about space.)</li>
 <li><b>Temporal locality</b>: accessing the <b>same location again in the near future</b>. <code>sum</code> is used in every round, so it stays in the cache. (Temporal = about time.)</li>
 </ul>
+<details class="explain"><summary>Explain simply: which of the two is it? A quick test</summary><div>
+<p>Look at the addresses the program uses, one after another, and ask one question: <b>does it come back to the same place, or go to the place next door?</b></p>
+<table class="data"><thead><tr><th>In the loop</th><th>Places used</th><th>Locality</th></tr></thead><tbody>
+<tr><td><code>z[i]</code></td><td>z[0], z[1], z[2], z[3], …</td><td>next door: spatial</td></tr>
+<tr><td><code>sum</code></td><td>sum, sum, sum, sum, …</td><td>same place: temporal</td></tr>
+</tbody></table>
+<p>In daily life: you read page 5 of a book and then page 6. That is spatial. You look at your phone every few minutes. That is temporal, so you keep it in your pocket and not in a cupboard.</p>
+<p>The cache uses both habits. It keeps what you just used, and it brings the neighbours with it.</p>
+</div></details>
 <p>The slide's picture on p. 46 says the same in two labels: between CPU and cache there is a <b>word transfer</b> (one value, fast), and between cache and main memory a <b>block transfer</b> (a whole block, slow).</p>
 
 <h3 data-was="Cache/main-memory structure and the cache read operation pp. 47–48">How the cache knows what it holds <span class="src">pp. 47–48</span></h3>
@@ -103,6 +149,16 @@ for (i = 0; i &lt; 1000; i++)
 <li>A line has tag 3: <b>hit</b>. The word is delivered to the CPU.</li>
 <li>No line has tag 3: <b>miss</b>. Main memory is accessed, a line is chosen, addresses 12 to 15 are loaded into it, its tag becomes 3, and the word is delivered to the CPU. If the CPU asks for address 14 next, that is a hit.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why does a cache line need a label at all?</summary><div>
+<p>A hotel has 3 rooms and thousands of possible guests. From outside, all doors look the same. So there is a name card on each door that says who is inside <b>right now</b>. When a guest leaves and another one moves in, the card is changed.</p>
+<p>The rooms are the cache lines, the guests are the memory blocks, and the name card is the <b>tag</b>. For blocks of 4 words, it could look like this:</p>
+<table class="data"><thead><tr><th>Line</th><th>Tag</th><th>Holds addresses</th></tr></thead><tbody>
+<tr><td>0</td><td>3</td><td>12 to 15</td></tr>
+<tr><td>1</td><td>0</td><td>0 to 3</td></tr>
+<tr><td>2</td><td>7</td><td>28 to 31</td></tr>
+</tbody></table>
+<p>The CPU asks for address 5. That is block 1. No card says 1, so it is a miss.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>Why is Python slow?</b> It is interpreted: each statement is read, interpreted and performed at runtime. Dynamic typing and late binding add overhead. C is compiled directly to machine code.</li>

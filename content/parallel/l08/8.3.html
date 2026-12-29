@@ -26,6 +26,17 @@ for (i = 0; i &lt; N; i++) {
 <li><b>Best for</b> loops where a shared variable is updated step by step: the sum of an array, a product, the maximum or the minimum.</li>
 <li><b>Supported operators</b> (slide list): arithmetic <code>+</code> <code>-</code> <code>*</code> <code>/</code>, logical <code>&amp;&amp;</code> <code>||</code>, and <code>min</code> <code>max</code>. (Know this list for the exam. If you try <code>/</code> yourself, gcc does not accept it.)</li>
 </ul>
+<details class="explain"><summary>Explain simply: why does reduction not need any lock?</summary><div>
+<p>Four cashiers count coins in the evening.</p>
+<ul>
+<li><b>Critical or atomic:</b> all four drop their coins into <b>one</b> jar, one coin at a time, and they keep waiting for each other.</li>
+<li><b>Reduction:</b> each cashier counts into their <b>own</b> jar. At closing time the four totals are added. That is 4 additions together, not one for each coin.</li>
+</ul>
+<p>The other operators work the same way. For <code>max</code>, each cashier remembers the biggest coin they have seen, and at the end the biggest of the four wins:</p>
+<table class="data"><thead><tr><th></th><th>T0</th><th>T1</th><th>T2</th><th>T3</th><th>Combined</th></tr></thead><tbody>
+<tr><td><code>+</code></td><td>10</td><td>4</td><td>7</td><td>9</td><td>30</td></tr>
+<tr><td><code>max</code></td><td>10</td><td>4</td><td>7</td><td>9</td><td>10</td></tr></tbody></table>
+</div></details>
 
 <h3 data-was="Reduction applied to Pi p. 11">Reduction in the Pi program <span class="src">p. 11</span></h3>
 <pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi)
@@ -59,6 +70,14 @@ omp_set_num_threads(4);                  // request 4
 <li>Use <code>omp_get_num_threads()</code> <b>within the parallel region</b> to find the actual number.</li>
 <li>Once the team exists, its size <b>will not decrease</b> during the region. It <b>may increase</b> if the implementation allows dynamic thread creation; this can depend on the system load and the available resources.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why might I get fewer threads than I asked for?</summary><div>
+<p>You order 4 taxis on a busy evening. The company says "we will try". Maybe 3 come. To know how many really came, you go outside and count. Looking at your order does not help.</p>
+<p><code>omp_set_num_threads(4)</code> is the order. Calling <code>omp_get_num_threads()</code> <b>inside</b> the region is going outside to count. The two cases look like this:</p>
+<table class="data"><thead><tr><th>Threads received</th><th>Values of <code>ID</code></th><th><code>nthrds</code> in each thread</th></tr></thead><tbody>
+<tr><td>4</td><td>0, 1, 2, 3</td><td>4</td></tr>
+<tr><td>3</td><td>0, 1, 2</td><td>3</td></tr></tbody></table>
+<p>Before the region starts there is only one thread, so counting there would give 1.</p>
+</div></details>
 <p>For Pi, the slides add the clause to the reduction version:</p>
 <pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi) num_threads(2)</code></pre>
 <p><b>Output:</b> <code>Pi = 3.141592653589899</code> in <b>0.002192 s</b>. Runnable code: <a href="https://onlinegdb.com/gXVK2rnZ4">https://onlinegdb.com/gXVK2rnZ4</a></p>
@@ -87,6 +106,15 @@ omp_set_num_threads(4);                  // request 4
 <li>Only "reduction, 2 threads" beats the serial program. The whole loop takes about 3 thousandths of a second, so just starting and organising threads is a large part of the time.</li>
 <li>The last digits differ because the versions add the numbers in a different order, and the computer rounds after every addition. All of them are correct.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why can the same sum end in different digits?</summary><div>
+<p>A computer keeps only about 16 digits of a <code>double</code> and rounds the rest away. So the order of the additions can change the last digit. Try it with three numbers in C:</p>
+<table class="data"><thead><tr><th>Order</th><th>Result with 16 decimals</th></tr></thead><tbody>
+<tr><td>(0.1 + 0.2) + 0.3</td><td>0.6000000000000001</td></tr>
+<tr><td>0.1 + (0.2 + 0.3)</td><td>0.6000000000000000</td></tr></tbody></table>
+<p>In the Pi loop, threads add a million numbers in different orders, so the 13th or 14th digit moves a little. That is harmless rounding.</p>
+<p>Now compare: a race gave 0.90 instead of 3.14. The <b>first</b> digit is wrong there. That is not rounding. That is lost work.</p>
+</div></details>
+
 <p>Slide 15 shows the three fixes once more, on this loop:</p>
 <pre><code class="language-c">#pragma omp parallel for shared(dx) reduction(+:sum)
 for (int i = 0; i &lt; numSubdivisions; i++) {
@@ -99,7 +127,13 @@ for (int i = 0; i &lt; numSubdivisions; i++) {
 <tr><td>2</td><td>no clause, but <code>#pragma omp atomic</code> before <code>sum += f;</code></td><td><b>Uses a built-in hardware instruction</b></td></tr>
 <tr><td>3</td><td>no clause, but <code>#pragma omp critical</code> before <code>sum += f;</code></td><td><b>Disables the scheduler interrupts during the critical section</b></td></tr>
 </tbody></table>
-<p>The <b>scheduler</b> is the part of the operating system that can pause one thread to let another run. Label 3 says that this pausing is switched off while a thread is inside the critical section. Now step through all three on two threads:</p>
+<p>The <b>scheduler</b> is the part of the operating system that can pause one thread to let another run. Label 3 says that this pausing is switched off while a thread is inside the critical section.</p>
+<details class="explain"><summary>Explain simply: what do the two slide labels mean?</summary><div>
+<p><b>"Uses a built-in hardware instruction" (atomic).</b> Think of a vending machine: you press one button, and taking the coin and giving the drink is one movement. Nobody can grab your drink halfway. The CPU has such a button for "read, add, write back".</p>
+<p><b>"Disables the scheduler interrupts" (critical).</b> Think of a "do not disturb" sign on a door. Normally the operating system may pause a thread at any moment and let another one run. With the sign up, it leaves the thread alone until it comes out.</p>
+<p>Pressing one button is quick. Hanging up a sign, doing your work and taking the sign down again is more trouble. So the two labels also help you remember which one is faster: atomic.</p>
+</div></details>
+<p>Now step through all three on two threads:</p>
 <div class="lab" data-lab="raceStepper"></div>
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li>Reduction: <b>a private copy for each thread, combined into a single result at the end of the region</b>. It avoids atomic and critical sections, so the overhead is minimal.</li>

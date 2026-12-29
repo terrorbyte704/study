@@ -16,6 +16,11 @@ for (int i = 0; i &lt; 8; i++) {
 <tr><td>4</td><td>Thread 5: <code>j[5] = 10 + i2</code> = 20</td><td>10</td></tr>
 </tbody></table>
 <p><code>j[1]</code> should be 12. Thread 5 overwrote <code>i2</code> after thread 1 wrote it and before thread 1 used it. When threads change the same variable at the same time and the result depends on the timing, it is called a <b>race condition</b> (Lecture 8 is all about it).</p>
+<details class="explain"><summary>Explain simply: why can a small temporary variable break the loop?</summary><div>
+<p>Two cooks share <b>one</b> measuring cup. Cook A fills it with 2 spoons of sugar and turns around to get the bowl. Cook B takes the cup and fills it with 10 spoons. Cook A comes back, pours the cup into the bowl, and the cake gets 10 spoons.</p>
+<p>Nobody measured wrong. The problem is that the cup was used by somebody else <b>between "fill" and "pour"</b>.</p>
+<p><code>i2</code> is that cup. The line <code>i2 = 2 * i</code> fills it and the line <code>j[i] = shared_init + i2</code> pours it. If no other thread comes in between, the result is correct. That is why such a program often seems to work, and then fails on another day.</p>
+</div></details>
 
 <h3 data-was="parallel for private(...) p. 11">The fix: give each thread its own <code>i2</code> <span class="src">pp. 5, 11</span></h3>
 <pre><code class="language-c">#pragma omp parallel for private(i2)     // only this line changes</code></pre>
@@ -44,6 +49,12 @@ for (int i = 0; i &lt; 8; i++) {
 <tr><td><code>i2</code>, declared <b>before</b> the loop</td><td>shared</td><td><b>Yes</b>, all threads write the same single variable</td><td><b>Yes</b></td></tr>
 <tr><td><code>int i2</code> declared <b>inside</b> the loop</td><td>private</td><td>No</td><td>No</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: why is the shared array fine, but the shared i2 not?</summary><div>
+<p>Think of a theatre. The array <code>j</code> is a row of seats, and every guest has a ticket for a different seat. Everybody uses the same row, but nobody sits on anybody else. Thread 1 only touches <code>j[1]</code>, and thread 5 only touches <code>j[5]</code>.</p>
+<p><code>i2</code> is a single chair, and all 8 guests try to sit on it.</p>
+<p>So do not ask only "is it shared?". Ask: "do two threads <b>write to the same place</b>?" If the loop did <code>j[0] = i;</code>, the array would be a problem too, because all threads would write to seat 0.</p>
+<p>And reading is always safe: 8 people can look at the same sign (<code>shared_init</code>) at once.</p>
+</div></details>
 <p>So a problem appears when threads <b>write the same scalar</b> (a single variable, not an array) <b>or the same array element</b>. The slide puts it this way: loop indices are private by default, but additional variables, <b>like intermediate results</b>, may need to be explicitly declared private. Its short example shows the clause:</p>
 <pre><code class="language-c">#pragma omp parallel for private(i2)
 for (int i = 0; i &lt; n; i++) {
@@ -82,6 +93,14 @@ for (int i = 0; i &lt; n; i++) {
 <line x1="430" y1="132" x2="430" y2="192" class="s-hot" stroke-width="2.5"/><text x="430" y="206" text-anchor="middle" font-size="11">7 s</text>
 </g></svg><figcaption>Without the barrier in the middle, each thread goes straight to its part of loop 2.</figcaption></figure>
 <p>This is safe because the loops are <b>independent</b>: loop 2 needs nothing that loop 1 produces. If loop 2 read array <code>a</code>, thread 0 could read an element that thread 1 has not written yet and get an old value.</p>
+<details class="explain"><summary>Explain simply: when would nowait give a wrong result?</summary><div>
+<p>You and a friend cook together. Your friend chops all the vegetables, and you set the table. When you are done, you can start the dessert at once, because it does not need the vegetables. But if your next job is the soup, you must wait for them.</p>
+<p>The same with code. Suppose loop 2 was <code>c[ii] = a[ii] * 2</code>, and thread 1 is still busy in loop 1:</p>
+<table class="data"><thead><tr><th>Time</th><th>What happens</th></tr></thead><tbody>
+<tr><td>2 s</td><td>Thread 0 has finished loop 1 and does not wait. It starts loop 2 and reads <code>a[4]</code>: still the <b>old</b> value</td></tr>
+<tr><td>4 s</td><td>Thread 1 writes the new <code>a[4]</code>. Too late</td></tr></tbody></table>
+<p>So before you write <code>nowait</code>, ask: does the code after this loop use anything that the loop produces?</p>
+</div></details>
 <p>In the slide's words, <code>nowait</code> lets you <b>avoid the implicit barrier at the end of a work-sharing for loop</b>. It is <b>only possible if your loops are independent</b>, and you use it when you <b>do not need synchronization</b> (threads waiting for each other) after the loop.</p>
 <p><code>nowait</code> changes only the waiting. Every iteration still runs once, so the number of printed lines stays the same. If you try it yourself, put it on <code>#pragma omp for</code> inside a region as above: the slides also write <code>parallel for nowait</code>, but gcc rejects that form.</p>
 
@@ -113,6 +132,14 @@ for (j = 0; j &lt; jmax; j++) {
 <rect x="510" y="90" width="125" height="40" rx="5" class="f-warn" opacity=".25"/><text x="572" y="107" text-anchor="middle" font-size="11">still thread 1</text><text x="572" y="123" text-anchor="middle" font-size="11">i = 0, 1, 2, 3</text>
 <text x="500" y="155" text-anchor="middle" font-size="11">the inner loop runs serially</text>
 </g></svg><figcaption>Both versions call <code>do_work</code> 8 times (2 × 4). Only the number of threads sharing the calls changes.</figcaption></figure>
+<details class="explain"><summary>Explain simply: what does it mean to start a team inside a team?</summary><div>
+<p>A boss gives two big jobs to two team leaders, Thread 0 and Thread 1. Each big job consists of 4 small tasks.</p>
+<ul>
+<li><b>Nesting on:</b> each leader may hire helpers. Now 4 people work, and each one does 2 small tasks.</li>
+<li><b>Nesting off:</b> no hiring. Each leader does all 4 small tasks alone, one after another. This is what "the inner loop runs serially" means.</li>
+</ul>
+<p>In both cases the two leaders still work at the same time, so the <b>outer</b> loop stays parallel. And in both cases exactly 8 small tasks get done. If a question asks how many times <code>do_work</code> is called, nesting does not change the answer.</p>
+</div></details>
 <p>Nested parallelism is <b>supported but not required</b>: some implementations may not support it. If it is not supported, <b>the inner loop runs serially</b> (single-threaded); the program still compiles and runs. Two functions control it:</p>
 <table class="compare"><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody>
 <tr><td><code>omp_get_nested()</code></td><td>Asks: is nested parallelism enabled? Returns true (1) or false (0)</td></tr>

@@ -5,7 +5,25 @@
 <text x="4" y="27" text-anchor="start" font-size="12" font-weight="700">thread 1</text><rect x="90" y="10" width="100" height="26" rx="3" class="f-accent" opacity="0.7"/><text x="140.0" y="27.0" text-anchor="middle" font-size="11">runs</text><rect x="193" y="10" width="197" height="26" rx="3" class="f-hot" opacity="0.25"/><text x="291.5" y="27.0" text-anchor="middle" font-size="11">waits for memory</text><rect x="393" y="10" width="100" height="26" rx="3" class="f-accent" opacity="0.7"/><text x="443.0" y="27.0" text-anchor="middle" font-size="11">runs</text><text x="4" y="61" text-anchor="start" font-size="12" font-weight="700">thread 2</text><rect x="193" y="44" width="97" height="26" rx="3" class="f-accent" opacity="0.7"/><text x="241.5" y="61.0" text-anchor="middle" font-size="11">runs</text><rect x="293" y="44" width="197" height="26" rx="3" class="f-hot" opacity="0.25"/><text x="391.5" y="61.0" text-anchor="middle" font-size="11">waits for memory</text><rect x="493" y="44" width="100" height="26" rx="3" class="f-accent" opacity="0.7"/><text x="543.0" y="61.0" text-anchor="middle" font-size="11">runs</text><text x="4" y="95" text-anchor="start" font-size="12" font-weight="700">thread 3</text><rect x="293" y="78" width="97" height="26" rx="3" class="f-accent" opacity="0.7"/><text x="341.5" y="95.0" text-anchor="middle" font-size="11">runs</text><rect x="393" y="78" width="200" height="26" rx="3" class="f-hot" opacity="0.25"/><text x="493.0" y="95.0" text-anchor="middle" font-size="11">waits for memory</text><line x1="90" y1="116" x2="593" y2="116" class="s-line"/><text x="4" y="140" text-anchor="start" font-size="12" font-weight="700">the core</text><rect x="90" y="124" width="100" height="26" rx="3" class="f-accent" opacity="0.35"/><text x="140.0" y="141.0" text-anchor="middle" font-size="11">thread 1</text><rect x="193" y="124" width="97" height="26" rx="3" class="f-accent" opacity="0.35"/><text x="241.5" y="141.0" text-anchor="middle" font-size="11">thread 2</text><rect x="293" y="124" width="97" height="26" rx="3" class="f-accent" opacity="0.35"/><text x="341.5" y="141.0" text-anchor="middle" font-size="11">thread 3</text><rect x="393" y="124" width="97" height="26" rx="3" class="f-accent" opacity="0.35"/><text x="441.5" y="141.0" text-anchor="middle" font-size="11">thread 1</text><rect x="493" y="124" width="97" height="26" rx="3" class="f-accent" opacity="0.35"/><text x="541.5" y="141.0" text-anchor="middle" font-size="11">thread 2</text><text x="593" y="168" text-anchor="end" font-size="11">time →</text>
 </svg><figcaption>Each thread spends most of its time waiting, but look at the bottom row: the core itself never stops.</figcaption></figure>
 <p>This is <b>multi-threaded execution</b>. To switch quickly, the core must remember where each thread stopped. So it keeps one <b>execution context per thread</b>: its PC (which instruction is next), its registers, and its virtual memory mappings (which memory belongs to it).</p>
+<details class="explain"><summary>Explain simply: one cook with several pots</summary><div>
+<p>A cook puts pasta on the stove. It needs 10 minutes. The cook does not stand and look at the pot. They cut vegetables for a second dish, then stir a sauce for a third one. When the pasta is ready, they go back to it.</p>
+<ul><li>The cook is the core. There is only <b>one</b>.</li>
+<li>Each dish is a thread.</li>
+<li>Boiling is waiting for memory.</li>
+<li>A note next to each dish, "next step: add salt", is that thread's execution context. Without the note, the cook would have to start the recipe again.</li></ul>
+<p>No single dish is ready sooner. But all three dishes together are ready much sooner, because the cook never stands still.</p>
+</div></details>
 <p>It only works if a spare thread is waiting. With 4 cores and 4 threads, each core has one thread, and a stalled core has nothing to switch to. So you must <b>create more threads than cores</b>.</p>
+<details class="explain"><summary>Explain simply: how many threads are enough?</summary><div>
+<p>Say each thread works 2 clocks and then waits 6 clocks for memory. Look at one core:</p>
+<table class="compare"><thead><tr><th>Threads</th><th>While thread 1 waits 6 clocks</th><th>Core</th></tr></thead><tbody>
+<tr><td>1</td><td>nobody else is there</td><td>idle for 6 clocks</td></tr>
+<tr><td>2</td><td>thread 2 fills 2 clocks</td><td>idle for 4</td></tr>
+<tr><td>3</td><td>threads 2 and 3 fill 4 clocks</td><td>idle for 2</td></tr>
+<tr><td>4</td><td>threads 2, 3 and 4 fill all 6</td><td><b>never idle</b></td></tr>
+</tbody></table>
+<p>So the <b>other</b> threads together must have enough work to fill the wait. The practice below asks for the same thing with new numbers. Adding a 5th thread would not help, because the core is already busy all the time.</p>
+</div></details>
 <p>Try it below. Start with 1 thread, then add threads until the red blocks in the bottom row are gone.</p>
 <div class="lab" data-lab="mtHide"></div>
 
@@ -33,6 +51,23 @@
 <li><b>What:</b> the core keeps execution contexts for multiple threads and <b>interleaves</b> them over time (runs a bit of one, then a bit of another). It <b>reduces stalls</b> by switching when a thread is blocked on a long-latency operation (a slow one, such as a load from memory).</li>
 <li><b>Who:</b> the <b>programmer</b> defines the threads, and must create <b>more threads than processing cores</b>.</li></ul></div>
 </div>
+<details class="explain"><summary>Explain simply: all four in one kitchen</summary><div>
+<ul><li><b>Superscalar:</b> one cook uses both hands. The left hand stirs, the right hand adds salt. They are two different steps of the <b>same</b> recipe.</li>
+<li><b>SIMD:</b> one cook uses a cutter with 8 blades. One push cuts 8 potatoes. It is the same action on 8 things.</li>
+<li><b>Multi-core:</b> several cooks, each with their own recipe, all working at the same time.</li>
+<li><b>Multi-threaded:</b> one cook looks after several dishes and changes to another dish while one is in the oven.</li></ul>
+<p>Now combine them. A big kitchen has several cooks (multi-core). Each one uses both hands (superscalar), has an 8-blade cutter (SIMD) and looks after two dishes (multi-threaded). That is what a modern processor does.</p>
+</div></details>
+<details class="explain"><summary>Explain simply: who maps the work? Ask what you had to write</summary><div>
+<p>"Mapping" is the question of who did the splitting. Look at the versions of <code>sinx</code> in this lecture:</p>
+<table class="compare"><thead><tr><th>Technique</th><th>What you had to write</th></tr></thead><tbody>
+<tr><td>Superscalar</td><td>nothing. The plain C program is enough, and the core finds the pairs while it runs</td></tr>
+<tr><td>SIMD</td><td>usually something: <code>_mm256_...</code> intrinsics, or <code>forall</code></td></tr>
+<tr><td>Multi-core</td><td><code>pthread_create</code>, one thread for each part of the array</td></tr>
+<tr><td>Multi-threaded</td><td>also <code>pthread_create</code>, but with more threads than cores</td></tr>
+</tbody></table>
+<p>So the hardware helps you for free only in the first row. If you write nothing special, you can hope for superscalar and, in simple loops, for SIMD made by the compiler. You never get several threads by accident.</p>
+</div></details>
 <p>They do not exclude each other. One chip can use all four at once. In the figure, the label beside each part names its technique:</p>
 <figure class="fig"><svg viewBox="0 0 620 214" width="620" role="img" aria-label="A chip with several cores; inside one core: two fetch/decode units, eight ALUs and two execution contexts">
 <rect x="4" y="4" width="612" height="206" rx="8" class="f-card"/><rect x="4" y="4" width="612" height="206" rx="8" fill="none" class="s-accent2" stroke-width="2"/><text x="16" y="24" text-anchor="start" font-size="12" font-weight="700">CHIP. Several cores = multi-core</text><rect x="16" y="36" width="330" height="164" rx="6" class="f-card"/><rect x="16" y="36" width="330" height="164" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="26" y="54" text-anchor="start" font-size="12" font-weight="700">Core 1</text><rect x="26" y="62" width="100" height="26" rx="3" class="f-hot" opacity="0.55"/><text x="76.0" y="79.0" text-anchor="middle" font-size="11">Fetch/Decode 1</text><rect x="130" y="62" width="100" height="26" rx="3" class="f-hot" opacity="0.55"/><text x="180.0" y="79.0" text-anchor="middle" font-size="11">Fetch/Decode 2</text><text x="238" y="79" text-anchor="start" font-size="11">2 = superscalar</text><rect x="26" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><rect x="52" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><rect x="78" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><rect x="104" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><rect x="130" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><rect x="156" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><rect x="182" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><rect x="208" y="100" width="22" height="24" rx="3" class="f-warn" opacity="0.65"/><text x="238" y="116" text-anchor="start" font-size="11">8 ALUs = SIMD</text><rect x="26" y="136" width="100" height="52" rx="3" class="f-accent2" opacity="0.35"/><text x="76.0" y="166.0" text-anchor="middle" font-size="11">thread A</text><rect x="130" y="136" width="100" height="52" rx="3" class="f-accent2" opacity="0.35"/><text x="180.0" y="166.0" text-anchor="middle" font-size="11">thread B</text><text x="238" y="158" text-anchor="start" font-size="11">2 contexts =</text><text x="238" y="173" text-anchor="start" font-size="11">multi-threaded</text><rect x="360" y="36" width="244" height="164" rx="6" class="f-card"/><rect x="360" y="36" width="244" height="164" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="482" y="114" text-anchor="middle" font-size="12" font-weight="700">Core 2 … Core N</text><text x="482" y="132" text-anchor="middle" font-size="11">(the same inside)</text>
@@ -54,13 +89,19 @@
 <tr><td>Superscalar</td><td>yes</td><td>yes (multiple instructions per clock)</td><td>not mentioned</td></tr>
 </tbody></table>
 <p>A <b>warp</b> is NVIDIA's name for a group of 32 CUDA threads that all get the same instruction. So a warp is one 32-wide SIMD group.</p>
+<details class="explain"><summary>Explain simply: what do 64 warps of 32 threads mean?</summary><div>
+<p>A warp is a class of 32 students with one teacher: one instruction, 32 results. That is the 32-wide SIMD.</p>
+<p>One GTX 980 core can keep up to 64 such classes ready. When one class waits for memory, the core lets another class work. That is multi-threading. So one core holds:</p>
+<div class="math-line">$$ 64 \times 32 = 2048 \text{ CUDA threads} $$</div>
+<p>But only <b>32</b> of them receive an instruction in one step. The rest are ready or waiting. On the whole chip that is 16 cores × 32 = 512 lanes working at once.</p>
+<p>The Xeon Phi is counted in the same way: 61 × 4 = 244 threads are held, and 61 × 16 = 976 lanes can work at once.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Worked example: what can the Core i7 do at once?</div>
 <ol class="steps">
 <li><b>Threads held by the hardware:</b> cores × threads per core = $4 \times 2 = 8$.</li>
 <li><b>Floats in one SIMD step:</b> cores × SIMD width = $4 \times 8 = 32$.</li></ol>
 <div class="verdict">8 threads, and up to 32 floats at the same time.</div></div>
 <p>So the number of threads that can run in parallel <b>does depend on the number of physical cores</b>, even with Hyper-Threading on. A program may create 100 threads on this chip, but the rest must wait for their turn.</p>
-<p>The same calculation for the Xeon Phi gives $61 \times 4 = 244$ threads and $61 \times 16 = 976$ lanes. For the GTX 980 it gives $16 \times 32 = 512$ lanes.</p>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li>Not programmer visible, controlled by the processor: <b>superscalar</b> (past quiz).</li>

@@ -21,6 +21,16 @@ int main() {
 </ol>
 <p>The output is four lines, because one <code>printf</code> is run by 4 threads. The numbers 0 to 3 each appear once, but in <b>any order</b>, for example 1, 2, 3, 0. The system decides which thread prints first.</p>
 <p>Why <code>private(tid)</code>? Without it, all 4 threads would write their number into <b>one</b> common <code>tid</code>. Thread 0 writes 0, thread 1 overwrites it with 1, and then both print 1. (6.3 explains this fully.)</p>
+<details class="explain"><summary>Explain simply: what goes wrong without private(tid)?</summary><div>
+<p>Four people share one sheet of paper. Each writes their number on it, turns around, and then reads the sheet aloud. Somebody else may have written on it in the meantime.</p>
+<table class="data"><thead><tr><th>Step</th><th>One shared tid</th><th>tid</th></tr></thead><tbody>
+<tr><td>1</td><td>T0 writes 0</td><td>0</td></tr>
+<tr><td>2</td><td>T1 writes 1</td><td>1</td></tr>
+<tr><td>3</td><td>T0 prints "thread = 1"</td><td>1</td></tr>
+<tr><td>4</td><td>T1 prints "thread = 1"</td><td>1</td></tr>
+</tbody></table>
+<p>Number 0 is never printed, and 1 is printed twice. With <code>private(tid)</code> everyone has their own sheet. T0 writes 0 on its sheet, and it still says 0 when T0 reads it.</p>
+</div></details>
 
 <h3 data-was="The three components of the OpenMP API p. 13">The three kinds of command in this program <span class="src">p. 13</span></h3>
 <p>In 6.1 you saw that OpenMP has three parts. The slide finds one example of each in the program above:</p>
@@ -49,6 +59,15 @@ int main() {
 <li>The <b>directive name</b> comes <b>after the pragma and before any clauses</b>.</li>
 <li><b>Clauses</b> are <b>optional</b>. They can be in <b>any order</b>, and can be <b>repeated</b> unless a rule restricts it.</li>
 </ul>
+<details class="explain"><summary>Explain simply: read it like a coffee order</summary><div>
+<p>"Waiter, a coffee, large, with milk."</p>
+<ul>
+<li>"Waiter" gets the attention of the right person. That is <code>#pragma omp</code>. Without it, OpenMP does not know that you are talking to it.</li>
+<li>"A coffee" is what you want. That is the directive, <code>parallel</code>.</li>
+<li>"Large, with milk" are the details. These are the clauses, <code>num_threads(4) shared(list)</code>.</li>
+</ul>
+<p>"With milk, large" would be the same order, so clauses can change places. You can leave the details out and get a normal coffee. But "Waiter, large, with milk" makes no sense, because the directive is missing.</p>
+</div></details>
 
 <h3 data-was="Setting up and compiling pp. 17–18">Compile it with <code>-fopenmp</code> <span class="src">pp. 17–18</span></h3>
 <p>Modern compilers such as <b>gcc</b> and <b>g++</b> already contain OpenMP, so there is usually nothing to install. But it is switched off until you add a flag:</p>
@@ -74,6 +93,15 @@ int main() {
 <pre><code class="language-text">nano check_openmp.cpp                          (write the file)
 g++ -fopenmp check_openmp.cpp -o check_openmp  (compile it)
 ./check_openmp                                 (run it)</code></pre>
+<details class="explain"><summary>Explain simply: why does my program compile but use one thread?</summary><div>
+<p>A <code>#pragma</code> line is like a note in a language that not everybody reads. A compiler that does not understand the note does not complain. It skips the note and goes on. The flag <code>-fopenmp</code> tells it to read these notes.</p>
+<p>Take one parallel region that prints "Hi", with 4 threads set by <code>num_threads(4)</code>:</p>
+<table class="data"><thead><tr><th>Command</th><th>Prints</th></tr></thead><tbody>
+<tr><td><code>g++ -fopenmp hi.cpp</code></td><td>Hi, 4 times</td></tr>
+<tr><td><code>g++ hi.cpp</code></td><td>Hi, once, and no error</td></tr>
+</tbody></table>
+<p>This is a nasty mistake, because everything looks fine. The program is only slower than you hoped. The small check program above tells you which of the two cases you have. (If your code also calls functions such as <code>omp_get_thread_num()</code>, you do get an error without the flag, because the compiler cannot find them.)</p>
+</div></details>
 
 <h3 data-was="Processors vs threads: n = omp_get_num_procs(), m = omp_get_num_threads() (past final + past quiz)|Controlling OpenMP behaviour: runtime routines p. 33">Three functions that look alike (past final + past quiz) <span class="src">p. 33</span></h3>
 <p>These names are easy to confuse, and the exam uses that. Say a machine has 4 processors, and we ask thread 2 of a region with <code>num_threads(3)</code>:</p>
@@ -82,6 +110,15 @@ g++ -fopenmp check_openmp.cpp -o check_openmp  (compile it)
 <tr><td><code>omp_get_num_threads()</code></td><td>How many threads are in my team <b>right now</b>?</td><td>3</td><td><b>1</b></td></tr>
 <tr><td><code>omp_get_num_procs()</code></td><td>How many processors are available?</td><td>4</td><td>4</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how can I keep the three names apart?</summary><div>
+<p>Think of a classroom with 4 chairs. Right now 3 students are in the room, and you are one of them.</p>
+<ul>
+<li><code>thread_num</code>: "What is <b>my</b> number?" You are student 2. Counting starts at 0, so the numbers are 0, 1, 2.</li>
+<li><code>num_threads</code>: "How many students are in the room <b>now</b>?" 3.</li>
+<li><code>num_procs</code>: "How many <b>chairs</b> are there?" 4. This does not change when students come and go.</li>
+</ul>
+<p>In the break only the teacher is in the room (the master thread). Then "how many are here now?" gives 1, but there are still 4 chairs. Look at the last word of the name: <b>num</b> at the end means one number, <b>threads</b> with an s means a count.</p>
+</div></details>
 <p>The important cell is the <b>1</b>. In a serial (sequential) part only the master thread runs, so the team has one member. The figure shows how the team changes along the program (coloured = running):</p>
 <figure class="fig"><svg viewBox="0 0 600 196" width="600" role="img" aria-label="In sequential parts one thread runs, so num_threads is 1; in parallel regions the team of four runs">
 <g font-size="12">
@@ -98,6 +135,16 @@ m = omp_get_num_threads();</code></pre>
 <li><b>"In a sequential part"</b> (220 final): m is 1, so <b>m must be smaller than n</b>.</li>
 <li><b>No place is given</b> (Quiz 2): the lines could be in a sequential part (m = 1) or in a region with 4 threads (m = 4) or with 8 (m = 8). You may start more threads than there are processors. So <b>m can be equal, larger or smaller than n</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how can there be more threads than processors?</summary><div>
+<p>A shop has 4 cashiers. The manager can still open 8 queues. Each cashier then looks after two queues and switches between them. Nothing forbids it, it is only not faster.</p>
+<p>So the number of cashiers (processors) is fixed by the shop, and the number of queues (threads) is <b>your</b> choice:</p>
+<table class="data"><thead><tr><th>Where is the line?</th><th>m</th><th>compared with n = 4</th></tr></thead><tbody>
+<tr><td>sequential part</td><td>1</td><td>smaller</td></tr>
+<tr><td>region with <code>num_threads(2)</code></td><td>2</td><td>smaller</td></tr>
+<tr><td>region with <code>num_threads(4)</code></td><td>4</td><td>equal</td></tr>
+<tr><td>region with <code>num_threads(8)</code></td><td>8</td><td>larger</td></tr>
+</tbody></table>
+</div></details>
 
 <h3 data-was="Practice from the slides p. 49">Practice: one thread per processor <span class="src">p. 49</span></h3>
 <p><b>Task:</b> write a C program segment that sets the number of threads equal to the number of processors that are available.</p>

@@ -31,6 +31,18 @@ for (j = 0; j &lt; MAX; j++)
 <li><b>First pair</b>: reads along the rows. One miss loads a row, and the next three reads are hits. <b>4 misses</b>.</li>
 <li><b>Second pair</b>: reads down the columns. Each read needs a different line. When the loop comes back to row 0 for A[0][1], that line has already been thrown out. <b>16 misses</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: follow the second pair step by step</summary><div>
+<p>The cache has room for 2 lines. Watch what it holds after each read:</p>
+<table class="data"><thead><tr><th>Read</th><th>Needs line</th><th>Result</th><th>Cache afterwards</th></tr></thead><tbody>
+<tr><td>A[0][0]</td><td>0</td><td>miss</td><td>0</td></tr>
+<tr><td>A[1][0]</td><td>1</td><td>miss</td><td>0, 1</td></tr>
+<tr><td>A[2][0]</td><td>2</td><td>miss</td><td>1, 2 (0 was thrown out)</td></tr>
+<tr><td>A[3][0]</td><td>3</td><td>miss</td><td>2, 3 (1 was thrown out)</td></tr>
+<tr><td>A[0][1]</td><td>0</td><td>miss</td><td>3, 0 (2 was thrown out)</td></tr>
+</tbody></table>
+<p>When line 0 was in the cache, the program used only A[0][0] and left. A[0][1] was there too, but nobody asked for it. When somebody finally asks, the line is gone.</p>
+<p>It is like borrowing a book, reading one page, giving it back, and borrowing it again for the next page.</p>
+</div></details>
 <p>The calculation is the same, but the second version waits for main memory four times as often. For large matrices this is a big difference, because a cache can never hold them completely.</p>
 
 <h3 data-was="Memory layout and access patterns pp. 57–62">Why along a row is good and down a column is bad <span class="src">pp. 57–58</span></h3>
@@ -51,6 +63,17 @@ for (j = 0; j &lt; MAX; j++)
 <li>The next element <b>in the row</b> is the direct neighbour in memory. It is very likely in the same cache line. That is <b>good spatial locality</b> (using nearby locations).</li>
 <li>The next element <b>in the column</b> is one whole row further. For the slide's matrices with n = 4096 that is <b>4096 elements apart</b>. Every step needs a new cache line. That is <b>poor spatial locality</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: where exactly is A[i][j] in memory?</summary><div>
+<p>C stores a matrix the way you read a page: the whole first line, then the whole second line. So to reach A[i][j], skip $i$ full rows of $n$ elements, then go $j$ further:</p>
+<div class="math-line">$$ \text{position} = i \times n + j $$</div>
+<p>For a 4×4 matrix, start at A[1][2]:</p>
+<table class="data"><thead><tr><th>Element</th><th>Position</th><th>Distance</th></tr></thead><tbody>
+<tr><td>A[1][2]</td><td>1 × 4 + 2 = 6</td><td></td></tr>
+<tr><td>A[1][3], next in the row</td><td>1 × 4 + 3 = 7</td><td>1</td></tr>
+<tr><td>A[2][2], next in the column</td><td>2 × 4 + 2 = 10</td><td>4</td></tr>
+</tbody></table>
+<p>The distance down a column is always $n$. For n = 4 that is a small step. For n = 4096 it is a jump over 4095 numbers you do not need.</p>
+</div></details>
 
 <h3 data-was="Loop order: questions and the experiment pp. 54–56">Which loop order is fastest for matrix multiplication? <span class="src">pp. 54–62</span></h3>
 <pre><code class="language-c">for (int i = 0; i &lt; n; ++i)
@@ -58,12 +81,31 @@ for (j = 0; j &lt; MAX; j++)
     for (int k = 0; k &lt; n; ++k)
       C[i][j] += A[i][k] * B[k][j];</code></pre>
 <p><b>May we change the order of the three loops?</b> Yes. Each entry of C still gets the same products added, only at different moments. So the order <b>does not affect correctness</b>. The number of operations also stays the same.</p>
+<details class="explain"><summary>Explain simply: why is the result the same in every order?</summary><div>
+<p>One entry of C is just a sum. In the 2×2 example of lesson 12.2, C[0][0] = 5 + 14 = 19.</p>
+<p>You count the money in your pocket. Whether you count the coins first or the notes first, the total is the same. You can even stop in the middle, count somebody else's money, and continue later.</p>
+<p>That is what a different loop order does. With i, j, k, the program finishes C[0][0] completely before it goes on. With i, k, j, it adds the 5 to C[0][0], then works on C[0][1], and comes back later to add the 14. Every product is still added exactly once, to the right entry.</p>
+</div></details>
 <p><b>Does it change the speed?</b> Yes, a lot. To see why, look only at the <b>innermost loop</b>, because its variable changes in every single step. Here that is <code>k</code>. For each matrix, ask where the <code>k</code> is:</p>
 <table class="compare"><thead><tr><th>Where is the innermost variable?</th><th>What happens</th><th>Spatial locality</th><th>Here (innermost k)</th></tr></thead><tbody>
 <tr><td>Nowhere</td><td>the same element is used again and again</td><td><b>excellent</b></td><td>C[i][j]</td></tr>
 <tr><td>In the <b>last</b> index</td><td>walks along a row</td><td><b>good</b></td><td>A[i][<b>k</b>]</td></tr>
 <tr><td>In the <b>first</b> index</td><td>walks down a column</td><td><b>poor</b></td><td>B[<b>k</b>][j]</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: use the rule on other letters (past quiz)</summary><div>
+<p>The quiz changed the letters, to see whether you use the rule or only remember "i, k, j". The innermost loop here is <code>i</code>:</p>
+<pre><code class="language-c">for (int k = 0; k &lt; n; k++)
+  for (int j = 0; j &lt; n; j++)
+    for (int i = 0; i &lt; n; i++)
+      C[j][k] += A[j][i] * B[i][k];</code></pre>
+<p>Cover everything except the letter <code>i</code>:</p>
+<ul>
+<li>C[j][k]: no <code>i</code>. Same element all the time: <b>excellent</b>.</li>
+<li>A[j][<b>i</b>]: last place. Along a row: <b>good</b>.</li>
+<li>B[<b>i</b>][k]: first place. Down a column: <b>poor</b>.</li>
+</ul>
+<p>Do not look at the order of the outer loops at all. They change so rarely that they hardly matter.</p>
+</div></details>
 <p>The slides measured three orders with n = 4096. Apply the rule to each row before you look at the times:</p>
 <table class="compare"><thead><tr><th>Loop order (outer to inner)</th><th>C[i][j]</th><th>A[i][k]</th><th>B[k][j]</th><th>Running time</th></tr></thead><tbody>
 <tr><td>i, j, <b>k</b> <span class="src">p. 59</span></td><td>excellent</td><td>good</td><td><b>poor</b></td><td>1155.77 s</td></tr>
@@ -107,6 +149,14 @@ for (j = 0; j &lt; MAX; j++)
 <tr><td>Then line 0 is overwritten with the new data</td><td>not in the cache any more</td><td>5</td><td>0</td></tr>
 </tbody></table>
 <p>Why wait? If the program changes the same line 10 times, write-through writes to main memory 10 times. Write-back does it only once, at the end.</p>
+<details class="explain"><summary>Explain simply: write-through and write-back with your notes</summary><div>
+<p>Your group has one official document in the office. You work at home with a copy.</p>
+<ul>
+<li><b>Write-through:</b> after every small change you drive to the office and change the official document too. It is always correct, but you drive a lot.</li>
+<li><b>Write-back:</b> you change only your copy and put a red sticker on it. The sticker means "careful, this is newer than the one in the office". When you have to give your copy away, you check for the sticker. If there is one, you first bring the changes to the office.</li>
+</ul>
+<p>The red sticker is <b>DIRTY = 1</b>. A copy without a sticker can simply be thrown away, because the office already has the same text. That is why the flag is needed.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>"What is the spatial locality of C, A and B?"</b> (past quiz) Look at the innermost variable only: not there = excellent, last index = good, first index = poor. The code may use other letters or another order, but the rule is the same.</li>

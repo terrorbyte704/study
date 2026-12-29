@@ -33,6 +33,14 @@
 <line x1="80" y1="134" x2="530" y2="134" class="s-line" stroke-width="1.5"/>
 <g font-size="10" text-anchor="middle"><text x="80" y="149">0</text><text x="170" y="149">2</text><text x="260" y="149">4</text><text x="350" y="149">6</text><text x="440" y="149">8</text><text x="530" y="149">10</text><text x="305" y="166">time in ms</text></g>
 </svg><figcaption>Processor 1 never waits. Its chain A, C, D, F is what makes the program take 10 ms.</figcaption></figure>
+<details class="explain"><summary>Explain simply: work and span when you make tea</summary><div>
+<p>Making tea has four steps: boil water (3 minutes), get a cup (1), put in a teabag (1), pour the water (1). Pouring needs the hot water <b>and</b> the cup with the teabag.</p>
+<ul>
+<li><b>Alone, one step after another:</b> 3 + 1 + 1 + 1 = 6 minutes. That is the <b>work</b>.</li>
+<li><b>With helpers:</b> while the water boils, somebody prepares the cup and the teabag (2 minutes). Then you still wait for the water, and then you pour: 3 + 1 = 4 minutes. That is the <b>span</b>.</li>
+</ul>
+<p>With ten helpers it is still 4 minutes. Water does not boil faster because more people are in the kitchen. The chain "boil, then pour" is the critical path.</p>
+</div></details>
 <p>Now the official names for what you just used:</p>
 <dl class="defs">
 <dt>DAG</dt><dd><b>Directed Acyclic Graph</b>: the drawing itself, used to visualise the structure of a parallel program. "Directed" = the arrows point one way. "Acyclic" = you can never go round in a circle.</dd>
@@ -48,14 +56,44 @@
 <tr><td>Other names</td><td>(none on the slides)</td><td><b>Critical path</b> or <b>depth</b></td></tr>
 </tbody></table>
 <p>How to read the symbols: $T$ means running time, $n$ is the problem size, and the second letter is the number of processors. So $T(n,1)$ is "time on 1 processor" and $T(n,\infty)$ is "time on unlimited processors".</p>
+<details class="explain"><summary>Explain simply: a safe way to find the span without missing a route</summary><div>
+<p>Listing all routes is easy to get wrong in a big drawing. Instead, write on each box the <b>earliest time it can be finished</b>. Go from left to right. A box starts when the <b>latest</b> of its incoming arrows is done:</p>
+<table class="data"><thead><tr><th>Box</th><th>Can start at</th><th>Its time</th><th>Finished at</th></tr></thead><tbody>
+<tr><td>A</td><td>0</td><td>2</td><td>2</td></tr>
+<tr><td>B</td><td>2 (after A)</td><td>5</td><td>7</td></tr>
+<tr><td>C</td><td>2 (after A)</td><td>4</td><td>6</td></tr>
+<tr><td>D</td><td>6 (after C)</td><td>3</td><td>9</td></tr>
+<tr><td>E</td><td>2 (after A)</td><td>6</td><td>8</td></tr>
+<tr><td>F</td><td>9 (latest of 7, 9, 8)</td><td>1</td><td><b>10</b></td></tr>
+</tbody></table>
+<p>The last number is the span. It works for any DAG, also for the slide's big one.</p>
+</div></details>
 
 <h3 data-was="Two lower bounds: the work law and the span law pp. 26–28">How fast can p processors be? Work law and span law <span class="src">pp. 26–28</span></h3>
 <p>You have 2 processors for the program above. How fast can it possibly be? Two rules limit you.</p>
 <p><b>Rule 1: all the work must be done.</b> At best, two processors share the 21 ms equally and do 21 / 2 = 10.5 ms each. This is the <b>work law</b>: you cannot run faster than dividing the work over the processors. (It also tells you that a parallel program is faster when the work per processor is <b>balanced</b>.)</p>
 <p><b>Rule 2: the longest chain must be done in order.</b> That takes 10 ms, however many processors you have. This is the <b>span law</b>: you cannot run faster than the critical path.</p>
 <div class="formula">$$\text{Work law: } T(n,p) \ge \frac{T(n,1)}{p} \qquad \text{Span law: } T(n,p) \ge T(n,\infty)$$</div>
+<details class="explain"><summary>Explain simply: the two laws in a kitchen</summary><div>
+<p>A dinner is 60 minutes of kitchen work in total. One part of it is a cake: 5 minutes for the batter, then 40 minutes in the oven.</p>
+<ul>
+<li><b>Work law:</b> 3 cooks share 60 minutes. Even if they share perfectly, each one has 20 minutes to do. So at least <b>20</b> minutes.</li>
+<li><b>Span law:</b> the cake is a chain of 5 + 40 minutes, and nobody can shorten it. So at least <b>45</b> minutes.</li>
+</ul>
+<p>With 3 cooks the dinner needs at least 45 minutes, because of the cake. With 1 cook it needs 60, because of the amount of work. Few cooks: the work is the problem. Many cooks: the longest chain is the problem.</p>
+</div></details>
 <p>The sign $\ge$ means "at least". Each law gives a <b>lower bound</b>: a time you can never go below. Both must be true at once, so the <b>bigger</b> one decides. For 2 processors: at least 10.5 and at least 10, so at least 10.5 ms. As a formula:</p>
 <div class="formula">$$T(n,p) = \max\left(\frac{T(n,1)}{p},\ T(n,\infty)\right)$$</div>
+<details class="explain"><summary>Explain simply: why the bigger number, not the smaller one?</summary><div>
+<p>You want to go shopping with a friend. The shop opens at 9. Your friend can come at 10. When can you start?</p>
+<p>"Not before 9" and "not before 10" must <b>both</b> be true. So the answer is 10, the later one. Starting at 9 would break the second rule.</p>
+<p>The two laws are also "not before" rules:</p>
+<ul>
+<li>the work law says: not finished before 10.5 ms;</li>
+<li>the span law says: not finished before 10 ms.</li>
+</ul>
+<p>A time of 10 ms would satisfy the span law but break the work law. Only 10.5 ms or more satisfies both. That is why you always take the maximum.</p>
+</div></details>
 <p>Here is our program (work 21, span 10) with more and more processors:</p>
 <table class="data"><thead><tr><th>Processors $p$</th><th>Work law: 21 / p</th><th>Span law</th><th>The bigger one</th></tr></thead><tbody>
 <tr><td>1</td><td>21</td><td>10</td><td>21 ms</td></tr>
@@ -69,6 +107,16 @@
 <p>One processor needs 21 ms. The best possible time is 10 ms. So the program can never become more than 21 / 10 = 2.1 times faster. This number is called the <b>parallelism</b>. It is the <b>upper bound on the speedup</b> (the value the speedup can never go above):</p>
 <div class="formula">$$\text{Parallelism} = \frac{\text{Work}}{\text{Span}} = \frac{T(n,1)}{T(n,\infty)}$$</div>
 <p>It also tells you how many processors are worth using. If $p$ is smaller than the parallelism, more processors still help. If $p$ is bigger, the extra ones are wasted.</p>
+<details class="explain"><summary>Explain simply: why can the speedup not go above work / span?</summary><div>
+<p>Speedup is always old time divided by new time. For our program the old time is 21 ms and never changes. To get a bigger speedup, the new time must get smaller. But it stops at 10 ms:</p>
+<table class="data"><thead><tr><th>Processors</th><th>Best time</th><th>Speedup = 21 / time</th></tr></thead><tbody>
+<tr><td>1</td><td>21 ms</td><td>1</td></tr>
+<tr><td>2</td><td>10.5 ms</td><td>2</td></tr>
+<tr><td>3</td><td>10 ms</td><td>2.1</td></tr>
+<tr><td>100</td><td>10 ms</td><td>2.1</td></tr>
+</tbody></table>
+<p>So 2.1 is the end. It also means "on average about 2 things can happen at the same time in this program". A third processor is needed only for short moments.</p>
+</div></details>
 <div class="lab" data-lab="workSpan"></div>
 
 <h3 data-was="Intel Cilk Plus example: work = 183 ms, span = 68 ms pp. 30–34">The slide's big example: Intel Cilk Plus <span class="src">pp. 30–34</span></h3>
@@ -93,6 +141,16 @@
 <li><b>Upper bound speedup:</b> <div class="math-line">$$ \frac{500}{100} = 5 $$</div>Five processors already reach it. With 10 processors the time is max(50, 100) = 100 ms, so nothing improves. This is the point of <b>diminishing returns</b>.</li>
 </ol>
 <div class="verdict">Answer: minimum runtime 100 ms, maximum speedup 5. More than 5 processors do not help, because the span law takes over.</div></div>
+<details class="explain"><summary>Explain simply: what changes in Q5 with 2 or 4 processors?</summary><div>
+<p>The span law always says 100 ms. Only the work law changes with the number of processors:</p>
+<table class="data"><thead><tr><th>Processors</th><th>Work law: 500 / p</th><th>Span law</th><th>Best time</th><th>Speedup</th></tr></thead><tbody>
+<tr><td>2</td><td>250 ms</td><td>100 ms</td><td>250 ms</td><td>2</td></tr>
+<tr><td>4</td><td>125 ms</td><td>100 ms</td><td>125 ms</td><td>4</td></tr>
+<tr><td>5</td><td>100 ms</td><td>100 ms</td><td>100 ms</td><td>5</td></tr>
+<tr><td>10</td><td>50 ms</td><td>100 ms</td><td>100 ms</td><td>5</td></tr>
+</tbody></table>
+<p>Up to 5 processors, each new one helps fully. After that the best time stays at 100 ms. The turning point is always where $p$ equals the parallelism, here 500 / 100 = 5.</p>
+</div></details>
 
 <h3 data-was="Quality of a parallel algorithm p. 24">What makes a parallel algorithm good? <span class="src">p. 24</span></h3>
 <p>The slides define the <b>quality of a parallel algorithm</b> by these two metrics, <b>work and span</b>. They matter because they give limits to parallel computing. A good parallel algorithm must be <b>fast</b>, and it must also create the <b>minimum amount of extra work</b>.</p>

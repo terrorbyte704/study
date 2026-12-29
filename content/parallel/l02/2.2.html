@@ -4,6 +4,14 @@
 <figure class="fig"><svg viewBox="0 0 550 198" width="550" role="img" aria-label="A single fancy core: the simple core on the left, and a big data cache, out-of-order logic, branch predictor and memory pre-fetcher filling the rest of the chip">
 <rect x="4" y="4" width="542" height="190" rx="6" class="f-card"/><rect x="4" y="4" width="542" height="190" rx="6" fill="none" class="s-line" stroke-width="1"/><rect x="14" y="14" width="170" height="170" rx="6" class="f-card"/><rect x="14" y="14" width="170" height="170" rx="6" fill="none" class="s-line" stroke-width="1"/><rect x="26" y="26" width="146" height="36" rx="4" class="f-hot" opacity="0.55"/><text x="99.0" y="49" text-anchor="middle" font-size="12" font-weight="700">Fetch/Decode</text><rect x="26" y="70" width="146" height="36" rx="4" class="f-warn" opacity="0.6"/><text x="99.0" y="93" text-anchor="middle" font-size="12" font-weight="700">ALU</text><rect x="26" y="114" width="146" height="58" rx="4" class="f-accent2" opacity="0.35"/><text x="99.0" y="147" text-anchor="middle" font-size="12" font-weight="700">Execution context</text><rect x="205" y="26" width="330" height="50" rx="4" class="f-muted" opacity="0.35"/><text x="370" y="47" text-anchor="middle" font-size="12" font-weight="700">Data cache (a big one)</text><text x="370" y="64" text-anchor="middle" font-size="11">keeps recently used data close by</text><rect x="205" y="82" width="330" height="27" rx="4" class="f-hot" opacity="0.35"/><text x="213" y="100" text-anchor="start" font-size="12" font-weight="700">Out-of-order control logic</text><text x="528" y="100" text-anchor="end" font-size="11">runs later instructions early</text><rect x="205" y="113" width="330" height="27" rx="4" class="f-hot" opacity="0.35"/><text x="213" y="131" text-anchor="start" font-size="12" font-weight="700">Fancy branch predictor</text><text x="528" y="131" text-anchor="end" font-size="11">guesses which way an if will go</text><rect x="205" y="144" width="330" height="27" rx="4" class="f-hot" opacity="0.35"/><text x="213" y="162" text-anchor="start" font-size="12" font-weight="700">Memory pre-fetcher</text><text x="528" y="162" text-anchor="end" font-size="11">loads data before it is needed</text>
 </svg><figcaption>A chip before multi-core. Only the left column computes. Everything to its right just helps that one column run faster (p. 11).</figcaption></figure>
+<details class="explain"><summary>Explain simply: why do the extras help only one stream?</summary><div>
+<p>Imagine one star cook with a team of assistants:</p>
+<ul><li>one puts the ingredients used most often within reach (the <b>data cache</b>)</li>
+<li>one says "the oven is still heating, so cut the salad now" (<b>out-of-order logic</b>)</li>
+<li>one guesses what the customer will order next and starts preparing it (<b>branch predictor</b>)</li>
+<li>one brings ingredients from the storeroom before the cook asks (<b>pre-fetcher</b>)</li></ul>
+<p>The cook never stands still, so dinner is ready sooner. But there is still <b>one</b> cook following <b>one</b> recipe. None of the assistants can cook a second dish.</p>
+</div></details>
 <p>More transistors meant a <b>larger cache, smarter out-of-order logic, a smarter branch predictor</b>, and so on. They were also <b>smaller</b> transistors, which allowed <b>higher clock frequencies</b> (more ticks per second).</p>
 <p>Suppose this "fancy" core does our job in <b>120 clocks</b> instead of 160. That is better, but it took a lot of hardware, and it is still one stream doing one element after another.</p>
 
@@ -15,6 +23,12 @@
 <p>Each core takes 4 of our 8 elements. That is $4 \times 20 = 80$ clocks, and both work at the same time. So the job is done after <b>80 clocks</b>, and the fancy core needed 120.</p>
 <div class="callout key"><div class="callout-title">🔑 Idea #1 in the slide's words</div><p>Use the increasing transistor count to <b>add more cores</b> to the processor, rather than to increase the sophistication of processor logic that accelerates a single instruction stream (e.g. out-of-order and speculative operations).</p></div>
 <p>("Speculative" means working ahead on a guess, as the branch predictor does.)</p>
+<details class="explain"><summary>Explain simply: Idea #1 as a choice about money</summary><div>
+<p>You run a kitchen and get a bigger budget every year. You can spend it in two ways:</p>
+<ul><li><b>Old way:</b> buy more assistants for your one star cook. The first assistant helps a lot. The tenth hardly helps.</li>
+<li><b>Idea #1:</b> hire a second ordinary cook. Each of them is slower than the star cook, but two dishes are cooked at the same time.</li></ul>
+<p>The transistors are the budget, and the cores are the cooks. The second way gives you more food per hour, but only if there really is more than one dish to cook. The next section is about that "if".</p>
+</div></details>
 
 <h3 data-was="But our program expresses no parallelism p. 14">But our program uses only one of the cores <span class="src">pp. 13–14</span></h3>
 <p>Now take the original <code>sinx</code>, compile it with <code>gcc</code> and run it on the new two-core chip. It is one list of instructions, so it runs as <b>one thread on one core</b>. (A <b>thread</b> is one running instruction stream.) The second core gets nothing to do.</p>
@@ -24,6 +38,12 @@
 <p>The slide says the same without clocks: each simple core is <b>0.75 times as fast</b> as the fancy one, so two of them give $2 \times 0.75 = 1.5$. In general:</p>
 <div class="formula">$$ \text{speedup} = \text{busy cores} \times \text{speed of one simple core} $$</div>
 <p>"Speed of one simple core" is compared with the fancy core, for example 0.75. "Busy cores" is 1 if the program has only one thread, however many cores the chip has.</p>
+<details class="explain"><summary>Explain simply: how can a newer chip make my program slower?</summary><div>
+<p>Replace one star cook by 4 ordinary cooks who work at half the star's speed (0.5).</p>
+<ul><li><b>You order 4 separate dishes.</b> All four cooks are busy: $4 \times 0.5 = 2$. Dinner is ready twice as fast as before.</li>
+<li><b>You order 1 dish.</b> One cook makes it, and three watch: $1 \times 0.5 = 0.5$. You wait twice as long as before.</li></ul>
+<p>A normal C program is one dish. It is one list of instructions, and one list can be followed by only one core. Buying more cores does not cut the list into pieces. The programmer has to do that.</p>
+</div></details>
 <div class="lab" data-lab="cores"></div>
 
 <h3 data-was="Expressing parallelism using pthreads p. 15">Using both cores with pthreads <span class="src">p. 15</span></h3>
@@ -63,6 +83,16 @@ void my_thread_start(void* thread_arg)                        // the new thread 
 <tr><td>4</td><td><code>pthread_join</code>: waits until the new thread has finished</td><td>finishes</td></tr>
 </tbody></table>
 <p><code>x + 4</code> means "the array starting from element 4". After the join, all 8 results are ready. Without the join, the function could return before elements 0 to 3 are done.</p>
+<details class="explain"><summary>Explain simply: why N - args.N, and not simply N/2 again?</summary><div>
+<p>Try an odd number, N = 9. In C, <code>9/2</code> is 4, because the .5 is cut off.</p>
+<table class="compare"><thead><tr><th>Thread</th><th>If both used N/2</th><th>With N - args.N</th></tr></thead><tbody>
+<tr><td>new thread</td><td>4 elements: 0 to 3</td><td>4 elements: 0 to 3</td></tr>
+<tr><td>main thread</td><td>4 elements: 4 to 7</td><td>9 − 4 = 5 elements: 4 to 8</td></tr>
+<tr><td>result</td><td>element 8 is forgotten</td><td>all 9 are done</td></tr>
+</tbody></table>
+<p>So the new thread takes "about half", and the main thread takes "everything that is left".</p>
+<p><code>pthread_join</code> is like waiting at the door for your friend. You both have a list of shops, and you go home only when both lists are finished.</p>
+</div></details>
 
 <h3 data-was="Data-parallel expression pp. 16, 21">A simpler way to say it: forall <span class="src">pp. 16, 21</span></h3>
 <p>That was a lot of code to say "these elements are independent". The slides invent a small language (a <b>fictitious data-parallel language</b>) where you change one line:</p>
@@ -70,6 +100,13 @@ void my_thread_start(void* thread_arg)                        // the new thread 
 forall (int i from 0 to N-1)      // declare independent loop iterations</code></pre>
 <p>The loop body stays the same. (An <b>iteration</b> is one round of the loop.) With <code>for</code>, the compiler must keep the order, because round 5 might need something from round 4. With <code>forall</code>, <b>the programmer declares the iterations to be independent</b>. Knowing that, you could imagine how a <b>compiler might automatically generate parallel threaded code</b>.</p>
 <p>You may only promise this when it is true. <code>result[i] = sin(x[i])</code> is fine. <code>a[i] = a[i-1] + 1</code> is not, because each round needs the round before.</p>
+<details class="explain"><summary>Explain simply: what is the difference between for and forall?</summary><div>
+<p>A teacher gives you 100 exam papers to mark.</p>
+<ul><li><b><code>for</code></b> = "mark paper 1, then paper 2, then paper 3". You must do them in this order, even if the order is not important.</li>
+<li><b><code>forall</code></b> = "mark all of them, in any order". Now you can call three friends and give 25 papers to each person.</li></ul>
+<p>The teacher did not call your friends. The teacher only told you that <b>the order does not matter</b>. What you do with that information is your decision. In the same way, <code>forall</code> only gives information, and the compiler decides how to use it.</p>
+<p>If paper 2 said "use the mark of paper 1", the teacher could not say "in any order". That is the <code>a[i] = a[i-1] + 1</code> case.</p>
+</div></details>
 <p>Two more things to notice about this loop:</p>
 <ul>
 <li>The <b>parallelism is across iterations of the loop</b>: different rounds run at the same time.</li>

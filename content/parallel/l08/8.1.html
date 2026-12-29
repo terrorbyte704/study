@@ -26,7 +26,18 @@
 <p>B's write destroyed A's write. This is called a <b>lost update</b>. If A had finished completely before B read <code>sum</code>, the answer would have been 13. So the result depends on <b>timing</b>, and timing changes from run to run.</p>
 <p>This kind of bug is a <b>race condition</b>. The slide's definition:</p>
 <div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>race condition</b> occurs when <b>multiple threads access and modify shared data at the same time</b>, leading to <b>unpredictable results</b>.</p></div>
-<p><b>Shared data</b> means one copy in memory that all threads use, like <code>sum</code> here. Try the steps yourself:</p>
+<p><b>Shared data</b> means one copy in memory that all threads use, like <code>sum</code> here.</p>
+<details class="explain"><summary>Explain simply: the race with a whiteboard</summary><div>
+<p>Two people keep a running total on one whiteboard. The board says 10. To add a number, each person looks at the board, adds in their head, wipes the board and writes the new total.</p>
+<p>Both look at the same moment and both see 10. The first one writes 11. The second one, who still has 10 in mind, wipes the 11 and writes 12.</p>
+<p>Nobody made a mistake in adding. The mistake is that both looked <b>before</b> either had written.</p>
+<table class="data"><thead><tr><th>Order</th><th>The board shows at the end</th></tr></thead><tbody>
+<tr><td>A finishes, then B looks</td><td>13, correct</td></tr>
+<tr><td>both look, B writes last</td><td>12</td></tr>
+<tr><td>both look, A writes last</td><td>11</td></tr></tbody></table>
+<p>So 11, 12 and 13 are all possible. That is what "unpredictable" means.</p>
+</div></details>
+<p>Try the steps yourself:</p>
 <div class="lab" data-lab="lostupdate"></div>
 
 <h3 data-was="The serial Pi program p. 3">The example for this lecture: calculating Pi <span class="src">p. 3</span></h3>
@@ -46,7 +57,18 @@
 <tr><td>3</td><td>0.875</td><td>2.265487</td><td>12.587202</td></tr>
 </tbody></table>
 <div class="math-line">$$ 12.587202 \times 0.25 = 3.146801 $$</div>
-<p>Already close to 3.1416. Here is the full serial program (serial = one thread does everything):</p>
+<p>Already close to 3.1416.</p>
+<details class="explain"><summary>Explain simply: what is the loop really doing?</summary><div>
+<p>You want the area of a piece of land with a curved edge. You have only a ruler. So you cut the land into thin straight strips, measure the height of each strip in its middle, and add up the strips.</p>
+<ul>
+<li><code>(i + 0.5) * step</code> walks to the middle of strip number <code>i</code>. Strip 0 goes from 0 to 0.25, so its middle is 0.125.</li>
+<li><code>4.0 / (1.0 + x * x)</code> is the height of the curve at that place.</li>
+<li><code>pi +=</code> adds this height to the running total.</li>
+<li><code>pi *= step</code> multiplies the total height by the width of one strip. All strips have the same width, so doing it once at the end is enough.</li>
+</ul>
+<p>Thinner strips follow the curve better. 4 strips give 3.1468. A million strips give 3.141592653589764. You do not need to know why the area is π. For this lecture, only the two lines that write <code>x</code> and <code>pi</code> matter.</p>
+</div></details>
+<p>Here is the full serial program (serial = one thread does everything):</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;                         // only needed for omp_get_wtime()
 static long num_steps = 1000000;
@@ -83,6 +105,8 @@ pi *= step;</code></pre>
 <li><b><code>pi</code></b>: every thread does read, add, write on the same <code>pi</code>, so updates get lost exactly as in the picture above.</li>
 <li><b><code>x</code></b>: every thread stores its middle point in the same <code>x</code>. One thread can overwrite it before another has used it.</li>
 </ul>
+<p>With a million iterations, very many additions disappear, so the total is far too small. Run it again and you get a <b>different</b> wrong number.</p>
+<details class="explain"><summary>Explain simply: watch both races happen, step by step</summary><div>
 <p>Here are both going wrong with 4 rectangles and 2 threads. Thread 0 starts at <code>i = 0</code> and thread 1 at <code>i = 2</code>:</p>
 <table class="data"><thead><tr><th>Step</th><th>What happens</th><th>Problem</th></tr></thead><tbody>
 <tr><td>1</td><td>Thread 0 writes <code>x = 0.125</code></td><td></td></tr>
@@ -92,7 +116,9 @@ pi *= step;</code></pre>
 <tr><td>5</td><td>Thread 0 writes <code>pi = 2.876404</code></td><td></td></tr>
 <tr><td>6</td><td>Thread 1 writes <code>pi = 2.876404</code></td><td>thread 0's addition is lost</td></tr>
 </tbody></table>
-<p>With a million iterations, very many additions disappear, so the total is far too small. Run it again and you get a <b>different</b> wrong number.</p>
+<p>The correct total for these two rectangles would be 3.938462 + 2.876404 = 6.814866. Memory now holds only 2.876404. This was one bad moment. The real program has a million chances for it.</p>
+</div></details>
+
 
 <h3>How to find a race in any parallel loop</h3>
 <p>For every variable that the loop writes, ask two questions:</p>
@@ -101,6 +127,16 @@ pi *= step;</code></pre>
 <li>Do several threads write the <b>same</b> variable or the same array element, with no protection?</li>
 </ol>
 <p>Two times yes means a race. The loop index <code>i</code> is safe because it is private to each thread (Lecture 7). <code>step</code> and <code>num_steps</code> are safe because the loop only reads them.</p>
+<details class="explain"><summary>Explain simply: try the two questions on four small lines</summary><div>
+<p>Everything here is declared before the loop, except <code>i</code>:</p>
+<table class="compare"><thead><tr><th>Line in the loop</th><th>Same place written by several threads?</th><th>Race?</th></tr></thead><tbody>
+<tr><td><code>data[i] = i * 1.1;</code></td><td>No: each <code>i</code> has its own element</td><td>No</td></tr>
+<tr><td><code>sum += data[i];</code></td><td>Yes: all threads write <code>sum</code></td><td><b>Yes</b></td></tr>
+<tr><td><code>max = data[i];</code></td><td>Yes: all threads write <code>max</code></td><td><b>Yes</b></td></tr>
+<tr><td><code>data[i] = a * i;</code></td><td><code>a</code> is only read, <code>data[i]</code> is different each time</td><td>No</td></tr></tbody></table>
+<p>A helpful picture: name tags. If every thread writes into a box with its own name on it, there is no fight. A fight needs one box without a name that everybody writes to.</p>
+</div></details>
+
 <table class="compare"><thead><tr><th>Variable in the race</th><th>Fix in the slides</th></tr></thead><tbody>
 <tr><td><code>x</code></td><td><code>private(x)</code>: every thread gets its own <code>x</code></td></tr>
 <tr><td><code>pi</code></td><td><b>critical</b>, <b>atomic</b> or <b>reduction</b>: the topic of 8.2 and 8.3</td></tr>

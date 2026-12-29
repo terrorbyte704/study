@@ -20,6 +20,20 @@ printf("done\n");         // waits only for other "printer" blocks</code></pre>
 <li><b>Unnamed</b> critical sections are mutually exclusive <b>across the whole program</b>: only one thread can be in any of them.</li>
 <li><b>Named</b> critical sections with the <b>same name</b> are mutually exclusive <b>only among themselves</b>. One thread can be in "counter" while another is in "printer".</li>
 </ul>
+<details class="explain"><summary>Explain simply: one key or several keys?</summary><div>
+<p>A building has three small rooms.</p>
+<ul>
+<li><b>Unnamed:</b> there is <b>one key for all three</b>. While you are in room 1, nobody can enter room 2, even though it is empty.</li>
+<li><b>Named:</b> each name has <b>its own key</b>. You can be in "counter" while I am in "printer".</li>
+</ul>
+<p>Thread A is inside a critical block, and thread B arrives at another one:</p>
+<table class="data"><thead><tr><th>A is in</th><th>B wants</th><th>B must wait?</th></tr></thead><tbody>
+<tr><td>unnamed</td><td>another unnamed</td><td>yes</td></tr>
+<tr><td>counter</td><td>counter</td><td>yes</td></tr>
+<tr><td>counter</td><td>printer</td><td>no</td></tr>
+</tbody></table>
+<p>Use the same name for all blocks that touch the same variable. Two different names around the same <code>count</code> would give two keys to one room, and the race would be back.</p>
+</div></details>
 
 <h3 data-was="Atomic execution p. 26">Cheaper for one small update: <code>atomic</code> <span class="src">p. 26</span></h3>
 <p>Our block contains only one tiny update. For exactly this case there is something faster:</p>
@@ -37,6 +51,16 @@ printf("done\n");         // waits only for other "printer" blocks</code></pre>
 <li><code>op</code> is one of <code>+ - * / ^ &amp; | &lt;&lt; &gt;&gt;</code>.</li>
 <li><b>The evaluation of <code>expr</code> is not atomic.</b> In <code>sum += f(i);</code> the threads run <code>f(i)</code> at the same time, unprotected. Only adding its result to <code>sum</code> is protected.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what exactly is protected?</summary><div>
+<p>Think of a turnstile that lets in one person at a time and counts them. Two people can never be counted as one. But the turnstile does not care what you did on the way to it.</p>
+<p>Two threads run <code>sum += f(i);</code> under atomic, and <code>sum</code> is 0:</p>
+<table class="data"><thead><tr><th>Time</th><th>T0</th><th>T1</th><th>sum</th></tr></thead><tbody>
+<tr><td>1</td><td>calculates f(1) = 10</td><td>calculates f(2) = 20</td><td>0</td></tr>
+<tr><td>2</td><td>adds 10</td><td>waits a moment</td><td>10</td></tr>
+<tr><td>3</td><td></td><td>adds 20</td><td>30</td></tr>
+</tbody></table>
+<p>At time 1 both work at once. That is good, because it is fast. But if <code>f</code> itself changed another shared variable, that part could still have a race. Atomic guards the turnstile, not the road to it.</p>
+</div></details>
 
 <h3 data-was="Explicit locking pp. 35–36">Full control: explicit locks <span class="src">pp. 35–36</span></h3>
 <p>Sometimes critical is too simple. For example, you want one lock per bank account, so that threads working on different accounts do not wait for each other. Then you create <b>lock variables</b> yourself. You already know how, because this is the Pthreads mutex with other names:</p>
@@ -61,6 +85,15 @@ omp_destroy_lock(&amp;my_lock);           // destroy the lock
 printf("Final sum: %d\n", sum);       // Final sum: 4950</code></pre>
 <p>No update is lost, so the sum is 0 + 1 + … + 99 = 100 × 99 / 2 = <b>4950</b> in every run.</p>
 <p>In the slide's words, explicit locking is used for <b>fine-grained synchronization</b>, lets you pass and manage lock variables explicitly, and can be used to implement more involved synchronization constructs. Use it for <b>complex cases</b> where you want more precise control.</p>
+<details class="explain"><summary>Explain simply: one lock per account, and "knock once"</summary><div>
+<p>A bank has 1,000 accounts. With one <code>critical</code> block for "change an account", only one customer in the whole bank is served at a time. With one lock variable per account, two customers wait only if they want the <b>same</b> account.</p>
+<table class="data"><thead><tr><th>T0 holds</th><th>T1 calls</th><th>T1</th></tr></thead><tbody>
+<tr><td>lock of account 5</td><td><code>omp_set_lock</code> on account 7</td><td>goes in at once</td></tr>
+<tr><td>lock of account 5</td><td><code>omp_set_lock</code> on account 5</td><td>waits</td></tr>
+<tr><td>lock of account 5</td><td><code>omp_test_lock</code> on account 5</td><td>is told "busy" and does something else</td></tr>
+</tbody></table>
+<p>So <code>omp_set_lock</code> means "stand at the door until it opens". <code>omp_test_lock</code> means "knock once, and if nobody opens, come back later".</p>
+</div></details>
 
 <h3 data-was="Critical sections vs explicit locking p. 37">Critical section or explicit lock? <span class="src">p. 37</span></h3>
 <table class="compare"><thead><tr><th>Feature</th><th>Critical sections</th><th>Explicit locking</th></tr></thead><tbody>
@@ -69,6 +102,17 @@ printf("Final sum: %d\n", sum);       // Final sum: 4950</code></pre>
 <tr><td>Performance</td><td>May have <b>more overhead</b> (unrelated blocks can wait for each other)</td><td><b>Optimized</b> for specific critical sections</td></tr>
 <tr><td>Use case</td><td>Protecting <b>small sections</b> of code</td><td><b>Larger, complex</b> synchronization needs</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: which tool for which job?</summary><div>
+<table class="compare"><thead><tr><th>Your problem</th><th>Take</th></tr></thead><tbody>
+<tr><td><code>count++</code> on one shared int</td><td><code>atomic</code>: one small update</td></tr>
+<tr><td>change two shared variables that belong together</td><td><code>critical</code>: a whole block</td></tr>
+<tr><td>print three lines that must stay together</td><td><code>critical</code></td></tr>
+<tr><td>many separate things, each needs its own lock</td><td>explicit locks</td></tr>
+<tr><td>add up a total in a loop</td><td><code>reduction</code> (6.3)</td></tr>
+</tbody></table>
+<p>Go from small to big. Ask first: "Is it one simple update?" Then atomic. "Is it a short block?" Then critical. Only if threads wait for each other without a reason do you need your own locks.</p>
+<p>Critical is like the one key at the reception of a small office: simple, and good enough. Explicit locks are a key for every door: better in a big building, but you must hand out and collect all those keys yourself.</p>
+</div></details>
 
 <h3 data-was="Barrier: wait for all threads p. 32">A different problem: waiting for everybody, <code>barrier</code> <span class="src">p. 32</span></h3>
 <p>The tools above stop threads from <b>colliding</b>. But a thread can also be <b>too early</b>. Here part 2 needs the complete sum of all threads:</p>
@@ -90,8 +134,17 @@ printf("Final sum: %d\n", sum);       // Final sum: 4950</code></pre>
 <line x1="410" y1="14" x2="410" y2="130" class="s-hot" stroke-width="3"/><text x="410" y="10" text-anchor="middle" font-size="11" class="f-hot" font-weight="700">barrier</text><text x="505" y="16" text-anchor="middle" font-size="11">part 2, sum = 60</text>
 <text x="60" y="148" text-anchor="middle" font-size="11">0 s</text><text x="200" y="148" text-anchor="middle" font-size="11">2 s</text><text x="270" y="148" text-anchor="middle" font-size="11">3 s</text><text x="410" y="148" text-anchor="middle" font-size="11">5 s</text>
 </g></svg></figure>
-<p>All three threads use sum = 60. <b>Without</b> the barrier, T0 would start part 2 after 2 seconds with sum = 10, and T2 after 3 seconds with sum = 40. Both numbers are incomplete.</p>
+<p>All three threads use sum = 60. <b>Without</b> the barrier, the faster threads would start part 2 with an incomplete sum.</p>
 <p>The definition: a <b>barrier</b> is <b>a point in a program all threads must reach before any threads are allowed to proceed</b>. Note that the barrier does not protect <code>sum += result</code>. That line still needs its <code>atomic</code>.</p>
+<details class="explain"><summary>Explain simply: what would happen without the barrier?</summary><div>
+<p>Three friends each bring part of the money for a present. Nobody should go to the shop before all the money is on the table.</p>
+<table class="data"><thead><tr><th>Time</th><th>Arrives and adds</th><th>sum</th><th>With barrier</th><th>Without barrier</th></tr></thead><tbody>
+<tr><td>2 s</td><td>T0 adds 10</td><td>10</td><td>T0 waits</td><td>T0 goes shopping with <b>10</b></td></tr>
+<tr><td>3 s</td><td>T2 adds 30</td><td>40</td><td>T2 waits</td><td>T2 goes shopping with <b>40</b></td></tr>
+<tr><td>5 s</td><td>T1 adds 20</td><td>60</td><td>all go with 60</td><td>T1 goes with 60</td></tr>
+</tbody></table>
+<p>Without the barrier the addition itself is still correct: sum is 60 in the end. The mistake is that T0 and T2 <b>used</b> the number too early. So atomic answers "is the sum right?", and the barrier answers "is the sum ready?".</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div>
 <p>Likely essay: <b>"How can a race condition be solved in OpenMP?"</b> Say what it is (several threads update a shared variable at the same time, so the result depends on timing), then name the tools:</p>

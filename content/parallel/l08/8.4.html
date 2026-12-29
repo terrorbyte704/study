@@ -31,6 +31,18 @@ int main() {
 <li><b>Loop B</b> has one thread. It prints 0.000000, 1.100000, 2.200000, … up to 9.900000.</li>
 <li><b>Loop C has the race.</b> <code>sum</code> is declared before the loop, so it is shared, and <b>every</b> thread does read, add, write on it. Updates can get lost.</li>
 </ul>
+<details class="explain"><summary>Explain simply: both loops write shared data, so why is only one a race?</summary><div>
+<p>Loop A is an exam sheet with 10 numbered boxes. Student 3 writes only in box 3. Everybody writes on the same sheet, but never in the same box. Loop C has <b>one</b> box, and all students add their number to it at the same time.</p>
+<p>One bad order in loop C with 2 threads. Thread 0 has <code>i = 0–4</code> and thread 1 has <code>i = 5–9</code>:</p>
+<table class="data"><thead><tr><th>Step</th><th>Thread 0</th><th>Thread 1</th><th>sum in memory</th></tr></thead><tbody>
+<tr><td>1</td><td>reads 0</td><td>reads 0</td><td>0</td></tr>
+<tr><td>2</td><td>writes 0 + 0.0</td><td></td><td>0</td></tr>
+<tr><td>3</td><td></td><td>writes 0 + 5.5</td><td>5.5</td></tr>
+<tr><td>4</td><td>reads 5.5</td><td>reads 5.5</td><td>5.5</td></tr>
+<tr><td>5</td><td>writes 5.5 + 1.1</td><td></td><td>6.6</td></tr>
+<tr><td>6</td><td></td><td>writes 5.5 + 6.6</td><td><b>12.1</b></td></tr></tbody></table>
+<p>It should be 0 + 5.5 + 1.1 + 6.6 = 13.2. The 1.1 is lost, so the final sum will be too small.</p>
+</div></details>
 <p>The correct total, if no update is lost:</p>
 <div class="math-line">$$ 1.1 \times (0+1+2+\dots+9) = 1.1 \times 45 = 49.5 $$</div>
 <p><b>Steps 2 and 3: fix and time.</b> Only loop C changes. <code>omp_get_wtime()</code> reads the clock before and after it:</p>
@@ -88,7 +100,15 @@ int main() {
 <li><b>Correct average:</b> <div class="math-line">$$ \frac{500500}{1000} = 500.5 $$</div></li>
 <li><b>Fix it:</b> <code>#pragma omp critical</code> or <code>#pragma omp atomic</code> on the line before <code>ave += A[i];</code>. Best: <code>#pragma omp parallel for reduction(+:ave)</code>. The division stays after the loop, where only one thread runs.</li></ol>
 <div class="verdict">Correct output: <code>Average: 500.500000</code></div></div>
-<p>With the race, the printed average is <b>too small</b>, never too big: a lost update means one addition is missing, and all the numbers are positive. For example, if the additions of 1000, 999 and 998 are lost, the program prints (500500 − 2997) / 1000 = 497.503.</p>
+<p>With the race, the printed average is <b>too small</b>, never too big: a lost update means one addition is missing, and all the numbers are positive.</p>
+<details class="explain"><summary>Explain simply: why is the wrong average too small and never too big?</summary><div>
+<p>Friends collect money for a gift and write each amount on one list. Sometimes one friend writes over another friend's line. Then an amount is <b>missing</b> from the total. But no amount is ever written twice. So the total can only be too low.</p>
+<p>Say the additions of 1000, 999 and 998 were overwritten in one run:</p>
+<div class="math-line">$$ 500500 - (1000 + 999 + 998) = 497503 $$</div>
+<div class="math-line">$$ \frac{497503}{1000} = 497.503 $$</div>
+<p>In the next run other additions are lost, and you see another number. In a lucky run nothing is lost and you see 500.5. That is why one correct run does not prove that the program is correct.</p>
+</div></details>
+
 <p>In both exercises the shared variable collects a sum, so reduction is the best choice. For other situations:</p>
 <figure class="fig"><svg viewBox="0 0 620 120" width="620" role="img" aria-label="Decision guide: simple update of one variable use atomic; accumulating a sum, product, min or max use reduction; several statements on shared data use critical">
 <g font-size="12">
@@ -135,9 +155,29 @@ int main() {
 <h4>Why <code>step</code> is the difficult one</h4>
 <p>In the serial program <code>step</code> grows by 1 in every iteration. At <code>i = 0</code> it is 0.0625, at <code>i = 1</code> it is 1.0625, and at <code>i = 4</code> it is 4.0625. Now 4 threads share the 16 iterations: thread 0 gets 0–3, thread 1 gets 4–7, thread 2 gets 8–11, thread 3 gets 12–15. So thread 1 must <b>start</b> with 4.0625, the value the serial program would have at <code>i = 4</code>.</p>
 <figure class="fig"><svg viewBox="0 0 800 180" width="720" role="img" aria-label="16 iterations split into 4 contiguous blocks of 4; thread t starts at iteration 4t, so its step must start at 1/16 + 4t"><text x="90" y="22" font-size="12" class="t-muted">iterations of each thread (green = where the thread starts)</text><text x="10" y="55" font-weight="700">Thread 0</text><rect x="90" y="38" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="90" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="105" y="55" text-anchor="middle" font-size="11">0</text><rect x="124" y="38" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="124" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="139" y="55" text-anchor="middle" font-size="11">1</text><rect x="158" y="38" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="158" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="173" y="55" text-anchor="middle" font-size="11">2</text><rect x="192" y="38" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="192" y="38" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="207" y="55" text-anchor="middle" font-size="11">3</text><text x="640" y="55" font-size="12">step must start at 0.0625</text><text x="10" y="89" font-weight="700">Thread 1</text><rect x="226" y="72" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="226" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="241" y="89" text-anchor="middle" font-size="11">4</text><rect x="260" y="72" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="260" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="275" y="89" text-anchor="middle" font-size="11">5</text><rect x="294" y="72" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="294" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="309" y="89" text-anchor="middle" font-size="11">6</text><rect x="328" y="72" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="328" y="72" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="343" y="89" text-anchor="middle" font-size="11">7</text><text x="640" y="89" font-size="12">step must start at 4.0625</text><text x="10" y="123" font-weight="700">Thread 2</text><rect x="362" y="106" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="362" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="377" y="123" text-anchor="middle" font-size="11">8</text><rect x="396" y="106" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="396" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="411" y="123" text-anchor="middle" font-size="11">9</text><rect x="430" y="106" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="430" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="445" y="123" text-anchor="middle" font-size="11">10</text><rect x="464" y="106" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="464" y="106" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="479" y="123" text-anchor="middle" font-size="11">11</text><text x="640" y="123" font-size="12">step must start at 8.0625</text><text x="10" y="157" font-weight="700">Thread 3</text><rect x="498" y="140" width="30" height="26" rx="4" class="f-accent" opacity="0.45"/><rect x="498" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="513" y="157" text-anchor="middle" font-size="11">12</text><rect x="532" y="140" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="532" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="547" y="157" text-anchor="middle" font-size="11">13</text><rect x="566" y="140" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="566" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="581" y="157" text-anchor="middle" font-size="11">14</text><rect x="600" y="140" width="30" height="26" rx="4" class="f-card" opacity="1"/><rect x="600" y="140" width="30" height="26" rx="4" fill="none" class="s-line"/><text x="615" y="157" text-anchor="middle" font-size="11">15</text><text x="640" y="157" font-size="12">step must start at 12.0625</text></svg><figcaption>Each thread needs a different starting value, because it starts at a different iteration.</figcaption></figure>
-<p>That is why the usual clauses do not help. <code>private(step)</code> gives each thread a copy with no starting value (garbage). <code>firstprivate(step)</code> starts every copy at 0.0625, which is right only for thread 0. Instead, calculate the start from the thread's number (<code>tid</code>), because each thread is <code>num_steps/4</code> = 4 iterations after the one before:</p>
+<p>That is why the usual clauses do not help. <code>private(step)</code> gives each thread a copy with no starting value (garbage). <code>firstprivate(step)</code> starts every copy at 0.0625, which is right only for thread 0. Instead, calculate the start from the thread's number (<code>tid</code>), because each thread starts <code>num_steps/4</code> = 4 iterations after the one before:</p>
 <div class="formula">$$ \text{th\_step} = \text{step} + \text{tid} \times \frac{\text{num\_steps}}{4} = 0.0625 + 4 \times \text{tid} $$</div>
-<p>Check it for thread 2: 0.0625 + 4 × 2 = 8.0625. In the serial program, <code>step</code> at <code>i = 8</code> has been increased 8 times: also 8.0625. The full corrected code, as the instructor solved it:</p>
+<details class="explain"><summary>Explain simply: why does thread 1 need a different start than thread 0?</summary><div>
+<p>Four runners each run one quarter of a 16 km road, all starting at the same time. Each one holds a counter that shows the kilometres from the beginning of the road.</p>
+<ul>
+<li>Runner 0 starts at km 0, so the counter must start at 0.</li>
+<li>Runner 1 starts at km 4, so the counter must start at <b>4</b>.</li>
+<li>Runner 2 starts at 8 and runner 3 at 12.</li>
+</ul>
+<p>Now the clauses. <code>private</code> gives every runner a counter that shows a random number. <code>firstprivate</code> sets all counters to 0, which is right only for runner 0. The fix sets each counter to 4 × the runner's number.</p>
+<p><code>step</code> is such a counter. The only difference is that it begins at 0.0625 instead of 0.</p>
+</div></details>
+<p>Check it for thread 2: 0.0625 + 4 × 2 = 8.0625. In the serial program, <code>step</code> at <code>i = 8</code> has been increased 8 times: also 8.0625.</p>
+<details class="explain"><summary>Explain simply: put the numbers into the th_step line</summary><div>
+<p>The line is <code>th_step = step + omp_get_thread_num()*num_steps/4;</code> with <code>step = 0.0625</code> and <code>num_steps = 16</code>. C calculates from left to right: thread number × 16, then ÷ 4.</p>
+<table class="data"><thead><tr><th>Thread</th><th>Calculation</th><th>th_step</th><th>Its first iteration</th></tr></thead><tbody>
+<tr><td>0</td><td>0.0625 + 0 × 16 / 4</td><td>0.0625</td><td>i = 0</td></tr>
+<tr><td>1</td><td>0.0625 + 1 × 16 / 4</td><td>4.0625</td><td>i = 4</td></tr>
+<tr><td>2</td><td>0.0625 + 2 × 16 / 4</td><td>8.0625</td><td>i = 8</td></tr>
+<tr><td>3</td><td>0.0625 + 3 × 16 / 4</td><td>12.0625</td><td>i = 12</td></tr></tbody></table>
+<p>After that, each thread adds 1 to its own <code>th_step</code> in every iteration. Thread 1 uses 4.0625, 5.0625, 6.0625, 7.0625. These are exactly the values that the serial program uses for <code>i</code> = 4, 5, 6, 7.</p>
+</div></details>
+<p>The full corrected code, as the instructor solved it:</p>
 <pre><code class="language-c">#pragma omp parallel private(x)                                  // fix for x
 {
     double th_step = step + omp_get_thread_num()*num_steps/4;   // fix for step

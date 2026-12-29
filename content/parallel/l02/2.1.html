@@ -30,6 +30,13 @@
 <tr><td>after j = 2</td><td>0.667 + 32/120 = 0.933</td><td>32 × 4 = 128</td><td>120 × 6 × 7 = 5040</td><td>−1</td></tr>
 </tbody></table>
 <p>So <code>result[i] = 0.933</code>. The true value is 0.909, and one more term would give 0.908.</p>
+<details class="explain"><summary>Explain simply: how does one round of the j loop turn 3! into 5!?</summary><div>
+<p>The program never computes $5!$ from the beginning. It takes the last bottom number and multiplies in the two factors that are missing.</p>
+<ul><li>$3! = 3 \times 2 \times 1 = 6$. To reach $5!$ you still need 4 and 5. When j = 1, <code>2*j+2</code> is 4 and <code>2*j+3</code> is 5.</li>
+<li>To go from $5!$ to $7!$ you need 6 and 7. When j = 2, the same two expressions give 6 and 7.</li></ul>
+<p>The top works the same way. $x^3$ needs two more x's to become $x^5$, so it is multiplied by <code>x[i] * x[i]</code>.</p>
+<p>And <code>sign *= -1</code> is just a switch: −1, +1, −1, +1. It decides if the next term is subtracted or added.</p>
+</div></details>
 <p>The exact sine is not the point. Remember one thing from this program: <b>the sine of one element never needs the sine of another element.</b> They are independent, so they could all be computed at the same time. The rest of the lecture is about hardware that does this.</p>
 
 <h3 data-was="Compile the program p. 4">What the processor really sees: a list of small commands <span class="src">p. 4</span></h3>
@@ -40,6 +47,14 @@ mul  r1, r1, r0      ; multiply: r1 = r1 * r0
 ...                  ; the rest of the arithmetic
 st   addr[r2], r0    ; store: copy the answer into result[i]</code></pre>
 <p><code>r0</code>, <code>r1</code> and <code>r2</code> are <b>registers</b>: tiny storage boxes inside the processor, each holding one number. In <code>mul r1, r0, r0</code>, the first name is where the answer goes, and the other two are the numbers to multiply.</p>
+<details class="explain"><summary>Explain simply: what does mul r1, r1, r0 really do?</summary><div>
+<p>Think of memory as a big cupboard across the room, and registers as a few small trays on your desk. You can only calculate with numbers that are on your desk.</p>
+<ul><li><code>ld r0, ...</code> = walk to the cupboard and copy a number into tray r0.</li>
+<li><code>mul r1, r0, r0</code> = multiply tray r0 by tray r0 and put the answer into tray r1.</li>
+<li><code>mul r1, r1, r0</code> = multiply tray r1 by tray r0 and put the answer <b>back into tray r1</b>. The old number in r1 is gone.</li>
+<li><code>st ...</code> = carry a number back to the cupboard.</li></ul>
+<p>If tray r1 held 10 and tray r0 held 3, then after <code>mul r1, r1, r0</code> tray r1 holds 30, and r0 still holds 3.</p>
+</div></details>
 <p>The list, run from top to bottom, is called the <b>instruction stream</b>. This term comes back in every part of the lecture.</p>
 
 <h3 data-was="Execute the program on a very simple processor pp. 5–8">A very simple processor runs the list <span class="src">pp. 5–8</span></h3>
@@ -53,6 +68,14 @@ st   addr[r2], r0    ; store: copy the answer into result[i]</code></pre>
 <figure class="fig"><svg viewBox="0 0 590 210" width="590" role="img" aria-label="A simple core with fetch/decode, ALU and execution context beside a list of instructions; the program counter points at the second one">
 <rect x="20" y="30" width="170" height="170" rx="6" class="f-card"/><rect x="20" y="30" width="170" height="170" rx="6" fill="none" class="s-line" stroke-width="1"/><rect x="32" y="42" width="146" height="36" rx="4" class="f-hot" opacity="0.55"/><text x="105.0" y="65" text-anchor="middle" font-size="12" font-weight="700">Fetch/Decode</text><rect x="32" y="86" width="146" height="36" rx="4" class="f-warn" opacity="0.6"/><text x="105.0" y="109" text-anchor="middle" font-size="12" font-weight="700">ALU</text><rect x="32" y="130" width="146" height="58" rx="4" class="f-accent2" opacity="0.35"/><text x="105.0" y="163" text-anchor="middle" font-size="12" font-weight="700">Execution context</text><text x="105" y="18" text-anchor="middle" font-size="12" font-weight="700">the core</text><text x="300" y="18" text-anchor="start" font-size="12" font-weight="700">the instruction stream</text><rect x="300" y="30" width="170" height="23" rx="4" class="f-muted" opacity="0.18"/><text x="309" y="46" text-anchor="start" font-size="12">ld&#160; r0, addr[r1]</text><rect x="300" y="57" width="170" height="23" rx="4" class="f-hot" opacity="0.55"/><text x="309" y="73" text-anchor="start" font-size="12">mul r1, r0, r0</text><rect x="300" y="84" width="170" height="23" rx="4" class="f-muted" opacity="0.18"/><text x="309" y="100" text-anchor="start" font-size="12">mul r1, r1, r0</text><rect x="300" y="111" width="170" height="23" rx="4" class="f-muted" opacity="0.18"/><text x="309" y="127" text-anchor="start" font-size="12">...</text><rect x="300" y="138" width="170" height="23" rx="4" class="f-muted" opacity="0.18"/><text x="309" y="154" text-anchor="start" font-size="12">st&#160; addr[r2], r0</text><polygon points="272,60 293,69 272,78" class="f-hot"/><text x="266" y="73" text-anchor="end" font-size="12" font-weight="700">PC</text><text x="482" y="46" text-anchor="start" font-size="11">clock 1 (done)</text><text x="482" y="73" text-anchor="start" font-size="11" font-weight="700">clock 2 (now)</text><text x="482" y="100" text-anchor="start" font-size="11">clock 3 (next)</text>
 </svg><figcaption>"My very simple processor: executes one instruction per clock." The PC moves down one line per clock (pp. 5–8).</figcaption></figure>
+<details class="explain"><summary>Explain simply: the three parts of a core as one office worker</summary><div>
+<p>A worker follows a list of instructions on paper.</p>
+<ul><li><b>Fetch/Decode</b> = the eyes and brain. They read the next line and understand it.</li>
+<li><b>ALU</b> = the calculator. It gives the result of one multiply or add.</li>
+<li><b>Execution context</b> = the notepad. It holds the numbers in use (registers) and a bookmark that shows the current line (the PC).</li></ul>
+<p>Why does the notepad matter so much? If the worker is interrupted, the notepad is all you need to continue later from exactly the same place. Remember this for part 2.5, where one core keeps <b>several</b> notepads.</p>
+<p>The clock is a metronome. At every tick, this worker finishes exactly one line of the list.</p>
+</div></details>
 <p>With <code>x[i] = 2</code> the first three clocks look like this:</p>
 <table class="compare"><thead><tr><th>Clock</th><th>PC points at</th><th>Result</th></tr></thead><tbody>
 <tr><td>1</td><td><code>ld r0, addr[r1]</code></td><td>r0 = 2</td></tr>
@@ -74,6 +97,15 @@ mul r1, r1, r0</code></pre><p>Line 2 needs <code>r0</code> from line 1. Line 3 n
 <figure class="fig"><svg viewBox="0 0 650 145" width="650" role="img" aria-label="Two independent multiplies share one clock; the three-instruction chain takes three clocks and leaves the second execution unit idle">
 <text x="10" y="16" text-anchor="start" font-size="12" font-weight="700">Independent: 1 clock</text><text x="128" y="40" text-anchor="middle" font-size="11" font-weight="700">Exec 1</text><text x="254" y="40" text-anchor="middle" font-size="11" font-weight="700">Exec 2</text><text x="10" y="65" text-anchor="start" font-size="11">clock 1</text><rect x="68" y="48" width="120" height="26" rx="4" class="f-warn" opacity="0.6"/><text x="128" y="65" text-anchor="middle" font-size="11">mul r2, r0, r0</text><rect x="194" y="48" width="120" height="26" rx="4" class="f-warn" opacity="0.6"/><text x="254" y="65" text-anchor="middle" font-size="11">mul r1, r0, r0</text><text x="340" y="16" text-anchor="start" font-size="12" font-weight="700">A chain: 3 clocks</text><text x="458" y="40" text-anchor="middle" font-size="11" font-weight="700">Exec 1</text><text x="584" y="40" text-anchor="middle" font-size="11" font-weight="700">Exec 2</text><text x="340" y="65" text-anchor="start" font-size="11">clock 1</text><rect x="398" y="48" width="120" height="26" rx="4" class="f-warn" opacity="0.6"/><text x="458" y="65" text-anchor="middle" font-size="11">ld r0, addr[r1]</text><rect x="524" y="48" width="120" height="26" rx="4" class="f-muted" opacity="0.15"/><text x="584" y="65" text-anchor="middle" font-size="11">idle</text><text x="340" y="97" text-anchor="start" font-size="11">clock 2</text><rect x="398" y="80" width="120" height="26" rx="4" class="f-warn" opacity="0.6"/><text x="458" y="97" text-anchor="middle" font-size="11">mul r1, r0, r0</text><rect x="524" y="80" width="120" height="26" rx="4" class="f-muted" opacity="0.15"/><text x="584" y="97" text-anchor="middle" font-size="11">idle</text><text x="340" y="129" text-anchor="start" font-size="11">clock 3</text><rect x="398" y="112" width="120" height="26" rx="4" class="f-warn" opacity="0.6"/><text x="458" y="129" text-anchor="middle" font-size="11">mul r1, r1, r0</text><rect x="524" y="112" width="120" height="26" rx="4" class="f-muted" opacity="0.15"/><text x="584" y="129" text-anchor="middle" font-size="11">idle</text>
 </svg><figcaption>The same superscalar core running two different pieces of code.</figcaption></figure>
+<details class="explain"><summary>Explain simply: how do I check if two lines can run together?</summary><div>
+<p>For each line, write down which register it <b>writes</b> and which ones it <b>reads</b>. Then look if a line reads something that an earlier line writes.</p>
+<table class="compare"><thead><tr><th>Line</th><th>Writes</th><th>Reads</th><th>Must wait?</th></tr></thead><tbody>
+<tr><td><code>ld r0, addr[r1]</code></td><td>r0</td><td>r1</td><td>no</td></tr>
+<tr><td><code>mul r1, r0, r0</code></td><td>r1</td><td>r0</td><td><b>yes</b>, line 1 writes r0</td></tr>
+<tr><td><code>mul r1, r1, r0</code></td><td>r1</td><td>r1, r0</td><td><b>yes</b>, line 2 writes r1</td></tr>
+</tbody></table>
+<p>It is like cooking. Two cooks can cut onions and boil water at the same time. But "boil the water" and "put the pasta into the boiling water" cannot happen together, even with ten cooks.</p>
+</div></details>
 <p>Now the names:</p>
 <ul>
 <li>When an instruction needs the result of an earlier one, that is a <b>dependency</b>. Without one, the instructions are <b>independent</b>.</li>
@@ -90,6 +122,14 @@ mul r1, r1, r0</code></pre><p>Line 2 needs <code>r0</code> from line 1. Line 3 n
 <li>The <b>branch target buffer</b> remembers where an <code>if</code> or a loop jumped last time, so the core can guess and continue without waiting.</li>
 <li>The <b>reorder buffer / retirement unit</b> lets instructions that are ready run early, then puts the results back in the original order.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what does "run early, then put back in order" mean?</summary><div>
+<p>Take three instructions:</p>
+<ol><li><code>ld r0, ...</code> (slow, it waits for memory)</li>
+<li><code>mul r1, r0, r0</code> (needs r0)</li>
+<li><code>mul r5, r4, r4</code> (needs only r4, which is ready)</li></ol>
+<p>A simple core stops at line 2 and waits. A core with a reorder buffer sees that line 3 needs nothing from lines 1 and 2, so it runs line 3 <b>now</b> and comes back to line 2 later.</p>
+<p>The buffer remembers the original order, and the results are made official in the order 1, 2, 3. So your program never notices that line 3 was finished first.</p>
+</div></details>
 <p>All this hardware serves <b>one</b> instruction stream. The next part asks if that is a good way to use a chip.</p>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>

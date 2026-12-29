@@ -18,6 +18,17 @@
 <tr><td>7</td><td>8</td><td>1</td><td>12</td><td><b>20</b></td></tr>
 </tbody></table>
 <p>The loop ends at <b>20</b>. The perfect result would be the total work divided by the threads: 36 / 2 = 18. So dynamic is close to perfect here and static is far from it.</p>
+<details class="explain"><summary>Explain simply: how do I fill in the dynamic table myself?</summary><div>
+<p>Keep a small note with the time at which each thread is free. Always give the next iteration to the smaller number:</p>
+<table class="data"><thead><tr><th>Next iteration (cost)</th><th>Thread 0 free at</th><th>Thread 1 free at</th><th>Goes to</th></tr></thead><tbody>
+<tr><td>0 (1)</td><td>0</td><td>0</td><td>0 (a tie, lowest number first)</td></tr>
+<tr><td>1 (2)</td><td>1</td><td><b>0</b></td><td>1</td></tr>
+<tr><td>2 (3)</td><td><b>1</b></td><td>2</td><td>0</td></tr>
+<tr><td>3 (4)</td><td>4</td><td><b>2</b></td><td>1</td></tr>
+<tr><td>4 (5)</td><td><b>4</b></td><td>6</td><td>0</td></tr>
+</tbody></table>
+<p>After each step, add the cost to the thread that got the iteration: thread 0 takes iteration 4 at time 4, so it is free again at 4 + 5 = 9. When no iteration is left, the larger number is the finish time.</p>
+</div></details>
 <p>But if every iteration cost the same, static would already be perfectly balanced, and dynamic would only add overhead. That is the whole trade-off: <b>static saves organising time, dynamic saves waiting time.</b> Try it in the simulator:</p>
 <div class="lab" data-lab="schedViz"></div>
 <p>Then practise doing it by hand, as in an exam:</p>
@@ -29,6 +40,15 @@
 <div class="formula">$$\left\lceil \frac{N}{T} \right\rceil = \left\lceil \frac{1000}{4} \right\rceil = 250$$</div>
 <p>Weak point: <b>potential for workload imbalance</b>, if the iterations vary in complexity or computational load.</p>
 <p><b>dynamic(chunk).</b> Chunks are assigned to threads as they finish their current one. The default chunk size is <b>1</b>, so a thread asks for new work after every single iteration. For 1000 iterations that is 1000 visits to the shared work queue. With chunk size 100 it would be only 10.</p>
+<details class="explain"><summary>Explain simply: why is asking for work so expensive?</summary><div>
+<p>You take a number at a ticket machine before each customer you serve. Taking a ticket needs 2 seconds, because only one person can use the machine at a time.</p>
+<ul>
+<li>If serving a customer takes 5 minutes, you do not notice the 2 seconds.</li>
+<li>If serving a customer takes 1 second, you spend twice as long at the machine as with the customer.</li>
+</ul>
+<p>One ticket for 100 customers solves the problem. That is what a larger chunk size does.</p>
+<p>So chunk size 1 is fine when each iteration is long. For a tiny iteration like <code>sum += array[i]</code>, the visits to the queue cost more than the work.</p>
+</div></details>
 <p>Weak point: <b>increased synchronization costs</b>, because the threads frequently interact with the shared work queue. (Synchronization here means making sure that two threads never take the same chunk.)</p>
 <p><b>guided(chunk).</b> Starts with large chunks and reduces the size each time a new chunk is requested, based on the remaining work: it starts large and shrinks exponentially (quickly at first, then slowly). The number you write is the minimum size. If you leave it out, the slide gives approximately:</p>
 <div class="formula">$$\frac{N}{2T} = \frac{1000}{2 \times 4} = 125$$</div>
@@ -44,6 +64,14 @@
 <li><b>Hand out:</b> thread 0 gets 0 to 2, thread 1 gets 3 to 5, thread 2 gets 6 to 8, thread 3 gets only 9.</li>
 </ol>
 <div class="verdict">Answer: 3, 3, 3 and 1 iterations. (Real compilers may spread them as 3, 3, 2, 2. For this lecture, use the slide's rule.)</div></div>
+<details class="explain"><summary>Explain simply: why round up and not down?</summary><div>
+<p>You have 10 sweets for 4 children and pack bags of equal size.</p>
+<ul>
+<li><b>Rounded down:</b> 2 sweets per bag. Four bags hold 8 sweets, and 2 sweets are left on the table. In a loop, two iterations would never be done.</li>
+<li><b>Rounded up:</b> 3 sweets per bag. You fill 3 + 3 + 3, and the last bag gets the remaining 1. Every sweet is in a bag.</li>
+</ul>
+<p>So rounding up makes sure that every iteration belongs to a thread. The last thread may simply get fewer. If the number divides evenly, like 12 iterations and 4 threads, there is nothing to round: 3 for everybody.</p>
+</div></details>
 
 <h3 data-was="Benchmarking the three strategies p. 24">Measuring it: the benchmark program <span class="src">p. 24</span></h3>
 <p>To <b>benchmark</b> means to run different versions under the same conditions and compare the times. This program adds up one million numbers three times, each time with a different schedule:</p>
@@ -91,6 +119,15 @@ int main() {
 <tr><td>Default chunk size</td><td>N / T, rounded up</td><td>1</td><td>minimum about N / (2T)</td></tr>
 <tr><td>Weak point</td><td>workload imbalance</td><td>synchronization costs</td><td>hard to predict</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: which schedule for which loop?</summary><div>
+<p>Ask one question: <b>what do I know about the time of each iteration?</b></p>
+<ul>
+<li><b>They all take the same time.</b> Example: add 1 to every element of an array. An equal split is already fair, so do not pay for anything more: <b>static</b>.</li>
+<li><b>I have no idea, they are very different.</b> Example: each iteration opens a file, and some files are huge. Let free threads take the next one: <b>dynamic</b>.</li>
+<li><b>They start long and get shorter.</b> Example: iteration i works on the N − i elements that are left. Big chunks first, small ones at the end: <b>guided</b>.</li>
+</ul>
+<p>It is like seats in a train. Static is a seat number on your ticket. Dynamic is "take the next free seat".</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam: compare static and dynamic (likely essay)</div>
 <p>Write four things for each one: when, overhead, balance, best use.</p>

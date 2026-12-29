@@ -8,6 +8,16 @@ add r0, r0, r1     ; needs both numbers</code></pre>
 <rect x="10" y="24" width="44" height="26" rx="3" class="f-accent" opacity="0.6"/><text x="32.0" y="41.0" text-anchor="middle" font-size="11">ld r0</text><rect x="57" y="24" width="44" height="26" rx="3" class="f-accent" opacity="0.6"/><text x="79.0" y="41.0" text-anchor="middle" font-size="11">ld r1</text><rect x="104" y="24" width="440" height="26" rx="3" class="f-hot" opacity="0.3"/><text x="324.0" y="41.0" text-anchor="middle" font-size="11" font-weight="700">STALL: about 100 clocks with nothing to do</text><rect x="547" y="24" width="44" height="26" rx="3" class="f-warn" opacity="0.7"/><text x="569.0" y="41.0" text-anchor="middle" font-size="11">add</text><text x="10" y="16" text-anchor="start" font-size="10">clock 1</text><text x="57" y="16" text-anchor="start" font-size="10">clock 2</text><text x="547" y="16" text-anchor="start" font-size="10">~102</text><line x1="10" y1="62" x2="590" y2="62" class="s-line"/><text x="590" y="76" text-anchor="end" font-size="11">time →</text>
 </svg><figcaption>Three instructions, but the core is idle for about 99 of the 102 clocks.</figcaption></figure>
 <p>This waiting is called a <b>stall</b>. In the slide's words: a processor stalls when it <b>cannot run the next instruction in an instruction stream because of a dependency on a previous instruction</b>. Here <code>add</code> depends on the two loads.</p>
+<details class="explain"><summary>Explain simply: a stall, clock by clock</summary><div>
+<p>You want to bake a cake, but flour and eggs must be delivered. You order the flour, you order the eggs, and then you sit down and wait. You are not slow. You have nothing to work with.</p>
+<table class="compare"><thead><tr><th>Clock</th><th>What the core does</th></tr></thead><tbody>
+<tr><td>1</td><td>orders the first number (<code>ld r0</code>)</td></tr>
+<tr><td>2</td><td>orders the second number (<code>ld r1</code>)</td></tr>
+<tr><td>3 to 101</td><td>nothing. <code>add</code> cannot start without r0 and r1</td></tr>
+<tr><td>102</td><td>both numbers are here, so it runs <code>add</code></td></tr>
+</tbody></table>
+<p>A core with a faster calculator would not finish sooner. It would only sit down sooner.</p>
+</div></details>
 <p><b>Accessing memory is a major source of stalls</b>, because memory access times are <b>100's of cycles</b> (a cycle is the same as a clock). For our job this is serious. The arithmetic for one element was 20 clocks. If each load of <code>x[i]</code> adds a 100-clock wait, the core spends most of its life waiting. More ALUs do not make this wait any shorter.</p>
 
 <h3 data-was="Part 2: accessing memory — terminology pp. 35–36">Two different ways to describe a memory: latency and bandwidth <span class="src">p. 36</span></h3>
@@ -16,11 +26,19 @@ add r0, r0, r1     ; needs both numbers</code></pre>
 <li>"I ask for one number now. <b>How long until I get it?</b>" That is <b>latency</b>.</li>
 <li>"Data is arriving continuously. <b>How much arrives per second?</b>" That is <b>bandwidth</b>.</li>
 </ul>
-<p>Think of a water pipe. Latency is the time until the first water comes out. Bandwidth is how many litres come out per second after that. A very wide pipe can still be very long.</p>
 <table class="compare"><thead><tr><th></th><th>Memory latency</th><th>Memory bandwidth</th></tr></thead><tbody>
 <tr><td>Definition</td><td>The <b>amount of time</b> for a memory request (e.g. load, store) from a processor to be <b>serviced</b> by the memory system</td><td>The <b>rate</b> at which the memory system can <b>provide data</b> to a processor</td></tr>
 <tr><td>Example</td><td><b>100 cycles, 100 nsec</b></td><td><b>20 GB/s</b></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: latency and bandwidth with a water pipe</summary><div>
+<p>You open a tap at the end of a long pipe.</p>
+<ul><li><b>Latency</b> is how long you wait until the first water comes out. A long pipe means a long wait.</li>
+<li><b>Bandwidth</b> is how many litres come out per second after that. A wide pipe gives more.</li></ul>
+<p>Length and width are separate. A pipe can be wide <b>and</b> long, and memory is like that:</p>
+<ul><li>You need <b>one</b> number. You wait about 100 ns, and the bandwidth does not help you.</li>
+<li>You need <b>1 GB</b>. At 20 GB/s that takes 1 ÷ 20 = 0.05 seconds. The first 100 ns are nothing compared with that.</li></ul>
+<p>Look at the unit in a question. Clock cycles or nanoseconds mean latency. GB per <b>second</b> means bandwidth.</p>
+</div></details>
 <p>The stall above was caused by latency. ("Memory access time" is also a measure of latency.) So how do we fight it? This part shows two ways: make the wait <b>shorter</b>, or do the waiting <b>earlier</b>. (Part 2.5 adds a third.)</p>
 
 <h3 data-was="Why do modern processors have caches? pp. 38–39">Way 1: caches make the wait shorter <span class="src">pp. 38–39</span></h3>
@@ -29,6 +47,16 @@ add r0, r0, r1     ; needs both numbers</code></pre>
 <li>If the number is there, that is a <b>cache hit</b>. It arrives quickly and there is almost no stall.</li>
 <li>If the number is not there, that is a <b>cache miss</b>. The core must make the long trip to main memory.</li>
 </ul>
+<details class="explain"><summary>Explain simply: hit what? miss what?</summary><div>
+<p>The core "aims" at the cache. It looks for one piece of data there. Finding it is a <b>hit</b>. Not finding it is a <b>miss</b>. Nothing is broken when there is a miss. It only takes longer.</p>
+<p>You are writing at your desk, and the library is across town. The first time you need a book, you go to the library (miss). Then you leave the book on your desk. The next time, you just reach for it (hit).</p>
+<table class="compare"><thead><tr><th>The program loads</th><th>In the cache?</th><th>Wait</th></tr></thead><tbody>
+<tr><td><code>a</code></td><td>no: miss, a copy is kept</td><td>about 100 clocks</td></tr>
+<tr><td><code>a</code> again</td><td>yes: hit</td><td>very short</td></tr>
+<tr><td><code>b</code></td><td>no: miss</td><td>about 100 clocks</td></tr>
+</tbody></table>
+<p>The desk is small, so when it is full, an old book must go back. That is why a cache cannot hold everything.</p>
+</div></details>
 <p>A real chip has three cache levels. The core looks in L1, then L2, then L3, and goes to main memory only if all three miss. Follow the figure from left to right: every level is bigger, but further from the core and slower. Also notice which caches are inside a core's own row and which one is common to all.</p>
 <figure class="fig"><svg viewBox="0 0 640 214" width="640" role="img" aria-label="Memory hierarchy: cores 1 to N each with private L1 32 KB and L2 256 KB caches, shared L3 8 MB, connected at 25 GB/s to DDR3 DRAM memory of gigabytes">
 <g font-size="11">
@@ -70,6 +98,11 @@ add r0, r0, r1         ; no long stall</code></pre>
 <li>it <b>hogs bandwidth</b>: it uses up the road that useful data needs</li>
 <li>it <b>pollutes caches</b>: it fills them with data nobody needs and pushes out useful data</li>
 </ul>
+<details class="explain"><summary>Explain simply: "reduce" or "hide"? Think of milk</summary><div>
+<ul><li><b>Cache = reduce.</b> There is milk in your fridge. Getting it takes 10 seconds instead of a 20-minute trip to the shop. The trip itself became shorter.</li>
+<li><b>Prefetching = hide.</b> You see that the milk will be finished tomorrow, so you order more today. The delivery still takes 20 minutes, but you are working during that time. You never stand and wait.</li></ul>
+<p><b>A wrong guess:</b> you order 10 boxes of juice that nobody drinks. The delivery van is busy with your juice, so the milk comes later (<b>hogs bandwidth</b>). And the juice fills the fridge, so you have to take the milk out (<b>pollutes the cache</b>).</p>
+</div></details>
 <table class="compare"><thead><tr><th></th><th>Caches</th><th>Prefetching</th></tr></thead><tbody>
 <tr><td>Effect</td><td><b>Reduce</b> latency: the trip is shorter</td><td><b>Hides</b> latency: the trip is just as long, but the core is busy during it</td></tr>
 <tr><td>How</td><td>Keep copies of data close to the core</td><td>Predict what is needed and load it early</td></tr>

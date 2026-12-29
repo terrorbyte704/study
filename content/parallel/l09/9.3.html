@@ -16,12 +16,16 @@ int main() {
 <pre><code>Inside parallel region: var = 13
 Inside parallel region: var = 13
 After exiting parallel region: var = 13</code></pre>
+<p>Each thread got its own copy with 13 in it. It then changed that copy to 18, but the 18s are never seen outside. In the slide's words, <code>firstprivate</code> <b>initializes each private copy of a variable with the value from the master thread before entering the parallel region</b>. (The <b>master thread</b> is thread 0, the one that ran the program before the region.) <b>Changes to the private variable inside the region do not affect the outer scope</b>, which means the code outside the region.</p>
+<details class="explain"><summary>Explain simply: where do the 18s go?</summary><div>
+<p>A teacher has a master sheet with the number 13 on it. Every student gets a <b>photocopy</b>. Each one reads 13, crosses it out and writes 18. After the lesson the photocopies go into the bin. The master sheet still says 13.</p>
 <table class="data"><thead><tr><th>Moment</th><th>Original var</th><th>Thread 0's var</th><th>Thread 1's var</th></tr></thead><tbody>
 <tr><td>region starts</td><td>13</td><td>13 (copied in)</td><td>13 (copied in)</td></tr>
 <tr><td>after <code>var = var + 5</code></td><td>13</td><td>18</td><td>18</td></tr>
 <tr><td>after the region</td><td><b>13</b></td><td>thrown away</td><td>thrown away</td></tr>
 </tbody></table>
-<p>The 18s are never seen outside. In the slide's words, <code>firstprivate</code> <b>initializes each private copy of a variable with the value from the master thread before entering the parallel region</b>. (The <b>master thread</b> is thread 0, the one that ran the program before the region.) <b>Changes to the private variable inside the region do not affect the outer scope</b>, which means the code outside the region.</p>
+<p>Compare this with <code>private</code>: there the students get an <b>empty</b> sheet, so they cannot read the 13. In both cases nothing is written back to the master sheet.</p>
+</div></details>
 
 <h3 data-was="firstprivate with memory addresses p. 10">Proof with memory addresses <span class="src">p. 10</span></h3>
 <p>The next program prints the address of <code>var</code> in every thread. Remember from 9.1: same address means same variable.</p>
@@ -67,6 +71,16 @@ Inside loop (thread 1): var = 5, iteration = 4
 After parallel region: var = 5</code></pre>
 <p>Each thread again works on its own copy. When the loop is finished, the copy that was used for the <b>last iteration</b> (<code>i = 4</code>) is written back to the original: 4 + 1 = <b>5</b>. The old value 10 is replaced. Runnable code: <a href="https://onlinegdb.com/B_in6fYfz">https://onlinegdb.com/B_in6fYfz</a></p>
 <p><b>"Last" means last in loop order, not last in time.</b> Suppose thread 0 is slow and finishes <code>i = 3</code> after thread 1 has finished <code>i = 4</code>. The result is still 5, because <code>i = 4</code> is the last iteration of the loop. In the slide's words, the value from the last iteration of the loop (<b>executed sequentially</b>) is transferred to the shared variable after the parallel region.</p>
+<details class="explain"><summary>Explain simply: what if another thread finishes later?</summary><div>
+<p>Two students share the 5 pages of an exam. The teacher wants the answer from <b>page 5</b> on the board. It does not matter who hands in their pages first.</p>
+<p>Suppose thread 0 is very slow in this run:</p>
+<table class="data"><thead><tr><th>Time</th><th>Who</th><th>Iteration</th><th>its var</th></tr></thead><tbody>
+<tr><td>1 s</td><td>Thread 1</td><td>i = 2</td><td>3</td></tr>
+<tr><td>2 s</td><td>Thread 1</td><td><b>i = 4</b></td><td><b>5</b></td></tr>
+<tr><td>9 s</td><td>Thread 0</td><td>i = 3</td><td>4</td></tr></tbody></table>
+<p>The last write in <b>time</b> is 4, at 9 s. But the highest iteration is <code>i = 4</code>, and its value is 5. So <code>lastprivate</code> gives <b>5</b>.</p>
+<p>With a plain <b>shared</b> <code>var</code>, this run would end with 4. That is the difference: shared keeps the last write in time, lastprivate keeps the last page.</p>
+</div></details>
 
 <h3 data-was="lastprivate with memory addresses p. 12"><code>lastprivate</code> does not copy anything in <span class="src">p. 12</span></h3>
 <pre><code class="language-c">int var = 5;
@@ -89,6 +103,13 @@ printf("After parallelism, var's address is %p, and value is %d\n", &amp;var, va
 <li>Inside, the threads print 0, 8, 0, 0. None of them prints 5. At the beginning the copy holds a <b>garbage value</b>, as with <code>private</code>.</li>
 <li>After the loop the original has the value from <code>i = 3</code>: 3 × 10 = <b>30</b>. Its address is the same as before. Only its value changed.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why 0 and 8 inside, but 30 after?</summary><div>
+<p>These are two different moments. The <code>printf</code> comes <b>before</b> the line <code>var = i * 10</code>. So it shows what was in the copy before the thread did anything: leftovers in memory. This time it was 0, 8, 0, 0. Next time it may be something else.</p>
+<p>After the <code>printf</code>, every thread writes its result:</p>
+<table class="data"><thead><tr><th>i</th><th>printed (garbage)</th><th>then var = i * 10</th></tr></thead><tbody>
+<tr><td>0</td><td>?</td><td>0</td></tr><tr><td>1</td><td>?</td><td>10</td></tr><tr><td>2</td><td>?</td><td>20</td></tr><tr><td>3</td><td>?</td><td><b>30</b>, copied out</td></tr></tbody></table>
+<p>Be careful with the 0s on the slide. They are garbage that happens to be zero. They do not mean that a private copy starts at 0.</p>
+</div></details>
 
 <h3 data-was="Two special cases of private p. 8">The three clauses side by side <span class="src">p. 8</span></h3>
 <p><code>firstprivate</code> and <code>lastprivate</code> are <b>special cases of the <code>private</code> clause</b>. All three give each thread its own copy. They differ only in which way a value is copied. Look at the direction of the arrows:</p>
@@ -116,6 +137,15 @@ printf("After parallelism, var's address is %p, and value is %d\n", &amp;var, va
 <tr><td><code>lastprivate(var)</code></td><td>garbage</td><td><b>the value from the last iteration</b></td></tr>
 <tr><td><code>shared(var)</code>, for comparison</td><td>the current value (only one variable)</td><td>the last write in time (a race if nothing protects it)</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: the same loop with each clause</summary><div>
+<p>One small program, and only the clause changes. Before the loop <code>var = 13</code>. The loop runs <code>i = 0</code> to 3 on 4 threads. Each thread first looks at <code>var</code> and then does <code>var = i * 10</code>:</p>
+<table class="data"><thead><tr><th>Clause</th><th>First look inside</th><th>After the loop</th></tr></thead><tbody>
+<tr><td><code>private</code></td><td>garbage</td><td>13</td></tr>
+<tr><td><code>firstprivate</code></td><td>13</td><td>13</td></tr>
+<tr><td><code>lastprivate</code></td><td>garbage</td><td>30</td></tr>
+<tr><td>both <code>first</code> and <code>last</code></td><td>13</td><td>30</td></tr></tbody></table>
+<p>So you only need two questions. Is there <b>first</b> in the clause? Then the 13 goes in, otherwise garbage. Is there <b>last</b> in the clause? Then the 30 comes out, otherwise the original stays 13.</p>
+</div></details>
 <p>If you need both directions, write both clauses:</p>
 <pre><code class="language-c">#pragma omp parallel for firstprivate(var) lastprivate(var)</code></pre>
 <div class="lab" data-lab="sharing"></div>

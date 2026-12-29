@@ -6,6 +6,12 @@ x = y + 4;</code></pre>
 <pre><code class="language-c">x = y + 4;
 a = b + 5;</code></pre>
 <p>The result is still <b>logically correct</b>, because the two statements are <b>independent</b>: neither uses the other's result. The compiler or the processor <b>might reorder instructions</b> like this for optimization purposes. It is <b>very common</b> for modern processors to execute instructions <b>out of order</b> for increased speed.</p>
+<details class="explain"><summary>Explain simply: why would anybody change the order?</summary><div>
+<p>You want to make tea and a sandwich. Your list says: 1. pour the hot water, 2. butter the bread. But the water is not hot yet.</p>
+<p>You could stand next to the kettle and wait. Or you butter the bread first and pour the water afterwards. In the end you have the same breakfast, but earlier.</p>
+<p>The hot water is <code>b</code>, which is not ready yet. Pouring it is <code>a = b + 5</code>, and the bread is <code>x = y + 4</code>.</p>
+<p>Not every pair of lines may be swapped. With <code>a = b + 5; x = a + 4;</code> the second line needs the new <code>a</code>. There the order must stay.</p>
+</div></details>
 <p>For one thread this is invisible. With two threads that share variables, it can be a surprise. The next section shows how.</p>
 
 <h3 data-was="Interleaving p. 65|Guess the outputs: two threads, two shared variables pp. 66–72">Guess the output of two threads <span class="src">pp. 65–72</span></h3>
@@ -34,6 +40,18 @@ a = b + 5;</code></pre>
 <tr><td>3, 1, 4, 2</td><td>1</td><td>1</td></tr>
 <tr><td>3, 4, 1, 2</td><td>1</td><td>0</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how do I find all 6 orders without missing one?</summary><div>
+<p>Think of 4 empty places in a row. Thread-a needs two of them. Once you choose its places, everything is fixed: (1) goes into the first one, (2) into the second one, and (3) and (4) fill the rest in order.</p>
+<table class="data"><thead><tr><th>Places of thread-a</th><th>Order</th></tr></thead><tbody>
+<tr><td>1st and 2nd</td><td>1, 2, 3, 4</td></tr>
+<tr><td>1st and 3rd</td><td>1, 3, 2, 4</td></tr>
+<tr><td>1st and 4th</td><td>1, 3, 4, 2</td></tr>
+<tr><td>2nd and 3rd</td><td>3, 1, 2, 4</td></tr>
+<tr><td>2nd and 4th</td><td>3, 1, 4, 2</td></tr>
+<tr><td>3rd and 4th</td><td>3, 4, 1, 2</td></tr>
+</tbody></table>
+<p>There are 6 ways to choose 2 places out of 4. An order like 2, 1, 3, 4 is not in the list, because a thread never runs its own line (2) before (1).</p>
+</div></details>
 <p>The slides write the same program in machine instructions. <code>mov 1, a</code> is a <b>store</b> (write 1 into memory), and <code>mov b, %ebx</code> is a <b>load</b> (read b into <code>%ebx</code>, a small storage place inside the processor). So <b>%ebx is our c</b>, and <b>%eax is our d</b>:</p>
 <pre><code>Processor 0                 Processor 1
 (1) mov 1, a     ; Store    (3) mov 1, b     ; Store
@@ -43,6 +61,12 @@ a = b + 5;</code></pre>
 <li><b>In the 6 orders above: no.</b> The very first line to run is always (1) or (3), a store. The other thread's load comes later and reads that 1. So at least one of the two is 1.</li>
 <li><b>With reordering: yes.</b> Inside each thread, the store and the load are independent, just like the two lines at the start of this lesson. So a processor may do its load first. If both do that, the real order can be (2) c = b, (4) d = a, (1) a = 1, (3) b = 1. Both loads read 0.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how can both be 0? Two people and two notes</summary><div>
+<p>Ali and Sara share a flat. Each one has two jobs: put up a note "I am home", and look whether the other one's note is there.</p>
+<p><b>Note first, then look.</b> Whoever puts up a note first will be seen by the other one, who looks later. It cannot happen that <b>both</b> see nothing.</p>
+<p><b>Look first, then note.</b> Both look at the same moment. There is no note yet, so both see nothing. Then both put up their notes, too late.</p>
+<p>The note is the store and looking is the load. For one person alone it makes no difference which job comes first. That is why the processor thinks it may swap them. Only together do the two swaps give the strange result.</p>
+</div></details>
 <p>That is why the slide's list of possible outputs contains all four pairs, including c = 0 and d = 0. Build the orders yourself, first without reordering, then with it:</p>
 <div class="lab" data-lab="interleave"></div>
 <p>The slide's general definition of the word: <b>interleaving</b> is a process or methodology to make a system more efficient, fast and reliable by arranging data. <span class="src">p. 65</span></p>
@@ -59,6 +83,15 @@ else
 <li>The guess was <b>right</b>: time was saved.</li>
 <li>The guess was <b>wrong</b>: the system must <b>go back and recalculate</b> <code>w = y</code>. This costs time, but the final result is still correct.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why is guessing worth it if it can be wrong?</summary><div>
+<p>You are at a crossing and do not know whether to go left or right. Your friend will send you a message in a minute.</p>
+<ul>
+<li><b>Waiting:</b> you always lose one minute.</li>
+<li><b>Guessing "left":</b> if the message says left, you lost nothing. If it says right, you turn round and lose, say, two minutes.</li>
+</ul>
+<p>Suppose left is correct 9 times out of 10. Ten trips with waiting cost 10 minutes. Ten trips with guessing cost 2 minutes, for the one wrong guess.</p>
+<p>So speculation pays off when the guess is usually right. And you always arrive at the correct place, because a wrong turn is noticed and corrected.</p>
+</div></details>
 <p>This is <b>speculation</b>: the compiler or the processor makes a <b>guess</b> about an instruction, and then executes the instruction on the basis of the guess.</p>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>

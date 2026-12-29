@@ -28,6 +28,16 @@
 <p>Three loops of $n$ rounds each run the middle line $n \times n \times n = n^3$ times. Each time it does <b>2</b> operations (one multiply, one add). So the total is:</p>
 <div class="formula">$$ \text{operations} = 2n^3 $$</div>
 <p>For our 2×2 example that is 2 × 8 = 16. If you double $n$, the work becomes 2 × 2 × 2 = 8 times as much. The slides write the theoretical complexity as $O(n^3)$, which means: the work grows like $n^3$.</p>
+<details class="explain"><summary>Explain simply: count the rounds yourself for n = 2</summary><div>
+<p>These are all the rounds of the three loops for two 2×2 matrices (counting from 0, as in the program):</p>
+<table class="data"><thead><tr><th>i</th><th>j</th><th>k</th><th>What the middle line does</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0, 1</td><td>1·5, then + 2·7 → C[0][0] = 19</td></tr>
+<tr><td>0</td><td>1</td><td>0, 1</td><td>1·6, then + 2·8 → C[0][1] = 22</td></tr>
+<tr><td>1</td><td>0</td><td>0, 1</td><td>3·5, then + 4·7 → C[1][0] = 43</td></tr>
+<tr><td>1</td><td>1</td><td>0, 1</td><td>3·6, then + 4·8 → C[1][1] = 50</td></tr>
+</tbody></table>
+<p>4 rows with 2 rounds each make 8 rounds. That is 2 × 2 × 2. Each round has one "times" and one "plus" (the program also adds the first product to the 0 in C), so 16 operations.</p>
+</div></details>
 
 <h3 data-was="Python: the 6-hour run and the back-of-the-envelope calculation pp. 19–20, 22">Python needs 6 hours. Is that fast? <span class="src">pp. 19–20, 22</span></h3>
 <p>The slides run this Python program with matrices of size 4096:</p>
@@ -58,7 +68,24 @@ print '%0.6f' % (end - start)</code></pre>
 <tr><td>L3-cache (LLC)</td><td>25 MB, shared, 20-way set associative</td></tr>
 <tr><td>DRAM</td><td>60 GB</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: what do the other words in this table mean?</summary><div>
+<ul>
+<li><b>Double-precision</b>: a number with a decimal part that is stored in 64 bits (8 bytes).</li>
+<li><b>Private</b>: each core has its own. <b>Shared</b>: all cores of a chip use the same one.</li>
+<li><b>L1-icache</b> and <b>L1-dcache</b>: "i" is for instructions (the program), "d" is for data (your numbers).</li>
+<li><b>LLC</b>: last-level cache, the last one before the main memory.</li>
+<li><b>8-way set associative</b>: a piece of memory may be put in any one of 8 places of this cache.</li>
+<li><b>64 B</b> has a capital B, which means bytes. <b>KB</b>, <b>MB</b> and <b>GB</b> are thousands, millions and billions of bytes.</li>
+</ul>
+<p>None of these are needed for the peak calculation.</p>
+</div></details>
 <p>Only the bold rows are needed for the peak. One of them needs care: a <b>fused multiply-add</b> does a multiplication and an addition in one step, exactly what our middle line needs. So 8 of them count as 8 × 2 = <b>16</b> floating-point operations per cycle.</p>
+<details class="explain"><summary>Explain simply: why does one multiply-add count twice?</summary><div>
+<p>You add up a shopping bill: 3 bottles at 2 riyals, and so far you have 10. On a simple calculator you press "3 × 2", write down 6, and then press "10 + 6". Two steps.</p>
+<p>A better calculator has one button that does "times, then add to the total". One press, but still <b>two</b> calculations are done.</p>
+<p>FLOPS count calculations, not button presses. Each core presses 8 such buttons per cycle, so it does 8 × 2 = 16 calculations.</p>
+<p>Now look at <code>C[i][j] += A[i][k] * B[k][j]</code>. It is exactly "times, then add to the total", so matrix multiplication fits this hardware perfectly.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 The slide's back-of-the-envelope calculation</div>
 <ol class="steps">
 <li><b>What the machine can do:</b> clock × chips × cores per chip × FLOPs per cycle<div class="math-line">$$ (2.9 \times 10^{9}) \times 2 \times 9 \times 16 \approx 836\ \text{GFLOPS} $$</div></li>
@@ -91,6 +118,17 @@ print("Time taken:", end - start)</code></pre>
 <tr><td>400</td><td>40.99 s</td><td>128 million</td><td>3.12 MFLOPS</td></tr>
 <tr><td>500</td><td>96.41 s</td><td>250 million</td><td>2.59 MFLOPS</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how is one row of this table calculated?</summary><div>
+<p>Take n = 300.</p>
+<ol>
+<li><b>Work:</b> 300 × 300 × 300 = 27,000,000. Two operations each: 54,000,000.</li>
+<li><b>Time:</b> 12.01 seconds.</li>
+<li><b>Work per second:</b></li>
+</ol>
+<div class="math-line">$$ \frac{54{,}000{,}000}{12.01} \approx 4{,}500{,}000 $$</div>
+<p>That is 4.5 million operations per second, and "million per second" is what the M in MFLOPS says.</p>
+<p>It is the same as finding your typing speed: words you typed, divided by the minutes. Check that you divide the work by the time, not the time by the work.</p>
+</div></details>
 <p>From n = 300 to 500 the work grows 4.6 times, but the time grows 8 times. So the rate gets worse for larger matrices.</p>
 
 <h3 data-was="Java warm-up: matrix addition pp. 26–27">Java warm-up: adding two matrices <span class="src">pp. 26–27</span></h3>
@@ -162,6 +200,15 @@ public class Mat {
 <li><code>System.nanoTime()</code> is read before and after the loops. It counts in nanoseconds (billionths of a second), so <code>* 1e-9</code> turns the difference into seconds.</li>
 <li>The loops are in the order <b>i, k, j</b>, not i, j, k. The result is the same. Why the order matters for speed is the topic of 12.4.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how does the program measure the time?</summary><div>
+<p>Like you with a clock on the wall. You look before you start and when you finish, and subtract:</p>
+<pre><code>start       = 1,000,000,000 ns
+stop        = 48,760,000,000 ns
+stop - start = 47,760,000,000 ns</code></pre>
+<p>That number is hard to read, because a nanosecond is one billionth of a second. <code>1e-9</code> is a short way to write 0.000000001. So:</p>
+<pre><code>47,760,000,000 * 1e-9 = 47.76 seconds</code></pre>
+<p>Notice what is <b>not</b> measured: filling A and B with random numbers happens before <code>start</code>. Only the three loops are between the two clock readings.</p>
+</div></details>
 <table class="data"><thead><tr><th>n</th><th>Elapsed time</th><th>Rate</th></tr></thead><tbody>
 <tr><td>1000</td><td>47.76 s</td><td>41.9 MFLOPS</td></tr>
 <tr><td>2000</td><td>152.50 s</td><td>104.9 MFLOPS</td></tr>
@@ -213,6 +260,12 @@ int main() {
 <tr><td>pp. 35–36</td><td>"no parallel": every A[i][j] = 2 and B[i][j] = 3. Start with n = 100 and go up to 1000</td><td>n = 1000: 7.475 s, which is 267.6 MFLOPS</td></tr>
 </tbody></table>
 <p>The last version is easy to check by hand. Every entry of C adds up $n$ products of 2 × 3 = 6, so each entry is $6n$. For n = 1000 that is 6000.</p>
+<details class="explain"><summary>Explain simply: check the $6n$ with a tiny matrix</summary><div>
+<p>Take n = 2, all 2s in A and all 3s in B:</p>
+<div class="math-line">$$ \begin{pmatrix}2&amp;2\\2&amp;2\end{pmatrix} \cdot \begin{pmatrix}3&amp;3\\3&amp;3\end{pmatrix} = \begin{pmatrix}12&amp;12\\12&amp;12\end{pmatrix} $$</div>
+<p>Each entry is 2·3 + 2·3 = 6 + 6 = 12. With n = 3 there would be three products: 6 + 6 + 6 = 18. So you always get as many 6s as n, which is $6n$.</p>
+<p>This is why the slides use such simple numbers. You cannot check a million random results by hand, but here you print one entry and see at once whether the program is correct.</p>
+</div></details>
 
 <h3>So who wins?</h3>
 <p>These runs have different sizes and come from different machines, so you cannot compare the seconds. Compare the <b>rates</b>, the work per second:</p>

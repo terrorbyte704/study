@@ -1,6 +1,12 @@
 <h3 data-was="Parallel machines today pp. 18–22">Everything you own is a parallel machine <span class="src">pp. 18–22</span></h3>
 <p>After 2004 chips got more cores instead of a faster clock (1.2). Take an iPhone XS. It has 6 CPU cores (the general-purpose workers) and 6 GPU cores (workers for graphics and other simple, repeated calculations). The 6 CPU cores are not even the same: 2 are fast and 4 are low power.</p>
 <p>Why not 6 fast ones? Because a phone runs on a battery. In the slide's words, <b>power constraints heavily influence the design of mobile systems</b>. So mobile chips mix fast cores, low-power cores and special engines.</p>
+<details class="explain"><summary>Explain simply: why does a phone need slow cores?</summary><div>
+<p>A family owns a car and a bicycle. The car is fast but needs a lot of fuel. To buy bread at the corner, the bicycle is enough, and it costs nothing.</p>
+<ul><li>Playing a game or starting an app: the 2 <b>fast</b> cores (the car).</li>
+<li>Playing music with the screen off, or checking for messages: the <b>low-power</b> cores (the bicycle).</li></ul>
+<p>Most of the day your phone does small things. If it used the fast cores for all of them, the battery would be empty early, and the phone would get hot in your hand. It has no fan to cool it.</p>
+</div></details>
 <p>The slides' other examples follow the same pattern: many workers, often of different kinds.</p>
 <table class="compare"><thead><tr><th>Machine or chip</th><th>Its workers</th></tr></thead><tbody>
 <tr><td>iPhone XS <span class="src">p. 18</span></td><td>6 CPU cores (2 fast + 4 low power) + 6 GPU cores</td></tr>
@@ -63,10 +69,27 @@
 <text x="470" y="156" text-anchor="middle" font-size="11">cheap ordinary nodes</text>
 </g></svg><figcaption>Left: one job is split over nodes that keep talking to each other. Right: many separate jobs are handed out to any free node.</figcaption></figure>
 <p><b>The connection between nodes.</b> In the weather job, a node often stands still until its neighbour's message arrives. So each message must arrive quickly. That is <b>low latency</b>. Latency is a <b>delay</b>: how long you wait before something is served. The web shop cares about finishing as many requests per second as possible. That is <b>throughput</b>: the <b>amount of work completed per unit of time</b>.</p>
-<p>They are not the same thing. On a road, latency is how long one car needs to arrive, and throughput is how many cars arrive per hour. Extra lanes improve only the second.</p>
+<details class="explain"><summary>Explain simply: latency and throughput on a road</summary><div>
+<p>The road from city A to city B takes 2 hours, and 1,000 cars per hour arrive at B.</p>
+<ul><li><b>Latency</b> = 2 hours. One car needs this time.</li>
+<li><b>Throughput</b> = 1,000 cars per hour. This is how much arrives in total.</li></ul>
+<p>Now build a second lane. 2,000 cars arrive per hour, so the throughput is doubled. But your car still needs 2 hours. The latency did not change.</p>
+<p>The weather simulation is like one doctor who must reach a patient. Only the 2 hours matter. The web shop is like a company with 10,000 parcels. It asks how many arrive per hour, not when parcel number 57 arrives.</p>
+</div></details>
 <p><b>The hardware.</b> If one node fails during the weather job, the whole calculation suffers. So supercomputers use <b>customized</b> parts, <b>optimized for reliability</b>. The web shop uses cheap, ordinary computers (<b>consumer grade, optimized for low cost</b>). When one fails, the system gives its work to another one. That system is the <b>run-time system</b>, the software that manages the machine while programs run. So here the run-time system <b>provides reliability</b>.</p>
 <p><b>Who does which task.</b> Deciding which task runs on which processor, and when, is called <b>scheduling</b>. The weather job can be planned before it starts: node 17 always computes the same piece of the map. That is <b>static</b> scheduling. Customer requests arrive at any time, so the system gives each one to a free computer while running. That is <b>dynamic</b> allocation.</p>
+<details class="explain"><summary>Explain simply: static and dynamic with 100 tasks</summary><div>
+<p>There are 100 tasks and 4 processors, and one of the processors is slow today.</p>
+<ul><li><b>Static:</b> the plan is made before the start. Everybody gets 25 tasks, whatever happens. The slow one is still working when the other three are finished.</li>
+<li><b>Dynamic:</b> nobody has a plan. Whoever is free takes the next task. The fast ones may do 28 each and the slow one 16. All finish at about the same time.</li></ul>
+<p>Why not always dynamic? Because someone has to hand out the tasks during the run, and that costs time too. If all pieces are known and equal, as in the weather map, the fixed plan is simple and has no such cost.</p>
+</div></details>
 <p><b>The programmer's work.</b> On a supercomputer you decide yourself what each processor does and manage the resources (a <b>low-level, processor-centric</b> model). On a cluster you only describe what to do with the data, and the run-time system manages the rest (a <b>high-level, data-centric</b> model).</p>
+<details class="explain"><summary>Explain simply: low-level or high-level? Think of moving house</summary><div>
+<p><b>Low-level, processor-centric:</b> you organise everything yourself. "Ali carries the table, Sara carries the boxes, the van leaves at 10." If Ali is ill, you must change the plan. It is a lot of work, but you control every detail, and a good plan is very fast.</p>
+<p><b>High-level, data-centric:</b> you call a moving company and say "everything in this flat must be in that flat". You talk about the <b>things</b> (the data), not about the people (the processors). The company decides who carries what, and if one worker is ill, it sends another.</p>
+<p>The moving company is the run-time system. That is why the last row of the table below says that it manages the resources.</p>
+</div></details>
 <p>Now the slide's table should make sense. Learn each row as a pair:</p>
 <table class="compare"><thead><tr><th>Feature</th><th>Supercomputers</th><th>Data-center clusters</th></tr></thead><tbody>
 <tr><td>Target applications</td><td><b>Few, big</b> tasks</td><td><b>Many small</b> tasks</td></tr>

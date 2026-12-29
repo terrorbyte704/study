@@ -27,6 +27,15 @@
 <text x="100" y="207">1 core</text><text x="220" y="207">2 cores</text><text x="340" y="207">4 cores</text><text x="460" y="207">unlimited cores</text></g>
 <text x="285" y="227" text-anchor="middle" font-size="11" class="f-muted">height of a bar = running time</text>
 </svg><figcaption>The sequential portion does not go away and does not get smaller. It just gets more and more dominant.</figcaption></figure>
+<details class="explain"><summary>Explain simply: why can the other cores not help with the serial part?</summary><div>
+<p>Four friends prepare a party. There are two jobs:</p>
+<ul>
+<li>Blow up 100 balloons. This can be shared: 4 friends need a quarter of the time.</li>
+<li>Bake one cake. It must stay in the oven for 50 minutes. Four friends looking at the oven do not make it bake faster.</li>
+</ul>
+<p>The balloons are the parallel part. The cake is the serial part. Even with 1000 friends the party is not ready before the 50 minutes are over.</p>
+<p>A program has "cakes" too: steps where each one needs the result of the step before it. The second core has nothing it could start with, so it waits.</p>
+</div></details>
 
 <h3 data-was="Amdahl's law pp. 5–6">Amdahl's law: the same calculation as one formula <span class="src">pp. 5–6</span></h3>
 <p>You do not need the seconds to get the speedup. The <b>shares</b> are enough. Call the whole one-core time 1. In our program the parallel share is 0.5 and the serial share is 0.5. On 2 cores:</p>
@@ -40,6 +49,17 @@
 <tr><td>$S_p$</td><td>plain number, 1 or more</td><td>The speedup: how many times faster the program runs on $p$ processors</td></tr>
 </tbody></table>
 <p>So the bottom of the formula is just the new time: serial part plus shrunken parallel part. The 1 on top is the old time.</p>
+<details class="explain"><summary>Explain simply: why is there a 1 in the formula?</summary><div>
+<p>Think of the whole one-core time as <b>one full bar</b>. We do not care how long it is in seconds, so we call it 1.</p>
+<p>Cut the bar into a serial piece and a parallel piece. For the 80% parallel program on the slides, on 4 cores:</p>
+<ul>
+<li>serial piece: 0.2 of the bar. It stays 0.2.</li>
+<li>parallel piece: 0.8 of the bar. Four cores share it, so 0.8 / 4 = 0.2 is left.</li>
+</ul>
+<p>The new bar is 0.2 + 0.2 = 0.4 of the old one. How often does 0.4 fit into 1?</p>
+<div class="math-line">$$ \frac{1}{0.4} = 2.5 $$</div>
+<p>So the program is 2.5 times faster. If the old time was 100 s, the new one is 40 s, and 100 / 40 is also 2.5. The seconds never mattered.</p>
+</div></details>
 <p>This is <b>Amdahl's law</b>. It gives the <b>maximum expected improvement to an overall system when only part of the system is improved</b>. In parallel computing it is used to predict the <b>theoretical maximum speedup</b> with multiple processors. It assumes a <b>fixed-size problem</b>: the problem size $n$ stays the same and only the number of processors changes.</p>
 <p>Two quick checks that the formula makes sense: if nothing is parallel ($c = 0$) the speedup is 1, so extra cores are useless. If everything is parallel ($c = 1$) the speedup is $p$, the perfect case.</p>
 
@@ -54,6 +74,16 @@
 <tr><td>0.9</td><td>0.1</td><td>1 / 0.1 = 10</td></tr>
 <tr><td>0.95</td><td>0.05</td><td>1 / 0.05 = 20</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: why does a tiny serial part limit everything?</summary><div>
+<p>You travel to another city. The walk to the station takes 1 hour and the train ride takes 4 hours, so 5 hours in total. Now somebody invents faster and faster trains:</p>
+<table class="data"><thead><tr><th>Train ride</th><th>Whole trip</th><th>Speedup</th></tr></thead><tbody>
+<tr><td>4 h</td><td>5 h</td><td>1</td></tr>
+<tr><td>1 h</td><td>2 h</td><td>2.5</td></tr>
+<tr><td>1 minute</td><td>about 1 h</td><td>almost 5</td></tr>
+</tbody></table>
+<p>The trip can never be shorter than the 1 hour walk. The walk is 1/5 of the old trip, so the best speedup is 5.</p>
+<p>This is the slide's example: $c = 4/5$ is the train and 1/5 is the walk. More processors only make the train faster.</p>
+</div></details>
 
 <h3 data-was="Slide example: the 20-hour program pp. 11–12">Slide example: the 20-hour program <span class="src">pp. 11–12</span></h3>
 <p>A program needs 20 hours on a single thread. A one-hour portion cannot be parallelised. What is the best you can do?</p>
@@ -66,7 +96,17 @@
 <li><b>Check with the times:</b> 20 h / 1 h = 20.</li>
 </ol>
 <div class="verdict">Answer: at least 1 hour, and at most 20 times faster than one thread.</div></div>
-<p>Getting close to that limit is expensive. With 19 threads the time is 1 + 19/19 = 2 h, a speedup of 10. With 1000 threads it is 1 + 0.019 = 1.019 h, a speedup of 19.6. That is about 50 times more threads for less than twice the speed. Getting less and less from each extra processor is called <b>diminishing returns</b>.</p>
+<p>The first threads you add help a lot, the later ones hardly at all. Getting less and less from each extra processor is called <b>diminishing returns</b>.</p>
+<details class="explain"><summary>Explain simply: what do diminishing returns look like in numbers?</summary><div>
+<p>Take the 20-hour program. The 1 serial hour always stays. The 19 parallel hours are divided by the number of threads:</p>
+<table class="data"><thead><tr><th>Threads</th><th>Time</th><th>Speedup = 20 / time</th></tr></thead><tbody>
+<tr><td>1</td><td>1 + 19 = 20 h</td><td>1</td></tr>
+<tr><td>19</td><td>1 + 1 = 2 h</td><td>10</td></tr>
+<tr><td>190</td><td>1 + 0.1 = 1.1 h</td><td>18.2</td></tr>
+<tr><td>1000</td><td>1 + 0.019 = 1.019 h</td><td>19.6</td></tr>
+</tbody></table>
+<p>The first 19 threads save 18 hours. The next 171 threads save less than 1 hour together. After that almost nothing is left to save, because what remains is the serial hour.</p>
+</div></details>
 
 <h3 data-was="The graphs pp. 19–21|Performance measures in this lecture p. 2">The two graphs on the slides <span class="src">pp. 19–21</span></h3>
 <p><b>Graph 1</b> shows the maximum speedup $1/(1-c)$ for every $c$. Read it from left to right: the line stays low for a long time and then shoots up near the end. Going from 0% to 50% parallel only takes you from 1 to 2, but going from 80% to 90% takes you from 5 to 10.</p>
@@ -93,6 +133,18 @@
 <text x="285" y="232" text-anchor="middle" font-size="10">number of processors</text>
 </svg><figcaption>Every curve flattens at $1/(1-c)$. For 95% parallel code even thousands of processors stay under 20.</figcaption></figure>
 <p>(On the slide, the 25% and 50% curves are drawn a little too high, at about 2 and 4. The formula gives 1.33 and 2.)</p>
+<details class="explain"><summary>Explain simply: how do I read graph 2?</summary><div>
+<p>Put your finger on the 95% curve and move right. You read the processors at the bottom and the speedup on the left:</p>
+<table class="data"><thead><tr><th>Processors</th><th>Speedup of the 95% program</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td></tr>
+<tr><td>16</td><td>9.1</td></tr>
+<tr><td>256</td><td>18.6</td></tr>
+<tr><td>4096</td><td>19.9</td></tr>
+<tr><td>65536</td><td>20.0 (just under)</td></tr>
+</tbody></table>
+<p>From 1 to 16 processors the curve climbs steeply. From 4096 to 65536 you buy over 60,000 more processors, and the line is flat. A flat line means "adding more changes nothing".</p>
+<p>The 25% curve is flat almost from the start, because 75% of that program cannot be shared.</p>
+</div></details>
 <p>The 95% curve is behind the slide's "famous" quote: you can spend a lifetime getting 95% of your code to be parallel, and never achieve better than <b>20x</b> speedup, no matter how many processors you throw at it.</p>
 <p>Move the numbers yourself:</p>
 <div class="lab" data-lab="amdahlCurve"></div>
