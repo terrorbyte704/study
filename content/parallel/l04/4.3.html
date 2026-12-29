@@ -10,7 +10,17 @@
 <tr><td>Merge sort</td><td>$O(n \log n)$</td></tr>
 <tr><td>Bubble sort</td><td>$O(n^2)$</td></tr>
 </tbody></table>
-<p>Big-O expresses how the execution time <b>scales with the input size</b>, which means how fast it grows. It <b>ignores constants and lower-order terms</b>. A program that does $3n^2 + 5n$ steps is still called $O(n^2)$: for large $n$ the $n^2$ part is by far the biggest, so the 3 and the $5n$ are dropped.</p>
+<p>Big-O expresses how the execution time <b>scales with the input size</b>, which means how fast it grows. It <b>ignores constants and lower-order terms</b>, so a program that does $3n^2 + 5n$ steps is simply called $O(n^2)$.</p>
+<details class="explain"><summary>Explain simply: why may we drop the 3 and the 5n?</summary><div>
+<p>Put numbers into $3n^2 + 5n$ and watch the two parts:</p>
+<table class="data"><thead><tr><th>n</th><th>$3n^2$</th><th>$5n$</th></tr></thead><tbody>
+<tr><td>10</td><td>300</td><td>50</td></tr>
+<tr><td>100</td><td>30,000</td><td>500</td></tr>
+<tr><td>1,000</td><td>3,000,000</td><td>5,000</td></tr>
+</tbody></table>
+<p>For 1,000 numbers the $5n$ part is almost nothing next to the first part. That is why the smaller (lower-order) term is dropped.</p>
+<p>The 3 is a constant. It makes the program 3 times slower for every $n$, but it does not change <b>how it grows</b>. If $n$ becomes 10 times bigger, the work becomes about 100 times bigger, with or without the 3. Big-O describes only this growth.</p>
+</div></details>
 <p>This is how <b>sequential</b> algorithms (one step after another, one core) are usually analysed. Their time grows with the input size, for example linearly or quadratically, and they cannot use several processors.</p>
 
 <h3 data-was="Why theoretical complexity alone isn't enough p. 21">Why the paper number is not enough <span class="src">p. 21</span></h3>
@@ -25,6 +35,11 @@
 <li><b>Bottlenecks:</b> to really optimize, you must identify the slow places in the parallel implementation and improve them.</li>
 </ul>
 <p>So theoretical complexity ignores most of the practical considerations that decide if a real system is fast enough.</p>
+<details class="explain"><summary>Explain simply: same Big-O, but 100 times slower?</summary><div>
+<p>Two people each have to drive 10 km. One takes an empty highway and arrives after 6 minutes. The other drives through the city, with traffic lights and a closed bridge, and needs 40 minutes.</p>
+<p>The map says "10 km" for both. It is not wrong. It just does not show the traffic.</p>
+<p>Big-O is the distance on the map. The traffic is everything in the list above: a slow disk, a busy memory, a slow processor, or time lost because the cores must wait for each other. The map helps you to choose a route. To know the travel time, you have to drive it.</p>
+</div></details>
 
 <h3 data-was="Complexity of parallel algorithms &amp; benchmarking p. 18">Measuring in practice: benchmarking <span class="src">p. 18</span></h3>
 <p>For a <b>parallel</b> algorithm you therefore run it and take the time. Break the problem into smaller tasks that run simultaneously on several processors or threads. Time the sequential version and the parallel version, then compare:</p>
@@ -34,6 +49,16 @@
 </tbody></table>
 <div class="math-line">$$ \text{Speedup} = \frac{8.0}{2.5} = 3.2 $$</div>
 <p>With 4 cores you might expect it to be 4 times faster. The measurement says 3.2 times. The rest was lost in dividing the tasks and in <b>communication overhead</b> between the processors. You only find this out by measuring.</p>
+<details class="explain"><summary>Explain simply: where did the missing time go?</summary><div>
+<p>Split perfectly, 8 seconds of work on 4 cores would take 8 ÷ 4 = 2.0 seconds. We measured 2.5. So 0.5 seconds went to things that the sequential version never has to do. For example:</p>
+<table class="data"><thead><tr><th>What the 4 cores do</th><th>Time</th></tr></thead><tbody>
+<tr><td>divide the work and start the threads</td><td>0.2 s</td></tr>
+<tr><td>calculate</td><td>2.0 s</td></tr>
+<tr><td>send results and wait for each other</td><td>0.3 s</td></tr>
+<tr><td><b>together</b></td><td><b>2.5 s</b></td></tr>
+</tbody></table>
+<p>On paper you see only the middle row. The stopwatch sees all three. That is why people who write parallel programs always measure.</p>
+</div></details>
 <div class="callout key"><div class="callout-title">🔑 Benchmarking</div><p>Measuring the <b>actual execution time</b> of both the sequential and the parallel version, to get insight into <b>real-world performance</b>. It accounts for <b>speedup, overhead and processor utilization</b> (how busy the processors are kept).</p></div>
 
 <h3 data-was="Benchmarking code: timing with clock() p. 19">How to time a piece of code <span class="src">p. 19</span></h3>
@@ -46,14 +71,19 @@ sequentialSum(arr, SIZE);             // Run the sequential sum
 clock_t end = clock();
 double sequential_elapsed = double(end - start) / CLOCKS_PER_SEC;
 printf("Sequential Time taken: %.6f seconds\n", sequential_elapsed);</code></pre>
-<p><code>clock()</code> does not count in seconds. It counts in small units called <b>ticks</b>. The constant <code>CLOCKS_PER_SEC</code> says how many ticks make one second, for example 1,000,000. Follow one run with these numbers:</p>
+<p><code>clock()</code> does not count in seconds. It counts in small units called <b>ticks</b>. The constant <code>CLOCKS_PER_SEC</code> says how many ticks make one second, so dividing by it turns ticks into seconds. <code>%.6f</code> prints the result with 6 digits after the point.</p>
+<details class="explain"><summary>Explain simply: follow the ticks through one run</summary><div>
+<p>Say one second is 1,000,000 ticks:</p>
 <table class="data"><thead><tr><th>Line</th><th>Value</th></tr></thead><tbody>
 <tr><td><code>start = clock()</code></td><td>2,000 ticks</td></tr>
 <tr><td><code>end = clock()</code></td><td>1,252,000 ticks</td></tr>
 <tr><td><code>end - start</code></td><td>1,250,000 ticks</td></tr>
-<tr><td><code>/ CLOCKS_PER_SEC</code></td><td>1,250,000 ÷ 1,000,000 = 1.25 seconds</td></tr>
+<tr><td><code>/ CLOCKS_PER_SEC</code></td><td>1,250,000 ÷ 1,000,000 = 1.25</td></tr>
 </tbody></table>
-<p>It prints <code>Sequential Time taken: 1.250000 seconds</code>, because <code>%.6f</code> means 6 digits after the point. The word <code>double(...)</code> turns the ticks into a decimal number first. Without it, the division of two whole numbers would throw the .25 away.</p>
+<p>It prints <code>Sequential Time taken: 1.250000 seconds</code>.</p>
+<p>The first value is not 0, because the program had already used some time before this point. That is why you must subtract.</p>
+<p>Why <code>double(...)</code>? Ticks are whole numbers. In C++, dividing two whole numbers throws away everything after the point, so 1.25 would become 1. Turning the ticks into a <code>double</code> (a decimal number) first keeps the .25.</p>
+</div></details>
 <p>You can time the parallel version in the same way. Be careful with two problems that come later in the course: <b>race conditions</b> (threads change the same variable at the same time and the result is wrong) and <b>false sharing</b> (threads slow each other down because their data sit next to each other in memory). And remember: <b>BAD parallelism does not SCALE!</b> That means adding more cores will not make it faster.</p>
 <p>Complete code: <a href="https://onlinegdb.com/GfNpQJA8V">onlinegdb.com/GfNpQJA8V</a> (use C++14 and the <code>-fopenmp</code> flag).</p>
 
@@ -84,6 +114,15 @@ printf("Sequential Time taken: %.6f seconds\n", sequential_elapsed);</code></pre
 <li><b>Wall-clock time</b> is what a clock on the wall shows: how long <b>you</b> waited.</li>
 <li><b>CPU time</b> adds up how long all the threads kept a processor busy.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how can one second be four seconds?</summary><div>
+<p>Four cleaners come to your house. They work side by side and leave after 1 hour.</p>
+<ul>
+<li><b>You</b> waited 1 hour. That is the wall-clock time.</li>
+<li><b>The bill</b> says 4 hours, because four people worked 1 hour each. That is the CPU time.</li>
+</ul>
+<p>One cleaner alone would have needed 4 hours. You would wait 4 hours, and the bill would say 4 hours too.</p>
+<p>So on the bill nothing improved: 4 hours both times. If you measure a parallel program with a CPU timer, it can look as if your threads gained nothing. Only the clock on the wall shows that you waited 1 hour instead of 4.</p>
+</div></details>
 <p>Parallel code is meant to make you wait less, so wall-clock time is the one that shows a speedup. Now the slide's table makes sense:</p>
 <table class="compare"><thead><tr><th>Method</th><th>Header</th><th>Precision</th><th>Measures</th><th>Portability</th></tr></thead><tbody>
 <tr><td><code>clock()</code></td><td><code>&lt;ctime&gt;</code></td><td>Milliseconds</td><td><b>CPU time</b></td><td>Cross-platform</td></tr>

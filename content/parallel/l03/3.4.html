@@ -58,6 +58,16 @@
 <li><b>Supercomputer:</b> many nodes, a high-performance network and storage.</li>
 </ul>
 <p>With numbers: 2 sockets × 64 cores = 128 cores in a node. With 1,000 such nodes you have 128,000 cores.</p>
+<details class="explain"><summary>Explain simply: core, chip, node: who sits where?</summary><div>
+<p>Think of a company:</p>
+<ul>
+<li><b>Core:</b> one worker with a private desk (registers, L1 and L2). The worker does one job at a time.</li>
+<li><b>Multi-core chip:</b> one office room with many workers. They have private desks, but they share one big shelf in the room (L3).</li>
+<li><b>Node:</b> one building with two such rooms.</li>
+<li><b>Supercomputer:</b> many buildings connected by fast roads (the network).</li>
+</ul>
+<p>The further away something is, the longer it takes to get it: your desk, then the shelf, then the archive of the building (main memory), then another building. That is why a good parallel program keeps each worker busy with things that are near.</p>
+</div></details>
 
 <h3 data-was="Shared resources and the 3 memory architectures p. 24|Distributed systems meet parallel computing p. 25">Who can read whose memory? <span class="src">pp. 24–25</span></h3>
 <p>Four processors have to add up 1,000 numbers, 250 each. How do they get their numbers? That depends on how the memory is built. Look at how many memories there are, and at the red network line:</p>
@@ -126,6 +136,14 @@
 <tr><td>Distributed</td><td>multiple processors, <b>each with their own memory</b>, connected over a <b>network</b></td><td>cloud computing, distributed rendering of computer graphics, shared resource systems</td></tr>
 <tr><td>Hybrid</td><td>shared-memory computers <b>combined</b> in a distributed-memory network</td><td>thousands of multi-core desktops and laptops in a network, working on one massive problem</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: shared, distributed, hybrid in everyday life</summary><div>
+<ul>
+<li><b>Shared:</b> a family has one calendar on the kitchen wall. Mum writes "dentist, Tuesday", and everybody who walks past sees it. Nobody has to tell anybody.</li>
+<li><b>Distributed:</b> four friends in four cities, each with their own calendar. If one of them changes a date, nothing appears in the other calendars. They must send a message.</li>
+<li><b>Hybrid:</b> two families in two cities. Inside each house, everybody looks at the wall. Between the houses, they send messages.</li>
+</ul>
+<p>To decide in a question, ask: can they simply <b>look</b> at the data, or must somebody <b>send</b> it? Look means shared. Send means distributed. Both means hybrid.</p>
+</div></details>
 <p>Almost every computer today is multi-core, so <b>most "distributed memory" networks are actually hybrids</b>.</p>
 <p>The slides use two more names for the same split. <b>Parallel computing</b> performs simultaneous computations <b>within one system</b>, often with several cores or processors. <b>Distributed computing</b> distributes tasks across several <b>independent systems connected by a network</b>. They complement each other, especially in hybrid models.</p>
 
@@ -144,7 +162,23 @@
 <li><b>Shared:</b> several caches have the same correct copy.</li>
 <li><b>Invalid:</b> my copy is old. I must not use it and must get the new value first.</li>
 </ul>
-<p><b>Problem 2: memory bandwidth.</b> <b>Bandwidth</b> is how much data the memory can deliver per second. Suppose memory delivers 40 GB per second and every core needs 10. Four cores get all they need. With eight cores, the demand is 80, and memory can supply only half of it. The cores <b>stall</b>, which means they stand still and wait for data. More cores need more bandwidth, and if memory cannot supply the data fast enough, the efficiency of the parallel program goes down.</p>
+<details class="explain"><summary>Explain simply: how can a copy become wrong when nobody touched it?</summary><div>
+<p>You and a friend each took a photo of the timetable on the school door. Both photos say "Maths, room 5".</p>
+<p>Then your friend is told that the room is now 6, and writes 6 on that photo. Your photo did not change. Nobody touched it. But it is wrong now, and you do not know that. You go to room 5 and stand there alone.</p>
+<p>What was missing? Somebody who tells you "your photo is out of date, get a new one". That is the job of the coherence protocol. It cannot stop copies from becoming old. It makes sure that nobody <b>uses</b> an old one.</p>
+<p>And if every photo is taken only to be read, there is no problem at all. Trouble starts only when somebody writes.</p>
+</div></details>
+<p><b>Problem 2: memory bandwidth.</b> <b>Bandwidth</b> is how much data the memory can deliver per second. More cores need more bandwidth. If memory cannot supply the data fast enough, the cores <b>stall</b>, which means they stand still and wait for data. Then the efficiency of the parallel program goes down.</p>
+<details class="explain"><summary>Explain simply: why can 8 cores be no faster than 4?</summary><div>
+<p>One water pipe brings 40 litres per minute into a house. Each shower needs 10.</p>
+<table class="data"><thead><tr><th>Showers running</th><th>Water needed</th><th>Each one gets</th></tr></thead><tbody>
+<tr><td>2</td><td>20</td><td>10</td></tr>
+<tr><td>4</td><td>40</td><td>10</td></tr>
+<tr><td>8</td><td>80</td><td>only 5</td></tr>
+</tbody></table>
+<p>With 8 showers, everybody needs twice as long to get clean. In one hour, no more people have showered than with 4 showers.</p>
+<p>The showers are the cores, and the pipe is the memory bandwidth. All cores share the same pipe. Once it is full, another core brings nothing. It only makes the others wait longer.</p>
+</div></details>
 
 <h3 data-was="Multiprocessor systems and distributed memory p. 27">Tightly or loosely coupled <span class="src">pp. 21, 27</span></h3>
 <p>What if there are several <b>processors</b> instead of several cores on one chip? In multiprocessor systems each processor <b>typically has its own memory</b>. In some systems the processors share memory, for example in <b>NUMA</b> systems (Non-Uniform Memory Access: every processor can reach all the memory, but the part next to it is faster). The two cases have names:</p>

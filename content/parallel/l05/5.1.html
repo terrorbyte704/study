@@ -12,6 +12,16 @@ end do</code></pre>
 <p>To compute row 3 you never looked at the answer of row 1 or row 2. So three people could each do one row at the same moment, and the answers would be the same. We say the iterations are <b>independent</b>: no iteration depends on the result of another. That makes the loop <b>parallelizable</b>: it can be split into parts that run at the same time.</p>
 <p>Now change the line to <code>a[i] = a[i-1] + 1</code>. To get <code>a[3]</code> you first need <code>a[2]</code>, and for <code>a[2]</code> you need <code>a[1]</code>. Each iteration must wait for the one before it, so this loop cannot simply be split. The same is true for <code>s = s + a[i]</code>, because every iteration reads and changes the same <code>s</code>.</p>
 <div class="callout key"><div class="callout-title">🔑 The test</div><p>Ask: "does iteration i need something that another iteration computes?" If <b>no</b>, all iterations can be computed <b>simultaneously</b>, and we can <b>distribute</b> them across multiple threads or processors to increase efficiency.</p></div>
+<details class="explain"><summary>Explain simply: what makes a loop "independent"?</summary><div>
+<p>100 students each grade one exam paper. Nobody needs another student's result, so all 100 can work at once. That is an independent loop.</p>
+<p>Now think of a relay race. Runner 2 cannot start before runner 1 hands over the baton. The loop <code>a[i] = a[i-1] + 1</code> is a relay race. Start with <code>a[0] = 5</code>:</p>
+<table class="data"><thead><tr><th>i</th><th>needs</th><th>result</th></tr></thead><tbody>
+<tr><td>1</td><td>a[0] = 5</td><td>a[1] = 6</td></tr>
+<tr><td>2</td><td>a[1], from row 1</td><td>a[2] = 7</td></tr>
+<tr><td>3</td><td>a[2], from row 2</td><td>a[3] = 8</td></tr>
+</tbody></table>
+<p>If a second thread did row 3 first, <code>a[2]</code> would not be ready yet, and the answer would be wrong. More threads cannot help here, because there is only one baton.</p>
+</div></details>
 
 <h3 data-was="Program → process → thread hierarchy p. 3">Who does the parts? Programs, processes and threads <span class="src">p. 3</span></h3>
 <p>The parts of a split loop are done by <b>threads</b>. To see what a thread is, start from the outside:</p>
@@ -47,6 +57,14 @@ end do</code></pre>
 <rect x="524" y="102" width="76" height="22" rx="4" class="f-accent2" opacity=".5"/><text x="562" y="117" font-size="11">Thread 4</text>
 <rect x="440" y="136" width="160" height="28" rx="4" class="f-card"/><text x="520" y="154" font-size="11">one shared memory</text>
 </g></svg><figcaption>Threads share memory only with the threads of the same process.</figcaption></figure>
+<details class="explain"><summary>Explain simply: process or thread, what is the difference?</summary><div>
+<p>A <b>process</b> is a restaurant kitchen with its own fridge. The fridge is the memory. A <b>thread</b> is one cook in that kitchen.</p>
+<ul>
+<li>All cooks in one kitchen use the same fridge. If one puts milk in it, the others can take it at once. This is why threads work together quickly.</li>
+<li>The kitchen next door has another fridge. Its cooks cannot open yours. That is another process.</li>
+</ul>
+<p>Sharing also has a risk: two cooks can grab the same item at the same moment. You will meet this problem, and its solution, in 5.4.</p>
+</div></details>
 
 <h3 data-was="Pthreads overview pp. 7–8">Writing threads by hand: Pthreads <span class="src">pp. 7–8</span></h3>
 <p>C has no keyword for "split this loop". You use a library, and there are several to choose from. One of the <b>most widely used</b> is <b>Pthreads</b> (POSIX threads). <b>POSIX</b> (Portable Operating System Interface) is a standard that Unix-like systems follow, and Pthreads is the part of it that describes how threads work. To use it, write <code>#include &lt;pthread.h&gt;</code>.</p>
@@ -61,6 +79,14 @@ end do</code></pre>
 
 <h3 data-was="Parallel programming in C/C++: Pthreads vs OpenMP pp. 4–5">The easier way: OpenMP, and how to choose <span class="src">pp. 4–5</span></h3>
 <p><b>OpenMP</b> (Open Multi-Processing) can split the same loop with <b>one line</b>, <code>#pragma omp parallel for</code>, written above it. The compiler creates the threads, divides the iterations and waits for the end. You say <b>what</b> you want and it handles <b>how</b>, so it is a <b>high-level API</b>. You will learn it in Lecture 6.</p>
+<details class="explain"><summary>Explain simply: what do "low-level" and "high-level" mean?</summary><div>
+<p>Think of a manual car and an automatic car.</p>
+<ul>
+<li><b>Manual (Pthreads):</b> you change every gear yourself. That is more work and there are more ways to make a mistake, but you control exactly what happens.</li>
+<li><b>Automatic (OpenMP):</b> you press the pedal and the car chooses the gear. It is easier, but the details are decided for you.</li>
+</ul>
+<p>"Low" does not mean bad. It means close to the machine, where you handle the small details. "High" means further away from them.</p>
+</div></details>
 <table class="compare"><thead><tr><th>Feature</th><th>Pthreads</th><th>OpenMP</th></tr></thead><tbody>
 <tr><td>What it is</td><td><b>POSIX</b> standard for thread management</td><td>API for parallel programming</td></tr>
 <tr><td>Introduced</td><td><b>1995</b></td><td><b>1997</b></td></tr>
@@ -70,6 +96,12 @@ end do</code></pre>
 <tr><td>Choose it when</td><td>you need <b>fine-grained control</b> over threads, task scheduling and synchronization</td><td>you want a <b>simpler interface</b> for parallelizing loops or large blocks of computation, without worrying about thread management</td></tr>
 </tbody></table>
 <p>Pick one of the two. <b>Mixing them</b> in one program might give <b>poor performance</b>, because each library manages threads in its own way and the two ways disturb each other.</p>
+<details class="explain"><summary>Explain simply: why can mixing them be slow?</summary><div>
+<p>Two managers run the same shop, and neither knows what the other one ordered. Each calls 4 workers for a job that needs 4. Now 8 people stand in each other's way.</p>
+<p>The same can happen on a computer with 4 cores. You create 4 threads with Pthreads. Inside each of them, OpenMP starts its own team of 4:</p>
+<div class="math-line">$$ 4 \times 4 = 16 \text{ threads on 4 cores} $$</div>
+<p>The cores must keep switching between the threads, and this costs time without doing any useful work.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>Parallelizable loop</b>: its iterations are independent, because no iteration depends on the result of another.</li>

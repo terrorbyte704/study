@@ -16,6 +16,17 @@
 <p>The <b>domain</b> $D$ is simply everything the job consists of. If a problem (the slide calls it $P_D$) is <b>parallelizable</b>, its domain can be cut into $k$ sub-problems that together make the whole:</p>
 <div class="formula">$$ D = d_1 + d_2 + \cdots + d_k = \sum_{i=1}^{k} d_i $$</div>
 <p>The big $\sum$ is only a short way to write "all pieces, from number 1 to number $k$, put together".</p>
+<details class="explain"><summary>Explain simply: how do I read the big Σ sign?</summary><div>
+<p>Σ is the Greek letter S, as in "sum". It works like a <code>for</code> loop:</p>
+<ul>
+<li>Below it stands where the counter starts: $i = 1$.</li>
+<li>Above it stands where the counter stops: $k$.</li>
+<li>Beside it stands what you take each time: $d_i$, the piece with number $i$.</li>
+</ul>
+<p>With our three pieces, $k = 3$. The loop runs three times and takes $d_1$, then $d_2$, then $d_3$:</p>
+<div class="math-line">$$ \sum_{i=1}^{3} d_i = d_1 + d_2 + d_3 $$</div>
+<p>So the formula says nothing more than this: the whole job is made of all its pieces.</p>
+</div></details>
 
 <h3>What are the pieces: data or functions? <span class="src">pp. 12–13</span></h3>
 <p>In our example the pieces were <b>data</b>, and every core did the same thing with its piece: add up. But a job can also be cut in another way. Suppose the numbers 4, 8, 6, 9 arrive and you need their average, their maximum and their count. Now everybody needs the <b>same data</b>, and the pieces are three <b>different calculations</b>. Compare what is the same and what is different on each side:</p>
@@ -64,6 +75,11 @@
 <div class="formula">$$ D(S) = d_1(S) + d_2(S) + \cdots + d_k(S) = \sum_{i=1}^{k} d_i(S) $$</div>
 <p>Here "+" does not mean adding the average to the maximum. It means "all the results together".</p>
 <p><b>To recognise a formula, look inside the brackets.</b> If the $d_i$ are inside, as in $f(d_i)$, they are data: data-parallel. If the $d_i$ are outside, as in $d_i(S)$, they are functions: task-parallel.</p>
+<details class="explain"><summary>Explain simply: data-parallel or task-parallel in real life?</summary><div>
+<p><b>Data-parallel:</b> 400 exam papers must be marked with the same answer key. Four teachers take 100 papers each. They all do the same thing, but with different papers. The answer key is the kernel $f$, and the four piles are the pieces $d_1$ to $d_4$.</p>
+<p><b>Task-parallel:</b> one video must be published. One person makes the subtitles, one makes the cover picture, and one checks the sound. They do different things, but all with the same video. The video is the stream $S$, and the three jobs are $d_1$ to $d_3$.</p>
+<p>So ask: <b>do the workers differ in what they hold, or in what they do?</b> What they hold: data-parallel. What they do: task-parallel.</p>
+</div></details>
 
 <h3 data-was="Data-parallel vs task-parallel problems pp. 12–13|CPU or GPU? p. 14">CPU or GPU? <span class="src">p. 14</span></h3>
 <p>The type of problem tells you which hardware to use.</p>
@@ -71,6 +87,11 @@
 <li>A <b>GPU</b> (graphics processor) runs a huge number of threads. It works best when <b>all threads execute the same instructions but on different data</b>. That is exactly a data-parallel problem.</li>
 <li>A <b>CPU</b> has fewer threads, but <b>each thread can execute a different task</b>. That is what a task-parallel problem needs.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why is each one good at a different thing?</summary><div>
+<p>A GPU is like a stadium with thousands of people and one speaker. You call "raise your right hand", and thousands of hands go up at once. But you can give only one command at a time. If each person needed a different command, almost everybody would wait.</p>
+<p>A CPU is like a small workshop with a few skilled workers. You can send one to fix the door, one to paint and one to answer the phone, all at the same time. But eight workers cannot raise thousands of hands.</p>
+<p>So one command for a huge amount of data fits the stadium. A few different jobs fit the workshop.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Worked example: classify three problems</div>
 <ol class="steps">
 <li><b>Brighten every pixel of an image.</b> The pieces are pixels (data), and everybody runs the same function, "add brightness". Data-parallel, so <b>GPU</b>.</li>
@@ -167,6 +188,16 @@
 <li><b>Join:</b> the lines meet again. Everybody has finished, and only the master continues.</li>
 <li><b>Nested parallel region:</b> a parallel region inside another one. One thread of the team starts a small team of its own.</li>
 </ul>
+<details class="explain"><summary>Explain simply: follow one small program through fork and join</summary><div>
+<p>A program prints "start", then opens a parallel region with 4 threads in which each thread prints "hi", then prints "end".</p>
+<table class="data"><thead><tr><th>Moment</th><th>Who is running</th><th>Printed</th></tr></thead><tbody>
+<tr><td>sequential part</td><td>master only</td><td>start</td></tr>
+<tr><td>after the fork</td><td>master + 3 extra threads</td><td>hi hi hi hi</td></tr>
+<tr><td>after the join</td><td>master only</td><td>end</td></tr>
+</tbody></table>
+<p>"hi" appears 4 times, because the whole team runs that line. "start" and "end" appear once. That makes 1 + 4 + 1 = 6 words.</p>
+<p>"end" can never come before a "hi". At the join, the master waits until every thread has finished.</p>
+</div></details>
 <p>You will write programs like this with OpenMP in the later lectures.</p>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>

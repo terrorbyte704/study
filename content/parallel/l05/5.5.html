@@ -27,6 +27,17 @@
 <rect x="544" y="34" width="106" height="56" rx="8" class="f-card"/><rect x="544" y="34" width="106" height="56" rx="8" fill="none" class="s-accent" stroke-width="2"/>
 <text x="597" y="24" font-weight="700">int num</text><text x="597" y="68" font-size="17" font-weight="700">4</text><text x="597" y="108" font-size="11">its own copy</text>
 </g></svg></figure>
+<details class="explain"><summary>Explain simply: cast and dereference with a street address</summary><div>
+<p>You want a friend to read a number that is written in a house. You do not send the house. You send a card with the address.</p>
+<ol>
+<li><code>&amp;i</code> is the address: "Street 1000".</li>
+<li><code>void *p</code> is a blank card with only the address on it. It does not say what is in the house.</li>
+<li>The <b>cast</b> <code>(int *)p</code> adds a note to the card: "an int lives there". Now your friend knows how to read what they find. The address is still 1000.</li>
+<li>The <b>dereference</b> <code>*pp</code> is the walk to the house. Your friend looks inside and reads 4.</li>
+<li><code>int num = ...</code> writes that 4 into your friend's own notebook.</li>
+</ol>
+<p>Without the note in step 3, C refuses to make the walk, because it does not know how many bytes to read.</p>
+</div></details>
 <p>The slide's full program sends <code>&amp;i</code> to child1 and <code>&amp;j</code> to child2:</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;pthread.h&gt;
@@ -52,7 +63,17 @@ int main() {
 <h3 data-was="Same example in one line: int num = *(int *) p; p. 30">Both steps in one line <span class="src">p. 30</span></h3>
 <p>You will often see the two steps written together:</p>
 <pre><code class="language-c">int num = *(int *) p;   // cast, then dereference</code></pre>
-<p>Read it from the inside out. First <code>(int *) p</code> makes it the address of an int. Then the star on the left reads the int stored there. The variable <code>pp</code> is not needed. It does exactly the same as the two lines above.</p>
+<p>It does exactly the same as the two lines above. Only the helper variable <code>pp</code> is gone.</p>
+<details class="explain"><summary>Explain simply: how do I read <code>*(int *) p</code>?</summary><div>
+<p>There are two stars, and they do different jobs. Start at <code>p</code> and move to the left, one piece at a time. Say <code>i = 5</code> is stored at address 1000:</p>
+<table class="data"><thead><tr><th>Piece</th><th>Meaning</th><th>You now have</th></tr></thead><tbody>
+<tr><td><code>p</code></td><td>an address, type unknown</td><td>1000</td></tr>
+<tr><td><code>(int *) p</code></td><td>the same address, now "of an int"</td><td>1000</td></tr>
+<tr><td><code>*(int *) p</code></td><td>go there and read</td><td>5</td></tr>
+<tr><td><code>int num = ...</code></td><td>keep it</td><td>num = 5</td></tr>
+</tbody></table>
+<p>The star <b>inside</b> the brackets belongs to the type "address of an int". The star <b>in front</b> is the action "go and read".</p>
+</div></details>
 <p>The slide repeats the program with <code>i = 5, j = 10</code>, so it prints <code>Function1 called - 5</code>, <code>Function2 called - 10</code>, <code>No more Children!</code>. Complete code: <a href="https://onlinegdb.com/rD2kK5TUK">https://onlinegdb.com/rD2kK5TUK</a></p>
 
 <h3 data-was="Passing the address of a shared global (past final)">When the original changes later (past final)</h3>
@@ -78,8 +99,35 @@ int main() {
 </tbody></table>
 <div class="verdict">Output: 13 7</div>
 <p>The other options on the exam are the typical mistakes. <b>12 7</b> adds 6 + 6 and forgets that <code>i</code> is already 7. <b>12 6</b> ignores <code>i++</code>. <b>13 13</b> treats <code>num</code> and <code>i</code> as the same variable.</p>
+<details class="explain"><summary>Explain simply: why does num stay 6 when i becomes 7?</summary><div>
+<p>There is a clock on the wall. <code>pp</code> is a <b>window</b> to it: whenever you look through, you see the time it shows now. <code>num</code> is a <b>photo</b> of the clock. The clock goes on, the photo does not change.</p>
+<ul>
+<li><code>int num = *pp;</code> takes the photo. It shows 6.</li>
+<li><code>i++</code> moves the clock to 7. Looking through the window now shows 7. The photo still shows 6.</li>
+<li><code>num = num + i</code> adds the photo (6) and the clock (7): 13.</li>
+</ul>
+<p>So in every trace question, first find the line that takes the photo. What matters is the value of <code>i</code> <b>at that line</b>.</p>
+</div></details>
 <p>Now swap lines 2 and 3, so that <code>i++</code> comes <b>before</b> <code>int num = *pp;</code>. The pointer <code>pp</code> still points to <code>i</code>, so reading through it gives the value <code>i</code> has at that moment, which is now 7. Then <code>num</code> = 7 + 7 = 14, and the output is <b>14 7</b>.</p>
+<details class="explain"><summary>Explain simply: the swapped version, line by line</summary><div>
+<table class="data"><thead><tr><th>Line</th><th>i</th><th>num</th><th>What happened</th></tr></thead><tbody>
+<tr><td><code>int *pp = (int*)p;</code></td><td>6</td><td>not set</td><td><code>pp</code> points to <code>i</code></td></tr>
+<tr><td><code>i++;</code></td><td>7</td><td>not set</td><td><code>i</code> grows first</td></tr>
+<tr><td><code>int num = *pp;</code></td><td>7</td><td>7</td><td>the copy is made now, so it is 7</td></tr>
+<tr><td><code>num = num + i;</code></td><td>7</td><td>14</td><td>7 + 7</td></tr>
+</tbody></table>
+<p>The same four lines, only in another order, give another answer. That is why this makes a good exam question. Before you calculate, check whether <code>i++</code> stands <b>above</b> or <b>below</b> the line with <code>*pp</code>.</p>
+</div></details>
 <p>One more version from the quizzes: main has its own <code>int i = 5</code> and sends <code>&amp;i</code>. The thread runs <code>int num = *pp; int i = 7; num = num + i;</code>. The thread's <code>i</code> is a new local variable that has nothing to do with main's <code>i</code>. So <code>num</code> is 5, then 5 + 7 = <b>12</b>.</p>
+<details class="explain"><summary>Explain simply: two variables called i?</summary><div>
+<p>There can be two students called Sara in two different classes. If you change the grade of one, nothing happens to the other.</p>
+<table class="data"><thead><tr><th>Variable</th><th>Where it lives</th><th>Value</th></tr></thead><tbody>
+<tr><td>main's <code>i</code></td><td>in <code>main</code></td><td>5</td></tr>
+<tr><td>the thread's <code>i</code></td><td>in <code>myfunc1</code></td><td>7</td></tr>
+<tr><td><code>*pp</code></td><td>points to main's <code>i</code></td><td>5</td></tr>
+</tbody></table>
+<p>Inside the thread function, the name <code>i</code> means the thread's own variable. The pointer does not follow names. It follows the address it was given, and that is still the address of main's <code>i</code>.</p>
+</div></details>
 <div class="lab" data-lab="passval"></div>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>

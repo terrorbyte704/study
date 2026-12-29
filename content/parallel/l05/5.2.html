@@ -11,6 +11,14 @@ pthread_create(&amp;t1, NULL, &amp;print_message, NULL);    // start a thread th
 <tr><td>4. <code>arg</code></td><td><b>What value does that function receive?</b></td><td><code>NULL</code>: the function gets no argument. (5.5 shows how to send one.)</td></tr>
 </tbody></table>
 <p>The function itself must have the shape <code>void *name(void *p)</code>. <code>void *</code> means "an address of anything", so this one shape works for every kind of data.</p>
+<details class="explain"><summary>Explain simply: why is there a <code>void *</code> everywhere?</summary><div>
+<p>The people who wrote <code>pthread_create</code> could not know what you want to send to your thread: a number, a text, or a whole list. So they agreed on one standard parcel.</p>
+<ul>
+<li><code>void *p</code> in the brackets is the parcel the thread <b>receives</b>. The label says "something is inside", without saying what.</li>
+<li><code>void *</code> in front of the function name is the parcel it may <b>send back</b> at the end.</li>
+</ul>
+<p>In most programs of this lesson both parcels are empty. You still have to write the shape, because <code>pthread_create</code> accepts only functions that look like this.</p>
+</div></details>
 
 <h3 data-was="Hello World with Pthreads — and why it often prints nothing from the child pp. 11–12">Hello World: why is the child's text missing? <span class="src">pp. 11–12</span></h3>
 <pre><code class="language-c">#include &lt;stdlib.h&gt;
@@ -28,18 +36,21 @@ int main() {
 }
 // Output: No more Children!</code></pre>
 <p>Complete code: <a href="https://onlinegdb.com/xL4ZHn8qw">https://onlinegdb.com/xL4ZHn8qw</a></p>
-<p>You might expect two lines. Only one appears. Follow the two threads step by step:</p>
-<table class="data"><thead><tr><th>Step</th><th>main</th><th>child</th><th>On screen</th></tr></thead><tbody>
-<tr><td>1</td><td>creates the child</td><td>exists, but waits for its turn on a processor</td><td></td></tr>
-<tr><td>2</td><td>prints</td><td>still waiting</td><td>No more Children!</td></tr>
-<tr><td>3</td><td><code>exit(0)</code>: the process ends</td><td>stopped before it printed</td><td>No more Children!</td></tr>
-</tbody></table>
-<p>Two facts explain this:</p>
+<p>You might expect two lines. Only one appears. Two facts explain this:</p>
 <ul>
 <li>A new thread does not start at once. A part of the operating system called the <b>scheduler</b> decides which thread runs on which processor, and when.</li>
 <li><code>exit(0)</code>, or returning from <code>main</code>, ends the <b>whole process</b>. Every other thread dies with it, finished or not.</li>
 </ul>
 <p>So main terminated too early, before its child was done. The slides call this <b>premature termination</b> of the main thread. It <b>may</b> happen, it does not have to: it depends on how the threads are scheduled. In a test of 500 runs, the child's line was missing in 489 of them.</p>
+<details class="explain"><summary>Explain simply: why is the child's text missing?</summary><div>
+<p>A shop owner (main) hires a helper (child) to greet customers. Then the owner locks the shop and goes home. The helper was hired, but the doors closed before they could say a word.</p>
+<table class="data"><thead><tr><th>Step</th><th>main</th><th>child</th><th>On screen</th></tr></thead><tbody>
+<tr><td>1</td><td>creates the child</td><td>exists, but waits for its turn on a processor</td><td></td></tr>
+<tr><td>2</td><td>prints</td><td>still waiting</td><td>No more Children!</td></tr>
+<tr><td>3</td><td><code>exit(0)</code>: the process ends</td><td>stopped before it printed</td><td>No more Children!</td></tr>
+</tbody></table>
+<p>Nothing in the code tells main to wait. So it is a race between "the child gets a processor" and "main reaches <code>exit(0)</code>". Main has only one short line to print, so main usually wins.</p>
+</div></details>
 
 <h3 data-was="Two threads example p. 14">The same problem with two children <span class="src">p. 14</span></h3>
 <pre><code class="language-c">void *myfunc1(void *p) { printf("Function1 called \n"); }
@@ -64,6 +75,15 @@ int main() {
 // Output: No more Children!
 //         Hello World</code></pre>
 <p>While main counts, the child gets its turn and prints. But main is only guessing how long the child needs. On a slow or busy computer the loop can end first, and the text is lost again. So this usually works, but it is <b>not a guarantee</b>.</p>
+<details class="explain"><summary>Explain simply: why is counting a bad way to wait?</summary><div>
+<p>You wait for a friend by counting to 1,000 with your eyes closed. Then you leave. If the friend is on time, it works. If the bus is late, you leave without them, because you never <b>looked</b>.</p>
+<p>The dummy loop does the same. Suppose one empty round takes about 1 nanosecond. Then ten million rounds take about 0.01 seconds:</p>
+<ul>
+<li>The child needs 0.001 seconds: it prints in time.</li>
+<li>The computer is busy and the child needs 0.05 seconds: main is already gone.</li>
+</ul>
+<p>The loop also keeps a processor busy with useless work. The next lesson shows how main can really wait until the child is finished.</p>
+</div></details>
 
 <h3 data-was="Adding delays with usleep p. 15">Second repair: let main sleep <span class="src">p. 15</span></h3>
 <p>A cleaner pause is <code>usleep()</code>, which stops the thread that calls it for a given time. Here main pauses after <b>each</b> creation:</p>
@@ -81,6 +101,15 @@ int main() {
 //         Function2 called
 //         No more Children!</code></pre>
 <p>child1 prints during the first pause, when child2 does not even exist yet. child2 prints during the second pause. Main prints last. So delays let you <b>control when threads are created and executed</b>. The slide calls this simulating <b>asynchronous</b> behaviour, which means that the threads do not move in step with each other.</p>
+<details class="explain"><summary>Explain simply: why does sleeping put the lines in order?</summary><div>
+<p>A teacher says "Student 1, speak", waits a moment, says "Student 2, speak", waits again, and then speaks. The students do not mix, because the second one is not called until the first is done.</p>
+<table class="data"><thead><tr><th>Time</th><th>main</th><th>What appears</th></tr></thead><tbody>
+<tr><td>0 ms</td><td>creates child1, sleeps</td><td>Function1 called</td></tr>
+<tr><td>3 ms</td><td>creates child2, sleeps</td><td>Function2 called</td></tr>
+<tr><td>6 ms</td><td>wakes up, prints, exits</td><td>No more Children!</td></tr>
+</tbody></table>
+<p>A child needs far less than 3 ms to print one line, so each pause is long enough. Without the first pause both children would exist at the same time, and either could print first.</p>
+</div></details>
 
 <h3 data-was="Cross-platform sleep p. 16">Sleep on Windows and on Unix <span class="src">p. 16</span></h3>
 <p>The name and the unit depend on the system. Remember the first two rows for the exam:</p>
@@ -126,6 +155,21 @@ int main() {
 <tr><td>prints at 1 s</td><td>prints at once, then <code>return 0</code></td><td><b>The main</b></td><td>same reason: no join (Quiz 2)</td></tr>
 </tbody></table>
 <p>The question says "<b>probable</b>" because the scheduler never gives a full guarantee. A whole second of difference makes the order practically certain.</p>
+<details class="explain"><summary>Explain simply: the second and third row, second by second</summary><div>
+<p><b>Child prints at 3 s, main prints at 1 s, then join:</b></p>
+<table class="data"><thead><tr><th>Time</th><th>Event</th><th>Screen so far</th></tr></thead><tbody>
+<tr><td>0 s</td><td>both start sleeping</td><td></td></tr>
+<tr><td>1 s</td><td>main wakes and prints, then waits in join</td><td>The main</td></tr>
+<tr><td>3 s</td><td>child wakes and prints, join ends</td><td>The main Good day</td></tr>
+</tbody></table>
+<p><b>Child prints at 2 s, main prints at 1 s, then <code>exit(0)</code>:</b></p>
+<table class="data"><thead><tr><th>Time</th><th>Event</th><th>Screen so far</th></tr></thead><tbody>
+<tr><td>0 s</td><td>both start sleeping</td><td></td></tr>
+<tr><td>1 s</td><td>main wakes, prints, and ends the process</td><td>The main</td></tr>
+<tr><td>2 s</td><td>the child would wake up, but it no longer exists</td><td>The main</td></tr>
+</tbody></table>
+<p>In both programs main speaks first. Only the last line of main decides whether you hear the child at all.</p>
+</div></details>
 <div class="lab" data-lab="sleeptrace"></div>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>

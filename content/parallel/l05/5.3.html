@@ -8,6 +8,16 @@ pthread_join(child2, NULL);   // then stay here until child2 has finished</code>
 <li><code>child1</code> is the thread to wait for. There is no <code>&amp;</code> here. <code>pthread_create</code> needed the address <code>&amp;child1</code> because it had to <b>write</b> the ID into the variable. Join only has to <b>read</b> it.</li>
 <li><code>NULL</code> means <b>no return value is expected</b> from the thread.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what does main do while it is "blocked"?</summary><div>
+<p>A parent waits at the school gate. "I am not leaving until child 1 comes out." The parent waits for <b>that</b> child, even if the other one is already standing there.</p>
+<p>Say child1 needs 2 seconds and child2 needs 5:</p>
+<table class="data"><thead><tr><th>Time</th><th>main</th></tr></thead><tbody>
+<tr><td>0 s</td><td>reaches <code>pthread_join(child1, NULL)</code> and stops</td></tr>
+<tr><td>2 s</td><td>child1 is done, main moves to <code>pthread_join(child2, NULL)</code> and stops again</td></tr>
+<tr><td>5 s</td><td>child2 is done, main goes on</td></tr>
+</tbody></table>
+<p>Now swap the times: child1 needs 5 seconds, child2 needs 2. Main waits 5 seconds at the first line. The second join takes no time, because child2 finished long ago. In both cases main goes on after 5 seconds, when the slower child is done.</p>
+</div></details>
 
 <h3 data-was="Code example for pthread_join p. 18">The two-children program, repaired <span class="src">p. 18</span></h3>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -47,6 +57,11 @@ int main() {
 <div class="tile"><h4>Possible output 2</h4><p>Function2 called<br>Function1 called<br>No more Children!</p></div>
 </div>
 <p>"No more Children!" in first or second place is <b>impossible</b>.</p>
+<details class="explain"><summary>Explain simply: I join child1 first, so why can child2 print first?</summary><div>
+<p>Two runners start a race at the same moment. You stand at the finish and say: "First I write down runner 1, then runner 2." Your list does not make runner 1 faster. Runner 2 may cross the line first and simply wait until you reach their name.</p>
+<p>The start signal is <code>pthread_create</code>. From then on both children run. The joins are only your list: they say what <b>main</b> waits for, not who runs first.</p>
+<p>If you really need Function1 first, main must join child1 <b>before</b> it creates child2. Then there is only one runner on the track at a time.</p>
+</div></details>
 
 <h3 data-was="Joining only some of the children (past quiz)">What if you join only one child? (past quiz)</h3>
 <p>A join protects <b>only the thread you name</b>. Look at which child is missing here:</p>
@@ -64,6 +79,16 @@ int main() {
 <li>"Good day " is <b>not guaranteed</b>. Main may return and end the process before child1 has printed.</li>
 </ul>
 <p>The quiz asked for the <b>probable</b> output, and its answer key says <b>to you Hello</b>: it counts only the joined child and main. If you run the program you will mostly see "Good day to you Hello", because child1 was created first and is usually quick enough. In the exam, follow the key and count only what the joins guarantee.</p>
+<details class="explain"><summary>Explain simply: what happens to the child nobody waits for?</summary><div>
+<p>You drive home from a party with two friends. You promised to wait for friend 2. Friend 1 was not mentioned. If friend 1 is already in the car when you leave, good. If not, you drive off.</p>
+<table class="data"><thead><tr><th></th><th>Lucky run</th><th>Unlucky run</th></tr></thead><tbody>
+<tr><td>child1</td><td>prints early</td><td>is still waiting for a processor</td></tr>
+<tr><td>child2 (joined)</td><td>prints</td><td>prints</td></tr>
+<tr><td>main</td><td>prints Hello, returns</td><td>prints Hello, returns</td></tr>
+<tr><td>Screen</td><td>Good day to you Hello</td><td>to you Hello</td></tr>
+</tbody></table>
+<p>Look at the last row. "to you" and "Hello" are there in both runs. "Good day" is there only with luck. So the part you can be <b>sure</b> of is "to you Hello".</p>
+</div></details>
 <p>The same reasoning answers the past-final question "a programmer forgot to call <code>join</code> on the child threads": the program <b>may not show the correct result</b>. It compiles, it does not crash, and on a lucky run it is even right.</p>
 
 <h3 data-was="Many threads with arrays and loops p. 19">Many threads: one loop creates, a second loop joins <span class="src">p. 19</span></h3>
@@ -83,7 +108,18 @@ int main() {
 }
 // Output: "Hello Thread" 4 times</code></pre>
 <p>To count output lines, multiply: threads × lines per thread, plus main's own lines. Here 4 × 1 + 0 = 4.</p>
-<p>Why two loops? Say each thread works for 1 second. With two loops, all 4 threads run at the same time and the program takes about <b>1 second</b>. If you put the join inside the first loop, main creates thread 0 and waits for it, then creates thread 1 and waits, and so on. Only one thread runs at a time, so it takes about <b>4 seconds</b>. The result is correct, but nothing is parallel.</p>
+<p>Keep the two loops separate. With the join inside the first loop, main would wait for each thread before creating the next one. The result would be correct, but nothing would run in parallel.</p>
+<details class="explain"><summary>Explain simply: why not create and join in one loop?</summary><div>
+<p>You have 4 loads of laundry and 4 washing machines. You can start all four machines and then wait. Or you can start one, wait until it is done, start the next, and so on. The second way uses only one machine at a time.</p>
+<p>Say each thread works for 1 second:</p>
+<table class="data"><thead><tr><th>Time</th><th>Two loops</th><th>Join inside the first loop</th></tr></thead><tbody>
+<tr><td>0 to 1 s</td><td>threads 0, 1, 2, 3 all work</td><td>only thread 0 works</td></tr>
+<tr><td>1 to 2 s</td><td>finished</td><td>only thread 1 works</td></tr>
+<tr><td>2 to 3 s</td><td></td><td>only thread 2 works</td></tr>
+<tr><td>3 to 4 s</td><td></td><td>only thread 3 works</td></tr>
+<tr><td>Total</td><td>about 1 s</td><td>about 4 s</td></tr>
+</tbody></table>
+</div></details>
 
 <h3 data-was="Multiple jobs with a shared counter p. 20">What join does not fix: a shared counter <span class="src">p. 20</span></h3>
 <p>In this program every thread adds 1 to one <b>global</b> variable (declared outside all functions, so all threads share it) and prints it twice:</p>
@@ -116,13 +152,16 @@ Job 4 has started
 Job 3 has started
 Job 4 has finished
 Job 3 has finished</code></pre>
-<p>"Job 1 has finished" never appears. How can that be, when all threads were joined? Trace the first two threads:</p>
+<p>"Job 1 has finished" never appears. How can that be, when all threads were joined? The number printed is not "which thread am I". It is <b>whatever the shared counter holds at that moment</b>, and another thread may already have changed it. So numbers can repeat, be skipped, or come out of order.</p>
+<details class="explain"><summary>Explain simply: why does thread 1 say "Job 2 has finished"?</summary><div>
+<p>Four people share one whiteboard with a number on it. Person 1 writes 1 and starts working. Person 2 changes it to 2. When person 1 is done, they read the board to announce "Job ... finished". The board says 2.</p>
 <table class="data"><thead><tr><th>Step</th><th>Who</th><th>Does</th><th>counter</th><th>Prints</th></tr></thead><tbody>
 <tr><td>1</td><td>T1</td><td>adds 1</td><td>1</td><td>Job 1 has started</td></tr>
 <tr><td>2</td><td>T2</td><td>adds 1</td><td>2</td><td>Job 2 has started</td></tr>
 <tr><td>3</td><td>T1</td><td>ends its work, reads counter <b>again</b></td><td>2</td><td>Job <b>2</b> has finished</td></tr>
 </tbody></table>
-<p>The number printed is not "which thread am I". It is <b>whatever the shared counter holds at that moment</b>, and T2 had already changed it. So numbers can repeat, be skipped, or come out of order.</p>
+<p>T1 did finish its own job. It only announced the wrong number, because it did not remember its 1 and looked at the board again.</p>
+</div></details>
 <p>The slide's conclusion: threads are <b>started in order</b>, but they may <b>finish at different times</b>, because thread execution is <b>asynchronous</b> (each thread moves at its own speed). The threads also disturb each other's counter. Join cannot prevent that, because it only makes main wait. The tool for it is the mutex in 5.4.</p>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>

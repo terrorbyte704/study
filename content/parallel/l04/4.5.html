@@ -19,6 +19,14 @@
 <p>For our 4 cores:</p>
 <div class="math-line">$$ G = \frac{100}{20} = 5 $$</div>
 <p>Read it as a sentence: <b>each core works 5 times longer than it talks.</b></p>
+<details class="explain"><summary>Explain simply: granularity with a group project</summary><div>
+<p>You split a report among friends.</p>
+<ul>
+<li><b>Each friend writes a whole chapter alone</b>, and you meet once at the end. Everybody spends hours writing and a few minutes talking. Work is much bigger than talk, so $G$ is <b>high</b>.</li>
+<li><b>Each friend writes one sentence, then checks with everybody else</b>, then writes the next one. You talk longer than you write, so $G$ is <b>low</b>.</li>
+</ul>
+<p>Writing is the computation. Meeting and checking is the communication. The report has the same number of words both ways. Only the amount of talking changed.</p>
+</div></details>
 
 <h3 data-was="Measuring granularity in practice p. 30">Is my G good or bad? <span class="src">p. 30</span></h3>
 <p>A bigger G is usually better, because less time is lost to overhead.</p>
@@ -28,6 +36,15 @@
 <tr><td>Low</td><td>Communication plays a large role. Below 1, the task talks more than it works</td><td><b>Fine-grained</b></td></tr>
 </tbody></table>
 <p>If the tasks hardly need to talk at all, $T_{comm}$ gets close to 0 and G becomes huge. That is the ideal case.</p>
+<details class="explain"><summary>Explain simply: why is a bigger G better?</summary><div>
+<p>Look at how much of the time is useful:</p>
+<ul>
+<li><b>G = 5:</b> for every 5 minutes of work there is 1 minute of talk. In 6 minutes, 5 are useful: about <b>83%</b>.</li>
+<li><b>G = 1:</b> 1 minute of work, 1 minute of talk. <b>50%</b> is useful.</li>
+<li><b>G = 0.5:</b> half a minute of work for each minute of talk. Only about <b>33%</b> is useful.</li>
+</ul>
+<p>So a small G means you pay for many cores, and they spend most of the time talking to each other.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Worked example: which version is better?</div>
 <ol class="steps">
 <li><b>Given:</b> in version A each task computes for 40 ms and communicates for 5 ms. In version B each task computes for 3 ms and communicates for 6 ms.</li>
@@ -59,12 +76,7 @@
 <rect x="20" y="164" width="14" height="12" class="f-accent" opacity=".45"/><text x="40" y="174" font-size="11">computation (same total in both)</text>
 <rect x="250" y="164" width="14" height="12" class="f-hot" opacity=".7"/><text x="270" y="174" font-size="11">communication / synchronization</text>
 </svg><figcaption>One core doing the same amount of work both ways. The fine-grained version finishes later only because it talks more often.</figcaption></figure>
-<p>So why not always use big tasks? Because big tasks can come out <b>uneven</b>. Take 12 units of work on 3 cores, where each report costs 1 unit:</p>
-<div class="grid two">
-<div class="tile"><h4>Coarse: 3 big tasks</h4><p>The data happens to split into 6, 3 and 3. The slowest core decides when the job ends: 6 + 1 = <b>7</b>. The other two finish at 3 + 1 = 4 and then sit <b>idle</b>. This is <b>load imbalance</b>.</p></div>
-<div class="tile"><h4>Fine: 12 tasks of 1 unit</h4><p>Each core does 4 tasks, and reports after each: 4 × (1 + 1) = <b>8</b>. Nobody is idle, but half of the time is spent talking.</p></div>
-</div>
-<p>Each choice has its own problem, and that trade-off is what the exam asks about:</p>
+<p>So why not always use big tasks? Because big tasks can come out <b>uneven</b>: one core gets a lot of work while the others finish early and sit <b>idle</b>. This is called <b>load imbalance</b>. Small tasks are easier to spread evenly, but they cost more talking. That trade-off is what the exam asks about:</p>
 <table class="compare"><thead><tr><th></th><th>Coarse grain</th><th>Fine grain</th></tr></thead><tbody>
 <tr><td>Split into</td><td>a few <b>large</b> tasks</td><td>a <b>large number of small</b> tasks, assigned individually to many processors</td></tr>
 <tr><td>Work between two talks</td><td>relatively large</td><td>relatively small</td></tr>
@@ -72,16 +84,35 @@
 <tr><td>Good</td><td><b>low communication and synchronization overhead</b></td><td>work is easier to spread evenly</td></tr>
 <tr><td>Bad</td><td>may cause <b>load imbalance</b>: some cores overloaded, others idle</td><td>high communication overhead, so it may <b>not scale</b>: adding cores stops helping</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: idle cores or too much talking? See it with numbers</summary><div>
+<p>There are 12 units of work and 3 cores. Every time a task ends, it reports its result, and that costs 1 unit.</p>
+<p><b>Coarse: 3 big tasks.</b> The data happens to split into 6, 3 and 3. The job ends when the slowest core ends:</p>
+<div class="math-line">$$ 6 + 1 = 7 $$</div>
+<p>The other two cores finish at 3 + 1 = 4 and then wait for 3 units. That waiting is the <b>load imbalance</b>.</p>
+<p><b>Fine: 12 tasks of 1 unit.</b> Each core does 4 tasks and reports after each one:</p>
+<div class="math-line">$$ 4 \times (1 + 1) = 8 $$</div>
+<p>Nobody is idle, but half of the time is spent talking. That is the <b>communication overhead</b>.</p>
+<p>Here coarse wins, 7 against 8. If the split had been worse, for example 8, 2 and 2, coarse would need 9 and fine would win. Neither one is always best.</p>
+</div></details>
 
 <h3 data-was="Coordination in cores p. 38">The three ways cores coordinate <span class="src">p. 38</span></h3>
-<p>Three cores add the numbers 1 to 9. Follow the job from start to end, and each kind of coordination shows up once:</p>
-<ol>
-<li><b>Load balancing</b>: share the work evenly, so that no core is heavily loaded. Each core gets 3 numbers: 1 2 3, then 4 5 6, then 7 8 9.</li>
-<li>Each core adds its own numbers and gets a <b>partial sum</b>: 6, 15 and 24.</li>
-<li><b>Communication</b>: cores send their partial sums to another core. Cores 1 and 2 send 15 and 24 to core 0.</li>
-<li><b>Synchronization</b>: cores work at different speeds, so make sure none gets too far ahead of the rest. Core 0 must wait until both numbers have arrived before it adds 6 + 15 + 24 = 45.</li>
-</ol>
+<p>When several cores work on one sum, three things must be organised:</p>
+<ul>
+<li><b>Load balancing</b>: share the work evenly, so that no core is heavily loaded.</li>
+<li><b>Communication</b>: the cores send their current <b>partial sums</b> (the sum of their own part) to another core.</li>
+<li><b>Synchronization</b>: each core works at its own speed, so make sure none gets too far ahead of the rest.</li>
+</ul>
 <p>If a program is slower than expected, timing outputs and profiling help show which of these is the bottleneck.</p>
+<details class="explain"><summary>Explain simply: all three in one example</summary><div>
+<p>Three cashiers count the money at closing time, and the manager needs the total. In computer terms: 3 cores add the numbers 1 to 9.</p>
+<ol>
+<li><b>Load balancing:</b> each core gets 3 numbers. Core 0 gets 1, 2, 3. Core 1 gets 4, 5, 6. Core 2 gets 7, 8, 9.</li>
+<li>Each core adds its own numbers. The partial sums are 6, 15 and 24.</li>
+<li><b>Communication:</b> cores 1 and 2 send 15 and 24 to core 0.</li>
+<li><b>Synchronization:</b> core 0 may finish first, but it must wait until <b>both</b> numbers have arrived. Then it adds them:</li>
+</ol>
+<div class="math-line">$$ 6 + 15 + 24 = 45 $$</div>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>Granularity</b> = the ratio of computation time to communication time. To calculate it you need <b>both</b> times.</li>

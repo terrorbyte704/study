@@ -33,6 +33,11 @@
 <text x="300" y="132" text-anchor="middle" font-size="12">this is the slow part</text>
 </svg><figcaption>The CPU itself is fast. But it cannot continue until the next trip arrives.</figcaption></figure>
 <p>This is the <b>Von Neumann bottleneck</b>: the <b>speed of data transfer between the CPU and memory</b> becomes the limiting factor. (A bottleneck is the narrow part that slows everything else down.)</p>
+<details class="explain"><summary>Explain simply: why does the path to memory decide the speed?</summary><div>
+<p>Picture a very fast cook. The recipe <b>and</b> the ingredients are in a storeroom at the end of a long, narrow corridor. For each line of the recipe the cook walks there to read it, and usually walks again to fetch an ingredient.</p>
+<p>Cutting an onion takes 5 seconds. One walk takes a minute. Now give the cook a knife that is twice as fast: 2.5 seconds are saved, and the walking stays the same. Dinner is hardly any earlier.</p>
+<p>The cook is the CPU, the storeroom is the memory, and the walks are the data transfers. A faster CPU alone does not help when it is waiting for the corridor.</p>
+</div></details>
 
 <h3 data-was="Parallelism in a Von Neumann world p. 4">Four ways modern CPUs do more at once <span class="src">p. 4</span></h3>
 <p>The original Von Neumann design was not made for parallel work. Modern CPUs keep the design and add four techniques.</p>
@@ -85,9 +90,22 @@
 <text x="10" y="294" text-anchor="start" font-size="11" class="t-muted">F = fetch   D = decode   E = execute   I1, I2, I3 = the three instructions</text>
 </svg><figcaption>Each instruction still needs 3 time units. What improved is how many are finished per unit of time.</figcaption></figure>
 <p>The number of instructions finished per unit of time is called <b>throughput</b>. Pipelining increases throughput.</p>
+<details class="explain"><summary>Explain simply: nothing got faster, so why does a pipeline help?</summary><div>
+<p>You have 3 loads of laundry. Each load is washed, dried and folded, and every step takes 1 hour.</p>
+<ul>
+<li><b>One load after the other:</b> 3 loads × 3 hours = 9 hours. While you fold load 1, the washing machine stands empty.</li>
+<li><b>Overlapping:</b> as soon as load 1 moves to the dryer, load 2 goes into the washing machine. Load 1 is ready after 3 hours, load 2 after 4, load 3 after 5.</li>
+</ul>
+<p>Each load still takes 3 hours. You only stopped leaving the machines empty. In the CPU, the machines are the three stages, and the loads are the instructions.</p>
+</div></details>
 <p><b>2. Multicore processors: put several CPUs on one chip.</b> Each <b>core</b> is a complete processing unit that follows the Von Neumann model by itself: it fetches and decodes its <b>own</b> list of instructions. So one core can play music while another sorts a file. This is <b>true parallel execution</b>.</p>
 <p><b>3. SIMD: one instruction, many numbers.</b> SIMD means <b>Single Instruction, Multiple Data</b>. To make a picture brighter you do the same "add 10" to every pixel, so one instruction can do it to several pixels at the same time. This is useful in graphics processing and some scientific computations.</p>
 <p><b>4. Hyper-threading: one core, several threads.</b> A <b>thread</b> is one list of instructions that is being worked through. One core switches between two threads so efficiently that they seem to run together, but they are executed <b>one after the other</b>. Hyper-threading only <b>mimics</b> (imitates) parallelism.</p>
+<details class="explain"><summary>Explain simply: hyper-threading or multicore, what is the difference?</summary><div>
+<p><b>One cook, two dishes.</b> While the pasta boils, the cook cuts the salad, then goes back to the pasta. Both dishes make progress, and from outside it looks as if they are made together. But look at the cook's hands at any moment: they do only one thing. That is hyper-threading. One core, two threads, fast switching.</p>
+<p><b>Two cooks, two dishes.</b> Now both dishes are really worked on at the same moment. That is multicore.</p>
+<p>Switching is still useful. The cook does not stand still while the water boils. But it is not the same as having a second cook.</p>
+</div></details>
 <table class="compare"><thead><tr><th>Technique</th><th>What happens at the same moment?</th></tr></thead><tbody>
 <tr><td>Pipelining</td><td>Different instructions, each at a <b>different stage</b></td></tr>
 <tr><td>Multicore</td><td><b>Different tasks</b> on different cores: true parallelism</td></tr>
@@ -104,6 +122,16 @@
 <tr><td>MISD</td><td><b>Multiple</b> Instruction, <b>Single</b> Data</td><td>Several different instruction streams all work on the same data. This course only names it.</td></tr>
 <tr><td>MIMD</td><td><b>Multiple</b> Instruction, <b>Multiple</b> Data</td><td>Core 0 sorts one list while core 1 calculates the average of another. This is what a <b>multicore</b> chip does.</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: how do I tell the four names apart?</summary><div>
+<p>Think of teachers who dictate (the instructions) and notebooks that are written in (the data).</p>
+<ul>
+<li><b>SISD:</b> one teacher, one notebook.</li>
+<li><b>SIMD:</b> one teacher says one sentence, and a whole row of students writes it, each in their own notebook. One command, many notebooks.</li>
+<li><b>MISD:</b> several teachers dictate different things, and all of it goes into the same notebook.</li>
+<li><b>MIMD:</b> several classrooms. Each has its own teacher, its own lesson and its own notebooks.</li>
+</ul>
+<p>In a question, first count the teachers: is everybody doing the <b>same</b> thing, or <b>different</b> things? That gives you the first half of the name (SI or MI). Then count the notebooks.</p>
+</div></details>
 <p>The slide asks you to watch this video and list the pros and cons of each one: <a href="https://learnlearn.uk/alevelcs/sisd-simd-misd-mimd/">learnlearn.uk</a>.</p>
 
 <h3 data-was="Concurrency vs parallelism pp. 5–9">Concurrency vs parallelism <span class="src">pp. 5–9</span></h3>
@@ -139,6 +167,11 @@
 <tr><td>Kind of property</td><td><b>design level</b>: how the program is written</td><td><b>run time</b>: how the program is actually executed</td></tr>
 <tr><td>Hardware</td><td>one core is enough</td><td>needs a multi-core CPU or a GPU</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: "in progress" or "being executed"?</summary><div>
+<p>You are reading two books this month. Both have a bookmark in the middle, so both are <b>in progress</b>. But right now your eyes are on one page of one book. The other one is waiting. That is concurrency.</p>
+<p>Now a friend takes the second book, and you both read at the same moment. Both books are <b>being read</b>. That is parallelism, and it needed a second reader.</p>
+<p>Notice who decided what. You decided to start two books: that is the <b>design</b>. Whether they are really read at the same moment depends on how many readers there are on the day: that is the <b>run time</b>.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>Von Neumann bottleneck:</b> instructions are processed sequentially (fetch, decode, execute), and the speed of data transfer between the CPU and memory becomes the limiting factor.</li>

@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-29T10:51",
+ "built": "2026-12-29T11:45",
  "subjects": [
   {
    "id": "data-mining",
@@ -2252,7 +2252,7 @@ window.SH_MANIFEST={
      "title": "More on Introduction",
      "inExam": true,
      "built": true,
-     "v": "c5e0f93c",
+     "v": "236f2c82",
      "subs": [
       {
        "id": "3.1",
@@ -2309,7 +2309,7 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "a9c71587",
+     "v": "1e97c0e2",
      "subs": [
       {
        "id": "4.1",
@@ -2373,7 +2373,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "90001f5b",
+     "v": "b661beb1",
      "subs": [
       {
        "id": "5.1",
@@ -2802,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "ae314976"
+ "v": "99a7b401"
 };

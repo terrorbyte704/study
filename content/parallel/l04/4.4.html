@@ -7,6 +7,15 @@
 </tbody></table>
 <p>Suppose you spend a week making the printing twice as fast. You save 2.5 seconds out of 100. Make the air pressure function twice as fast and you save 40 seconds. So work on the big part first.</p>
 <p>The part where most of the time goes is called a <b>hotspot</b>: a critical part of your code. A hotspot can be <b>parallelizable or serial</b>. Which one it is depends on the nature of the tasks it performs.</p>
+<details class="explain"><summary>Explain simply: why not start with the part that is easy to fix?</summary><div>
+<p>You spend 1,000 a month: 800 for rent, 150 for food and 50 for coffee. You want to spend less.</p>
+<ul>
+<li>Coffee is easy to change. But even if you stop drinking it completely, you save only 50.</li>
+<li>Rent is hard to change. But a flat that is a quarter cheaper saves 200.</li>
+</ul>
+<p>So you look at the list first, find the biggest number, and work there. The rent is the <b>hotspot</b>.</p>
+<p>Without the list you would guess, and people usually guess what is easy or annoying, not what is big. A profiler gives you this list for your program.</p>
+</div></details>
 <p>Optimizing before you know where the hotspots are is the mistake that Donald Knuth warns about: <b>"Premature optimization is the root of all evil."</b> (Premature means too early.) The slides turn his advice into a process. First, assume you already have the best algorithm. Then improve the code step by step with <b>Knuth's cycle</b>:</p>
 <figure class="fig"><svg viewBox="0 0 618 134" width="618" role="img" aria-label="Cycle: profile, find the critical code, optimize, repeat by profiling again">
 <defs><marker id="d44a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>
@@ -52,6 +61,15 @@ for (int i = 0; i &lt; 1024; i++)
 <li>C++ stores a matrix in memory <b>row by row</b>: all of row 0, then all of row 1, and so on.</li>
 <li>Main memory is slow, so the CPU keeps copies of recently used data in the <b>cache</b>, a small and very fast memory next to it. It never copies just one number. It copies a whole block of neighbours, called a <b>cache line</b>. The cache is small, so a new line pushes an old one out.</li>
 </ol>
+<details class="explain"><summary>Explain simply: what are a cache and a cache line?</summary><div>
+<p>You study at a small desk. The books are in a library far away. Every trip is slow, so the librarian never brings a single book. You ask for one, and you get the whole shelf row that it stands in.</p>
+<ul>
+<li>The <b>desk</b> is the cache: very near, but small.</li>
+<li>The <b>library</b> is the main memory: big, but slow to reach.</li>
+<li>The <b>shelf row</b> is one cache line.</li>
+</ul>
+<p>If your next book is from the same row, it is already on the desk. If you always want a book from another row, somebody must walk again each time. And when the desk is full, an old row goes back to the library, even if you have used only one book from it.</p>
+</div></details>
 <p>Try both loops on a tiny 3 × 3 matrix, where one cache line holds one row. The inner loop changes <code>j</code> fastest. Follow the big numbers 1, 2, 3 and so on:</p>
 <figure class="fig"><svg viewBox="0 0 570 258" width="570" role="img" aria-label="The nine cells of a 3 by 3 matrix in memory order, numbered by when the loop visits them. Rows first: 1 to 9 in order. Columns first: 1 4 7 2 5 8 3 6 9">
 <text x="10" y="16" text-anchor="start" font-size="13" font-weight="700" class="f-accent">matrix[i][j]: rows first</text>
@@ -156,6 +174,17 @@ for (int i = 0; i &lt; 1024; i++)
 <text x="10" y="250" text-anchor="start" font-size="12">Jumps to another row every time. The needed row is never in the cache: 9 slow copies.</text>
 </svg><figcaption>The boxes show how the matrix lies in memory: row after row. The big number is when the loop visits that cell (1 = first). The cache here has room for 2 rows.</figcaption></figure>
 <p>In the second loop, a row is copied into the cache, used <b>once</b>, and pushed out before the loop comes back to it. Copying lines in and throwing them out again all the time is called <b>cache thrashing</b>. It often occurs due to <b>poor array access patterns</b>.</p>
+<details class="explain"><summary>Explain simply: why is the row never there when the second loop needs it?</summary><div>
+<p>Follow the second loop. The cache has room for 2 rows:</p>
+<table class="data"><thead><tr><th>Visit</th><th>Cell</th><th>In the cache before</th><th>Found?</th></tr></thead><tbody>
+<tr><td>1</td><td>[0][0]</td><td>nothing</td><td>no, copy row 0</td></tr>
+<tr><td>2</td><td>[1][0]</td><td>row 0</td><td>no, copy row 1</td></tr>
+<tr><td>3</td><td>[2][0]</td><td>rows 0, 1</td><td>no, copy row 2, row 0 goes out</td></tr>
+<tr><td>4</td><td>[0][1]</td><td>rows 1, 2</td><td>no, copy row 0, row 1 goes out</td></tr>
+<tr><td>5</td><td>[1][1]</td><td>rows 2, 0</td><td>no, copy row 1, row 2 goes out</td></tr>
+</tbody></table>
+<p>Look at visits 3 and 4. Row 0 is thrown out, and it is exactly the row needed next. The same bad luck repeats until the end. The first loop never has this problem, because it finishes a row before it leaves it.</p>
+</div></details>
 <p>Now do it yourself, one access at a time, with a 4 × 4 matrix:</p>
 <div class="lab" data-lab="cacheWalk"></div>
 <p>Complete code from the slide: <a href="https://onlinegdb.com/Swt1jE66D8">onlinegdb.com/Swt1jE66D8</a> (or use Coda Lab).</p>
@@ -170,6 +199,19 @@ for (int i = 0; i &lt; 1024; i++)
 <pre><code class="language-c">for (i = 0; i &lt; n; i++)
     s = s + a[i];     // each step needs the s from the step before</code></pre>
 <p>Read line by line, every step must wait for the previous one, so there is nothing to split. A person sees the goal behind the code, the total, and changes the method: each core adds its own part of the array, and the partial sums are added at the end.</p>
+<details class="explain"><summary>Explain simply: see the two ways of adding with four numbers</summary><div>
+<p>The array is 3, 1, 4, 2. The loop as written goes like this:</p>
+<table class="data"><thead><tr><th>Step</th><th>s before</th><th>s after</th></tr></thead><tbody>
+<tr><td>1</td><td>0</td><td>3</td></tr>
+<tr><td>2</td><td>3</td><td>4</td></tr>
+<tr><td>3</td><td>4</td><td>8</td></tr>
+<tr><td>4</td><td>8</td><td>10</td></tr>
+</tbody></table>
+<p>Step 4 needs the 8, and the 8 exists only after step 3. So the steps are a chain, and a tool that follows the code literally sees no place to cut.</p>
+<p>A person thinks: "I only want the total, and the order does not matter." Core 0 adds 3 + 1 = 4. Core 1 adds 4 + 2 = 6, at the same time. Then:</p>
+<div class="math-line">$$ 4 + 6 = 10 $$</div>
+<p>The result is the same, but these are not the same steps. It is a new algorithm.</p>
+</div></details>
 <p>The slides say it like this:</p>
 <ul>
 <li>Some coding constructs (patterns in the code, such as simple loops) <b>can</b> be recognized by an automatic program generator and converted to a parallel construct.</li>

@@ -13,7 +13,18 @@
 <li>Run the program <b>with</b> the parallel sections.</li>
 <li><b>Compare</b> the two times.</li>
 </ol>
-<p><b>Be fair when you compare.</b> Suppose your parallel sort needs 5 s on 4 cores. Compared with a bad sequential sort of 100 s, the speedup looks like 20. But the best sequential sort needs only 16 s, so the real speedup is 16 ÷ 5 = 3.2. The slide's rule: to calculate parallel speedup fairly, use the <b>best-known algorithm</b> for each system.</p>
+<p><b>Be fair when you compare.</b> If you compare with a slow, badly chosen sequential program, any parallel version looks great. The slide's rule: to calculate parallel speedup fairly, use the <b>best-known algorithm</b> for each system.</p>
+<details class="explain"><summary>Explain simply: how can a speedup be a trick?</summary><div>
+<p>A shop first raises a price from 16 to 100, and then sells the thing for 5: "95% off!" The discount is real only if 100 was a real price.</p>
+<p>The same trick with sorting. Your parallel sort needs 5 s on 4 cores:</p>
+<ul>
+<li>Against a <b>bad</b> sequential sort that needs 100 s:
+<div class="math-line">$$ \frac{100}{5} = 20 $$</div></li>
+<li>Against the <b>best</b> sequential sort, which needs 16 s:
+<div class="math-line">$$ \frac{16}{5} = 3.2 $$</div></li>
+</ul>
+<p>20 times faster with only 4 cores should make you suspicious. Most of the 20 came from the better sorting method, not from the cores. Only the 3.2 tells you what the cores did.</p>
+</div></details>
 
 <h3 data-was="Efficiency p. 31">How well are the threads used? Efficiency <span class="src">p. 31</span></h3>
 <p>Back to the first program. With 4 threads you hoped for a speedup of 4, but you got 3. So you received 3 out of 4, which is 0.75 or 75% of what the threads could give. This is the <b>efficiency</b>. It measures <b>how effectively the parallel code uses the available threads</b>:</p>
@@ -24,6 +35,16 @@
 <li><b>Below 1</b>: something is lost, for example through <b>communication overhead</b> (time spent exchanging data instead of calculating) or <b>load imbalance</b> (some threads have more work than others, so the others wait).</li>
 <li><b>0.5</b>: only <b>half</b> of the potential performance benefit is realized.</li>
 </ul>
+<details class="explain"><summary>Explain simply: speedup or efficiency, what is the difference?</summary><div>
+<p>Painting a fence takes you 12 hours alone. You call three friends, and the four of you need 4 hours.</p>
+<ul>
+<li><b>Speedup</b> looks at the clock: 12 ÷ 4 = 3. The fence was ready 3 times sooner.</li>
+<li><b>Efficiency</b> looks at the people. Four people for 4 hours are 16 hours of work. But the fence needs only 12:</li>
+</ul>
+<div class="math-line">$$ \frac{12}{16} = 0.75 $$</div>
+<p>So a quarter of the time was wasted. Somebody was looking for a brush or waiting until a corner was free.</p>
+<p>The clock can look good while people are being wasted. With 100 people the fence may be ready in 1 hour. That is a speedup of 12, but an efficiency of only 0.12.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Worked example: both formulas together</div>
 <ol class="steps">
 <li><b>Given:</b> 12 s sequentially, 4 s with 4 threads.</li>
@@ -77,6 +98,18 @@
 <li><b>Fine-grained tasks</b> (very many tiny pieces of work): the threads spend too much time on <b>communication overhead</b>.</li>
 <li><b>High data dependency</b>: processors need results from other processors, so they must wait for them.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why does each extra thread help less?</summary><div>
+<p>One cook makes 40 meals. Then you add more cooks to the same small kitchen.</p>
+<ul>
+<li>With <b>2 cooks</b> it goes almost twice as fast. They hardly get in each other's way.</li>
+<li>With <b>8 cooks</b> there is a queue at the oven, and they keep asking "did you already add salt?". This talking and waiting did not exist with one cook.</li>
+</ul>
+<p>The two reasons from the slide are both in this kitchen:</p>
+<ul>
+<li><b>Too fine-grained:</b> "you cut one carrot, then ask me what is next." They talk more than they cook.</li>
+<li><b>Data dependency:</b> nobody can put sauce on the pasta before the pasta is ready. More cooks cannot change that.</li>
+</ul>
+</div></details>
 
 <h3 data-was="FLOPS: floating-point operations per second pp. 33–35">How fast could the machine be? FLOPS <span class="src">pp. 33–35</span></h3>
 <p>So far we measured a program. Now we measure the <b>machine</b>. Scientific programs mostly calculate with decimal numbers such as 3.14 × 2.5. One such calculation is a <b>floating-point operation</b>. Count how many of them are done per second:</p>
@@ -103,6 +136,14 @@
 <tr><td>nodes / system</td><td>how many nodes the system has</td><td>more nodes spread the computation across a larger system</td></tr>
 <tr><td>racks</td><td>how many racks there are</td><td>assumes that <b>each rack contributes equally</b>, which is true if all racks have the same hardware</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: read the long formula like counting eggs</summary><div>
+<p>A box has 6 eggs, a crate has 10 boxes, and a truck has 50 crates. How many eggs are in the truck? You multiply, step by step:</p>
+<div class="math-line">$$ 6 \times 10 \times 50 = 3000 $$</div>
+<p>The FLOPS formula is the same kind of counting. Look at the units, and see how the neighbours cancel:</p>
+<div class="math-line">$$ \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} = \frac{\text{FLOPs}}{\text{second}} $$</div>
+<p>"Cycle" stands once below and once above, so it disappears. The same happens with "node". What is left is always operations per second.</p>
+<p>So you do not have to learn four formulas. Learn one, and stop at the level the question asks for: core, node, system or racks.</p>
+</div></details>
 <p>With the racks formula, the people who run a data center can estimate how performance grows when they add racks. That matters for weather modeling, scientific simulations and machine learning.</p>
 <div class="lab" data-lab="flopsCalc"></div>
 

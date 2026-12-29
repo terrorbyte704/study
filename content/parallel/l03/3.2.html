@@ -69,6 +69,20 @@
 <li><b>Speculative execution:</b> guess what will be needed next (for example, which way an <code>if</code> will go), and start on it early. A wrong guess is thrown away.</li>
 <li><b>VLIW</b> (Very Long Instruction Word): several independent instructions are packed into one long instruction and executed together.</li>
 </ul>
+<details class="explain"><summary>Explain simply: see the four tricks on a few lines of code</summary><div>
+<p>Take these four instructions. The first one is slow, because its data comes from main memory:</p>
+<pre><code class="language-text">1:  a = value from memory   (slow)
+2:  b = a + 1
+3:  c = d + e
+4:  if (c &gt; 0) ...</code></pre>
+<ul>
+<li><b>Pipelining:</b> while 1 is being decoded, 2 is already being fetched.</li>
+<li><b>Out-of-order:</b> 2 must wait for a, but 3 does not need a. So 3 goes first.</li>
+<li><b>Speculative:</b> the core does not know yet if c is above 0. It guesses "yes" and starts on the lines inside the <code>if</code>.</li>
+<li><b>VLIW:</b> 1 and 3 do not need each other, so they are packed together and start at the same moment.</li>
+</ul>
+<p>It is still one program and one thread. Only its instructions overlap.</p>
+</div></details>
 <p><b>Data parallelism:</b> the <b>same</b> operation is done on different <b>pieces of data</b> in parallel. Adding 1 to eight numbers can be one step instead of eight. This is called <b>SIMD</b> (Single Instruction, Multiple Data), and its two forms are <b>vector processing</b> and <b>array processing</b>.</p>
 <p><b>Task-level parallelism:</b> different tasks or threads are executed in parallel. It is exploited by <b>multithreading</b> (several threads at the same time) and <b>multiprocessing</b> (several processors at the same time).</p>
 <table class="compare"><thead><tr><th>Type</th><th>What runs in parallel</th><th>Techniques</th></tr></thead><tbody>
@@ -76,6 +90,14 @@
 <tr><td>Data</td><td>pieces of data</td><td>SIMD: vector processing, array processing</td></tr>
 <tr><td>Task-level</td><td>tasks / threads</td><td>multithreading, multiprocessing</td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: the three types in one kitchen</summary><div>
+<ul>
+<li><b>Instruction-level:</b> one cook, one recipe. While the water boils, the cook already cuts the onions. The steps of <b>one</b> recipe overlap.</li>
+<li><b>Data:</b> one machine peels 8 potatoes with one push of a button. The <b>same</b> action, on many potatoes at once.</li>
+<li><b>Task-level:</b> two cooks, two recipes. One makes the soup and the other bakes the cake. <b>Different</b> jobs, at the same time.</li>
+</ul>
+<p>To decide in a question, ask in this order. Are there several threads or programs? Then it is task-level. Is it one operation on many values? Then it is data parallelism. Is it a clever trick inside one core, with one list of instructions? Then it is instruction-level.</p>
+</div></details>
 
 <h3 data-was="Task-level parallelism: creating tasks pp. 10, 13">Where do the tasks come from? <span class="src">pp. 10, 13</span></h3>
 <p>To use task-level parallelism you first need tasks. There are two ways to get them.</p>
@@ -84,6 +106,14 @@
 <li><b>Explicitly</b>, by <b>parallel programming</b>: you, the programmer, write the threads. This is easy when the tasks are natural in the problem. A website that gets 1,000 <b>web or database queries</b> already has 1,000 separate tasks. It is difficult when the natural task boundaries are unclear, so you cannot see where to cut.</li>
 <li><b>Transparently (implicitly)</b>, by <b>thread-level speculation</b>: you write a normal program with one thread, and the system splits it <b>speculatively</b>. It guesses that two parts do not need each other and runs them at the same time. If the guess was wrong, that work must be redone.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how can a system split my program by guessing?</summary><div>
+<p>You and a colleague write a report. Chapter 2 <b>might</b> need the result of chapter 1, but usually it does not. So your colleague does not wait and starts chapter 2 now.</p>
+<ul>
+<li><b>Good guess:</b> chapter 2 never needed chapter 1. Both are finished much sooner.</li>
+<li><b>Bad guess:</b> chapter 1 ends with a number that changes chapter 2. Your colleague throws the pages away and writes them again. Nothing is broken, but nothing was gained.</li>
+</ul>
+<p>Thread-level speculation does this with two parts of one thread. You wrote a normal program and see nothing of it. That is why it is called transparent, or implicit.</p>
+</div></details>
 <p><b>Way 2: run many independent tasks (processes) together.</b> A <b>process</b> is a running program. Nothing has to be cut, because the programs have nothing to do with each other. This is easy when there are many processes, such as <b>batch simulations</b> (many simulations started together), <b>different users</b>, or <b>cloud computing workloads</b>.</p>
 <p>But way 2 has a limit. Run 8 simulations of 1 hour each on 8 cores. After 1 hour all 8 are finished, instead of after 8 hours. Still, each one took its full hour. Way 2 <b>does not improve the performance of a single task</b>.</p>
 
@@ -91,10 +121,29 @@
 <p><b>Main goal: improve performance.</b> This can mean a shorter <b>execution time</b> (one job finishes sooner, way 1) or a higher <b>task throughput</b> (more jobs finish per hour, way 2). How short the execution time of a program can get is governed by <b>Amdahl's Law</b>, which is Lecture 11.</p>
 <p>The other goals:</p>
 <ul>
-<li><b>Reduce power consumption.</b> <b>4N units at frequency F/4 consume less power than N units at frequency F.</b> Take 2 cores at 4 GHz, or 8 cores at 1 GHz. Both offer 8 billion steps per second. But a slow core can run at a lower voltage, and power depends on the <b>square</b> of the voltage: half the voltage needs only a quarter of the power. So many slow units are cheaper to run than a few fast ones.</li>
+<li><b>Reduce power consumption.</b> <b>4N units at frequency F/4 consume less power than N units at frequency F.</b> Both can do the same amount of work, because four times as many units each run at a quarter of the speed. But slow units can run at a lower <b>voltage</b>, and that saves a lot of power.</li>
 <li><b>Improve cost efficiency and scalability, reduce complexity.</b> It is harder to design one single unit that performs as well as N simpler units. With simple units you design one and copy it, and you can add more later.</li>
-<li><b>Improve dependability</b> (you can rely on the result). Let three units calculate the same thing. If they answer 42, 42 and 17, you know that one of them has a fault, and you can still use 42. This is called <b>redundant execution in space</b>: redundant means done more than once, and "in space" means on different hardware.</li>
+<li><b>Improve dependability</b> (you can rely on the result). Several units calculate the same thing, so a fault in one of them can be noticed. This is called <b>redundant execution in space</b>: redundant means done more than once, and "in space" means on different hardware.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why do many slow units use less power than a few fast ones?</summary><div>
+<p>Compare 2 cores at 4 GHz with 8 cores at 1 GHz. Both do 8 billion steps per second:</p>
+<div class="math-line">$$ 2 \times 4 = 8 \qquad 8 \times 1 = 8 $$</div>
+<p>But a fast core needs a high voltage, and the power depends on the <b>square</b> of the voltage. Suppose the slow cores can run with half the voltage:</p>
+<div class="math-line">$$ \tfrac{1}{2} \times \tfrac{1}{2} = \tfrac{1}{4} $$</div>
+<p>Then the same work needs only a quarter of the power.</p>
+<p>It is like carrying 8 bags upstairs. Two people who sprint four times are exhausted. Eight people who each walk once hardly notice it. The same bags arrive upstairs.</p>
+</div></details>
+<details class="explain"><summary>Explain simply: why calculate the same thing three times?</summary><div>
+<p>You add up a long bill and get 42. Is it right? You cannot know from one answer.</p>
+<p>So you ask two friends to add it up too, each with their own calculator:</p>
+<ul>
+<li>You: 42</li>
+<li>Friend 1: 42</li>
+<li>Friend 2: 17</li>
+</ul>
+<p>Now you know two things. Somebody made a mistake, and it was almost certainly friend 2. You can go on with 42.</p>
+<p>A parallel computer can do this at no extra time, because it has several units that work at the same moment. The program does not become faster. It becomes more <b>trustworthy</b>, for example in an airplane.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>Which type?</b> Pipelining, out-of-order, speculative, VLIW: instruction-level. Vector and array processing (SIMD): data. Multithreading and multiprocessing: task-level.</li>

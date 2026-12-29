@@ -9,6 +9,14 @@
 </tbody></table>
 <p>B read the old value before A had written the new one, so B's write destroyed A's update. If B had read after step 3, the result would be 2. The result depends on luck. This is called a <b>race condition</b>: <b>the outcome of the program depends on the timing or order of the threads' execution</b>.</p>
 <p>It is a real effect. In a test, 4 threads each added 1 to a counter 100,000 times. The right answer is 400,000, but five runs gave 353,397, then 348,652, 345,678, 349,431 and 145,719.</p>
+<details class="explain"><summary>Explain simply: why is it only sometimes wrong?</summary><div>
+<p>Two shop workers each sell one phone. The stock list says 5. Selling means: look at the list, subtract 1 in your head, write the new number.</p>
+<ul>
+<li><b>Good timing:</b> worker A looks (5), writes 4. Then worker B looks (4), writes 3. Correct.</li>
+<li><b>Bad timing:</b> A looks (5). B looks (5). A writes 4. B writes 4. Two phones are gone, but the list says 4.</li>
+</ul>
+<p>Nobody made a mistake in the arithmetic. B only looked at the list <b>too early</b>. The look and the write are very close together, so bad timing is rare for one sale. With 100,000 sales it happens again and again. That is why the big test above was wrong in all five runs.</p>
+</div></details>
 
 <h3 data-was="The four mutex functions: init → lock → unlock → destroy pp. 22–23">The repair: a lock that only one thread can hold <span class="src">pp. 21–23</span></h3>
 <p>The problem disappears if B is not allowed to start until A has finished all three steps. For that we use a lock called a <b>mutex</b> (short for <b>mut</b>ual <b>ex</b>clusion). Think of the single key to a small room: whoever has the key is inside, and the others wait at the door.</p>
@@ -24,6 +32,18 @@ pthread_mutex_unlock(&amp;lock);    // give the key back</code></pre>
 <tr><td>4. Destroy</td><td><code>pthread_mutex_destroy(&amp;lock);</code></td><td>When all threads have finished and the mutex is no longer needed, this <b>frees its resources</b>.</td></tr>
 </tbody></table>
 <p>The slides give three reasons to use a mutex: it <b>avoids race conditions</b>, it <b>prevents data corruption</b> (shared data is updated correctly), and it <b>ensures thread safety</b> (only one thread can modify the resource at a time).</p>
+<details class="explain"><summary>Explain simply: what happens at each call when two threads arrive?</summary><div>
+<table class="data"><thead><tr><th>Time</th><th>Call</th><th>The key</th></tr></thead><tbody>
+<tr><td>1</td><td>main: <code>init</code></td><td>exists now and is free</td></tr>
+<tr><td>2</td><td>T1: <code>lock</code></td><td>was free, so T1 has it and enters</td></tr>
+<tr><td>3</td><td>T2: <code>lock</code></td><td>is taken, so T2 stops on this line</td></tr>
+<tr><td>4</td><td>T1: <code>unlock</code></td><td>goes back, T2 gets it and enters</td></tr>
+<tr><td>5</td><td>T2: <code>unlock</code></td><td>is free again</td></tr>
+<tr><td>6</td><td>main, after the joins: <code>destroy</code></td><td>is thrown away</td></tr>
+</tbody></table>
+<p>T2 does not have to check again and again, and it does not get an error. Its <code>pthread_mutex_lock</code> call simply takes longer to finish.</p>
+<p>Notice that the mutex does not know about <code>counter</code>. It protects the counter only because <b>every</b> thread asks for the key before touching it. One thread that skips the lock line can still cause a race.</p>
+</div></details>
 
 <h3 data-was="Using a mutex in a critical section pp. 24–25">The job program with a mutex <span class="src">pp. 24–25</span></h3>
 <p>In 5.3 four threads shared a job counter and the lines came out mixed. Here is the same program with a mutex. Look for the four steps:</p>
@@ -68,6 +88,16 @@ Job 3 has finished
 Job 4 has started
 Job 4 has finished</code></pre>
 <p>Why is it so tidy now? The increment, both prints and the work loop are <b>all</b> between lock and unlock. While the first thread is anywhere in that block, the counter stays 1 and nobody else can print. Only after its unlock can the next thread enter, and it makes the counter 2. This output is the same in every run. The price is that the jobs run one after another.</p>
+<details class="explain"><summary>Explain simply: the order of threads is random, so why is the output always the same?</summary><div>
+<p>People enter a room one at a time. Everyone takes the next number at the door: 1, 2, 3, 4. You do not know <b>who</b> will come first, but the first one always gets number 1.</p>
+<p>Here the number at the door is <code>counter</code>. Suppose T3 is the fastest today:</p>
+<table class="data"><thead><tr><th>Who has the lock</th><th>counter becomes</th><th>Prints</th></tr></thead><tbody>
+<tr><td>T3</td><td>1</td><td>Job 1 started, Job 1 finished</td></tr>
+<tr><td>T1</td><td>2</td><td>Job 2 started, Job 2 finished</td></tr>
+<tr><td>T2</td><td>3</td><td>Job 3 started, Job 3 finished</td></tr>
+</tbody></table>
+<p>Tomorrow T1 may be first, and then T1 is "Job 1". The screen looks the same, because it shows job numbers and not thread names.</p>
+</div></details>
 
 <h3 data-was="Forgetting to unlock → deadlock p. 26">If you forget to unlock: deadlock <span class="src">p. 26</span></h3>
 <p>Now the slide turns one line of <code>trythis</code> into a comment:</p>
@@ -78,12 +108,16 @@ Job 4 has finished</code></pre>
 //         Job 1 has finished
 //         (then nothing more, the program hangs)</code></pre>
 <p>Complete code: <a href="https://onlinegdb.com/KBflX60yT">https://onlinegdb.com/KBflX60yT</a></p>
+<p>Job 1 locks the mutex but never releases it, so the other jobs <b>never start</b> and everybody waits forever. This is a <b>deadlock</b>. The slide's wording: failing to unlock a mutex prevents other threads from accessing the critical section, effectively <b>freezing</b> the program's execution. Note that the program compiles and starts normally. The problem appears only while it runs.</p>
+<details class="explain"><summary>Explain simply: who is waiting for whom?</summary><div>
+<p>Someone uses the small room, comes out, and walks away with the key in their pocket.</p>
 <ol>
-<li>The first thread locks, does its job, prints its two lines and ends. The lock stays taken.</li>
-<li>The other three threads wait at <code>pthread_mutex_lock</code> for a key that never comes back. Their jobs <b>never start</b>.</li>
-<li>Main waits in <code>pthread_join</code> for those threads.</li>
+<li>The first thread locks, prints its two lines and ends. The lock stays taken.</li>
+<li>The other three threads stand at <code>pthread_mutex_lock</code> and wait for a key that never comes back.</li>
+<li>Main stands at <code>pthread_join</code> and waits for those three threads.</li>
 </ol>
-<p>Everybody waits forever. This is a <b>deadlock</b>. The slide's wording: failing to unlock a mutex prevents other threads from accessing the critical section, effectively <b>freezing</b> the program's execution. Note that the program compiles and starts normally. The problem appears only while it runs.</p>
+<p>The only one who could give the key back is already gone. The computer does not notice that this is hopeless, because waiting is normal for it. So there is no error message, only a program that never ends.</p>
+</div></details>
 
 <h3 data-was="Without a mutex p. 27">If you use no mutex at all <span class="src">p. 27</span></h3>
 <p>With both the lock and the unlock line commented out, you are back at the program of 5.3. Threads interfere with each other while incrementing <code>counter</code>, so the result would <b>likely be incorrect</b>. Complete code: <a href="https://onlinegdb.com/AjdAYx6uf">https://onlinegdb.com/AjdAYx6uf</a></p>
@@ -97,19 +131,30 @@ Job 4 has finished</code></pre>
 <div class="lab" data-lab="raceStep"></div>
 
 <h3 data-was="Shared vs local variables — when is a mutex needed?">When do you not need a mutex?</h3>
-<p>A race needs data that threads <b>share</b>. A <b>local variable</b>, declared inside the thread function, is not shared: every thread gets its own copy. Four threads with <code>int x = 0; x += 1;</code> inside the function have four different <code>x</code>, and each one becomes 1. Nobody can disturb it, so there is nothing to protect.</p>
+<p>A race needs data that threads <b>share</b>. A <b>local variable</b>, declared inside the thread function, is not shared: every thread gets its own copy. Nobody else can disturb it, so there is nothing to protect.</p>
 <table class="compare"><thead><tr><th></th><th>Global variable (<code>counter</code>)</th><th>Local variable in the thread function</th></tr></thead><tbody>
 <tr><td>How many copies?</td><td><b>One</b>, seen by all threads</td><td><b>One per thread</b></td></tr>
 <tr><td>Race possible?</td><td>Yes, if several threads change it</td><td>No</td></tr>
 <tr><td>Mutex needed?</td><td><b>Yes</b></td><td><b>No</b></td></tr>
 </tbody></table>
+<details class="explain"><summary>Explain simply: why is a local variable safe?</summary><div>
+<p>A global variable is the whiteboard on the wall: everybody reads and writes the same one. A local variable is a page in your own notebook. When four people each write "x = 1" in their own notebook, nobody disturbs anybody.</p>
+<pre><code class="language-c">int counter = 0;          // whiteboard: one for all threads
+void *job(void *p) {
+    int x = 0;            // notebook: a new one for each thread
+    x += 1;               // safe, always 1
+    counter += 1;         // not safe without a mutex
+    return NULL;
+}</code></pre>
+<p>Both lines do the same arithmetic. The only question is: can another thread touch this variable at the same time?</p>
+</div></details>
 
 <h3 data-was="Mutex best practices and uses p. 28">Using mutexes well <span class="src">p. 28</span></h3>
 <p><b>Best practices:</b></p>
 <ul>
 <li><b>Minimize the time</b> spent in the critical section. While one thread is inside, all others may be waiting.</li>
 <li>Always <b>unlock after the critical section</b>. Otherwise other threads are blocked indefinitely.</li>
-<li>Always lock and unlock mutexes in the <b>same order</b>. With two locks A and B, if thread 1 holds A and wants B while thread 2 holds B and wants A, both wait forever.</li>
+<li>Always lock and unlock mutexes in the <b>same order</b>.</li>
 </ul>
 <p><b>Typical uses:</b></p>
 <ul>
@@ -117,6 +162,14 @@ Job 4 has finished</code></pre>
 <li>Modifying an <b>array or list</b> that multiple threads update or read.</li>
 <li><b>Printing results in a consistent order</b> from multiple threads, to avoid overriding and wrong outputs.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why "short" and why "same order"?</summary><div>
+<p><b>Short.</b> 4 threads each have 10 ms of work, and only 1 ms of it touches the shared counter.</p>
+<ul>
+<li>Lock all 10 ms: they take turns for everything, 4 × 10 = <b>40 ms</b>.</li>
+<li>Lock only the 1 ms: they do the other 9 ms at the same time and queue only for the short part. That is at most 9 + 4 × 1 = <b>13 ms</b>.</li>
+</ul>
+<p><b>Same order.</b> A drawing needs a pen and a ruler. You take the pen, I take the ruler. Now you wait for my ruler and I wait for your pen, and neither of us lets go. If we both always take the pen first, one of us gets both tools and the other waits a little. With two mutexes it is the same.</p>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div>
 <p>Likely essay: <b>"How do you solve a race condition?"</b></p>

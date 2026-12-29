@@ -19,18 +19,20 @@
 <line x1="320" y1="46" x2="378" y2="82" class="s-muted" stroke-width="1.7" marker-end="url(#d46a)"/>
 <line x1="320" y1="134" x2="378" y2="98" class="s-muted" stroke-width="1.7" marker-end="url(#d46a)"/>
 </svg><figcaption>An arrow from X to Y means: Y cannot start until X is finished. Nothing connects the two sorts, so they can run at the same time.</figcaption></figure>
-<p>This drawing is called a <b>DAG</b>, a <b>Directed Acyclic Graph</b>. Take the name word by word:</p>
+<p>This drawing is called a <b>DAG</b>, a <b>Directed Acyclic Graph</b>. In the slides' words, the DAG model is a way to represent the <b>dependencies between tasks</b> in an algorithm. A <b>dependency</b> is just "this task needs that one to finish first".</p>
 <ul>
-<li><b>Graph</b>: boxes joined by lines. A box is called a <b>node</b> and a line is called an <b>edge</b>.</li>
-<li><b>Directed</b>: every edge is an arrow. It has one direction, from "before" to "after".</li>
-<li><b>Acyclic</b>: no cycles. If you follow the arrows you never come back to where you started, because a job cannot wait for itself.</li>
-</ul>
-<p>In the slides' words: the DAG model is a way to represent the <b>dependencies between tasks</b> in an algorithm. A <b>dependency</b> is just "this task needs that one to finish first".</p>
-<ul>
-<li>Each <b>node</b> is a <b>task</b>: splitting, sorting a subarray (a part of the array), or merging two subarrays.</li>
-<li>Each <b>edge</b> is a <b>dependency</b>: you must finish sorting each half before you can merge them.</li>
+<li>Each <b>node</b> (box) is a <b>task</b>: splitting, sorting a subarray (a part of the array), or merging two subarrays.</li>
+<li>Each <b>edge</b> (arrow) is a <b>dependency</b>: you must finish sorting each half before you can merge them.</li>
 <li>Tasks with no dependency on each other are <b>independent</b>, and independent tasks <b>can be executed in parallel</b>. Here: the left half and the right half.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what do "directed", "acyclic" and "graph" mean?</summary><div>
+<p>Think of getting dressed. Socks come before shoes, and trousers come before shoes. The shirt has nothing to do with the trousers, so if somebody helped you, both could happen at the same time. A DAG is a drawing of exactly this: what must happen before what.</p>
+<ul>
+<li><b>Graph</b>: boxes joined by lines. A box is a <b>node</b> and a line is an <b>edge</b>.</li>
+<li><b>Directed</b>: every line is an arrow. It points one way, from "before" to "after".</li>
+<li><b>Acyclic</b>: no circles. If you follow the arrows you never come back to where you started. Otherwise a job would have to wait for itself and could never begin.</li>
+</ul>
+</div></details>
 
 <h3>Bigger arrays: read the DAG level by level <span class="src">p. 33</span></h3>
 <p>A real array is split more than once. Each half is split again, then each quarter, and so on. In the slide's tree, A is the task for the whole array, and its two arrows lead to its halves B and C. Look at one row at a time:</p>
@@ -139,6 +141,11 @@
 <li><b>What can run together:</b> tasks at the <b>same level</b> have <b>no dependency</b> between them, so each can go to its own core.</li>
 <li><b>What must stall:</b> to <b>stall</b> means to stand still and wait. A task stalls until every task with an arrow into it is finished. If the left sort takes 8 time units and the right sort takes 12, the merge cannot start at 8. It stalls until 12.</li>
 </ul>
+<details class="explain"><summary>Explain simply: what does "stall" look like?</summary><div>
+<p>Two friends bring you the two halves of a puzzle. The first one arrives at 8 o'clock, the second at 12. You cannot join the halves at 8, however fast you are. From 8 to 12 you <b>stall</b>: you are ready, but something you need is not finished.</p>
+<p>The merge is you, and the two sorts are the friends. An arrow into a box means "wait for this one". A box with two arrows coming in waits for the <b>later</b> of the two.</p>
+<p>The four sorts in the 4-core picture have no arrows between them. So the scheduler gives each one its own core, and none of them waits for another.</p>
+</div></details>
 
 <h3 data-was="Using the DAG to estimate time Practice">How long will it take? Read it from the DAG <span class="tag">Practice</span></h3>
 <p>The numbers in the figure above are enough to calculate three things:</p>
@@ -147,6 +154,11 @@
 <li><b>Parallel time</b> (enough cores): the tasks of one level run together, and the next level waits for the slowest of them. So <b>take the slowest box of each level and add those</b>. This is the longest chain of waiting from start to end.</li>
 <li><b>Speedup</b>: sequential time ÷ parallel time. It says how many times faster the parallel version is.</li>
 </ul>
+<details class="explain"><summary>Explain simply: why does only the slowest task of a level count?</summary><div>
+<p>You cook dinner with a friend. The rice takes 20 minutes and the salad takes 5. You do them at the same time, and you can serve only when <b>both</b> are ready. So dinner is ready after 20 minutes, not after 25, and not after 5.</p>
+<p>Alone, you would do one after the other: 20 + 5 = 25 minutes. That is the sequential time.</p>
+<p>In a DAG, every level is one such "do these together, then wait for the slowest". Add up those slowest ones and you have the parallel time.</p>
+</div></details>
 <div class="worked"><div class="worked-title">🧮 Worked example: the two DAGs in the figure</div>
 <ol class="steps">
 <li><b>2-core DAG, sequential:</b> split, two sorts, merge. <div class="math-line">$$ 1 + 10 + 10 + 3 = 24 $$</div></li>
@@ -159,16 +171,19 @@
 <div class="lab" data-lab="dagMerge"></div>
 
 <h3 data-was="Benchmarking merge sort: sequential vs parallel p. 37">Is parallel merge sort always faster? No <span class="src">p. 37</span></h3>
-<p>The DAG leaves out one cost: starting a second <b>thread</b> (a second worker inside the program), giving it work and waiting for it also take time. This extra time is the <b>overhead</b>. Suppose it is 50 microseconds:</p>
-<table class="compare"><thead><tr><th>Array</th><th>Sequential</th><th>Parallel, 2 cores</th><th>Winner</th></tr></thead><tbody>
-<tr><td>8 numbers</td><td>1 microsecond</td><td>about 0.5 + 50 = 50.5 microseconds</td><td><b>Sequential</b></td></tr>
-<tr><td>millions of numbers</td><td>2 seconds</td><td>about 1 second + 50 microseconds, plus the final merge</td><td><b>Parallel</b></td></tr>
-</tbody></table>
-<p>The overhead is the same in both rows. It only stops mattering when the work is big. The slides ask you to remember it like this:</p>
+<p>The DAG leaves out one cost. Starting a second <b>thread</b> (a second worker inside the program), giving it work and waiting for it also take time. This extra time is the <b>overhead</b>. It is about the same for a small array and a huge one, so it only stops mattering when the work is big:</p>
 <ul>
 <li>For <b>small problems</b>, parallelism may <b>not</b> outperform sequential code, due to <b>overhead</b>.</li>
 <li>For <b>large problems</b>, parallelism can significantly reduce execution time <b>if the workload is evenly distributed among the threads</b>.</li>
 </ul>
+<details class="explain"><summary>Explain simply: how can two cores be slower than one?</summary><div>
+<p>You want to move one chair to the next room. Calling a moving company takes longer than carrying it yourself. For a whole house, the call is nothing compared with the work, and you are glad you made it.</p>
+<p>The call is the overhead. Say it is 50 microseconds:</p>
+<table class="compare"><thead><tr><th>Array</th><th>Sequential</th><th>Parallel, 2 cores</th><th>Winner</th></tr></thead><tbody>
+<tr><td>8 numbers</td><td>1 microsecond</td><td>about 0.5 + 50 = 50.5 microseconds</td><td><b>Sequential</b></td></tr>
+<tr><td>millions of numbers</td><td>2 seconds</td><td>about 1 second + 50 microseconds, plus the final merge</td><td><b>Parallel</b></td></tr>
+</tbody></table>
+</div></details>
 
 <div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
 <li><b>DAG</b> = Directed Acyclic Graph. It represents the <b>dependencies between tasks</b>. <b>Nodes</b> are tasks, <b>edges</b> are dependencies.</li>
