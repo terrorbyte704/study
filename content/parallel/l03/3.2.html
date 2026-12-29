@@ -1,78 +1,105 @@
-<h3>Why parallel computers? <span class="src">pp. 8–9</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>Parallelism</b> = doing multiple things at a time. The "things" can be <b>instructions, operations, or tasks</b>.</p></div>
-<table class="compare"><thead><tr><th>Goal</th><th>What the slide says</th></tr></thead><tbody>
-<tr><td><b>Main goal: improve performance</b></td><td>Reduce <b>execution time</b> or raise <b>task throughput</b>. The execution time of a program is governed by <b>Amdahl's Law</b> (covered in Lecture 11).</td></tr>
-<tr><td>Reduce power consumption</td><td><b>4N units at frequency F/4</b> consume less power than <b>N units at frequency F</b>.</td></tr>
-<tr><td>Improve cost efficiency &amp; scalability, reduce complexity</td><td>It is <b>harder to design a single unit</b> that performs as well as <b>N simpler units</b>.</td></tr>
-<tr><td>Improve dependability</td><td><b>Redundant execution in space</b> (several units compute the same thing, so one failure can be detected or tolerated).</td></tr>
-</tbody></table>
-<details class="explain"><summary>Explain simply: the slide asks "why?" — why do many slow units use less power?</summary><div>
-<p>Both set-ups do the same amount of work per second: four times as many units, each running at a quarter of the speed.</p>
-<div class="math-line">$$ 4N \times \tfrac{F}{4} = N \times F $$</div>
-<p>But a chip's power does not grow in step with its speed: to run faster, a chip also needs a higher voltage, and power rises with the <b>square</b> of the voltage. So one fast unit pays a big "speed penalty" in power, while many slow units can run at a low voltage. It is like four people walking calmly versus one person sprinting the same total distance: the sprinter burns far more energy.</p></div></details>
-<details class="explain"><summary>Explain simply: the other two goals, lower cost/complexity and dependability</summary><div>
-<p><b>Cost and complexity:</b> designing one super-fast unit is like building one 100-storey tower: every part is special and very hard to get right. Building N simple units is like building many identical houses from one tested plan: easier, cheaper, and you can simply add more later (scalability).</p>
-<p><b>Dependability, "redundant execution in space":</b> let 3 units compute the same result at the same time ("in space" = on different hardware, not by repeating it later). If they answer 42, 42 and 17, the 17 is clearly a fault: the error is detected, and the majority answer 42 can still be used.</p>
-<p><b>In exam words:</b> it is harder to design a single unit that performs as well as N simpler units (cost efficiency, scalability, reduced complexity); dependability is improved by redundant execution in space.</p></div></details>
+<h3 data-was="Parallelism granularity (levels) p. 12">What exactly can run at the same time? <span class="src">pp. 9, 12</span></h3>
+<p><b>Parallelism</b> means <b>doing multiple things at a time</b>. The "things" can be small or big. Look inside a running computer and you find parallelism at three levels:</p>
+<figure class="fig"><svg viewBox="0 0 668 196" width="668" role="img" aria-label="Three levels: bit-level handles all bits of one number in one step; instruction-level runs two independent instructions of one program together; task-level runs separate programs on separate cores">
+<defs><marker id="d32a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs>
+<rect x="2" y="4" width="172" height="186" rx="9" class="f-accent2" opacity=".10"/><rect x="2" y="4" width="172" height="186" rx="9" fill="none" class="s-accent2" stroke-width="1.4"/>
+<text x="88.0" y="26" text-anchor="middle" font-size="14" font-weight="700">Bit-level</text>
+<text x="88.0" y="43" text-anchor="middle" font-size="12" class="t-muted">one operation</text>
+<rect x="192" y="4" width="208" height="186" rx="9" class="f-accent" opacity=".10"/><rect x="192" y="4" width="208" height="186" rx="9" fill="none" class="s-accent" stroke-width="1.4"/>
+<text x="296.0" y="26" text-anchor="middle" font-size="14" font-weight="700">Instruction-level</text>
+<text x="296.0" y="43" text-anchor="middle" font-size="12" class="t-muted">one instruction stream</text>
+<rect x="418" y="4" width="246" height="186" rx="9" class="f-warn" opacity=".10"/><rect x="418" y="4" width="246" height="186" rx="9" fill="none" class="s-warn" stroke-width="1.4"/>
+<text x="541.0" y="26" text-anchor="middle" font-size="14" font-weight="700">Task-level</text>
+<text x="541.0" y="43" text-anchor="middle" font-size="12" class="t-muted">separate instruction streams</text>
+<rect x="16" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="34" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="52" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="70" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="88" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="106" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="124" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="142" y="58" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="16" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="34" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="52" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="70" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="88" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="106" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="124" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="142" y="75" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="16" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="34" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="52" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="70" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="88" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="106" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="124" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="142" y="92" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="16" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="34" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="52" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="70" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="88" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="106" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="124" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<rect x="142" y="109" width="15" height="14" rx="2" class="f-accent2" opacity=".5"/>
+<text x="88" y="146" text-anchor="middle" font-size="12">all bits of a number</text>
+<text x="88" y="162" text-anchor="middle" font-size="12">handled in one step</text>
+<rect x="212" y="60" width="168" height="28" rx="7" class="f-card"/><rect x="212" y="60" width="168" height="28" rx="7" class="f-accent" opacity=".16"/><rect x="212" y="60" width="168" height="28" rx="7" fill="none" class="s-accent" stroke-width="1.6"/><text x="296.0" y="78.2" text-anchor="middle" font-size="12" font-weight="600">a = b + c;</text>
+<rect x="212" y="94" width="168" height="28" rx="7" class="f-card"/><rect x="212" y="94" width="168" height="28" rx="7" class="f-accent" opacity=".16"/><rect x="212" y="94" width="168" height="28" rx="7" fill="none" class="s-accent" stroke-width="1.6"/><text x="296.0" y="112.2" text-anchor="middle" font-size="12" font-weight="600">d = e * f;</text>
+<text x="296" y="146" text-anchor="middle" font-size="12">neither needs the other,</text>
+<text x="296" y="162" text-anchor="middle" font-size="12">so they run together</text>
+<rect x="430" y="60" width="104" height="62" rx="7" class="f-card"/><rect x="430" y="60" width="104" height="62" rx="7" class="f-warn" opacity=".16"/><rect x="430" y="60" width="104" height="62" rx="7" fill="none" class="s-warn" stroke-width="1.6"/><text x="482.0" y="79.2" text-anchor="middle" font-size="12" font-weight="600">core 0</text><text x="482.0" y="95.2" text-anchor="middle" font-size="11">browser</text><text x="482.0" y="111.2" text-anchor="middle" font-size="11">downloads</text>
+<rect x="548" y="60" width="104" height="62" rx="7" class="f-card"/><rect x="548" y="60" width="104" height="62" rx="7" class="f-warn" opacity=".16"/><rect x="548" y="60" width="104" height="62" rx="7" fill="none" class="s-warn" stroke-width="1.6"/><text x="600.0" y="79.2" text-anchor="middle" font-size="12" font-weight="600">core 1</text><text x="600.0" y="95.2" text-anchor="middle" font-size="11">music player</text><text x="600.0" y="111.2" text-anchor="middle" font-size="11">plays</text>
+<text x="541" y="146" text-anchor="middle" font-size="12">each core follows</text>
+<text x="541" y="162" text-anchor="middle" font-size="12">its own list of steps</text>
+</svg><figcaption>What runs together gets bigger from left to right: bits, then instructions, then whole tasks.</figcaption></figure>
+<ul>
+<li><b>Bit-level parallelism:</b> processing <b>multiple bits of data</b> at once. A 64-bit processor adds two 64-bit numbers in one step. An 8-bit processor needs 64 ÷ 8 = 8 pieces for the same addition.</li>
+<li><b>Instruction-level parallelism:</b> executing different instructions from the <b>same instruction stream</b> in parallel. An <b>instruction stream</b> is one list of instructions that is being followed, for example one thread of a program.</li>
+<li><b>Task-level parallelism:</b> executing <b>separate instruction streams</b> in parallel, for example two programs or two threads.</li>
+</ul>
 
-<h3>Task-level parallelism: creating tasks <span class="src">pp. 10, 13</span></h3>
-<p>There are two ways to get tasks to run in parallel (slide p. 13 repeats p. 10):</p>
-<figure class="fig"><svg viewBox="0 0 680 210" width="680" role="img" aria-label="Two ways to create tasks: partition one problem into threads, or run many independent processes">
-<rect x="10" y="10" width="320" height="190" rx="10" class="f-card"/><rect x="10" y="10" width="320" height="190" rx="10" fill="none" class="s-accent" stroke-width="2"/>
-<text x="170" y="32" text-anchor="middle" font-size="13" font-weight="700" class="f-accent">① Partition ONE problem</text>
-<rect x="110" y="44" width="120" height="30" rx="6" fill="none" class="s-line" stroke-width="2"/><text x="170" y="64" text-anchor="middle" font-size="12">single problem</text>
-<line x1="140" y1="74" x2="70" y2="100" class="s-line" stroke-width="1.6"/><line x1="170" y1="74" x2="170" y2="100" class="s-line" stroke-width="1.6"/><line x1="200" y1="74" x2="270" y2="100" class="s-line" stroke-width="1.6"/>
-<rect x="35" y="100" width="70" height="26" rx="5" fill="none" class="s-accent" stroke-width="1.6"/><text x="70" y="118" text-anchor="middle" font-size="11">thread 1</text>
-<rect x="135" y="100" width="70" height="26" rx="5" fill="none" class="s-accent" stroke-width="1.6"/><text x="170" y="118" text-anchor="middle" font-size="11">thread 2</text>
-<rect x="235" y="100" width="70" height="26" rx="5" fill="none" class="s-accent" stroke-width="1.6"/><text x="270" y="118" text-anchor="middle" font-size="11">thread 3</text>
-<text x="170" y="150" text-anchor="middle" font-size="11">Explicit: parallel programming</text>
-<text x="170" y="166" text-anchor="middle" font-size="11">Implicit: thread-level speculation</text>
-<text x="170" y="188" text-anchor="middle" font-size="11" class="f-accent">✔ speeds up the single task</text>
-<rect x="350" y="10" width="320" height="190" rx="10" class="f-card"/><rect x="350" y="10" width="320" height="190" rx="10" fill="none" class="s-accent2" stroke-width="2"/>
-<text x="510" y="32" text-anchor="middle" font-size="13" font-weight="700" class="f-accent2">② Run MANY independent tasks</text>
-<rect x="375" y="52" width="80" height="26" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="415" y="70" text-anchor="middle" font-size="11">process A</text>
-<rect x="470" y="52" width="80" height="26" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="510" y="70" text-anchor="middle" font-size="11">process B</text>
-<rect x="565" y="52" width="80" height="26" rx="5" fill="none" class="s-accent2" stroke-width="1.6"/><text x="605" y="70" text-anchor="middle" font-size="11">process C</text>
-<text x="510" y="110" text-anchor="middle" font-size="11">batch simulations, different users,</text>
-<text x="510" y="126" text-anchor="middle" font-size="11">cloud computing workloads</text>
-<text x="510" y="188" text-anchor="middle" font-size="11" class="f-hot">✘ does NOT speed up a single task</text>
-</svg><figcaption>Slide p. 10: partition a problem into related threads, or run many independent processes together.</figcaption></figure>
-<table class="compare"><thead><tr><th>Approach</th><th>How</th><th>Easy when…</th><th>Hard / limitation</th></tr></thead><tbody>
-<tr><td rowspan="2"><b>Partition a single problem</b> into multiple <b>related</b> tasks (threads)</td><td><b>Explicitly</b>: parallel programming</td><td>Tasks are natural in the problem, e.g. <b>web/database queries</b></td><td>Difficult when natural task boundaries are unclear</td></tr>
-<tr><td><b>Transparently/implicitly</b>: <b>thread-level speculation</b></td><td colspan="2">Partition a single thread <b>speculatively</b> (hardware/compiler guesses which parts are independent)</td></tr>
-<tr><td><b>Run many independent tasks</b> (processes) together</td><td>Just run them side by side</td><td>There are many processes: batch simulations, different users, cloud workloads</td><td><b>Does not improve the performance of a single task</b></td></tr>
+<h3 data-was="Types of parallelism and how to exploit them p. 11">Three types of parallelism and the hardware that uses them <span class="src">p. 11</span></h3>
+<p>The slides also ask: how does the computer <b>exploit</b> (make use of) each type? The exam likes to ask which technique belongs to which type, so here is what each technique does.</p>
+<p><b>Instruction-level parallelism (ILP):</b> different instructions within one stream are executed in parallel. The slide names four techniques:</p>
+<ul>
+<li><b>Pipelining:</b> start the next instruction before the previous one is completely finished.</li>
+<li><b>Out-of-order execution:</b> if an instruction is still waiting for its data, let a later one that is ready go first.</li>
+<li><b>Speculative execution:</b> guess what will be needed next (for example, which way an <code>if</code> will go), and start on it early. A wrong guess is thrown away.</li>
+<li><b>VLIW</b> (Very Long Instruction Word): several independent instructions are packed into one long instruction and executed together.</li>
+</ul>
+<p><b>Data parallelism:</b> the <b>same</b> operation is done on different <b>pieces of data</b> in parallel. Adding 1 to eight numbers can be one step instead of eight. This is called <b>SIMD</b> (Single Instruction, Multiple Data), and its two forms are <b>vector processing</b> and <b>array processing</b>.</p>
+<p><b>Task-level parallelism:</b> different tasks or threads are executed in parallel. It is exploited by <b>multithreading</b> (several threads at the same time) and <b>multiprocessing</b> (several processors at the same time).</p>
+<table class="compare"><thead><tr><th>Type</th><th>What runs in parallel</th><th>Techniques</th></tr></thead><tbody>
+<tr><td>Instruction-level</td><td>instructions within one stream</td><td>pipelining, out-of-order execution, speculative execution, VLIW</td></tr>
+<tr><td>Data</td><td>pieces of data</td><td>SIMD: vector processing, array processing</td></tr>
+<tr><td>Task-level</td><td>tasks / threads</td><td>multithreading, multiprocessing</td></tr>
 </tbody></table>
-<details class="explain"><summary>Explain simply: "thread-level speculation"</summary><div>
-<p>"Speculation" means guessing ahead. The system takes one ordinary sequential program and <b>guesses</b> that two parts of it don't depend on each other, so it runs them at the same time. If the guess turns out wrong, it throws away the wrong work and redoes it. The programmer didn't write any parallel code: the splitting happened behind the scenes, which is why it is called implicit or transparent.</p></div></details>
 
-<h3>Types of parallelism and how to exploit them <span class="src">p. 11</span></h3>
-<table class="compare"><thead><tr><th>Type</th><th>What runs in parallel</th><th>How it is exploited</th></tr></thead><tbody>
-<tr><td><b>Instruction-Level Parallelism (ILP)</b></td><td>Different <b>instructions within a stream</b></td><td>Pipelining, out-of-order execution, speculative execution, VLIW</td></tr>
-<tr><td><b>Data Parallelism</b></td><td>Different <b>pieces of data</b> operated on in parallel</td><td><b>SIMD</b>: vector processing, array processing</td></tr>
-<tr><td><b>Task-Level Parallelism</b></td><td>Different <b>tasks/threads</b></td><td><b>Multithreading</b>, <b>multiprocessing</b></td></tr>
-</tbody></table>
-<details class="explain"><summary>Explain simply: the three types with a kitchen</summary><div>
-<ul><li><b>Instruction-level:</b> one cook overlaps the steps of a single recipe (chops onions while the water boils).</li>
-<li><b>Data:</b> the <b>same</b> action on many items at once: one machine peels 8 potatoes in one go (SIMD = Single Instruction, Multiple Data).</li>
-<li><b>Task:</b> different cooks prepare <b>different dishes</b> at the same time (threads or processes).</li></ul></div></details>
+<h3 data-was="Task-level parallelism: creating tasks pp. 10, 13">Where do the tasks come from? <span class="src">pp. 10, 13</span></h3>
+<p>To use task-level parallelism you first need tasks. There are two ways to get them.</p>
+<p><b>Way 1: partition a single problem into multiple related tasks (threads).</b> One big job is cut up, so this one job can finish sooner. The cutting is done in one of two ways:</p>
+<ul>
+<li><b>Explicitly</b>, by <b>parallel programming</b>: you, the programmer, write the threads. This is easy when the tasks are natural in the problem. A website that gets 1,000 <b>web or database queries</b> already has 1,000 separate tasks. It is difficult when the natural task boundaries are unclear, so you cannot see where to cut.</li>
+<li><b>Transparently (implicitly)</b>, by <b>thread-level speculation</b>: you write a normal program with one thread, and the system splits it <b>speculatively</b>. It guesses that two parts do not need each other and runs them at the same time. If the guess was wrong, that work must be redone.</li>
+</ul>
+<p><b>Way 2: run many independent tasks (processes) together.</b> A <b>process</b> is a running program. Nothing has to be cut, because the programs have nothing to do with each other. This is easy when there are many processes, such as <b>batch simulations</b> (many simulations started together), <b>different users</b>, or <b>cloud computing workloads</b>.</p>
+<p>But way 2 has a limit. Run 8 simulations of 1 hour each on 8 cores. After 1 hour all 8 are finished, instead of after 8 hours. Still, each one took its full hour. Way 2 <b>does not improve the performance of a single task</b>.</p>
 
-<h3>Parallelism granularity (levels) <span class="src">p. 12</span></h3>
-<p>Parallelism can be implemented at various levels, from smallest to largest:</p>
-<div class="grid">
-<div class="tile"><h4>Bit-level</h4><p>Processing <b>multiple bits of data</b> at once (e.g. a 64-bit adder adds 64 bits in one step).</p></div>
-<div class="tile"><h4>Instruction-level</h4><p>Executing different instructions <b>from the same instruction stream</b> in parallel.</p></div>
-<div class="tile"><h4>Task-level</h4><p>Executing <b>separate instruction streams</b> in parallel.</p></div>
-</div>
-<details class="explain"><summary>Explain simply: bit-level, instruction-level and task-level with real examples</summary><div>
-<table class="compare"><thead><tr><th>Level</th><th>Example</th></tr></thead><tbody>
-<tr><td>Bit-level</td><td>Adding two 64-bit numbers. A 64-bit adder handles all 64 bits in one step; an 8-bit processor would need 64 ÷ 8 = 8 pieces.</td></tr>
-<tr><td>Instruction-level</td><td>Inside <b>one</b> program: <code>a = b + c;</code> and <code>d = e * f;</code> don't depend on each other, so the core can run them at the same time.</td></tr>
-<tr><td>Task-level</td><td><b>Separate</b> programs or threads: a browser downloading a file on one core while a music player plays a song on another.</td></tr>
-</tbody></table>
-<p>From small to large: bits inside one operation → instructions inside one stream → whole separate streams.</p>
-<p><b>In exam words:</b> bit-level = processing multiple bits of data at once; instruction-level = executing different instructions from the same instruction stream in parallel; task-level = executing separate instruction streams in parallel.</p></div></details>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Instruction-level = <b>same</b> stream; task-level = <b>separate</b> streams. Swapping these is the classic trap.</li>
-<li>SIMD/vector processing belongs to <b>data</b> parallelism, not task parallelism.</li>
-<li>Running many independent processes raises throughput but <b>does not speed up one single task</b>.</li></ul></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect MCQs matching a technique to its type (pipelining/VLIW → ILP; vector/array processing → data; multithreading → task), "which level executes separate instruction streams?" → task-level, and T/F on the power goal (4N units at F/4 use less power than N at F).</p></div>
+<h3 data-was="Why parallel computers? pp. 8–9">Why build parallel computers at all? Four goals <span class="src">pp. 8–9</span></h3>
+<p><b>Main goal: improve performance.</b> This can mean a shorter <b>execution time</b> (one job finishes sooner, way 1) or a higher <b>task throughput</b> (more jobs finish per hour, way 2). How short the execution time of a program can get is governed by <b>Amdahl's Law</b>, which is Lecture 11.</p>
+<p>The other goals:</p>
+<ul>
+<li><b>Reduce power consumption.</b> <b>4N units at frequency F/4 consume less power than N units at frequency F.</b> Take 2 cores at 4 GHz, or 8 cores at 1 GHz. Both offer 8 billion steps per second. But a slow core can run at a lower voltage, and power depends on the <b>square</b> of the voltage: half the voltage needs only a quarter of the power. So many slow units are cheaper to run than a few fast ones.</li>
+<li><b>Improve cost efficiency and scalability, reduce complexity.</b> It is harder to design one single unit that performs as well as N simpler units. With simple units you design one and copy it, and you can add more later.</li>
+<li><b>Improve dependability</b> (you can rely on the result). Let three units calculate the same thing. If they answer 42, 42 and 17, you know that one of them has a fault, and you can still use 42. This is called <b>redundant execution in space</b>: redundant means done more than once, and "in space" means on different hardware.</li>
+</ul>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>Which type?</b> Pipelining, out-of-order, speculative, VLIW: instruction-level. Vector and array processing (SIMD): data. Multithreading and multiprocessing: task-level.</li>
+<li><b>"List the goals of parallel computers":</b> performance is the main goal (execution time or task throughput). Then power (4N units at F/4 use less than N at F), cost efficiency, scalability and less complexity (N simple units), and dependability (redundant execution in space).</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>Instruction-level is <b>one</b> stream. Task-level is <b>separate</b> streams.</li>
+<li><b>Speculative execution</b> guesses inside a core (instruction-level). <b>Thread-level speculation</b> splits one thread into tasks. The second one is implicit: the programmer writes no parallel code.</li></ul></div>

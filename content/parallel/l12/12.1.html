@@ -1,115 +1,98 @@
-<h3>What is FLOPS? <span class="src">pp. 2–3</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div><p><b>FLOPS</b> (floating point operations per second) is a measure of computer performance used in scientific computing that needs floating-point calculations. It measures the <b>raw arithmetic performance</b> of a system: the number of floating-point operations executed per second.</p></div>
-<details class="explain"><summary>Explain simply: what is a "floating point operation"?</summary><div>
-<p>A floating-point number is a number with a decimal part, like 3.14 or 0.0021. One <b>operation</b> is one add, subtract, multiply or divide on such numbers. FLOPS simply counts how many of these little sums a machine can finish in one second — like counting how many sums a student can do on a worksheet per minute.</p>
-</div></details>
+<h3 data-was="How to calculate peak FLOPS p. 16|What is FLOPS? pp. 2–3">How many calculations can a computer do per second? <span class="src">pp. 2–3, 16</span></h3>
+<p>Scientific programs mostly calculate with <b>floating-point numbers</b>, which are numbers with a decimal part, such as 3.14. One addition or one multiplication of two such numbers is one <b>floating-point operation</b>. Let us count how many of them a machine can do in one second. This is the slide's machine:</p>
+<ul>
+<li>It has 2 <b>sockets</b> (places with a processor chip).</li>
+<li>Each chip has 8 <b>cores</b>. That makes 2 × 8 = 16 cores.</li>
+<li>Each core can do 8 operations in one <b>clock cycle</b> (one tick of the processor's clock). That makes 16 × 8 = 128 operations per tick.</li>
+<li>The clock runs at 3 GHz, which means 3 billion ticks per second. That makes 128 × 3 billion = <b>384 billion</b> operations per second.</li>
+</ul>
+<p>"Floating-point operations per second" is shortened to <b>FLOPS</b>. It measures the <b>raw arithmetic performance</b> of a system. So this machine reaches 384 billion FLOPS, written <b>384 GFLOPS</b>. This is the <b>theoretical peak</b>: the highest speed possible, when every core is busy in every tick. As a formula:</p>
+<div class="formula">$$ \text{Peak FLOPS} = \text{Sockets} \times \text{Cores per socket} \times \text{Clock cycles/sec} \times \text{FLOPs per cycle} $$</div>
+<table class="symbols"><thead><tr><th>Part</th><th>Slide example</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Sockets</td><td>2</td><td>Number of CPU sockets available</td></tr>
+<tr><td>Cores per socket</td><td>8</td><td>Total cores in each CPU socket</td></tr>
+<tr><td>Clock cycles/sec</td><td>3,000,000,000</td><td>How fast the cores operate. Usually given in GHz, billions of cycles per second</td></tr>
+<tr><td>FLOPs per cycle</td><td>8</td><td>Floating-point operations each core can do in one cycle</td></tr>
+</tbody></table>
+<div class="math-line">$$ 2 \times 8 \times 3{,}000{,}000{,}000 \times 8 = 384{,}000{,}000{,}000 = 384\ \text{GFLOPS} $$</div>
+<p>The number of cores and the clock speed are easy to find. The <b>FLOPs per cycle</b> depend on the CPU architecture (the design of the processor). Around 8 is common for SandyBridge and IvyBridge processors, but always check with the manufacturer, because it changes the result a lot.</p>
+<div class="lab" data-lab="peakFlops"></div>
 
-<h3>Computational efficiency $F_c$ <span class="src">pp. 3–4</span></h3>
+<h3 data-was="The FLOPS unit ladder pp. 5, 21">Giga, tera, peta, exa <span class="src">pp. 5, 21</span></h3>
+<p>Big machines need bigger units. Each step is <b>1,000 times</b> larger than the one before. The last column shows how long you would need for the same work if you did one calculation every second:</p>
+<table class="compare"><thead><tr><th>Unit</th><th>Operations per second</th><th>Same as</th><th>You would need</th></tr></thead><tbody>
+<tr><td>1 GigaFLOPS (GFLOPS)</td><td>one billion, $10^{9}$</td><td></td><td>31.69 years</td></tr>
+<tr><td>1 TeraFLOPS (TFLOPS)</td><td>one trillion, $10^{12}$</td><td>1,000 GFLOPS</td><td>31,688.77 years</td></tr>
+<tr><td>1 PetaFLOPS (PFLOPS)</td><td>one quadrillion, $10^{15}$</td><td>1,000 TFLOPS</td><td>31,688,765 years</td></tr>
+<tr><td>1 ExaFLOPS (EFLOPS)</td><td>one quintillion, $10^{18}$</td><td>1,000 PFLOPS</td><td>31,688,765,000 years</td></tr>
+</tbody></table>
+
+<h3 data-was="Computational efficiency $F_c$ pp. 3–4|computational efficiency fcf cfc pp 3 4">How much of that speed does your program use? <span class="src">pp. 3–4</span></h3>
+<p>A supercomputer has a peak of 1 petaFLOPS, which is 1,000 teraFLOPS. You run your program on it and measure only 500 teraFLOPS. So you use 500 / 1000 = 0.5, or half of what the machine could do. This share is called the <b>computational efficiency</b>:</p>
 <div class="formula">$$ F_c = \frac{F_e}{F_h} $$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$F_h$</td><td>scalar (FLOPS)</td><td><b>Peak</b> floating-point performance of the <b>hardware</b> (maximum theoretical performance).</td></tr>
-<tr><td>$F_e$</td><td>scalar (FLOPS)</td><td><b>Measured</b> floating-point performance of the <b>algorithm</b> being implemented.</td></tr>
-<tr><td>$F_c$</td><td>ratio, 0 to 1</td><td><b>Computational efficiency</b> relative to the hardware.</td></tr>
+<tr><td>$F_e$</td><td>FLOPS</td><td>The <b>measured</b> performance of the algorithm being implemented</td></tr>
+<tr><td>$F_h$</td><td>FLOPS</td><td>The <b>peak</b> performance of the <b>h</b>ardware (maximum theoretical performance)</td></tr>
+<tr><td>$F_c$</td><td>0 to 1</td><td>Computational efficiency relative to the hardware</td></tr>
 </tbody></table>
-<div class="grid">
-<div class="tile"><h4>$F_c = 1$</h4><p><b>Maximum hardware utilization</b> — the ideal scenario for numerical computations.</p></div>
-<div class="tile"><h4>$F_c &lt; 1$</h4><p>Some <b>performance overhead or inefficiency</b> in computation → room for optimization in the algorithm or system configuration.</p></div>
-<div class="tile"><h4>$F_c$ near 0</h4><p>The program uses almost none of the hardware (e.g. the Python triple loop in 12.2 reaches only about 0.00075% of peak).</p></div>
-</div>
-<details class="explain"><summary>Explain simply: why can't the efficiency be bigger than 1?</summary><div>
-<p>The peak is the absolute speed limit of the hardware, like the top speed printed on a car's speedometer. A real program (the measured speed) can drive at that limit at best, never above it. So measured ÷ peak is at most 1 (100%).</p>
-</div></details>
-<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 4): supercomputer efficiency</div>
-<ol class="steps"><li><b>Given:</b> peak $F_h = 1$ petaFLOPS $= 10^{15}$ FLOPS; measured $F_e = 500$ teraFLOPS $= 5\times 10^{14}$ FLOPS.</li>
-<li><b>Formula:</b> $F_c = F_e / F_h$.</li>
-<li><b>Substitute:</b><div class="math-line">$$ F_c = \frac{5\times 10^{14}}{10^{15}} $$</div></li>
-<li><b>Compute:</b> $F_c = 0.5$.</li></ol>
-<div class="verdict">Answer: $F_c = 0.5$ → the algorithm runs at <b>50% efficiency</b>, using half of the hardware's potential.</div></div>
+<div class="worked"><div class="worked-title">🧮 The slide's example, written out</div>
+<ol class="steps">
+<li><b>Given:</b> $F_h = 10^{15}$ FLOPS (1 petaFLOPS), $F_e = 5 \times 10^{14}$ FLOPS (500 teraFLOPS).</li>
+<li><b>Substitute:</b> <div class="math-line">$$ F_c = \frac{5 \times 10^{14}}{10^{15}} = 0.5 $$</div></li>
+</ol>
+<div class="verdict">Answer: the algorithm runs at 50% efficiency and uses half of the hardware's potential performance.</div></div>
+<ul>
+<li>$F_c = 1$ means <b>maximum hardware utilization</b>, the ideal case. A program can never go above the peak, so $F_c$ is never more than 1.</li>
+<li>$F_c$ below 1 means there is some <b>performance overhead or inefficiency</b>, so there is room to optimise the algorithm or the system configuration.</li>
+</ul>
 <div class="lab" data-lab="fcEff"></div>
 
-<h3>The FLOPS unit ladder <span class="src">pp. 5, 21</span></h3>
-<table class="compare"><thead><tr><th>Unit</th><th>Operations per second</th><th>Equals</th><th>One calculation per second would take…</th></tr></thead><tbody>
-<tr><td><b>GigaFLOPS</b> (GFLOPS)</td><td>one billion, $10^{9}$</td><td>—</td><td>31.69 years</td></tr>
-<tr><td><b>TeraFLOPS</b> (TFLOPS)</td><td>one trillion, $10^{12}$</td><td>1,000 GFLOPS</td><td>31,688.77 years</td></tr>
-<tr><td><b>PetaFLOPS</b> (PFLOPS)</td><td>one quadrillion, $10^{15}$</td><td>1,000 TFLOPS</td><td>31,688,765 years</td></tr>
-<tr><td><b>ExaFLOPS</b> (EFLOPS)</td><td>one quintillion, $10^{18}$</td><td>1,000 PFLOPS</td><td>31,688,765,000 years</td></tr>
-</tbody></table>
-<details class="explain"><summary>Explain simply: where does "31.69 years" come from?</summary><div>
-<p>A year has about 31.56 million seconds. If you do one sum per second, a billion sums take a billion seconds:</p>
-<div class="math-line">$$ \frac{10^{9}\ \text{s}}{365.25 \times 86400\ \text{s/year}} \approx 31.69\ \text{years} $$</div>
-<p>Each step up the ladder multiplies by 1,000, so the years also multiply by 1,000.</p>
-</div></details>
-
-<h3>The exascale race <span class="src">pp. 5–6</span></h3>
+<h3 data-was="The exascale race pp. 5–6">The race to exascale <span class="src">pp. 5–6</span></h3>
+<p>For years the big goal was a machine that reaches 1 exaFLOPS. It was expected to happen with the help of GPU-based hardware. Two names matter, and they are easy to confuse:</p>
 <ul>
-<li>There was high enthusiasm to reach the <b>Exaflops scale</b> for the first time, expected with the help of <b>GPU-based hardware</b>; a race to deploy the first U.S. supercomputer to break the exaFLOP barrier.</li>
-<li><b>Milestone (Nov. 14, 2022):</b> the US developed the world's first "true" exascale supercomputer, honoring a pledge made by President Obama almost seven years earlier (<a href="https://www.sciencealert.com/obama-pledges-us-will-build-exascale-supercomputers-within-10-years">ScienceAlert</a>).</li>
-<li><b>Frontier</b> (<a href="https://www.olcf.ornl.gov/frontier/">OLCF</a>): built at <b>Oak Ridge National Laboratory</b>, Tennessee; reached <b>1.1 exaFLOPS</b>; marks a new era in computational capability.</li>
-<li>Technically the exascale barrier was first broken in <b>2020</b> by the distributed project <b>Folding@home</b>, which relied on many home computers (<a href="https://www.sciencealert.com/so-many-people-are-running-folding-home-that-it-s-created-the-world-s-biggest-supercomputer">ScienceAlert</a>). <b>Frontier is the first standalone machine</b> to achieve it.</li>
+<li><b>Folding@home</b> broke the exascale barrier first, in <b>2020</b>. But it is a <b>distributed</b> project: very many home computers working together over the internet (<a href="https://www.sciencealert.com/so-many-people-are-running-folding-home-that-it-s-created-the-world-s-biggest-supercomputer">ScienceAlert</a>).</li>
+<li><b>Frontier</b> is the first <b>standalone</b> machine (one supercomputer in one place) to do it. It was built at <b>Oak Ridge National Laboratory</b> in Tennessee and reached <b>1.1 exaFLOPS</b> (milestone of 14 November 2022, <a href="https://www.olcf.ornl.gov/frontier/">OLCF</a>). It fulfilled a pledge that President Obama had made almost seven years before (<a href="https://www.sciencealert.com/obama-pledges-us-will-build-exascale-supercomputers-within-10-years">ScienceAlert</a>).</li>
 </ul>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>"The first exascale ever was Frontier" is a T/F trap: Folding@home reached exascale first (2020) but as a <i>distributed</i> project; Frontier (2022) is the first <i>standalone</i> exascale machine.</li></ul></div>
 
-<details class="explain"><summary>Explain simply: distributed (Folding@home) vs standalone (Frontier)</summary><div>
-<p><b>Distributed:</b> millions of volunteers let their home computers work on pieces of one big problem over the internet, like a whole city each solving one page of a giant puzzle at home and mailing it in. Together they passed $10^{18}$ operations per second in 2020.</p>
-<p><b>Standalone:</b> one machine in one building (Frontier, Oak Ridge, 2022) that alone reaches 1.1 exaFLOPS, like one huge team in one hall.</p>
-<p>So both statements are true: Folding@home broke the exascale barrier first, Frontier is the first <b>single machine</b> to do it.</p>
-<p><b>In exam words:</b> exascale = $10^{18}$ FLOPS; first reached by the distributed Folding@home project (2020); Frontier is the first standalone exascale supercomputer (1.1 exaFLOPS).</p></div></details>
-<h3>Top-500 trends <span class="src">pp. 7, 12–13, 15</span></h3>
-<p>The <a href="http://www.top500.org/">top-500 list</a> tracks the fastest computer (#1), the 500th fastest (#500) and the <b>sum</b> of all 500. All three curves rise in a straight line on a <b>logarithmic</b> y-axis (GFLOPS), i.e. <b>exponential growth</b> (see <a href="https://en.wikipedia.org/wiki/FLOPS">FLOPS</a>).</p>
-<figure class="fig"><img src="img/top500-nov2022.jpg" alt="Top500 Performance Development chart, November 2022: logarithmic y-axis from 100 MFlop/s to 10 EFlop/s, years 1993 to 2022; three dotted series all rising almost in straight lines: Sum on top (about 1 TFlop/s in 1993 to about 5 EFlop/s), number 1 in the middle (about 60 GFlop/s to about 1 EFlop/s) and number 500 at the bottom (about 0.4 GFlop/s to about 2 PFlop/s)"><figcaption>Top-500 performance development (Nov 2022, p. 15). Straight lines on a log axis = exponential growth, driven by <b>massive parallelism</b> while single-CPU performance stagnates.</figcaption></figure>
-<details class="explain"><summary>Explain simply: how to read a logarithmic axis</summary><div>
-<p>On a normal axis each grid step <b>adds</b> the same amount (0, 10, 20, 30). On a logarithmic axis each grid step <b>multiplies</b> by the same amount (1, 10, 100, 1000…). That lets one picture show both 100 MFLOPS and 10 EFLOPS.</p>
-<pre><code>normal axis:      0 ─ 10 ─ 20 ─ 30       (+10 per step)
-logarithmic axis: 1 ─ 10 ─ 100 ─ 1000    (×10 per step)</code></pre>
-<p>So a <b>straight</b> rising line on a log axis means "multiplied by the same factor every year": exponential growth. Read the chart by following one line (e.g. #1) from left (1993) to right (2022) and counting how many ×10 steps it climbs.</p>
-<p><b>In exam words:</b> top-500 performance (#1, #500 and sum) grows exponentially, driven by <b>massive parallelism</b>.</p></div></details>
-
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely MCQ/T-F: "What keeps top-500 performance growing exponentially although single-CPU speed stagnates?" → <b>massive parallelism</b>. Also know the unit ladder (exa = $10^{18}$ = 1,000 peta).</p></div>
-
-<h3>The quest for higher performance: top systems over time <span class="src">pp. 8–11, 14</span></h3>
-<table class="compare"><thead><tr><th>Year</th><th>#1</th><th>#2</th><th>#3</th></tr></thead><tbody>
-<tr><td><b>2005</b> (IEEE Spectrum)</td><td>IBM <b>Blue Gene/L</b>, LLNL California — material science, nuclear stockpile sim; 32,768 procs, 8 TB, 28 TB disk; Linux + custom OS; <b>71 TFLOPS</b>, USD 100 M; dual-proc Power-PC chips (10–15 W); full system 130k procs, 360 TFLOPS (est.)</td><td>SGI <b>Columbia</b>, NASA Ames — aerospace/space sim, climate; 10,240 procs, 20 TB, 440 TB disk; Linux; 52 TFLOPS, USD 50 M; 20× Altix (512 Itanium2) linked by Infiniband</td><td>NEC <b>Earth Simulator</b>, Yokohama — atmospheric, oceanic, earth sciences; 5,120 procs, 10 TB, 700 TB disk; Unix; 36 TFLOPS, USD 400 M?; custom vector microprocessors; volume = 50× IBM, power = 14× IBM; led top500 for 2.5 years</td></tr>
-<tr><td><b>June 2008</b></td><td>IBM <b>Roadrunner</b>, LANL New Mexico — nuclear stockpile; 122,400 procs, 98 TB; Red Hat Linux; <b>1.38 PFLOPS</b>, USD 130M; PowerXCell 8i + AMD Opteron (hybrid); 2.35 MW</td><td>IBM Blue Gene/L, LLNL — 212,992 procs, 74 TB, 2 PB disk; 0.596 PFLOPS, USD 100M; PowerPC 440 700 MHz; 1.60 MW</td><td>Sun Blade X6420, U Texas Austin — 62,976 procs, 126 TB; Linux; 0.504 PFLOPS; AMD Opteron quad core 2 GHz; 2.00 MW (actually 4th; 3rd was another Blue Gene at 0.557 PFLOPS)</td></tr>
-<tr><td><b>Nov 2012</b> (max/peak)</td><td>Cray <b>Titan</b>, ORNL Tennessee — 560,640 cores, 710 TB; AMD Opteron 16-core + NVIDIA K20x; <b>17.6/27.1 PFLOPS</b>; 8.2 MW</td><td>IBM <b>Sequoia</b> (Blue Gene/Q), LLNL — 1,572,864 cores; 16.3/20.1 PFLOPS; 7.9 MW</td><td>Fujitsu <b>K Computer</b>, RIKEN Japan — 705,024 cores; SPARC64 VIIIfx; Tofu interconnect; 10.5/11.3 PFLOPS; 12.7 MW</td></tr>
-<tr><td><b>2020</b></td><td><b>Fugaku</b> (Japan) — 442,010 TFLOPS</td><td>Summit (USA) — 148,600 TFLOPS</td><td>Sierra (USA) — 94,640 TFLOPS; then Sunway TaihuLight, Selene, Tianhe-2A</td></tr>
+<h3 data-was="Top-500 trends pp. 7, 12–13, 15|The quest for higher performance: top systems over time pp. 8–11, 14">How supercomputers became so fast <span class="src">pp. 7–15</span></h3>
+<p>The <a href="http://www.top500.org/">top-500 list</a> ranks the 500 fastest computers in the world. Look at the number one over the years, and compare the third and fourth columns:</p>
+<table class="data"><thead><tr><th>Year</th><th>Number 1</th><th>Processors or cores</th><th>Speed</th></tr></thead><tbody>
+<tr><td>2005</td><td>IBM Blue Gene/L (USA)</td><td>32,768</td><td>71 TFLOPS</td></tr>
+<tr><td>2008</td><td>IBM Roadrunner (USA)</td><td>122,400</td><td>1.38 PFLOPS</td></tr>
+<tr><td>2012</td><td>Cray Titan (USA)</td><td>560,640</td><td>17.6 PFLOPS</td></tr>
+<tr><td>2020</td><td>Fugaku (Japan)</td><td>7,630,848</td><td>442 PFLOPS</td></tr>
+<tr><td>2022</td><td>Frontier (USA)</td><td>8,730,112</td><td>1,102 PFLOPS = 1.1 EFLOPS</td></tr>
 </tbody></table>
-<h4>November 2022 ranking (p. 14)</h4>
+<p>A single CPU hardly gets faster any more (the slides say single-CPU performance is <b>stagnating</b>). The total still grows because the machines use more and more processors, today <b>millions of cores</b>. In the slide's words: <b>massive parallelism accounts for the continued exponential growth</b> of total performance.</p>
+<p>The chart shows the same thing for the fastest computer (#1), the 500th fastest (#500) and the <b>sum</b> of all 500. Before you read it, look at the left axis: each step is not "plus 10" but "<b>times 10</b>". This is called a <b>logarithmic axis</b>. A straight rising line on such an axis means growth by the same factor every year, which is exponential growth.</p>
+<figure class="fig"><img src="img/top500-nov2022.jpg" alt="Top500 performance development, 1993 to 2022, logarithmic axis: three almost straight rising series for the sum, number 1 and number 500"><figcaption>Top-500 performance development, November 2022 (p. 15).</figcaption></figure>
+<p>This is the top of the November 2022 list. <b>Rpeak</b> is the theoretical peak, like $F_h$. <b>Rmax</b> is the highest speed that was really measured, like $F_e$. (PFlop/s means petaFLOPS; more about the unit <a href="https://en.wikipedia.org/wiki/FLOPS">FLOPS</a>.)</p>
 <table class="data"><thead><tr><th>Rank</th><th>System (site, country)</th><th>Cores</th><th>Rmax (PFlop/s)</th><th>Rpeak (PFlop/s)</th><th>Power (kW)</th></tr></thead><tbody>
-<tr><td>1</td><td><b>Frontier</b> – HPE Cray EX235a, AMD EPYC + Instinct MI250X (ORNL, USA)</td><td>8,730,112</td><td>1,102.00</td><td>1,685.65</td><td>21,100</td></tr>
-<tr><td>2</td><td><b>Fugaku</b> – A64FX 48C, Tofu D (RIKEN, Japan)</td><td>7,630,848</td><td>442.01</td><td>537.21</td><td>29,899</td></tr>
-<tr><td>3</td><td><b>LUMI</b> – HPE Cray EX235a (EuroHPC/CSC, Finland)</td><td>2,220,288</td><td>309.10</td><td>428.70</td><td>6,016</td></tr>
-<tr><td>4</td><td><b>Leonardo</b> – BullSequana XH2000, NVIDIA A100 (EuroHPC/CINECA, Italy)</td><td>1,463,616</td><td>174.70</td><td>255.75</td><td>5,610</td></tr>
-<tr><td>5</td><td><b>Summit</b> – IBM AC922, NVIDIA Volta (ORNL, USA)</td><td>2,414,592</td><td>148.60</td><td>200.79</td><td>10,096</td></tr>
-<tr><td>6</td><td><b>Sierra</b> – IBM AC922 (LLNL, USA)</td><td>1,572,480</td><td>94.64</td><td>125.71</td><td>7,438</td></tr>
+<tr><td>1</td><td><b>Frontier</b>, HPE Cray EX235a, AMD EPYC + Instinct MI250X (ORNL, USA)</td><td>8,730,112</td><td>1,102.00</td><td>1,685.65</td><td>21,100</td></tr>
+<tr><td>2</td><td><b>Fugaku</b>, A64FX 48C, Tofu D (RIKEN, Japan)</td><td>7,630,848</td><td>442.01</td><td>537.21</td><td>29,899</td></tr>
+<tr><td>3</td><td><b>LUMI</b>, HPE Cray EX235a (EuroHPC/CSC, Finland)</td><td>2,220,288</td><td>309.10</td><td>428.70</td><td>6,016</td></tr>
+<tr><td>4</td><td><b>Leonardo</b>, BullSequana XH2000, NVIDIA A100 (EuroHPC/CINECA, Italy)</td><td>1,463,616</td><td>174.70</td><td>255.75</td><td>5,610</td></tr>
+<tr><td>5</td><td><b>Summit</b>, IBM AC922, NVIDIA Volta (ORNL, USA)</td><td>2,414,592</td><td>148.60</td><td>200.79</td><td>10,096</td></tr>
+<tr><td>6</td><td><b>Sierra</b>, IBM AC922 (LLNL, USA)</td><td>1,572,480</td><td>94.64</td><td>125.71</td><td>7,438</td></tr>
 <tr><td>7</td><td><b>Sunway TaihuLight</b> (Wuxi, China)</td><td>10,649,600</td><td>93.01</td><td>125.44</td><td>15,371</td></tr>
 </tbody></table>
-<details class="explain"><summary>Explain simply: Rmax vs Rpeak, and the link to efficiency</summary><div>
-<p><b>Rpeak</b> is the theoretical top speed (like $F_h$); <b>Rmax</b> is the best speed actually measured on a benchmark (like $F_e$). Their ratio is the efficiency idea from above. For Frontier:</p>
-<div class="math-line">$$ \frac{R_{max}}{R_{peak}} = \frac{1102.00}{1685.65} \approx 0.654 $$</div>
-<p>So even the world's fastest machine reaches about 65% of its paper speed on the benchmark.</p>
-</div></details>
-<div class="callout note"><div class="callout-title">📝 Note</div><p>These history tables are background (know the trend: processors grow from thousands to millions of cores, performance from TFLOPS to EFLOPS, power to many megawatts). Frontier at the top with 1.1 EFLOPS is the fact most worth remembering.</p></div>
-
-<h3>How to calculate peak FLOPS <span class="src">p. 16</span></h3>
-<div class="formula">$$ \text{Peak FLOPS} = \text{Sockets} \times \text{Cores per socket} \times \text{Clock cycles/sec} \times \text{FLOPs per cycle} $$</div>
-<table class="symbols"><thead><tr><th>Term</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>Sockets</td><td>integer</td><td>Number of CPU sockets available (if available).</td></tr>
-<tr><td>Cores per socket</td><td>integer</td><td>Total cores in each CPU socket.</td></tr>
-<tr><td>Clock cycles/sec</td><td>Hz</td><td>How fast the cores operate, usually given in <b>GHz</b> (billions of cycles per second).</td></tr>
-<tr><td>FLOPs per cycle</td><td>integer</td><td>Floating-point operations each core can do per cycle. Depends on the CPU architecture — about <b>8</b> for SandyBridge/IvyBridge, but always check the manufacturer; it strongly affects the result.</td></tr>
+<p>So you can calculate Frontier's efficiency: 1,102.00 / 1,685.65 = 0.654. Even the fastest machine reaches only about <b>65%</b> of its peak.</p>
+<details class="explain"><summary>Background: the top three systems of 2005, 2008, 2012 and 2020 in detail (pp. 8–11)</summary><div>
+<table class="compare"><thead><tr><th>Year</th><th>#1</th><th>#2</th><th>#3</th></tr></thead><tbody>
+<tr><td><b>2005</b> (IEEE Spectrum)</td><td>IBM <b>Blue Gene/L</b>, LLNL California: material science, nuclear stockpile sim; 32,768 processors, 8 TB, 28 TB disk; Linux + custom OS; <b>71 TFLOPS</b>, USD 100 M; dual-processor Power-PC chips (10–15 W); full system 130k processors, 360 TFLOPS (est.)</td><td>SGI <b>Columbia</b>, NASA Ames: aerospace/space sim, climate; 10,240 processors, 20 TB, 440 TB disk; Linux; 52 TFLOPS, USD 50 M; 20× Altix (512 Itanium2) linked by Infiniband</td><td>NEC <b>Earth Simulator</b>, Yokohama: atmospheric, oceanic, earth sciences; 5,120 processors, 10 TB, 700 TB disk; Unix; 36 TFLOPS, USD 400 M?; custom vector microprocessors; volume = 50× IBM, power = 14× IBM; led top500 for 2.5 years</td></tr>
+<tr><td><b>June 2008</b></td><td>IBM <b>Roadrunner</b>, LANL New Mexico: nuclear stockpile; 122,400 processors, 98 TB; Red Hat Linux; <b>1.38 PFLOPS</b>, USD 130M; PowerXCell 8i + AMD Opteron (hybrid); 2.35 MW</td><td>IBM Blue Gene/L, LLNL: 212,992 processors, 74 TB, 2 PB disk; 0.596 PFLOPS, USD 100M; PowerPC 440 700 MHz; 1.60 MW</td><td>Sun Blade X6420, U Texas Austin: 62,976 processors, 126 TB; Linux; 0.504 PFLOPS; AMD Opteron quad core 2 GHz; 2.00 MW (actually 4th; 3rd was another Blue Gene at 0.557 PFLOPS)</td></tr>
+<tr><td><b>Nov 2012</b> (max/peak)</td><td>Cray <b>Titan</b>, ORNL Tennessee: 560,640 cores, 710 TB; AMD Opteron 16-core + NVIDIA K20x; <b>17.6/27.1 PFLOPS</b>; 8.2 MW</td><td>IBM <b>Sequoia</b> (Blue Gene/Q), LLNL: 1,572,864 cores; 16.3/20.1 PFLOPS; 7.9 MW</td><td>Fujitsu <b>K Computer</b>, RIKEN Japan: 705,024 cores; SPARC64 VIIIfx; Tofu interconnect; 10.5/11.3 PFLOPS; 12.7 MW</td></tr>
+<tr><td><b>2020</b></td><td><b>Fugaku</b> (Japan): 442,010 TFLOPS</td><td>Summit (USA): 148,600 TFLOPS</td><td>Sierra (USA): 94,640 TFLOPS; then Sunway TaihuLight, Selene, Tianhe-2A</td></tr>
 </tbody></table>
-<div class="worked"><div class="worked-title">🧮 Worked example (slide p. 16)</div>
-<ol class="steps"><li><b>Given:</b> 2 sockets, 8 cores per socket, 3 GHz, 8 FLOPs per cycle.</li>
-<li><b>Formula:</b> Peak = sockets × cores × clock × FLOPs/cycle.</li>
-<li><b>Substitute:</b><div class="math-line">$$ \text{Peak} = 2 \times 8 \times 3{,}000{,}000{,}000 \times 8 $$</div></li>
-<li><b>Compute:</b> $2\times 8 = 16$; $16 \times 8 = 128$; $128 \times 3\times 10^{9} = 384\times 10^{9}$.</li></ol>
-<div class="verdict">Answer: Peak = <b>384 GFLOPS</b>.</div></div>
-<ul><li><b>Boundary intuition:</b> each factor multiplies the peak, so doubling any one (sockets, cores, GHz or FLOPs/cycle) doubles the peak. Finding cores and clock is easy; <b>FLOPs per cycle</b> is the tricky, architecture-dependent factor.</li></ul>
-<details class="explain"><summary>Explain simply: what the four factors in the peak formula mean</summary><div>
-<p>Think of a bakery chain: <b>sockets</b> = number of shops (CPU chips on the board), <b>cores per socket</b> = ovens per shop, <b>clock</b> = how many times per second each oven runs a batch, <b>FLOPs per cycle</b> = how many loaves each batch makes. Total loaves per second = all four multiplied.</p>
-<p>A small laptop example: 1 socket, 4 cores, 2 GHz, 8 FLOPs per cycle:</p>
-<div class="math-line">$$ 1 \times 4 \times (2 \times 10^{9}) \times 8 = 64 \times 10^{9} = 64\ \text{GFLOPS} $$</div>
-<p>"GHz" means billions of cycles per second, so 2 GHz = $2 \times 10^9$. Forgetting the $10^9$ is the most common slip.</p>
-<p><b>In exam words:</b> Peak FLOPS = sockets × cores per socket × clock cycles/sec × FLOPs per cycle; FLOPs per cycle depends on the CPU architecture.</p></div></details>
-<div class="lab" data-lab="peakFlops"></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>A calculation MCQ is very likely: multiply the four factors (watch GHz = $10^9$), or compute $F_c = F_e/F_h$ and turn it into a percentage.</p></div>
+</div></details>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>FLOPS</b> = floating-point operations per second, a measure of the raw arithmetic performance of a system.</li>
+<li><b>Peak</b> = sockets × cores per socket × clock × FLOPs per cycle. With the slide's numbers: 384 GFLOPS.</li>
+<li><b>Efficiency</b> $F_c = F_e / F_h$ = measured / peak. 0.5 means 50%.</li>
+<li>Growth continues although single-CPU performance stagnates, because of <b>massive parallelism</b>. Today's fastest machine has <b>millions</b> of cores.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>1 exaFLOPS = 1,000 <b>peta</b>FLOPS, not 1,000 teraFLOPS.</li>
+<li>Folding@home was first (distributed, 2020). Frontier was the first <b>standalone</b> machine.</li>
+</ul></div>

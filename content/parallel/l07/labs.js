@@ -27,6 +27,7 @@ labs.schedstatic = function (el, u) {
   function paint(show, msg, keep) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: schedule(static, chunk)</div>' +
       '<div><code>omp_set_num_threads(' + st.T + ');</code> then <code>#pragma omp parallel for schedule(static, ' + st.chunk + ')</code> over <code>for (i = 0; i &lt; ' + st.N + '; i++)</code>.</div>' +
+      '<div class="t-muted">How to do it: cut iterations 0 to ' + (st.N - 1) + ' into chunks of ' + st.chunk + ', then deal the chunks to T0, T1, … in order, and back to T0 when every thread has one. T0 means thread 0.</div>' +
       '<div class="lab-row">(a) Which thread runs iteration <b>' + st.i + '</b>? T<input type="number" data-k="a" style="width:5em"></div>' +
       '<div class="lab-row">(b) How many iterations does thread <b>T' + st.t + '</b> run? <input type="number" data-k="b" style="width:5em"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
@@ -90,7 +91,7 @@ labs.ompOutput = function (el, u) {
     return o;
   }
   function paint(msg, show, keep) {
-    el.innerHTML = '<div class="lab-title">🔮 Predict: how many times does each line print?</div>' +
+    el.innerHTML = '<div class="lab-title">🔮 Practice: how many times does each line print?</div>' +
       '<div>The team has <b>' + st.T + ' threads</b>. Read the braces carefully, then type how many times each line appears in the output.</div>' +
       '<pre><code class="language-c">' + code() + '</code></pre>' +
       F.map(function (f) { return '<div class="lab-row">' + f[1] + ' printed <input type="number" data-k="' + f[0] + '" style="width:5em"> times</div>'; }).join('') +
@@ -115,7 +116,7 @@ labs.ompOutput = function (el, u) {
     var okO = v.ord === st.ans.ord;
     if (!okO) { all = false; items.push('<li>❌ Order: ' + why('ord') + '</li>'); }
     paint(all ? '<div class="ok-msg">✅ All correct! Loop lines = iterations, region lines = threads, serial lines = 1.</div>' :
-      '<div class="bad-msg">Not quite — fix the lines below (the others are right):</div><ul>' + items.join('') + '</ul>', false, v);
+      '<div class="bad-msg">Not quite. Fix the lines below (the others are right):</div><ul>' + items.join('') + '</ul>', false, v);
   }
   fresh();
 };

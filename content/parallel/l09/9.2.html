@@ -1,76 +1,60 @@
-<h3>The <code>private(list)</code> clause (explicit rule) <span class="src">p. 4</span></h3>
-<p><code>private(list)</code> declares that <b>each thread has its own copy</b> of the listed variables. They are <b>not shared</b>: each thread works with its own independent version.</p>
-<pre><code class="language-c">#pragma omp parallel for shared(n, a) private(b)   // n, a: one copy; b: one per thread
+<h3 data-was="The private(list) clause (explicit rule) p. 4">Give each thread its own copy <span class="src">p. 4</span></h3>
+<p>In this loop, <code>b</code> is only a temporary result. It is declared before the loop, so by default all threads would share it and overwrite each other's value (9.1). You can change that by writing the sharing yourself:</p>
+<pre><code class="language-c">#pragma omp parallel for shared(n, a) private(b)
 for (int i = 0; i &lt; n; i++) {
-    b = a + i;          // each thread writes its own b
+    b = a + i;
     // parallel work here
 }</code></pre>
-<div class="grid">
-<div class="tile"><h4>1. Replicates</h4><p>OpenMP <b>replicates the variable</b> for each thread.</p></div>
-<div class="tile"><h4>2. Local copy</h4><p>Each thread is assigned its <b>own local copy</b>.</p></div>
-<div class="tile"><h4>3. Isolation</h4><p>Changes made by one thread <b>do not affect other threads</b>.</p></div>
-</div>
-<details class="explain"><summary>Explain simply: what does "replicates the variable" mean?</summary><div>
-<p>Instead of one shared notepad on the table, OpenMP hands <b>each thread a fresh notepad</b> with the same name, <code>b</code>. When thread 1 writes on its <code>b</code>, thread 0's <code>b</code> does not change, because they are different pieces of paper.</p>
-<p>Example with <code>a = 5</code>, <code>n = 4</code>, 2 threads (T0 gets i = 0, 1; T1 gets i = 2, 3):</p>
-<pre><code>T0: b = 5 + 0 = 5     T1: b = 5 + 2 = 7
-T0: b = 5 + 1 = 6     T1: b = 5 + 3 = 8
-→ T0's b never sees 7 or 8, and T1's b never sees 5 or 6</code></pre>
-<p>If <code>b</code> were shared, T0 could write 5 and T1 could overwrite it with 7 before T0 uses it (the same bug as <code>x</code> in the Pi program).</p>
-<p><b>In exam words:</b> <code>private(list)</code> → OpenMP <b>replicates</b> the variable, each thread has its <b>own local copy</b>, and changes by one thread <b>do not affect</b> the others.</p></div></details>
+<p>Take <code>a = 5</code>, <code>n = 4</code> and 2 threads. Now there are two different variables called <code>b</code>, one for each thread:</p>
+<table class="data"><thead><tr><th>Thread 0 (i = 0, 1)</th><th>Thread 1 (i = 2, 3)</th></tr></thead><tbody>
+<tr><td>its b = 5 + 0 = 5</td><td>its b = 5 + 2 = 7</td></tr>
+<tr><td>its b = 5 + 1 = 6</td><td>its b = 5 + 3 = 8</td></tr>
+</tbody></table>
+<p>Thread 0 never sees 7 or 8. In the slide's words, <code>private(list)</code> declares that <b>each thread has its own copy of the variables in the list</b>. When a variable is declared private, OpenMP:</p>
+<ol>
+<li><b>replicates</b> the variable for each thread (makes one copy per thread),</li>
+<li>assigns each thread its <b>own local copy</b>,</li>
+<li>so that <b>changes made by one thread do not affect other threads</b>.</li>
+</ol>
+<p>These are the <b>explicit</b> rules: you write a clause instead of leaving the decision to OpenMP. <code>shared(n, a)</code> says explicitly that <code>n</code> and <code>a</code> stay one copy for everybody.</p>
 
-
-<h3><code>private</code> in action: values do not leak in or out <span class="src">p. 5</span></h3>
+<h3 data-was="private in action: values do not leak in or out p. 5">What is inside a private copy? <span class="src">p. 5</span></h3>
+<p>Try to predict this output. <code>i</code> is 10 before the region. What do the threads see, and what is <code>i</code> after?</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include "omp.h"
 int main() {
     omp_set_num_threads(2);
     int i = 10;
     printf(" Address: %p , Before entering parallel region i = %d\n", &amp;i, i);
-    #pragma omp parallel private(i)          // each thread gets a NEW, uninitialized i
+    #pragma omp parallel private(i)
     {
-        printf("Address: %p, i = %d\n", &amp;i, i); // different address per thread; value not 10
-        i = 1000;                             // sets only this thread's copy
-        printf("i = %d\n", i);                // 1000
+        printf("Address: %p, i = %d\n", &amp;i, i);
+        i = 1000;
+        printf("i = %d\n", i);
     }
-    printf(" Address: %p ,After exiting parallel region: i = %d\n", &amp;i, i); // 10 again
+    printf(" Address: %p ,After exiting parallel region: i = %d\n", &amp;i, i);
     return 0;
 }</code></pre>
 <p>Runnable code: <a href="https://onlinegdb.com/MXTfPBwBza">https://onlinegdb.com/MXTfPBwBza</a></p>
-<div class="worked"><div class="worked-title">🧮 Trace (2 threads)</div>
-<ol class="steps"><li><b>Before:</b> prints the original address and <code>i = 10</code>.</li>
-<li><b>Inside, each thread:</b> prints its <b>own, different address</b> and an <b>uninitialized</b> value (the slide's comment says it shows 0; in general it is garbage, not 10).</li>
-<li>Each thread sets its copy to 1000 and prints <code>i = 1000</code> → printed <b>twice</b>.</li>
-<li><b>After:</b> the original <code>i</code> was never touched → prints the original address and <code>i = 10</code>.</li></ol>
-<div class="verdict">private(i): each thread has its own i; changes inside the region do not affect i outside it.</div></div>
-<details class="explain"><summary>Explain simply: why is the private i not 10 inside the region?</summary><div>
-<p><code>private</code> gives each thread a <b>brand-new, empty box</b> called <code>i</code>; it does <b>not</b> copy the 10 into it. An empty box in C holds whatever bits were left in that memory before: "garbage". The slide's run happened to show 0.</p>
-<p>A possible output with 2 threads:</p>
-<pre><code> Address: 0x7ffd10 , Before entering parallel region i = 10
-Address: 0x7ffc20, i = 0        ← T0's new box (garbage, here 0)
-Address: 0x7ffb30, i = 0        ← T1's new box, different address
-i = 1000
-i = 1000
- Address: 0x7ffd10 ,After exiting parallel region: i = 10</code></pre>
-<p>The addresses are made-up examples; what matters is that the two inside addresses differ from the outside one, and the outside box keeps 10 because nobody wrote to it.</p>
-<p><b>In exam words:</b> a private variable is a new <b>uninitialized</b> copy per thread; its value inside is undefined, and the original is unchanged after the region.</p></div></details>
+<table class="data"><thead><tr><th>Moment</th><th>Original i (address A)</th><th>Thread 0's i (address B)</th><th>Thread 1's i (address C)</th></tr></thead><tbody>
+<tr><td>before the region</td><td>10</td><td>does not exist</td><td>does not exist</td></tr>
+<tr><td>region starts</td><td>10</td><td><b>garbage</b></td><td><b>garbage</b></td></tr>
+<tr><td>after <code>i = 1000</code></td><td>10</td><td>1000</td><td>1000</td></tr>
+<tr><td>after the region</td><td><b>10</b></td><td>thrown away</td><td>thrown away</td></tr>
+</tbody></table>
+<ul>
+<li><b>Nothing goes in.</b> A private copy is a new variable at a new address, and the 10 is not copied into it. It is <b>uninitialized</b>: it holds whatever was in that memory before (<b>garbage</b>). The comment on the slide says it defaults to 0. You may see 0, but you cannot rely on it.</li>
+<li><b>Nothing comes out.</b> The copies disappear at the end of the region. The original <code>i</code> was never changed, so the last line prints <b>10</b>.</li>
+</ul>
+<p>So the output is: <code>i = 10</code>, then for each thread a garbage value and <code>i = 1000</code>, then <code>i = 10</code> again. The two inside addresses differ from the outside one.</p>
 
-<figure class="fig"><svg viewBox="0 0 600 190" width="600" role="img" aria-label="Original i equals 10 stays untouched; thread 0 and thread 1 each get their own uninitialized i set to 1000">
-<g font-size="12">
-<rect x="230" y="10" width="140" height="40" rx="6" class="f-card"/><rect x="230" y="10" width="140" height="40" rx="6" fill="none" class="s-accent2" stroke-width="2.5"/><text x="300" y="28" text-anchor="middle" font-weight="700">original i = 10</text><text x="300" y="43" text-anchor="middle" font-size="11">address A</text>
-<line x1="270" y1="50" x2="150" y2="95" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="330" y1="50" x2="450" y2="95" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="300" y="80" text-anchor="middle" font-size="11">value NOT copied in</text>
-<rect x="70" y="95" width="160" height="48" rx="6" class="f-accent" opacity=".85"/><text x="150" y="114" text-anchor="middle">T0's i @ address B</text><text x="150" y="132" text-anchor="middle">garbage → 1000</text>
-<rect x="370" y="95" width="160" height="48" rx="6" class="f-accent" opacity=".85"/><text x="450" y="114" text-anchor="middle">T1's i @ address C</text><text x="450" y="132" text-anchor="middle">garbage → 1000</text>
-<text x="300" y="175" text-anchor="middle" font-size="11">after the region: copies discarded, original still 10</text>
-</g></svg><figcaption><code>private</code>: new copies, new addresses, no value in, no value out (p. 5).</figcaption></figure>
-
-<h3><code>shared</code> + <code>critical</code>: a safe shared update <span class="src">p. 6</span></h3>
+<h3 data-was="shared + critical: a safe shared update p. 6">Shared and safe: <code>shared</code> with <code>critical</code> <span class="src">p. 6</span></h3>
+<p>Sometimes you <b>want</b> all threads to change one variable. Then keep it shared and protect it. Here 2 iterations add 1 to both <code>x</code> and <code>y</code>:</p>
 <pre><code class="language-c">int x = 2;
 int y = 0;
 #pragma omp parallel for shared(x, y)
 for (int i = 0; i &lt; 2; i++)
-    #pragma omp critical              // the critical block IS the loop body
+    #pragma omp critical          // one thread at a time runs this block
     {
         printf("hello!\n");
         y = y + 1;
@@ -80,64 +64,56 @@ for (int i = 0; i &lt; 2; i++)
     }
 printf("Outside: x = %d\n", x);
 printf("Outside: y = %d\n", y);</code></pre>
-<table class="data"><thead><tr><th>Output line</th><th>Why</th></tr></thead><tbody>
-<tr><td><code>hello!</code></td><td>first thread enters the critical block</td></tr>
-<tr><td><code>Inside: x = 3</code></td><td>2 + 1</td></tr>
-<tr><td><code>Inside: y = 1</code></td><td>0 + 1</td></tr>
-<tr><td><code>hello!</code></td><td>second thread enters after the first leaves</td></tr>
-<tr><td><code>Inside: x = 4</code></td><td>3 + 1 (sees the first thread's update: shared)</td></tr>
-<tr><td><code>Inside: y = 2</code></td><td>1 + 1</td></tr>
-<tr><td><code>Outside: x = 4</code></td><td>shared → final value kept</td></tr>
-<tr><td><code>Outside: y = 2</code></td><td>shared → final value kept</td></tr>
+<table class="data"><thead><tr><th>Output</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>hello!</code><br><code>Inside: x = 3</code><br><code>Inside: y = 1</code></td><td>The first thread to enter: 2 + 1 and 0 + 1</td></tr>
+<tr><td><code>hello!</code><br><code>Inside: x = 4</code><br><code>Inside: y = 2</code></td><td>The second thread. It sees the new values, because <code>x</code> and <code>y</code> are shared: 3 + 1 and 1 + 1</td></tr>
+<tr><td><code>Outside: x = 4</code><br><code>Outside: y = 2</code></td><td>Changes to a shared variable stay after the region</td></tr>
 </tbody></table>
-<p>The <code>critical</code> construct ensures safe updates to shared variables by <b>serializing access</b> to the block, avoiding races when several threads modify the same variables. Because the whole block is serialized, the 5 lines of one thread are never mixed with the other's. Runnable code: <a href="https://onlinegdb.com/ugk_Y2rm8">https://onlinegdb.com/ugk_Y2rm8</a></p>
-<details class="explain"><summary>Explain simply: "serializing access", and what could happen without critical</summary><div>
-<p><b>Serializing</b> means "putting in a single line, one after another". The critical block is a room for one: thread 0 does all 5 lines, leaves, then thread 1 does its 5 lines. Because <code>x</code> and <code>y</code> are shared, thread 1 sees thread 0's results (x = 3, y = 1) and builds on them.</p>
-<p>Without <code>critical</code>, one bad mix could be:</p>
-<pre><code>T0: reads y = 0          T1: reads y = 0
-T0: writes y = 1         T1: writes y = 1     ← one +1 lost
-T0: prints "hello!"      T1: prints "hello!"
-→ Outside: y = 1 instead of 2, and the printed lines can interleave</code></pre>
-<p><b>In exam words:</b> shared variables keep one value for all threads; <code>critical</code> serializes access to the block so updates are safe and the result (x = 4, y = 2) is predictable.</p></div></details>
+<p>The output is the same in every run. <code>critical</code> <b>serializes access</b> to the block: the threads go through it one after another. That keeps the updates safe, and it also keeps the three lines of one thread together. Without it, an update could be lost (<code>y = 1</code> at the end) and the lines could be mixed. Runnable code: <a href="https://onlinegdb.com/ugk_Y2rm8">https://onlinegdb.com/ugk_Y2rm8</a></p>
 
-
-<h3><code>shared(x) private(y)</code> together <span class="src">p. 7</span></h3>
+<h3 data-was="shared(x) private(y) together p. 7">Both in one program: <code>shared(x) private(y)</code> <span class="src">p. 7</span></h3>
 <pre><code class="language-c">int x = 2;
 int y = 10;
 #pragma omp parallel for shared(x) private(y)
 for (int i = 0; i &lt; 2; i++) {
     #pragma omp critical
     {
-        x = x + 1;                    // shared x, modified safely by each thread
+        x = x + 1;
         printf("Inside: x = %d\n", x);
     }
-    y = 0;                            // each thread's own y
+    y = 0;
     printf("Inside: y = %d\n", y);
 }
 printf("Outside: x = %d\n", x);
 printf("Outside: y = %d\n", y);</code></pre>
-<div class="grid two">
-<div class="tile"><h4>Output</h4><p><code>Inside: x = 3</code><br><code>Inside: y = 0</code><br><code>Inside: x = 4</code><br><code>Inside: y = 0</code><br><code>Outside: x = 4</code><br><code>Outside: y = 10</code></p></div>
-<div class="tile"><h4>Why</h4><ul>
-<li><b>x</b> is shared: both increments land on the same variable → 4 outside.</li>
-<li><b>y</b> is private: each thread sets its own copy to 0; the original <code>y = 10</code> is untouched → <b>10 outside</b>.</li>
-<li>Only the x-block is critical, so the "Inside: y" lines of the two threads could interleave differently in another run.</li></ul></div>
-</div>
-<p>Runnable code: <a href="https://onlinegdb.com/la26K7RYd">https://onlinegdb.com/la26K7RYd</a></p>
-<details class="explain"><summary>Explain simply: follow x and y through the run, box by box</summary><div>
-<p>There is <b>one</b> <code>x</code> box (shared) and <b>three</b> <code>y</code> boxes: the original outside (10), plus one private box for each of the 2 threads.</p>
-<p>In the table, "?" = garbage (uninitialized) and the y column lists outer / T0 / T1.</p>
-<table class="data"><thead><tr><th>Step</th><th>x</th><th>y: outer / T0 / T1</th></tr></thead><tbody>
-<tr><td>start</td><td>2</td><td>10 / ? / ?</td></tr>
-<tr><td>T0: x + 1</td><td>3</td><td>10 / ? / ?</td></tr>
-<tr><td>T0: y = 0</td><td>3</td><td>10 / 0 / ?</td></tr>
-<tr><td>T1: x + 1</td><td>4</td><td>10 / 0 / ?</td></tr>
-<tr><td>T1: y = 0</td><td>4</td><td>10 / 0 / 0</td></tr>
-<tr><td>after</td><td><b>4</b></td><td><b>10</b> (copies discarded)</td></tr>
+<p>There is one <code>x</code>, but three <code>y</code>s: the original and one for each of the 2 threads. Follow them all (T0 = thread 0, T1 = thread 1):</p>
+<table class="data"><thead><tr><th>Step</th><th>x (shared)</th><th>original y</th><th>T0's y</th><th>T1's y</th><th>Printed</th></tr></thead><tbody>
+<tr><td>start</td><td>2</td><td>10</td><td>garbage</td><td>garbage</td><td></td></tr>
+<tr><td>T0: <code>x = x + 1</code></td><td>3</td><td>10</td><td>garbage</td><td>garbage</td><td><code>Inside: x = 3</code></td></tr>
+<tr><td>T0: <code>y = 0</code></td><td>3</td><td>10</td><td>0</td><td>garbage</td><td><code>Inside: y = 0</code></td></tr>
+<tr><td>T1: <code>x = x + 1</code></td><td>4</td><td>10</td><td>0</td><td>garbage</td><td><code>Inside: x = 4</code></td></tr>
+<tr><td>T1: <code>y = 0</code></td><td>4</td><td>10</td><td>0</td><td>0</td><td><code>Inside: y = 0</code></td></tr>
+<tr><td>after the region</td><td><b>4</b></td><td><b>10</b></td><td></td><td></td><td><code>Outside: x = 4</code><br><code>Outside: y = 10</code></td></tr>
 </tbody></table>
-<p><b>In exam words:</b> <code>shared(x)</code> → both increments land on one variable (4 outside); <code>private(y)</code> → inside writes go to private copies, so the outer <code>y</code> stays 10.</p></div></details>
-
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>"What is the output?" items on these examples are very likely. Rule of thumb: a <b>shared</b> variable keeps the last update after the region; a <b>private</b> variable starts uninitialized inside and the original value is printed <b>unchanged</b> after the region.</p></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Expecting a private copy to start with the outer value (10). Only <code>firstprivate</code> does that (next sub-lesson).</li>
-<li>Expecting <code>Outside: y = 0</code> after <code>private(y)</code>. The inside writes are thrown away.</li></ul></div>
+<p>Only the <code>x</code> part is inside <code>critical</code>, so in another run the <code>Inside: y</code> lines may appear at a different place. The two <code>Outside</code> lines are always the same. Runnable code: <a href="https://onlinegdb.com/la26K7RYd">https://onlinegdb.com/la26K7RYd</a></p>
+<figure class="fig"><svg viewBox="0 0 620 160" width="620" role="img" aria-label="Shared x: both threads change one variable and the change stays. Private y: each thread changes its own copy and the original stays 10">
+<g font-size="12">
+<text x="150" y="16" text-anchor="middle" font-weight="700">shared(x)</text>
+<rect x="30" y="28" width="100" height="28" rx="5" class="f-accent" opacity=".4"/><text x="80" y="47" text-anchor="middle">Thread 0: + 1</text>
+<rect x="170" y="28" width="100" height="28" rx="5" class="f-warn" opacity=".4"/><text x="220" y="47" text-anchor="middle">Thread 1: + 1</text>
+<path d="M80 56 L130 92 M220 56 L170 92" fill="none" class="s-line" stroke-width="2"/>
+<rect x="85" y="92" width="130" height="30" rx="5" class="f-accent2" opacity=".4"/><text x="150" y="112" text-anchor="middle" font-weight="700">one x: 2, 3, 4</text>
+<text x="150" y="146" text-anchor="middle">after: x = 4, changes stay</text>
+<text x="460" y="16" text-anchor="middle" font-weight="700">private(y)</text>
+<rect x="320" y="28" width="125" height="28" rx="5" class="f-accent" opacity=".4"/><text x="382" y="47" text-anchor="middle">Thread 0's y = 0</text>
+<rect x="475" y="28" width="125" height="28" rx="5" class="f-warn" opacity=".4"/><text x="537" y="47" text-anchor="middle">Thread 1's y = 0</text>
+<text x="460" y="78" text-anchor="middle" font-size="11">no connection</text>
+<rect x="395" y="92" width="130" height="30" rx="5" class="f-accent2" opacity=".4"/><text x="460" y="112" text-anchor="middle" font-weight="700">original y = 10</text>
+<text x="460" y="146" text-anchor="middle">after: y = 10, copies thrown away</text>
+</g></svg><figcaption>The two attributes side by side.</figcaption></figure>
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>"What is printed?" questions on these programs are likely. <b>Shared</b>: the changes are kept after the region. <b>Private</b>: garbage at the start inside, and the <b>original value</b> after the region.</li>
+<li>The 223 midterm used <code>int x = 5;</code> with <code>private(x)</code>, 2 threads and <code>x += 1</code>. Answer: each thread prints <b>any</b> value (garbage + 1), and the final <code>x</code> is <b>5</b>.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>A private copy does <b>not</b> start with the outer value. Only <code>firstprivate</code> does that (9.3).</li>
+<li>Private copies are not added to the original at the end. Only <code>reduction</code> combines copies (Lecture 8).</li></ul></div>

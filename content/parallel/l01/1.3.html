@@ -1,16 +1,19 @@
-<h3>Parallel machines today <span class="src">pp. 18–22</span></h3>
-<p>Today parallelism is everywhere, from phones to supercomputers. The slides give concrete examples:</p>
-<table class="compare"><thead><tr><th>Device / chip</th><th>Parallel hardware</th></tr></thead><tbody>
+<h3 data-was="Parallel machines today pp. 18–22">Everything you own is a parallel machine <span class="src">pp. 18–22</span></h3>
+<p>After 2004 chips got more cores instead of a faster clock (1.2). Take an iPhone XS. It has 6 CPU cores (the general-purpose workers) and 6 GPU cores (workers for graphics and other simple, repeated calculations). The 6 CPU cores are not even the same: 2 are fast and 4 are low power.</p>
+<p>Why not 6 fast ones? Because a phone runs on a battery. In the slide's words, <b>power constraints heavily influence the design of mobile systems</b>. So mobile chips mix fast cores, low-power cores and special engines.</p>
+<p>The slides' other examples follow the same pattern: many workers, often of different kinds.</p>
+<table class="compare"><thead><tr><th>Machine or chip</th><th>Its workers</th></tr></thead><tbody>
+<tr><td>iPhone XS <span class="src">p. 18</span></td><td>6 CPU cores (2 fast + 4 low power) + 6 GPU cores</td></tr>
+<tr><td>Apple A12, in the iPhone XR <span class="src">p. 21</span></td><td>4 CPU cores + 4 GPU cores + neural net engine + much more</td></tr>
+<tr><td>NVIDIA Tegra K1, a mobile chip <span class="src">p. 21</span></td><td>quad-core ARM A57 CPU + 4 ARM A53 CPUs + NVIDIA GPU + image processor</td></tr>
+<tr><td>MacBook Pro Retina 15" <span class="src">p. 18</span></td><td>8 Intel Core i9 cores</td></tr>
+<tr><td>iMac Pro <span class="src">p. 18</span></td><td>18 Intel Xeon W cores</td></tr>
 <tr><td>Mac Pro <span class="src">p. 18</span></td><td>28 Intel Xeon W cores</td></tr>
-<tr><td>iMac Pro</td><td>18 Intel Xeon W cores</td></tr>
-<tr><td>MacBook Pro Retina 15"</td><td>8 Intel Core i9 cores</td></tr>
-<tr><td>iPhone XS</td><td>6 CPU cores (2 fast + 4 low power) + 6 GPU cores</td></tr>
 <tr><td>Intel Coffee Lake Core i9 (2019) <span class="src">p. 19</span></td><td><b>6-core CPU + multi-core GPU integrated on one chip</b></td></tr>
-<tr><td>NVIDIA GeForce GTX 1660 Ti GPU (2019) <span class="src">p. 20</span></td><td><b>24 major processing blocks</b> (but much more parallelism inside each)</td></tr>
-<tr><td>Apple A12 (iPhone XR) <span class="src">p. 21</span></td><td>4 CPU cores + 4 GPU cores + neural net engine + much more</td></tr>
-<tr><td>NVIDIA Tegra K1</td><td>Quad-core ARM A57 CPU + 4 ARM A53 CPUs + NVIDIA GPU + image processor</td></tr>
-<tr><td>Summit, Oak Ridge National Laboratory <span class="src">p. 22</span></td><td>#1 supercomputer in the world (at the time): <b>4,608 nodes</b>, each with <b>two 22-core CPUs + 6 GPUs</b></td></tr>
+<tr><td>NVIDIA GeForce GTX 1660 Ti GPU (2019) <span class="src">p. 20</span></td><td><b>24 major processing blocks</b>, with much more parallelism inside each</td></tr>
+<tr><td>Summit supercomputer, Oak Ridge National Laboratory <span class="src">p. 22</span></td><td><b>4,608 nodes</b>, each with <b>two 22-core CPUs + 6 GPUs</b></td></tr>
 </tbody></table>
+<p>Here is the Coffee Lake chip seen from above. Find the six CPU cores on the left and the large GPU on the right. They are on the <b>same</b> chip.</p>
 <figure class="fig"><svg viewBox="0 0 620 230" width="620" role="img" aria-label="Schematic floorplan of the Intel Coffee Lake chip: six CPU cores with L3 cache slices on a ring interconnect, a system agent, a memory interface and an integrated GPU">
 <g font-size="11">
 <rect x="10" y="10" width="600" height="210" rx="8" class="f-card"/><rect x="10" y="10" width="600" height="210" rx="8" fill="none" class="s-line" stroke-width="1.5"/>
@@ -28,50 +31,18 @@
 <rect x="248" y="142" width="14" height="70" class="f-muted" opacity=".5"/>
 <rect x="266" y="142" width="66" height="70" rx="4" class="f-accent" opacity=".45"/><text x="299" y="181" text-anchor="middle" font-weight="700">CPU core</text>
 <rect x="350" y="45" width="250" height="167" rx="4" class="f-accent2" opacity=".35"/><text x="475" y="122" text-anchor="middle" font-weight="700">Gen9.5 GPU</text><text x="475" y="138" text-anchor="middle">+ media capabilities</text>
-<text x="167" y="226" text-anchor="middle" font-size="10">grey strips = L3 cache slices (L3 cache)</text>
-</g></svg><figcaption>Redrawn floorplan of the Coffee Lake Core i9 die (p. 19): 6 CPU cores and a multi-core GPU share one chip, connected by a ring interconnect.</figcaption></figure>
-<p><b>Read the floor plan:</b> the tall strip on the left is the system agent; the six blocks in two rows are the CPU cores, each with a grey L3 cache slice beside it; the ring interconnect runs between the two rows; the large block on the right is the integrated GPU, sitting on the same chip as the CPU cores.</p>
-<figure class="fig"><img src="img/gtx1660ti-die.jpg" alt="NVIDIA GeForce GTX 1660 Ti block diagram: PCI Express 3.0 host interface and GigaThread engine on top, three GPCs each with a raster engine and four TPCs of two SMs each (24 SMs in total), memory controllers on both sides and a shared L2 cache at the bottom"><figcaption>NVIDIA GeForce GTX 1660 Ti (2019): count the green SM blocks, 3 GPCs × 8 = <b>24 major processing blocks</b>, each with many ALUs inside (p. 20).</figcaption></figure>
-<div class="callout note"><div class="callout-title">📝 Note</div><p><b>Mobile parallel processing</b> (p. 21): <b>power constraints heavily influence the design of mobile systems</b>. That is why phones mix a few fast cores with several low-power cores and add special engines (GPU, neural net engine, image processor) instead of one very fast core. <b>Supercomputing today</b> (p. 22) = clusters of multi-core CPUs + GPUs.</p></div>
-<details class="explain"><summary>Explain simply: what to take from this long list of devices</summary><div>
-<p>You don't need to memorise every model. Notice the pattern: <b>every</b> device, from a phone to a supercomputer, has many processors, and usually <b>different kinds</b> on one chip (fast CPU cores, low-power CPU cores, GPU cores, special engines).</p>
-<p>Two quick counts with the slide's numbers:</p>
-<ul><li><b>iPhone XS:</b> 2 fast + 4 low-power CPU cores + 6 GPU cores = 12 cores of three kinds. The low-power cores are there because a phone runs on a battery: power constraints shape mobile design.</li>
-<li><b>Summit:</b> 4,608 nodes, each with two 22-core CPUs and 6 GPUs, so the whole machine has:</li></ul>
-<div class="math-line">$$ 4608 \times 2 \times 22 = 202{,}752 \text{ CPU cores} $$</div>
-<div class="math-line">$$ 4608 \times 6 = 27{,}648 \text{ GPUs} $$</div>
-<p><b>In exam words:</b> parallelism is everywhere; power constraints heavily influence the design of mobile systems; supercomputing today means clusters of multi-core CPUs + GPUs.</p></div></details>
+</g></svg><figcaption>Intel Coffee Lake Core i9, redrawn from p. 19. The grey strips are L3 cache, and the ring interconnect joins the parts.</figcaption></figure>
+<p>And here is a GPU. Count the green blocks marked SM: 3 groups × 8 = <b>24</b>.</p>
+<figure class="fig"><img src="img/gtx1660ti-die.jpg" alt="NVIDIA GeForce GTX 1660 Ti block diagram: PCI Express 3.0 host interface and GigaThread engine on top, three GPCs each with a raster engine and four TPCs of two SMs each (24 SMs in total), memory controllers on both sides and a shared L2 cache at the bottom"><figcaption>NVIDIA GeForce GTX 1660 Ti (p. 20).</figcaption></figure>
+<p>Summit was the number 1 supercomputer in the world when the slide was made. A <b>node</b> is one complete computer inside it. Many nodes connected together form a <b>cluster</b>, so the slide says that supercomputing today means <b>clusters of multi-core CPUs + GPUs</b>. Multiply to see the size: $4608 \times 2 \times 22 = 202{,}752$ CPU cores and $4608 \times 6 = 27{,}648$ GPUs.</p>
 
-<h3>Supercomputers vs data-center clusters <span class="src">p. 23</span></h3>
-<p>Two significant paradigms in high-performance computing:</p>
-<table class="compare"><thead><tr><th>Feature</th><th>Supercomputers</th><th>Data-center clusters</th></tr></thead><tbody>
-<tr><td>Target applications</td><td><b>Few, big</b> tasks</td><td><b>Many small</b> tasks</td></tr>
-<tr><td rowspan="3">Hardware</td><td><b>Customized</b></td><td><b>Consumer grade</b></td></tr>
-<tr><td>Optimized for <b>reliability</b></td><td>Optimized for <b>low cost</b></td></tr>
-<tr><td><b>Low-latency</b> interconnect</td><td><b>Throughput-optimized</b> interconnect</td></tr>
-<tr><td rowspan="2">Run-time system</td><td><b>Minimal</b></td><td><b>Provides reliability</b></td></tr>
-<tr><td><b>Static</b> scheduling</td><td><b>Dynamic</b> allocation</td></tr>
-<tr><td rowspan="2">Application programming</td><td><b>Low-level, processor-centric</b> model</td><td><b>High-level, data-centric</b> model</td></tr>
-<tr><td><b>Programmer</b> manages resources</td><td><b>Run-time system</b> manages resources</td></tr>
-</tbody></table>
-<details class="explain"><summary>Explain simply: the supercomputer vs cluster table, row by row with two real jobs</summary><div>
-<p>Keep two jobs in mind. <b>Supercomputer job:</b> one giant weather simulation split over thousands of nodes. <b>Data-center job:</b> a web shop answering millions of separate customer requests.</p>
-<dl class="defs">
-<dt>Row 1 — Target applications</dt><dd><b>Weather:</b> one huge task. <b>Web shop:</b> millions of tiny, independent tasks.</dd>
-<dt>Row 2 — Hardware</dt><dd><b>Weather:</b> custom, reliable parts; links between nodes must deliver each message fast (low latency), because the nodes keep exchanging results while they work on the same simulation.<br><b>Web shop:</b> cheap ordinary servers; the network must carry a lot of traffic in total (throughput), and no single request is urgent.</dd>
-<dt>Row 3 — Run-time system</dt><dd><b>Weather:</b> minimal; the schedule is fixed in advance (static): node 17 always owns the same piece of the map.<br><b>Web shop:</b> provides reliability: if a cheap server dies, its requests go to another one; work is handed out as servers free up (dynamic).</dd>
-<dt>Row 4 — Application programming</dt><dd><b>Weather:</b> low-level, processor-centric: the programmer decides what each processor does and manages the resources.<br><b>Web shop:</b> high-level, data-centric: the programmer says what to do with the data; the run-time system manages the resources.</dd>
-</dl>
-<p>Static vs dynamic in numbers: 100 tasks on 4 processors. <b>Static:</b> decided before the run, 25 tasks each, whatever happens. <b>Dynamic:</b> each processor grabs the next task when it finishes one, so a fast processor might end up doing 30 and a slow one 20.</p>
-<p><b>In exam words:</b> supercomputers: few big tasks, customized hardware optimized for reliability, low-latency interconnect, minimal run-time, static scheduling, low-level processor-centric programming where the programmer manages resources. Clusters: many small tasks, consumer-grade hardware optimized for low cost, throughput-optimized interconnect, run-time provides reliability with dynamic allocation, high-level data-centric programming where the run-time manages resources.</p></div></details>
-<p>The slide asks: <i>What is latency? Throughput? Scheduling?</i></p>
-<dl class="defs">
-<dt>Latency</dt><dd>The <b>delay</b>: the <b>time one operation takes</b> from start to finish, i.e. how long you wait before the request is served (e.g. how long one message needs to travel between two nodes). Lower is better.</dd>
-<dt>Throughput</dt><dd>The <b>amount of work completed per unit time</b> (e.g. messages or tasks per second). Higher is better.</dd>
-<dt>Scheduling</dt><dd>Deciding <b>which task runs on which processor and when</b>. <b>Static</b> = decided in advance, before the run; <b>dynamic</b> = decided while the program runs, as resources free up.</dd>
-</dl>
-<details class="explain"><summary>Explain simply: latency vs throughput with a highway</summary><div>
-<p>Latency is how long <b>one car</b> takes to drive from city A to city B. Throughput is how many cars arrive at B <b>per hour</b>. Adding more lanes raises throughput (more cars per hour) but doesn't make any single car arrive sooner. A supercomputer running one huge simulation needs every message to arrive fast (low latency); a data center serving millions of small web requests cares about finishing as many as possible per second (throughput).</p></div></details>
+<h3 data-was="Supercomputers vs data-center clusters p. 23">Two ways to build a huge machine <span class="src">p. 23</span></h3>
+<p>Imagine two jobs, both too big for one computer:</p>
+<ul>
+<li><b>A weather simulation.</b> One enormous calculation. Each node computes a piece of the map and must keep asking its neighbours for their results.</li>
+<li><b>A web shop.</b> Millions of small requests from customers. Each one is separate and has nothing to do with the others.</li>
+</ul>
+<p>These jobs need different machines. The weather job runs on a <b>supercomputer</b>, and the web shop runs on a <b>data-center cluster</b>.</p>
 <figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="Supercomputer runs one big task split across nodes; cluster runs many small independent tasks">
 <g font-size="12">
 <text x="150" y="18" text-anchor="middle" font-weight="700">Supercomputer: few, big tasks</text>
@@ -82,13 +53,36 @@
 <rect x="220" y="100" width="50" height="34" rx="4" class="f-card"/><rect x="220" y="100" width="50" height="34" rx="4" fill="none" class="s-accent"/>
 <line x1="55" y1="70" x2="55" y2="100" class="s-line"/><line x1="118" y1="70" x2="118" y2="100" class="s-line"/><line x1="181" y1="70" x2="181" y2="100" class="s-line"/><line x1="245" y1="70" x2="245" y2="100" class="s-line"/>
 <line x1="80" y1="117" x2="93" y2="117" class="s-accent" stroke-width="3"/><line x1="143" y1="117" x2="156" y2="117" class="s-accent" stroke-width="3"/><line x1="206" y1="117" x2="220" y2="117" class="s-accent" stroke-width="3"/>
-<text x="150" y="156" text-anchor="middle" font-size="11">custom nodes, low-latency links, static schedule</text>
+<text x="150" y="156" text-anchor="middle" font-size="11">custom nodes with fast links between them</text>
 <text x="470" y="18" text-anchor="middle" font-weight="700">Cluster: many small tasks</text>
 <g class="f-accent2" opacity=".45"><rect x="350" y="30" width="30" height="18" rx="3"/><rect x="390" y="30" width="30" height="18" rx="3"/><rect x="430" y="30" width="30" height="18" rx="3"/><rect x="470" y="30" width="30" height="18" rx="3"/><rect x="510" y="30" width="30" height="18" rx="3"/><rect x="550" y="30" width="30" height="18" rx="3"/><rect x="370" y="54" width="30" height="18" rx="3"/><rect x="410" y="54" width="30" height="18" rx="3"/><rect x="450" y="54" width="30" height="18" rx="3"/><rect x="490" y="54" width="30" height="18" rx="3"/><rect x="530" y="54" width="30" height="18" rx="3"/></g>
-<rect x="350" y="100" width="50" height="34" rx="4" class="f-card"/><rect x="350" y="100" width="50" height="34" rx="4" fill="none" class="s-accent2"/>
+<rect x="350" y="76" width="240" height="18" rx="3" class="f-warn" opacity=".45"/><text x="470" y="89" text-anchor="middle" font-size="11">run-time system hands them out</text><rect x="350" y="100" width="50" height="34" rx="4" class="f-card"/><rect x="350" y="100" width="50" height="34" rx="4" fill="none" class="s-accent2"/>
 <rect x="413" y="100" width="50" height="34" rx="4" class="f-card"/><rect x="413" y="100" width="50" height="34" rx="4" fill="none" class="s-accent2"/>
 <rect x="476" y="100" width="50" height="34" rx="4" class="f-card"/><rect x="476" y="100" width="50" height="34" rx="4" fill="none" class="s-accent2"/>
 <rect x="540" y="100" width="50" height="34" rx="4" class="f-card"/><rect x="540" y="100" width="50" height="34" rx="4" fill="none" class="s-accent2"/>
-<text x="470" y="156" text-anchor="middle" font-size="11">cheap nodes, run-time assigns tasks dynamically</text>
-</g></svg><figcaption>Supercomputers split a few big jobs across tightly linked custom nodes; data-center clusters spread many small jobs over cheap consumer-grade nodes.</figcaption></figure>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The table is perfect T/F material: "data-center clusters use static scheduling" (false: <b>dynamic allocation</b>), "supercomputers use consumer-grade hardware" (false: <b>customized</b>), "in clusters the run-time system manages resources" (true). Learn each row as a pair.</p></div>
+<text x="470" y="156" text-anchor="middle" font-size="11">cheap ordinary nodes</text>
+</g></svg><figcaption>Left: one job is split over nodes that keep talking to each other. Right: many separate jobs are handed out to any free node.</figcaption></figure>
+<p><b>The connection between nodes.</b> In the weather job, a node often stands still until its neighbour's message arrives. So each message must arrive quickly. That is <b>low latency</b>. Latency is a <b>delay</b>: how long you wait before something is served. The web shop cares about finishing as many requests per second as possible. That is <b>throughput</b>: the <b>amount of work completed per unit of time</b>.</p>
+<p>They are not the same thing. On a road, latency is how long one car needs to arrive, and throughput is how many cars arrive per hour. Extra lanes improve only the second.</p>
+<p><b>The hardware.</b> If one node fails during the weather job, the whole calculation suffers. So supercomputers use <b>customized</b> parts, <b>optimized for reliability</b>. The web shop uses cheap, ordinary computers (<b>consumer grade, optimized for low cost</b>). When one fails, the system gives its work to another one. That system is the <b>run-time system</b>, the software that manages the machine while programs run. So here the run-time system <b>provides reliability</b>.</p>
+<p><b>Who does which task.</b> Deciding which task runs on which processor, and when, is called <b>scheduling</b>. The weather job can be planned before it starts: node 17 always computes the same piece of the map. That is <b>static</b> scheduling. Customer requests arrive at any time, so the system gives each one to a free computer while running. That is <b>dynamic</b> allocation.</p>
+<p><b>The programmer's work.</b> On a supercomputer you decide yourself what each processor does and manage the resources (a <b>low-level, processor-centric</b> model). On a cluster you only describe what to do with the data, and the run-time system manages the rest (a <b>high-level, data-centric</b> model).</p>
+<p>Now the slide's table should make sense. Learn each row as a pair:</p>
+<table class="compare"><thead><tr><th>Feature</th><th>Supercomputers</th><th>Data-center clusters</th></tr></thead><tbody>
+<tr><td>Target applications</td><td><b>Few, big</b> tasks</td><td><b>Many small</b> tasks</td></tr>
+<tr><td>Hardware: parts</td><td><b>Customized</b></td><td><b>Consumer grade</b></td></tr>
+<tr><td>Hardware: optimized for</td><td><b>Reliability</b></td><td><b>Low cost</b></td></tr>
+<tr><td>Hardware: interconnect (the network that joins the nodes)</td><td><b>Low latency</b></td><td><b>Throughput-optimized</b></td></tr>
+<tr><td>Run-time system</td><td><b>Minimal</b></td><td><b>Provides reliability</b></td></tr>
+<tr><td>Run-time system: who runs what</td><td><b>Static</b> scheduling</td><td><b>Dynamic</b> allocation</td></tr>
+<tr><td>Programming model</td><td><b>Low-level, processor-centric</b></td><td><b>High-level, data-centric</b></td></tr>
+<tr><td>Who manages resources</td><td>The <b>programmer</b></td><td>The <b>run-time system</b></td></tr>
+</tbody></table>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>Supercomputer: <b>a few, big tasks and customized hardware</b> (past quiz).</li>
+<li>Data-center cluster: tasks are <b>scheduled dynamically</b> (past quiz). The other options in that question were supercomputer features.</li>
+<li>Latency: <b>the delay before a task begins execution</b> (wording of a 2025 quiz). Throughput: work completed per unit of time.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>Both columns contain the word "reliability". In a supercomputer the <b>hardware</b> is reliable. In a cluster the <b>run-time system</b> provides the reliability.</li></ul></div>

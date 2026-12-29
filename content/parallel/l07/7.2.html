@@ -1,147 +1,130 @@
-<h3>Shared vs private inside <code>parallel for</code> <span class="src">p. 5</span></h3>
-<p>In a parallel region the <b>default</b> is: <b>all variables are shared except the loop index</b>.</p>
-<table class="compare"><thead><tr><th></th><th>Shared variable (default)</th><th>Private variable</th></tr></thead><tbody>
-<tr><td>Memory</td><td>All threads read and write the <b>same memory location</b></td><td>Each thread gets its <b>own separate memory location</b></td></tr>
-<tr><td>Safe when…</td><td>Threads access <b>different elements</b> of an array (e.g. <code>j[i]</code> with unique <code>i</code>)</td><td>Always safe: no other thread sees the copy</td></tr>
-<tr><td>Problem when…</td><td>Threads <b>write the same scalar or the same array element</b> → race</td><td>—</td></tr>
-<tr><td>Example</td><td><code>shared_init</code>, array <code>j</code></td><td>loop index <code>i</code> (automatically), <code>i2</code> (via clause)</td></tr>
-</tbody></table>
-<p><b>OpenMP clauses modify the behavior of directives.</b> The <code>private</code> clause creates a <b>separate memory location</b> for the listed variable for each thread.</p>
+<h3 data-was="Shared vs private inside parallel for p. 5">A loop that gives wrong answers <span class="src">p. 5</span></h3>
+<p>This loop should fill <code>j</code> with 10, 12, 14, 16, … It has 8 iterations and runs on 8 threads, so thread 1 runs <code>i = 1</code>, thread 5 runs <code>i = 5</code>, and so on.</p>
 <pre><code class="language-c">int shared_init = 10;
-double j[8];                         // shared array
-int i2;                              // declared OUTSIDE the loop → would be shared by default
-#pragma omp parallel for private(i2) // ...so make it private: one i2 per thread
-for (int i = 0; i &lt; size; i++) {
-    i2 = 2 * i;                      // each thread writes its OWN i2
-    j[i] = shared_init + i2;         // safe: i is unique per thread, so j[i] differs
+double j[8];
+int i2;                          // declared before the loop
+#pragma omp parallel for
+for (int i = 0; i &lt; 8; i++) {
+    i2 = 2 * i;                  // a temporary result
+    j[i] = shared_init + i2;
 }</code></pre>
-<p>With 8 threads, each handles its own private <code>i2</code> and uses its own index to access <code>j[i]</code>, <b>without a race condition</b>.</p>
-<figure class="fig"><svg viewBox="0 0 600 190" width="600" role="img" aria-label="Without private, two threads write the same i2 cell; with private, each thread has its own i2 copy">
-<g font-size="12">
-<text x="145" y="16" text-anchor="middle" font-weight="700">i2 shared (bug)</text>
-<rect x="20" y="30" width="80" height="30" rx="5" class="f-accent" opacity=".85"/><text x="60" y="50" text-anchor="middle">T0: i=3</text>
-<rect x="190" y="30" width="80" height="30" rx="5" class="f-warn" opacity=".85"/><text x="230" y="50" text-anchor="middle">T1: i=5</text>
-<rect x="105" y="120" width="80" height="36" rx="5" class="f-hot" opacity=".85"/><text x="145" y="143" text-anchor="middle" font-weight="700">i2 = ?</text>
-<line x1="60" y1="60" x2="130" y2="120" class="s-hot" stroke-width="2"/><line x1="230" y1="60" x2="160" y2="120" class="s-hot" stroke-width="2"/>
-<text x="145" y="178" text-anchor="middle" font-size="11">6 or 10? the other thread may overwrite it</text>
-<text x="455" y="16" text-anchor="middle" font-weight="700">private(i2) (fixed)</text>
-<rect x="330" y="30" width="80" height="30" rx="5" class="f-accent" opacity=".85"/><text x="370" y="50" text-anchor="middle">T0: i=3</text>
-<rect x="500" y="30" width="80" height="30" rx="5" class="f-warn" opacity=".85"/><text x="540" y="50" text-anchor="middle">T1: i=5</text>
-<rect x="330" y="120" width="80" height="36" rx="5" class="f-accent2" opacity=".85"/><text x="370" y="143" text-anchor="middle">i2(T0) = 6</text>
-<rect x="500" y="120" width="80" height="36" rx="5" class="f-accent2" opacity=".85"/><text x="540" y="143" text-anchor="middle">i2(T1) = 10</text>
-<line x1="370" y1="60" x2="370" y2="120" class="s-accent2" stroke-width="2"/><line x1="540" y1="60" x2="540" y2="120" class="s-accent2" stroke-width="2"/>
-<text x="455" y="178" text-anchor="middle" font-size="11">one copy per thread, no interference</text>
-</g></svg><figcaption>A scratch variable declared outside the loop is shared by default; <code>private</code> gives each thread its own copy (p. 5).</figcaption></figure>
-<details class="explain"><summary>Explain simply: why a temporary variable can break a parallel loop</summary><div>
-<p>Imagine two cooks sharing ONE measuring cup. Cook A fills it with 6 spoons of sugar, turns away, and Cook B pours in 10 spoons. When Cook A uses the cup, they get B's amount. <code>i2</code> is that cup: it is only a temporary, but if all threads share it they overwrite each other between "write" and "use". <code>private(i2)</code> gives every cook their own cup.</p></div></details>
-
-<details class="explain"><summary>Explain simply: trace the bug if <code>i2</code> stays shared</summary><div>
-<p>Without <code>private(i2)</code>, all threads use one <code>i2</code>. With <code>shared_init = 10</code>, one bad order:</p>
-<table class="data"><thead><tr><th>Thread does</th><th>shared i2</th></tr></thead><tbody>
-<tr><td>T0 (i = 1): i2 = 2 × 1</td><td>2</td></tr>
-<tr><td>T1 (i = 5): i2 = 2 × 5</td><td>10</td></tr>
-<tr><td>T0: j[1] = 10 + i2 = 20</td><td>10</td></tr>
-<tr><td>T1: j[5] = 10 + i2 = 20</td><td>10</td></tr>
+<p>There is only <b>one</b> <code>i2</code> in memory, and all 8 threads use it. Look at one unlucky order of steps for two of the threads:</p>
+<table class="data"><thead><tr><th>Step</th><th>Who does what</th><th>i2 in memory</th></tr></thead><tbody>
+<tr><td>1</td><td>Thread 1: <code>i2 = 2 * 1</code></td><td>2</td></tr>
+<tr><td>2</td><td>Thread 5: <code>i2 = 2 * 5</code></td><td>10</td></tr>
+<tr><td>3</td><td>Thread 1: <code>j[1] = 10 + i2</code> = <b>20</b></td><td>10</td></tr>
+<tr><td>4</td><td>Thread 5: <code>j[5] = 10 + i2</code> = 20</td><td>10</td></tr>
 </tbody></table>
-<p><code>j[1]</code> should be 12, but T1 overwrote <code>i2</code> between T0's write and T0's use. With <code>private(i2)</code>, T0's copy stays 2 and <code>j[1] = 12</code>.</p>
-<p>Why is the shared array <code>j</code> fine? Each thread writes a <b>different element</b> (<code>j[1]</code> vs <code>j[5]</code>), like people sitting in different seats of one theatre. The trouble only starts when two threads use the <b>same</b> seat.</p>
-<p><b>In exam words:</b> by default <b>all variables are shared except the loop index</b>; a temporary declared outside the loop must be made <code>private</code> to avoid a race.</p>
-</div></details>
-<h3><code>parallel for private(...)</code> <span class="src">p. 11</span></h3>
-<ul>
-<li>Ensures certain variables are <b>private to each thread</b>, preventing unintended sharing that could lead to errors.</li>
-<li><b>Loop iteration indices are private by default</b>, but additional variables (like <b>intermediate results</b>) may need to be declared private explicitly.</li>
-</ul>
+<p><code>j[1]</code> should be 12. Thread 5 overwrote <code>i2</code> after thread 1 wrote it and before thread 1 used it. When threads change the same variable at the same time and the result depends on the timing, it is called a <b>race condition</b> (Lecture 8 is all about it).</p>
+
+<h3 data-was="parallel for private(...) p. 11">The fix: give each thread its own <code>i2</code> <span class="src">pp. 5, 11</span></h3>
+<pre><code class="language-c">#pragma omp parallel for private(i2)     // only this line changes</code></pre>
+<p>The <b><code>private</code></b> clause <b>creates a separate memory location for the variable for each thread</b>. Thread 5 now writes its own <code>i2</code>, and thread 1's <code>i2</code> stays 2. The result is always 10, 12, 14, 16, 18, 20, 22, 24, without a race condition.</p>
+<figure class="fig"><svg viewBox="0 0 620 180" width="620" role="img" aria-label="Without private, threads 1 and 5 write the same i2; with private, each thread has its own i2">
+<g font-size="12">
+<text x="150" y="16" text-anchor="middle" font-weight="700">i2 shared: wrong</text>
+<rect x="20" y="30" width="100" height="30" rx="5" class="f-accent" opacity=".4"/><text x="70" y="50" text-anchor="middle">Thread 1, i=1</text>
+<rect x="180" y="30" width="100" height="30" rx="5" class="f-warn" opacity=".4"/><text x="230" y="50" text-anchor="middle">Thread 5, i=5</text>
+<rect x="95" y="112" width="110" height="34" rx="5" class="f-hot" opacity=".4"/><text x="150" y="134" text-anchor="middle" font-weight="700">i2 = 2 or 10?</text>
+<line x1="70" y1="60" x2="130" y2="112" class="s-hot" stroke-width="2"/><line x1="230" y1="60" x2="170" y2="112" class="s-hot" stroke-width="2"/>
+<text x="150" y="168" text-anchor="middle" font-size="11">one place in memory for all threads</text>
+<text x="470" y="16" text-anchor="middle" font-weight="700">private(i2): correct</text>
+<rect x="340" y="30" width="100" height="30" rx="5" class="f-accent" opacity=".4"/><text x="390" y="50" text-anchor="middle">Thread 1, i=1</text>
+<rect x="500" y="30" width="100" height="30" rx="5" class="f-warn" opacity=".4"/><text x="550" y="50" text-anchor="middle">Thread 5, i=5</text>
+<rect x="340" y="112" width="100" height="34" rx="5" class="f-accent2" opacity=".4"/><text x="390" y="134" text-anchor="middle">its i2 = 2</text>
+<rect x="500" y="112" width="100" height="34" rx="5" class="f-accent2" opacity=".4"/><text x="550" y="134" text-anchor="middle">its i2 = 10</text>
+<line x1="390" y1="60" x2="390" y2="112" class="s-accent2" stroke-width="2"/><line x1="550" y1="60" x2="550" y2="112" class="s-accent2" stroke-width="2"/>
+<text x="470" y="168" text-anchor="middle" font-size="11">one place in memory per thread</text>
+</g></svg><figcaption>The clause changes how many copies of <code>i2</code> exist.</figcaption></figure>
+<p>Why was only <code>i2</code> a problem? The rule is: in a parallel region <b>all variables are shared by default, except the loop index</b>. <b>Shared</b> means all threads read and write the same memory location. That is dangerous only in some cases:</p>
+<table class="compare"><thead><tr><th>Variable</th><th>By default</th><th>Problem?</th><th>Need <code>private</code>?</th></tr></thead><tbody>
+<tr><td>Loop index <code>i</code></td><td><b>private</b></td><td>No, each thread has its own copy</td><td>No</td></tr>
+<tr><td><code>shared_init</code></td><td>shared</td><td>No, the threads only read it</td><td>No</td></tr>
+<tr><td>Array <code>j</code></td><td>shared</td><td>No, each thread writes a <b>different element</b> <code>j[i]</code></td><td>No</td></tr>
+<tr><td><code>i2</code>, declared <b>before</b> the loop</td><td>shared</td><td><b>Yes</b>, all threads write the same single variable</td><td><b>Yes</b></td></tr>
+<tr><td><code>int i2</code> declared <b>inside</b> the loop</td><td>private</td><td>No</td><td>No</td></tr>
+</tbody></table>
+<p>So a problem appears when threads <b>write the same scalar</b> (a single variable, not an array) <b>or the same array element</b>. The slide puts it this way: loop indices are private by default, but additional variables, <b>like intermediate results</b>, may need to be explicitly declared private. Its short example shows the clause:</p>
 <pre><code class="language-c">#pragma omp parallel for private(i2)
 for (int i = 0; i &lt; n; i++) {
     int i2 = i;     // each thread has its own copy of i2
 }</code></pre>
-<div class="callout note"><div class="callout-title">📝 Note</div><p>A variable <b>declared inside</b> the loop body (like <code>int i2</code> here) is already private to each thread; the clause matters most for variables declared <b>before</b> the loop (as on p. 5). Lecture 9 covers these data-sharing rules in depth.</p></div>
+<p><code>private</code> is one example of a <b>clause</b>: an extra word that modifies the behaviour of a <b>directive</b> (the <code>#pragma omp …</code> line). Next is another one.</p>
 
-<details class="explain"><summary>Explain simply: when do I need the <code>private</code> clause, and when not?</summary><div>
-<ul>
-<li><b>Loop index <code>i</code></b>: private automatically → no clause needed.</li>
-<li><b><code>int i2</code> declared inside the loop body</b>: private automatically (each iteration makes its own) → no clause needed.</li>
-<li><b><code>i2</code> declared before the loop and written inside it</b>: shared by default → <b>needs <code>private(i2)</code></b>.</li>
-<li><b>Array <code>j</code></b>, each thread writing its own <code>j[i]</code>: shared, but threads use different elements → no clause needed.</li>
-</ul>
-<p><b>In exam words:</b> loop iteration indices are private by default; additional variables such as <b>intermediate results</b> may need to be declared private explicitly.</p>
-</div></details>
-<h3><code>nowait</code>: removing the implicit barrier <span class="src">p. 12</span></h3>
-<p>Normally OpenMP <b>synchronizes all threads at the end</b> of a parallel <code>for</code> loop. The <code>nowait</code> clause tells the compiler threads <b>do not need to wait</b> for each other there, preventing unnecessary synchronization.</p>
-<ul>
-<li>Allows you to <b>avoid the implicit barrier</b> at the end of a work-sharing <code>for</code> loop.</li>
-<li>Only possible if your <b>loops are independent</b>.</li>
-<li>If you do <b>not need synchronization after the loop</b>, disable it with <code>nowait</code>.</li>
-</ul>
+<h3 data-was="nowait: removing the implicit barrier p. 12"><code>nowait</code>: do not wait at the end of the loop <span class="src">p. 12</span></h3>
+<p>A parallel loop ends with an <b>implicit barrier</b>: every thread waits there until all have finished (7.1). Sometimes that wait is useless. Here are two loops in one region:</p>
 <pre><code class="language-c">#pragma omp parallel
 {
-    #pragma omp for nowait            // no barrier after this loop
+    #pragma omp for nowait                 // no barrier after this loop
     for (ii = 1; ii &lt; N; ii++)
-        a[ii] = (a[ii] + a[ii-1]) / 2.0;   // writes only array a
+        a[ii] = (a[ii] + a[ii-1]) / 2.0;   // changes only array a
 
-    #pragma omp for                   // normal loop: barrier at its end
+    #pragma omp for                        // normal loop: barrier at its end
     for (ii = 1; ii &lt; N; ii++)
-        c[ii] = d[ii] / e[ii];        // uses c, d, e only: does not need a
+        c[ii] = d[ii] / e[ii];             // never looks at array a
 }</code></pre>
 <p>Runnable code: <a href="https://onlinegdb.com/agO-dPTWa">https://onlinegdb.com/agO-dPTWa</a></p>
-<p>Why it is safe here: the second loop never reads array <code>a</code>, so a thread that finishes its part of loop 1 can start loop 2 at once instead of idling.</p>
-<figure class="fig"><svg viewBox="0 0 640 220" width="640" role="img" aria-label="Timeline: with the barrier, fast threads idle until the slowest finishes loop 1; with nowait they start loop 2 immediately">
+<p>Suppose thread 0 has 2 s of work in loop 1 and 5 s in loop 2, and thread 1 has 5 s and then 2 s. Look for the grey boxes, where a thread does nothing:</p>
+<figure class="fig"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="With the barrier the two loops take 10 seconds because each thread idles 3 seconds; with nowait they take 7 seconds">
 <g font-size="12">
-<text x="10" y="18" font-weight="700">With barrier</text>
-<rect x="60" y="28" width="120" height="18" class="f-accent" opacity=".85"/><rect x="180" y="28" width="80" height="18" class="f-muted" opacity=".5"/><rect x="260" y="28" width="100" height="18" class="f-accent2" opacity=".85"/>
-<rect x="60" y="52" width="200" height="18" class="f-accent" opacity=".85"/><rect x="260" y="52" width="100" height="18" class="f-accent2" opacity=".85"/>
-<rect x="60" y="76" width="90" height="18" class="f-accent" opacity=".85"/><rect x="150" y="76" width="110" height="18" class="f-muted" opacity=".5"/><rect x="260" y="76" width="100" height="18" class="f-accent2" opacity=".85"/>
-<line x1="260" y1="22" x2="260" y2="100" class="s-hot" stroke-width="2.5"/><text x="264" y="112" font-size="10">barrier</text>
-<text x="20" y="42" font-size="11">T0</text><text x="20" y="66" font-size="11">T1</text><text x="20" y="90" font-size="11">T2</text>
-<text x="10" y="132" font-weight="700">With nowait</text>
-<rect x="60" y="142" width="120" height="18" class="f-accent" opacity=".85"/><rect x="180" y="142" width="100" height="18" class="f-accent2" opacity=".85"/>
-<rect x="60" y="166" width="200" height="18" class="f-accent" opacity=".85"/><rect x="260" y="166" width="100" height="18" class="f-accent2" opacity=".85"/>
-<rect x="60" y="190" width="90" height="18" class="f-accent" opacity=".85"/><rect x="150" y="190" width="100" height="18" class="f-accent2" opacity=".85"/><text x="20" y="156" font-size="11">T0</text><text x="20" y="180" font-size="11">T1</text><text x="20" y="204" font-size="11">T2</text>
-<rect x="420" y="40" width="16" height="12" class="f-accent" opacity=".85"/><text x="442" y="51">loop 1 (a[])</text>
-<rect x="420" y="62" width="16" height="12" class="f-accent2" opacity=".85"/><text x="442" y="73">loop 2 (c[])</text>
-<rect x="420" y="84" width="16" height="12" class="f-muted" opacity=".5"/><text x="442" y="95">idle (waiting)</text>
-<text x="420" y="160" font-size="11">nowait: no idle gap, the whole</text><text x="420" y="176" font-size="11">region finishes earlier</text>
-</g></svg><figcaption>The grey idle time disappears when the barrier after loop 1 is removed (p. 12).</figcaption></figure>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Using <code>nowait</code> when the next code <b>reads results</b> of the loop: a thread could read an element another thread has not written yet.</li>
-<li>Note that the first loop itself reads <code>a[ii-1]</code>, an element a neighbouring thread may be updating; the slide's point is only about removing the barrier <b>between</b> the two independent loops.</li></ul></div>
+<text x="10" y="18" font-weight="700">With the barrier: 10 s</text>
+<text x="10" y="42" font-size="11">Thread 0</text><rect x="80" y="28" width="100" height="20" class="f-accent" opacity=".5"/><rect x="180" y="28" width="150" height="20" class="f-muted" opacity=".35"/><rect x="330" y="28" width="250" height="20" class="f-accent2" opacity=".5"/>
+<text x="130" y="42" text-anchor="middle" font-size="11">loop 1</text><text x="255" y="42" text-anchor="middle" font-size="11">waits 3 s</text><text x="455" y="42" text-anchor="middle" font-size="11">loop 2</text>
+<text x="10" y="68" font-size="11">Thread 1</text><rect x="80" y="54" width="250" height="20" class="f-accent" opacity=".5"/><rect x="330" y="54" width="100" height="20" class="f-accent2" opacity=".5"/><rect x="430" y="54" width="150" height="20" class="f-muted" opacity=".35"/>
+<text x="205" y="68" text-anchor="middle" font-size="11">loop 1</text><text x="380" y="68" text-anchor="middle" font-size="11">loop 2</text><text x="505" y="68" text-anchor="middle" font-size="11">waits 3 s</text>
+<line x1="330" y1="22" x2="330" y2="82" class="s-hot" stroke-width="2.5"/><text x="330" y="95" text-anchor="middle" font-size="11">barrier at 5 s</text>
+<line x1="580" y1="22" x2="580" y2="82" class="s-hot" stroke-width="2.5"/><text x="580" y="95" text-anchor="middle" font-size="11">10 s</text>
+<text x="10" y="128" font-weight="700">With nowait on loop 1: 7 s</text>
+<text x="10" y="152" font-size="11">Thread 0</text><rect x="80" y="138" width="100" height="20" class="f-accent" opacity=".5"/><rect x="180" y="138" width="250" height="20" class="f-accent2" opacity=".5"/>
+<text x="130" y="152" text-anchor="middle" font-size="11">loop 1</text><text x="305" y="152" text-anchor="middle" font-size="11">loop 2</text>
+<text x="10" y="178" font-size="11">Thread 1</text><rect x="80" y="164" width="250" height="20" class="f-accent" opacity=".5"/><rect x="330" y="164" width="100" height="20" class="f-accent2" opacity=".5"/>
+<text x="205" y="178" text-anchor="middle" font-size="11">loop 1</text><text x="380" y="178" text-anchor="middle" font-size="11">loop 2</text>
+<line x1="430" y1="132" x2="430" y2="192" class="s-hot" stroke-width="2.5"/><text x="430" y="206" text-anchor="middle" font-size="11">7 s</text>
+</g></svg><figcaption>Without the barrier in the middle, each thread goes straight to its part of loop 2.</figcaption></figure>
+<p>This is safe because the loops are <b>independent</b>: loop 2 needs nothing that loop 1 produces. If loop 2 read array <code>a</code>, thread 0 could read an element that thread 1 has not written yet and get an old value.</p>
+<p>In the slide's words, <code>nowait</code> lets you <b>avoid the implicit barrier at the end of a work-sharing for loop</b>. It is <b>only possible if your loops are independent</b>, and you use it when you <b>do not need synchronization</b> (threads waiting for each other) after the loop.</p>
+<p><code>nowait</code> changes only the waiting. Every iteration still runs once, so the number of printed lines stays the same. If you try it yourself, put it on <code>#pragma omp for</code> inside a region as above: the slides also write <code>parallel for nowait</code>, but gcc rejects that form.</p>
 
-<details class="explain"><summary>Explain simply: what <code>nowait</code> saves, with times</summary><div>
-<p>Two threads. In loop 1, T0 finishes its part at 2 s and T1 at 5 s.</p>
-<table class="compare"><thead><tr><th></th><th>T0 starts loop 2</th><th>T0 idle</th></tr></thead><tbody>
-<tr><td>Normal (barrier after loop 1)</td><td>5 s</td><td>3 s waiting for T1</td></tr>
-<tr><td><code>nowait</code> on loop 1</td><td>2 s</td><td>0 s</td></tr>
-</tbody></table>
-<p>Safe here because loop 2 only uses <code>c</code>, <code>d</code>, <code>e</code>. If loop 2 read <code>a[ii]</code>, T0 could read an element of <code>a</code> that T1 has not written yet, at 2 s, and get an old value.</p>
-<p><b>In exam words:</b> <code>nowait</code> removes the <b>implicit barrier</b> at the end of a work-sharing <code>for</code>; only possible when the loops are <b>independent</b> and no synchronization is needed after the loop.</p>
-</div></details>
-<h3>Nested parallelism <span class="src">p. 22</span></h3>
-<p>A <b>parallel construct inside another parallel construct</b>:</p>
-<pre><code class="language-c">#pragma omp parallel for             // outer team splits the j loop
+<h3 data-was="Nested parallelism p. 22">Nested parallelism: a parallel loop inside a parallel loop <span class="src">p. 22</span></h3>
+<pre><code class="language-c">#pragma omp parallel for
 for (j = 0; j &lt; jmax; j++) {
-    #pragma omp parallel for         // each outer thread may fork an inner team for i
+    #pragma omp parallel for         // a parallel construct within a parallel construct
     for (i = 0; i &lt; imax; i++) {
         do_work(i, j);
     }
 }</code></pre>
-<ul>
-<li><b>Supported but not required:</b> some implementations may not support it.</li>
-<li>If not supported (or disabled), the <b>inner loop runs serially</b> (single-threaded) inside each outer thread.</li>
-</ul>
+<p>Take <code>jmax = 2</code>, <code>imax = 4</code> and teams of 2 threads. The outer loop gives <code>j = 0</code> to thread 0 and <code>j = 1</code> to thread 1. What happens at the inner <code>parallel for</code> depends on whether nesting is on:</p>
+<figure class="fig"><svg viewBox="0 0 660 180" width="660" role="img" aria-label="Nesting on: each outer thread starts an inner team of two threads that share i 0 to 3. Nesting off: each outer thread runs i 0 to 3 alone">
+<g font-size="12">
+<text x="160" y="16" text-anchor="middle" font-weight="700">Nesting on: 4 threads work</text>
+<rect x="20" y="28" width="130" height="26" rx="5" class="f-accent" opacity=".4"/><text x="85" y="46" text-anchor="middle">Thread 0: j = 0</text>
+<rect x="170" y="28" width="130" height="26" rx="5" class="f-warn" opacity=".4"/><text x="235" y="46" text-anchor="middle">Thread 1: j = 1</text>
+<path d="M85 54 L50 90 M85 54 L120 90 M235 54 L200 90 M235 54 L270 90" fill="none" class="s-line" stroke-width="1.8"/>
+<rect x="20" y="90" width="62" height="40" rx="5" class="f-accent" opacity=".25"/><text x="51" y="107" text-anchor="middle" font-size="11">inner 0</text><text x="51" y="123" text-anchor="middle" font-size="11">i = 0, 1</text>
+<rect x="88" y="90" width="62" height="40" rx="5" class="f-accent" opacity=".25"/><text x="119" y="107" text-anchor="middle" font-size="11">inner 1</text><text x="119" y="123" text-anchor="middle" font-size="11">i = 2, 3</text>
+<rect x="170" y="90" width="62" height="40" rx="5" class="f-warn" opacity=".25"/><text x="201" y="107" text-anchor="middle" font-size="11">inner 0</text><text x="201" y="123" text-anchor="middle" font-size="11">i = 0, 1</text>
+<rect x="238" y="90" width="62" height="40" rx="5" class="f-warn" opacity=".25"/><text x="269" y="107" text-anchor="middle" font-size="11">inner 1</text><text x="269" y="123" text-anchor="middle" font-size="11">i = 2, 3</text>
+<text x="160" y="155" text-anchor="middle" font-size="11">each outer thread starts its own inner team</text>
+<text x="500" y="16" text-anchor="middle" font-weight="700">Nesting off or not supported: 2 threads work</text>
+<rect x="365" y="28" width="125" height="26" rx="5" class="f-accent" opacity=".4"/><text x="427" y="46" text-anchor="middle">Thread 0: j = 0</text>
+<rect x="510" y="28" width="125" height="26" rx="5" class="f-warn" opacity=".4"/><text x="572" y="46" text-anchor="middle">Thread 1: j = 1</text>
+<path d="M427 54 V90 M572 54 V90" fill="none" class="s-line" stroke-width="1.8"/>
+<rect x="365" y="90" width="125" height="40" rx="5" class="f-accent" opacity=".25"/><text x="427" y="107" text-anchor="middle" font-size="11">still thread 0</text><text x="427" y="123" text-anchor="middle" font-size="11">i = 0, 1, 2, 3</text>
+<rect x="510" y="90" width="125" height="40" rx="5" class="f-warn" opacity=".25"/><text x="572" y="107" text-anchor="middle" font-size="11">still thread 1</text><text x="572" y="123" text-anchor="middle" font-size="11">i = 0, 1, 2, 3</text>
+<text x="500" y="155" text-anchor="middle" font-size="11">the inner loop runs serially</text>
+</g></svg><figcaption>Both versions call <code>do_work</code> 8 times (2 × 4). Only the number of threads sharing the calls changes.</figcaption></figure>
+<p>Nested parallelism is <b>supported but not required</b>: some implementations may not support it. If it is not supported, <b>the inner loop runs serially</b> (single-threaded); the program still compiles and runs. Two functions control it:</p>
 <table class="compare"><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody>
-<tr><td><code>omp_get_nested()</code></td><td>Returns true (1) or false (0): is nested parallelism enabled?</td></tr>
-<tr><td><code>omp_set_nested(nest)</code></td><td>Enables (true) or disables (false) nested parallelism, e.g. <code>omp_set_nested(1)</code> to enable it</td></tr>
+<tr><td><code>omp_get_nested()</code></td><td>Asks: is nested parallelism enabled? Returns true (1) or false (0)</td></tr>
+<tr><td><code>omp_set_nested(nest)</code></td><td>Enables (true) or disables (false) it. Example: <code>omp_set_nested(1)</code> to enable</td></tr>
 </tbody></table>
 <p>Runnable code: <a href="https://onlinegdb.com/nqiDy8nNV">https://onlinegdb.com/nqiDy8nNV</a></p>
-<figure class="fig"><svg viewBox="41 1 392 242" width="392" role="img" aria-label="Outer loop forks threads T0 and T1; with nesting enabled T0 forks an inner team of threads 0, 1, 2; with nesting disabled T1 runs the inner loop serially"><defs><marker id="g7a4e66m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker><marker id="g7a4e66g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-accent"/></marker></defs><line x1="235.9" y1="39.4" x2="146.6" y2="98.9" class="s-line" stroke-width="1.7" marker-end="url(#g7a4e66m)"/><line x1="264.1" y1="39.4" x2="353.4" y2="98.9" class="s-line" stroke-width="1.7" marker-end="url(#g7a4e66m)"/><line x1="119.8" y1="123.6" x2="82.0" y2="174.0" class="s-line" stroke-width="1.7" marker-end="url(#g7a4e66m)"/><line x1="130.0" y1="127.0" x2="130.0" y2="170.0" class="s-line" stroke-width="1.7" marker-end="url(#g7a4e66m)"/><line x1="140.2" y1="123.6" x2="178.0" y2="174.0" class="s-line" stroke-width="1.7" marker-end="url(#g7a4e66m)"/><line x1="370.0" y1="127.0" x2="370.0" y2="170.0" class="s-line" stroke-width="1.7" marker-end="url(#g7a4e66m)"/><circle cx="250" cy="30" r="17" class="f-card"/><circle cx="250" cy="30" r="17" class="s-line" stroke-width="2"/><text x="250" y="35" text-anchor="middle" font-size="13" font-weight="700">J</text><circle cx="130" cy="110" r="17" class="f-card"/><circle cx="130" cy="110" r="17" class="s-line" stroke-width="2"/><text x="130" y="115" text-anchor="middle" font-size="13" font-weight="700">T0</text><circle cx="370" cy="110" r="17" class="f-card"/><circle cx="370" cy="110" r="17" class="s-line" stroke-width="2"/><text x="370" y="115" text-anchor="middle" font-size="13" font-weight="700">T1</text><circle cx="70" cy="190" r="17" class="f-card"/><circle cx="70" cy="190" r="17" class="s-line" stroke-width="2"/><text x="70" y="195" text-anchor="middle" font-size="13" font-weight="700">0</text><circle cx="130" cy="190" r="17" class="f-card"/><circle cx="130" cy="190" r="17" class="s-line" stroke-width="2"/><text x="130" y="195" text-anchor="middle" font-size="13" font-weight="700">1</text><circle cx="190" cy="190" r="17" class="f-card"/><circle cx="190" cy="190" r="17" class="s-line" stroke-width="2"/><text x="190" y="195" text-anchor="middle" font-size="13" font-weight="700">2</text><circle cx="370" cy="190" r="17" class="f-card"/><circle cx="370" cy="190" r="17" class="s-line" stroke-width="2" stroke-dasharray="4 3"/><text x="370" y="195" text-anchor="middle" font-size="13" font-weight="700" class="t-muted">T1</text><text x="278" y="34" text-anchor="start" font-size="11" class="t-muted">outer j loop: team of 2</text><text x="130" y="232" text-anchor="middle" font-size="11">nested ON: inner team</text><text x="370" y="232" text-anchor="middle" font-size="11">nested OFF: serial</text></svg><figcaption>With <code>omp_set_nested(1)</code> each outer thread can fork its own inner team (p. 22); with nesting off, T1 runs the inner loop itself (dashed: no new threads).</figcaption></figure>
-<details class="explain"><summary>Explain simply: nested loop with nesting on vs off</summary><div>
-<p>Say <code>jmax = 2</code> and <code>imax = 4</code>, and the outer loop gets a team of 2 threads (T0 takes j = 0, T1 takes j = 1).</p>
-<ul>
-<li><b>Nesting on</b> (<code>omp_set_nested(1)</code>): T0 forks its own inner team that shares i = 0–3, and T1 does the same. 8 calls of <code>do_work</code> (2 × 4), spread over more threads.</li>
-<li><b>Nesting off or not supported:</b> T0 runs i = 0, 1, 2, 3 itself, one after another, and so does T1. Still 8 calls, but only 2 threads working.</li>
-</ul>
-<p>The amount of work never changes; only how many threads share it.</p>
-<p><b>In exam words:</b> nested parallelism is <b>supported but not required</b>; if not supported, the <b>inner loop runs serially</b>; <code>omp_get_nested()</code> checks it, <code>omp_set_nested(1)</code> enables it.</p>
-</div></details>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Expect MCQ/T-F items such as "the loop index is private by default", "all other variables are shared by default", "<code>nowait</code> removes the implicit barrier and is only safe for independent loops", and "if nested parallelism is not supported, the inner loop runs serially".</p></div>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>By default <b>all variables are shared except the loop index</b>. <code>private(x)</code> creates a separate memory location for <code>x</code> for each thread.</li>
+<li>Asked for the bug and the fix: name the variable that all threads write (<code>i2</code>), then write the clause (<code>private(i2)</code>).</li>
+<li>The implicit barrier of a work-sharing loop <b>can be removed</b> with <code>nowait</code>, only when the loops are independent.</li>
+<li>If nesting is not supported, the inner loop runs serially.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>"Shared" does not always mean "race". Threads writing <b>different</b> elements of a shared array are fine.</li>
+<li><code>nowait</code> removes a barrier. It never adds one.</li></ul></div>

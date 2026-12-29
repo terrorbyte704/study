@@ -26,7 +26,7 @@ labs.sleeptrace = function (el, u) {
     return s + '</ol><div class="ok-msg">Probable output: <b>' + st.ans + '</b></div>';
   }
   function paint(show, msg) {
-    el.innerHTML = '<div class="lab-title">🧮 Practice: predict the output (sleep + join)</div>' + code() +
+    el.innerHTML = '<div class="lab-title">🧮 Practice: predict the output (sleep + join)</div><div>Write down when each thread prints, sort by time, then check the last lines of main: does it wait (<code>pthread_join</code>) or end everything (<code>exit</code>)? Choose what appears on the screen.</div>' + code() +
       '<div class="lab-row">Probable output: <select data-k="o"><option value="">— choose —</option>' +
       OPTS.map(function (o) { return '<option>' + o + '</option>'; }).join('') + '</select></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
@@ -74,7 +74,7 @@ labs.passval = function (el, u) {
     return s + '</ol><div class="ok-msg">Output: <b>' + st.num + ' ' + st.g + '</b></div>';
   }
   function paint(show, msg) {
-    el.innerHTML = '<div class="lab-title">🧮 Practice: trace a value passed by pointer</div>' + code() +
+    el.innerHTML = '<div class="lab-title">🧮 Practice: trace a value passed by pointer</div><div>Go through the thread function line by line and note <code>num</code> and <code>i</code> after each line. Then type the two numbers that <code>printf</code> shows.</div>' + code() +
       '<div class="lab-row">num printed <input type="number" step="1" data-k="n"> i printed <input type="number" step="1" data-k="i"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || '') + (show ? steps() : '') + '</div>';
@@ -164,7 +164,8 @@ labs.raceStep = function (el, u) {
   function paint() {
     var modeBtns = Object.keys(MODES).map(function (m) { return '<button class="btn small' + (m === mode ? ' primary' : '') + '" data-m="' + m + '"' + BTN + '>' + MODES[m].label + '</button>'; }).join('');
     el.innerHTML = '<div class="lab-title">🧵 Simulate: two threads run <code>counter += 1</code></div>' +
-      '<div>Tap <b>Step A</b> / <b>Step B</b> to run one line of that thread. Goal: in <b>No mutex</b> mode, find a tap order that leaves counter = 1 (a lost update). Then try the same order <b>With mutex</b>, and see what happens when the unlock is forgotten.</div>' +
+      '<div><b>How to read it:</b> ▶ marks the line the thread runs next. <code>tmp</code> is the private copy inside each thread (? = nothing read yet), and <b>Shared counter</b> is the real variable in memory. Both threads add 1, so the right final value is 2.</div>' +
+      '<div><b>What to do:</b> 1) In <b>No mutex</b>, find a tap order that ends with counter = 1 (or tap <b>Show the race order</b>). 2) Try the same order in <b>With mutex</b>. 3) In <b>Unlock forgotten</b>, finish A first and then tap Step B.</div>' +
       '<div class="lab-row">Version: ' + modeBtns + '</div>' +
       '<div class="lab-row" style="align-items:flex-start">' + threadBox('A') + threadBox('B') + '</div>' +
       '<div class="lab-row"><b>Shared counter = ' + st.counter + '</b>' + (mode === 'none' ? '' : ' · lock held by: <b>' + (st.holder || 'nobody') + '</b>') + '</div>' +

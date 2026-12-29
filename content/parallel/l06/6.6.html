@@ -1,192 +1,141 @@
-<h3>Fork-join model of parallel execution <span class="src">pp. 38, 40–41</span></h3>
-<ul>
-<li>The program starts with a <b>single master thread</b>, responsible for executing the <b>serial parts</b>.</li>
-<li>At <b>parallel regions</b>, the master thread <b>forks</b>: it creates a <b>team of threads</b> to execute portions of the code simultaneously.</li>
-<li>At the end of a parallel construct the team <b>synchronizes — implicit barrier</b> — and <b>only the master thread continues</b> (join).</li>
-<li>Implementation optimization: <b>worker threads spin waiting on the next fork</b> (they are kept, not destroyed).</li>
-</ul>
-<figure class="fig"><svg viewBox="0 0 660 170" width="660" role="img" aria-label="Fork join with 3, 4 and 2 threads">
-<g font-size="12" text-anchor="middle">
-<line x1="10" y1="85" x2="60" y2="85" class="s-accent" stroke-width="4"/><text x="35" y="75" font-size="11">master</text>
-<polyline points="60,85 85,55 175,55 200,85" fill="none" class="s-accent2" stroke-width="3"/><line x1="60" y1="85" x2="200" y2="85" class="s-accent2" stroke-width="3"/><polyline points="60,85 85,115 175,115 200,85" fill="none" class="s-accent2" stroke-width="3"/>
-<text x="130" y="150">region 1: 3 threads</text>
-<line x1="200" y1="85" x2="250" y2="85" class="s-accent" stroke-width="4"/>
-<polyline points="250,85 275,40 375,40 400,85" fill="none" class="s-warn" stroke-width="3"/><polyline points="250,85 275,70 375,70 400,85" fill="none" class="s-warn" stroke-width="3"/><polyline points="250,85 275,100 375,100 400,85" fill="none" class="s-warn" stroke-width="3"/><polyline points="250,85 275,130 375,130 400,85" fill="none" class="s-warn" stroke-width="3"/>
-<text x="325" y="150">region 2: 4 threads</text>
-<line x1="400" y1="85" x2="450" y2="85" class="s-accent" stroke-width="4"/>
-<polyline points="450,85 475,65 575,65 600,85" fill="none" class="s-hot" stroke-width="3"/><polyline points="450,85 475,105 575,105 600,85" fill="none" class="s-hot" stroke-width="3"/>
-<text x="525" y="150">region 3: 2 threads</text>
-<line x1="600" y1="85" x2="650" y2="85" class="s-accent" stroke-width="4"/>
-<text x="60" y="20" font-size="11">fork</text><text x="200" y="20" font-size="11">join</text><text x="250" y="20" font-size="11">fork</text><text x="400" y="20" font-size="11">join</text>
-</g></svg><figcaption>Redrawn from pp. 38–39: serial → parallel → serial, repeated; each join is an implicit barrier.</figcaption></figure>
-<p>More about the parallel region construct <span class="src">p. 41</span>:</p>
-<ul>
-<li>When a thread reaches a <code>parallel</code> directive, it creates a team and <b>becomes the master of the team</b>.</li>
-<li>By default OpenMP creates <b>as many threads as cores</b> available in the system.</li>
-<li>The code is <b>duplicated</b>, and all threads execute it.</li>
-<li>There is an <b>implied barrier at the end</b> of a parallel section; <b>only the master</b> continues past it.</li>
-</ul>
-
-<details class="explain"><summary>Explain simply: fork, join, implicit barrier and "spin waiting" in one story</summary><div>
-<p>A manager (the <b>master thread</b>) runs the office alone. A big job arrives: the manager calls in helpers (<b>fork</b>, a team is created). Each helper works; whoever is done waits at the door until everyone is done (<b>implicit barrier</b>). Then the helpers step back and only the manager carries on (<b>join</b>). The helpers don't go home; they wait in the break room, ready for the next job (<b>worker threads spin waiting</b> on the next fork, i.e. they stay alive and keep checking for new work).</p>
-<p>Tiny trace with 3 threads:</p>
-<pre><code class="language-text">"Starting…"                ← master only (serial)
-fork: T0 T1 T2 each print   ← 3 lines, any order
-implicit barrier, join
-"Back to serial…"          ← master only, always after all 3</code></pre>
-<p><b>In exam words:</b> the master thread forks a team at a parallel region; at its end the team synchronizes (<b>implicit barrier</b>) and <b>only the master continues</b>.</p>
-</div></details>
-<h3>Fork-join in code <span class="src">p. 39</span></h3>
+<h3 data-was="Fork-join in code p. 39|Fork-join model of parallel execution pp. 38, 40–41">How the number of threads changes: fork and join <span class="src">pp. 38–39</span></h3>
+<p>This program has three parallel regions with different team sizes. Before reading on, guess how many lines it prints:</p>
 <pre><code class="language-c">printf("Starting execution by master thread\n");             // serial
-#pragma omp parallel num_threads(3)                          // fork: 3 threads
+#pragma omp parallel num_threads(3)
 {
     int thread_id = omp_get_thread_num();
     printf("First parallel region: Thread %d is executing\n", thread_id);
-}                                                             // implicit join
-printf("Back to serial execution by master thread\n");
-#pragma omp parallel num_threads(4)                          // fork: 4 threads
+}
+printf("Back to serial execution by master thread\n");       // serial
+#pragma omp parallel num_threads(4)
 {
     int thread_id = omp_get_thread_num();
     printf("Second parallel region: Thread %d is executing\n", thread_id);
 }
-printf("Back to serial execution by master thread\n");
-#pragma omp parallel num_threads(2)                          // fork: 2 threads
+printf("Back to serial execution by master thread\n");       // serial
+#pragma omp parallel num_threads(2)
 {
     int thread_id = omp_get_thread_num();
     printf("Third parallel region: Thread %d is executing\n", thread_id);
 }
-printf("Final serial execution by master thread\n");</code></pre>
-<div class="worked"><div class="worked-title">🧮 Worked example: how many lines does it print?</div>
-<ol class="steps"><li><b>Given:</b> 4 serial printf calls; regions with 3, 4 and 2 threads, one printf each.</li>
-<li><b>Rule:</b> serial line → printed once; a line inside a region → printed once <b>per thread</b>.</li>
-<li><b>Substitute:</b> $4 + 3 + 4 + 2$.</li>
-<li><b>Compute:</b> $13$ lines. Inside each region the thread order may vary, but region 1's lines always come before "Back to serial…" (implicit join).</li></ol>
-<div class="verdict">Answer: 13 lines</div></div>
+printf("Final serial execution by master thread\n");         // serial</code></pre>
+<p>The program starts with one thread, the <b>master thread</b>, which does all serial parts. At each parallel region the master <b>forks</b>: it creates a team. At the end of the region the threads <b>join</b>: they wait for each other, and then only the master goes on. In the figure, count the lines between a fork and its join:</p>
+<figure class="fig"><svg viewBox="0 0 680 168" width="680" role="img" aria-label="Master thread forks into 3, joins, forks into 4, joins, forks into 2, joins">
+<g font-size="12" text-anchor="middle">
+<line x1="10" y1="80" x2="90" y2="80" class="s-accent" stroke-width="5"/><text x="45" y="68" font-weight="700">master</text>
+<polyline points="90,80 115,45 185,45 210,80" fill="none" class="s-accent2" stroke-width="3"/><line x1="90" y1="80" x2="210" y2="80" class="s-accent2" stroke-width="3"/><polyline points="90,80 115,115 185,115 210,80" fill="none" class="s-accent2" stroke-width="3"/>
+<line x1="210" y1="80" x2="290" y2="80" class="s-accent" stroke-width="5"/>
+<polyline points="290,80 315,38 385,38 410,80" fill="none" class="s-warn" stroke-width="3"/><polyline points="290,80 315,66 385,66 410,80" fill="none" class="s-warn" stroke-width="3"/><polyline points="290,80 315,94 385,94 410,80" fill="none" class="s-warn" stroke-width="3"/><polyline points="290,80 315,122 385,122 410,80" fill="none" class="s-warn" stroke-width="3"/>
+<line x1="410" y1="80" x2="490" y2="80" class="s-accent" stroke-width="5"/>
+<polyline points="490,80 515,60 565,60 590,80" fill="none" class="s-hot" stroke-width="3"/><polyline points="490,80 515,100 565,100 590,80" fill="none" class="s-hot" stroke-width="3"/>
+<line x1="590" y1="80" x2="670" y2="80" class="s-accent" stroke-width="5"/>
+<text x="90" y="20" font-size="11">fork</text><text x="210" y="20" font-size="11">join</text><text x="290" y="20" font-size="11">fork</text><text x="410" y="20" font-size="11">join</text><text x="490" y="20" font-size="11">fork</text><text x="590" y="20" font-size="11">join</text>
+<line x1="90" y1="26" x2="90" y2="74" class="s-muted" stroke-dasharray="3 3"/><line x1="210" y1="26" x2="210" y2="74" class="s-muted" stroke-dasharray="3 3"/><line x1="290" y1="26" x2="290" y2="74" class="s-muted" stroke-dasharray="3 3"/><line x1="410" y1="26" x2="410" y2="74" class="s-muted" stroke-dasharray="3 3"/><line x1="490" y1="26" x2="490" y2="74" class="s-muted" stroke-dasharray="3 3"/><line x1="590" y1="26" x2="590" y2="74" class="s-muted" stroke-dasharray="3 3"/>
+<text x="150" y="150">region 1: 3 threads</text><text x="350" y="150">region 2: 4 threads</text><text x="540" y="150">region 3: 2 threads</text>
+</g></svg></figure>
+<p>To count the lines, a serial <code>printf</code> prints once and a <code>printf</code> in a region prints once per thread. There are 4 serial lines, and regions with 3, 4 and 2 threads:</p>
+<div class="math-line">$$ 4 + 3 + 4 + 2 = 13 \text{ lines} $$</div>
+<p>Inside one region the thread numbers can appear in any order. But all lines of region 1 come before the first "Back to serial", because of the join.</p>
 
-<h3>Thread pool <span class="src">pp. 42–44</span></h3>
-<p>A <b>thread pool</b> is a group of threads that are <b>created once and reused multiple times</b> during the execution of a program. It avoids the overhead of creating and destroying threads every time a parallel region is encountered.</p>
-<figure class="fig"><svg viewBox="0 0 640 170" width="640" role="img" aria-label="Task queue feeding a thread pool, completed tasks out">
+<h3>The rules of a parallel region <span class="src">pp. 40–41</span></h3>
+<ul>
+<li>When a thread reaches a <code>parallel</code> directive, it creates a team of threads and <b>becomes the master of the team</b>.</li>
+<li>By default OpenMP creates <b>as many threads as there are cores available</b> in the system.</li>
+<li>The code is <b>duplicated</b>: all threads execute it.</li>
+<li>At the end of the region there is an <b>implicit barrier</b> (also called implied barrier). A barrier is a point where all threads wait for each other. <b>Implicit</b> means that you did not write it, OpenMP adds it by itself.</li>
+<li><b>Only the master thread continues</b> past this point.</li>
+<li>The other threads (<b>worker threads</b>) are usually not destroyed. They <b>spin waiting on the next fork</b>: they stay alive and keep checking whether there is new work.</li>
+</ul>
+
+<h3 data-was="Thread pool pp. 42–44">Why keep the workers? The thread pool <span class="src">pp. 42–44</span></h3>
+<p>Creating a thread and destroying it takes time. Suppose it costs 50 microseconds, and a program has 1,000 parallel regions with 4 threads. Creating new threads every time would waste 1000 × 4 × 50 = 200,000 microseconds, or 0.2 seconds. Creating 4 threads once costs only 200 microseconds.</p>
+<p>So OpenMP uses a <b>thread pool</b>: a group of threads that are <b>created once and reused multiple times</b> during the execution of a program. Follow one task through the figure, from step 1 to step 4:</p>
+<figure class="fig"><svg viewBox="0 0 700 190" width="700" role="img" aria-label="Tasks wait in a queue, a free thread of the pool takes one, executes it, puts it in completed, and is free again">
 <g font-size="12">
-<text x="20" y="35" font-weight="700">1 Task Queue</text>
-<rect x="140" y="20" width="22" height="22" rx="11" class="f-muted"/><rect x="166" y="20" width="22" height="22" rx="11" class="f-muted"/><rect x="192" y="20" width="22" height="22" rx="11" class="f-muted"/><rect x="218" y="20" width="22" height="22" rx="11" class="f-muted"/>
-<line x1="245" y1="31" x2="330" y2="31" class="s-line" stroke-width="2"/><line x1="330" y1="31" x2="330" y2="65" class="s-line" stroke-width="2"/><polygon points="324,65 330,77 336,65" class="f-muted"/>
-<text x="20" y="100" font-weight="700">2 Thread Pool</text>
-<rect x="200" y="80" width="30" height="30" rx="5" class="f-accent2"/><rect x="240" y="80" width="30" height="30" rx="5" class="f-accent2"/><rect x="280" y="80" width="30" height="30" rx="5" class="f-accent2"/><rect x="320" y="80" width="30" height="30" rx="5" class="f-accent"/><rect x="360" y="80" width="30" height="30" rx="5" class="f-accent2"/><rect x="400" y="80" width="30" height="30" rx="5" class="f-accent2"/>
-<text x="455" y="100" font-size="11">3 threads pick tasks and execute them</text>
-<line x1="330" y1="110" x2="330" y2="140" class="s-line" stroke-width="2"/><line x1="330" y1="140" x2="245" y2="140" class="s-line" stroke-width="2"/><polygon points="245,134 233,140 245,146" class="f-muted"/>
-<text x="20" y="145" font-weight="700">4 Completed</text>
-<rect x="140" y="130" width="22" height="22" rx="11" class="f-accent"/><rect x="166" y="130" width="22" height="22" rx="11" class="f-accent"/><rect x="192" y="130" width="22" height="22" rx="11" class="f-accent"/>
-<text x="455" y="145" font-size="11">thread becomes free → takes next task</text>
-</g></svg><figcaption>Redrawn from p. 42: a fixed set of threads repeatedly takes tasks from a queue.</figcaption></figure>
-<ol>
-<li><b>Task queue</b>: tasks wait to be executed.</li>
-<li><b>Thread pool</b>: a fixed number of threads is created initially and waits for tasks.</li>
-<li><b>Task execution</b>: threads pick tasks from the queue and execute them.</li>
-<li><b>Completed tasks</b>: after a task, the thread becomes available again and picks the next task.</li>
-</ol>
-<div class="grid two">
-<div class="tile"><h4>Considerations <span class="src">p. 43</span></h4><ul>
-<li>OpenMP implementations <b>use a thread pool</b>, so the full cost of thread creation/destruction is <b>not</b> paid for each parallel region.</li>
-<li><b>Excess threads degrade performance</b>: memory, context-switch and other resource overhead.</li></ul></div>
-<div class="tile"><h4>Context switch</h4><ul>
-<li>Occurs when a CPU <b>switches from executing one thread to another</b>.</li>
-<li>More threads than cores → frequent context switches.</li>
-<li>Each switch must <b>save and restore thread states</b>, consuming time and memory.</li></ul></div>
-</div>
-<pre><code class="language-c">omp_set_num_threads(4);                  // create a pool of 4 threads
+<text x="10" y="34" font-weight="700">1. Task queue</text>
+<circle cx="140" cy="30" r="10" class="f-muted" opacity=".6"/><circle cx="164" cy="30" r="10" class="f-muted" opacity=".6"/><circle cx="188" cy="30" r="10" class="f-muted" opacity=".6"/><circle cx="212" cy="30" r="10" class="f-muted" opacity=".6"/>
+<polyline points="228,30 291,30 291,68" fill="none" class="s-line" stroke-width="2"/><polygon points="286,66 296,66 291,76" class="f-muted"/>
+<text x="375" y="34" font-size="11">tasks wait here to be executed</text>
+<text x="10" y="98" font-weight="700">2. Thread pool</text>
+<rect x="130" y="80" width="28" height="28" rx="5" class="f-accent2" opacity=".45"/><rect x="167" y="80" width="28" height="28" rx="5" class="f-accent2" opacity=".45"/><rect x="204" y="80" width="28" height="28" rx="5" class="f-accent2" opacity=".45"/><rect x="241" y="80" width="28" height="28" rx="5" class="f-accent2" opacity=".45"/><rect x="278" y="80" width="28" height="28" rx="5" class="f-accent"/><rect x="315" y="80" width="28" height="28" rx="5" class="f-accent2" opacity=".45"/>
+<text x="375" y="91" font-size="11">a fixed number of threads, created at the start</text><text x="375" y="107" font-size="11"><tspan font-weight="700">3. Task execution:</tspan> a free thread takes a task and runs it</text>
+<polyline points="291,112 291,160 236,160" fill="none" class="s-line" stroke-width="2"/><polygon points="238,155 238,165 228,160" class="f-muted"/>
+<text x="10" y="164" font-weight="700">4. Completed</text>
+<circle cx="140" cy="160" r="10" class="f-accent" opacity=".6"/><circle cx="164" cy="160" r="10" class="f-accent" opacity=".6"/><circle cx="188" cy="160" r="10" class="f-accent" opacity=".6"/>
+<text x="375" y="164" font-size="11">the thread is free again and takes the next task</text>
+</g></svg></figure>
+<p>In OpenMP code you do not see the pool, but this program uses it:</p>
+<pre><code class="language-c">omp_set_num_threads(4);                  // a pool of 4 threads
 #pragma omp parallel
 {
     int thread_id = omp_get_thread_num();
     printf("Thread %d is working on a task\n", thread_id);
 }
-#pragma omp parallel                     // REUSES the same 4 threads
+#pragma omp parallel                     // the same 4 threads are reused
 {
     int thread_id = omp_get_thread_num();
     printf("Thread %d is executing another task\n", thread_id);
 }</code></pre>
-<p><span class="src">p. 44</span> <code>omp_set_num_threads(4)</code> creates a pool of 4 threads; the first region uses them; the <b>same 4 threads are reused</b> in the second region, avoiding the overhead of creating new threads. Output: 4 + 4 = 8 lines.</p>
+<p>It prints 4 + 4 = 8 lines, but only 4 threads were created. So the full cost of thread creation and destruction is <b>not incurred for each parallel region</b>.</p>
+<h4>Why not make the pool very big?</h4>
+<p><b>Excess threads can degrade performance.</b> A CPU can only run a limited number of threads at the same moment. If there are more threads than available cores, the CPU must stop one thread and run another, which is called a <b>context switch</b>. Each time it must <b>save</b> the state of the first thread (where it was, what values it had) and <b>restore</b> the state of the second. This costs <b>time and memory</b> and does no useful work.</p>
 
-<details class="explain"><summary>Explain simply: why reuse threads, and what is a context switch?</summary><div>
-<p>A taxi company keeps its cars instead of buying a new car for every trip and scrapping it afterwards. A <b>thread pool</b> keeps its threads the same way.</p>
-<p>Made-up numbers: if creating and destroying one thread cost 50 microseconds, a program with 1,000 parallel regions of 4 threads would waste</p>
-<div class="math-line">$$ 1000 \times 4 \times 50 \ \mu s = 200{,}000 \ \mu s = 0.2 \text{ s} $$</div>
-<p>With a pool the 4 threads are created once: about $4 \times 50 = 200$ microseconds in total.</p>
-<p>A <b>context switch</b> is the core putting one thread aside and picking up another. It must <b>save</b> where the first thread was (its state) and <b>load</b> the other one's, like a cook switching recipes who has to note the current step and find the other recipe's page. 8 threads on 4 cores = each core keeps switching between 2 threads; each switch is pure overhead.</p>
-<p><b>In exam words:</b> a thread pool creates threads <b>once and reuses</b> them; <b>excess threads degrade performance</b> through memory and context-switch overhead.</p>
-</div></details>
-<h3>Nested parallelism <span class="src">pp. 45–46</span></h3>
-<ul>
-<li><b>What:</b> threads created in a parallel region can spawn more threads → <b>parallel regions inside parallel regions</b>.</li>
-<li>Gives <b>more control over the thread hierarchy</b> and <b>finer granularity</b> in dividing tasks.</li>
-<li>Nesting complication is <b>handled at compile-time</b>.</li>
-<li>Standard parallelism: one fork creates threads that run until a join. Nested: a thread of the outer region can fork again → another level of parallel execution.</li>
-<li>Enable with <code>omp_set_nested(1);</code></li>
-</ul>
-<div class="grid">
-<div class="tile"><h4>Advantage 1</h4><p>Better control of complex algorithms needing <b>multiple levels</b> of parallelization (matrix multiplication, divide-and-conquer).</p></div>
-<div class="tile"><h4>Advantage 2</h4><p>Helps when certain tasks need <b>different levels</b> of parallelism.</p></div>
-<div class="tile"><h4>Advantage 3</h4><p>Lets parallel execution <b>adapt to the system's resources</b>, improving some workloads.</p></div>
-</div>
+<h3 data-was="Nested parallelism pp. 45–46">A region inside a region: nested parallelism <span class="src">pp. 45–47</span></h3>
+<p>What happens if a thread that is already in a team reaches another <code>parallel</code> line?</p>
 <pre><code class="language-c">omp_set_nested(1);                                   // enable nested parallelism
-#pragma omp parallel num_threads(2)                  // outer team: 2 threads
+#pragma omp parallel num_threads(2)                  // outer region
 {
     int outer_thread = omp_get_thread_num();
     printf("Outer thread: %d\n", outer_thread);
-    #pragma omp parallel num_threads(2)              // each outer thread forks 2 inner threads
+    #pragma omp parallel num_threads(2)              // inner region
     {
         int inner_thread = omp_get_thread_num();
         printf(" Inner thread: %d (from outer thread %d)\n", inner_thread, outer_thread);
     }
 }</code></pre>
+<p><b>Each</b> of the 2 outer threads forks a team of its own with 2 threads. Read the figure from top to bottom. The circles show thread numbers, and each row is one level. A thread that forks becomes number 0 of its new team, so the master M is also outer thread 0:</p>
+<figure class="fig"><svg viewBox="0 0 600 200" width="600" role="img" aria-label="Master forks outer threads 0 and 1; each forks inner threads 0 and 1">
+<g font-size="12" text-anchor="middle">
+<line x1="296" y1="38" x2="196" y2="82" class="s-line" stroke-width="2"/><line x1="324" y1="38" x2="424" y2="82" class="s-line" stroke-width="2"/>
+<line x1="172" y1="110" x2="138" y2="152" class="s-line" stroke-width="2"/><line x1="188" y1="110" x2="222" y2="152" class="s-line" stroke-width="2"/><line x1="432" y1="110" x2="398" y2="152" class="s-line" stroke-width="2"/><line x1="448" y1="110" x2="482" y2="152" class="s-line" stroke-width="2"/>
+<circle cx="310" cy="26" r="18" class="f-accent" opacity=".5"/><text x="310" y="30" font-weight="700">M</text><text x="395" y="30" font-size="11">master, first fork</text>
+<circle cx="180" cy="94" r="18" class="f-accent2" opacity=".5"/><text x="180" y="98" font-weight="700">0</text><circle cx="440" cy="94" r="18" class="f-accent2" opacity=".5"/><text x="440" y="98" font-weight="700">1</text><text x="310" y="92" font-size="11">outer team: 2 threads,</text><text x="310" y="106" font-size="11">each one forks again</text>
+<circle cx="130" cy="168" r="18" class="f-warn" opacity=".45"/><text x="130" y="172" font-weight="700">0</text><circle cx="230" cy="168" r="18" class="f-warn" opacity=".45"/><text x="230" y="172" font-weight="700">1</text><circle cx="390" cy="168" r="18" class="f-warn" opacity=".45"/><text x="390" y="172" font-weight="700">0</text><circle cx="490" cy="168" r="18" class="f-warn" opacity=".45"/><text x="490" y="172" font-weight="700">1</text><text x="310" y="166" font-size="11">two inner teams,</text><text x="310" y="180" font-size="11">each counts from 0</text>
+</g></svg></figure>
 <pre><code class="language-text">Outer thread: 0
  Inner thread: 0 (from outer thread 0)
  Inner thread: 1 (from outer thread 0)
 Outer thread: 1
  Inner thread: 0 (from outer thread 1)
  Inner thread: 1 (from outer thread 1)</code></pre>
-<p><span class="src">p. 47</span> Inner IDs restart at 0 in every inner team. Lines: $2$ outer $+ 2 \times 2 = 4$ inner $= 6$.</p>
-<figure class="fig"><svg viewBox="66 1 397 218" width="397" role="img" aria-label="Nested fork: the master forks outer threads 0 and 1; each outer thread forks inner threads 0 and 1"><defs><marker id="g248f5em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker><marker id="g248f5eg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-accent"/></marker></defs><line x1="245.9" y1="39.4" x2="156.6" y2="98.9" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="274.1" y1="39.4" x2="363.4" y2="98.9" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="131.7" y1="124.8" x2="104.8" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="148.3" y1="124.8" x2="175.2" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="371.7" y1="124.8" x2="344.8" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><line x1="388.3" y1="124.8" x2="415.2" y2="172.6" class="s-line" stroke-width="1.7" marker-end="url(#g248f5em)"/><circle cx="260" cy="30" r="17" class="f-card"/><circle cx="260" cy="30" r="17" class="s-line" stroke-width="2"/><text x="260" y="35" text-anchor="middle" font-size="13" font-weight="700">M</text><circle cx="140" cy="110" r="17" class="f-card"/><circle cx="140" cy="110" r="17" class="s-line" stroke-width="2"/><text x="140" y="115" text-anchor="middle" font-size="13" font-weight="700">T0</text><circle cx="380" cy="110" r="17" class="f-card"/><circle cx="380" cy="110" r="17" class="s-line" stroke-width="2"/><text x="380" y="115" text-anchor="middle" font-size="13" font-weight="700">T1</text><circle cx="95" cy="190" r="17" class="f-card"/><circle cx="95" cy="190" r="17" class="s-line" stroke-width="2"/><text x="95" y="195" text-anchor="middle" font-size="13" font-weight="700">0</text><circle cx="185" cy="190" r="17" class="f-card"/><circle cx="185" cy="190" r="17" class="s-line" stroke-width="2"/><text x="185" y="195" text-anchor="middle" font-size="13" font-weight="700">1</text><circle cx="335" cy="190" r="17" class="f-card"/><circle cx="335" cy="190" r="17" class="s-line" stroke-width="2"/><text x="335" y="195" text-anchor="middle" font-size="13" font-weight="700">0</text><circle cx="425" cy="190" r="17" class="f-card"/><circle cx="425" cy="190" r="17" class="s-line" stroke-width="2"/><text x="425" y="195" text-anchor="middle" font-size="13" font-weight="700">1</text><text x="290" y="34" text-anchor="start" font-size="11" class="t-muted">master forks the outer team</text><text x="260" y="114" text-anchor="middle" font-size="11" class="t-muted">each outer thread forks again</text><text x="260" y="194" text-anchor="middle" font-size="11" class="t-muted">IDs restart at 0</text></svg><figcaption>Two levels of fork and join: 2 outer × 2 inner = 4 inner threads (each inner team joins, then the outer team joins).</figcaption></figure>
-
-<details class="explain"><summary>Explain simply: how nested teams multiply (outer 3 × inner 2)</summary><div>
-<pre><code class="language-c">omp_set_nested(1);
-#pragma omp parallel num_threads(3)        // outer team: 3
-{
-    printf("Outer\n");
-    #pragma omp parallel num_threads(2)    // each outer thread forks 2
-    printf(" Inner\n");
-}</code></pre>
-<table class="compare"><thead><tr><th>Line</th><th>Nesting on</th><th>Nesting off</th></tr></thead><tbody>
-<tr><td>Outer</td><td>3</td><td>3</td></tr>
-<tr><td>Inner</td><td>$3 \times 2 = 6$</td><td>3 (each outer thread runs the inner region alone)</td></tr>
-<tr><td>Total</td><td>9</td><td>6</td></tr>
-</tbody></table>
-<p>Inner thread IDs restart at 0 in each inner team: every outer thread sees inner threads 0 and 1.</p>
-<p><b>In exam words:</b> nested parallelism = parallel regions inside parallel regions, enabled with <code>omp_set_nested(1)</code>; outer $a$ × inner $b$ threads.</p>
-</div></details>
-<h3>Performance considerations and use cases <span class="src">p. 48</span></h3>
-<div class="grid two">
-<div class="tile"><h4>Cautions</h4><ul>
-<li>Too many threads (especially nested) → <b>diminishing returns</b> from context switching and resource contention.</li>
-<li>Use nested parallelism <b>only when necessary</b> (a task inside a region really needs further parallelization).</li>
-<li>More parallel levels → <b>more frequent joins</b> → can slow the program.</li>
-<li>Too many threads competing for cores/memory degrade performance.</li></ul></div>
-<div class="tile"><h4>When to use</h4><ul>
-<li><b>Matrix multiplication</b>: rows in parallel, and element-wise multiplication within each row-thread in parallel.</li>
-<li><b>QuickSort</b>: each recursive call spawns a new set of parallel tasks.</li>
-<li><b>Simulations</b> with multiple levels of subsystems (e.g. physics).</li></ul></div>
-</div>
-<details class="explain"><summary>Explain simply: why do more threads eventually make a program slower?</summary><div>
-<p>Adding cooks to a small kitchen helps until they start bumping into each other. With 8 cores (made-up example):</p>
+<p>This is the slide's output. In another run the lines of the two outer threads can be mixed. The count stays the same: 2 outer lines and 2 × 2 = 4 inner lines, 6 in total. In general, multiply: <b>outer threads × inner threads</b>. With 3 outer and 2 inner threads you get 3 × 2 = 6 inner lines. The inner numbers <b>restart at 0</b> in each inner team.</p>
+<p>Without <code>omp_set_nested(1)</code>, nesting may be switched off. Then each outer thread runs the inner region alone.</p>
+<p>The slide's wording: with nested parallelism, <b>threads created in a parallel region can further spawn more threads</b>, leading to parallel regions within other parallel regions. It gives <b>more control over the thread hierarchy</b> and <b>finer granularity</b> in dividing tasks, and the nesting complication is handled at compile-time. Its advantages:</p>
 <ul>
-<li><b>8 threads</b> (1 per core): every thread has its own core, no switching.</li>
-<li><b>16 threads</b> (2 per core): cores keep switching; same work plus switch cost.</li>
-<li><b>Nested 8 × 8 = 64 threads</b> (8 per core): many switches, threads compete for memory, more joins to wait at.</li>
+<li>Better control of complex algorithms that need <b>multiple levels</b> of parallelization, such as matrix multiplication and divide-and-conquer.</li>
+<li>It helps when certain tasks require <b>different levels</b> of parallelism.</li>
+<li>It can <b>adapt to the system's resources</b>, which improves some workloads.</li>
 </ul>
-<p><b>In exam words:</b> too many threads (especially nested) give <b>diminishing returns</b> from context switching and resource contention; use nested parallelism <b>only when necessary</b>.</p>
-</div></details>
+
+<h3 data-was="Performance considerations and use cases p. 48">When is nesting worth it? <span class="src">p. 48</span></h3>
+<p>The multiplication is also the danger. On a machine with 8 cores, 8 outer threads that each start a team of 8 give 64 threads for 8 cores. So:</p>
+<ul>
+<li>Too many threads lead to <b>diminishing returns</b> (each extra thread helps less) because of <b>context switching</b> and <b>resource contention</b>: threads compete for CPU cores and memory.</li>
+<li>More levels mean <b>more frequent joins</b>, and at every join threads wait. This can slow the program down.</li>
+<li>Use nested parallelism <b>only when necessary</b>, when a task inside a parallel region really needs further parallelization.</li>
+</ul>
+<p>Good use cases:</p>
+<ul>
+<li><b>Matrix multiplication</b>: rows in parallel, and within each thread the element-wise multiplication in parallel.</li>
+<li><b>QuickSort</b>: each recursive call spawns a new set of parallel tasks.</li>
+<li><b>Simulations</b> with multiple levels of subsystems, for example physics simulations.</li>
+</ul>
 <div class="lab" data-lab="omplines"></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>T/F: "There is an implied barrier at the end of a parallel region" (True); "after the region all threads continue" (False — only the master); "a thread pool creates new threads for every parallel region" (False — it reuses them); "more threads always means more speed" (False — context switches). Count-the-output questions for fork-join and nested regions.</p></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Forgetting that nested regions multiply: outer $a$ × inner $b$ threads print the inner line $a \times b$ times.</li>
-<li>Thinking inner thread IDs continue (2, 3, …) — they restart at 0 in each inner team.</li>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>Fork-join model</b>: the program starts with a single master thread that runs the serial parts. At a parallel region it forks a team. At the end there is an <b>implicit barrier</b>, and only the master continues.</li>
+<li>No thread count given: the number of threads is the <b>number of cores</b> (2023-24 midterm).</li>
+<li><b>Thread pool</b>: threads are created once and reused, which avoids creation and destruction overhead for each region.</li>
+<li>More threads than cores: context switches, so performance can get worse. "More threads is always faster" is <b>False</b>.</li>
+<li>Counting lines: serial × 1, region × threads, nested = outer × inner.</li>
 </ul></div>

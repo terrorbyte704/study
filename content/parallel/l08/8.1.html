@@ -1,110 +1,114 @@
-<h3>What is a race condition? <span class="src">p. 2</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>race condition</b> occurs when <b>multiple threads access and modify shared data at the same time</b>, leading to <b>unpredictable results</b>.</p></div>
-<dl class="defs">
-<dt>Thread</dt><dd>One worker inside your program. OpenMP starts several threads that run parts of the same code at the same time.</dd>
-<dt>Shared data / shared variable</dt><dd>A variable that has <b>one copy</b> in memory that every thread reads and writes (here: <code>pi</code>, <code>sum</code>, <code>x</code>).</dd>
-<dt>Lost update</dt><dd>One thread's write is overwritten by another thread's write, so its work disappears from the result.</dd>
-<dt><code>#pragma omp parallel for</code></dt><dd>"Split the iterations of the next loop among the threads."</dd>
-<dt><code>omp_get_wtime()</code></dt><dd>Returns the current wall-clock time in seconds; end − start = how long the code took (benchmarking).</dd>
-</dl>
-
-<p>This lecture gives hands-on practice with the three OpenMP fixes: <b>critical</b>, <b>atomic</b> and <b>reduction</b>.</p>
-<p>Why it happens: even <code>sum += x;</code> is three steps for the CPU: <b>read</b> sum, <b>add</b> x, <b>write</b> sum back. If two threads interleave these steps, one write overwrites the other ("lost update").</p>
-<figure class="fig"><svg viewBox="0 0 620 230" width="620" role="img" aria-label="Two threads both read sum equal to 10, add 1 and 2, then write 11 and 12; the final sum is 12 instead of 13">
+<h3 data-was="What is a race condition? p. 2">10 + 1 + 2 = 12? <span class="src">p. 2</span></h3>
+<p>A variable <code>sum</code> holds 10. Two <b>threads</b> (workers inside one program, running at the same time) each run one line:</p>
+<ul>
+<li>Thread A runs <code>sum += 1;</code></li>
+<li>Thread B runs <code>sum += 2;</code></li>
+</ul>
+<p>You expect 13. Sometimes the program prints 12. To see why, look at what <code>sum += 1</code> really is. It is one line of C, but <b>three steps</b> for the CPU:</p>
+<ol>
+<li><b>read</b> the value of <code>sum</code> from memory</li>
+<li><b>add</b> 1 to it</li>
+<li><b>write</b> the result back to memory</li>
+</ol>
+<p>Another thread can get in between these steps. Follow the numbers 1 to 4, which show the order in time:</p>
+<figure class="fig"><svg viewBox="0 0 640 235" width="640" role="img" aria-label="Both threads read sum equal to 10; A writes 11, then B writes 12; the final sum is 12 instead of 13">
 <g font-size="12">
-<text x="160" y="18" text-anchor="middle" font-weight="700">Thread A: sum += 1</text>
-<text x="460" y="18" text-anchor="middle" font-weight="700">Thread B: sum += 2</text>
-<rect x="60" y="30" width="200" height="30" rx="5" class="f-accent" opacity=".85"/><text x="160" y="50" text-anchor="middle">1. read sum → 10</text>
-<rect x="360" y="70" width="200" height="30" rx="5" class="f-warn" opacity=".85"/><text x="460" y="90" text-anchor="middle">2. read sum → 10</text>
-<rect x="60" y="110" width="200" height="30" rx="5" class="f-accent" opacity=".85"/><text x="160" y="130" text-anchor="middle">3. write 10 + 1 = 11</text>
-<rect x="360" y="150" width="200" height="30" rx="5" class="f-warn" opacity=".85"/><text x="460" y="170" text-anchor="middle">4. write 10 + 2 = 12</text>
-<line x1="310" y1="28" x2="310" y2="190" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="300" y="215" text-anchor="middle" class="f-hot" font-weight="700">final sum = 12, but 10 + 1 + 2 = 13: A's update is lost</text>
-</g></svg><figcaption>A lost update: both threads read the old value before either writes. The result depends on timing, so it changes from run to run.</figcaption></figure>
-<details class="explain"><summary>Explain simply: a race condition with a shared whiteboard</summary><div>
-<p>Two people keep a running total on one whiteboard. Each one reads the number, does the addition in their head, then wipes the board and writes the new total. If both read "10" at the same moment, one writes 11 and the other writes 12; whoever writes last wins and the other addition vanishes. Nobody made an arithmetic error; the problem is that the "read, add, write" steps overlapped.</p></div></details>
+<text x="130" y="18" text-anchor="middle" font-weight="700">Thread A: sum += 1</text>
+<text x="390" y="18" text-anchor="middle" font-weight="700">Thread B: sum += 2</text>
+<text x="575" y="18" text-anchor="middle" font-weight="700">sum in memory</text>
+<rect x="30" y="30" width="200" height="30" rx="5" class="f-accent" opacity=".4"/><text x="130" y="50" text-anchor="middle">1. read sum: gets 10</text><text x="575" y="50" text-anchor="middle">10</text>
+<rect x="290" y="70" width="200" height="30" rx="5" class="f-warn" opacity=".4"/><text x="390" y="90" text-anchor="middle">2. read sum: also gets 10</text><text x="575" y="90" text-anchor="middle">10</text>
+<rect x="30" y="110" width="200" height="30" rx="5" class="f-accent" opacity=".4"/><text x="130" y="130" text-anchor="middle">3. write 10 + 1 = 11</text><text x="575" y="130" text-anchor="middle">11</text>
+<rect x="290" y="150" width="200" height="30" rx="5" class="f-warn" opacity=".4"/><text x="390" y="170" text-anchor="middle">4. write 10 + 2 = 12</text><text x="575" y="170" text-anchor="middle" font-weight="700" class="f-hot">12</text>
+<line x1="520" y1="26" x2="520" y2="184" class="s-muted" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="320" y="215" text-anchor="middle" class="f-hot" font-weight="700">B did not know about the 11. A's + 1 is gone.</text>
+</g></svg><figcaption>Time runs downwards.</figcaption></figure>
+<p>B's write destroyed A's write. This is called a <b>lost update</b>. If A had finished completely before B read <code>sum</code>, the answer would have been 13. So the result depends on <b>timing</b>, and timing changes from run to run.</p>
+<p>This kind of bug is a <b>race condition</b>. The slide's definition:</p>
+<div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>race condition</b> occurs when <b>multiple threads access and modify shared data at the same time</b>, leading to <b>unpredictable results</b>.</p></div>
+<p><b>Shared data</b> means one copy in memory that all threads use, like <code>sum</code> here. Try the steps yourself:</p>
+<div class="lab" data-lab="lostupdate"></div>
 
-<h3>The serial Pi program <span class="src">p. 3</span></h3>
-<p>The program estimates $\pi$ by adding up the areas of many thin rectangles under the curve $4/(1+x^2)$ from 0 to 1 (that area equals $\pi$).</p>
+<h3 data-was="The serial Pi program p. 3">The example for this lecture: calculating Pi <span class="src">p. 3</span></h3>
+<p>The area under the curve $4/(1+x^2)$ between 0 and 1 is exactly $\pi$. The program gets close to that area by covering it with thin rectangles, all of the same width. Adding up the heights and multiplying by the width gives the total area:</p>
 <div class="formula">$$ \pi \approx \Delta x \sum_{i=0}^{N-1} \frac{4}{1+x_i^2}, \qquad x_i = (i+0.5)\,\Delta x, \qquad \Delta x = \frac{1}{N} $$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning (code name)</th></tr></thead><tbody>
-<tr><td>$N$</td><td>integer</td><td>number of rectangles (<code>num_steps</code> = 1,000,000)</td></tr>
-<tr><td>$\Delta x$</td><td>scalar</td><td>width of one rectangle (<code>step</code> = 1/N)</td></tr>
-<tr><td>$x_i$</td><td>scalar</td><td>midpoint of rectangle $i$ (<code>x</code>)</td></tr>
-<tr><td>$\frac{4}{1+x_i^2}$</td><td>scalar</td><td>height of rectangle $i$, added into <code>pi</code></td></tr>
+<table class="symbols"><thead><tr><th>Symbol</th><th>In the code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$N$</td><td><code>num_steps</code></td><td>number of rectangles, here 1,000,000</td></tr>
+<tr><td>$\Delta x$</td><td><code>step</code></td><td>width of one rectangle, $1/N$</td></tr>
+<tr><td>$x_i$</td><td><code>x</code></td><td>the middle of rectangle number $i$</td></tr>
+<tr><td>$\frac{4}{1+x_i^2}$</td><td>added to <code>pi</code></td><td>the height of rectangle number $i$</td></tr>
 </tbody></table>
+<p>With only 4 rectangles you can follow every pass of the loop. The width is 0.25:</p>
+<table class="data"><thead><tr><th>i</th><th>x (middle)</th><th>height = 4 / (1 + x²)</th><th>pi so far</th></tr></thead><tbody>
+<tr><td>0</td><td>0.125</td><td>3.938462</td><td>3.938462</td></tr>
+<tr><td>1</td><td>0.375</td><td>3.506849</td><td>7.445311</td></tr>
+<tr><td>2</td><td>0.625</td><td>2.876404</td><td>10.321715</td></tr>
+<tr><td>3</td><td>0.875</td><td>2.265487</td><td>12.587202</td></tr>
+</tbody></table>
+<div class="math-line">$$ 12.587202 \times 0.25 = 3.146801 $$</div>
+<p>Already close to 3.1416. Here is the full serial program (serial = one thread does everything):</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
-#include &lt;omp.h&gt;                         // only for omp_get_wtime() benchmarking
+#include &lt;omp.h&gt;                         // only needed for omp_get_wtime()
 static long num_steps = 1000000;
 double step;
 int main() {
     int i;
     double x, pi = 0.0;
     step = 1.0 / (double)num_steps;        // width of one rectangle
-    double start_time = omp_get_wtime();   // start timer
+    double start_time = omp_get_wtime();   // read the clock
     for (i = 0; i &lt; num_steps; i++) {
-        x = (i + 0.5) * step;              // midpoint of rectangle i
-        pi += 4.0 / (1.0 + x * x);         // sequential summation of heights
+        x = (i + 0.5) * step;              // middle of rectangle i
+        pi += 4.0 / (1.0 + x * x);         // add its height
     }
-    pi *= step;                            // multiply by the width → area
-    double end_time = omp_get_wtime();     // stop timer
+    pi *= step;                            // total height * width = area
+    double end_time = omp_get_wtime();     // read the clock again
     printf("Pi = %.15f\n", pi);
     printf("Time taken for sequential version: %f seconds\n", end_time - start_time);
     return 0;
 }</code></pre>
-<p><b>Output:</b> <code>Pi = 3.141592653589764</code>, time <b>0.002883 s</b>. The iterations are independent and, run sequentially, there is <b>no race</b> on the sum. Runnable code: <a href="https://onlinegdb.com/vEAWbsXfr">https://onlinegdb.com/vEAWbsXfr</a></p>
-<div class="worked"><div class="worked-title">🧮 Worked example: the same method with N = 4</div>
-<ol class="steps"><li><b>Given:</b> $N = 4$, so the width is $0.25$.</li>
-<li><b>Midpoints:</b> 0.125, 0.375, 0.625, 0.875.</li>
-<li><b>Heights:</b><div class="math-line">$$ \tfrac{4}{1.015625}=3.938462,\ \tfrac{4}{1.140625}=3.506849,\ \tfrac{4}{1.390625}=2.876404,\ \tfrac{4}{1.765625}=2.265487 $$</div></li>
-<li><b>Sum of heights:</b> $12.587202$.</li>
-<li><b>Multiply by width:</b><div class="math-line">$$ 12.587202 \times 0.25 = 3.146801 $$</div></li></ol>
-<div class="verdict">≈ 3.1468, already close to π. With N = 1,000,000 the slide gets 3.141592653589764.</div></div>
-<details class="explain"><summary>Explain simply: what does the loop do on each pass?</summary><div>
-<p>Picture the area under a hill cut into thin vertical strips. Each pass of the loop handles one strip: it finds the middle of the strip (<code>x</code>), measures the strip's height there, and adds that height to a running total (<code>pi</code>). At the end, total height × strip width = area ≈ π.</p>
-<p>Trace of the first two passes with $N = 4$ (width 0.25):</p>
-<pre><code>i = 0:  x = 0.5 * 0.25 = 0.125   pi = 0        + 3.938462 = 3.938462
-i = 1:  x = 1.5 * 0.25 = 0.375   pi = 3.938462 + 3.506849 = 7.445311
-i = 2:  x = 0.625                pi = 7.445311 + 2.876404 = 10.321715
-i = 3:  x = 0.875                pi = 10.321715 + 2.265487 = 12.587202
-after:  pi = 12.587202 * 0.25 = 3.146801</code></pre>
-<p>One thread does all four passes in order, so every addition sees the previous total. Nothing can go wrong.</p>
-<p><b>In exam words:</b> the serial version performs a <b>sequential summation</b>; the iterations are independent, and with one thread there is no race on the sum.</p></div></details>
+<p><code>omp_get_wtime()</code> returns the current time in seconds, so <code>end_time - start_time</code> is how long the loop took. Measuring time like this is called <b>benchmarking</b>.</p>
+<p><b>Output:</b> <code>Pi = 3.141592653589764</code> in <b>0.002883 s</b>. The iterations are independent, and because one thread does the additions one after another, there is no race condition on the sum. Runnable code: <a href="https://onlinegdb.com/vEAWbsXfr">https://onlinegdb.com/vEAWbsXfr</a></p>
 
-
-<h3>Parallelizing it naively creates a race <span class="src">p. 4</span></h3>
-<pre><code class="language-c">#pragma omp parallel for                   // only change: split the loop
+<h3 data-was="Parallelizing it naively creates a race p. 4">Add one line and Pi becomes 0.90 <span class="src">p. 4</span></h3>
+<p>Now share the loop among threads. Only the pragma is new:</p>
+<pre><code class="language-c">#pragma omp parallel for
 for (i = 0; i &lt; num_steps; i++) {
-    x = (i + 0.5) * step;                  // RACE 1: x is declared outside → shared
-    pi += 4.0 / (1.0 + x * x);             // RACE 2: every thread updates the same pi
+    x = (i + 0.5) * step;
+    pi += 4.0 / (1.0 + x * x);
 }
 pi *= step;</code></pre>
-<p><b>Output:</b> <code>Pi = 0.901646994934745</code> (wrong!), time <b>0.014863 s</b> (slower than serial, too). Runnable code: <a href="https://onlinegdb.com/6r7hvt44H">https://onlinegdb.com/6r7hvt44H</a></p>
-<table class="compare"><thead><tr><th>Shared variable</th><th>What goes wrong</th><th>Fix used in the slides</th></tr></thead><tbody>
-<tr><td><code>x</code></td><td>One thread computes its midpoint, another overwrites <code>x</code> before it is used</td><td><code>private(x)</code></td></tr>
-<tr><td><code>pi</code></td><td>Concurrent read-add-write on one variable → lost updates</td><td><code>critical</code>, <code>atomic</code> or <code>reduction(+:pi)</code></td></tr>
+<p><b>Output:</b> <code>Pi = 0.901646994934745</code> in <b>0.014863 s</b>. It is wrong, and it is even slower than the serial version. Runnable code: <a href="https://onlinegdb.com/6r7hvt44H">https://onlinegdb.com/6r7hvt44H</a></p>
+<p>The cause is on the line <code>double x, pi = 0.0;</code>. Both variables are declared <b>before</b> the loop, so both are <b>shared</b> by all threads. That gives <b>two</b> races:</p>
+<ul>
+<li><b><code>pi</code></b>: every thread does read, add, write on the same <code>pi</code>, so updates get lost exactly as in the picture above.</li>
+<li><b><code>x</code></b>: every thread stores its middle point in the same <code>x</code>. One thread can overwrite it before another has used it.</li>
+</ul>
+<p>Here are both going wrong with 4 rectangles and 2 threads. Thread 0 starts at <code>i = 0</code> and thread 1 at <code>i = 2</code>:</p>
+<table class="data"><thead><tr><th>Step</th><th>What happens</th><th>Problem</th></tr></thead><tbody>
+<tr><td>1</td><td>Thread 0 writes <code>x = 0.125</code></td><td></td></tr>
+<tr><td>2</td><td>Thread 1 writes <code>x = 0.625</code></td><td>thread 0's <code>x</code> is gone</td></tr>
+<tr><td>3</td><td>Thread 0 uses <code>x = 0.625</code>: height 2.876404</td><td>wrong height for <code>i = 0</code></td></tr>
+<tr><td>4</td><td>Both threads read <code>pi = 0</code></td><td></td></tr>
+<tr><td>5</td><td>Thread 0 writes <code>pi = 2.876404</code></td><td></td></tr>
+<tr><td>6</td><td>Thread 1 writes <code>pi = 2.876404</code></td><td>thread 0's addition is lost</td></tr>
 </tbody></table>
-<details class="explain"><summary>Explain simply: how do two threads get Pi so wrong (0.90 instead of 3.14)?</summary><div>
-<p>Both bugs come from the same thing: <code>x</code> and <code>pi</code> were declared <b>before</b> the loop, so all threads use the <b>same</b> two boxes in memory, like two cooks sharing one measuring cup and one mixing bowl.</p>
-<p>A possible timeline with 2 threads (T0 starts at i = 0, T1 starts at i = 2, $N = 4$):</p>
-<pre><code>T0: x = 0.125                     (x box now holds 0.125)
-T1: x = 0.625                     (T1 overwrites the shared x!)
-T0: reads x = 0.625 → height 2.876404   ← wrong strip for i = 0
-T0: reads pi = 0
-T1: reads pi = 0
-T0: writes pi = 0 + 2.876404
-T1: writes pi = 0 + 2.876404      ← T0's addition is lost</code></pre>
-<p>Race 1 (shared <code>x</code>) adds the <b>wrong heights</b>; race 2 (shared <code>pi</code>) <b>throws away</b> additions. With a million iterations, a huge number of additions vanish, so the total comes out far too small, and a different amount is lost on every run.</p>
-<p><b>In exam words:</b> multiple threads access and modify the shared variables <code>x</code> and <code>pi</code> at the same time → race condition → unpredictable result. Fix: <code>private(x)</code> plus critical / atomic / reduction for <code>pi</code>.</p></div></details>
-<details class="explain"><summary>Explain simply: a 3-question test to spot a race in any loop</summary><div>
-<p>For every variable written inside a parallel loop, ask:</p>
-<ol><li>Is it <b>shared</b>? (declared before / outside the parallel loop)</li>
-<li>Is it <b>written</b> by more than one thread?</li>
-<li>Is that write <b>unprotected</b>? (no critical, atomic or reduction)</li></ol>
-<p>Three "yes" = race. Example: in <code>data[i] = i * 1.1;</code> each thread writes a <b>different</b> element (question 2 is "no") → safe. In <code>sum += data[i];</code> every thread writes the <b>same</b> <code>sum</code> with no protection → race.</p>
-<p><b>In exam words:</b> a race needs shared data that several threads modify at the same time without synchronization.</p></div></details>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The instructor said an essay on <b>how to solve a race condition</b> is likely. Start every answer with the definition (multiple threads, shared data, same time, unpredictable result), point to the exact shared variable, then give the fixes. The Pi program is the standard example.</p></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Only fixing <code>pi</code> and forgetting that <code>x</code> is also shared (it was declared before the loop).</li>
-<li>Thinking a race always gives the same wrong number. The result is <b>unpredictable</b>: it changes from run to run.</li></ul></div>
-<div class="lab" data-lab="lostupdate"></div>
+<p>With a million iterations, very many additions disappear, so the total is far too small. Run it again and you get a <b>different</b> wrong number.</p>
+
+<h3>How to find a race in any parallel loop</h3>
+<p>For every variable that the loop writes, ask two questions:</p>
+<ol>
+<li>Is it <b>shared</b> (declared before the loop)?</li>
+<li>Do several threads write the <b>same</b> variable or the same array element, with no protection?</li>
+</ol>
+<p>Two times yes means a race. The loop index <code>i</code> is safe because it is private to each thread (Lecture 7). <code>step</code> and <code>num_steps</code> are safe because the loop only reads them.</p>
+<table class="compare"><thead><tr><th>Variable in the race</th><th>Fix in the slides</th></tr></thead><tbody>
+<tr><td><code>x</code></td><td><code>private(x)</code>: every thread gets its own <code>x</code></td></tr>
+<tr><td><code>pi</code></td><td><b>critical</b>, <b>atomic</b> or <b>reduction</b>: the topic of 8.2 and 8.3</td></tr>
+</tbody></table>
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>The instructor expects an essay on <b>how to solve a race condition</b>. Start with the definition. Use all four parts: <b>multiple threads</b>, <b>shared data</b>, <b>same time</b>, <b>unpredictable results</b>.</li>
+<li>Then name the exact shared variables in the given code and say why they are shared (declared outside the loop).</li>
+<li>Then give the fixes. The Pi program is the standard example.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>Students fix <code>pi</code> and forget that <code>x</code> races too.</li>
+<li>A race does not always give the same wrong number. It is <b>unpredictable</b>, and a lucky run can even be correct.</li></ul></div>

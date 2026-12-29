@@ -1,145 +1,128 @@
-<h3>Performance metrics in parallel computing <span class="src">pp. 28–29</span></h3>
-<p>Several measures evaluate the effectiveness of parallel algorithms and systems (some are covered later in the course):</p>
-<div class="grid">
-<div class="tile"><h4>Covered here</h4><p><b>Speedup</b>, <b>Efficiency</b>, <b>Scalability</b>, <b>FLOPs</b> (floating-point operations per second).</p></div>
-<div class="tile"><h4>Later lectures</h4><p><b>Amdahl's Law</b>, <b>Gustafson's Law</b>, <b>Load balancing</b>, <b>Overhead</b>, <b>Throughput</b>.</p></div>
-<div class="tile"><h4>MPI-specific</h4><p><b>Communication overhead</b>, <b>Latency</b>, <b>Bandwidth</b>: they matter when processors exchange messages over a network (distributed memory).</p></div>
-<div class="tile"><h4>Power consumption</h4><p>Performance-per-watt, FLOPs-per-watt, DVFS (dynamic voltage and frequency scaling). Measuring it requires <b>specific hardware monitoring tools</b>.</p></div>
-</div>
-<details class="explain"><summary>Explain simply: why are communication overhead, latency and bandwidth "MPI-specific"?</summary><div>
-<p>MPI programs run on machines that each have their <b>own</b> memory, so data must be <b>sent as messages</b> over a network. Latency is how long one message takes to start arriving, bandwidth is how much data per second the network carries, and communication overhead is the time lost to all this messaging. In a shared-memory program (OpenMP) threads just read the same memory, so these message costs don't arise in the same way.</p></div></details>
-
-<h3>Speedup <span class="src">p. 30</span></h3>
-<p>Speedup compares the execution time of a <b>sequential</b> program with its <b>parallel</b> version:</p>
+<h3 data-was="Speedup p. 30">How many times faster? Speedup <span class="src">pp. 28, 30</span></h3>
+<p>A program needs 12 seconds on one processor. You make it parallel, run it with 4 threads (four workers inside the program), and it needs 4 seconds. How many times faster is that? Divide the old time by the new time: 12 ÷ 4 = <b>3 times faster</b>. This number is called the <b>speedup</b>:</p>
 <div class="formula">$$ \text{Speedup} = \frac{T_{\text{sequential}}}{T_{\text{parallel}}} $$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$T_{\text{sequential}}$</td><td>time (s)</td><td>Time to execute the program with <b>1 processor</b></td></tr>
-<tr><td>$T_{\text{parallel}}$</td><td>time (s)</td><td>Time to execute the program with <b>N processors</b></td></tr>
-<tr><td>Speedup</td><td>ratio (no unit)</td><td>How many times faster the parallel version is</td></tr>
+<tr><td>$T_{\text{sequential}}$</td><td>time</td><td>Time to execute the program with <b>1 processor</b></td></tr>
+<tr><td>$T_{\text{parallel}}$</td><td>time</td><td>Time to execute the program with <b>N processors</b></td></tr>
+<tr><td>Speedup</td><td>a plain number, no unit</td><td>How many times faster the parallel version is</td></tr>
 </tbody></table>
-<p><b>Steps to calculate speedup in OpenMP:</b></p>
+<p>A speedup of 1 means nothing was gained. Below 1 means the parallel version is even <b>slower</b>. That can happen with small problems, when starting and coordinating the threads costs more time than it saves.</p>
+<p>To measure it in OpenMP (the tool we use to write parallel programs):</p>
 <ol>
-<li>Run the program in <b>sequential mode</b> (without <code>#pragma omp parallel</code>).</li>
-<li>Run the program <b>with the parallel sections</b>.</li>
-<li><b>Compare</b> the time taken by the sequential and parallel versions.</li>
+<li>Run the program in <b>sequential mode</b>, without <code>#pragma omp parallel</code> (the line that starts the threads).</li>
+<li>Run the program <b>with</b> the parallel sections.</li>
+<li><b>Compare</b> the two times.</li>
 </ol>
-<div class="callout key"><div class="callout-title">🔑 Fairness rule</div><p>To calculate parallel speedup <b>fairly</b>, use the <b>best-known algorithm</b> for each system with N processors (don't compare a good parallel algorithm against a deliberately poor sequential one).</p></div>
-<details class="explain"><summary>Explain simply: why compare against the best sequential algorithm?</summary><div>
-<p>Racing 4 cores against a deliberately slow method and announcing "20 times faster!" is cheating. Made-up example, sorting a big list:</p>
-<ul><li><b>Unfair:</b> a slow sequential method takes 100 s, a good parallel method on 4 cores takes 5 s, so the "speedup" is 100 ÷ 5 = 20, which is misleading.</li>
-<li><b>Fair:</b> the best-known sequential method takes 16 s, so the real speedup is 16 ÷ 5 = 3.2 on 4 cores.</li></ul>
-<p><b>In exam words:</b> to calculate parallel speedup fairly, use the best-known algorithm for each system.</p></div></details>
+<p><b>Be fair when you compare.</b> Suppose your parallel sort needs 5 s on 4 cores. Compared with a bad sequential sort of 100 s, the speedup looks like 20. But the best sequential sort needs only 16 s, so the real speedup is 16 ÷ 5 = 3.2. The slide's rule: to calculate parallel speedup fairly, use the <b>best-known algorithm</b> for each system.</p>
 
-<h3>Efficiency <span class="src">p. 31</span></h3>
+<h3 data-was="Efficiency p. 31">How well are the threads used? Efficiency <span class="src">p. 31</span></h3>
+<p>Back to the first program. With 4 threads you hoped for a speedup of 4, but you got 3. So you received 3 out of 4, which is 0.75 or 75% of what the threads could give. This is the <b>efficiency</b>. It measures <b>how effectively the parallel code uses the available threads</b>:</p>
 <div class="formula">$$ \text{Efficiency} = \frac{\text{Speedup}}{\text{Number of Threads}} $$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>Speedup</td><td>ratio</td><td>From the formula above</td></tr>
-<tr><td>Number of threads ($N$)</td><td>integer</td><td>Processors/threads used</td></tr>
-<tr><td>Efficiency</td><td>0 to 1 (0–100%)</td><td>How effectively the parallel code uses the available threads</td></tr>
-</tbody></table>
+<p>It lies between <b>0 and 1</b> (0% and 100%):</p>
 <ul>
-<li>Efficiency values range between <b>0 and 1</b> (0% and 100%).</li>
-<li><b>1.0</b> = the system perfectly uses all processors (threads fully utilized).</li>
-<li><b>Below 1</b> = some inefficiency, e.g. due to <b>communication overhead</b> or <b>load imbalance</b>.</li>
-<li><b>0.5</b> = only <b>half</b> of the potential performance benefit is being realized.</li>
+<li><b>1.0</b>: the threads are <b>fully utilized</b> (all of them are used perfectly).</li>
+<li><b>Below 1</b>: something is lost, for example through <b>communication overhead</b> (time spent exchanging data instead of calculating) or <b>load imbalance</b> (some threads have more work than others, so the others wait).</li>
+<li><b>0.5</b>: only <b>half</b> of the potential performance benefit is realized.</li>
 </ul>
-
-<h4>Boundary cases</h4>
-<table class="compare"><thead><tr><th>Situation</th><th>Speedup</th><th>Efficiency (N threads)</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>Ideal: parallel time = sequential time / N</td><td>$N$</td><td>$1$ (100%)</td><td>Every thread fully used</td></tr>
-<tr><td>Parallel time = sequential time</td><td>$1$</td><td>$1/N$</td><td>No gain at all; N−1 threads wasted</td></tr>
-<tr><td>Parallel version slower (overhead dominates)</td><td>below $1$</td><td>below $1/N$</td><td>Parallelism hurts (common for small problems)</td></tr>
-</tbody></table>
-
-<div class="worked"><div class="worked-title">🧮 Worked example: speedup and efficiency</div>
+<div class="worked"><div class="worked-title">🧮 Worked example: both formulas together</div>
 <ol class="steps">
-<li><b>Given:</b> a program takes $12$ s sequentially and $4$ s with $4$ threads.</li>
-<li><b>Formula:</b> Speedup $= T_{\text{seq}} / T_{\text{par}}$, Efficiency $=$ Speedup $/ N$.</li>
-<li><b>Substitute:</b> <div class="math-line">$$ \text{Speedup} = \frac{12}{4} = 3 $$</div> <div class="math-line">$$ \text{Efficiency} = \frac{3}{4} = 0.75 $$</div></li>
-<li><b>Interpret:</b> 75% of the 4 threads' potential is used; 25% is lost (overhead, imbalance).</li>
+<li><b>Given:</b> 12 s sequentially, 4 s with 4 threads.</li>
+<li><b>Speedup:</b> <div class="math-line">$$ \text{Speedup} = \frac{12}{4} = 3 $$</div></li>
+<li><b>Efficiency:</b> <div class="math-line">$$ \text{Efficiency} = \frac{3}{4} = 0.75 $$</div></li>
 </ol>
-<div class="verdict">Answer: Speedup = 3, Efficiency = 0.75 (75%).</div></div>
-<details class="explain"><summary>Explain simply: speedup vs efficiency</summary><div>
-<p>Four friends paint a fence that takes you 12 hours alone. If together they finish in 4 hours, they were <b>3 times faster</b> (speedup 3). But with 4 people you hoped for 4 times faster, so you got only three quarters of what you paid for:</p>
-<div class="math-line">$$ 3 \div 4 = 0.75 $$</div>
-<p>Efficiency answers "how much of my team's potential did I actually use?".</p></div></details>
+<div class="verdict">Answer: the program is 3 times faster, and 75% of the power of the 4 threads is used. The other 25% is lost.</div></div>
 <div class="lab" data-lab="speedupEff"></div>
 
-<h3>Scalability <span class="src">p. 32</span></h3>
-<p>Measure it by running the program with <b>different numbers of threads (1, 2, 4, 8…)</b>. A well-scalable program shows <b>minimal reduction in efficiency</b> as the thread count grows.</p>
-<table class="compare"><thead><tr><th>Speedup</th><th>Scalability</th></tr></thead><tbody>
-<tr><td>How much <b>faster</b> a program runs with parallelization</td><td>How well performance <b>improves as you scale up resources</b> (cores or processors)</td></tr>
-</tbody></table>
-<ul>
-<li><b>Strong scaling:</b> the <b>problem size stays constant</b> as processors are added, and the time should <b>decrease proportionally</b>.</li>
-<li>An algorithm can show great speedup with a few cores but <b>not scale</b> efficiently as you add more:
-<ul><li><b>Fine-grained</b> tasks may suffer from <b>too much communication overhead</b> as you scale.</li>
-<li>Programs with <b>high data dependency</b> are hard to parallelize: processors wait for results from others, limiting scalability.</li></ul></li>
-</ul>
-<div class="worked"><div class="worked-title">🧮 Worked example: a strong-scaling test (fixed problem size)</div>
+<h3 data-was="Scalability p. 32">Does it stay good with more threads? Scalability <span class="src">p. 32</span></h3>
+<p>One measurement is not enough. Run the same program with 1, 2, 4 and 8 threads and look at what happens to the efficiency:</p>
 <table class="data"><thead><tr><th>Threads</th><th>Time (s)</th><th>Speedup</th><th>Efficiency</th></tr></thead><tbody>
-<tr><td>1</td><td>40</td><td>40/40 = 1.00</td><td>1.00</td></tr>
-<tr><td>2</td><td>21</td><td>40/21 = 1.90</td><td>1.90/2 = 0.95</td></tr>
-<tr><td>4</td><td>11</td><td>40/11 = 3.64</td><td>3.64/4 = 0.91</td></tr>
-<tr><td>8</td><td>6.5</td><td>40/6.5 = 6.15</td><td>6.15/8 = 0.77</td></tr>
+<tr><td>1</td><td>40</td><td>40 ÷ 40 = 1.00</td><td>1.00</td></tr>
+<tr><td>2</td><td>21</td><td>40 ÷ 21 = 1.90</td><td>1.90 ÷ 2 = 0.95</td></tr>
+<tr><td>4</td><td>11</td><td>40 ÷ 11 = 3.64</td><td>3.64 ÷ 4 = 0.91</td></tr>
+<tr><td>8</td><td>6.5</td><td>40 ÷ 6.5 = 6.15</td><td>6.15 ÷ 8 = 0.77</td></tr>
 </tbody></table>
-<div class="verdict">Speedup keeps rising, but efficiency drops from 0.95 to 0.77 at 8 threads: scalability is weakening (e.g. growing communication overhead).</div></div>
-<figure class="fig"><svg viewBox="0 0 460 230" width="460" role="img" aria-label="Plot of speedup versus threads: ideal line and measured curve bending below it">
-<line x1="50" y1="190" x2="430" y2="190" class="s-line" stroke-width="1.5"/><line x1="50" y1="190" x2="50" y2="20" class="s-line" stroke-width="1.5"/>
-<text x="240" y="222" text-anchor="middle" font-size="11">threads</text><text x="20" y="105" font-size="11" transform="rotate(-90 20 105)" text-anchor="middle">speedup</text>
-<g font-size="10" text-anchor="middle"><text x="95" y="204">1</text><text x="140" y="204">2</text><text x="230" y="204">4</text><text x="410" y="204">8</text></g>
-<g font-size="10" text-anchor="end"><text x="44" y="173">1</text><text x="44" y="153">2</text><text x="44" y="113">4</text><text x="44" y="33">8</text></g>
-<polyline points="95,170 140,150 230,110 410,30" fill="none" class="s-muted" stroke-width="2" stroke-dasharray="6 4"/>
-<polyline points="95,170 140,152 230,117 410,67" fill="none" class="s-accent" stroke-width="2.5"/>
-<circle cx="95" cy="170" r="4" class="f-accent"/><circle cx="140" cy="152" r="4" class="f-accent"/><circle cx="230" cy="117" r="4" class="f-accent"/><circle cx="410" cy="67" r="4" class="f-accent"/>
-<text x="350" y="40" font-size="11" class="t-muted">ideal (E = 1)</text><text x="330" y="100" font-size="11" class="f-accent">measured</text>
-</svg><figcaption>The gap between the ideal line and the measured curve is lost efficiency.</figcaption></figure>
-<p><b>Read the plot:</b> threads on the horizontal axis, speedup on the vertical one. The dashed line is the ideal (speedup = number of threads, E = 1); the solid line is the measured program from the table. The wider the gap, the more efficiency is lost.</p>
-<details class="explain"><summary>Explain simply: strong scaling, and why a program stops scaling</summary><div>
-<p><b>Strong scaling</b> = same job, more workers. Painting one fixed fence: 2 painters should take half the time, 4 painters a quarter.</p>
-<p>Two reasons it stops working, both from the slide:</p>
-<ul><li><b>Fine-grained tasks, too much communication:</b> cut the fence into 1,000 tiny strips and the painters spend more time asking "which strip is next?" than painting.</li>
-<li><b>High data dependency:</b> if painter 2 can't start until painter 1 has finished the primer, painter 2 just waits.</li></ul>
-<p>In the table: 8 threads would ideally give speedup 8, but the measured value is 6.15, so efficiency falls to 0.77.</p>
-<p><b>In exam words:</b> scalability = how well performance improves as resources are added; strong scaling keeps the problem size constant; scalability is limited by communication overhead of fine-grained tasks and by high data dependency.</p></div></details>
+<p>The speedup keeps growing, but each extra thread helps less. In the plot, look at the gap between the two lines. It gets wider:</p>
+<figure class="fig"><svg viewBox="0 0 570 274" width="570" role="img" aria-label="Speedup against threads. The dashed ideal line reaches 8 at 8 threads, the measured line only 6.15">
+<line x1="60" y1="232" x2="460" y2="232" class="s-line" stroke-width="1"/>
+<text x="50" y="236" text-anchor="end" font-size="11" class="t-muted">0</text>
+<line x1="60" y1="182" x2="460" y2="182" class="s-line" stroke-width="1"/>
+<text x="50" y="186" text-anchor="end" font-size="11" class="t-muted">2</text>
+<line x1="60" y1="132" x2="460" y2="132" class="s-line" stroke-width="1"/>
+<text x="50" y="136" text-anchor="end" font-size="11" class="t-muted">4</text>
+<line x1="60" y1="82" x2="460" y2="82" class="s-line" stroke-width="1"/>
+<text x="50" y="86" text-anchor="end" font-size="11" class="t-muted">6</text>
+<line x1="60" y1="32" x2="460" y2="32" class="s-line" stroke-width="1"/>
+<text x="50" y="36" text-anchor="end" font-size="11" class="t-muted">8</text>
+<text x="108" y="250" text-anchor="middle" font-size="11" class="t-muted">1</text>
+<text x="156" y="250" text-anchor="middle" font-size="11" class="t-muted">2</text>
+<text x="252" y="250" text-anchor="middle" font-size="11" class="t-muted">4</text>
+<text x="444" y="250" text-anchor="middle" font-size="11" class="t-muted">8</text>
+<text x="252" y="268" text-anchor="middle" font-size="12">number of threads</text>
+<text x="8" y="14" text-anchor="start" font-size="12">speedup</text>
+<line x1="108" y1="207" x2="444" y2="32" class="s-muted" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="108,207.0 156,184.4 252,141.1 444,78.2" fill="none" class="s-accent" stroke-width="2.5"/>
+<circle cx="108" cy="207.0" r="4.5" class="f-accent"/>
+<circle cx="156" cy="184.4" r="4.5" class="f-accent"/>
+<circle cx="252" cy="141.1" r="4.5" class="f-accent"/>
+<circle cx="444" cy="78.2" r="4.5" class="f-accent"/>
+<line x1="444" y1="36" x2="444" y2="71.2" class="s-hot" stroke-width="2"/>
+<text x="456" y="33" text-anchor="start" font-size="12" font-weight="600">ideal: 8</text>
+<text x="456" y="56" text-anchor="start" font-size="12" font-weight="600" class="f-hot">lost speedup</text>
+<text x="456" y="84.25" text-anchor="start" font-size="12" font-weight="600" class="f-accent">measured: 6.15</text>
+</svg><figcaption>Dashed line: ideal, speedup = number of threads. Solid line: the measured values from the table.</figcaption></figure>
+<p>While <b>speedup</b> tells you how much faster a program runs, <b>scalability</b> tells you <b>how well the performance improves as you add resources</b> (cores or processors). A well-scalable program has only a <b>minimal reduction in efficiency</b> as the number of threads increases.</p>
+<p>In the test above, the problem stayed the same and only the number of threads changed. This is called <b>strong scaling</b>: the <b>problem size remains constant</b> as more processors are added, and the time should decrease proportionally (twice the threads, half the time).</p>
+<p>A program can have a great speedup with a few cores and still not scale. The slide gives two reasons:</p>
+<ul>
+<li><b>Fine-grained tasks</b> (very many tiny pieces of work): the threads spend too much time on <b>communication overhead</b>.</li>
+<li><b>High data dependency</b>: processors need results from other processors, so they must wait for them.</li>
+</ul>
 
-<h3>FLOPS: floating-point operations per second <span class="src">pp. 33–35</span></h3>
-<p>FLOPS measure the <b>peak theoretical performance</b> of a core, microprocessor or system using floating-point operations. The unit is common in <b>high-performance computing</b> (supercomputers) to evaluate peak performance for scientific workloads.</p>
+<h3 data-was="FLOPS: floating-point operations per second pp. 33–35">How fast could the machine be? FLOPS <span class="src">pp. 33–35</span></h3>
+<p>So far we measured a program. Now we measure the <b>machine</b>. Scientific programs mostly calculate with decimal numbers such as 3.14 × 2.5. One such calculation is a <b>floating-point operation</b>. Count how many of them are done per second:</p>
 <div class="formula">$$ \text{FLOPS} = \frac{\text{number of floating-point operations}}{\text{time taken to perform them}} $$</div>
-<p>Traditionally, for one microprocessor (core), and then with multi-core and multi-node levels of explicit parallelism:</p>
+<p><b>FLOPS</b> (floating-point operations per second) is used to compare the <b>peak theoretical performance</b> of a core, a microprocessor or a whole system, mostly in high-performance computing (supercomputers). "Peak theoretical" means the maximum that would be possible. Real programs rarely reach it.</p>
+<p>You can calculate it without running anything. Start with one core and multiply your way up:</p>
+<div class="worked"><div class="worked-title">🧮 Worked example: from one core to four racks</div>
+<ol class="steps">
+<li><b>One core</b> does 16 operations in every clock cycle (one tick of its clock). At 2.5 GHz it has $2.5\times10^{9}$ cycles per second. <div class="math-line">$$ 16 \times 2.5\times10^{9} = 40\times10^{9} = 40 \text{ GFLOPS} $$</div></li>
+<li><b>One node</b> (one computer) has 8 cores. <div class="math-line">$$ 40 \text{ GFLOPS} \times 8 = 320 \text{ GFLOPS} $$</div></li>
+<li><b>The system</b> has 100 nodes. <div class="math-line">$$ 320 \text{ GFLOPS} \times 100 = 32{,}000 \text{ GFLOPS} = 32 \text{ TFLOPS} $$</div></li>
+<li><b>The computing centre</b> has 4 racks (cabinets), each with such a system. <div class="math-line">$$ 4 \times 32 \text{ TFLOPS} = 128 \text{ TFLOPS} $$</div></li>
+</ol>
+<div class="verdict">G (giga) is a billion, $10^9$. T (tera) is a thousand times more, $10^{12}$. So 1,000 GFLOPS = 1 TFLOPS.</div></div>
+<p>These are the slide's formulas. Each one only adds one more factor to the one before:</p>
 <div class="formula">$$ \text{FLOPS}_{\text{core}} = \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} $$</div>
 <div class="formula">$$ \text{FLOPS}_{\text{node}} = \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} \times \frac{\text{cores}}{\text{node}} $$</div>
 <div class="formula">$$ \text{FLOPS}_{\text{system}} = \frac{\text{FLOPs}}{\text{cycle}} \times \frac{\text{cycles}}{\text{second}} \times \frac{\text{cores}}{\text{node}} \times \frac{\text{nodes}}{\text{system}} $$</div>
-<div class="formula">$$ \text{FLOPS}_{\text{HPC}} = \text{racks} \times \text{FLOPS}_{\text{system}} $$</div>
-<table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>FLOPs/cycle</td><td>integer</td><td>Floating-point operations one core completes per clock cycle</td></tr>
-<tr><td>cycles/second</td><td>Hz</td><td>Clock frequency (e.g. 2.5 GHz = $2.5\times10^9$ cycles/s)</td></tr>
-<tr><td>cores/node</td><td>integer</td><td>Cores in one node: scales performance <b>within a single processor/node</b></td></tr>
-<tr><td>nodes/system</td><td>integer</td><td>Adding nodes scales computation across a larger system</td></tr>
-<tr><td>racks</td><td>integer</td><td>Racks in an HPC data center (each assumed to contribute equally)</td></tr>
+<div class="formula">$$ \text{FLOPS} = \text{racks} \times \text{FLOPS}_{\text{system}} $$</div>
+<table class="symbols"><thead><tr><th>Factor</th><th>Meaning</th><th>What the slide says about it</th></tr></thead><tbody>
+<tr><td>FLOPs / cycle</td><td>floating-point operations one core does per clock cycle</td><td rowspan="2">performance is limited to what the individual core can do</td></tr>
+<tr><td>cycles / second</td><td>the clock speed, for example 2.5 GHz</td></tr>
+<tr><td>cores / node</td><td>how many cores a node has</td><td>more cores improve parallel processing within a single processor</td></tr>
+<tr><td>nodes / system</td><td>how many nodes the system has</td><td>more nodes spread the computation across a larger system</td></tr>
+<tr><td>racks</td><td>how many racks there are</td><td>assumes that <b>each rack contributes equally</b>, which is true if all racks have the same hardware</td></tr>
 </tbody></table>
-<ul>
-<li><b>Core level:</b> performance is limited to the individual core's ability to perform floating-point operations.</li>
-<li><b>Multiplying by cores:</b> scales performance by the number of cores, improving parallel processing within a single processor.</li>
-<li><b>Multiplying by nodes:</b> scales computation across a larger system, increasing total FLOPS for highly parallel computation.</li>
-<li><b>Racks formula</b> assumes each rack contributes equally, true in <b>well-balanced HPC systems with uniform hardware</b>. It lets operators estimate scaling as they add racks; crucial for weather modeling, scientific simulation and machine learning.</li>
-</ul>
-<div class="worked"><div class="worked-title">🧮 Worked example: from one core to a data center</div>
-<ol class="steps">
-<li><b>Given:</b> 16 FLOPs/cycle, 2.5 GHz clock, 8 cores/node, 100 nodes/system, 4 racks.</li>
-<li><b>Core:</b> <div class="math-line">$$ 16 \times 2.5\times10^{9} = 40\times10^{9} = 40 \text{ GFLOPS} $$</div></li>
-<li><b>Node:</b> <div class="math-line">$$ 40 \text{ GFLOPS} \times 8 = 320 \text{ GFLOPS} $$</div></li>
-<li><b>System:</b> <div class="math-line">$$ 320 \text{ GFLOPS} \times 100 = 32{,}000 \text{ GFLOPS} = 32 \text{ TFLOPS} $$</div></li>
-<li><b>Racks:</b> <div class="math-line">$$ 4 \times 32 \text{ TFLOPS} = 128 \text{ TFLOPS} $$</div></li>
-</ol>
-<div class="verdict">Answer: 40 GFLOPS per core → 320 GFLOPS per node → 32 TFLOPS per system → 128 TFLOPS for 4 racks.</div></div>
-<details class="explain"><summary>Explain simply: reading the FLOPS chain</summary><div>
-<p>It is just "how many per unit" multiplied down a chain, like counting eggs: eggs per box × boxes per crate × crates per truck = eggs per truck. Here: operations per tick × ticks per second × cores per node × nodes per system. Each multiplication adds one more level of parallel hardware.</p>
-<p>Boundary case: with 1 core and 1 node the formula collapses back to the single-core formula. It is a <b>peak, theoretical</b> number: real programs rarely reach it.</p></div></details>
+<p>With the racks formula, the people who run a data center can estimate how performance grows when they add racks. That matters for weather modeling, scientific simulations and machine learning.</p>
 <div class="lab" data-lab="flopsCalc"></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Inverting speedup: it is <b>sequential ÷ parallel</b>, so it is above 1 when parallel is faster.</li>
-<li>Efficiency divides speedup by the <b>number of threads/processors</b>, not by the time.</li>
-<li>Strong scaling keeps the <b>problem size constant</b>.</li>
-<li>FLOPS is a <b>peak theoretical</b> measure, not measured application speed.</li></ul></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Speedup and efficiency calculations reappear with Amdahl's law (Lecture 11). Expect "Speedup = 3 on 4 threads → efficiency?" (0.75), "Efficiency 0.5 means?" (half the potential benefit), T/F on strong scaling, and "why may a program not scale?" (fine-grained communication overhead, high data dependency).</p></div>
+
+<h3 data-was="Performance metrics in parallel computing pp. 28–29">The slide's full list of metrics <span class="src">p. 29</span></h3>
+<p>A <b>metric</b> is something you can measure. You now know the four that matter in this lecture. The slide lists the rest so that you have seen the names:</p>
+<table class="compare"><thead><tr><th>Group</th><th>Metrics</th></tr></thead><tbody>
+<tr><td>Covered here</td><td>speedup, efficiency, scalability, FLOPs</td></tr>
+<tr><td>Come back later</td><td>Amdahl's Law, Gustafson's Law, load balancing, overhead, throughput (jobs finished per unit of time)</td></tr>
+<tr><td>MPI-specific</td><td>communication overhead, <b>latency</b> (how long a message takes to arrive), <b>bandwidth</b> (how much data per second the network can carry)</td></tr>
+<tr><td>Power consumption</td><td>performance-per-watt, FLOPs-per-watt, DVFS (dynamic voltage and frequency scaling: lowering voltage and clock speed to save power). Measuring it requires specific hardware monitoring tools</td></tr>
+</tbody></table>
+<p>Why are three of them <b>MPI-specific</b>? MPI programs run on processors that each have their own memory, so data must travel as <b>messages over a network</b>. OpenMP threads read the same shared memory, so they send no messages.</p>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>Calculate</b> (these two come back with Amdahl's Law): Speedup = $T_{\text{sequential}} / T_{\text{parallel}}$, then Efficiency = Speedup ÷ number of threads.</li>
+<li><b>Explain a number:</b> efficiency 0.5 means that only half of the potential performance benefit is realized.</li>
+<li><b>Strong scaling:</b> the problem size stays constant while processors are added.</li>
+<li><b>Why does a program not scale?</b> Too much communication overhead with fine-grained tasks, and high data dependency.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>Speedup is sequential <b>÷</b> parallel, the bigger time on top. If your answer is below 1 although the program got faster, you turned it upside down.</li>
+<li>An efficiency of 0.5 does <b>not</b> mean the program became slower. With 8 threads it is a speedup of 4.</li>
+<li>FLOPS is a theoretical maximum of the machine, not the measured speed of your program.</li></ul></div>

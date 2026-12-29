@@ -1,118 +1,88 @@
-<h3>The 4-step recipe for every Amdahl question</h3>
+<h3 data-was="The 4-step recipe for every Amdahl question">Solve any Amdahl question in 4 steps <span class="src">p. 13</span></h3>
+<p>This is a typical exam question, taken from the slides: <i>70% of a program's execution occurs inside a portion which can run in parallel. The other 30% is serial. What is the maximum speedup when executing on 8 cores?</i></p>
+<div class="worked"><div class="worked-title">🧮 70% parallel, 8 cores</div>
 <ol class="steps">
-<li><b>Find $c$</b> = the <b>parallel</b> fraction (as a decimal). If the question gives the serial %, use $c = 1 - \text{serial}$.</li>
-<li><b>Find $p$</b> = number of cores/processors ("infinite" → use the limit $1/(1-c)$).</li>
-<li><b>Substitute</b> into $S_p = 1 / \big((1-c) + c/p\big)$: compute $c/p$ first, then the denominator.</li>
-<li><b>Invert</b> the denominator and round (2 decimals).</li>
+<li><b>Find the numbers.</b> $c$ is the parallel fraction, $p$ the number of cores: $c = 0.7$, so $1-c = 0.3$, and $p = 8$.</li>
+<li><b>Write the formula.</b> <div class="math-line">$$ S_p = \frac{1}{(1-c) + \dfrac{c}{p}} $$</div></li>
+<li><b>Work out the bottom, completely.</b> First divide the parallel part, then add the serial part:<div class="math-line">$$ \frac{0.7}{8} = 0.0875 \qquad 0.3 + 0.0875 = 0.3875 $$</div></li>
+<li><b>Divide 1 by the bottom.</b> <div class="math-line">$$ S_8 = \frac{1}{0.3875} = 2.58 $$</div></li>
 </ol>
-<div class="formula">$$S_p = \frac{1}{(1-c) + \dfrac{c}{p}}$$</div>
-<details class="explain"><summary>Explain simply: the most common slip is the order of operations</summary><div>
-<p>The whole bottom line, $(1-c) + c/p$, must be finished <b>before</b> you divide 1 by it. Example: $c = 0.7$, $p = 8$.</p>
-<div class="math-line">$$ \text{right: } \frac{1}{0.3 + 0.0875} = \frac{1}{0.3875} = 2.58 $$</div>
-<div class="math-line">$$ \text{wrong: } \frac{1}{0.3} + 0.0875 = 3.42 $$</div>
-<p>The wrong answer 3.42 is even bigger than the limit $1/0.3 = 3.33$, which is impossible. On a calculator, type <code>1 / (0.3 + 0.7 / 8)</code> with the brackets.</p>
-<p><b>In exam words:</b> compute $c/p$, add the serial fraction $(1-c)$, then take the reciprocal.</p></div></details>
+<div class="verdict">Answer: about 2.6. Eight cores make this program only 2.6 times faster.</div></div>
+<p>The most common slip is doing $1/0.3$ first and adding 0.0875 afterwards. That gives 3.42, which is wrong. On a calculator type <code>1 / (0.3 + 0.7 / 8)</code> with the brackets.</p>
 
-
-<h3>Slide examples, recomputed step by step <span class="src">pp. 13–17</span></h3>
-<div class="worked"><div class="worked-title">🧮 p. 13 — 70% parallel, 8 cores</div>
-<ol class="steps"><li><b>Given:</b> $c = 0.7$, $1-c = 0.3$, $p = 8$.</li>
-<li><b>Substitute:</b> $S = 1 / (0.3 + 0.7/8)$.</li>
-<li><b>Compute:</b> $0.7/8 = 0.0875$; denominator $= 0.3 + 0.0875 = 0.3875$.</li>
-<li><b>Invert:</b> $1/0.3875 = 2.58$.</li></ol>
-<div class="verdict">Max speedup ≈ 2.6× (slide answer 2.6; the slide's middle line "1/.28" is a typo for 1/0.3875).</div></div>
-
-<div class="worked"><div class="worked-title">🧮 p. 14 — 80% parallel, 8 cores</div>
-<ol class="steps"><li><b>Given:</b> $c = 0.8$, $1-c = 0.2$, $p = 8$.</li>
-<li><b>Compute:</b> $0.8/8 = 0.1$; denominator $= 0.2 + 0.1 = 0.30$.</li>
-<li><b>Invert:</b> $1/0.30 = 3.33$.</li></ol>
-<div class="verdict">Max speedup = 3.33×.</div></div>
-
-<div class="worked"><div class="worked-title">🧮 p. 15 — 95% parallel, 8 cores</div>
-<ol class="steps"><li><b>Given:</b> $c = 0.95$, $1-c = 0.05$, $p = 8$.</li>
-<li><b>Compute:</b> $0.95/8 = 0.11875$; denominator $= 0.05 + 0.11875 = 0.16875$.</li>
-<li><b>Invert:</b> $1/0.16875 = 5.93$.</li></ol>
-<div class="verdict">Max speedup ≈ 5.93× (the slide prints 5.99 with a copied "1/.30" line; the exact value is 5.926 ≈ 6).</div></div>
-
-<div class="worked"><div class="worked-title">🧮 p. 16 — 95% parallel, 3 cores</div>
-<ol class="steps"><li><b>Compute:</b> $0.95/3 = 0.31667$; denominator $= 0.05 + 0.31667 = 0.36667$.</li>
-<li><b>Invert:</b> $1/0.36667 = 2.73$.</li></ol>
-<div class="verdict">Max speedup ≈ 2.7×.</div></div>
-
-<div class="worked"><div class="worked-title">🧮 p. 17 — 95% parallel, 1000 cores</div>
-<ol class="steps"><li><b>Compute:</b> $0.95/1000 = 0.00095$; denominator $= 0.05 + 0.00095 = 0.05095$.</li>
-<li><b>Invert:</b> $1/0.05095 = 19.63$.</li></ol>
-<div class="verdict">Max speedup ≈ 19.63×, just under the 20× limit. ⚠️ The slide prints 10.62, which is an arithmetic slip: with 1000 cores the result must be close to $1/0.05 = 20$.</div></div>
-<details class="explain"><summary>Explain simply: a quick sanity check that catches slide typos</summary><div>
-<p>The answer must always lie between 1 and the smaller of $p$ and $1/(1-c)$. For 95% parallel, $1/(1-c) = 20$, so with 1000 cores the answer should be just under 20. A value like 10.62 would mean half the benefit vanished, which the formula cannot produce here.</p>
-<div class="math-line">$$1 \le S_p \le \min\left(p,\ \frac{1}{1-c}\right)$$</div></div></details>
-<table class="data"><thead><tr><th>Parallel $c$</th><th>Cores $p$</th><th>Denominator</th><th>$S_p$</th><th>Limit $1/(1-c)$</th></tr></thead><tbody>
-<tr><td>0.70</td><td>8</td><td>0.3875</td><td>2.58</td><td>3.33</td></tr>
-<tr><td>0.80</td><td>8</td><td>0.30</td><td>3.33</td><td>5</td></tr>
-<tr><td>0.95</td><td>8</td><td>0.16875</td><td>5.93</td><td>20</td></tr>
-<tr><td>0.95</td><td>3</td><td>0.36667</td><td>2.73</td><td>20</td></tr>
-<tr><td>0.95</td><td>1000</td><td>0.05095</td><td>19.63</td><td>20</td></tr>
+<h3 data-was="Slide examples, recomputed step by step pp. 13–17">The other slide examples <span class="src">pp. 14–17</span></h3>
+<p>Same 4 steps every time. Cover the last two columns and try each row yourself first:</p>
+<table class="data"><thead><tr><th>Question</th><th>$c / p$</th><th>Bottom</th><th>Speedup</th></tr></thead><tbody>
+<tr><td>80% parallel, 8 cores <span class="src">p. 14</span></td><td>0.8 / 8 = 0.1</td><td>0.2 + 0.1 = 0.3</td><td><b>3.33</b></td></tr>
+<tr><td>95% parallel, 3 cores <span class="src">p. 16</span></td><td>0.95 / 3 = 0.3167</td><td>0.05 + 0.3167 = 0.3667</td><td><b>2.73</b></td></tr>
+<tr><td>95% parallel, 8 cores <span class="src">p. 15</span></td><td>0.95 / 8 = 0.11875</td><td>0.05 + 0.11875 = 0.16875</td><td><b>5.93</b></td></tr>
+<tr><td>95% parallel, 1000 cores <span class="src">p. 17</span></td><td>0.95 / 1000 = 0.00095</td><td>0.05 + 0.00095 = 0.05095</td><td><b>19.63</b></td></tr>
 </tbody></table>
+<p><b>Check your answer in two seconds.</b> A speedup can never be bigger than the number of cores, and never bigger than the limit $1/(1-c)$ from lesson 11.1. For 95% parallel the limit is 1 / 0.05 = 20. So on 1000 cores the answer must be just under 20, and 19.63 is.</p>
+<p>If your printed slides show 5.99 (p. 15) and 10.62 (p. 17), those are arithmetic slips. The slides' own formula gives 5.93 and 19.63.</p>
 
-<h3>Working backwards: what fraction may be sequential? <span class="src">p. 18</span></h3>
-<p>Solve the formula for $c$ when the target speedup $S$ and $p$ are given:</p>
-<div class="formula">$$\frac{1}{S} = (1-c) + \frac{c}{p} \;\;\Longrightarrow\;\; c = \frac{1 - \dfrac{1}{S}}{1 - \dfrac{1}{p}}$$</div>
-<div class="worked"><div class="worked-title">🧮 p. 18 — 80× speedup with 100 processors</div>
-<ol class="steps"><li><b>Given:</b> $S = 80$, $p = 100$, find $c$.</li>
-<li><b>Set up:</b> $80 = 1 / \big((1-c) + c/100\big)$ ⇒ $(1-c) + c/100 = 1/80 = 0.0125$.</li>
-<li><b>Simplify:</b> $1 - c + 0.01c = 0.0125$ ⇒ $1 - 0.99c = 0.0125$ ⇒ $0.99c = 0.9875$.</li>
-<li><b>Solve:</b> $c = 0.9875 / 0.99 = 0.99747 \approx 99.75\%$.</li></ol>
-<div class="verdict">Parallel part = 99.75%, so only <b>0.25%</b> of the computation time can be sequential.</div></div>
-<details class="explain"><summary>Explain simply: how the "backwards" formula is obtained</summary><div>
-<p>Start from Amdahl's law and turn both sides upside down (take the reciprocal):</p>
-<div class="math-line">$$ \frac{1}{S} = 1 - c + \frac{c}{p} $$</div>
-<p>Collect the two terms that contain $c$:</p>
-<div class="math-line">$$ \frac{1}{S} = 1 - c\left(1 - \frac{1}{p}\right) $$</div>
-<p>Move things around to get $c$ alone:</p>
-<div class="math-line">$$ c\left(1 - \frac{1}{p}\right) = 1 - \frac{1}{S} \quad\Longrightarrow\quad c = \frac{1 - 1/S}{1 - 1/p} $$</div>
-<p>Plug in the slide's numbers $S = 80$, $p = 100$:</p>
-<div class="math-line">$$ c = \frac{1 - 0.0125}{1 - 0.01} = \frac{0.9875}{0.99} = 0.99747 $$</div>
-<p>Same answer as the step-by-step solution. You can use either method in the exam.</p>
-<p><b>In exam words:</b> solving Amdahl's law for $c$ gives the parallel fraction needed for a target speedup; the allowed sequential fraction is $1 - c$.</p></div></details>
+<h3 data-was="Thought experiment: who is right? pp. 22–23">Is the boss right? <span class="src">pp. 22–23</span></h3>
+<p>Your boss gives you code in which <b>25%</b> of the operations are <b>inherently serial</b> (they can never be shared). You must run it on a <b>16-core</b> machine, and he expects a speedup of <b>5</b>. Your friend says that is impossible. The boss says you have not thought hard enough. Who is right?</p>
+<div class="worked"><div class="worked-title">🧮 Let Amdahl decide</div>
+<ol class="steps">
+<li><b>Given:</b> careful, 25% is the <b>serial</b> part. So $1-c = 0.25$ and $c = 0.75$, with $p = 16$.</li>
+<li><b>Bottom:</b> $0.75/16 = 0.046875$, then $0.25 + 0.046875 = 0.296875$.</li>
+<li><b>Speedup:</b> $1/0.296875 = 3.37$, about <b>3.4</b>.</li>
+<li><b>With unlimited cores:</b> $1/0.25 = 4$. Still less than 5.</li>
+</ol>
+<div class="verdict">Answer: the friend is right. 16 cores give about 3.4, and no number of cores can give more than 4.</div></div>
+<p>A past midterm used the same code but asked for a speedup of <b>3</b>. Then the answer is yes, because 3 is below 3.4. So always calculate first and compare with the target afterwards.</p>
 
+<h3 data-was="Working backwards: what fraction may be sequential? p. 18">Working backwards: how much may be serial? <span class="src">p. 18</span></h3>
+<p>Sometimes the speedup is given and you must find $c$. The slide's question: <i>We want to achieve 80X speedup with 100 processors. What fraction can be sequential?</i></p>
+<div class="worked"><div class="worked-title">🧮 80 times faster with 100 processors</div>
+<ol class="steps">
+<li><b>Given:</b> $S_p = 80$, $p = 100$. Put them in the formula:<div class="math-line">$$ 80 = \frac{1}{(1-c) + \dfrac{c}{100}} $$</div></li>
+<li><b>Flip both sides upside down</b> to get rid of the fraction:<div class="math-line">$$ (1-c) + \frac{c}{100} = \frac{1}{80} = 0.0125 $$</div></li>
+<li><b>Collect the $c$ terms.</b> Minus one whole $c$ plus one hundredth of $c$ is $-0.99c$:<div class="math-line">$$ 1 - 0.99c = 0.0125 $$</div></li>
+<li><b>Solve:</b> <div class="math-line">$$ 0.99c = 0.9875 \qquad c = \frac{0.9875}{0.99} = 0.9975 $$</div></li>
+<li><b>Answer the question asked.</b> The parallel part is 99.75%, so the sequential part is 100% − 99.75% = 0.25%.</li>
+</ol>
+<div class="verdict">Answer: only 0.25% of the computation time can be sequential.</div></div>
+<p>If you do this algebra with letters instead of numbers, you get a shortcut you may use directly:</p>
+<div class="formula">$$ c = \frac{1 - \dfrac{1}{S_p}}{1 - \dfrac{1}{p}} $$</div>
+<p>Try it on the boss: what would the code need for a speedup of 5 on 16 cores?</p>
+<div class="math-line">$$ c = \frac{1 - 1/5}{1 - 1/16} = \frac{0.8}{0.9375} = 0.853 $$</div>
+<p>So 85.3% must be parallel. The serial part would have to drop from 25% to about 14.7%, which means changing the code itself.</p>
 
-<h3>Thought experiment: who is right? <span class="src">pp. 22–23</span></h3>
-<p>The boss gives code with <b>25% inherently serial</b> operations, a <b>16-core</b> machine, and expects <b>5× speedup</b>. Your friend says it is impossible; the boss says you haven't thought hard enough.</p>
-<div class="worked"><div class="worked-title">🧮 Check with Amdahl</div>
-<ol class="steps"><li><b>Given:</b> $1-c = 0.25$, $c = 0.75$, $p = 16$.</li>
-<li><b>Compute:</b> $0.75/16 = 0.046875$; denominator $= 0.25 + 0.046875 = 0.296875$ (slide rounds to 0.29).</li>
-<li><b>Invert:</b> $S = 1/0.296875 = 3.37 \approx 3.4$.</li>
-<li><b>Even with infinite cores:</b> $1/0.25 = 4$ — still below 5.</li></ol>
-<div class="verdict">The friend is right: 5× is impossible with 25% serial code, on 16 cores or on any number of cores.</div></div>
-<details class="explain"><summary>Explain simply: how much serial code would 5× on 16 cores allow?</summary><div>
-<p>Use the backwards formula with $S = 5$ and $p = 16$:</p>
-<div class="math-line">$$c = \frac{1 - 1/5}{1 - 1/16} = \frac{0.8}{0.9375} = 0.8533$$</div>
-<p>So the serial part would have to be cut from 25% to about 14.7% — the code itself must change; "thinking harder" about parallelising the same code can't do it.</p></div></details>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Amdahl is the most calculation-heavy topic of the course: expect MCQs such as "X% parallel on p cores → max speedup?", "maximum speedup with infinite processors?", "what fraction may be sequential for speedup S?", and "is the boss right?". Show: formula → substitution → denominator → answer.</p></div>
-
-<h3>Speedup and efficiency (definitions from Lecture 3)</h3>
-<p>Amdahl's $S_p$ is a <b>speedup</b>. Lecture 3 (pp. 30–31) defines the measured versions, which you need to judge how well the processors are used:</p>
+<h3 data-was="Speedup and efficiency (definitions from Lecture 3)">Efficiency: are the cores really busy? <span class="src">Lecture 3, pp. 30–31</span></h3>
+<p>In the first example you paid for 8 cores and got a speedup of 2.58. That is as if only 2.58 of the 8 cores worked the whole time. As a share, that is 2.58 / 8 = 0.32, or 32%. This share is the <b>efficiency</b>: how effectively the processors are used.</p>
 <div class="formula">$$S = \frac{T_1}{T_p} \qquad\qquad E = \frac{S}{p}$$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$T_1$</td><td>time</td><td>time to execute the program with 1 processor (sequential)</td></tr>
-<tr><td>$T_p$</td><td>time</td><td>time with $p$ processors</td></tr>
-<tr><td>$S$</td><td>scalar</td><td>speedup: how many times faster</td></tr>
-<tr><td>$E$</td><td>0–1 (0–100%)</td><td>efficiency: how effectively the threads are used; 1 = fully used, 0.5 = only half the potential benefit realised</td></tr>
+<tr><td>$T_1$</td><td>time</td><td>Running time with 1 processor (the sequential time)</td></tr>
+<tr><td>$T_p$</td><td>time</td><td>Running time with $p$ processors</td></tr>
+<tr><td>$S$</td><td>plain number</td><td>Speedup: how many times faster</td></tr>
+<tr><td>$E$</td><td>0 to 1 (0% to 100%)</td><td>Efficiency. 1 = all processors fully used. 0.5 = only half of the possible benefit is achieved</td></tr>
 </tbody></table>
-<div class="worked"><div class="worked-title">🧮 Efficiency of the slide examples</div>
-<ol class="steps"><li><b>70%, 8 cores:</b> $E = 2.58/8 = 0.32$ (32%).</li>
-<li><b>95%, 3 cores:</b> $E = 2.73/3 = 0.91$ (91%).</li>
-<li><b>95%, 8 cores:</b> $E = 5.93/8 = 0.74$ (74%).</li>
-<li><b>95%, 1000 cores:</b> $E = 19.63/1000 = 0.0196$ (≈ 2%).</li>
-<li><b>Measured times:</b> the p. 4 program, 100 s → 60 s on 5 cores: $S = 100/60 = 1.67$, $E = 1.67/5 = 0.33$.</li></ol>
-<div class="verdict">Adding processors raises speedup but lowers efficiency: the serial part leaves more and more processors idle.</div></div>
-<details class="explain"><summary>Explain simply: efficiency as "how many workers are really working"</summary><div>
-<p>Hire 8 painters and the job gets 2.58 times faster. That is as if only 2.58 of the 8 painters were really painting all the time; the rest of the paid time is waiting.</p>
-<div class="math-line">$$ E = \frac{2.58}{8} = 0.32 = 32\% $$</div>
-<p>With 3 painters on a 95% parallel job the speedup is 2.73, i.e. almost all 3 are busy:</p>
-<div class="math-line">$$ E = \frac{2.73}{3} = 0.91 = 91\% $$</div>
-<p>Speedup says <b>how much faster</b>; efficiency says <b>how well the hardware you paid for is used</b>. More processors usually means more speedup but lower efficiency.</p>
-<p><b>In exam words:</b> $S = T_1 / T_p$ and $E = S/p$; $E = 1$ only for perfect linear speedup.</p></div></details>
-
-<ul><li><b>Boundary cases:</b> $E = 1$ only with perfect linear speedup ($S = p$); efficiency below 1 signals overhead or load imbalance; as $p \to \infty$ with any serial part, $E \to 0$.</li></ul>
+<p>Use $S = T_1/T_p$ when the question gives you <b>measured times</b>. Use Amdahl's law when it gives you a <b>parallel percentage</b>. Either way, divide by $p$ to get the efficiency.</p>
+<div class="worked"><div class="worked-title">🧮 Two set-ups: which is faster, which is more efficient?</div>
+<ol class="steps">
+<li><b>Given:</b> one processor needs 600 s. Set-up A has 4 processors and needs 200 s. Set-up B has 12 processors and needs 100 s.</li>
+<li><b>Speedup:</b> <div class="math-line">$$ S_A = \frac{600}{200} = 3 \qquad S_B = \frac{600}{100} = 6 $$</div></li>
+<li><b>Efficiency:</b> <div class="math-line">$$ E_A = \frac{3}{4} = 0.75 \qquad E_B = \frac{6}{12} = 0.5 $$</div></li>
+<li><b>Read the result:</b> B has 3 times as many processors but is only 2 times faster than A.</li>
+</ol>
+<div class="verdict">Answer: B is faster (6 vs 3), but A is more efficient (75% vs 50%).</div></div>
+<p>This is the normal pattern. With more processors the speedup goes up slowly, while the efficiency goes down, because more processors sit waiting during the serial part. The 95% parallel program shows it:</p>
+<table class="data"><thead><tr><th>Cores</th><th>Speedup</th><th>Efficiency = speedup / cores</th></tr></thead><tbody>
+<tr><td>3</td><td>2.73</td><td>2.73 / 3 = 0.91 (91%)</td></tr>
+<tr><td>8</td><td>5.93</td><td>5.93 / 8 = 0.74 (74%)</td></tr>
+<tr><td>1000</td><td>19.63</td><td>19.63 / 1000 = 0.02 (2%)</td></tr>
+</tbody></table>
+<p>Practise until the steps feel automatic. The three buttons switch between "find the speedup", "unlimited processors" and "work backwards":</p>
 <div class="lab" data-lab="amdahl"></div>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>Always show four things: the formula, the numbers put in, the value of the bottom, and the answer.</li>
+<li>Past exams asked: speedup for 70% on 8 cores (2.58), "can the boss get 3X?" (yes, 3.37 is possible), "what fraction can be sequential for 5X on 10 processors?" ($1/9$, about 11%), and speedup plus efficiency from a table of times.</li>
+<li>"More processors, so it must be more efficient" is <b>wrong</b>. Calculate $E$ for both, then say: faster, but less efficient (diminishing returns).</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>"25% serial" means $c = 0.75$. "25% parallel" means $c = 0.25$.</li>
+<li>Efficiency is $S/p$, not $p/S$. If you get more than 100% here, you divided the wrong way.</li>
+</ul></div>

@@ -1,104 +1,90 @@
-<h3>The <code>default(none)</code> clause <span class="src">p. 13</span></h3>
-<pre><code class="language-c">#pragma omp parallel for default(none)</code></pre>
-<p><code>default(none)</code> switches off the automatic rules: the programmer must <b>explicitly specify the data-sharing attribute of every variable</b> used in the region (otherwise the compiler reports an error). This encourages careful thinking about each variable, reducing bugs and making code clearer.</p>
-<div class="grid">
-<div class="tile"><h4>Explicitly specify</h4><p>every variable's data-sharing attribute (shared, private, reduction…).</p></div>
-<div class="tile"><h4>Consider usage carefully</h4><p>you must decide, for each variable, who reads and who writes it.</p></div>
-<div class="tile"><h4>Reduce bugs</h4><p>no variable is silently shared by accident.</p></div>
-<div class="tile"><h4>Improve clarity</h4><p>a reader sees each variable's role in the pragma.</p></div>
-</div>
-<details class="explain"><summary>Explain simply: what does "default(none)" actually change?</summary><div>
-<p>Normally OpenMP guesses for you: outside → shared, inside → private. <code>default(none)</code> means "<b>no guessing</b>". It is like a teacher who refuses to mark an answer unless you label every box. If you forget a label, the compiler stops with an error instead of quietly sharing the variable.</p>
-<pre><code class="language-c">int sum = 0;
-#pragma omp parallel for default(none)            // error: sum and A not labelled
-for (int i = 0; i &lt; N; i++) sum += A[i];
-
-#pragma omp parallel for default(none) shared(A) reduction(+:sum)   // OK
-for (int i = 0; i &lt; N; i++) sum += A[i];</code></pre>
-<p>(Here <code>N</code> stands for a <code>const</code> value, which needs no label; see p. 15 below.)</p>
-<p><b>In exam words:</b> default(none) forces the programmer to <b>explicitly specify the data-sharing attribute of every variable</b>, which makes you consider each variable's usage, reduces bugs and improves clarity.</p></div></details>
-
-
-<h3>default(none) example vs no default <span class="src">p. 14</span></h3>
-<div class="grid two">
-<div class="tile"><h4>First example: explicit</h4><pre><code class="language-c">int n = 10;   // total iterations
-int a = 5;    // constant value
-int b = 0;    // accumulates results
-#pragma omp parallel for default(none) \
-        shared(n, a, b) reduction(+:b)
-for (int i = 0; i &lt; n; i++) {
-    b += a + i;   // b reduced; a, n shared
-}
-printf("Final value of b: %d\n", b);</code></pre></div>
-<div class="tile"><h4>Second example: implicit</h4><pre><code class="language-c">int n = 10;
+<h3 data-was="default(none) example vs no default p. 14">A bug that the compiler lets through <span class="src">p. 14</span></h3>
+<p>This program should add <code>a + i</code> for <code>i = 0</code> to 9, so 5 + 6 + 7 + … + 14 = 95. But run it several times and you can get a different, strange number each time:</p>
+<pre><code class="language-c">int n = 10;
 int a = 5;
-int b;        // uninitialized!
+int b;                      // no starting value
 #pragma omp parallel for
 for (int i = 0; i &lt; n; i++) {
-    b += a + i;   // b silently shared →
-}                 // race + undefined start
-printf("Final value of b: %d\n", b);
-// may produce unpredictable results</code></pre></div>
-</div>
+    b += a + i;
+}
+printf("Final value of b: %d\n", b);   // may produce unpredictable results</code></pre>
+<p>It has two bugs:</p>
 <ul>
-<li>The <b>first example</b> is clear and safe: <code>default(none)</code> forces explicit data-sharing specifications, and <code>reduction(+:b)</code> makes the sum race-free.</li>
-<li>In the <b>second example</b> the programmer never said whether <code>b</code> is shared or private, so it is shared by default → <b>race condition</b>, and since <code>b</code> is uninitialized the result is <b>undefined</b>.</li>
+<li><b><code>b</code> has no starting value</b> (it is <b>uninitialized</b>), so the sum starts from garbage. If the garbage is 1000, even a perfect loop gives 1095. Using such a value is called <b>undefined behavior</b>: anything can happen.</li>
+<li><b><code>b</code> is shared.</b> It is declared outside the region, so OpenMP makes it shared without telling you. All threads update it at the same time, which is a <b>race condition</b>: some additions get lost.</li>
 </ul>
-<details class="explain"><summary>Explain simply: the two separate bugs in the second example</summary><div>
-<p><b>Bug 1: no starting value.</b> <code>int b;</code> holds garbage. If the garbage happens to be 1000, then even a perfect loop prints 1000 + 95 = 1095 instead of 95.</p>
-<p><b>Bug 2: race.</b> <code>b</code> is silently shared, so threads overwrite each other's additions. Example of one lost addition:</p>
-<pre><code>T0: reads b = 50    T1: reads b = 50
-T0: writes 50 + 7   T1: writes 50 + 12 = 62   ← the + 7 (a + i with i = 2) is lost</code></pre>
-<p>Together: a random start plus random losses → "unpredictable results". The first example fixes both: <code>b = 0</code> and <code>reduction(+:b)</code>.</p>
-<p><b>In exam words:</b> without explicit attributes, <code>b</code> is shared by default → race condition; being uninitialized, the result is undefined. <code>default(none)</code> would have forced the programmer to decide.</p></div></details>
+<p>The second bug happened because the programmer never decided whether <code>b</code> is shared or private. OpenMP decided silently.</p>
 
-<div class="worked"><div class="worked-title">🧮 Worked example: value printed by the first example</div>
-<ol class="steps"><li><b>Given:</b> <code>n = 10</code>, <code>a = 5</code>, <code>b = 0</code>; each iteration adds <code>a + i</code>.</li>
-<li><b>Formula:</b><div class="math-line">$$ b = \sum_{i=0}^{9} (5 + i) = 10 \times 5 + (0 + 1 + \dots + 9) $$</div></li>
-<li><b>Substitute:</b><div class="math-line">$$ b = 50 + 45 $$</div></li>
-<li><b>Compute:</b> $b = 95$.</li></ol>
-<div class="verdict">Final value of b: 95 (every run, thanks to the reduction).</div></div>
-<div class="callout note"><div class="callout-title">📝 Note</div><p>The slide lists <code>b</code> in both <code>shared(…)</code> and <code>reduction(+:b)</code>. Real compilers allow a variable in only one data-sharing clause, so in practice write <code>default(none) shared(n, a) reduction(+:b)</code>; the reduction clause itself counts as <code>b</code>'s explicit attribute.</p></div>
-
-<h3>default(none) with const variables <span class="src">p. 15</span></h3>
-<div class="grid two">
-<div class="tile"><h4>Listing them</h4><pre><code class="language-c">const int n = 10;
-const int a = 7;
-#pragma omp parallel for default(none) shared(a, n)
+<h3 data-was="The default(none) clause p. 13"><code>default(none)</code>: no silent decisions <span class="src">pp. 13–14</span></h3>
+<p>Add one clause and OpenMP stops deciding for you:</p>
+<pre><code class="language-c">#pragma omp parallel for default(none)      // compile error: n, a and b have no attribute</code></pre>
+<p>Now the program does not compile until you say what each variable is. These labels (<code>shared</code>, <code>private</code>, <code>reduction</code> and so on) are called <b>data-sharing attributes</b>. So you must think about each variable:</p>
+<ul>
+<li><code>n</code> and <code>a</code> are only read, so one copy is enough: <b>shared</b>.</li>
+<li><code>b</code> collects a sum from all threads: <b>reduction</b> (each thread adds into its own copy, and the copies are added at the end; Lecture 8).</li>
+</ul>
+<p>This is the slide's first example, the safe one:</p>
+<pre><code class="language-c">int n = 10;   // total iterations
+int a = 5;    // constant value
+int b = 0;    // now it has a starting value
+#pragma omp parallel for default(none) shared(n, a) reduction(+:b)
 for (int i = 0; i &lt; n; i++) {
-    int b = a + i;    // b declared inside → private
+    b += a + i;
+}
+printf("Final value of b: %d\n", b);</code></pre>
+<div class="math-line">$$ b = 10 \times 5 + (0 + 1 + \dots + 9) = 50 + 45 = 95 $$</div>
+<p>It prints <code>Final value of b: 95</code> in every run. (On the slide <code>b</code> is also listed in <code>shared(n, a, b)</code>. Compilers accept only <b>one</b> attribute per variable, so leave it out there when you write the code.)</p>
+<p>The slide's definition: the <code>default(none)</code> clause <b>forces programmers to explicitly specify the data-sharing attributes of all variables in a parallel region</b>. It forces you to do, or helps you to get, four things:</p>
+<ol>
+<li><b>Explicitly specify data-sharing attributes</b></li>
+<li><b>Consider variable usage carefully</b>: who reads it, who writes it?</li>
+<li><b>Reduce bugs</b>: nothing is shared by accident</li>
+<li><b>Improve code clarity</b>: the pragma shows the role of every variable</li>
+</ol>
+
+<h3 data-was="default(none) with const variables p. 15">Constant variables are a special case <span class="src">p. 15</span></h3>
+<p>A race needs somebody who <b>writes</b>. A <code>const</code> variable can never be changed after its declaration, so all threads can read it at the same time without danger:</p>
+<div class="grid two">
+<div class="tile"><h4>With the constants listed</h4><pre><code class="language-c">const int n = 10;
+const int a = 7;
+#pragma omp parallel for \
+        default(none) shared(a, n)
+for (int i = 0; i &lt; n; i++) {
+    int b = a + i;
     ...
 }</code></pre></div>
-<div class="tile"><h4>Omitting them (slide's simpler form)</h4><pre><code class="language-c">const int n = 10;
+<div class="tile"><h4>Simpler: constants left out</h4><pre><code class="language-c">const int n = 10;
 const int a = 7;
-#pragma omp parallel for default(none)
+#pragma omp parallel for \
+        default(none)
 for (int i = 0; i &lt; n; i++) {
     int b = a + i;
     ...
 }</code></pre></div>
 </div>
 <ul>
-<li><code>a</code> and <code>n</code> are <b>const</b> variables.</li>
-<li><b>Constant variables are implicitly shared</b> because they <b>cannot be modified</b>, so there is no race risk and <b>no need to create private copies</b>.</li>
-<li>You may <b>omit const variables from the shared clause</b>: their attribute is determined automatically. The code is simpler, compiles correctly, and keeps the benefits of <code>default(none)</code> for the other variables.</li>
+<li>Constant variables are <b>implicitly shared, because they cannot be modified</b>.</li>
+<li>There is <b>no need to create private copies</b> of them. Every copy would hold the same value anyway.</li>
+<li>So you may <b>omit const variables from the <code>shared</code> clause</b>: their attribute is determined automatically. The code is simpler, and <code>default(none)</code> still checks all other variables.</li>
+<li><code>b</code> is not listed because it is declared <b>inside</b> the loop, so it is private anyway. The loop index <code>i</code> is private too.</li>
 </ul>
-<details class="explain"><summary>Explain simply: why can a const variable be shared without any danger?</summary><div>
-<p>A <code>const</code> variable is like a notice printed on the classroom wall: everyone can read it at the same time, and nobody can change it. Races only happen when someone <b>writes</b> to shared data, so a value that can never be written can never race.</p>
-<pre><code class="language-c">const int a = 7;
-a = 8;          // compile error: a const cannot be modified
-int b = a + i;  // reading a from many threads at once is always safe</code></pre>
-<p>Making a private copy of it for each thread would just waste memory: every copy would hold the same 7.</p>
-<p><b>In exam words:</b> constant variables are <b>implicitly shared</b> because they cannot be modified; there is no race risk and no need for private copies, so they may be omitted from <code>shared(…)</code> under <code>default(none)</code>.</p></div></details>
-
-<figure class="fig"><svg viewBox="0 0 620 170" width="620" role="img" aria-label="Decision flow for a variable under default(none): const means automatically shared; otherwise list it as shared, private, firstprivate, lastprivate or reduction">
+<p>The picture shows the questions to ask for each variable that you use in the region:</p>
+<figure class="fig"><svg viewBox="0 0 660 160" width="660" role="img" aria-label="Under default(none): loop index or declared inside the region means private automatically; const means shared automatically; everything else must be listed">
 <g font-size="12">
-<rect x="20" y="60" width="140" height="40" rx="6" class="f-card"/><rect x="20" y="60" width="140" height="40" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="90" y="85" text-anchor="middle">variable in region</text>
-<line x1="160" y1="80" x2="220" y2="80" class="s-line" stroke-width="2"/>
-<rect x="220" y="60" width="110" height="40" rx="6" class="f-warn" opacity=".85"/><text x="275" y="85" text-anchor="middle">const?</text>
-<line x1="330" y1="70" x2="400" y2="35" class="s-line" stroke-width="2"/><text x="355" y="45" font-size="11">yes</text>
-<line x1="330" y1="90" x2="400" y2="125" class="s-line" stroke-width="2"/><text x="355" y="122" font-size="11">no</text>
-<rect x="400" y="15" width="200" height="40" rx="6" class="f-accent2" opacity=".85"/><text x="500" y="40" text-anchor="middle">implicitly shared (may omit)</text>
-<rect x="400" y="105" width="200" height="50" rx="6" class="f-hot" opacity=".75"/><text x="500" y="125" text-anchor="middle">must list it: shared / private /</text><text x="500" y="143" text-anchor="middle">firstprivate / lastprivate / reduction</text>
-</g></svg><figcaption>Under <code>default(none)</code>, every non-const variable used in the region needs an explicit attribute (pp. 13–15).</figcaption></figure>
+<rect x="15" y="14" width="250" height="34" rx="6" class="f-card"/><rect x="15" y="14" width="250" height="34" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="140" y="36" text-anchor="middle">Loop index, or declared inside?</text>
+<path d="M265 31 H365" class="s-line" stroke-width="2"/><text x="315" y="25" text-anchor="middle" font-size="11">yes</text>
+<rect x="365" y="14" width="280" height="34" rx="6" class="f-accent2" opacity=".35"/><text x="505" y="36" text-anchor="middle">private automatically: write nothing</text>
+<path d="M140 48 V64" class="s-line" stroke-width="2"/><text x="150" y="61" font-size="11">no</text>
+<rect x="15" y="64" width="250" height="34" rx="6" class="f-card"/><rect x="15" y="64" width="250" height="34" rx="6" fill="none" class="s-warn" stroke-width="2"/><text x="140" y="86" text-anchor="middle">Is it const?</text>
+<path d="M265 81 H365" class="s-line" stroke-width="2"/><text x="315" y="75" text-anchor="middle" font-size="11">yes</text>
+<rect x="365" y="64" width="280" height="34" rx="6" class="f-accent2" opacity=".35"/><text x="505" y="86" text-anchor="middle">shared automatically: may be left out</text>
+<path d="M140 98 V131 H365" fill="none" class="s-line" stroke-width="2"/><text x="315" y="125" text-anchor="middle" font-size="11">no</text>
+<rect x="365" y="114" width="280" height="34" rx="6" class="f-hot" opacity=".35"/><text x="505" y="136" text-anchor="middle">you must list it: shared, private, reduction…</text>
+</g></svg><figcaption>With <code>default(none)</code> (pp. 13–15).</figcaption></figure>
+<div class="callout note"><div class="callout-title">📝 If you try it yourself</div><p>Newer compilers have a stricter rule. For example, gcc 13 rejects the version without <code>shared(a, n)</code>. In the exam, answer with the slide's rule: const variables are implicitly shared and can be omitted.</p></div>
 <div class="lab" data-lab="defaultNone"></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Short answers: "What does default(none) force the programmer to do?" (explicitly specify every variable's data-sharing attribute; consider usage; reduce bugs; improve clarity) and "Why can const variables be omitted?" (they cannot be modified, so they are implicitly shared and need no private copies).</p></div>
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>"What does <code>default(none)</code> force the programmer to do?" Explicitly specify the data-sharing attribute of every variable. Then add: consider usage carefully, reduce bugs, improve clarity.</li>
+<li>"Why can const variables be omitted?" They cannot be modified, so they are implicitly shared and need no private copies.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li><code>default(none)</code> does not make variables private. It gives them <b>no</b> attribute until you choose one.</li></ul></div>

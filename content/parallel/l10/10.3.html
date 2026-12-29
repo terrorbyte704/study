@@ -1,139 +1,113 @@
-<h3>Dynamic loop scheduling <span class="src">p. 18</span></h3>
-<div class="grid">
-<div class="tile"><h4>Overhead: higher</h4><p>Tasks are distributed <b>on the fly</b>, which increases <b>runtime management</b>.</p></div>
-<div class="tile"><h4>Balance: good</h4><p><b>Reduces workload imbalance</b> by assigning tasks to threads <b>as they become available</b>.</p></div>
-<div class="tile"><h4>Best use</h4><p>Workload that is <b>unpredictable or highly variable</b>; ensures better utilisation of processing resources.</p></div>
-</div>
-<p><b>How <code>schedule(dynamic, chunk)</code> works:</b> the iterations are cut into chunks of size <code>chunk</code> and placed in a <b>shared work queue</b>. Every thread takes one chunk; when it finishes, it <b>comes back for the next free chunk</b>, until the queue is empty. Which thread gets which chunk is decided <b>at runtime</b>, so it can change from run to run.</p>
-<dl class="defs">
-<dt>Work queue</dt><dd>A shared "to-do pile" of chunks; threads take the next chunk from it.</dd>
-<dt>At runtime / on the fly</dt><dd>Decided <b>while the program is running</b>, not in advance.</dd>
-<dt>Self-scheduling</dt><dd>Threads pick their own next piece of work (dynamic and guided both work this way).</dd>
-</dl>
-
-<figure class="fig"><svg viewBox="0 0 560 175" width="560" role="img" aria-label="Dynamic scheduling: a shared queue of chunks; a fast thread takes more chunks than a slow one">
-<text x="10" y="18" font-size="12" font-weight="700">dynamic: threads pull the next chunk from a shared queue</text>
-<rect x="10" y="32" width="200" height="30" rx="4" class="f-card s-line"/>
-<g font-size="10" text-anchor="middle"><rect x="16" y="37" width="34" height="20" class="f-accent2" opacity=".35"/><text x="33" y="51">C4</text><rect x="56" y="37" width="34" height="20" class="f-accent2" opacity=".35"/><text x="73" y="51">C5</text><rect x="96" y="37" width="34" height="20" class="f-accent2" opacity=".35"/><text x="113" y="51">C6</text><rect x="136" y="37" width="34" height="20" class="f-accent2" opacity=".35"/><text x="153" y="51">C7</text></g>
-<text x="110" y="78" text-anchor="middle" font-size="10">shared work queue (next free chunk)</text>
-<text x="240" y="52" font-size="10" class="f-hot">every request = a little synchronisation (overhead)</text>
-<text x="10" y="108" font-size="11">T0</text><text x="10" y="138" font-size="11">T1</text>
-<g font-size="10" text-anchor="middle">
-<rect x="40" y="94" width="160" height="22" class="f-warn" opacity=".35"/><text x="120" y="109">C0 (slow iterations)</text>
-<rect x="200" y="94" width="60" height="22" class="f-accent" opacity=".35"/><text x="230" y="109">C3</text>
-<rect x="40" y="124" width="50" height="22" class="f-accent" opacity=".35"/><text x="65" y="139">C1</text>
-<rect x="90" y="124" width="55" height="22" class="f-accent" opacity=".35"/><text x="117" y="139">C2</text>
-<rect x="145" y="124" width="55" height="22" class="f-accent" opacity=".35"/><text x="172" y="139">C4</text>
-<rect x="200" y="124" width="60" height="22" class="f-accent" opacity=".35"/><text x="230" y="139">C5</text>
-</g>
-<line x1="40" y1="158" x2="300" y2="158" class="s-line"/><text x="300" y="170" font-size="10">time →</text>
-<text x="310" y="112" font-size="10">T0 is stuck on a slow chunk, so the free</text><text x="310" y="126" font-size="10">thread T1 grabs C2 and C4 → both threads</text><text x="310" y="140" font-size="10">finish at about the same time (balanced).</text>
-</svg><figcaption>Dynamic scheduling hands out work at runtime: whoever is free takes the next chunk, so slow chunks don't leave other threads idle.</figcaption></figure>
-<details class="explain"><summary>Explain simply: dynamic beats static when one chunk is slow</summary><div>
-<p>A supermarket with one shared queue: whichever cashier is free calls the next customer. Nobody waits behind a customer with a full trolley if another cashier is free.</p>
-<p>Example: 4 chunks, 2 threads. Chunk A takes 5 ms, chunks B, C, D take 1 ms each.</p>
+<h3 data-was="Dynamic loop scheduling p. 18">Dynamic: take the next piece when you are free <span class="src">p. 18</span></h3>
+<p>Static scheduling (lesson 10.2) fixes the plan before the loop starts. Here is where that goes wrong. A loop is cut into 4 chunks (packets of iterations). Chunk A is slow and takes 5 ms. Chunks B, C and D take 1 ms each. You have 2 threads.</p>
+<p><b>Static</b> deals the chunks in turn: A and C to thread 0, B and D to thread 1. <b>Dynamic</b> does it differently: each thread takes one chunk, and when it is finished it comes back for the next one. Compare when the two threads finish:</p>
+<figure class="fig"><svg viewBox="0 0 560 236" width="560" role="img" aria-label="Static: thread 0 runs A for 5 ms and C for 1 ms, thread 1 runs B and D and then waits from 2 to 6 ms. Dynamic: thread 0 runs A until 5 ms, thread 1 runs B, C and D until 3 ms">
+<g font-size="12"><text x="10" y="18" font-weight="700">static: the loop ends at 6 ms</text><text x="10" y="116" font-weight="700">dynamic: the loop ends at 5 ms</text>
+<text x="10" y="45">thread 0</text><text x="10" y="75">thread 1</text><text x="10" y="143">thread 0</text><text x="10" y="173">thread 1</text></g>
+<g class="f-warn" opacity=".5"><rect x="80" y="28" width="348" height="25"/><rect x="80" y="126" width="348" height="25"/></g>
+<g class="f-accent" opacity=".5"><rect x="430" y="28" width="68" height="25"/><rect x="80" y="58" width="68" height="25"/><rect x="150" y="58" width="68" height="25"/><rect x="80" y="156" width="68" height="25"/><rect x="150" y="156" width="68" height="25"/><rect x="220" y="156" width="68" height="25"/></g>
+<rect x="221" y="59" width="277" height="23" fill="none" class="s-muted" stroke-dasharray="4 3"/><rect x="291" y="157" width="137" height="23" fill="none" class="s-muted" stroke-dasharray="4 3"/>
+<g font-size="12" text-anchor="middle" font-weight="700"><text x="254" y="45">A (5 ms)</text><text x="464" y="45">C</text><text x="114" y="75">B</text><text x="184" y="75">D</text><text x="254" y="143">A (5 ms)</text><text x="114" y="173">B</text><text x="184" y="173">C</text><text x="254" y="173">D</text></g>
+<g font-size="11" text-anchor="middle" class="f-muted"><text x="360" y="75">idle</text><text x="360" y="173">idle</text></g>
+<line x1="80" y1="196" x2="500" y2="196" class="s-line" stroke-width="1.5"/>
+<g font-size="10" text-anchor="middle"><text x="80" y="211">0</text><text x="150" y="211">1</text><text x="220" y="211">2</text><text x="290" y="211">3</text><text x="360" y="211">4</text><text x="430" y="211">5</text><text x="500" y="211">6</text><text x="290" y="229">time in ms</text></g>
+</svg><figcaption>With dynamic, thread 1 takes over chunk C while thread 0 is still busy with A.</figcaption></figure>
+<p>Behind the scenes, the waiting chunks are kept in a shared list, the <b>work queue</b>. A thread that becomes free takes the next chunk from it, until the list is empty. All of this is decided <b>while the program is running</b> (the slides say "on the fly" or "at runtime").</p>
+<p>That also costs something. Each visit to the queue takes a little time, and the threads must make sure that two of them never take the same chunk. Time spent on organising instead of working is <b>overhead</b>. So, in the slides' words:</p>
 <ul>
-<li><b>static (round-robin):</b> T0 gets A + C = 5 + 1 = 6 ms; T1 gets B + D = 1 + 1 = 2 ms → loop ends at <b>6 ms</b>.</li>
-<li><b>dynamic:</b> T0 gets A = 5 ms; T1 gets B + C + D = 1 + 1 + 1 = 3 ms → loop ends at <b>5 ms</b>.</li>
+<li><b>Higher overhead</b>, due to on-the-fly distribution of tasks, which increases runtime management.</li>
+<li><b>Can effectively reduce workload imbalances</b> by assigning tasks to threads as they become available.</li>
+<li><b>Suited for</b> situations where the workload is <b>unpredictable or highly variable</b>, ensuring better utilisation of processing resources.</li>
 </ul>
-<p>Dynamic trace: t = 0 T0 takes A, T1 takes B · t = 1 T1 takes C · t = 2 T1 takes D · t = 3 T1 finds the queue empty · t = 5 T0 finishes.</p>
-<p><b>In exam words:</b> dynamic assigns tasks to threads <b>as they become available</b>, reducing workload imbalance, at the cost of <b>higher runtime management overhead</b>.</p></div></details>
 
-
-<h4>Slide code: <code>schedule(dynamic, 2)</code>, 4 threads, 8 iterations <span class="src">p. 18</span></h4>
+<h3 data-was="Slide code: schedule(dynamic, 2), 4 threads, 8 iterations p. 18|Slide question: schedule(dynamic, 8) p. 19">Reading dynamic code <span class="src">pp. 18–19</span></h3>
+<p>This is the same program as in 10.2, with <code>static</code> replaced by <code>dynamic</code>:</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;
 int main() {
-  int tid;
-  omp_set_num_threads(4);
-  #pragma omp parallel for schedule (dynamic, 2) private(tid) ordered
-  for (int i=0; i&lt;8;i++){                      // 4 chunks: {0,1} {2,3} {4,5} {6,7}
-  tid = omp_get_thread_num();
-  #pragma omp ordered                           // printing still in order 0..7
-  printf("Thread name &lt;%d&gt; executing %d \n", tid, i);}
+    int tid;
+    omp_set_num_threads(4);
+    #pragma omp parallel for schedule (dynamic, 2) private(tid) ordered
+    for (int i=0; i&lt;8;i++){
+        tid = omp_get_thread_num();
+        #pragma omp ordered
+        printf("Thread name &lt;%d&gt; executing %d \n", tid, i);}
 }</code></pre>
-<div class="worked"><div class="worked-title">🧮 What changes compared with static, 2?</div>
-<ol class="steps"><li><b>Chunks:</b> same 4 chunks of 2 iterations.</li>
-<li><b>Assignment:</b> not round-robin; each chunk goes to whichever thread <b>asks first</b>. A thread may even take two chunks while another gets none.</li>
-<li><b>Output:</b> iterations are printed 0…7 in order (<code>ordered</code>), and both iterations of one chunk always show the <b>same</b> thread id, but <b>which</b> id is unpredictable.</li></ol>
-<div class="verdict">Static, 2 always gives &lt;0&gt;0 &lt;0&gt;1 &lt;1&gt;2 …; dynamic, 2 may give e.g. &lt;2&gt;0 &lt;2&gt;1 &lt;0&gt;2 &lt;0&gt;3 … — it can differ each run.</div></div>
-<details class="explain"><summary>Explain simply: how can one thread take two chunks while another gets none?</summary><div>
-<p>Threads don't start at exactly the same instant. If thread 2 wakes up first, grabs chunk {0, 1}, finishes it quickly and comes back before thread 3 has even asked, it simply takes the next chunk too.</p>
-<pre><code>t0: T2 takes {0,1}
-t1: T0 takes {2,3}
-t2: T2 (done) takes {4,5}
-t3: T1 takes {6,7}       → T3 got nothing this run</code></pre>
-<p>In the next run the threads may wake in a different order, so the pairs change. Both iterations of one chunk always stay with one thread.</p>
-<p><b>In exam words:</b> with dynamic scheduling, which thread gets which chunk is decided <b>at runtime</b> and is unpredictable.</p></div></details>
-
-
-<h4>Slide question: <code>schedule(dynamic, 8)</code> <span class="src">p. 19</span></h4>
-<pre><code class="language-c">int tid;
-#pragma omp parallel for schedule (dynamic, 8)    // default team size
-for (int i=1; i&lt;=8;i++){                          // 8 iterations: i = 1..8
-tid = omp_get_thread_num();
-printf("Thread name &lt;%d&gt; executing %d \n", tid, i);
+<p>The chunks are the same as before: {0,1} {2,3} {4,5} {6,7}. But now each chunk goes to whichever thread asks first. Two runs could give these pairs:</p>
+<table class="data"><thead><tr><th>Chunk</th><th>Run 1: thread</th><th>Run 2: thread</th><th>static, 2 (every run)</th></tr></thead><tbody>
+<tr><td>0, 1</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>2, 3</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>4, 5</td><td>2</td><td>3</td><td>2</td></tr>
+<tr><td>6, 7</td><td>1</td><td>2</td><td>3</td></tr>
+</tbody></table>
+<p>In run 1, thread 2 was quick and took two chunks, and thread 3 got none. What you can and cannot say about the output:</p>
+<ul>
+<li><b>Certain:</b> the iterations are printed in the order 0 to 7 (because of <code>ordered</code>), and the two iterations of one chunk always show the same thread.</li>
+<li><b>Not certain:</b> which thread number that is. It can change from run to run.</li>
+</ul>
+<p><b>Slide question (p. 19): how many threads will be running this parallel section?</b></p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int tid;
+    #pragma omp parallel for schedule (dynamic, 8)
+    for (int i=1; i&lt;=8;i++){
+        tid = omp_get_thread_num();
+        printf("Thread name &lt;%d&gt; executing %d \n", tid, i);
+    }
 }</code></pre>
-<div class="worked"><div class="worked-title">🧮 "How many threads will be running the parallel section?"</div>
-<ol class="steps"><li>8 iterations, chunk 8 → <b>one single chunk</b>.</li>
-<li>The first thread to request work takes it; the queue is then empty for everyone else.</li></ol>
-<div class="verdict">Only <b>one thread</b> executes all 8 iterations — but unlike static it is <b>not necessarily thread 0</b>. (Note: there is no <code>private(tid)</code> here, so <code>tid</code> is shared; it causes no visible problem only because one thread does all the writes.)</div></div>
+<p>The loop goes from 1 to 8, which is 8 iterations. With chunk size 8 that is <b>one chunk</b>, so <b>only one thread</b> executes the loop. The difference from static: it is whichever thread asks first, <b>not necessarily thread 0</b>.</p>
 
-<h3>Guided loop scheduling <span class="src">p. 20</span></h3>
-<div class="grid">
-<div class="tile"><h4>Overhead: varies (moderate–high)</h4><p>Starts with <b>large chunks</b> that <b>progressively decrease</b>, which needs <b>continuous management</b>.</p></div>
-<div class="tile"><h4>When efficient</h4><p>Most efficient when there is a <b>significant initial workload</b>.</p></div>
-<div class="tile"><h4>Best use</h4><p>Tasks that <b>start heavy and become lighter</b>; shrinking chunks keep threads busy until the end.</p></div>
-</div>
-<p>Guided is the OpenMP form of <b>self-scheduling</b> (p. 15): threads still request work at runtime like dynamic, but each new chunk is <b>smaller</b>, based on the work that remains. The number in <code>guided(chunk)</code> is the <b>minimum</b> chunk size.</p>
-<figure class="fig"><svg viewBox="0 0 560 110" width="560" role="img" aria-label="Guided scheduling chunks shrinking from large to small along the iteration range">
-<text x="10" y="18" font-size="12" font-weight="700">guided: big chunks first, then smaller and smaller (never below the minimum)</text>
-<g font-size="10" text-anchor="middle">
-<rect x="10" y="34" width="160" height="28" class="f-accent" opacity=".4"/><text x="90" y="52">chunk 1 (largest)</text>
-<rect x="170" y="34" width="120" height="28" class="f-accent" opacity=".32"/><text x="230" y="52">chunk 2</text>
-<rect x="290" y="34" width="90" height="28" class="f-accent" opacity=".26"/><text x="335" y="52">chunk 3</text>
-<rect x="380" y="34" width="66" height="28" class="f-accent2" opacity=".3"/><text x="413" y="52">4</text>
-<rect x="446" y="34" width="48" height="28" class="f-accent2" opacity=".3"/><text x="470" y="52">5</text>
-<rect x="494" y="34" width="30" height="28" class="f-warn" opacity=".35"/><text x="509" y="52">min</text>
-<rect x="524" y="34" width="30" height="28" class="f-warn" opacity=".35"/><text x="539" y="52">min</text>
-</g>
-<line x1="10" y1="78" x2="554" y2="78" class="s-line"/><text x="10" y="96" font-size="10">first iteration</text><text x="554" y="96" font-size="10" text-anchor="end">last iteration</text>
-</svg><figcaption>Large early chunks mean few requests (less overhead); small late chunks let threads finish together (better balance).</figcaption></figure>
-<details class="explain"><summary>Explain simply: why shrink the chunks?</summary><div>
-<p>Imagine sharing a pile of homework among friends. At the start you hand out big stacks so nobody keeps coming back to ask (saves time). Near the end you hand out single sheets so that nobody is left working alone on a huge stack while everyone else waits. Guided does exactly that with loop iterations.</p></div></details>
+<h3 data-was="Guided loop scheduling p. 20|Slide code: schedule(guided, 2), 4 threads, 8 iterations p. 20">Guided: big pieces first, small pieces at the end <span class="src">p. 20</span></h3>
+<p>With dynamic you must choose a chunk size, and both choices have a problem. Small chunks mean many visits to the queue. Big chunks mean that near the end one thread may still hold a big chunk while the others have nothing left to do.</p>
+<p><b>Guided scheduling</b> uses both. It starts with large chunks and makes them smaller each time, based on how much work is left. This is a real run of <code>schedule(guided, 2)</code> with 40 iterations and 4 threads:</p>
+<figure class="fig"><svg viewBox="0 0 620 72" width="620" role="img" aria-label="Guided chunk sizes for 40 iterations and 4 threads: 10, 8, 6, 4, 3, 3, 2, 2, 2"><rect x="10" y="12" width="148" height="32" class="f-accent" opacity=".5"/><text x="84.0" y="33" text-anchor="middle" font-size="13" font-weight="700">10</text><rect x="160" y="12" width="118" height="32" class="f-accent2" opacity=".5"/><text x="219.0" y="33" text-anchor="middle" font-size="13" font-weight="700">8</text><rect x="280" y="12" width="88" height="32" class="f-accent" opacity=".5"/><text x="324.0" y="33" text-anchor="middle" font-size="13" font-weight="700">6</text><rect x="370" y="12" width="58" height="32" class="f-accent2" opacity=".5"/><text x="399.0" y="33" text-anchor="middle" font-size="13" font-weight="700">4</text><rect x="430" y="12" width="43" height="32" class="f-accent" opacity=".5"/><text x="451.5" y="33" text-anchor="middle" font-size="13" font-weight="700">3</text><rect x="475" y="12" width="43" height="32" class="f-accent2" opacity=".5"/><text x="496.5" y="33" text-anchor="middle" font-size="13" font-weight="700">3</text><rect x="520" y="12" width="28" height="32" class="f-accent" opacity=".5"/><text x="534.0" y="33" text-anchor="middle" font-size="13" font-weight="700">2</text><rect x="550" y="12" width="28" height="32" class="f-accent2" opacity=".5"/><text x="564.0" y="33" text-anchor="middle" font-size="13" font-weight="700">2</text><rect x="580" y="12" width="28" height="32" class="f-accent" opacity=".5"/><text x="594.0" y="33" text-anchor="middle" font-size="13" font-weight="700">2</text><text x="10" y="63" font-size="11">first iteration</text><text x="608" y="63" font-size="11" text-anchor="end">last iteration</text></svg><figcaption>Each box is one chunk. The number is how many iterations it has.</figcaption></figure>
+<p>The number in <code>guided, 2</code> is the <b>minimum</b> chunk size: the pieces shrink, but never below 2 (only a leftover at the very end may be smaller). Which thread takes which chunk is decided at runtime, as with dynamic. Because the processors pick their next piece themselves, the slides call this <b>self-scheduling</b>.</p>
+<ul>
+<li><b>Overhead varies</b> (moderate to high): it starts with larger chunks that progressively decrease, which requires <b>continuous management</b>.</li>
+<li>Most efficient when there is a <b>significant initial workload</b>.</li>
+<li><b>Best for</b> tasks that <b>start with heavy workloads and become lighter</b>. The gradual decrease in chunk size keeps the threads well used until the end.</li>
+</ul>
+<p>The slide's program is the same one again, now with <code>schedule (guided, 2)</code>:</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;time.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int tid;
+    omp_set_num_threads(4);
+    #pragma omp parallel for schedule (guided, 2) private(tid) ordered
+    for (int i=0; i&lt;8;i++){
+        tid = omp_get_thread_num();
+        #pragma omp ordered
+        printf("Thread name &lt;%d&gt; executing %d \n", tid, i);}
+}</code></pre>
+<p>With only 8 iterations for 4 threads there is nothing to shrink: all chunks have the minimum size of 2. So the output looks like the dynamic one: iterations in order, thread numbers not predictable.</p>
 
-<h4>Slide code: <code>schedule(guided, 2)</code>, 4 threads, 8 iterations <span class="src">p. 20</span></h4>
-<pre><code class="language-c">omp_set_num_threads(4);
-#pragma omp parallel for schedule (guided, 2) private(tid) ordered
-for (int i=0; i&lt;8;i++){           // chunks shrink but never below 2 iterations
-tid = omp_get_thread_num();
-#pragma omp ordered
-printf("Thread name &lt;%d&gt; executing %d \n", tid, i);}</code></pre>
-<p>With only 8 iterations for 4 threads there is little room to shrink: chunks stay around the minimum of 2, and (like dynamic) which thread gets each chunk is decided at runtime. Output lines appear in order 0…7.</p>
-<details class="explain"><summary>Explain simply: what "minimum chunk size" means in guided</summary><div>
-<p>The number in <code>guided(2)</code> is a floor: chunks can start bigger and shrink, but they <b>never get smaller than 2</b> iterations (only the very last leftover piece can be smaller, if fewer iterations remain).</p>
-<p>So the chunk sizes over a long loop look like "big, big, medium, smaller, …, 2, 2, 2". With just 8 iterations and 4 threads there is no room for "big" chunks that still leave work for the others, so almost every chunk is already at the floor of 2.</p>
-<p><b>In exam words:</b> guided starts with <b>large chunks that progressively decrease</b> based on the remaining work; the chunk parameter is the <b>minimum</b> chunk size.</p></div></details>
-
-
-<h4>Slide question: <code>schedule(guided, 8)</code> <span class="src">p. 21</span></h4>
-<pre><code class="language-c">int tid;
-tid = omp_get_thread_num();                          // outside any parallel region
-printf("Thread name &lt;%d&gt; executing main \n", tid);  // → always thread 0 (master)
-#pragma omp parallel for schedule (guided, 8) private(tid)
-for (int i=1; i&lt;=8;i++){
-tid = omp_get_thread_num();
-printf("Thread name &lt;%d&gt; executing %d \n", tid, i);}</code></pre>
-<div class="worked"><div class="worked-title">🧮 "How many threads will be running the parallel section?"</div>
-<ol class="steps"><li>Before the region, only the master thread exists → first line is <code>Thread name &lt;0&gt; executing main</code>.</li>
-<li>Minimum chunk 8 and only 8 iterations → the loop is <b>one chunk</b>.</li></ol>
-<div class="verdict">The team is created with the default number of threads, but only <b>one thread</b> executes the 8 iterations (decided at runtime).</div></div>
-<details class="explain"><summary>Explain simply: why is the first line always thread 0?</summary><div>
-<p>Before <code>#pragma omp parallel for</code>, the program is a single worker: the <b>master thread</b>, whose number is always 0. The team of extra threads only exists inside the parallel region (fork), and disappears again after it (join).</p>
-<pre><code>Thread name &lt;0&gt; executing main   ← before the fork: only thread 0 exists
-Thread name &lt;3&gt; executing 1      ← e.g. thread 3 grabbed the single chunk
+<h3 data-was="Slide question: schedule(guided, 8) p. 21">Slide question: guided with chunk 8 <span class="src">p. 21</span></h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int tid;
+    tid = omp_get_thread_num();
+    printf("Thread name &lt;%d&gt; executing main \n", tid);
+    #pragma omp parallel for schedule (guided, 8) private(tid)
+    for (int i=1; i&lt;=8;i++){
+        tid = omp_get_thread_num();
+        printf("Thread name &lt;%d&gt; executing %d \n", tid, i);}
+}</code></pre>
+<p>Go through it in order:</p>
+<ol>
+<li>The first <code>printf</code> is <b>before</b> the parallel part. There, only the <b>master thread</b> exists, and its number is always 0. So the first line is always <code>Thread name &lt;0&gt; executing main</code>.</li>
+<li>In the loop, no chunk may be smaller than 8 and there are only 8 iterations. So there is <b>one chunk</b> and <b>one thread</b> runs all of it. If thread 3 asks first, you see:</li>
+</ol>
+<pre><code>Thread name &lt;0&gt; executing main
+Thread name &lt;3&gt; executing 1
 Thread name &lt;3&gt; executing 2
-...                               (all 8 lines by the same thread)</code></pre>
-<p><b>In exam words:</b> outside a parallel region only the master thread (0) runs; with minimum chunk 8 and 8 iterations, one thread runs the whole loop.</p></div></details>
+...
+Thread name &lt;3&gt; executing 8</code></pre>
 
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>The three slide questions (pp. 17, 19, 21) share one trick: <b>chunk size ≥ number of iterations ⇒ one chunk ⇒ one working thread</b>, whatever the team size. For static it is always thread 0; for dynamic/guided it is whichever thread grabs it.</p></div>
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>Dynamic:</b> chunks are given to threads during execution as they become available. Higher overhead, reduces imbalance, for unpredictable or highly variable work.</li>
+<li><b>Guided:</b> starts with large chunks that progressively decrease. Overhead varies, for work that starts heavy and becomes lighter.</li>
+<li><b>"How many threads run the loop?"</b> If the chunk size is at least the number of iterations, there is one chunk, so one thread. For static it is thread 0. For dynamic and guided it is whichever thread asks first.</li>
+</ul></div>

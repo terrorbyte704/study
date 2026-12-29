@@ -63,7 +63,8 @@ labs.loopSched = function (el, u) {
     var btn = function (m) { return '<button class="btn small' + (m === mode ? " primary" : "") + '" data-m="' + m + '">' + m + '</button>'; };
     var costRow = P.cost.map(function (c, i) { return '<td>' + c + '</td>'; }).join("");
     var idxRow = P.cost.map(function (c, i) { return '<th>' + i + '</th>'; }).join("");
-    el.innerHTML = '<div class="lab-title">🧮 Practice: who runs which iteration? (schedule clause tracer)</div>' +
+    el.innerHTML = '<div class="lab-title">🧮 Practice: who runs which iteration?</div>' +
+      '<p>The table gives the cost (time) of every iteration. Work out the chunks, give them to the threads, and add up the costs. For dynamic, both a tie and the start go to the lowest thread number first. The loop finishes when the last thread finishes.</p>' +
       '<div class="lab-row">Schedule: ' + btn("static") + ' ' + btn("dynamic") + '</div>' +
       '<p><code>omp_set_num_threads(' + P.T + ');</code><br><code>#pragma omp parallel for schedule(' + mode + (P.chunk > 0 ? ", " + P.chunk : "") + ')</code><br><code>for (int i = 0; i &lt; ' + P.N + '; i++) work(i);</code></p>' +
       '<div style="overflow-x:auto"><table class="data"><thead><tr><th>i</th>' + idxRow + '</tr></thead><tbody><tr><td>cost</td>' + costRow + '</tr></tbody></table></div>' +
@@ -78,7 +79,7 @@ labs.loopSched = function (el, u) {
       var o = el.querySelector('[data-k="own"]').value.trim(), f = el.querySelector('[data-k="fin"]').value.trim();
       var okO = o !== "" && parseInt(o, 10) === S.owner, okF = f !== "" && Math.abs(parseFloat(f) - S.finish) < 0.01;
       var m = (okO && okF) ? '<div class="ok-msg">✅ Both correct!</div>' :
-        '<div class="bad-msg">' + (okO ? "✅" : "❌") + ' thread · ' + (okF ? "✅" : "❌") + ' finish time — try again or press Show steps.</div>';
+        '<div class="bad-msg">' + (okO ? "✅" : "❌") + ' thread number · ' + (okF ? "✅" : "❌") + ' finish time. Try again, or press Show steps.</div>';
       keep(function () { paint(m, false); });
     };
   }
@@ -97,7 +98,7 @@ labs.loopSched = function (el, u) {
 labs.schedViz = function (el, u) {
   var B = ' style="min-height:34px"';
   var cfg = { kind: 'static', N: 8, T: 2, chunk: 0, load: 'grow' };
-  var LOADS = { flat: 'uniform (cost 2 each)', grow: 'growing (cost i+1)' };
+  var LOADS = { flat: 'uniform (every iteration costs 2)', grow: 'growing (iteration i costs i + 1)' };
   function costs() {
     var c = [];
     for (var i = 0; i < cfg.N; i++) c.push(cfg.load === 'flat' ? 2 : i + 1);
@@ -162,20 +163,20 @@ labs.schedViz = function (el, u) {
     var idle = cfg.T * P.fin - P.total;
     var best = Object.keys(all).sort(function (a, b) { return all[a].fin - all[b].fin; })[0];
     el.innerHTML = '<div class="lab-title">🧪 Simulate: static vs dynamic vs guided on a timeline</div>' +
-      '<div>Start with the worked example above (N = 8, 2 threads, growing work: static 26 vs dynamic 20). Then change the schedule, chunk size, threads and how the work per iteration grows, and watch who works when. Each bar is one chunk (labelled with its iterations); the red line is when the loop finishes, the dashed orange line is the perfect split.</div>' +
+      '<div>It starts with the example above: 8 iterations, 2 threads, work that grows. Press <b>dynamic</b> and watch the finish time drop from 26 to 20. <b>How to read it:</b> T0, T1, … are the threads and time runs from left to right. Each coloured bar is one chunk, and the numbers on it are its iterations. An empty dashed part means the thread is idle. The red line is when the loop finishes. The dashed orange line is the perfect result (all work shared equally).</div>' +
       '<div class="lab-row">Schedule: ' + btns('kind', ['static', 'dynamic', 'guided']) + '</div>' +
       '<div class="lab-row">Chunk: <button class="btn small"' + B + ' data-a="cm">−</button><b>' + (cfg.chunk > 0 ? cfg.chunk : 'default') + '</b><button class="btn small"' + B + ' data-a="cp">+</button>' +
-      '</div><div class="lab-row">Threads: ' + btns('T', [2, 3, 4]) + ' N: ' + btns('N', [8, 12, 16]) + '</div>' +
+      '</div><div class="lab-row">Threads: ' + btns('T', [2, 3, 4]) + ' Iterations: ' + btns('N', [8, 12, 16]) + '</div>' +
       '<div class="lab-row">Work: ' + btns('load', ['flat', 'grow'], [LOADS.flat, LOADS.grow]) + '</div>' +
       '<p><code>#pragma omp parallel for schedule(' + cfg.kind + (cfg.chunk > 0 ? ', ' + cfg.chunk : '') + ')</code> · ' + P.rule + '. Chunk sizes: ' + P.sizes.join(', ') + '.</p>' +
       '<figure class="fig">' + gantt(P, scale) + '</figure>' +
-      '<div class="lab-out"><table class="data"><thead><tr><th></th><th>static</th><th>dynamic</th><th>guided</th></tr></thead><tbody>' +
-      '<tr><td>finish</td><td>' + all.static.fin + '</td><td>' + all.dynamic.fin + '</td><td>' + all.guided.fin + '</td></tr>' +
-      '<tr><td>hand-outs</td><td>0</td><td>' + all.dynamic.req + '</td><td>' + all.guided.req + '</td></tr></tbody></table>' +
-      '<p><b>' + cfg.kind + ':</b> T' + last + ' finishes last at ' + P.fin + '; ideal = ' + P.total + ' ÷ ' + cfg.T + ' = ' + u.round(P.ideal, 2) + '. Idle thread-time = ' + cfg.T + ' × ' + P.fin + ' − ' + P.total + ' = <b>' + idle + '</b>. ' +
-      (idle === 0 ? 'Perfect balance.' : cfg.kind === 'static' ? 'Static fixed the split before the loop, so it cannot react to uneven work.' : 'Runtime hand-outs let free threads take more work, at the cost of ' + P.req + ' requests to the work queue.') +
+      '<div class="lab-out"><div style="overflow-x:auto"><table class="data"><thead><tr><th></th><th>static</th><th>dynamic</th><th>guided</th></tr></thead><tbody>' +
+      '<tr><td>finishes at</td><td>' + all.static.fin + '</td><td>' + all.dynamic.fin + '</td><td>' + all.guided.fin + '</td></tr>' +
+      '<tr><td>queue visits</td><td>0</td><td>' + all.dynamic.req + '</td><td>' + all.guided.req + '</td></tr></tbody></table></div>' +
+      '<p><b>' + cfg.kind + ':</b> T' + last + ' finishes last at ' + P.fin + '; ideal = ' + P.total + ' ÷ ' + cfg.T + ' = ' + u.round(P.ideal, 2) + '. Total waiting time of all threads = ' + cfg.T + ' × ' + P.fin + ' − ' + P.total + ' = <b>' + idle + '</b>. ' +
+      (idle === 0 ? 'Perfect balance.' : cfg.kind === 'static' ? 'Static fixed the split before the loop, so it cannot react to uneven work.' : 'Free threads take more work while the loop runs, at the cost of ' + P.req + ' requests to the work queue.') +
       ' Fastest here: <b>' + best + '</b>' + (all.static.fin === all[best].fin && best !== 'static' ? ' (tied with static, which has no runtime overhead)' : '') + '.</p>' +
-      '<p class="t-muted">finish = time the last thread ends; hand-outs = chunks given out at runtime (static: 0, its plan is fixed before the loop). Model: overhead is not drawn as time; real runtimes also vary from run to run for dynamic/guided.</p></div>';
+      '<p class="t-muted">Static never visits the work queue, because its plan is fixed before the loop. The time for a visit is not drawn here. In a real run of dynamic or guided, the thread numbers can change from run to run.</p></div>';
     el.querySelectorAll('[data-k]').forEach(function (b) {
       b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); cfg[k] = k === 'kind' || k === 'load' ? v : +v; paint(); };
     });

@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-29T10:39",
+ "built": "2026-12-29T10:51",
  "subjects": [
   {
    "id": "data-mining",
@@ -2149,7 +2149,7 @@ window.SH_MANIFEST={
      "title": "Why Parallel Computing?",
      "inExam": true,
      "built": true,
-     "v": "b43e1e20",
+     "v": "0fcf93df",
      "subs": [
       {
        "id": "1.1",
@@ -2197,7 +2197,7 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "21c7799f",
+     "v": "36719b0a",
      "subs": [
       {
        "id": "2.1",
@@ -2252,7 +2252,7 @@ window.SH_MANIFEST={
      "title": "More on Introduction",
      "inExam": true,
      "built": true,
-     "v": "fef05bcf",
+     "v": "c5e0f93c",
      "subs": [
       {
        "id": "3.1",
@@ -2373,7 +2373,7 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "58254240",
+     "v": "90001f5b",
      "subs": [
       {
        "id": "5.1",
@@ -2429,7 +2429,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "dd265b83",
+     "v": "b62f6f02",
      "subs": [
       {
        "id": "6.1",
@@ -2496,7 +2496,7 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "a4099662",
+     "v": "0e3fb411",
      "subs": [
       {
        "id": "7.1",
@@ -2537,7 +2537,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "07859d40",
+     "v": "982aab2e",
      "subs": [
       {
        "id": "8.1",
@@ -2584,7 +2584,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
      "built": true,
-     "v": "6cebb5ae",
+     "v": "9de64aec",
      "subs": [
       {
        "id": "9.1",
@@ -2630,7 +2630,7 @@ window.SH_MANIFEST={
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
      "built": true,
-     "v": "50eab1c7",
+     "v": "f7da65a9",
      "subs": [
       {
        "id": "10.1",
@@ -2678,7 +2678,7 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "f1c7a7e4",
+     "v": "ee7a6bc4",
      "subs": [
       {
        "id": "11.1",
@@ -2727,7 +2727,7 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "ca9dd6e3",
+     "v": "65aea15e",
      "subs": [
       {
        "id": "12.1",
@@ -2802,5 +2802,5 @@ window.SH_MANIFEST={
    "fr": "0ceff861"
   }
  ],
- "v": "24b75f80"
+ "v": "ae314976"
 };

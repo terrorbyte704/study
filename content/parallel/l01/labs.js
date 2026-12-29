@@ -18,8 +18,8 @@ labs.efficiency = function (el, u) {
   }
   function paint(show, msg) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: speedup and efficiency</div>' +
-      '<div>A program takes <b>' + st.t1 + ' s</b> on 1 processor and <b>' + st.tp + ' s</b> on <b>' + st.p + '</b> processors. Find the speedup $S$ and the efficiency $E$ (in %).</div>' +
-      '<div class="lab-row">S <input type="number" step="any" data-k="s"> E (%) <input type="number" step="any" data-k="e"></div>' +
+      '<div>A program takes <b>' + st.t1 + ' s</b> on 1 processor and <b>' + st.tp + ' s</b> on <b>' + st.p + '</b> processors. Find the speedup (old time ÷ new time) and the efficiency (speedup ÷ processors, in %).</div>' +
+      '<div class="lab-row">Speedup S <input type="number" step="any" data-k="s"> Efficiency E (%) <input type="number" step="any" data-k="e"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || '') + (show ? steps() : '') + '</div>';
     u.tex(el);

@@ -21,6 +21,7 @@ labs.speedupEff = function (el, u) {
   function paint(show, msg, keep) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: speedup and efficiency</div>' +
       '<div>A program takes <b>' + p.tseq + ' s</b> sequentially and <b>' + p.tpar + ' s</b> with <b>' + p.n + ' threads</b>. Round to 2 decimals.</div>' +
+      '<div style="margin:.45rem 0;font-size:.92rem"><b>How to do it:</b> first divide the sequential time by the parallel time (speedup), then divide that by the number of threads (efficiency). 1 would be perfect.</div>' +
       '<div class="lab-row">Speedup <input type="number" step="any" data-k="s"> Efficiency (0–1) <input type="number" step="any" data-k="e"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="check">Check</button><button class="btn small" data-a="steps">Show steps</button><button class="btn small" data-a="new">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || "") + (show ? steps() : "") + '</div>';
@@ -60,7 +61,7 @@ labs.flopsCalc = function (el, u) {
   }
   function steps() {
     return '<ol class="steps">' +
-      '<li><b>Core:</b> $' + p.fpc + ' \\times ' + p.ghz + '\\times10^9 = ' + u.round(p.core, 2) + '$ GFLOPS</li>' +
+      '<li><b>Core:</b> $' + p.fpc + ' \\times ' + p.ghz + ' = ' + u.round(p.core, 2) + '$ GFLOPS (GHz already means billions of cycles per second)</li>' +
       '<li><b>Node:</b> $' + u.round(p.core, 2) + ' \\times ' + p.cores + ' = ' + u.round(p.node, 2) + '$ GFLOPS</li>' +
       '<li><b>System:</b> $' + u.round(p.node, 2) + ' \\times ' + p.nodes + ' = ' + u.round(p.sys, 2) + '$ GFLOPS</li>' +
       '<li><b>HPC (racks × system):</b> $' + p.racks + ' \\times ' + u.round(p.sys, 2) + ' = ' + u.round(p.hpc, 2) + '$ GFLOPS $= ' + u.round(p.hpc / 1000, 3) + '$ TFLOPS</li></ol>';
@@ -69,6 +70,7 @@ labs.flopsCalc = function (el, u) {
   function paint(show, msg, keep) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: FLOPS from core to racks</div>' +
       '<div><b>' + p.fpc + '</b> FLOPs/cycle · <b>' + p.ghz + ' GHz</b> · <b>' + p.cores + '</b> cores/node · <b>' + p.nodes + '</b> nodes/system · <b>' + p.racks + '</b> racks. Answer in <b>GFLOPS</b>.</div>' +
+      '<div style="margin:.45rem 0;font-size:.92rem"><b>How to do it:</b> start with one core (FLOPs per cycle × GHz gives GFLOPS), then multiply by the cores, by the nodes and by the racks. Each answer is used in the next one. GFLOPS = billions of floating-point operations per second.</div>' +
       '<div class="lab-row">Core <input type="number" step="any" data-k="core"> Node <input type="number" step="any" data-k="node"></div>' +
       '<div class="lab-row">System <input type="number" step="any" data-k="sys"> All racks <input type="number" step="any" data-k="hpc"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="check">Check</button><button class="btn small" data-a="steps">Show steps</button><button class="btn small" data-a="new">New numbers</button></div>' +

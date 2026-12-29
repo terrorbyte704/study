@@ -16,7 +16,7 @@ labs.cores = function (el, u) {
   }
   function paint(show, msg) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: multi-core potential speedup</div>' +
-      '<div>A chip replaces one fancy core with <b>' + st.n + '</b> simpler cores, each <b>' + st.r + '×</b> as fast at a single instruction stream. The program ' + (st.par ? '<b>is written in parallel</b> and keeps every core busy' : 'is the original sequential <code>sinx</code> (<b>no parallelism</b>)') + '. What speedup does it get versus the fancy core?</div>' +
+      '<div>A chip replaces one fancy core with <b>' + st.n + '</b> simpler cores, each <b>' + st.r + '×</b> as fast as the fancy one. The program ' + (st.par ? '<b>is written in parallel</b> and keeps every core busy' : 'is the original sequential <code>sinx</code> (<b>no parallelism</b>)') + '. What is the speedup compared with the fancy core? (Below 1 means slower.)</div>' +
       '<div class="lab-row">Speedup <input type="number" step="any" data-k="a"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || '') + (show ? steps() : '') + '</div>';
@@ -48,14 +48,15 @@ labs.simdMask = function (el, u) {
   }
   function steps() {
     return '<ol class="steps"><li><b>Given:</b> mask ' + st.m.map(function (x) { return x ? 'T' : 'F'; }).join(' ') + ' → ' + st.t + ' true lanes, ' + (8 - st.t) + ' false lanes; if-branch $= ' + st.a + '$ instructions, else-branch $= ' + st.b + '$ instructions.</li>' +
-      '<li><b>Both branches run on all 8 lanes:</b> total lane-slots $= (' + st.a + ' + ' + st.b + ') \\times 8 = ' + st.total + '$</li>' +
-      '<li><b>Useful lane-slots:</b> $' + st.a + ' \\times ' + st.t + ' + ' + st.b + ' \\times ' + (8 - st.t) + ' = ' + st.useful + '$</li>' +
-      '<li><b>Utilization:</b> $\\dfrac{' + st.useful + '}{' + st.total + '} = ' + st.pct + '\\%$ of peak during the branch.</li></ol>';
+      '<li><b>Both branches run on all 8 lanes:</b> all boxes $= (' + st.a + ' + ' + st.b + ') \\times 8 = ' + st.total + '$</li>' +
+      '<li><b>Kept boxes:</b> $' + st.a + ' \\times ' + st.t + ' + ' + st.b + ' \\times ' + (8 - st.t) + ' = ' + st.useful + '$</li>' +
+      '<li><b>Useful share:</b> $\\dfrac{' + st.useful + '}{' + st.total + '} = ' + st.pct + '\\%$ of peak during the branch.</li></ol>';
   }
   function paint(show, msg) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: SIMD divergence (masking)</div>' +
-      '<div>An 8-wide SIMD core evaluates <code>if (x &gt; 0)</code>. Lane results: <b>' + st.m.map(function (x) { return x ? 'T' : 'F'; }).join(' ') + '</b>. The if-branch has <b>' + st.a + '</b> instructions and the else-branch <b>' + st.b + '</b>. What percentage of ALU lane-slots do useful work during the branch?</div>' +
-      '<div class="lab-row">Utilization (%) <input type="number" step="any" data-k="a"></div>' +
+      '<div>An 8-wide SIMD core evaluates <code>if (x &gt; 0)</code>. Lane results: <b>' + st.m.map(function (x) { return x ? 'T' : 'F'; }).join(' ') + '</b>. (T = this lane needs the <code>if</code> branch, F = it needs the <code>else</code> branch.) The if-branch has <b>' + st.a + '</b> instruction' + (st.a === 1 ? '' : 's') + ' and the else-branch <b>' + st.b + '</b>. All 8 lanes run both branches, and results of the wrong branch are thrown away. What percentage of the work is useful?</div>' +
+      '<div><b>How to count:</b> one lane running one instruction is one box, as in the figure above. Useful % = kept boxes ÷ all boxes × 100.</div>' +
+      '<div class="lab-row">Useful work (%) <input type="number" step="any" data-k="a"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || '') + (show ? steps() : '') + '</div>';
     u.tex(el);
@@ -66,7 +67,7 @@ labs.simdMask = function (el, u) {
   function check() {
     var v = el.querySelector('[data-k="a"]').value.trim();
     var ok = v !== '' && Math.abs(parseFloat(v) - st.pct) < 0.6;
-    paint(false, ok ? '<div class="ok-msg">✅ Correct!</div>' : '<div class="bad-msg">❌ Not quite: useful = if-length × true lanes + else-length × false lanes; divide by (if + else) × 8.</div>');
+    paint(false, ok ? '<div class="ok-msg">✅ Correct!</div>' : '<div class="bad-msg">❌ Not quite: kept boxes = if-instructions × T lanes + else-instructions × F lanes. Divide by all boxes = (if + else instructions) × 8.</div>');
     el.querySelector('[data-k="a"]').value = v;
   }
   fresh();
@@ -107,7 +108,7 @@ labs.mtHide = function (el, u) {
       out += '<text x="2" y="' + (y + 14) + '" font-size="10.5"' + (i === st.T ? ' font-weight="700"' : '') + '>' + (i < st.T ? 'thread ' + (i + 1) : 'core') + '</text>';
       for (t = 0; t < W; t++) {
         var v = row[t], x = ox + t * cw;
-        if (v === 'run' || v === 'busy') out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" class="' + (v === 'run' ? 'f-accent' : 'f-accent2') + '"/>';
+        if (v === 'run' || v === 'busy') out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" class="' + 'f-accent' + '"/>';
         else if (v === 'stall') out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" class="f-warn" opacity=".35"/>';
         else if (v === 'idle') out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" class="f-hot"/>';
         else out += '<rect x="' + x + '" y="' + y + '" width="' + (cw - 1) + '" height="' + (rh - 4) + '" fill="none" class="s-line"/>';
@@ -115,26 +116,27 @@ labs.mtHide = function (el, u) {
     }
     var ly = oy + (st.T + 1) * rh + 12;
     out += '<rect x="' + ox + '" y="' + (ly - 8) + '" width="9" height="9" class="f-accent"/><text x="' + (ox + 12) + '" y="' + ly + '" font-size="9.5">running</text>';
-    out += '<rect x="' + (ox + 62) + '" y="' + (ly - 8) + '" width="9" height="9" class="f-warn" opacity=".35"/><text x="' + (ox + 74) + '" y="' + ly + '" font-size="9.5">stalled on memory</text>';
+    out += '<rect x="' + (ox + 62) + '" y="' + (ly - 8) + '" width="9" height="9" class="f-warn" opacity=".35"/><text x="' + (ox + 74) + '" y="' + ly + '" font-size="9.5">waiting for memory</text>';
     out += '<rect x="' + (ox + 168) + '" y="' + (ly - 8) + '" width="9" height="9" fill="none" class="s-line"/><text x="' + (ox + 180) + '" y="' + ly + '" font-size="9.5">ready</text>';
     out += '<rect x="' + (ox + 216) + '" y="' + (ly - 8) + '" width="9" height="9" class="f-hot"/><text x="' + (ox + 228) + '" y="' + ly + '" font-size="9.5">core idle</text>';
     return { svg: out + '</svg>', pct: u.round(100 * r.busy / W, 1), idle: W - r.busy };
   }
   function steps() {
-    return '<ol class="steps"><li><b>Given:</b> each thread computes for $C = ' + st.C + '$ cycles, then waits $L = ' + st.L + '$ cycles for a memory load.</li>' +
-      '<li><b>Idea:</b> while one thread is stalled for $' + st.L + '$ cycles, the <b>other</b> threads must keep the core busy, each giving $' + st.C + '$ cycles of work.</li>' +
-      '<li><b>Condition:</b> $(T - 1) \\times ' + st.C + ' \\ge ' + st.L + '$, so $T \\ge 1 + \\dfrac{' + st.L + '}{' + st.C + '} = ' + u.round(1 + st.L / st.C, 2) + '$</li>' +
-      '<li><b>Round up:</b> $T = ' + st.need + '$ threads on this one core. Set the thread count to ' + st.need + ' and check that the red "idle" cells disappear.</li></ol>';
+    return '<ol class="steps"><li><b>Given:</b> each thread works for ' + st.C + ' clocks, then waits ' + st.L + ' clocks for memory.</li>' +
+      '<li><b>Idea:</b> while one thread waits ' + st.L + ' clocks, the <b>other</b> threads must keep the core busy. Each of them gives ' + st.C + ' clocks of work.</li>' +
+      '<li><b>Condition</b> (T = number of threads): $(T - 1) \\times ' + st.C + ' \\ge ' + st.L + '$, so $T \\ge 1 + \\dfrac{' + st.L + '}{' + st.C + '} = ' + u.round(1 + st.L / st.C, 2) + '$</li>' +
+      '<li><b>Round up:</b> $T = ' + st.need + '$ threads on this one core. Set the thread count to ' + st.need + ' and check that the red squares disappear.</li></ol>';
   }
   function paint() {
     var keep = el.querySelector('[data-k="p"]') ? el.querySelector('[data-k="p"]').value : '';
     var g = svg();
     el.innerHTML = '<div class="lab-title">🧵 Simulate: hide memory stalls with more threads on one core</div>' +
-      '<div>Toy model: every thread computes for <b>' + st.C + '</b> cycles, then stalls <b>' + st.L + '</b> cycles on a memory load. When the running thread stalls, the core switches to another <b>ready</b> thread. Change the number of threads and watch the core\'s idle (red) cycles.</div>' +
+      '<div>Every thread works for <b>' + st.C + '</b> clocks, then waits <b>' + st.L + '</b> clocks for memory, again and again. When one thread waits, the core switches to another thread that is ready.</div>' +
+      '<div><b>How to read the picture:</b> one square is one clock. There is one row per thread. The last row, "core", shows if the core is working (green) or idle (red). Your goal: press + until the core row has no red.</div>' +
       '<div class="lab-row">Threads on this core: <button class="btn small" data-a="minus"' + BTN + '>−</button><b>' + st.T + '</b><button class="btn small" data-a="plus"' + BTN + '>+</button>' +
-      '<span>Core busy <b>' + g.pct + '%</b> of the first ' + W + ' cycles (' + g.idle + ' idle)</span></div>' +
+      '<span>Core busy <b>' + g.pct + '%</b> of the first ' + W + ' clocks (' + g.idle + ' idle)</span></div>' +
       '<div style="overflow-x:auto">' + g.svg + '</div>' +
-      '<div class="lab-row">Predict: fewest threads for a core that is never idle <input type="number" step="1" min="1" data-k="p"></div>' +
+      '<div class="lab-row">Your answer: the smallest number of threads with no red <input type="number" step="1" min="1" data-k="p"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c"' + BTN + '>Check</button><button class="btn small" data-a="s"' + BTN + '>Show steps</button><button class="btn small" data-a="n"' + BTN + '>New numbers</button></div>' +
       '<div class="lab-out">' + st.msg + (st.show ? steps() : '') + '</div>';
     el.querySelector('[data-k="p"]').value = keep;
@@ -145,8 +147,8 @@ labs.mtHide = function (el, u) {
     el.querySelector('[data-a="n"]').onclick = fresh;
     el.querySelector('[data-a="c"]').onclick = function () {
       var v = parseInt(el.querySelector('[data-k="p"]').value, 10);
-      st.msg = v === st.need ? '<div class="ok-msg">✅ Correct: ' + st.need + ' threads keep the core busy. With only 1 thread (one thread per core) it sits idle during every stall — that is why multi-threading needs <b>more threads than cores</b>.</div>'
-        : '<div class="bad-msg">❌ Not quite. While one thread waits ' + st.L + ' cycles, how many ' + st.C + '-cycle bursts from OTHER threads are needed to fill the gap? Try it with the − / + buttons.</div>';
+      st.msg = v === st.need ? '<div class="ok-msg">✅ Correct: ' + st.need + ' threads keep the core busy. With only 1 thread (one thread per core) it sits idle during every wait. That is why multi-threading needs <b>more threads than cores</b>.</div>'
+        : '<div class="bad-msg">❌ Not quite. While one thread waits ' + st.L + ' cycles, how many OTHER threads, each with ' + st.C + ' clocks of work, are needed to fill that time? Try it with the − / + buttons.</div>';
       paint();
     };
   }

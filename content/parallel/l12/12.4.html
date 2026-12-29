@@ -1,137 +1,120 @@
-<h3>Issues with cache: write-through vs write-back <span class="src">p. 49</span></h3>
-<p>When a CPU <b>writes</b> data to cache, the value in cache may become <b>inconsistent</b> with the value in main memory. Two policies fix this:</p>
-<table class="compare"><thead><tr><th></th><th>Write-through</th><th>Write-back</th></tr></thead><tbody>
-<tr><td><b>Rule</b></td><td>Update main memory <b>at the time</b> the data is written to cache</td><td>Mark the cache line <b>dirty</b>; write it to memory only <b>when the line is replaced</b> by a new line from memory</td></tr>
-<tr><td><b>Memory up to date?</b></td><td>Always</td><td>Not until the dirty line is evicted</td></tr>
-<tr><td><b>Memory traffic</b></td><td>Every write goes to memory</td><td>Many writes to the same line → one memory write</td></tr>
+<h3 data-was="Cache lines p. 50|Caches and programs p. 51">Same answer, more misses <span class="src">pp. 50–51</span></h3>
+<p>From lesson 12.3: the CPU looks for a value in the <b>cache</b>, a small fast memory. If the value is there, that is a <b>hit</b> (fast). If not, it is a <b>miss</b> (slow), and a whole block of neighbours is copied from main memory. This block has a name, the <b>cache line</b>: the <b>minimal block of data transferred between memory and cache</b>.</p>
+<p>So a program is fast when it uses all the neighbours that came with a line. Let us see that with a 4×4 matrix A, where one cache line holds 4 numbers. C stores a matrix row by row, so each line holds exactly one row:</p>
+<table class="data"><thead><tr><th>Cache line</th><th colspan="4">Elements of A</th></tr></thead><tbody>
+<tr><td>0</td><td>A[0][0]</td><td>A[0][1]</td><td>A[0][2]</td><td>A[0][3]</td></tr>
+<tr><td>1</td><td>A[1][0]</td><td>A[1][1]</td><td>A[1][2]</td><td>A[1][3]</td></tr>
+<tr><td>2</td><td>A[2][0]</td><td>A[2][1]</td><td>A[2][2]</td><td>A[2][3]</td></tr>
+<tr><td>3</td><td>A[3][0]</td><td>A[3][1]</td><td>A[3][2]</td><td>A[3][3]</td></tr>
 </tbody></table>
-
-<details class="explain"><summary>Explain simply: write-through vs write-back with a shared document</summary><div>
-<p><b>Write-through:</b> every time you change your notes, you immediately also update the official copy in the office. Always up to date, but many trips.</p>
-<p><b>Write-back:</b> you change your own notes and put a "changed" sticker on them (DIRTY = 1). Only when you have to hand the notebook back (the line is replaced) do you copy it into the official copy once.</p>
-<p>Example: the program writes to <code>A[0][1]</code> 10 times in a row while line 0 stays in the cache.</p>
-<pre><code>write-through: 10 cache writes + 10 memory writes
-write-back:    10 cache writes + 1 memory write (when line 0 is evicted)</code></pre>
-<p>Dirty means "the cache copy has been changed and memory has not been told yet".</p>
-<p><b>In exam words:</b> write-through updates main memory at the time data is written to cache; write-back marks the line dirty and writes it to memory only when the line is replaced.</p></div></details>
-<h3>Cache lines <span class="src">p. 50</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div><p>A <b>cache line</b> is the <b>minimal block of data transferred between memory and cache</b>. (On the lab machine of p. 20, a cache line is 64 B = 8 doubles.)</p></div>
-<details class="explain"><summary>Explain simply: you ask for 8 bytes, the cache brings 64</summary><div>
-<p>Buying eggs: you can't buy one egg, only a box of a dozen. A cache line is the "box": the smallest amount that moves between memory and cache.</p>
-<div class="math-line">$$ 64\ \text{B} \div 8\ \text{B per double} = 8 \text{ doubles per line} $$</div>
-<p>Read <code>A[0][0]</code> and the cache brings <code>A[0][0]</code> … <code>A[0][7]</code> together. If the program then reads <code>A[0][1]</code>, <code>A[0][2]</code>, … they are already there (hits). If it jumps far away instead, the other 7 doubles were carried for nothing.</p>
-<p><b>In exam words:</b> a cache line is the minimal block of data transferred between memory and cache; this is why spatial locality pays off.</p></div></details>
-
-
-<h3>Worked example: writing into the cache <span class="src">pp. 52–53</span></h3>
-<div class="worked"><div class="worked-title">🧮 Cache line 0 = A[0][0], A[0][1], A[0][2], A[0][3]; program sets A[0][1] = 5</div>
-<ol class="steps"><li><b>Line size:</b> 4 doubles × 64 bits = <b>256 bits</b>.</li>
-<li><b>A) Write-through:</b> line 0 is updated in the cache <b>and</b> in the RAM A[0][1] becomes 5 immediately.</li>
-<li><b>B) Write-back, step 1:</b> write into the cache and mark (only) line 0 <b>DIRTY</b>. DIRTY is a flag: 0 = clean, 1 = updated (cache and RAM values mismatch).</li>
-<li><b>B) Write-back, step 2:</b> later (e.g. 1 s) line 0 is needed for A[4][0], A[4][1], A[4][2], A[4][3]. The dirty line is <b>copied into RAM</b>, the DIRTY flag is <b>reset to 0</b>, and line 0 is <b>overwritten</b> with the new data.</li></ol>
-<div class="verdict">Write-through: RAM correct immediately. Write-back: RAM correct only after the dirty line is evicted.</div></div>
-<figure class="fig"><svg viewBox="0 0 600 180" width="600" role="img" aria-label="Write-back timeline: write A01 equals 5 marks line dirty, later line replaced so dirty line copied to RAM and flag reset">
-<rect x="20" y="30" width="170" height="50" rx="8" class="f-card"/><rect x="20" y="30" width="170" height="50" rx="8" fill="none" class="s-accent" stroke-width="2"/><text x="105" y="52" text-anchor="middle" font-size="12">Cache line 0</text><text x="105" y="70" text-anchor="middle" font-size="11">A[0][0] 5 A[0][2] A[0][3]</text>
-<rect x="215" y="30" width="80" height="50" rx="8" class="f-hot" opacity=".3"/><text x="255" y="52" text-anchor="middle" font-size="12" font-weight="700">DIRTY=1</text><text x="255" y="70" text-anchor="middle" font-size="10">RAM still old</text>
-<line x1="300" y1="55" x2="360" y2="55" class="s-line" stroke-width="2"/><text x="330" y="46" text-anchor="middle" font-size="10">later</text>
-<rect x="365" y="30" width="215" height="50" rx="8" class="f-card"/><rect x="365" y="30" width="215" height="50" rx="8" fill="none" class="s-warn" stroke-width="2"/><text x="472" y="52" text-anchor="middle" font-size="11">A[4][·] needs line 0 → copy line</text><text x="472" y="70" text-anchor="middle" font-size="11">to RAM, DIRTY=0, overwrite</text>
-<text x="300" y="120" text-anchor="middle" font-size="12">Write-through instead: RAM A[0][1] = 5 at the same moment as the cache.</text>
-<text x="300" y="145" text-anchor="middle" font-size="11">Step 1 = mark dirty · Step 2 = write back on replacement</text>
-</svg><figcaption>Write-back delays the memory update until the line is evicted.</figcaption></figure>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Classic T/F/MCQ: "Write-back caches update main memory every time the cache is written" → <b>False</b> (that is write-through). Know the DIRTY flag meaning (1 = mismatch) and when it is reset (after the line is copied to RAM).</p></div>
-
-<h3>Caches and programs <span class="src">p. 51</span></h3>
-<p>C stores 2-D arrays in <b>row-major order</b>: row 0, then row 1, … With <code>MAX = 4</code> and 4 doubles per line, each cache line holds one row of A:</p>
-<table class="data"><thead><tr><th>Cache line</th><th>Elements of A</th></tr></thead><tbody>
-<tr><td>0</td><td>A[0][0] A[0][1] A[0][2] A[0][3]</td></tr>
-<tr><td>1</td><td>A[1][0] A[1][1] A[1][2] A[1][3]</td></tr>
-<tr><td>2</td><td>A[2][0] A[2][1] A[2][2] A[2][3]</td></tr>
-<tr><td>3</td><td>A[3][0] A[3][1] A[3][2] A[3][3]</td></tr>
-</tbody></table>
+<p>The slide's program multiplies A by a list x, twice. Only the order of the two loops is different:</p>
 <pre><code class="language-c">double A[MAX][MAX], x[MAX], y[MAX];
+. . .
 /* Initialize A and x, assign y = 0 */
+. . .
 /* First pair of loops */
 for (i = 0; i &lt; MAX; i++)
    for (j = 0; j &lt; MAX; j++)
-      y[i] += A[i][j]*x[j];      // walks ALONG a row: A[i][0], A[i][1]... same line → hits
+      y[i] += A[i][j]*x[j];
+. . .
 /* Assign y = 0 */
+. . .
 /* Second pair of loops */
 for (j = 0; j &lt; MAX; j++)
    for (i = 0; i &lt; MAX; i++)
-      y[i] += A[i][j]*x[j];      // walks DOWN a column: a new line on every access → misses</code></pre>
-<details class="explain"><summary>Explain simply: why is the first pair faster although it computes the same y?</summary><div>
-<p>The first pair reads A in the same order it is stored: one miss loads a whole row, and the next three reads are free hits. The second pair jumps from row to row, so each read needs a different line. If the cache can hold only a couple of lines, old lines get thrown out before they are used again — almost every read becomes a miss. Same answer, very different speed.</p>
-</div></details>
+      y[i] += A[i][j]*x[j];</code></pre>
+<p>Both give the same y. Now count the misses for A. To keep it small, let MAX be 4 and let the cache have room for only 2 lines of A. When a new line comes in, the older one is thrown out. The small numbers show the order in which the boxes are read:</p>
+<figure class="fig"><svg viewBox="0 0 600 236" width="600" role="img" aria-label="First pair reads row by row: 4 misses and 12 hits. Second pair reads column by column: 16 misses">
+<text x="20" y="18" font-size="13" font-weight="700">First pair: along the rows</text><rect x="20" y="30" width="55" height="37" class="f-hot" opacity=".45"/><text x="25" y="43" font-size="10">1</text><text x="52" y="56" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="78" y="30" width="55" height="37" class="f-accent" opacity=".45"/><text x="83" y="43" font-size="10">2</text><text x="110" y="56" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="136" y="30" width="55" height="37" class="f-accent" opacity=".45"/><text x="141" y="43" font-size="10">3</text><text x="168" y="56" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="194" y="30" width="55" height="37" class="f-accent" opacity=".45"/><text x="199" y="43" font-size="10">4</text><text x="226" y="56" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="20" y="70" width="55" height="37" class="f-hot" opacity=".45"/><text x="25" y="83" font-size="10">5</text><text x="52" y="96" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="78" y="70" width="55" height="37" class="f-accent" opacity=".45"/><text x="83" y="83" font-size="10">6</text><text x="110" y="96" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="136" y="70" width="55" height="37" class="f-accent" opacity=".45"/><text x="141" y="83" font-size="10">7</text><text x="168" y="96" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="194" y="70" width="55" height="37" class="f-accent" opacity=".45"/><text x="199" y="83" font-size="10">8</text><text x="226" y="96" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="20" y="110" width="55" height="37" class="f-hot" opacity=".45"/><text x="25" y="123" font-size="10">9</text><text x="52" y="136" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="78" y="110" width="55" height="37" class="f-accent" opacity=".45"/><text x="83" y="123" font-size="10">10</text><text x="110" y="136" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="136" y="110" width="55" height="37" class="f-accent" opacity=".45"/><text x="141" y="123" font-size="10">11</text><text x="168" y="136" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="194" y="110" width="55" height="37" class="f-accent" opacity=".45"/><text x="199" y="123" font-size="10">12</text><text x="226" y="136" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="20" y="150" width="55" height="37" class="f-hot" opacity=".45"/><text x="25" y="163" font-size="10">13</text><text x="52" y="176" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="78" y="150" width="55" height="37" class="f-accent" opacity=".45"/><text x="83" y="163" font-size="10">14</text><text x="110" y="176" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="136" y="150" width="55" height="37" class="f-accent" opacity=".45"/><text x="141" y="163" font-size="10">15</text><text x="168" y="176" text-anchor="middle" font-size="15" font-weight="700">h</text><rect x="194" y="150" width="55" height="37" class="f-accent" opacity=".45"/><text x="199" y="163" font-size="10">16</text><text x="226" y="176" text-anchor="middle" font-size="15" font-weight="700">h</text><text x="20" y="212" font-size="13" font-weight="700" class="f-accent">4 misses, 12 hits</text><text x="330" y="18" font-size="13" font-weight="700">Second pair: down the columns</text><rect x="330" y="30" width="55" height="37" class="f-hot" opacity=".45"/><text x="335" y="43" font-size="10">1</text><text x="362" y="56" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="330" y="70" width="55" height="37" class="f-hot" opacity=".45"/><text x="335" y="83" font-size="10">2</text><text x="362" y="96" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="330" y="110" width="55" height="37" class="f-hot" opacity=".45"/><text x="335" y="123" font-size="10">3</text><text x="362" y="136" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="330" y="150" width="55" height="37" class="f-hot" opacity=".45"/><text x="335" y="163" font-size="10">4</text><text x="362" y="176" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="388" y="30" width="55" height="37" class="f-hot" opacity=".45"/><text x="393" y="43" font-size="10">5</text><text x="420" y="56" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="388" y="70" width="55" height="37" class="f-hot" opacity=".45"/><text x="393" y="83" font-size="10">6</text><text x="420" y="96" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="388" y="110" width="55" height="37" class="f-hot" opacity=".45"/><text x="393" y="123" font-size="10">7</text><text x="420" y="136" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="388" y="150" width="55" height="37" class="f-hot" opacity=".45"/><text x="393" y="163" font-size="10">8</text><text x="420" y="176" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="446" y="30" width="55" height="37" class="f-hot" opacity=".45"/><text x="451" y="43" font-size="10">9</text><text x="478" y="56" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="446" y="70" width="55" height="37" class="f-hot" opacity=".45"/><text x="451" y="83" font-size="10">10</text><text x="478" y="96" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="446" y="110" width="55" height="37" class="f-hot" opacity=".45"/><text x="451" y="123" font-size="10">11</text><text x="478" y="136" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="446" y="150" width="55" height="37" class="f-hot" opacity=".45"/><text x="451" y="163" font-size="10">12</text><text x="478" y="176" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="504" y="30" width="55" height="37" class="f-hot" opacity=".45"/><text x="509" y="43" font-size="10">13</text><text x="536" y="56" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="504" y="70" width="55" height="37" class="f-hot" opacity=".45"/><text x="509" y="83" font-size="10">14</text><text x="536" y="96" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="504" y="110" width="55" height="37" class="f-hot" opacity=".45"/><text x="509" y="123" font-size="10">15</text><text x="536" y="136" text-anchor="middle" font-size="15" font-weight="700">M</text><rect x="504" y="150" width="55" height="37" class="f-hot" opacity=".45"/><text x="509" y="163" font-size="10">16</text><text x="536" y="176" text-anchor="middle" font-size="15" font-weight="700">M</text><text x="330" y="212" font-size="13" font-weight="700" class="f-hot">16 misses, 0 hits</text>
+</svg><figcaption>Red M = miss, green h = hit.</figcaption></figure>
+<ul>
+<li><b>First pair</b>: reads along the rows. One miss loads a row, and the next three reads are hits. <b>4 misses</b>.</li>
+<li><b>Second pair</b>: reads down the columns. Each read needs a different line. When the loop comes back to row 0 for A[0][1], that line has already been thrown out. <b>16 misses</b>.</li>
+</ul>
+<p>The calculation is the same, but the second version waits for main memory four times as often. For large matrices this is a big difference, because a cache can never hold them completely.</p>
 
-<h3>Loop order: questions and the experiment <span class="src">pp. 54–56</span></h3>
-<ul><li>Can you change the order of the loops in matrix multiplication without affecting its correctness? <b>Yes</b> — each $c_{ij}$ still receives every product $a_{ik} b_{kj}$ exactly once; only the order of additions changes.</li>
-<li>Does the order matter for performance? <b>Yes, a lot</b> — because of the memory layout and caches.</li></ul>
-<pre><code class="language-c">for (int i = 0; i &lt; n; ++i)
-  for (int j = 0; j &lt; n; ++j)
-    for (int k = 0; k &lt; n; ++k)
-      C[i][j] += A[i][k] * B[k][j];   // any of the 6 orders gives the same C</code></pre>
-
-<h3>Memory layout and access patterns <span class="src">pp. 57–62</span></h3>
-<p>Matrices are laid out in <b>row-major order</b> (Row 1, Row 2, Row 3… one after another in memory). What matters is the <b>innermost loop index</b>: moving along a row (the last index changes) is stride 1 = excellent spatial locality; moving down a column (the first index changes) jumps $n$ elements (4096 elements apart for $n = 4096$) = poor spatial locality.</p>
-<details class="explain"><summary>Explain simply: where exactly is A[i][j] in memory?</summary><div>
-<p>Row-major is how you read a book: the whole first line, then the whole second line. For an $n \times n$ matrix, element <code>A[i][j]</code> sits at position $i \times n + j$ in one long row of memory.</p>
-<p>Example with $n = 4$:</p>
-<pre><code>A[1][2] → 1*4 + 2 = position 6
-A[1][3] → 1*4 + 3 = position 7    (next in the ROW: 1 step away, same line)
-A[2][2] → 2*4 + 2 = position 10   (next in the COLUMN: 4 steps away)</code></pre>
-<p>"Stride" = how far apart two consecutive accesses are. Row walk: stride 1. Column walk: stride $n$. With $n = 4096$ doubles the column stride is 32 KB, so every column step lands in a new cache line: almost every access is a miss.</p>
-<p><b>In exam words:</b> in row-major layout, varying the last index gives stride-1 access (good spatial locality); varying the first index jumps $n$ elements (poor spatial locality).</p></div></details>
-
+<h3 data-was="Memory layout and access patterns pp. 57–62">Why along a row is good and down a column is bad <span class="src">pp. 57–58</span></h3>
+<p>Main memory is one long line of numbered places. A matrix has to be cut up to fit into it. C puts row 1 first, then row 2, then row 3, and so on. This is called <b>row-major order</b>. Look at how far the reader has to jump in the two cases:</p>
 <figure class="fig"><svg viewBox="0 0 640 200" width="640" role="img" aria-label="Row-major memory: rows stored one after another; row walk touches neighbours, column walk jumps n elements">
 <text x="20" y="22" font-size="12" font-weight="700">Memory (row-major)</text>
 <rect x="20" y="32" width="190" height="26" class="f-accent" opacity=".35"/><text x="115" y="50" text-anchor="middle" font-size="11">Row 1</text>
 <rect x="210" y="32" width="190" height="26" class="f-accent2" opacity=".35"/><text x="305" y="50" text-anchor="middle" font-size="11">Row 2</text>
-<rect x="400" y="32" width="190" height="26" class="f-warn" opacity=".35"/><text x="495" y="50" text-anchor="middle" font-size="11">Row 3 …</text>
-<text x="20" y="92" font-size="12">Row walk (inner index = last index):</text>
-<rect x="250" y="80" width="14" height="14" class="f-accent"/><rect x="266" y="80" width="14" height="14" class="f-accent"/><rect x="282" y="80" width="14" height="14" class="f-accent"/><rect x="298" y="80" width="14" height="14" class="f-accent"/><text x="320" y="92" font-size="11">neighbours → one line serves many accesses ✔</text>
-<text x="20" y="132" font-size="12">Column walk (inner index = first index):</text>
+<rect x="400" y="32" width="190" height="26" class="f-warn" opacity=".35"/><text x="495" y="50" text-anchor="middle" font-size="11">Row 3 and so on</text>
+<text x="20" y="92" font-size="12">Reading along a row:</text>
+<rect x="250" y="80" width="14" height="14" class="f-accent"/><rect x="266" y="80" width="14" height="14" class="f-accent"/><rect x="282" y="80" width="14" height="14" class="f-accent"/><rect x="298" y="80" width="14" height="14" class="f-accent"/><text x="320" y="92" font-size="11">neighbours: one cache line has them all</text>
+<text x="20" y="132" font-size="12">Reading down a column:</text>
 <rect x="250" y="120" width="14" height="14" class="f-hot"/><rect x="340" y="120" width="14" height="14" class="f-hot"/><rect x="430" y="120" width="14" height="14" class="f-hot"/><rect x="520" y="120" width="14" height="14" class="f-hot"/>
-<line x1="264" y1="146" x2="340" y2="146" class="s-hot" stroke-width="1.5"/><text x="300" y="162" text-anchor="middle" font-size="10">n elements apart</text><text x="560" y="132" font-size="11">✘</text>
-<text x="320" y="190" text-anchor="middle" font-size="11">For n = 4096 doubles, consecutive column elements are 4096 × 8 B = 32 KB apart.</text>
-</svg><figcaption>P. 58: "What does this layout imply about the performance of different loop orders?"</figcaption></figure>
-<table class="compare"><thead><tr><th>Order (outer→inner)</th><th>Inner index</th><th>C[i][j]</th><th>A[i][k]</th><th>B[k][j]</th><th>Running time (n = 4096)</th></tr></thead><tbody>
-<tr><td><b>i, j, k</b> (p. 59)</td><td>k</td><td>fixed — excellent</td><td>row walk — good</td><td>column walk — <b>poor</b></td><td>1155.77 s</td></tr>
-<tr><td><b>i, k, j</b> (p. 60)</td><td>j</td><td>row walk — good</td><td>fixed — excellent</td><td>row walk — good</td><td><b>177.68 s (fastest)</b></td></tr>
-<tr><td><b>j, k, i</b> (p. 61)</td><td>i</td><td>column walk — poor</td><td>column walk — poor</td><td>fixed — excellent</td><td><b>3056.63 s (slowest)</b></td></tr>
-</tbody></table>
-<div class="fig-row">
-<figure class="fig"><img src="img/access-ijk.jpg" alt="Access pattern for loop order i, j, k, running time 1155.77 s: C touches one element (excellent spatial locality), A walks along a row (good spatial locality), B walks down a column so its accesses in the in-memory layout are 4096 elements apart (poor spatial locality)"><figcaption>Order i, j, k: B jumps 4096 elements per step → 1155.77 s (p. 59).</figcaption></figure>
-<figure class="fig"><img src="img/access-ikj.jpg" alt="Access pattern for loop order i, k, j, running time 177.68 s: C and B are both walked along a row, contiguous in the in-memory layout, and A touches a single element"><figcaption>Order i, k, j: C and B both walk rows (contiguous) → 177.68 s, fastest (p. 60).</figcaption></figure>
-<figure class="fig"><img src="img/access-jki.jpg" alt="Access pattern for loop order j, k, i, running time 3056.63 s: C and A are both walked down a column, so their accesses are spread far apart in the in-memory layout, and B touches a single element"><figcaption>Order j, k, i: C and A both walk columns (scattered) → 3056.63 s, slowest (p. 61).</figcaption></figure>
-</div>
-<details class="explain"><summary>Explain simply: fill in the loop-order table yourself in 3 steps</summary><div>
-<ol><li>Find the <b>innermost</b> loop variable (the last one in the order).</li>
-<li>For each array, look at where that variable appears: in the <b>last</b> index → row walk (good); in the <b>first</b> index → column walk (poor); <b>not at all</b> → the element stays fixed (excellent).</li>
-<li>More "poor" entries → more cache misses → slower.</li></ol>
+<line x1="264" y1="146" x2="340" y2="146" class="s-hot" stroke-width="1.5"/><text x="300" y="162" text-anchor="middle" font-size="10">n elements apart</text>
+<text x="320" y="190" text-anchor="middle" font-size="11">With n = 4096 numbers of 8 bytes, that is 4096 × 8 = 32,768 bytes (32 KB) apart.</text>
+</svg><figcaption>Top: matrix rows in memory. Middle: reading along a row. Bottom: reading down a column.</figcaption></figure>
 <ul>
-<li><b>i, k, j</b> (inner j): C[i][j] row · A[i][k] fixed · B[k][j] row → 0 poor → <b>fastest</b></li>
-<li><b>i, j, k</b> (inner k): C[i][j] fixed · A[i][k] row · B[k][j] column → 1 poor → <b>medium</b></li>
-<li><b>j, k, i</b> (inner i): C[i][j] column · A[i][k] column · B[k][j] fixed → 2 poor → <b>slowest</b></li>
+<li>The next element <b>in the row</b> is the direct neighbour in memory. It is very likely in the same cache line. That is <b>good spatial locality</b> (using nearby locations).</li>
+<li>The next element <b>in the column</b> is one whole row further. For the slide's matrices with n = 4096 that is <b>4096 elements apart</b>. Every step needs a new cache line. That is <b>poor spatial locality</b>.</li>
 </ul>
-<p>This matches the measured 177.68 s, 1155.77 s and 3056.63 s.</p>
-<p><b>In exam words:</b> the innermost loop index decides the access pattern; i, k, j gives stride-1 access for C and B and is fastest for row-major C.</p></div></details>
-<div class="lab" data-lab="cacheWalk"></div>
-<h4>Completing the p. 56 experiment table (all 6 orders)</h4>
-<table class="data"><thead><tr><th>No.</th><th>Loop order</th><th>Meaning (inner loop)</th><th>Expected speed</th></tr></thead><tbody>
-<tr><td>1</td><td>i, j, k</td><td>inner k: A by row, B by column</td><td>medium (1155.77 s)</td></tr>
-<tr><td>2</td><td>i, k, j</td><td>inner j: C and B by row</td><td>fast (177.68 s)</td></tr>
-<tr><td>3</td><td>j, k, i</td><td>inner i: C and A by column</td><td>slow (3056.63 s)</td></tr>
-<tr><td>4</td><td>k, i, j</td><td>inner j: C and B by row</td><td>fast, like i, k, j</td></tr>
-<tr><td>5</td><td>j, i, k</td><td>inner k: A by row, B by column</td><td>medium, like i, j, k</td></tr>
-<tr><td>6</td><td>k, j, i</td><td>inner i: C and A by column</td><td>slow, like j, k, i</td></tr>
+
+<h3 data-was="Loop order: questions and the experiment pp. 54–56">Which loop order is fastest for matrix multiplication? <span class="src">pp. 54–62</span></h3>
+<pre><code class="language-c">for (int i = 0; i &lt; n; ++i)
+  for (int j = 0; j &lt; n; ++j)
+    for (int k = 0; k &lt; n; ++k)
+      C[i][j] += A[i][k] * B[k][j];</code></pre>
+<p><b>May we change the order of the three loops?</b> Yes. Each entry of C still gets the same products added, only at different moments. So the order <b>does not affect correctness</b>. The number of operations also stays the same.</p>
+<p><b>Does it change the speed?</b> Yes, a lot. To see why, look only at the <b>innermost loop</b>, because its variable changes in every single step. Here that is <code>k</code>. For each matrix, ask where the <code>k</code> is:</p>
+<table class="compare"><thead><tr><th>Where is the innermost variable?</th><th>What happens</th><th>Spatial locality</th><th>Here (innermost k)</th></tr></thead><tbody>
+<tr><td>Nowhere</td><td>the same element is used again and again</td><td><b>excellent</b></td><td>C[i][j]</td></tr>
+<tr><td>In the <b>last</b> index</td><td>walks along a row</td><td><b>good</b></td><td>A[i][<b>k</b>]</td></tr>
+<tr><td>In the <b>first</b> index</td><td>walks down a column</td><td><b>poor</b></td><td>B[<b>k</b>][j]</td></tr>
 </tbody></table>
-<p>Rows 4–6 are predicted by the same rule (the slides measured only orders 1–3; your own run times will vary).</p>
-<div class="worked"><div class="worked-title">🧮 Worked example: how much does loop order matter?</div>
-<ol class="steps"><li><b>Given:</b> i,j,k = 1155.77 s; i,k,j = 177.68 s; j,k,i = 3056.63 s; work $2n^3 = 2^{37}$ FLOPs.</li>
-<li><b>Speedup of i,k,j over i,j,k:</b><div class="math-line">$$ \frac{1155.77}{177.68} \approx 6.5\times $$</div></li>
-<li><b>Speedup of i,k,j over j,k,i:</b><div class="math-line">$$ \frac{3056.63}{177.68} \approx 17.2\times $$</div></li>
-<li><b>Rate of i,k,j:</b><div class="math-line">$$ \frac{2^{37}}{177.68} \approx 0.77\times10^{9}\ \text{FLOPS} = 0.77\ \text{GFLOPS} $$</div> ≈ 0.09% of the 836 GFLOPS peak — still far from peak, but already ≈ 118× faster than the Python run (21042 s).</li></ol>
-<div class="verdict">Only the loop order changed — same algorithm, same $O(n^3)$, same answer — yet a 17× time difference.</div></div>
+<p>The slides measured three orders with n = 4096. Apply the rule to each row before you look at the times:</p>
+<table class="compare"><thead><tr><th>Loop order (outer to inner)</th><th>C[i][j]</th><th>A[i][k]</th><th>B[k][j]</th><th>Running time</th></tr></thead><tbody>
+<tr><td>i, j, <b>k</b> <span class="src">p. 59</span></td><td>excellent</td><td>good</td><td><b>poor</b></td><td>1155.77 s</td></tr>
+<tr><td>i, k, <b>j</b> <span class="src">p. 60</span></td><td>good</td><td>excellent</td><td>good</td><td><b>177.68 s, fastest</b></td></tr>
+<tr><td>j, k, <b>i</b> <span class="src">p. 61</span></td><td><b>poor</b></td><td><b>poor</b></td><td>excellent</td><td><b>3056.63 s, slowest</b></td></tr>
+</tbody></table>
+<p>No "poor" is fastest, one "poor" is in the middle, two are slowest. The slide's pictures show the same. In each one, look at the dark marks in the long bars on the right: marks close together are good, marks far apart are poor.</p>
+<div class="fig-row">
+<figure class="fig"><img src="img/access-ijk.jpg" alt="Order i, j, k: C touches one element, A walks along a row, B jumps 4096 elements at each step. 1155.77 s"><figcaption>i, j, k: B jumps 4096 elements at each step (p. 59).</figcaption></figure>
+<figure class="fig"><img src="img/access-ikj.jpg" alt="Order i, k, j: C and B walk along rows, A touches one element. 177.68 s"><figcaption>i, k, j: C and B walk along rows (p. 60).</figcaption></figure>
+<figure class="fig"><img src="img/access-jki.jpg" alt="Order j, k, i: C and A walk down columns, B touches one element. 3056.63 s"><figcaption>j, k, i: C and A walk down columns (p. 61).</figcaption></figure>
+</div>
+<p>How big is the difference? Divide the slower time by the faster one:</p>
+<div class="math-line">$$ \frac{3056.63}{177.68} = 17.20 \qquad \frac{1155.77}{177.68} = 6.50 $$</div>
+<p>Only by changing the loop order, the same program became <b>17 times faster</b> than the worst order, and 6.5 times faster than the usual one.</p>
+<p>Three loops can be ordered in 6 ways. The slides leave the other three rows of the experiment table (p. 56) to you. The rule tells you what to expect, because only the innermost loop matters:</p>
+<table class="data"><thead><tr><th>Experiment</th><th>Loop order</th><th>Innermost</th><th>Expected</th></tr></thead><tbody>
+<tr><td>1</td><td>i, j, k</td><td>k</td><td>middle (measured)</td></tr>
+<tr><td>2</td><td>i, k, j</td><td>j</td><td>fast (measured)</td></tr>
+<tr><td>3</td><td>j, k, i</td><td>i</td><td>slow (measured)</td></tr>
+<tr><td>4</td><td>j, i, k</td><td>k</td><td>middle, like 1</td></tr>
+<tr><td>5</td><td>k, i, j</td><td>j</td><td>fast, like 2</td></tr>
+<tr><td>6</td><td>k, j, i</td><td>i</td><td>slow, like 3</td></tr>
+</tbody></table>
+<p>Watch it happen on small 4×4 matrices:</p>
+<div class="lab" data-lab="cacheWalk"></div>
 <div class="lab" data-lab="loopOrder"></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Likely MCQ: "Which loop order is fastest for row-major C matrix multiplication?" → <b>i, k, j</b>; slowest → <b>j, k, i</b>. Essay: "Does changing the loop order affect correctness? performance? why?" → correctness no, performance yes, explained with row-major layout, cache lines and spatial locality.</p></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul><li>Big-O does not change with loop order (always $O(n^3)$); the constant factor from cache misses does.</li><li>The rule is about the <b>innermost</b> loop, not the outermost.</li></ul></div>
+
+<h3 data-was="Issues with cache: write-through vs write-back p. 49|Worked example: writing into the cache pp. 52–53">Writing: when does main memory get the new value? <span class="src">pp. 49, 52–53</span></h3>
+<p>So far we only read. Now the program <b>changes</b> a value: <code>A[0][1] = 5</code>. Cache line 0 holds A[0][0], A[0][1], A[0][2] and A[0][3]. That is 4 values of 64 bits, so the line has 4 × 64 = <b>256 bits</b>.</p>
+<p>The CPU writes the 5 into the cache, because that is fast. But main memory still has the old value. The two copies are now <b>inconsistent</b> (they do not agree). There are two ways to repair this:</p>
+<div class="grid two">
+<div class="tile"><h4>A) Write-through</h4><p>Update main memory <b>at the same time</b> as the cache.</p><p>Line 0 is updated in the cache, and in the RAM A[0][1] becomes 5 right away.</p></div>
+<div class="tile"><h4>B) Write-back</h4><p>Write only into the cache, and mark the line as <b>dirty</b>. Main memory gets the line <b>later</b>, when it is replaced by another line.</p></div>
+</div>
+<p><b>Dirty</b> means: this line was changed, and main memory does not know it yet. It is a small flag on each line. <b>DIRTY = 0</b> is clean. <b>DIRTY = 1</b> is updated, so the values in the cache and in the RAM do not match. This is write-back step by step:</p>
+<table class="data"><thead><tr><th>Moment</th><th>A[0][1] in the cache</th><th>A[0][1] in the RAM</th><th>DIRTY flag of line 0</th></tr></thead><tbody>
+<tr><td>Before</td><td>old value</td><td>old value</td><td>0</td></tr>
+<tr><td>The program sets A[0][1] = 5</td><td><b>5</b></td><td>old value</td><td><b>1</b></td></tr>
+<tr><td>Later (for example after 1 s) line 0 is needed for A[4][0] to A[4][3], so line 0 is first copied into the RAM</td><td>5</td><td><b>5</b></td><td><b>0</b></td></tr>
+<tr><td>Then line 0 is overwritten with the new data</td><td>not in the cache any more</td><td>5</td><td>0</td></tr>
+</tbody></table>
+<p>Why wait? If the program changes the same line 10 times, write-through writes to main memory 10 times. Write-back does it only once, at the end.</p>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>"What is the spatial locality of C, A and B?"</b> (past quiz) Look at the innermost variable only: not there = excellent, last index = good, first index = poor. The code may use other letters or another order, but the rule is the same.</li>
+<li><b>"Does the loop order matter?"</b> Not for correctness. Yes for performance: matrices are stored in row-major order, and a cache line brings neighbours of the same row. Fastest <b>i, k, j</b>, slowest <b>j, k, i</b>.</li>
+<li><b>Write-through</b> updates main memory at the time the data is written to the cache. <b>Write-back</b> marks the line dirty and writes it to memory when the line is replaced. So memory is updated earlier with write-through.</li>
+<li><b>Dirty line</b>: some values in the line have been updated and differ from the values in the RAM.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>The <b>innermost</b> loop decides, not the outermost.</li>
+<li>One changed value is enough to make the whole line dirty. After the copy to RAM the flag goes back to 0.</li>
+</ul></div>

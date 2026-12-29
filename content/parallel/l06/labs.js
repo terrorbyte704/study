@@ -26,7 +26,7 @@ labs.ompvals = function (el, u) {
     paint(false, '');
   }
   function paint(show, msg) {
-    el.innerHTML = '<div class="lab-title">🧮 Practice: what value is printed?</div><pre><code class="language-c">' + st.code + '</code></pre>' +
+    el.innerHTML = '<div class="lab-title">🧮 Practice: what value is printed?</div><div>Look at the clause on the <code>#pragma</code> line first (<code>reduction</code>, <code>lastprivate</code>, or IDs added under <code>critical</code>). Then work out the one number that <code>printf</code> shows at the end.</div><pre><code class="language-c">' + st.code + '</code></pre>' +
       '<div class="lab-row">Printed value <input type="number" step="1" data-k="v"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || '') + (show ? '<ol class="steps">' + st.steps + '</ol><div class="ok-msg">Answer: <b>' + st.ans + '</b></div>' : '') + '</div>';
@@ -66,7 +66,7 @@ labs.omplines = function (el, u) {
     return '<ol class="steps"><li><b>Serial lines:</b> Start, Back to serial, End → $3$</li><li><b>Region 1:</b> $' + st.r[0] + '$ threads → $' + st.r[0] + '$ lines</li><li><b>Region 2:</b> $' + st.r[1] + '$ lines</li><li><b>Total:</b> $3 + ' + st.r[0] + ' + ' + st.r[1] + ' = ' + st.ans + '$</li></ol>';
   }
   function paint(show, msg) {
-    el.innerHTML = '<div class="lab-title">🧮 Practice: how many lines are printed?</div><pre><code class="language-c">' + code() + '</code></pre>' +
+    el.innerHTML = '<div class="lab-title">🧮 Practice: how many lines are printed?</div><div>For each <code>printf</code>, write how many threads run it. A line outside every region counts once. Then add the numbers up.</div><pre><code class="language-c">' + code() + '</code></pre>' +
       '<div class="lab-row">Total lines <input type="number" step="1" data-k="v"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || '') + (show ? steps() + '<div class="ok-msg">Answer: <b>' + st.ans + '</b> lines</div>' : '') + '</div>';
@@ -171,7 +171,7 @@ labs.ompPossible = function (el, u) {
       fb = '<div class="' + (ok ? 'ok-msg' : 'bad-msg') + '">' + (ok ? '✅ Right: ' : '❌ No: ') + 'this output is <b>' + (cur.possible ? 'POSSIBLE' : 'IMPOSSIBLE') + '</b>.</div><p>' + cur.why + '</p>';
     }
     el.innerHTML = '<div class="lab-title">🔮 Predict: could this program print this?</div>' +
-      '<div>Read the code, then decide whether the output below can really happen. Tap <b>Next output</b> for another one.</div>' +
+      '<div><b>What to do:</b> read the code, then look at the output under it. If some run of the program could print exactly this, tap <b>Possible</b>. If a rule forbids it, tap <b>Impossible</b>. You then see the reason. Check: how often does each text appear, and is the order allowed? Tap <b>Next output</b> for another one.</div>' +
       '<div class="lab-row">Program: <button class="btn small' + (prog === 'camel' ? ' primary' : '') + '" data-p="camel"' + BTN + '>num_threads + single (past final)</button><button class="btn small' + (prog === 'sm' ? ' primary' : '') + '" data-p="sm"' + BTN + '>single vs master</button></div>' +
       '<pre><code class="language-c">' + cur.code + '</code></pre>' +
       '<div><b>Output:</b></div><pre style="white-space:pre-wrap"><code class="language-text">' + u.esc(cur.out) + '</code></pre>' +

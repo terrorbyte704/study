@@ -73,7 +73,7 @@ labs.amdahl = function (el, u) {
       return (ok ? "✅ " : "❌ ") + a.label.replace(/\$[^$]*\$/g, "").replace(/\s+/g, " ").trim();
     });
     var all = res.every(function (r) { return r.indexOf("✅") === 0; });
-    paint('<div class="' + (all ? "ok-msg" : "bad-msg") + '">' + res.join(" · ") + (all ? "" : " — round to 2 decimals or press Show steps.") + '</div>', false);
+    paint('<div class="' + (all ? "ok-msg" : "bad-msg") + '">' + res.join(" · ") + (all ? "" : ". Round to 2 decimals, or press Show steps.") + '</div>', false);
   }
 
   build();
@@ -97,12 +97,12 @@ labs.workSpan = function (el, u) {
       '<li><b>Best speedup on ' + P.p + ' processors:</b> $' + P.work + '/' + u.round(P.T, 2) + ' = ' + u.round(P.S, 2) + '$.</li></ol>' +
       '<div class="verdict">' + (P.p >= P.par ? "p ≥ parallelism: extra processors no longer help (diminishing returns)." : "p &lt; parallelism: more processors can still reduce the time.") + '</div>';
   }
-  var K = [["T", "Minimum runtime $T(n,p)$ (ms)", function () { return P.T; }, 0.05], ["par", "Parallelism (work/span)", function () { return P.par; }, 0.02], ["S", "Best speedup on p processors", function () { return P.S; }, 0.02]];
+  var K = [["T", "Minimum runtime $T(n,p)$ (ms)", function () { return P.T; }, 0.05], ["par", "Parallelism (work/span)", function () { return P.par; }, 0.02], ["S", "Best speedup on these processors (work ÷ minimum runtime)", function () { return P.S; }, 0.02]];
   function paint(msg, show) {
     var saved = {};
     el.querySelectorAll("input[data-k]").forEach(function (i) { saved[i.getAttribute("data-k")] = i.value; });
     el.innerHTML = '<div class="lab-title">🧮 Practice: work law, span law &amp; parallelism</div>' +
-      '<p>A parallel program has a work of <b>' + P.work + ' ms</b> and a span of <b>' + P.span + ' ms</b> and runs on <b>' + P.p + '</b> processors.</p>' +
+      '<p>A parallel program has a work of <b>' + P.work + ' ms</b> and a span of <b>' + P.span + ' ms</b> and runs on <b>' + P.p + '</b> processors. Work = time on 1 processor. Span = the longest chain, the time on unlimited processors.</p><p>Type your three answers (2 decimals), then press Check.</p>' +
       K.map(function (k) { return '<div class="lab-row">' + k[1] + ': <input type="number" step="any" data-k="' + k[0] + '" style="width:8em"></div>'; }).join("") +
       '<div class="lab-row"><button class="btn small primary" data-a="check">Check</button> <button class="btn small" data-a="steps">Show steps</button> <button class="btn small" data-a="new">New numbers</button></div>' +
       '<div class="lab-out">' + (msg || "") + (show ? steps() : "") + '</div>';
@@ -149,7 +149,7 @@ labs.amdahlCurve = function (el, u) {
     for (var k = 0; k <= 64; k++) { var q = Math.pow(65536, k / 64); pts.push(u.round(X(q), 1) + ',' + u.round(Y(S(cc, q)), 1)); }
     s += '<polyline points="' + pts.join(' ') + '" class="s-accent" stroke-width="2.5"/>';
     s += '<circle cx="' + X(p) + '" cy="' + Y(S(cc, p)) + '" r="5" class="f-hot"/>';
-    s += '<text x="' + ((L + W) / 2) + '" y="' + (H - 3) + '" font-size="10" text-anchor="middle" class="t-muted">processors p (log scale) · dotted = perfect S = p</text>';
+    s += '<text x="' + ((L + W) / 2) + '" y="' + (H - 3) + '" font-size="10" text-anchor="middle" class="t-muted">processors p · dotted = perfect speedup (S = p)</text>';
     return s + '</svg>';
   }
   function bar(cc, p) {
@@ -166,9 +166,9 @@ labs.amdahlCurve = function (el, u) {
       '<div class="lab-out"><ol class="steps">' +
       '<li><b>Denominator:</b> (1 − c) + c/p = ' + u.round(1 - cc, 4) + ' + ' + u.round(cc, 2) + '/' + p + ' = ' + u.round((1 - cc) + cc / p, 5) + '</li>' +
       '<li><b>Speedup:</b> S = 1 / ' + u.round((1 - cc) + cc / p, 5) + ' = <b>' + u.round(sp, 2) + '×</b> · efficiency E = S/p = ' + u.round(E * 100, 1) + '%</li>' +
-      '<li><b>Ceiling</b> (p → ∞): 1/(1 − c) = ' + u.round(lim, 2) + '× — you have reached ' + u.round(sp / lim * 100, 1) + '% of it.</li></ol>' +
+      '<li><b>Ceiling</b> (p → ∞): 1/(1 − c) = ' + u.round(lim, 2) + '×. You have reached ' + u.round(sp / lim * 100, 1) + '% of it.</li></ol>' +
       '<p>A 100 s program on ' + p + ' processor' + (p > 1 ? 's' : '') + ':</p>' + bar(cc, p) +
-      '<p>' + (c === 0 ? 'All serial: extra processors are useless (S = 1).' : p === 1 ? 'One processor: no speedup (S = 1).' : sp / lim > 0.9 ? 'Diminishing returns: the curve is almost flat — more processors barely help; only shrinking the serial part raises the ceiling.' : E > 0.8 ? 'Still close to linear: most processors are doing useful work.' : 'Speedup keeps rising but efficiency is falling: the serial part leaves more processors idle.') + '</p></div>';
+      '<p>' + (c === 0 ? 'All serial: extra processors are useless (S = 1).' : p === 1 ? 'One processor: no speedup (S = 1).' : sp / lim > 0.9 ? 'Diminishing returns: the curve is almost flat, so more processors barely help. Only a smaller serial part raises the ceiling.' : E > 0.8 ? 'Still close to linear: most processors are doing useful work.' : 'Speedup keeps rising but efficiency is falling: the serial part leaves more processors idle.') + '</p></div>';
   }
   function sync() {
     el.querySelector('[data-k="c"]').value = c;
@@ -179,7 +179,7 @@ labs.amdahlCurve = function (el, u) {
   }
   function paint() {
     el.innerHTML = '<div class="lab-title">🎚️ Try it: Amdahl\'s curve</div>' +
-      '<div>Change the parallel fraction and the number of processors. Watch the red dot climb the curve — and hit the orange ceiling that only the serial part decides. (Try 95%: p = 8 gives 5.93×, p = 1000 gives 19.63×, never past 20×.)</div>' +
+      '<div>Choose how much of the program is parallel (c) and how many processors you use (p). <b>How to read it:</b> the red dot is your speedup. The green curve is the speedup for every p. The dashed orange line is the ceiling 1/(1 − c), the most you can ever get. Try 95% and press ▶ a few times: the dot climbs, but never reaches 20.</div>' +
       '<div class="lab-row">Parallel fraction c: <button class="btn small"' + B + ' data-a="c-">−5%</button><input type="range" min="0" max="99" step="1" value="' + c + '" data-k="c" style="width:9em" aria-label="parallel fraction"><button class="btn small"' + B + ' data-a="c+">+5%</button><b data-l="c"></b></div>' +
       '<div class="lab-row">Presets: ' + [25, 50, 70, 80, 90, 95].map(function (v) { return '<button class="btn small"' + B + ' data-c="' + v + '">' + v + '%</button>'; }).join('') + '</div>' +
       '<div class="lab-row">Processors p: <button class="btn small"' + B + ' data-a="p-">◀</button><b data-l="p"></b><button class="btn small"' + B + ' data-a="p+">▶</button></div>' +

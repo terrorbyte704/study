@@ -1,189 +1,135 @@
-<h3>OpenMP instead: serial code + <code>#pragma</code> directives <span class="src">p. 12</span></h3>
-<pre><code class="language-c">#include &lt;omp.h&gt;                 // OpenMP header
+<h3 data-was="OpenMP instead: serial code + #pragma directives p. 12">Your first OpenMP program, line by line <span class="src">p. 12</span></h3>
+<pre><code class="language-c">#include &lt;omp.h&gt;                                      // OpenMP header
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 int main() {
     int tid;
-    omp_set_num_threads(4);      // set the number of threads to 4
-    /* Fork a team of threads, each thread gets its own copy of 'tid' */
-    #pragma omp parallel private(tid)
+    omp_set_num_threads(4);                           // line A
+    #pragma omp parallel private(tid)                 // line B
     {
-        tid = omp_get_thread_num();                  // which thread am I? (0..3)
+        tid = omp_get_thread_num();                   // line C
         printf("Hello, world from thread = %d\n", tid);
-    }   /* All threads synchronize and the master thread continues */
+    }                                                 // line D
     return 0;
 }</code></pre>
-<p>Complete code: <a href="https://onlinegdb.com/OZmItid7K">https://onlinegdb.com/OZmItid7K</a> — or compile with <code>g++ -fopenmp lec6_omp.cpp -o lec6_omp</code>. Output: four lines "Hello, world from thread = 0 … 3" in <b>any order</b>. Compare with the Pthreads version (6.1): no create/join calls, no casting, no thread arrays.</p>
-
-<details class="explain"><summary>Explain simply: what happens line by line when this program runs with 4 threads?</summary><div>
+<p>Complete code: <a href="https://onlinegdb.com/OZmItid7K">https://onlinegdb.com/OZmItid7K</a></p>
 <ol>
-<li><code>omp_set_num_threads(4)</code>: "the next team will have 4 threads".</li>
-<li><code>#pragma omp parallel private(tid)</code>: <b>fork</b>: now 4 threads exist and <b>each</b> runs the whole block. Each gets its own <code>tid</code> box.</li>
-<li><code>tid = omp_get_thread_num()</code>: the boxes now hold 0, 1, 2 and 3.</li>
-<li>Each thread prints its line; the scheduler decides the order, e.g. 2, 0, 3, 1.</li>
-<li><code>}</code>: <b>join</b>: all 4 meet, then only the master continues to <code>return 0</code>.</li>
+<li><b>Line A</b> says how many threads the next parallel part should use: 4.</li>
+<li><b>Line B</b>: until here one thread ran the program. Now a <b>team</b> of 4 threads is created (the slide says "fork a team"). <b>Every thread runs the whole block</b> between <code>{</code> and <code>}</code>. <code>private(tid)</code> gives each thread its own <code>tid</code> variable.</li>
+<li><b>Line C</b>: each thread asks "which thread am I?" and gets 0, 1, 2 or 3. The thread that started the program, the <b>master thread</b>, is always number 0.</li>
+<li><b>Line D</b>: the threads wait for each other here. After that only the master thread continues, to <code>return 0</code>.</li>
 </ol>
-<p>Why <code>private(tid)</code>? Without it, all 4 threads write into <b>one</b> shared <code>tid</code>. Thread 0 could write 0, thread 3 overwrite it with 3, and thread 0 would then print "thread = 3".</p>
-<p><b>In exam words:</b> the directive forks a team of threads; <code>private(tid)</code> gives each thread its <b>own copy</b>; <code>omp_get_thread_num()</code> returns the calling thread's number (master = 0).</p>
-</div></details>
-<h3>The three components of the OpenMP API <span class="src">p. 13</span></h3>
-<table class="compare"><thead><tr><th>Component</th><th>In the example</th><th>What it does</th></tr></thead><tbody>
-<tr><td>1 · <b>Compiler directive</b></td><td><code>#pragma omp parallel private(tid)</code></td><td>Tells the compiler to <b>fork a team of threads</b> to run the block in parallel; <code>private(tid)</code> gives each thread its <b>own copy</b> of <code>tid</code>.</td></tr>
-<tr><td>2 · <b>Runtime library routine</b></td><td><code>tid = omp_get_thread_num();</code></td><td>Returns the <b>thread number</b> of the calling thread. The <b>main (master) thread has ID 0</b>, the others are numbered sequentially.</td></tr>
-<tr><td>3 · <b>Environment variable</b> (number of threads)</td><td><code>omp_set_num_threads(4);</code></td><td>Sets the number of threads to 4, done <b>before</b> entering the parallel region. If it is not called, OpenMP uses the <b>default</b> number of threads — typically the number recommended by the multi-core CPU.</td></tr>
-</tbody></table>
-<div class="callout note"><div class="callout-title">📝 Note</div><p>The slide files <code>omp_set_num_threads()</code> under "environment variables" because it controls the same setting as the thread-count environment variable; strictly it is a library call. Either way: it controls how many threads the next parallel region uses.</p></div>
+<p>The output is four lines, because one <code>printf</code> is run by 4 threads. The numbers 0 to 3 each appear once, but in <b>any order</b>, for example 1, 2, 3, 0. The system decides which thread prints first.</p>
+<p>Why <code>private(tid)</code>? Without it, all 4 threads would write their number into <b>one</b> common <code>tid</code>. Thread 0 writes 0, thread 1 overwrites it with 1, and then both print 1. (6.3 explains this fully.)</p>
 
-<h3><code>#pragma</code> and the core syntax <span class="src">pp. 14–16</span></h3>
-<ul>
-<li><code>#pragma</code> is the method specified by the <b>C standard</b> for giving the compiler <b>additional information</b> beyond the language itself.</li>
-<li>The <b>parallel</b> pragma instructs <b>every thread to execute all of the code inside the block</b>.</li>
-<li>It is a special-purpose directive used to <b>turn features on or off</b>; such directives are <b>compiler-specific</b> (they vary from compiler to compiler).</li>
-</ul>
-<div class="formula">$$\texttt{\#pragma omp}\ \ \textit{directive-name}\ \ [\textit{clause}\ [\textit{clause}] \dots]$$</div>
-<table class="compare"><thead><tr><th>Part</th><th>Rule</th></tr></thead><tbody>
-<tr><td><code>#pragma omp</code></td><td><b>Required</b> for all OpenMP C/C++ directives</td></tr>
-<tr><td><code>directive-name</code></td><td>A valid OpenMP directive; must appear <b>after the pragma and before any clauses</b></td></tr>
-<tr><td><code>[clause, ...]</code></td><td><b>Optional</b>; clauses can be in <b>any order</b> and <b>repeated</b> as necessary unless otherwise restricted</td></tr>
+<h3 data-was="The three components of the OpenMP API p. 13">The three kinds of command in this program <span class="src">p. 13</span></h3>
+<p>In 6.1 you saw that OpenMP has three parts. The slide finds one example of each in the program above:</p>
+<table class="compare"><thead><tr><th>Part</th><th>Line</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1. Compiler directive</td><td><code>#pragma omp parallel private(tid)</code></td><td>Tells the compiler to <b>fork a team of threads</b> that execute the code in parallel. Each thread gets its own copy of <code>tid</code>.</td></tr>
+<tr><td>2. Runtime library routine</td><td><code>omp_get_thread_num()</code></td><td>Returns the <b>number of the calling thread</b>. Main thread = 0, the others are numbered in sequence.</td></tr>
+<tr><td>3. Environment variable</td><td><code>omp_set_num_threads(4)</code></td><td>Sets the number of threads <b>before</b> the parallel region.</td></tr>
 </tbody></table>
-<p>Example: <code>#pragma omp parallel num_threads(4) shared(list)</code> → directive <code>parallel</code>, clauses <code>num_threads(4)</code> (run this region with 4 threads) and <code>shared(list)</code> (all threads use the same <code>list</code>; data clauses are 6.3).</p>
-<figure class="fig"><svg viewBox="0 0 640 90" width="640" role="img" aria-label="Anatomy of a pragma line">
+<p>(Strictly, <code>omp_set_num_threads</code> is a library call too. The slide puts it in row 3 because it controls the same setting as the environment variable for the thread count.)</p>
+<p>If you never set a number, OpenMP uses the <b>default</b>, which is typically one thread per available core. So on a machine with 16 logical cores, a region runs with 16 threads if nothing is set, and with 4 threads after <code>omp_set_num_threads(4)</code>.</p>
+
+<h3 data-was="#pragma and the core syntax pp. 14–16">How to read a <code>#pragma</code> line <span class="src">pp. 14–16</span></h3>
+<p><code>#pragma</code> is the method specified by the <b>C standard</b> for <b>providing additional information to the compiler</b>, beyond what is conveyed in the language itself. It is used to turn special features on or off, and which ones exist depends on the compiler (it is <b>compiler-specific</b>). Every OpenMP line has the same build:</p>
+<figure class="fig"><svg viewBox="0 0 640 84" width="640" role="img" aria-label="Anatomy of a pragma line: prefix, directive name, clauses">
 <g font-size="13" text-anchor="middle">
-<rect x="10" y="15" width="150" height="34" rx="6" class="f-hot" opacity=".35"/><text x="85" y="37" font-family="monospace">#pragma omp</text>
-<rect x="170" y="15" width="110" height="34" rx="6" class="f-accent" opacity=".35"/><text x="225" y="37" font-family="monospace">parallel</text>
-<rect x="290" y="15" width="160" height="34" rx="6" class="f-accent2" opacity=".35"/><text x="370" y="37" font-family="monospace">num_threads(4)</text>
-<rect x="460" y="15" width="170" height="34" rx="6" class="f-accent2" opacity=".35"/><text x="545" y="37" font-family="monospace">shared(list)</text>
-<text x="85" y="72" font-size="11">required prefix</text><text x="225" y="72" font-size="11">directive name</text><text x="460" y="72" font-size="11">optional clauses (any order)</text>
-</g></svg><figcaption>Every OpenMP directive line has the same three parts.</figcaption></figure>
+<rect x="10" y="10" width="150" height="34" rx="6" class="f-hot" opacity=".35"/><text x="85" y="32" font-family="monospace">#pragma omp</text>
+<rect x="170" y="10" width="110" height="34" rx="6" class="f-accent" opacity=".35"/><text x="225" y="32" font-family="monospace">parallel</text>
+<rect x="290" y="10" width="160" height="34" rx="6" class="f-accent2" opacity=".35"/><text x="370" y="32" font-family="monospace">num_threads(4)</text>
+<rect x="460" y="10" width="170" height="34" rx="6" class="f-accent2" opacity=".35"/><text x="545" y="32" font-family="monospace">shared(list)</text>
+<text x="85" y="66" font-size="11">start (required)</text><text x="225" y="66" font-size="11">directive: what to do</text><text x="460" y="66" font-size="11">clauses: details (optional)</text>
+</g></svg></figure>
+<p>This line says: "OpenMP, run the next block on a team, with 4 threads, and let all of them use the same <code>list</code>." The general form is:</p>
+<pre><code class="language-c">#pragma omp directive-name [clause, ...]</code></pre>
+<ul>
+<li><code>#pragma omp</code> is <b>required</b> for all OpenMP C/C++ directives.</li>
+<li>The <b>directive name</b> comes <b>after the pragma and before any clauses</b>.</li>
+<li><b>Clauses</b> are <b>optional</b>. They can be in <b>any order</b>, and can be <b>repeated</b> unless a rule restricts it.</li>
+</ul>
 
-<details class="explain"><summary>Explain simply: how do I read a pragma line?</summary><div>
-<p>Read it like a sentence: <code>#pragma omp</code> = "Dear compiler, about OpenMP:", the <b>directive name</b> = the verb (what to do), each <b>clause</b> = an extra detail (how to do it).</p>
-<p>Example: <code>#pragma omp parallel num_threads(4) shared(list)</code></p>
-<ul>
-<li><code>#pragma omp</code>: <b>required start</b>, "this is an OpenMP directive".</li>
-<li><code>parallel</code>: <b>directive name</b>, "run the next block on a team of threads".</li>
-<li><code>num_threads(4)</code>: <b>clause</b>, "the team has 4 threads".</li>
-<li><code>shared(list)</code>: <b>clause</b>, "all threads use the same <code>list</code>".</li>
-</ul>
-<p>The two clauses could be swapped (<code>shared(list) num_threads(4)</code>) and mean the same thing. The directive name, however, must come first.</p>
-<p><b>In exam words:</b> <code>#pragma omp directive-name [clause, ...]</code>: <code>#pragma omp</code> is required, the directive name comes after the pragma and before any clauses, clauses are optional and can be in any order.</p>
-</div></details>
-<h3>Setting up and compiling <span class="src">pp. 17–18</span></h3>
-<ul>
-<li>Most modern C/C++ compilers (<b>gcc, g++</b>) already support OpenMP — no extra installation, just enable it with the <b><code>-fopenmp</code></b> flag.</li>
-<li>Check that OpenMP works: the compiler defines the macro <code>_OPENMP</code> when OpenMP is enabled.</li>
-</ul>
+<h3 data-was="Setting up and compiling pp. 17–18">Compile it with <code>-fopenmp</code> <span class="src">pp. 17–18</span></h3>
+<p>Modern compilers such as <b>gcc</b> and <b>g++</b> already contain OpenMP, so there is usually nothing to install. But it is switched off until you add a flag:</p>
+<pre><code class="language-text">g++ -fopenmp example.cpp -o check_openmp</code></pre>
+<table class="compare"><thead><tr><th>Piece</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>g++</code></td><td>calls the GNU C++ compiler</td></tr>
+<tr><td><code>-fopenmp</code></td><td><b>enables OpenMP support</b></td></tr>
+<tr><td><code>example.cpp</code></td><td>your source code file</td></tr>
+<tr><td><code>-o check_openmp</code></td><td>the name of the program it creates</td></tr>
+</tbody></table>
+<p>If you forget the flag, the compiler ignores the <code>#pragma omp</code> lines, and those blocks run on one thread. To check whether OpenMP is on, the slides use this program:</p>
 <pre><code class="language-c">#include &lt;omp.h&gt;
 #include &lt;stdio.h&gt;
 int main() {
-    #ifdef _OPENMP                                     // defined only when compiled with -fopenmp
+    #ifdef _OPENMP                                          // is the name _OPENMP defined?
     printf("OpenMP is supported! Version: %d\n", _OPENMP);
     #else
     printf("OpenMP is not supported!\n");
     #endif
     return 0;
 }</code></pre>
-<pre><code class="language-text">nano check_openmp.cpp
-g++ -fopenmp check_openmp.cpp -o check_openmp
-./check_openmp</code></pre>
-<table class="compare"><thead><tr><th>Piece of <code>g++ -fopenmp example.cpp -o check_openmp</code></th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>g++</code></td><td>Calls the GNU C++ compiler</td></tr>
-<tr><td><code>-fopenmp</code></td><td><b>Enables OpenMP support</b> (without it the pragmas are ignored)</td></tr>
-<tr><td><code>example.cpp</code></td><td>Your C++ source file</td></tr>
-<tr><td><code>-o check_openmp</code></td><td>Name of the output executable</td></tr>
-</tbody></table>
+<p>The compiler itself defines the name <code>_OPENMP</code>, but only when OpenMP is enabled. So the first message appears with <code>-fopenmp</code> and the second one without it. The slide's commands on Linux:</p>
+<pre><code class="language-text">nano check_openmp.cpp                          (write the file)
+g++ -fopenmp check_openmp.cpp -o check_openmp  (compile it)
+./check_openmp                                 (run it)</code></pre>
 
-<details class="explain"><summary>Explain simply: what do <code>-fopenmp</code> and <code>_OPENMP</code> do?</summary><div>
-<p><code>-fopenmp</code> is the switch that tells g++ "read the OpenMP lines". Without it, every <code>#pragma omp</code> is silently skipped and the program runs on one thread.</p>
-<p><code>#ifdef _OPENMP … #else … #endif</code> is an "if" that the compiler checks <b>before</b> compiling: when OpenMP is switched on, the compiler defines the name <code>_OPENMP</code>, so the first <code>printf</code> is kept; otherwise the second one is kept.</p>
-<table class="compare"><thead><tr><th>Command</th><th>Program prints</th></tr></thead><tbody>
-<tr><td><code>g++ -fopenmp check_openmp.cpp -o check_openmp</code></td><td>OpenMP is supported! Version: (a number)</td></tr>
-<tr><td><code>g++ check_openmp.cpp -o check_openmp</code></td><td>OpenMP is not supported!</td></tr>
+<h3 data-was="Processors vs threads: n = omp_get_num_procs(), m = omp_get_num_threads() (past final + past quiz)|Controlling OpenMP behaviour: runtime routines p. 33">Three functions that look alike (past final + past quiz) <span class="src">p. 33</span></h3>
+<p>These names are easy to confuse, and the exam uses that. Say a machine has 4 processors, and we ask thread 2 of a region with <code>num_threads(3)</code>:</p>
+<table class="compare"><thead><tr><th>Function</th><th>Question it answers</th><th>Inside this region</th><th>In a serial part</th></tr></thead><tbody>
+<tr><td><code>omp_get_thread_num()</code></td><td>Which thread am I?</td><td>2</td><td>0</td></tr>
+<tr><td><code>omp_get_num_threads()</code></td><td>How many threads are in my team <b>right now</b>?</td><td>3</td><td><b>1</b></td></tr>
+<tr><td><code>omp_get_num_procs()</code></td><td>How many processors are available?</td><td>4</td><td>4</td></tr>
 </tbody></table>
-<p><b>In exam words:</b> gcc/g++ support OpenMP, enabled with the <code>-fopenmp</code> flag; the compiler defines the macro <code>_OPENMP</code> when OpenMP is enabled.</p>
-</div></details>
-<h3>Timing code: <code>omp_get_wtime()</code> <span class="src">p. 25</span></h3>
+<p>The important cell is the <b>1</b>. In a serial (sequential) part only the master thread runs, so the team has one member. The figure shows how the team changes along the program (coloured = running):</p>
+<figure class="fig"><svg viewBox="0 0 600 196" width="600" role="img" aria-label="In sequential parts one thread runs, so num_threads is 1; in parallel regions the team of four runs">
+<g font-size="12">
+<text x="10" y="30">Sequential part</text><rect x="140" y="14" width="24" height="24" rx="4" class="f-accent"/><rect x="180" y="14" width="24" height="24" rx="4" class="f-muted" opacity=".25"/><rect x="220" y="14" width="24" height="24" rx="4" class="f-muted" opacity=".25"/><rect x="260" y="14" width="24" height="24" rx="4" class="f-muted" opacity=".25"/><text x="310" y="30">master thread only: omp_get_num_threads() = 1</text>
+<text x="10" y="80">Parallel region</text><rect x="140" y="64" width="24" height="24" rx="4" class="f-accent"/><rect x="180" y="64" width="24" height="24" rx="4" class="f-accent2"/><rect x="220" y="64" width="24" height="24" rx="4" class="f-accent2"/><rect x="260" y="64" width="24" height="24" rx="4" class="f-accent2"/><text x="310" y="80">team of 4 threads: omp_get_num_threads() = 4</text>
+<text x="10" y="130">Sequential part</text><rect x="140" y="114" width="24" height="24" rx="4" class="f-accent"/><rect x="180" y="114" width="24" height="24" rx="4" class="f-muted" opacity=".25"/><rect x="220" y="114" width="24" height="24" rx="4" class="f-muted" opacity=".25"/><rect x="260" y="114" width="24" height="24" rx="4" class="f-muted" opacity=".25"/><text x="310" y="130">master thread only: 1 again</text>
+<text x="10" y="180">Parallel region</text><rect x="140" y="164" width="24" height="24" rx="4" class="f-accent"/><rect x="180" y="164" width="24" height="24" rx="4" class="f-accent2"/><rect x="220" y="164" width="24" height="24" rx="4" class="f-accent2"/><rect x="260" y="164" width="24" height="24" rx="4" class="f-accent2"/><text x="310" y="180">team of 4 threads: 4</text>
+</g></svg></figure>
+<p>Now the exam question. A program contains these two lines, and you see that n = 4. What can you say about m?</p>
+<pre><code class="language-c">n = omp_get_num_procs();
+m = omp_get_num_threads();</code></pre>
+<p>It depends on <b>where</b> the lines are, so read the wording:</p>
+<ul>
+<li><b>"In a sequential part"</b> (220 final): m is 1, so <b>m must be smaller than n</b>.</li>
+<li><b>No place is given</b> (Quiz 2): the lines could be in a sequential part (m = 1) or in a region with 4 threads (m = 4) or with 8 (m = 8). You may start more threads than there are processors. So <b>m can be equal, larger or smaller than n</b>.</li>
+</ul>
+
+<h3 data-was="Practice from the slides p. 49">Practice: one thread per processor <span class="src">p. 49</span></h3>
+<p><b>Task:</b> write a C program segment that sets the number of threads equal to the number of processors that are available.</p>
+<p>You need one function that <b>asks</b> for the number of processors and one that <b>sets</b> the number of threads. Put the first inside the second:</p>
+<pre><code class="language-c">omp_set_num_threads(omp_get_num_procs());</code></pre>
+<p>Complete code: <a href="https://onlinegdb.com/wjE3mK3Qc">https://onlinegdb.com/wjE3mK3Qc</a></p>
+
+<h3 data-was="Timing code: omp_get_wtime() p. 25">Measuring time, and the remaining functions <span class="src">pp. 25, 33</span></h3>
+<p>To find out whether 4 threads are faster than 1, measure the time. <code>omp_get_wtime()</code> returns the <b>wall-clock time in seconds</b>, the real time that passes on a clock on the wall. One reading means nothing, so take two and subtract:</p>
 <pre><code class="language-c">double start;
 double end;
-start = omp_get_wtime();          // wall-clock time in seconds
+start = omp_get_wtime();                         // e.g. 12.50
 /* ... work to be timed ... */
-end = omp_get_wtime();
-printf("Work took %f seconds\n", end - start);   // elapsed = end - start</code></pre>
-
-<details class="explain"><summary>Explain simply: timing with <code>omp_get_wtime()</code> in numbers</summary><div>
-<p><code>omp_get_wtime()</code> reads a <b>wall clock</b>: a stopwatch time in seconds. One reading means nothing on its own; the <b>difference</b> of two readings is the time in between.</p>
-<div class="math-line">$$ \text{start} = 12.50, \quad \text{end} = 14.75 $$</div>
-<div class="math-line">$$ \text{elapsed} = 14.75 - 12.50 = 2.25 \text{ s} $$</div>
-<p>Time the serial and the parallel versions this way, and you can compute a speedup.</p>
-<p><b>In exam words:</b> <code>omp_get_wtime()</code> is a portable way to compute <b>wall-clock time</b>; elapsed = end − start.</p>
-</div></details>
-<h3>Controlling OpenMP behaviour: runtime routines <span class="src">p. 33</span></h3>
-<table class="compare"><thead><tr><th>Routine</th><th>Question it answers / effect</th></tr></thead><tbody>
-<tr><td><code>omp_set_dynamic(int)</code> / <code>omp_get_dynamic()</code></td><td>Allow the implementation to <b>adjust the number of threads dynamically</b></td></tr>
-<tr><td><code>omp_get_num_procs()</code></td><td>How many <b>processors</b> are currently available?</td></tr>
-<tr><td><code>omp_set_nested(int)</code> / <code>omp_get_nested()</code></td><td>Enable <b>nested parallelism</b> (6.6)</td></tr>
-<tr><td><code>omp_in_parallel()</code></td><td>Am I currently running in <b>parallel mode</b>?</td></tr>
-<tr><td><code>omp_get_wtime()</code></td><td>A portable way to compute <b>wall-clock time</b></td></tr>
-<tr><td><code>omp_get_thread_num()</code></td><td><b>Which thread am I?</b></td></tr>
-<tr><td><code>omp_get_max_threads()</code></td><td>Maximum number of available threads</td></tr>
-<tr><td><code>omp_set_num_threads(n)</code></td><td>Use <code>n</code> threads in the following parallel regions</td></tr>
+end = omp_get_wtime();                           // e.g. 14.75
+printf("Work took %f seconds\n", end - start);   // 14.75 - 12.50 = 2.25</code></pre>
+<p>The slide lists these functions for controlling OpenMP, besides the three above:</p>
+<table class="compare"><thead><tr><th>Function</th><th>Use</th></tr></thead><tbody>
+<tr><td><code>omp_get_max_threads()</code></td><td>the maximum number of available threads</td></tr>
+<tr><td><code>omp_in_parallel()</code></td><td>Am I currently running in parallel mode? (0 in a serial part, 1 inside a region)</td></tr>
+<tr><td><code>omp_get_wtime()</code></td><td>a portable way to compute wall-clock time</td></tr>
+<tr><td><code>omp_set_dynamic(int)</code> / <code>omp_get_dynamic()</code></td><td>allow OpenMP to adjust the number of threads dynamically (by itself, while running)</td></tr>
+<tr><td><code>omp_set_nested(int)</code> / <code>omp_get_nested()</code></td><td>enable nested parallelism, a region inside a region (6.6)</td></tr>
 </tbody></table>
 
-<details class="explain"><summary>Explain simply: what do the look-alike routines return, outside vs inside a region?</summary><div>
-<p>Machine with 8 processors; the region uses <code>num_threads(4)</code>; we ask from inside thread 2.</p>
-<ul>
-<li><code>omp_get_thread_num()</code>, "which thread am I?": <b>0</b> in a sequential part (only the master), <b>2</b> inside.</li>
-<li><code>omp_get_num_threads()</code>, "how big is my team?": <b>1</b> in a sequential part, <b>4</b> inside.</li>
-<li><code>omp_get_num_procs()</code>, "how many processors?": <b>8</b> everywhere.</li>
-<li><code>omp_in_parallel()</code>, "am I in parallel mode?": <b>false (0)</b> in a sequential part, <b>true</b> inside.</li>
-</ul>
-<p>Memory trick: <b>thread_num</b> = "my number", <b>num_threads</b> = "number of threads", <b>num_procs</b> = "number of processors" (hardware, never changes).</p>
-<p><b>In exam words:</b> <code>omp_get_thread_num()</code> = which thread am I; <code>omp_get_num_procs()</code> = processors available; <code>omp_in_parallel()</code> = am I in parallel mode.</p>
-</div></details>
-<h3>Practice from the slides <span class="src">p. 49</span></h3>
-<p><b>Task:</b> write a C program segment that sets the number of threads equal to the number of processors that are available.</p>
-<pre><code class="language-c">omp_set_num_threads(omp_get_num_procs());   // threads = available processors</code></pre>
-<p>Complete code: <a href="https://onlinegdb.com/wjE3mK3Qc">https://onlinegdb.com/wjE3mK3Qc</a></p>
-<figure class="fig"><svg viewBox="0 0 560 230" width="560" role="img" aria-label="Sequential part master thread only; parallel region team of threads">
-<g font-size="12">
-<text x="10" y="30">Sequential Part</text><rect x="150" y="15" width="22" height="22" class="f-accent"/>
-<text x="10" y="75">Parallel Region</text>
-<rect x="150" y="60" width="22" height="22" class="f-accent"/><rect x="200" y="60" width="22" height="22" class="f-accent"/><rect x="250" y="60" width="22" height="22" class="f-accent"/><rect x="300" y="60" width="22" height="22" class="f-accent"/>
-<text x="350" y="76">Team of Threads</text>
-<text x="10" y="120">Sequential Part</text>
-<rect x="150" y="105" width="22" height="22" class="f-accent"/><rect x="200" y="105" width="22" height="22" class="f-muted" opacity=".3"/><rect x="250" y="105" width="22" height="22" class="f-muted" opacity=".3"/><rect x="300" y="105" width="22" height="22" class="f-muted" opacity=".3"/>
-<text x="350" y="121">Master Thread</text>
-<text x="10" y="165">Parallel Region</text>
-<rect x="150" y="150" width="22" height="22" class="f-accent"/><rect x="200" y="150" width="22" height="22" class="f-accent"/><rect x="250" y="150" width="22" height="22" class="f-accent"/><rect x="300" y="150" width="22" height="22" class="f-accent"/>
-<text x="350" y="166">Team of Threads</text>
-<text x="10" y="210">Sequential Part</text>
-<rect x="150" y="195" width="22" height="22" class="f-accent"/><rect x="200" y="195" width="22" height="22" class="f-muted" opacity=".3"/><rect x="250" y="195" width="22" height="22" class="f-muted" opacity=".3"/><rect x="300" y="195" width="22" height="22" class="f-muted" opacity=".3"/>
-<text x="350" y="211">Master Thread</text>
-<line x1="161" y1="37" x2="161" y2="195" class="s-line" stroke-width="2"/>
-</g></svg><figcaption>Redrawn from p. 49: in a sequential part only the master thread runs; a parallel region uses the whole team.</figcaption></figure>
-
-<h3>Processors vs threads: <code>n = omp_get_num_procs()</code>, <code>m = omp_get_num_threads()</code> (past final + past quiz)</h3>
-<pre><code class="language-c">n = omp_get_num_procs();     // processors available, e.g. n = 4
-m = omp_get_num_threads();   // threads in the CURRENT team</code></pre>
-<p>The two calls answer different questions. <code>n</code> is fixed by the hardware. <code>m</code> is the size of the team that is running <b>at the line where it is called</b>, so the answer depends on <b>where</b> the line is:</p>
-<table class="compare"><thead><tr><th>Where is <code>m = omp_get_num_threads();</code>?</th><th>Value of <code>m</code> (with n = 4)</th><th>Why</th></tr></thead><tbody>
-<tr><td>In a <b>sequential part</b></td><td><code>m = 1</code> → smaller than n</td><td>Only the master thread exists in a sequential region (p. 29).</td></tr>
-<tr><td>Inside a region with <code>num_threads(4)</code> (or the default on 4 processors)</td><td><code>m = 4</code> → equal to n</td><td>The team has 4 threads.</td></tr>
-<tr><td>Inside a region with <code>num_threads(2)</code></td><td><code>m = 2</code> → smaller than n</td><td>You may ask for fewer threads than processors.</td></tr>
-<tr><td>Inside a region with <code>num_threads(8)</code></td><td><code>m = 8</code> → larger than n</td><td>You may also ask for more threads than processors: "the CPU still processes them", with context-switch overhead (p. 7, p. 43).</td></tr>
-</tbody></table>
-<details class="explain"><summary>Explain simply: why can the number of threads be bigger than the number of processors?</summary><div>
-<p>A processor is like a cashier, and a thread is like a customer queue. A shop with 4 cashiers can still open 8 queues. The cashiers switch between queues, which costs time, but nothing stops you from opening 8. So the thread count is chosen by the programmer, while the processor count is fixed by the machine.</p>
-</div></details>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus: the wording decides the answer</div>
-<ul>
-<li><b>220 past final</b> says the two lines are "in a <b>sequential part</b>" → <code>m = 1</code> → answer "<b>m must be smaller than n</b>".</li>
-<li><b>Quiz 2 key</b> shows the two lines with "….." around them and gives <b>no</b> location → the line could be in a sequential part or in any parallel region → answer "<b>m can be equal, larger or smaller than n</b>".</li>
-<li>Rule: first look for where the call is. "Sequential/serial part" → m = 1. Location unknown → anything is possible. Inside a region with a known team size → m = that team size.</li>
-</ul>
-<p>Don't confuse <code>omp_get_num_procs</code> (hardware processors) with <code>omp_get_num_threads</code> (current team size) or <code>omp_get_thread_num</code> (my ID).</p></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li><code>omp_get_thread_num()</code> = <b>my ID</b> (0 … team−1); <code>omp_get_num_threads()</code> = <b>team size</b>. One letter apart, very different meaning.</li>
-<li>Forgetting <code>-fopenmp</code>: the program compiles but runs on one thread (pragmas ignored).</li>
-<li>Expecting threads to print in ID order — the order is up to the scheduler.</li>
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>A line inside <code>#pragma omp parallel</code> is executed by <b>every</b> thread. With <code>omp_set_num_threads(4)</code> a message is printed 4 times, even on a 16-core machine.</li>
+<li><code>#pragma</code> provides additional <b>information to the compiler</b> (2023-24 midterm).</li>
+<li>Form: <code>#pragma omp</code> + directive name + optional clauses in any order.</li>
+<li>Compile flag: <code>-fopenmp</code>. Header: <code>omp.h</code>.</li>
+<li><code>#pragma omp parallel</code> creates a team of the <b>previously set size</b>, explicit (you set it) or implicit (the default).</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li><code>thread_num</code> = my number. <code>num_threads</code> = number of threads. <code>num_procs</code> = number of processors.</li>
+<li>In a team of 3 the numbers are 0, 1, 2. There is no thread 3.</li>
 </ul></div>

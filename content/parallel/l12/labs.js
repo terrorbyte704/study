@@ -94,7 +94,7 @@
     mk(el, u, "speedup between two loop orders", function () {
       var fast = ri(100, 400), mid = Math.round(fast * (4 + Math.random() * 4)), slow = Math.round(fast * (12 + Math.random() * 8));
       return {
-        q: '<p>On one machine: order i,j,k takes ' + mid + ' s, order i,k,j takes ' + fast + ' s and order j,k,i takes ' + slow +
+        q: '<p>On one machine, order i,j,k takes ' + mid + ' s, order i,k,j takes ' + fast + ' s and order j,k,i takes ' + slow +
           ' s. Compute the speedup of i,k,j over i,j,k and over j,k,i.</p>',
         fields: [{ k: "s1", label: "over i,j,k (×) =", ans: mid / fast }, { k: "s2", label: "over j,k,i (×) =", ans: slow / fast }],
         steps: '<ol class="steps"><li><b>Formula:</b> speedup = slower time / faster time.</li>' +
@@ -146,13 +146,13 @@ labs.cacheWalk = function (el, u) {
   }
   function access(a) {
     var name = a.m === 'C' ? 'C[i][j]' : a.m === 'A' ? 'A[i][k]' : 'B[k][j]';
-    return name + ' = ' + a.m + '[' + a.r + '][' + a.c + '] ' + (a.hit ? '✅ hit' : '❌ miss → load line "' + a.m + ' row ' + a.r + '"');
+    return name + ' = ' + a.m + '[' + a.r + '][' + a.c + '] ' + (a.hit ? '✅ hit' : '❌ miss, so load "' + a.m + ' row ' + a.r + '"');
   }
   function walk(m) {
     var inner = order[2], first = m === 'C' ? 'i' : m === 'A' ? 'i' : 'k', second = m === 'C' ? 'j' : m === 'A' ? 'k' : 'j';
-    if (inner === second) return m + ': row walk (stride 1) — good';
-    if (inner === first) return m + ': column walk (stride ' + n + ') — poor';
-    return m + ': fixed — excellent';
+    if (inner === second) return m + ': walks along a row (good)';
+    if (inner === first) return m + ': walks down a column (poor)';
+    return m + ': same element again and again (excellent)';
   }
   function paint() {
     var ob = ORDERS.map(function (o) { return '<button class="btn small' + (o === order ? ' primary' : '') + '"' + B + ' data-o="' + o + '">' + o.split('').join(', ') + '</button>'; }).join('');
@@ -160,17 +160,17 @@ labs.cacheWalk = function (el, u) {
     var total = miss.C + miss.A + miss.B, v = last && last.v;
     var res = ORDERS.filter(function (o) { return results[o] !== undefined; }).sort(function (a, b) { return results[a] - results[b]; });
     el.innerHTML = '<div class="lab-title">🧪 Simulate: loop order vs cache misses (n = 4)</div>' +
-      '<div>Each row of a 4×4 matrix is one cache line (4 doubles, like the p. 51 example); the toy cache holds only <b>' + CAP + ' lines</b> and throws out the line unused for longest. Pick a loop order, step through it, and count the misses. Run several orders to the end to compare.</div>' +
+      '<div>Pick a loop order, press <b>Run to end</b>, and look at the number of misses. Then try another order and compare. <b>How to read it:</b> a <b>hit</b> means the value was already in the cache (fast), a <b>miss</b> means it had to be fetched from main memory (slow). One cache line holds one row of a matrix, and this small cache has room for only <b>' + CAP + ' rows</b> in total. When it is full, the row that was not used for the longest time is thrown out. Press <b>Step</b> to follow one round at a time.</div>' +
       '<div class="lab-row">Loop order (outer → inner): ' + ob + '</div>' +
       '<pre><code class="language-c">for (' + order[0] + ' …)\n  for (' + order[1] + ' …)\n    for (' + order[2] + ' …)\n      C[i][j] += A[i][k] * B[k][j];</code></pre>' +
       '<div class="lab-row"><button class="btn small primary"' + B + ' data-a="s">Step</button><button class="btn small"' + B + ' data-a="i">Finish inner loop</button><button class="btn small"' + B + ' data-a="e">Run to end</button><button class="btn small"' + B + ' data-a="r">Reset</button></div>' +
-      '<figure class="fig">' + svg + '<figcaption>red = miss, green = hit, blue tint = rows now in the cache.</figcaption></figure>' +
-      '<div class="lab-out"><p><b>Inner loop index ' + order[2] + ':</b> ' + ['C', 'A', 'B'].map(walk).join(' · ') + '.</p>' +
+      '<figure class="fig">' + svg + '<figcaption>The boxes in strong colour are being used now: red = miss, green = hit. Light blue rows are in the cache at the moment.</figcaption></figure>' +
+      '<div class="lab-out"><p><b>Innermost variable ' + order[2] + ':</b> ' + ['C', 'A', 'B'].map(walk).join(' · ') + '.</p>' +
       (v ? '<p>Iteration ' + t + '/64 (i = ' + v.i + ', j = ' + v.j + ', k = ' + v.k + '):</p><ul>' + last.list.map(function (a) { return '<li>' + access(a) + '</li>'; }).join('') + '</ul>' : '<p>Press Step to run the first iteration.</p>') +
-      '<p>Cache (oldest → newest): ' + (cache.length ? cache.map(function (id) { return id[0] + ' row ' + id[1]; }).join(' · ') : 'empty') + '</p>' +
-      '<p>Misses so far: <b>' + total + '</b> of ' + acc + ' accesses (C ' + miss.C + ', A ' + miss.A + ', B ' + miss.B + '). The write to C[i][j] hits the line just read, so it is not counted separately.</p>' +
-      (res.length ? '<table class="data"><thead><tr><th>order</th><th>misses / 192</th></tr></thead><tbody>' + res.map(function (o) { return '<tr><td>' + o.split('').join(', ') + '</td><td>' + results[o] + '</td></tr>'; }).join('') + '</tbody></table>' +
-        (res.length >= 3 ? '<p>Orders whose inner loop walks rows (inner j) miss least; inner i (column walks of C and A) miss most — the same ranking as the 4096×4096 timings.</p>' : '') : '') + '</div>';
+      '<p>Rows now in the cache (oldest first): ' + (cache.length ? cache.map(function (id) { return id[0] + ' row ' + id[1]; }).join(' · ') : 'empty') + '</p>' +
+      '<p>Misses so far: <b>' + total + '</b> of ' + acc + ' accesses (C ' + miss.C + ', A ' + miss.A + ', B ' + miss.B + '). Writing C[i][j] back is not counted, because its row was just read.</p>' +
+      (res.length ? '<table class="data"><thead><tr><th>order</th><th>misses (of 192 reads)</th></tr></thead><tbody>' + res.map(function (o) { return '<tr><td>' + o.split('').join(', ') + '</td><td>' + results[o] + '</td></tr>'; }).join('') + '</tbody></table>' +
+        (res.length >= 3 ? '<p>Innermost j has the fewest misses, innermost i the most. The measured times for n = 4096 have the same ranking.</p>' : '') : '') + '</div>';
     el.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { order = b.getAttribute('data-o'); reset(); paint(); }; });
     el.querySelector('[data-a="s"]').onclick = function () { step(); paint(); };
     el.querySelector('[data-a="i"]').onclick = function () { do { step(); } while (t % 4 !== 0 && t < 64); paint(); };
@@ -212,7 +212,7 @@ labs.interleave = function (el, u) {
     };
     var cands = ['(0, 0)', '(1, 0)', '(0, 1)', '(1, 1)'];
     el.innerHTML = '<div class="lab-title">🔮 Predict: which (%ebx, %eax) results can happen?</div>' +
-      '<div>Initially a = b = 0. Tap the two processors in any order to build an interleaving; each finished run is recorded below. Try to get <b>(0, 0)</b> — then switch on reordering (p. 64) and try again.</div>' +
+      '<div>At the start a = 0 and b = 0. Press the two "Run next" buttons in any order until all 4 lines have run. <b>How to read it:</b> %ebx is c in the lesson, and %eax is d. Each result you reach gets a ✅ in the list at the bottom. Try to reach <b>(0, 0)</b>. Then switch on reordering and try again.</div>' +
       '<div class="lab-row">Reordering: <button class="btn small' + (reo[0] ? ' primary' : '') + '"' + B + ' data-r="0">P0 may run its load first</button><button class="btn small' + (reo[1] ? ' primary' : '') + '"' + B + ' data-r="1">P1 may run its load first</button></div>' +
       '<div class="grid">' + col(0) + col(1) + '</div>' +
       '<div class="lab-row"><b>a = ' + m.a + ', b = ' + m.b + ', %ebx = ' + (m.ebx === null ? '–' : m.ebx) + ', %eax = ' + (m.eax === null ? '–' : m.eax) + '</b> · order so far: ' + (seq.length ? seq.join(', ') : '–') + '</div>' +

@@ -12,7 +12,7 @@ labs.lostupdate = function (el, u) {
     }
     var shared = S, reg = { A: 0, B: 0 }, d = { A: a, B: b }, lines = [];
     ops.forEach(function (o, k) {
-      if (o[1] === 'read') { reg[o[0]] = shared; lines.push('Thread ' + o[0] + ' reads sum → its register = ' + shared); }
+      if (o[1] === 'read') { reg[o[0]] = shared; lines.push('Thread ' + o[0] + ' reads sum and remembers ' + shared); }
       else { shared = reg[o[0]] + d[o[0]]; lines.push('Thread ' + o[0] + ' writes ' + reg[o[0]] + ' + ' + d[o[0]] + ' = ' + shared + ' → sum = ' + shared); }
     });
     st = { S: S, a: a, b: b, ops: ops, lines: lines, ans: shared, right: S + a + b };
@@ -24,12 +24,13 @@ labs.lostupdate = function (el, u) {
   function steps() {
     return '<ol class="steps">' + st.lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') +
       '<li><b>Final sum = ' + st.ans + '</b>; the correct total would be ' + st.S + ' + ' + st.a + ' + ' + st.b + ' = ' + st.right + '. ' +
-      (st.ans === st.right ? 'This interleaving happened to be safe (one thread finished before the other read).' : 'An update was <b>lost</b>: both threads read before the other wrote.') + '</li>' +
+      (st.ans === st.right ? 'This order happened to be safe (one thread finished before the other read).' : 'An update was <b>lost</b>: both threads read before the other wrote.') + '</li>' +
       '<li>Fix: <code>#pragma omp atomic</code> / <code>critical</code> around the update, or <code>reduction(+:sum)</code>.</li></ol>';
   }
   function paint(show, msg, keep) {
     el.innerHTML = '<div class="lab-title">🧮 Practice: trace a race on <code>sum</code></div>' +
-      '<div>Shared <code>sum = ' + st.S + '</code>. Thread A runs <code>sum += ' + st.a + '</code> and thread B runs <code>sum += ' + st.b + '</code>, each as <b>read</b> then <b>write</b>. The steps happened in this order:</div>' +
+      '<div>Shared <code>sum = ' + st.S + '</code>. Thread A runs <code>sum += ' + st.a + '</code> and thread B runs <code>sum += ' + st.b + '</code>, in two steps: <b>read</b> (copy <code>sum</code> into the thread) and <b>write</b> (store that copy + its own number back into <code>sum</code>).</div>' +
+      '<div>The steps happened in this order. <b>A.read</b> means "thread A reads sum":</div>' +
       '<div class="lab-row"><b>' + order() + '</b></div>' +
       '<div class="lab-row">Final value of <code>sum</code>: <input type="number" data-k="a" style="width:6em"></div>' +
       '<div class="lab-row"><button class="btn small primary" data-a="c">Check</button><button class="btn small" data-a="s">Show steps</button><button class="btn small" data-a="n">New numbers</button></div>' +
@@ -102,7 +103,7 @@ labs.raceStepper = function (el, u) {
     var right = S0 + F[0] + F[1];
     var cost = ' Steps used: ' + ticks + (waits ? ' (' + waits + ' spent waiting)' : '') + '.';
     if (sum === right) {
-      var why = { none: 'This interleaving happened to be safe: one thread wrote before the other read. Try reading with both threads before either writes.',
+      var why = { none: 'This order happened to be safe: one thread wrote before the other read. Try reading with both threads before either writes.',
         critical: 'Correct every time: the lock let only one thread run read-add-write at once. The price is waiting at the door (contention).',
         atomic: 'Correct every time: the update was a single indivisible step, so no thread can read in the middle. No waiting at a door, and f was still computed in parallel.',
         reduction: 'Correct every time: each thread added into its own copy with no locking; only one combine at the end touched the shared sum.' }[mode];
@@ -126,8 +127,10 @@ labs.raceStepper = function (el, u) {
   }
   function paint() {
     var mb = Object.keys(MODES).map(function (m) { return '<button class="btn small' + (m === mode ? ' primary' : '') + '"' + B + ' data-m="' + m + '">' + MODES[m] + '</button>'; }).join('');
-    el.innerHTML = '<div class="lab-title">🧪 Simulate: interleave two threads on <code>sum += f</code></div>' +
-      '<div>Pick a protection, then tap the two <b>Step</b> buttons in any order you like — you are the scheduler. Goal: make the unprotected loop lose an update, then see how each fix stops it.</div>' +
+    el.innerHTML = '<div class="lab-title">🧪 Simulate: two threads run <code>sum += f</code></div>' +
+      '<div>Two threads each add their own number f to the shared <code>sum</code>. <b>You decide the order:</b> each click on a <b>Step</b> button lets that thread do its next line (marked ▶).</div>' +
+      '<div><b>1.</b> With "no protection", let both threads read before either writes: one addition gets lost. <b>2.</b> Then choose critical, atomic or reduction and try the same order again.</div>' +
+      '<div class="t-muted"><b>reg</b> (register) is the place inside the CPU where a thread keeps the value it is working on. Only that thread sees it.</div>' +
       '<div class="lab-row">' + mb + '</div>' +
       '<pre><code class="language-c">' + code() + '</code></pre>' +
       '<div class="lab-row"><b>shared sum = ' + sum + '</b> <span class="t-muted">(started at ' + S0 + ')</span></div>' +

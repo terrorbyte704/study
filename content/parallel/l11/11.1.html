@@ -1,125 +1,85 @@
-<h3>Performance measures in this lecture <span class="src">p. 2</span></h3>
-<div class="grid">
-<div class="tile"><h4>1. Amdahl's law</h4><p>Maximum speedup when only part of a program is parallel (11.1–11.2).</p></div>
-<div class="tile"><h4>2. Quality of a parallel algorithm</h4><p><b>Work</b> and <b>span</b> (11.3).</p></div>
-<div class="tile"><h4>3. Performance per watt</h4><p>Computing power per unit of energy (11.4).</p></div>
-<div class="tile"><h4>4. Memory bandwidth</h4><p>How fast data moves between processor and memory (11.4).</p></div>
-</div>
-<dl class="defs">
-<dt>Speedup</dt><dd>How many times faster the program runs with several processors: old time ÷ new time. 100 s → 50 s is a speedup of 2.</dd>
-<dt>Serial (sequential) part</dt><dd>Work that must be done by one processor, one step after another; adding cores does not shrink it.</dd>
-<dt>Parallel part</dt><dd>Work that can be split among cores; with $p$ cores it takes about 1/p of the time.</dd>
-<dt>Fraction</dt><dd>A share of the total single-core run time, written as a decimal: 50% = 0.5, 95% = 0.95.</dd>
-<dt>Reciprocal</dt><dd>1 divided by a number: the reciprocal of 0.05 is 1 / 0.05 = 20.</dd>
-</dl>
-
-
-<h3>Intuition: time = serial part + parallel part <span class="src">p. 4</span></h3>
-<p>Only the <b>parallel</b> part shrinks when you add cores; the <b>serial</b> part always takes the same time. Slide example: a program that takes <b>100 s</b> on one core, <b>50% serial + 50% parallel</b>.</p>
-<div class="worked"><div class="worked-title">🧮 Slide example (p. 4) + the speedup each time gives</div>
-<table class="data"><thead><tr><th>Cores</th><th>Serial</th><th>Parallel</th><th>Total time</th><th>Speedup = 100 / time</th></tr></thead><tbody>
-<tr><td>1</td><td>50 s</td><td>50 s</td><td>100 s</td><td>1.00</td></tr>
-<tr><td>2</td><td>50 s</td><td>50/2 = 25 s</td><td>75 s</td><td>1.33</td></tr>
-<tr><td>5</td><td>50 s</td><td>50/5 = 10 s</td><td>60 s</td><td>1.67</td></tr>
-<tr><td>10</td><td>50 s</td><td>50/10 = 5 s</td><td>55 s</td><td>1.82</td></tr>
-<tr><td>∞</td><td>50 s</td><td>≈ 0 s</td><td>50 s</td><td>2.00</td></tr>
+<h3 data-was="Intuition: time = serial part + parallel part p. 4">Why 10 cores do not make a program 10 times faster <span class="src">pp. 4, 10</span></h3>
+<p>A program takes 100 seconds on one core. It does two things:</p>
+<ol>
+<li>For 50 s it does steps that must happen one after another, so only one core can work on them. This is the <b>serial</b> (or <b>sequential</b>) part.</li>
+<li>For 50 s it does steps that can be shared out between cores. This is the <b>parallel</b> part.</li>
+</ol>
+<p>Now run it on 2 cores. The parallel part is shared, so it takes 50 / 2 = 25 s. The serial part still takes 50 s, because the second core cannot help with it. The total is 50 + 25 = <b>75 s</b>, not 50 s.</p>
+<p>To say how much faster that is, divide the old time by the new time. This number is called the <b>speedup</b>: 100 / 75 = 1.33, so the program runs 1.33 times faster. Here is the same calculation for more cores:</p>
+<table class="data"><thead><tr><th>Cores</th><th>Serial part</th><th>Parallel part</th><th>Total time</th><th>Speedup = 100 / total</th></tr></thead><tbody>
+<tr><td>1</td><td>50 s</td><td>50 s</td><td>100 s</td><td>1</td></tr>
+<tr><td>2</td><td>50 s</td><td>50 / 2 = 25 s</td><td>75 s</td><td>1.33</td></tr>
+<tr><td>5</td><td>50 s</td><td>50 / 5 = 10 s</td><td>60 s</td><td>1.67</td></tr>
+<tr><td>10</td><td>50 s</td><td>50 / 10 = 5 s</td><td>55 s</td><td>1.82</td></tr>
+<tr><td>unlimited</td><td>50 s</td><td>almost 0 s</td><td>50 s</td><td>2</td></tr>
 </tbody></table>
-<div class="verdict">Going from 1 to 10 cores only gives 1.82×; even infinitely many cores can't beat 2× because the 50 s serial part never shrinks.</div></div>
-<details class="explain"><summary>Explain simply: why doesn't the serial part get faster?</summary><div>
-<p>Four friends prepare a party. Blowing up 100 balloons (parallel part) can be shared: 4 friends finish 4× faster. But there is <b>one</b> oven, and the cake must bake for 50 minutes (serial part): more friends do not make the oven faster.</p>
-<p>Use the slide's 100 s program with 2 cores, step by step:</p>
-<div class="math-line">$$ \text{serial} = 50 \text{ s} \quad (\text{unchanged}) $$</div>
-<div class="math-line">$$ \text{parallel} = 50 \div 2 = 25 \text{ s} $$</div>
-<div class="math-line">$$ \text{total} = 50 + 25 = 75 \text{ s}, \qquad \text{speedup} = 100 \div 75 = 1.33 $$</div>
-<p>Doubling the cores did not halve the time, because only half of the program was helped.</p>
-<p><b>In exam words:</b> only the parallel portion shrinks with more processors; the sequential portion stays the same and limits the speedup.</p></div></details>
+<p>Look at the serial column: it never changes. In the picture below, watch the orange blocks. They stay the same size while the blue blocks shrink.</p>
+<figure class="fig"><svg viewBox="0 0 560 232" width="560" role="img" aria-label="Bars of execution time for 1, 2, 4 and unlimited cores. The serial part is 50 seconds in every bar, the parallel part shrinks from 50 to 25 to 12.5 to almost 0 seconds">
+<line x1="40" y1="190" x2="530" y2="190" class="s-line" stroke-width="1.5"/>
+<rect x="60" y="115" width="80" height="75" class="f-warn" opacity=".5"/><rect x="60" y="40" width="80" height="75" class="f-accent2" opacity=".5"/>
+<rect x="180" y="115" width="80" height="75" class="f-warn" opacity=".5"/><rect x="180" y="77.5" width="80" height="37.5" class="f-accent2" opacity=".5"/>
+<rect x="300" y="115" width="80" height="75" class="f-warn" opacity=".5"/><rect x="300" y="96" width="80" height="19" class="f-accent2" opacity=".5"/>
+<rect x="420" y="115" width="80" height="75" class="f-warn" opacity=".5"/><rect x="420" y="112" width="80" height="3" class="f-accent2"/>
+<g font-size="11" text-anchor="middle">
+<text x="100" y="156">serial 50 s</text><text x="220" y="156">serial 50 s</text><text x="340" y="156">serial 50 s</text><text x="460" y="156">serial 50 s</text>
+<text x="100" y="82">parallel 50 s</text><text x="220" y="100">parallel 25 s</text><text x="340" y="110">12.5 s</text>
+<text x="100" y="32" font-weight="700">100 s</text><text x="220" y="69" font-weight="700">75 s</text><text x="340" y="88" font-weight="700">62.5 s</text><text x="460" y="104" font-weight="700">about 50 s</text>
+<text x="100" y="207">1 core</text><text x="220" y="207">2 cores</text><text x="340" y="207">4 cores</text><text x="460" y="207">unlimited cores</text></g>
+<text x="285" y="227" text-anchor="middle" font-size="11" class="f-muted">height of a bar = running time</text>
+</svg><figcaption>The sequential portion does not go away and does not get smaller. It just gets more and more dominant.</figcaption></figure>
 
-
-<h3>Amdahl's law <span class="src">pp. 5–6</span></h3>
-<div class="callout key"><div class="callout-title">🔑 Definition</div><p>Amdahl's law is an expression to find the <b>maximum expected improvement</b> to an overall system when <b>only part of the system is improved</b>. In parallel computing it predicts the <b>theoretical maximum speedup</b> using multiple processors.</p></div>
-<p>Let $c$ be the fraction of the program that is <b>parallel</b> (as a fraction $a/b$ or a real number), $(1-c)$ the fraction that runs <b>sequentially</b>, and $p$ the number of processors. For a <b>fixed-size problem</b>, the expected overall speedup is:</p>
+<h3 data-was="Amdahl's law pp. 5–6">Amdahl's law: the same calculation as one formula <span class="src">pp. 5–6</span></h3>
+<p>You do not need the seconds to get the speedup. The <b>shares</b> are enough. Call the whole one-core time 1. In our program the parallel share is 0.5 and the serial share is 0.5. On 2 cores:</p>
+<div class="math-line">$$ \text{new time} = 0.5 + \frac{0.5}{2} = 0.75 \qquad \text{speedup} = \frac{1}{0.75} = 1.33 $$</div>
+<p>That is the same 1.33 as in the table. Now put letters in place of the numbers. $c$ is the share that is <b>parallel</b>, so the serial share is what is left, $1-c$. $p$ is the number of processors:</p>
 <div class="formula">$$S_p = \frac{1}{(1-c) + \dfrac{c}{p}}$$</div>
 <table class="symbols"><thead><tr><th>Symbol</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$S_p$</td><td>scalar ≥ 1</td><td>speedup with $p$ processors = (time on 1 processor) ÷ (time on $p$ processors)</td></tr>
-<tr><td>$c$</td><td>fraction 0–1</td><td><b>parallel</b> fraction of the single-processor run time</td></tr>
-<tr><td>$1-c$</td><td>fraction 0–1</td><td><b>serial (sequential)</b> fraction — cannot be split</td></tr>
-<tr><td>$p$</td><td>integer ≥ 1</td><td>number of processors / cores / threads</td></tr>
+<tr><td>$c$</td><td>between 0 and 1</td><td>The <b>parallel</b> fraction: the share of the one-core time that can be split. 95% is written 0.95; it can also be given as a fraction such as 4/5</td></tr>
+<tr><td>$1-c$</td><td>between 0 and 1</td><td>The <b>serial</b> fraction. It is not divided by anything</td></tr>
+<tr><td>$p$</td><td>whole number</td><td>Number of processors (cores)</td></tr>
+<tr><td>$S_p$</td><td>plain number, 1 or more</td><td>The speedup: how many times faster the program runs on $p$ processors</td></tr>
 </tbody></table>
-<details class="explain"><summary>Explain simply: where the formula comes from</summary><div>
-<p>Say the program takes 1 unit of time on one processor. The serial part takes $1-c$ no matter what. The parallel part takes $c$ on one processor, so with $p$ processors it takes $c$ divided by $p$. Add them to get the new time, then speedup is old time (1) divided by new time:</p>
-<div class="math-line">$$T_p = (1-c) + \frac{c}{p}, \qquad S_p = \frac{1}{T_p}$$</div>
-<p>Check with the slide example ($c = 0.5$, $p = 2$): new time $0.5 + 0.25 = 0.75$, speedup $1/0.75 = 1.33$ — the same as 100 s → 75 s.</p></div></details>
-<table class="compare"><thead><tr><th>Boundary case</th><th>Result</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>$p = 1$</td><td>$S = 1/((1-c)+c) = 1$</td><td>one processor: no speedup</td></tr>
-<tr><td>$c = 0$ (all serial)</td><td>$S = 1$</td><td>extra processors are useless</td></tr>
-<tr><td>$c = 1$ (all parallel)</td><td>$S = p$</td><td>perfect, linear speedup</td></tr>
-<tr><td>$p \to \infty$</td><td>$S = 1/(1-c)$</td><td>the serial fraction sets the ceiling</td></tr>
+<p>So the bottom of the formula is just the new time: serial part plus shrunken parallel part. The 1 on top is the old time.</p>
+<p>This is <b>Amdahl's law</b>. It gives the <b>maximum expected improvement to an overall system when only part of the system is improved</b>. In parallel computing it is used to predict the <b>theoretical maximum speedup</b> with multiple processors. It assumes a <b>fixed-size problem</b>: the problem size $n$ stays the same and only the number of processors changes.</p>
+<p>Two quick checks that the formula makes sense: if nothing is parallel ($c = 0$) the speedup is 1, so extra cores are useless. If everything is parallel ($c = 1$) the speedup is $p$, the perfect case.</p>
+
+<h3 data-was="The limit: infinitely many processors pp. 7–9">The best speedup you can ever get <span class="src">pp. 7–9</span></h3>
+<p>What if you had a supercomputer or a modern GPU with a huge number of processors? Then $c/p$ becomes almost 0, and only the serial part is left at the bottom:</p>
+<div class="formula">$$p \to \infty: \quad S_p = \frac{1}{1-c}$$</div>
+<p>In words: the maximum speedup is 1 divided by the serial fraction. ("1 divided by a number" is called its <b>reciprocal</b>, so the slides say: no more speedup than the <b>reciprocal of the serial fraction</b>.) The maximum speedup is <b>limited by the sequential part</b>.</p>
+<p>The slide's example is $c = 4/5$. The serial fraction is 1/5 = 0.2, so the maximum is 1 / 0.2 = <b>5 times</b>. The smaller the serial share, the higher this limit:</p>
+<table class="data"><thead><tr><th>Parallel $c$</th><th>Serial $1-c$</th><th>Maximum speedup</th></tr></thead><tbody>
+<tr><td>0.5</td><td>0.5</td><td>1 / 0.5 = 2</td></tr>
+<tr><td>0.8</td><td>0.2</td><td>1 / 0.2 = 5</td></tr>
+<tr><td>0.9</td><td>0.1</td><td>1 / 0.1 = 10</td></tr>
+<tr><td>0.95</td><td>0.05</td><td>1 / 0.05 = 20</td></tr>
 </tbody></table>
 
-<h3>The limit: infinitely many processors <span class="src">pp. 7–9</span></h3>
-<div class="formula">$$\lim_{p \to \infty} S_p = \frac{1}{1-c}$$</div>
-<ul>
-<li>As $p$ grows, $c/p \to 0$, so no matter how many processors we use, we cannot gain more speedup than the <b>reciprocal of the serial fraction</b>.</li>
-<li>Even on a machine with very many processors (a <b>super-computer</b> or a modern <b>GPU</b>), the maximum speedup is <b>limited by the sequential part</b>. Slide example: $c = 4/5$ → serial $1/5$ → maximum speedup <b>5×</b>.</li>
-<li>Amdahl's law is useful for algorithms that need to scale performance as a function of the <b>number of processors</b> while the <b>problem size n is fixed</b>.</li>
-</ul>
-<details class="explain"><summary>Explain simply: "the reciprocal of the serial fraction" with numbers</summary><div>
-<p>With endless processors the parallel part takes almost no time, so the run time is basically just the serial part. If the serial part is 1/5 of the original time, the program can become at most 5 times faster.</p>
-<table class="data"><thead><tr><th>Serial share $1-c$</th><th>Max speedup $1/(1-c)$</th></tr></thead><tbody>
-<tr><td>50% = 0.5</td><td>2</td></tr>
-<tr><td>20% = 0.2 (the slide's $c = 4/5$)</td><td>5</td></tr>
-<tr><td>10% = 0.1</td><td>10</td></tr>
-<tr><td>5% = 0.05</td><td>20</td></tr>
-<tr><td>1% = 0.01</td><td>100</td></tr>
-</tbody></table>
-<p>Check that "a million processors" doesn't help much for $c = 0.8$:</p>
-<div class="math-line">$$ S = \frac{1}{0.2 + 0.8 / 1000000} = \frac{1}{0.2000008} \approx 4.99998 $$</div>
-<p><b>In exam words:</b> as $p \to \infty$, $c/p \to 0$, so the speedup can never exceed $1/(1-c)$: the maximum speedup is <b>limited by the sequential part</b>.</p></div></details>
+<h3 data-was="Slide example: the 20-hour program pp. 11–12">Slide example: the 20-hour program <span class="src">pp. 11–12</span></h3>
+<p>A program needs 20 hours on a single thread. A one-hour portion cannot be parallelised. What is the best you can do?</p>
+<div class="worked"><div class="worked-title">🧮 Worked example</div>
+<ol class="steps">
+<li><b>Given:</b> total 20 h, serial part 1 h, so the parallel part is 19 h.</li>
+<li><b>Minimum time:</b> even if the 19 h shrink to almost nothing, the serial hour is still there. The execution time cannot be less than <b>1 hour</b>.</li>
+<li><b>Fractions:</b> $c = 19/20 = 0.95$, so $1-c = 0.05$.</li>
+<li><b>Maximum speedup:</b> <div class="math-line">$$ S = \frac{1}{1-c} = \frac{1}{0.05} = 20 $$</div></li>
+<li><b>Check with the times:</b> 20 h / 1 h = 20.</li>
+</ol>
+<div class="verdict">Answer: at least 1 hour, and at most 20 times faster than one thread.</div></div>
+<p>Getting close to that limit is expensive. With 19 threads the time is 1 + 19/19 = 2 h, a speedup of 10. With 1000 threads it is 1 + 0.019 = 1.019 h, a speedup of 19.6. That is about 50 times more threads for less than twice the speed. Getting less and less from each extra processor is called <b>diminishing returns</b>.</p>
 
-<figure class="fig"><svg viewBox="0 0 520 220" width="520" role="img" aria-label="Bars of execution time for 1, 2, 4 and infinite cores: the sequential portion stays the same size while the parallel portion shrinks">
-<text x="10" y="18" font-size="12" font-weight="700">A visual explanation of Amdahl's law (after slide p. 10)</text>
-<line x1="50" y1="190" x2="500" y2="190" class="s-line" stroke-width="1.5"/>
-<text x="20" y="110" font-size="10" transform="rotate(-90 20 110)">execution time</text>
-<rect x="70" y="40" width="70" height="60" class="f-warn" opacity=".45"/><rect x="70" y="100" width="70" height="90" class="f-accent2" opacity=".45"/>
-<rect x="170" y="85" width="70" height="60" class="f-warn" opacity=".45"/><rect x="170" y="145" width="70" height="45" class="f-accent2" opacity=".45"/>
-<rect x="270" y="107" width="70" height="60" class="f-warn" opacity=".45"/><rect x="270" y="167" width="70" height="23" class="f-accent2" opacity=".45"/>
-<rect x="400" y="128" width="70" height="60" class="f-warn" opacity=".45"/><rect x="400" y="188" width="70" height="2" class="f-accent2"/>
-<g font-size="10" text-anchor="middle"><text x="105" y="74">sequential</text><text x="105" y="150">parallel</text><text x="205" y="119">sequential</text><text x="205" y="171">parallel</text><text x="305" y="141">sequential</text><text x="435" y="162">sequential</text>
-<text x="105" y="205">1 core</text><text x="205" y="205">2</text><text x="305" y="205">4</text><text x="435" y="205">~∞</text></g>
-<text x="350" y="60" font-size="10" class="f-hot">The sequential portion doesn't go away</text><text x="350" y="74" font-size="10" class="f-hot">and doesn't get smaller: it just gets</text><text x="350" y="88" font-size="10" class="f-hot">more and more dominant.</text>
-</svg><figcaption>Adding cores only shrinks the parallel (blue) part; the sequential (orange) part becomes the whole run time.</figcaption></figure>
-
-<h3>Slide example: the 20-hour program <span class="src">pp. 11–12</span></h3>
-<div class="worked"><div class="worked-title">🧮 One hour that cannot be parallelised</div>
-<ol class="steps"><li><b>Given:</b> 20 hours on a single thread; <b>1 hour</b> cannot be parallelised; the other <b>19 hours</b> can.</li>
-<li><b>Minimum time:</b> even with unlimited threads the 1-hour part remains → execution time can <b>never be less than 1 hour</b>.</li>
-<li><b>Fractions:</b> $c = 19/20 = 0.95$, $1-c = 0.05$.</li>
-<li><b>Limit:</b> $S = 1/(1-c) = 1/0.05 = 20$ (assuming infinite processors). Equivalently 20 h ÷ 1 h.</li></ol>
-<div class="verdict">The theoretical speedup is limited to at most 20× the single-thread performance.</div></div>
-<details class="explain"><summary>Explain simply: watch the 20-hour program approach its limit</summary><div>
-<p>The 1 serial hour always stays; the 19 parallel hours are divided by the number of threads:</p>
-<table class="data"><thead><tr><th>Threads</th><th>Time</th><th>Speedup = 20 ÷ time</th></tr></thead><tbody>
-<tr><td>1</td><td>1 + 19 = 20 h</td><td>1</td></tr>
-<tr><td>19</td><td>1 + 19/19 = 2 h</td><td>10</td></tr>
-<tr><td>190</td><td>1 + 0.1 = 1.1 h</td><td>18.2</td></tr>
-<tr><td>1000</td><td>1 + 0.019 = 1.019 h</td><td>19.6</td></tr>
-<tr><td>∞</td><td>1 h</td><td>20</td></tr>
-</tbody></table>
-<p>Going from 19 to 1000 threads (50× more hardware) only takes the speedup from 10 to 19.6. That is "diminishing returns".</p>
-<p><b>In exam words:</b> the non-parallelisable hour sets a minimum execution time of 1 hour, so the speedup is limited to $1/(1-c) = 20$.</p></div></details>
-
-
-<h3>The graphs <span class="src">pp. 19–21</span></h3>
-<p><b>How to read the two graphs:</b> in the first, the x-axis is how much of the code is parallel and the y-axis is the best possible speedup with unlimited processors; the curve shoots up only near 100%. In the second, each curve is one parallel percentage; move right to add processors and see each curve go flat at its limit (1.33, 2, 10, 20). The x-axis there is a log scale: each step multiplies the processor count by 16.</p>
+<h3 data-was="The graphs pp. 19–21|Performance measures in this lecture p. 2">The two graphs on the slides <span class="src">pp. 19–21</span></h3>
+<p><b>Graph 1</b> shows the maximum speedup $1/(1-c)$ for every $c$. Read it from left to right: the line stays low for a long time and then shoots up near the end. Going from 0% to 50% parallel only takes you from 1 to 2, but going from 80% to 90% takes you from 5 to 10.</p>
 <figure class="fig"><svg viewBox="0 0 520 215" width="520" role="img" aria-label="Maximum speedup versus parallel portion of code from 0 to 90 percent, rising slowly then steeply to 10">
-<text x="10" y="16" font-size="12" font-weight="700">Max speedup vs parallel portion (p → ∞), as on slide p. 19</text>
+<text x="10" y="16" font-size="12" font-weight="700">Maximum speedup, unlimited processors (p. 19)</text>
 <line x1="60" y1="180" x2="470" y2="180" class="s-line" stroke-width="1.5"/><line x1="60" y1="180" x2="60" y2="25" class="s-line" stroke-width="1.5"/>
 <g font-size="9" text-anchor="middle"><text x="60" y="194">0%</text><text x="148" y="194">20%</text><text x="236" y="194">40%</text><text x="324" y="194">60%</text><text x="412" y="194">80%</text><text x="456" y="194">90%</text></g>
 <g font-size="9" text-anchor="end"><text x="54" y="168">1</text><text x="54" y="153">2</text><text x="54" y="108">5</text><text x="54" y="33">10</text></g>
 <polyline points="60,165.0 82,164.2 104,163.3 126,162.4 148,161.2 170,160.0 192,158.6 214,156.9 236,155.0 258,152.7 280,150.0 302,146.7 324,142.5 346,137.1 368,130.0 390,120.0 412,105.0 434,80.0 456,30.0" fill="none" class="s-accent" stroke-width="2.5"/>
 <text x="280" y="210" text-anchor="middle" font-size="10">parallel portion of code (c)</text>
-<text x="300" y="60" font-size="10">50% → 2×, 80% → 5×, 90% → 10×:</text><text x="300" y="74" font-size="10">the last few percent matter most</text>
-</svg><figcaption>$1/(1-c)$ grows slowly at first and explodes near 100%: making the code a bit more parallel helps most when it is already highly parallel.</figcaption></figure>
+<circle cx="280" cy="150" r="4" class="f-hot"/><text x="280" y="140" text-anchor="middle" font-size="11">50% → 2×</text><circle cx="412" cy="105" r="4" class="f-hot"/><text x="402" y="98" text-anchor="end" font-size="11">80% → 5×</text><circle cx="456" cy="30" r="4" class="f-hot"/><text x="446" y="34" text-anchor="end" font-size="11">90% → 10×</text>
+</svg><figcaption>Maximum speedup with unlimited processors, for each parallel portion.</figcaption></figure>
+<p><b>Graph 2</b> shows what happens as you add processors. Each curve is one program. Follow a curve to the right: it climbs, then goes flat at its own limit. (Each step on the bottom axis multiplies the number of processors by 16.)</p>
 <figure class="fig"><svg viewBox="0 0 560 240" width="560" role="img" aria-label="Speedup versus number of processors from 1 to 65536 for parallel portions 25, 50, 90 and 95 percent; curves flatten at 1.33, 2, 10 and 20">
 <text x="10" y="16" font-size="12" font-weight="700">Speedup vs number of processors (slide p. 20)</text>
 <line x1="60" y1="200" x2="515" y2="200" class="s-line" stroke-width="1.5"/><line x1="60" y1="200" x2="60" y2="30" class="s-line" stroke-width="1.5"/>
@@ -129,13 +89,22 @@
 <polyline points="60,192.0 88,189.3 116,187.2 144,185.8 172,184.9 200,184.5 228,184.2 256,184.1 284,184.1 312,184.0 340,184.0 368,184.0 396,184.0 424,184.0 452,184.0 480,184.0 508,184.0" fill="none" class="s-warn" stroke-width="2"/>
 <polyline points="60,192.0 88,185.5 116,175.4 144,162.4 172,148.8 200,137.6 228,129.9 256,125.3 284,122.7 312,121.4 340,120.7 368,120.4 396,120.2 424,120.1 452,120.0 480,120.0 508,120.0" fill="none" class="s-accent2" stroke-width="2"/>
 <polyline points="60,192.0 88,184.8 116,172.2 144,152.6 172,126.9 200,99.6 228,76.6 256,60.7 284,51.1 312,45.7 340,42.9 368,41.5 396,40.7 424,40.4 452,40.2 480,40.1 508,40.0" fill="none" class="s-hot" stroke-width="2"/>
-<g font-size="10"><text x="440" y="36" class="f-hot">95% → 20×</text><text x="440" y="114" class="f-accent2">90% → 10×</text><text x="440" y="178" class="f-warn">50% → 2×</text><text x="440" y="196" class="f-accent">25% → 1.33×</text></g>
-<text x="285" y="232" text-anchor="middle" font-size="10">number of processors (log scale)</text>
-</svg><figcaption>Every curve flattens at $1/(1-c)$: for 95% parallel code, thousands of processors still give under 20×.</figcaption></figure>
+<g font-size="10"><text x="440" y="36" class="f-hot">95% → 20×</text><text x="440" y="114" class="f-accent2">90% → 10×</text><text x="440" y="178" class="f-warn">50% → 2×</text><text x="350" y="178" class="f-accent">25% → 1.33×</text></g>
+<text x="285" y="232" text-anchor="middle" font-size="10">number of processors</text>
+</svg><figcaption>Every curve flattens at $1/(1-c)$. For 95% parallel code even thousands of processors stay under 20.</figcaption></figure>
+<p>(On the slide, the 25% and 50% curves are drawn a little too high, at about 2 and 4. The formula gives 1.33 and 2.)</p>
+<p>The 95% curve is behind the slide's "famous" quote: you can spend a lifetime getting 95% of your code to be parallel, and never achieve better than <b>20x</b> speedup, no matter how many processors you throw at it.</p>
+<p>Move the numbers yourself:</p>
 <div class="lab" data-lab="amdahlCurve"></div>
-<div class="callout note"><div class="callout-title">📝 The "famous" quote <span class="src">p. 21</span></div><p>You can spend a lifetime getting <b>95%</b> of your code to be parallel, and never achieve better than <b>20×</b> speedup no matter how many processors you throw at it ($1/0.05 = 20$).</p></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Plugging the <b>serial</b> fraction in as $c$. In the slides' formula $c$ is the <b>parallel</b> fraction; serial = $1-c$.</li>
-<li>Dividing the serial part by $p$ too. Only $c$ is divided by $p$.</li>
-<li>Thinking more processors always help: beyond a point the curve is flat (diminishing returns).</li>
+<p>Amdahl's law is the first of the performance measures in this lecture. The others are work and span (11.3), and performance per watt and memory bandwidth (11.4). <span class="src">p. 2</span></p>
+
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li><b>Definition:</b> Amdahl's law finds the maximum expected improvement to an overall system when only part of it is improved. It predicts the theoretical maximum speedup using multiple processors, for a fixed problem size.</li>
+<li><b>Formula:</b> $S_p = 1 / ((1-c) + c/p)$ with $c$ = parallel fraction. With unlimited processors: $1/(1-c)$.</li>
+<li><b>Why diminishing returns?</b> Only the parallel part is divided by $p$. The serial part never shrinks, so it takes up more and more of the running time.</li>
+</ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>$c$ is the <b>parallel</b> fraction. If the question gives the serial percentage, subtract it from 1 first.</li>
+<li>Only $c$ is divided by $p$. Never divide the serial part.</li>
+<li>Doubling the cores does <b>not</b> halve the time, unless the whole program is parallel.</li>
 </ul></div>

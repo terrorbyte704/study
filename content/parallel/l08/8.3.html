@@ -1,137 +1,110 @@
-<h3>Third solution: the reduction clause <span class="src">p. 10</span></h3>
-<pre><code class="language-c">#pragma omp parallel for reduction(operator:variable)
-for (i = 0; i &lt; N; i++) {
-    // code involving variable with reduction
-}</code></pre>
-<ul>
-<li>Lets threads do <b>local computations</b> on a shared variable and <b>combine the results at the end</b>, ensuring race-free execution. Common for summation, multiplication, min/max.</li>
-<li>Applies a specified <b>operator</b> (e.g. <code>+</code>, <code>*</code>, <code>min</code>, <code>max</code>) to a shared variable, creating a <b>private copy for each thread</b>. At the end of the parallel region, all private copies are <b>combined into a single result</b>.</li>
-<li><b>Highly efficient</b> for operations that can be split across threads (like summing large arrays) because it <b>avoids atomic or critical sections</b>; overhead is minimal since threads work independently.</li>
-<li><b>Best for parallel reductions</b> (sum of an array, product, max or min) where a shared variable is updated incrementally.</li>
-</ul>
-<dl class="defs">
-<dt>Reduction</dt><dd>"Reduce" many values to one value (many numbers → one sum, one product, one maximum).</dd>
-<dt>Private copy</dt><dd>A thread's own personal version of the variable; no other thread can see or change it.</dd>
-<dt>Operator</dt><dd>The rule used to combine the copies: <code>+</code> adds them, <code>*</code> multiplies them, <code>max</code> keeps the largest…</dd>
-</dl>
-<table class="compare"><thead><tr><th>Operator group</th><th>Supported operators (slide list)</th></tr></thead><tbody>
-<tr><td>Arithmetic</td><td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></td></tr>
-<tr><td>Logical</td><td><code>&amp;&amp;</code>, <code>||</code></td></tr>
-<tr><td>Min/Max</td><td><code>min</code>, <code>max</code></td></tr>
+<h3 data-was="Third solution: the reduction clause p. 10">Third solution: everybody adds into their own copy <span class="src">p. 10</span></h3>
+<p>Critical and atomic are slow for Pi because all threads fight for one variable, a million times. So change the plan: each thread adds into <b>its own private copy</b>, and the copies are added together <b>once</b>, at the end.</p>
+<p>Take the small Pi example from 8.1, with 4 rectangles, on 2 threads:</p>
+<table class="data"><thead><tr><th>Step</th><th>Thread 0 (i = 0, 1)</th><th>Thread 1 (i = 2, 3)</th></tr></thead><tbody>
+<tr><td>start of its own <code>pi</code></td><td>0</td><td>0</td></tr>
+<tr><td>first height</td><td>+ 3.938462</td><td>+ 2.876404</td></tr>
+<tr><td>second height</td><td>+ 3.506849 = <b>7.445311</b></td><td>+ 2.265487 = <b>5.141891</b></td></tr>
+<tr><td>end of the loop</td><td colspan="2">the real <code>pi</code> = 7.445311 + 5.141891 = <b>12.587202</b></td></tr>
 </tbody></table>
+<p>12.587202 is the same sum as in the serial program. Nobody waited for anybody during the loop, because nobody touched a shared variable. You get all this with one <b>clause</b> (an extra word on the pragma):</p>
 <pre><code class="language-c">double sum = 0.0;
 #pragma omp parallel for reduction(+:sum)
 for (i = 0; i &lt; N; i++) {
-    sum += array[i];    // each thread adds into its PRIVATE sum; copies combined at the end
+    sum += array[i];    // goes into this thread's own sum
 }</code></pre>
-<figure class="fig"><svg viewBox="0 0 420 216" width="420" role="img" aria-label="Reduction: each thread has a private partial sum, then the partial sums are combined into the shared variable once at the end"><defs><marker id="p83red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs><text x="210" y="16" text-anchor="middle" font-size="11" class="t-muted">no locking: each thread updates only its own copy</text><rect x="6" y="30" width="128" height="42" rx="6" class="f-card"/><rect x="6" y="30" width="128" height="42" rx="6" class="f-accent" opacity=".3"/><rect x="6" y="30" width="128" height="42" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="70" y="48" text-anchor="middle" font-size="12" font-weight="600">T0: a[0..249]</text><text x="70" y="64" text-anchor="middle" font-size="11" class="t-muted">private sum0</text><rect x="146" y="30" width="128" height="42" rx="6" class="f-card"/><rect x="146" y="30" width="128" height="42" rx="6" class="f-accent" opacity=".3"/><rect x="146" y="30" width="128" height="42" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="210" y="48" text-anchor="middle" font-size="12" font-weight="600">T1: a[250..499]</text><text x="210" y="64" text-anchor="middle" font-size="11" class="t-muted">private sum1</text><rect x="286" y="30" width="128" height="42" rx="6" class="f-card"/><rect x="286" y="30" width="128" height="42" rx="6" class="f-accent" opacity=".3"/><rect x="286" y="30" width="128" height="42" rx="6" fill="none" class="s-accent" stroke-width="2"/><text x="350" y="48" text-anchor="middle" font-size="12" font-weight="600">T2: a[500..749] …</text><text x="350" y="64" text-anchor="middle" font-size="11" class="t-muted">private sum2</text><line x1="70" y1="72" x2="170" y2="137" class="s-accent2" stroke-width="2" marker-end="url(#p83red)"/><line x1="210" y1="72" x2="210" y2="137" class="s-accent2" stroke-width="2" marker-end="url(#p83red)"/><line x1="350" y1="72" x2="250" y2="137" class="s-accent2" stroke-width="2" marker-end="url(#p83red)"/><rect x="110" y="140" width="200" height="44" rx="6" class="f-card"/><rect x="110" y="140" width="200" height="44" rx="6" class="f-accent2" opacity=".3"/><rect x="110" y="140" width="200" height="44" rx="6" fill="none" class="s-accent2" stroke-width="2"/><text x="210" y="158" text-anchor="middle" font-size="12" font-weight="700">combine once at the end</text><text x="210" y="175" text-anchor="middle" font-size="11">sum = sum0 + sum1 + sum2 + …</text><text x="210" y="206" text-anchor="middle" font-size="11" class="t-muted">only T combine steps instead of N locked updates</text></svg><figcaption>Reduction replaces a million synchronized updates with private partial results plus one final combination (p. 10).</figcaption></figure>
-<details class="explain"><summary>Explain simply: why reduction is so fast</summary><div>
-<p>Four cashiers count coins. With critical/atomic they all drop each coin into ONE jar, taking turns, coin by coin. With reduction each cashier counts their own pile into their own jar, and at closing time the four jar totals are added once. Same total, almost no waiting.</p></div></details>
+<p>The general form is <code>reduction(operator:variable)</code>. The <b>operator</b> says how to combine the copies: <code>+</code> adds them, <code>max</code> keeps the largest one, and so on. The name comes from <b>reducing</b> many values to one.</p>
+<figure class="fig"><svg viewBox="0 0 460 200" width="460" role="img" aria-label="Each thread has its own private sum; the private sums are combined into the real sum once at the end"><defs><marker id="p83red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" class="f-muted"/></marker></defs><text x="230" y="16" text-anchor="middle" font-size="12" font-weight="700">during the loop: no waiting</text>
+<rect x="16" y="28" width="130" height="42" rx="6" class="f-accent" opacity=".35"/><text x="81" y="46" text-anchor="middle" font-size="12">Thread 0</text><text x="81" y="62" text-anchor="middle" font-size="11">own sum: sum0</text>
+<rect x="165" y="28" width="130" height="42" rx="6" class="f-accent" opacity=".35"/><text x="230" y="46" text-anchor="middle" font-size="12">Thread 1</text><text x="230" y="62" text-anchor="middle" font-size="11">own sum: sum1</text>
+<rect x="314" y="28" width="130" height="42" rx="6" class="f-accent" opacity=".35"/><text x="379" y="46" text-anchor="middle" font-size="12">Thread 2</text><text x="379" y="62" text-anchor="middle" font-size="11">own sum: sum2</text>
+<line x1="81" y1="70" x2="185" y2="128" class="s-accent2" stroke-width="2" marker-end="url(#p83red)"/><line x1="230" y1="70" x2="230" y2="128" class="s-accent2" stroke-width="2" marker-end="url(#p83red)"/><line x1="379" y1="70" x2="275" y2="128" class="s-accent2" stroke-width="2" marker-end="url(#p83red)"/>
+<rect x="100" y="132" width="260" height="46" rx="6" class="f-accent2" opacity=".35"/><text x="230" y="151" text-anchor="middle" font-size="12" font-weight="700">at the end: combine once</text><text x="230" y="169" text-anchor="middle" font-size="12">sum = sum0 + sum1 + sum2</text></svg><figcaption>With 3 threads there are 3 additions to the shared variable at the end, instead of one per iteration.</figcaption></figure>
+<p>In the slide's words, reduction creates <b>a private copy for each thread</b>, and <b>at the end of the parallel region all the private copies are combined into a single result</b>.</p>
+<ul>
+<li>It is <b>highly efficient</b>: it avoids the need for atomic or critical sections, and the overhead is minimal because the threads work independently most of the time.</li>
+<li><b>Best for</b> loops where a shared variable is updated step by step: the sum of an array, a product, the maximum or the minimum.</li>
+<li><b>Supported operators</b> (slide list): arithmetic <code>+</code> <code>-</code> <code>*</code> <code>/</code>, logical <code>&amp;&amp;</code> <code>||</code>, and <code>min</code> <code>max</code>. (Know this list for the exam. If you try <code>/</code> yourself, gcc does not accept it.)</li>
+</ul>
 
-<h3>Reduction applied to Pi <span class="src">p. 11</span></h3>
-<pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi)   // x private, pi reduced with +
+<h3 data-was="Reduction applied to Pi p. 11">Reduction in the Pi program <span class="src">p. 11</span></h3>
+<pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi)
 for (i = 0; i &lt; num_steps; i++) {
     x = (i + 0.5) * step;
-    pi += 4.0 / (1.0 + x * x);           // no race: each thread adds into its own pi
+    pi += 4.0 / (1.0 + x * x);     // no race: each thread has its own pi
 }
-pi *= step;                              // after the loop pi holds the combined sum</code></pre>
-<p><b>Output:</b> <code>Pi = 3.141592653589871</code> (correct), time <b>0.003733 s</b>: more than 100× faster than critical and about 15× faster than atomic.</p>
-<details class="explain"><summary>Explain simply: trace reduction(+:pi) with 2 threads and N = 4</summary><div>
-<p>Each thread gets its own private <code>pi</code> that starts at 0 (the starting value for <code>+</code>). It adds only its own strips. Nobody waits for anybody. At the end, OpenMP adds the private totals into the real <code>pi</code> once.</p>
-<pre><code>T0 (i = 0, 1):  my_pi = 0 + 3.938462 + 3.506849 = 7.445311
-T1 (i = 2, 3):  my_pi = 0 + 2.876404 + 2.265487 = 5.141891
-end of loop:    pi = 0 + 7.445311 + 5.141891 = 12.587202
-pi *= step:     pi = 12.587202 * 0.25 = 3.146801</code></pre>
-<p>Same answer as the serial trace in 8.1, but instead of 4 protected updates on one shared variable there are only 2 combine steps at the end. With a million iterations: a million locked updates (critical/atomic) vs. a handful of combine steps (reduction).</p>
-<p><b>In exam words:</b> reduction creates a <b>private copy for each thread</b>, threads work independently, and the copies are <b>combined into a single result</b> at the end of the region, avoiding atomic or critical sections.</p></div></details>
+pi *= step;                        // here pi holds the combined sum</code></pre>
+<p><b>Output:</b> <code>Pi = 3.141592653589871</code> in <b>0.003733 s</b>. Correct, about 119 times faster than critical and about 15 times faster than atomic. <code>x</code> still needs <code>private(x)</code>: it is a temporary value, not something to add up.</p>
 
+<h3 data-was="Requesting a number of threads: num_threads(n) pp. 12–13|Reduction + num_threads(2) on Pi p. 14">Choosing the number of threads <span class="src">pp. 12–14</span></h3>
+<p>The slides then try the same loop with only 2 threads. There are two ways to ask for a number of threads:</p>
+<pre><code class="language-c">omp_set_num_threads(4);                 // a function: for the regions that follow
 
-<h3>Requesting a number of threads: <code>num_threads(n)</code> <span class="src">pp. 12–13</span></h3>
-<div class="grid two">
-<div class="tile"><h4>Two ways to request threads</h4><pre><code class="language-c">omp_set_num_threads(n);    // n = threads you want
-
-#pragma omp parallel num_threads(2)
+#pragma omp parallel num_threads(2)     // a clause: for this region only
 {
     // thread-specific work
-}</code></pre></div>
-<div class="tile"><h4>Rules from the slide</h4><ul>
-<li>You can request a specific number of threads directly in the parallel directive.</li>
-<li>Be aware of how many you <b>request</b> versus what you actually <b>receive</b>; implementations vary.</li>
-<li>Use <code>omp_get_num_threads()</code> <b>within the parallel region</b> to find the actual number created.</li>
-<li>Once a team is established, its size <b>will not decrease</b> during the region; it <b>may increase</b> if the implementation allows dynamic thread creation (depends on system load and resources).</li>
-<li>An implementation may allocate <b>fewer threads than requested</b>: with <code>num_threads(2)</code> you may get less.</li></ul></div>
-</div>
+}</code></pre>
+<p>Both are only a <b>request</b>. You may ask for 4 threads and get 3. So count them inside the region, as the slide's example does:</p>
 <pre><code class="language-c">double A[1000];
-omp_set_num_threads(4);                  // runtime function to REQUEST a number of threads
+omp_set_num_threads(4);                  // request 4
 #pragma omp parallel
-{                                        // each thread executes a copy of this block
-    int ID = omp_get_thread_num();       // my thread number 0 .. nthrds-1
-    int nthrds = omp_get_num_threads();  // runtime function returning the ACTUAL team size
-    pooh(ID, A);                         // each thread calls pooh(ID, A) for ID = 0 to nthrds-1
+{                                        // every thread runs its own copy of this block
+    int ID = omp_get_thread_num();       // which thread am I? 0, 1, 2, ...
+    int nthrds = omp_get_num_threads();  // how many threads are really here?
+    pooh(ID, A);                         // called once by each thread
 }</code></pre>
-<details class="explain"><summary>Explain simply: "requested" vs "received" threads</summary><div>
-<p>Asking for threads is like ordering 4 taxis at a busy airport: you <b>request</b> 4, but the company may only send 3. You find out how many really came by counting them once you are outside, not by reading your order.</p>
-<p>If the code above asks for 4 threads and the system gives all 4, the block runs 4 times at once:</p>
-<pre><code>thread 0: ID = 0, nthrds = 4 → pooh(0, A)
-thread 1: ID = 1, nthrds = 4 → pooh(1, A)
-thread 2: ID = 2, nthrds = 4 → pooh(2, A)
-thread 3: ID = 3, nthrds = 4 → pooh(3, A)</code></pre>
-<p>If only 3 were given, there would be 3 lines with ID 0, 1, 2 and <code>nthrds = 3</code>. That is why the slide says to call <code>omp_get_num_threads()</code> <b>inside</b> the parallel region.</p>
-<p><b>In exam words:</b> <code>omp_set_num_threads(n)</code> and <code>num_threads(n)</code> only <b>request</b> threads; the implementation may allocate fewer; the team size does not decrease during the region.</p></div></details>
-<h3>Reduction + num_threads(2) on Pi <span class="src">p. 14</span></h3>
-<pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi) num_threads(2)
-for (i = 0; i &lt; num_steps; i++) {
-    x = (i + 0.5) * step;
-    pi += 4.0 / (1.0 + x * x);           // no race condition with reduction
-}</code></pre>
-<p><b>Output:</b> <code>Pi = 3.141592653589899</code>, time <b>0.002192 s</b>: the only version faster than serial (0.002883 s) on the slide's run. Runnable code: <a href="https://onlinegdb.com/gXVK2rnZ4">https://onlinegdb.com/gXVK2rnZ4</a></p>
+<p>If all 4 threads were created, the calls are <code>pooh(0,A)</code>, <code>pooh(1,A)</code>, <code>pooh(2,A)</code> and <code>pooh(3,A)</code>, in any order. In general <code>ID</code> goes from 0 to <code>nthrds-1</code>.</p>
+<ul>
+<li>An implementation may give <b>fewer threads than requested</b>. Even with <code>num_threads(2)</code> you may get less.</li>
+<li>Use <code>omp_get_num_threads()</code> <b>within the parallel region</b> to find the actual number.</li>
+<li>Once the team exists, its size <b>will not decrease</b> during the region. It <b>may increase</b> if the implementation allows dynamic thread creation; this can depend on the system load and the available resources.</li>
+</ul>
+<p>For Pi, the slides add the clause to the reduction version:</p>
+<pre><code class="language-c">#pragma omp parallel for private(x) reduction(+:pi) num_threads(2)</code></pre>
+<p><b>Output:</b> <code>Pi = 3.141592653589899</code> in <b>0.002192 s</b>. Runnable code: <a href="https://onlinegdb.com/gXVK2rnZ4">https://onlinegdb.com/gXVK2rnZ4</a></p>
 
-<h3>Results and the three fixes side by side <span class="src">pp. 3–15</span></h3>
+<h3 data-was="Results and the three fixes side by side pp. 3–15">All results together <span class="src">pp. 3–15</span></h3>
 <table class="data"><thead><tr><th>Version</th><th>Pi printed</th><th>Time (s)</th><th>Correct?</th></tr></thead><tbody>
 <tr><td>Serial</td><td>3.141592653589764</td><td>0.002883</td><td>yes</td></tr>
-<tr><td>parallel for (race)</td><td>0.901646994934745</td><td>0.014863</td><td><b>no</b></td></tr>
-<tr><td>critical</td><td>3.141592653589874</td><td>0.443859</td><td>yes (slowest)</td></tr>
+<tr><td>parallel for, no protection</td><td>0.901646994934745</td><td>0.014863</td><td><b>no</b></td></tr>
+<tr><td>critical</td><td>3.141592653589874</td><td>0.443859</td><td>yes, slowest</td></tr>
 <tr><td>atomic</td><td>3.141592653589860</td><td>0.054652</td><td>yes</td></tr>
 <tr><td>reduction</td><td>3.141592653589871</td><td>0.003733</td><td>yes</td></tr>
-<tr><td>reduction + num_threads(2)</td><td>3.141592653589899</td><td>0.002192</td><td>yes (fastest)</td></tr>
+<tr><td>reduction, 2 threads</td><td>3.141592653589899</td><td>0.002192</td><td>yes, fastest</td></tr>
 </tbody></table>
-<p>The last digits differ slightly between correct versions because floating-point additions are done in a different order; all are correct to about 13 digits.</p>
-<details class="explain"><summary>Explain simply: how to read this timing table</summary><div>
-<p>Read each row as one experiment on the same machine: the code, what it printed, how long it took. First check the "Correct?" column (the race version is useless however fast it is). Then compare times by dividing:</p>
-<div class="math-line">$$ \text{critical} \div \text{reduction} = 0.443859 \div 0.003733 \approx 119 $$</div>
-<div class="math-line">$$ \text{atomic} \div \text{reduction} = 0.054652 \div 0.003733 \approx 15 $$</div>
-<p>Notice that only "reduction + num_threads(2)" beats serial. The whole loop takes about 3 thousandths of a second, so the fixed cost of organising threads is large compared with the work; in Exercise 1 (8.4) the same effect is noted for small loops.</p>
-<p><b>In exam words:</b> correct fixes ranked fastest → slowest: <b>reduction → atomic → critical</b>.</p></div></details>
-
-<figure class="fig"><svg viewBox="0 0 620 200" width="620" role="img" aria-label="Bar chart of Pi timings: critical 0.444 s far longest, atomic 0.055 s, race 0.015 s, reduction 0.0037 s, serial 0.0029 s, reduction with 2 threads 0.0022 s">
+<p>The same times as bars. Critical is so slow that the others almost disappear:</p>
+<figure class="fig"><svg viewBox="0 0 640 168" width="640" role="img" aria-label="Bar chart of the Pi timings: critical 0.444 s, atomic 0.0547 s, no protection 0.0149 s, reduction 0.0037 s, serial 0.0029 s, reduction with 2 threads 0.0022 s">
 <g font-size="11">
-<text x="130" y="28" text-anchor="end">critical</text><rect x="140" y="16" width="440" height="16" class="f-hot" opacity=".85"/><text x="575" y="28" text-anchor="end" font-weight="700">0.444</text>
-<text x="130" y="54" text-anchor="end">atomic</text><rect x="140" y="42" width="54" height="16" class="f-warn" opacity=".85"/><text x="200" y="54">0.0547</text>
-<text x="130" y="80" text-anchor="end">race (wrong)</text><rect x="140" y="68" width="15" height="16" class="f-muted" opacity=".7"/><text x="160" y="80">0.0149</text>
-<text x="130" y="106" text-anchor="end">reduction</text><rect x="140" y="94" width="4" height="16" class="f-accent" opacity=".85"/><text x="150" y="106">0.0037</text>
-<text x="130" y="132" text-anchor="end">serial</text><rect x="140" y="120" width="3" height="16" class="f-accent2" opacity=".85"/><text x="150" y="132">0.0029</text>
-<text x="130" y="158" text-anchor="end">reduction, 2 thr</text><rect x="140" y="146" width="2" height="16" class="f-accent" opacity=".85"/><text x="150" y="158">0.0022</text>
-<text x="140" y="188">time in seconds (bar length to scale)</text>
-</g></svg><figcaption>Critical is by far the slowest; reduction is the fastest correct fix (slide timings, pp. 3–14).</figcaption></figure>
-<p><b>Reduction vs. Atomic vs. Critical</b> (p. 15): the same loop protected three ways:</p>
-<table class="compare"><thead><tr><th>#</th><th>Directive on the <code>sum += f;</code> loop</th><th>Slide label</th></tr></thead><tbody>
-<tr><td>1</td><td><code>#pragma omp parallel for shared(dx) reduction(+:sum)</code></td><td>Reduction</td></tr>
-<tr><td>2</td><td><code>#pragma omp atomic</code> before <code>sum += f;</code></td><td>Uses a <b>built-in hardware instruction</b></td></tr>
-<tr><td>3</td><td><code>#pragma omp critical</code> before <code>sum += f;</code></td><td><b>Disables the scheduler interrupts</b> during the critical section</td></tr>
-</tbody></table>
-<details class="explain"><summary>Explain simply: "built-in hardware instruction" and "disables the scheduler interrupts"</summary><div>
-<p><b>Built-in hardware instruction (atomic):</b> the processor has a ready-made instruction that does "read, add, write back" in one unbreakable go, like a vending machine that takes your coin and gives the drink in one motion; nobody can squeeze in between.</p>
-<p><b>Disables the scheduler interrupts (critical):</b> normally the operating system can pause a thread at any moment to let another one run. Inside the critical section, that pausing is switched off, like hanging a "do not disturb" sign until you leave. That is heavier machinery, which is why critical costs more.</p>
-<p><b>In exam words:</b> reduction = private partial sums; atomic = built-in hardware instruction; critical = disables the scheduler interrupts during the critical section.</p></div></details>
+<text x="145" y="22" text-anchor="end">critical</text><rect x="155" y="10" width="420" height="16" class="f-hot" opacity=".7"/><text x="582" y="22">0.444 s</text>
+<text x="145" y="48" text-anchor="end">atomic</text><rect x="155" y="36" width="52" height="16" class="f-warn" opacity=".7"/><text x="214" y="48">0.0547 s</text>
+<text x="145" y="74" text-anchor="end">no protection (wrong)</text><rect x="155" y="62" width="14" height="16" class="f-muted" opacity=".7"/><text x="176" y="74">0.0149 s</text>
+<text x="145" y="100" text-anchor="end">reduction</text><rect x="155" y="88" width="4" height="16" class="f-accent" opacity=".85"/><text x="166" y="100">0.0037 s</text>
+<text x="145" y="126" text-anchor="end">serial</text><rect x="155" y="114" width="3" height="16" class="f-accent2" opacity=".85"/><text x="166" y="126">0.0029 s</text>
+<text x="145" y="152" text-anchor="end">reduction, 2 threads</text><rect x="155" y="140" width="2" height="16" class="f-accent" opacity=".85"/><text x="166" y="152">0.0022 s</text>
+</g></svg><figcaption>Bar length = time for one million rectangles (slide timings).</figcaption></figure>
+<ul>
+<li>Ranking of the three fixes, fastest to slowest: <b>reduction, atomic, critical</b>.</li>
+<li>Only "reduction, 2 threads" beats the serial program. The whole loop takes about 3 thousandths of a second, so just starting and organising threads is a large part of the time.</li>
+<li>The last digits differ because the versions add the numbers in a different order, and the computer rounds after every addition. All of them are correct.</li>
+</ul>
+<p>Slide 15 shows the three fixes once more, on this loop:</p>
 <pre><code class="language-c">#pragma omp parallel for shared(dx) reduction(+:sum)
 for (int i = 0; i &lt; numSubdivisions; i++) {
-    double x = A + dx * (float) i;       // declared inside → private
+    double x = A + dx * (float) i;       // declared inside the loop: private
     double f = Function(x);              // private
-    sum += f;                            // reduced: private partial sums
+    sum += f;                            // the only shared update
 }</code></pre>
+<table class="compare"><thead><tr><th></th><th>How <code>sum += f;</code> is protected</th><th>Slide label</th></tr></thead><tbody>
+<tr><td>1</td><td>the clause <code>reduction(+:sum)</code>, as above</td><td>Reduction</td></tr>
+<tr><td>2</td><td>no clause, but <code>#pragma omp atomic</code> before <code>sum += f;</code></td><td><b>Uses a built-in hardware instruction</b></td></tr>
+<tr><td>3</td><td>no clause, but <code>#pragma omp critical</code> before <code>sum += f;</code></td><td><b>Disables the scheduler interrupts during the critical section</b></td></tr>
+</tbody></table>
+<p>The <b>scheduler</b> is the part of the operating system that can pause one thread to let another run. Label 3 says that this pausing is switched off while a thread is inside the critical section. Now step through all three on two threads:</p>
 <div class="lab" data-lab="raceStepper"></div>
-<div class="callout exam"><div class="callout-title">🔥 Exam focus</div><p>Ranking questions are common: <b>fastest → slowest</b> correct fix = <b>reduction → atomic → critical</b>. Also: "reduction creates a private copy per thread and combines them at the end", "with num_threads(2) you may get fewer threads", "use <code>omp_get_num_threads()</code> inside the region to know the actual count".</p></div>
-<div class="callout warn"><div class="callout-title">⚠️ Common mistakes</div><ul>
-<li>Writing <code>reduction(sum:+)</code>. The order is <b>operator : variable</b>, e.g. <code>reduction(+:pi)</code>.</li>
-<li>Assuming <code>num_threads(n)</code> guarantees exactly n threads. It is a request.</li>
-<li>Assuming the team can shrink mid-region. It cannot decrease; it may only increase if the implementation allows.</li></ul></div>
+<div class="callout exam"><div class="callout-title">🔥 What to write in the exam</div><ul>
+<li>Reduction: <b>a private copy for each thread, combined into a single result at the end of the region</b>. It avoids atomic and critical sections, so the overhead is minimal.</li>
+<li>Fastest to slowest: <b>reduction, atomic, critical</b>.</li>
+<li><code>num_threads(n)</code> is a request. Check with <code>omp_get_num_threads()</code> inside the region.</li></ul></div>
+<div class="callout warn"><div class="callout-title">⚠️ Easy to mix up</div><ul>
+<li>The operator comes first: <code>reduction(+:sum)</code>, not <code>reduction(sum:+)</code>.</li>
+<li><code>omp_get_thread_num()</code> = <b>my</b> number. <code>omp_get_num_threads()</code> = <b>how many</b> threads.</li></ul></div>
