@@ -123,9 +123,8 @@ def verify_lecture(sid, lec, src_dir, katex_jobs):
     if not subs: E.append("no sublessons")
     if len(ids) != len(set(ids)): E.append("duplicate sublesson ids")
     for s in subs:
-        for k in ("id", "title", "tier"):
+        for k in ("id", "title"):
             if not s.get(k): E.append(f"sublesson missing {k}: {s}")
-        if s.get("tier") not in ("A", "B", "C"): E.append(f"{s.get('id')}: tier must be A/B/C")
         f = os.path.join(d, s.get("file", f"{s.get('id')}.html"))
         if not os.path.exists(f): E.append(f"{s.get('id')}: missing file {os.path.basename(f)}")
     # coverage

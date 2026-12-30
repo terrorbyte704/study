@@ -138,7 +138,7 @@ def build_lecture(sid, lec):
     for s in L["sublessons"]:
         html = read(os.path.join(d, s.get("file", s["id"] + ".html")))
         html = re.sub(r'(src|href)="img/', lambda m: f'{m.group(1)}="{img_base}', html)
-        subs.append({"id": s["id"], "title": s["title"], "tier": s["tier"], "pages": s.get("pages", []), "html": html.strip()})
+        subs.append({"id": s["id"], "title": s["title"], "pages": s.get("pages", []), "html": html.strip()})
     cards = parse_cards(os.path.join(d, "cards.txt")) if os.path.exists(os.path.join(d, "cards.txt")) else []
     cheat = read(os.path.join(d, "cheatsheet.html")).strip() if os.path.exists(os.path.join(d, "cheatsheet.html")) else ""
     cheat = re.sub(r'src="img/', f'src="{img_base}', cheat)
@@ -163,7 +163,7 @@ def build_lecture(sid, lec):
     os.makedirs(out, exist_ok=True)
     atomic_write(os.path.join(out, lec["id"] + ".js"), js)
     return {"built": True, "v": hashlib.sha1(js.encode()).hexdigest()[:8], "title": data["title"],
-            "subs": [{"id": s["id"], "title": s["title"], "tier": s["tier"]} for s in subs],
+            "subs": [{"id": s["id"], "title": s["title"]} for s in subs],
             "cards": [c["id"] for c in cards], "qs": len(questions), "rv": bool(review)}
 
 

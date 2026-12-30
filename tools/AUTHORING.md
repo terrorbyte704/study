@@ -10,6 +10,7 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
 - **Per-subsection questions are required:** Every lecture MUST include `questions.txt` with questions mapped to every sub-lesson (`sub=<id>`) so each sub-lesson has a Concept Check and the lecture has a full Mastery Exam + Final Exam Simulator pool.
 - **Teach in the main text, example first (this replaces the old "add many Explain simply boxes" rule):** every sub-lesson is ONE explanation from top to bottom. Start with a small concrete situation (real numbers, a few lines of code), explain what happened, then name it, then give the slide's formal wording. Explain each technical word in plain words the first time it appears. Say each thing once. The main text must make sense without opening any box and stay short. Every section with a confusing idea also gets a collapsed `<details class="explain">` box ("Explain simply: ..."), usually 3-6 per sub-lesson, that explains it in a DIFFERENT way (everyday example, tiny numbers, slower trace). Students skip the box when they already understand, so never repeat the main text in it and never hide slide facts there. Comparison tables come after both things are understood. End with "🔥 What to write in the exam". Model: `content/parallel/l04/4.5.html`.
 - **Links between sub-lessons are automatic** (`xrefs` in `assets/app.js`): write "in 5.4", "(see 6.3)", "lesson 11.1" or "Lecture 10" and it becomes a link. A bare number without such words stays plain text.
+- **Never rank or guess:** no tiers, priorities, estimated marks or "likely in the exam" labels on lessons. Only repeat what the instructor, the blueprint or a real past exam says, and name which one.
 - **Never reset a student's progress:** don't change sub-lesson ids, `Q:` lines in `questions.txt`/`cards.txt`, option order or question count. When renaming or merging an `<h3>`, keep the old full title in `data-was="Old title p. 29|Older title"` so saved bookmarks still work.
   - **Clean math inside `details.explain`:** NEVER put `\frac`, `\dfrac`, `\sum`, `\sqrt`, or multi-step equations inline inside `<p>` prose! Put every formula or calculation inside `<div class="math-line">$$ ... $$</div>` on its own line; keep inline `$...$` strictly to tiny single variables/numbers (`$N = 8$`, `$0$`, `$1$`).
 - **Readable math formatting (NEVER cram multi-term formulas into table cells!):** Put every formula in its own full-width `<div class="formula">$$ ... $$</div>` (or stacked `.tile` cards with `.formula` + `.math-line` steps), never squeezed into a narrow table column where expressions wrap mid-parenthesis. Put worked substitutions on separate stacked lines (`Given` → `Formula` → `Substitute` → `Result`).
@@ -17,7 +18,7 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
 - **100% strict on-syllabus scope:** Only include topics, formulas, and questions present in THIS term's slides. Explicitly badge `Self-study` / `Read-only` slide items.
 
 ## Workflow (Windows-Native — No Python/Node Needed)
-1. **Read the slides & past exams first.** Read every page of the lecture's PDF/PPTX in `sources/<sid>/` (for PPTX, extract media with `tools\slides.ps1 pptx`; for PDF diagrams you want to inspect or crop, use `tools\slides.ps1 render` / `crop`). Also check `sources/_exam-info/` and `sources/<sid>/_past-exams/` (if present) to calibrate exam difficulty, format, and whether formulas are given on the exam. Look for handwritten notes, stars, highlights, or repeated past-exam topics — those make a topic **tier A**.
+1. **Read the slides & past exams first.** Read every page of the lecture's PDF/PPTX in `sources/<sid>/` (for PPTX, extract media with `tools\slides.ps1 pptx`; for PDF diagrams you want to inspect or crop, use `tools\slides.ps1 render` / `crop`). Also check `sources/_exam-info/` and `sources/<sid>/_past-exams/` (if present) to calibrate exam difficulty, format, and whether formulas are given on the exam. Look for handwritten notes, stars, highlights, or repeated past-exam topics.
 2. **Plan sub-lessons (HARD CAP: 4–6 sub-lessons per lecture).** Group slides into **4–6 cohesive learning units** per lecture (3–4 for short decks ≤ 30 slides; max 6 even for 70+ slide decks). **Never create a separate sub-lesson for 1–2 slides** — merge closely related topics and use `<h3>` headings inside one well-structured sub-lesson instead. IDs are `<chapter>.<k>`, e.g. `4.1`–`4.6`. Every page goes into `coverage` (`lecture.json`): mapped to a sub-lesson, or `"skip"` with a reason (title, outline/agenda, "thank you", duplicate, references-only).
 3. **Write** the files below in `content/<sid>/<lec>/` (see `content/data-mining/ch11/` or `content/ai/l04/` as finished exemplars).
 4. **Verify & Build (PowerShell 5.1 — use `;`, not `&&`):**
@@ -29,12 +30,12 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
      - `powershell -ExecutionPolicy Bypass -File tools\slides.ps1 crop -Pdf "sources\<sid>\<file>.pdf" -Pages 5 -Box 0.05,0.2,0.95,0.85 -Save "content\<sid>\<lec>\img\<name>.jpg"`
      - `powershell -ExecutionPolicy Bypass -File tools\slides.ps1 pptx -Pptx "sources\<sid>\<file>.pptx" -Out "sources\<sid>\_png\<lec>-media"`
    - Git binary on this machine (if not in PATH): `C:\Users\Abdulhadi\AppData\Local\GitHubDesktop\app-4.0.1\resources\app\git\cmd\git.exe`
-5. Reply with a ≤8-line report: sub-lessons and tiers, pages skipped and why, anything unclear (unreadable, ambiguous, or a slide that seems wrong), and the verify result.
+5. Reply with a ≤8-line report: sub-lessons, pages skipped and why, anything unclear (unreadable, ambiguous, or a slide that seems wrong), and the verify result.
 
 ## Files (in `content/<sid>/<lec>/`)
 | file | content |
 |---|---|
-| `lecture.json` | `{"title", "summary", "sublessons":[{"id","title","tier","pages":[..],"file"}], "coverage":[{"page":n,"sub":"4.1"} or {"page":n,"sub":"skip","why":"title"}]}`. Multi-source lectures add `"src":"<file name>"` to each coverage entry. `summary` is 2–4 plain sentences (HTML allowed, no LaTeX). |
+| `lecture.json` | `{"title", "summary", "sublessons":[{"id","title","pages":[..],"file"}], "coverage":[{"page":n,"sub":"4.1"} or {"page":n,"sub":"skip","why":"title"}]}`. Multi-source lectures add `"src":"<file name>"` to each coverage entry. `summary` is 2–4 plain sentences (HTML allowed, no LaTeX). |
 | `<id>.html` | one HTML fragment per sub-lesson (no `<html>`/`<body>`, no `<h1>`, no `.callout.intuition`; start directly with `<h3>`). |
 | `cards.txt` | key-fact flashcards (format below). 3–6 per sub-lesson for A, 2–4 for B, 1–2 for C. |
 | `cheatsheet.html` | the lecture's one-page summary: all formulas (with when to use), comparison tables, must-know lists. Dense; no intuition boxes. |
@@ -43,12 +44,12 @@ Teach every slide from **0 to 100 for studying from scratch** (NOT a shallow rev
 | `labs.js` | optional interactive practice for formulas (see Labs). |
 | `img/` | only real figures you cropped via `tools\slides.ps1` (JPEG/PNG/WebP, ≤900px wide), referenced as `src="img/name.jpg"`. |
 
-## Tiers decide depth, never inclusion
-**Other subjects:** your prompt gives that subject's exam format and blueprint. Apply the same tier logic to it.
+## Exam format decides depth, never inclusion
+**Other subjects:** your prompt gives that subject's exam format and blueprint.
 Data Mining blueprint (35 marks): CLO1 describe concepts (9), CLO2 classify data/applicability (12),
 CLO3 evaluate use and management of approaches (7), CLO4 apply analysis concepts to datasets (7). **Formulas are
 given in the exam and a calculator is allowed, so applying formulas to data matters more than memorising them.** There are no past
-exams yet, so tier from the blueprint and from slide emphasis (worked examples, repeated points, comparisons, algorithms).
+exams yet.
 - **A**: algorithms, formulas and calculations, comparisons and pros/cons, anything with a worked example, core definitions.
   - Full depth: clear tables/visuals, collapsed `<details class="explain">` step-by-step unpackers on every non-obvious formula or worked step, a 🔥 exam-focus box saying how it is likely asked, and ⚠️ common mistakes.
   - Every formula gets all four parts:

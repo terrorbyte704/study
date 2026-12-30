@@ -1,14 +1,12 @@
-<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>This is the last examined lecture (CUDA and quantum are not examined). No question in the 220 past final is tagged to it, so everything below is <b>likely</b>, based on the question bank: expect <b>2–4 MCQ/T-F items</b> on peak FLOPS and $F_c$, the $2n^3$ count, cache facts, the fastest/slowest loop order and the two-thread interleaving question. A short "why is C faster than Python" or "does loop order matter" answer is possible.</p></div>
-
-<h3>🎯 How this chapter is examined</h3>
-<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
-<tr><td>Peak FLOPS, $F_c$</td><td>Calc MCQ: sockets × cores × clock × FLOPs/cycle; $F_e / F_h$ as a %</td><td>likely</td></tr>
-<tr><td>FLOPS units, exascale</td><td>T/F: 1 EFLOPS = 1,000 TFLOPS (False); Frontier vs Folding@home</td><td>likely</td></tr>
-<tr><td>Matrix multiplication count</td><td>Calc: $2n^3$ FLOPs; rate = FLOPs ÷ time; constant inputs → $6n$</td><td>likely</td></tr>
-<tr><td>Python vs Java vs C</td><td>MCQ/short essay: interpreter vs JIT vs compiled</td><td>likely</td></tr>
-<tr><td>Caches</td><td>MCQ/T-F: locality, hit/miss, L1 vs L3, cache line, write-through vs write-back</td><td>likely</td></tr>
-<tr><td>Loop order</td><td>MCQ: fastest i,k,j, slowest j,k,i; T/F: order changes C (False)</td><td>likely</td></tr>
-<tr><td>Reordering, interleaving, speculation</td><td>MCQ: which (eax, ebx) outputs are possible; define speculation</td><td>likely</td></tr>
+<h3 data-was="🎯 How this chapter is examined">🎯 What questions on this chapter can look like</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>In the 220 file?</th></tr></thead><tbody>
+<tr><td>Peak FLOPS, $F_c$</td><td>Calc MCQ: sockets × cores × clock × FLOPs/cycle; $F_e / F_h$ as a %</td><td>No</td></tr>
+<tr><td>FLOPS units, exascale</td><td>T/F: 1 EFLOPS = 1,000 TFLOPS (False); Frontier vs Folding@home</td><td>No</td></tr>
+<tr><td>Matrix multiplication count</td><td>Calc: $2n^3$ FLOPs; rate = FLOPs ÷ time; constant inputs → $6n$</td><td>No</td></tr>
+<tr><td>Python vs Java vs C</td><td>MCQ/short essay: interpreter vs JIT vs compiled</td><td>No</td></tr>
+<tr><td>Caches</td><td>MCQ/T-F: locality, hit/miss, L1 vs L3, cache line, write-through vs write-back</td><td>No</td></tr>
+<tr><td>Loop order</td><td>MCQ: fastest i,k,j, slowest j,k,i; T/F: order changes C (False)</td><td>No</td></tr>
+<tr><td>Reordering, interleaving, speculation</td><td>MCQ: which (eax, ebx) outputs are possible; define speculation</td><td>No</td></tr>
 </tbody></table>
 
 <h3>🔑 Must-know in one line each</h3>
@@ -66,14 +64,14 @@
 </tbody></table>
 
 <h3>✍️ Answer templates</h3>
-<details class="explain" open><summary>"Does the order of loops matter in matrix multiplication? Explain with memory layout and caches." (3 marks)</summary><div>
+<details class="explain" open><summary>"Does the order of loops matter in matrix multiplication? Explain with memory layout and caches."</summary><div>
 <ul>
 <li>Correctness: no change; every product $a_{ik} b_{kj}$ is still added to $c_{ij}$ exactly once.</li>
 <li>C stores matrices in row-major order; one cache line brings several neighbouring row elements.</li>
 <li>The innermost loop sets the access pattern: walking a row = stride 1 = good spatial locality (hits); walking a column jumps n elements (misses).</li>
 <li>Result (n = 4096): i,k,j fastest (177.68 s), i,j,k medium (1155.77 s), j,k,i slowest (3056.63 s).</li>
 </ul></div></details>
-<details class="explain"><summary>"Why does the same matrix multiplication run much faster in C than in Python? Where does Java fit?" (3 marks)</summary><div>
+<details class="explain"><summary>"Why does the same matrix multiplication run much faster in C than in Python? Where does Java fit?"</summary><div>
 <ul>
 <li>Python is interpreted: each statement is read, interpreted and performed at runtime.</li>
 <li>Dynamic typing and late binding give flexibility but add overhead on every operation, paid about $n^3$ times.</li>

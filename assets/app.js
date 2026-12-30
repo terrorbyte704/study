@@ -226,14 +226,14 @@
 
   /* ---------------- drawers & header ---------------- */
   const MODES = [
-    { id: "overview", icon: "🏠", label: "Overview", desc: "Exam info, lectures, high-yield topics", href: "#/" },
+    { id: "overview", icon: "🏠", label: "Overview", desc: "Exam info and lectures", href: "#/" },
     { id: "learn", icon: "📖", label: "Lessons", desc: "0-to-100 lessons, lecture by lecture", href: () => learnHref() },
     { id: "cards", icon: "🔁", label: "Flashcards", desc: "Key facts with spaced repetition" , href: "#/cards" },
     { id: "cheat", icon: "📋", label: "Full Review", desc: "Whole course on one page: formulas, tables, must-know facts", href: "#/cheat" },
     { id: "review", icon: "⚡", label: "Chapter Review", desc: "Exam-day review of each lecture: traps, answer templates", href: () => reviewHref(), soon: !BUILT.some((l) => l.rv) },
     { id: "bookmarks", icon: SH.BMI, label: "Bookmarks", desc: "Sub-lessons, sections, questions & cards you saved", href: "#/bookmarks" },
     { id: "practice", icon: "🔥", label: "Practice Bank", desc: "Past finals, exam twins & practice — every format", href: "#/practice", soon: !BUILT.some((l) => l.qs) },
-    { id: "sim", icon: "🎯", label: "Exam Simulator", desc: "Timed mock final, weighted by the blueprint", href: "#/sim", soon: !BUILT.some((l) => l.qs) },
+    { id: "sim", icon: "🎯", label: "Exam Simulator", desc: "Timed mock final from all lectures", href: "#/sim", soon: !BUILT.some((l) => l.qs) },
   ];
   function reviewHref() {
     const last = SH.store.get(K("lastRv"), null);
@@ -350,10 +350,10 @@
       return `<div class="ld-lec ${isCur ? "open" : ""}" data-lec="${l.id}">
         <div class="ld-head"><span class="num">${l.n}</span><span>${esc(l.title)}</span><span class="meta">${subsDone}/${l.subs.length}</span></div>
         <div class="ld-subs">${l.subs.map((x) => `<a class="ld-sub ${isCur && r.b === x.id ? "cur" : ""}" href="#/learn/${l.id}/${x.id}">
-          <span class="ok">${done[l.id + "/" + x.id] ? "✓" : ""}</span><span class="tdot ${x.tier}" title="Tier ${x.tier}"></span><span>${esc(x.id)} ${esc(x.title)}</span></a>`).join("")}
+          <span class="ok">${done[l.id + "/" + x.id] ? "✓" : ""}</span><span>${esc(x.id)} ${esc(x.title)}</span></a>`).join("")}
           ${l.rv ? `<a class="ld-sub" href="#/review/${l.id}"><span class="ok"></span><span>⚡ Lecture ${l.n} chapter review</span></a>` : ""}
           ${l.qs ? `<a class="ld-sub" href="#/practice/${l.id}"><span class="ok"></span><span>🎯 Lecture ${l.n} Final Quiz (${l.qs} Qs)</span></a>` : ""}</div></div>`;
-    }).join("") + `<div class="faint" style="font-size:.75rem;padding:.5rem .6rem 0"><span class="tdot A"></span> A = high-yield · <span class="tdot B"></span> B = core · <span class="tdot C"></span> C = know briefly</div>`;
+    }).join("") ;
     $$(".ld-lec[data-lec] .ld-head", lecDrawer).forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
     $$(".ld-sub", lecDrawer).forEach((a) => a.addEventListener("click", (e) => {
       closeDrawers();
@@ -416,8 +416,6 @@
     const isPast = ms != null ? ms <= 0 : (days != null && days < 0);
     const isLive = ms != null && ms > 0 && ms < 36 * 3600000;
     const timeStr = SH.fmtTime(S);
-    const hy = [];
-    BUILT.forEach((l) => l.subs.forEach((x) => { if (x.tier === "A") hy.push({ l, x }); }));
     const bp = ex.blueprint || [];
     const bpTotal = bp.reduce((a, r) => a + (+r[1] || 0), 0);
     view.className = cls;
@@ -438,7 +436,7 @@
         ${bp.length ? `<div class="panel"><div class="muted" style="font-size:.82rem;margin-bottom:.35rem">BLUEPRINT (MARKS)</div>
           <table><tbody>${bp.map((r) => `<tr><td>${esc(r[0])}</td><td style="text-align:right;font-weight:700;white-space:nowrap">${esc(r[1])}${bpTotal ? `<span class="faint" style="font-weight:500"> · ${Math.round((100 * r[1]) / bpTotal)}%</span>` : ""}</td></tr>`).join("")}
           <tr><td><b>Total</b></td><td style="text-align:right"><b>${bpTotal}</b></td></tr></tbody></table></div>`
-          : `<div class="panel"><div class="muted" style="font-size:.82rem;margin-bottom:.35rem">BLUEPRINT</div><div class="muted">No blueprint yet. Priority tiers come from slide emphasis until one is added.</div></div>`}
+          : `<div class="panel"><div class="muted" style="font-size:.82rem;margin-bottom:.35rem">BLUEPRINT</div><div class="muted">No blueprint yet.</div></div>`}
       </div>
       <div class="kpis">
         <div class="kpi"><b>${p.pct}%</b><span>Sub-lessons complete (${p.n}/${p.total})</span></div>
@@ -450,17 +448,14 @@
       <div class="lec-grid">${LECS.map((l) => {
         if (!l.built) return `<div class="lec-card off"><div class="lc-n">Lecture ${l.n}</div><div class="lc-t">${esc(l.title)}</div>
           <div class="lc-foot"><span class="badge ${l.inExam ? "" : "hot"}">${l.inExam ? "Not built yet" : "Not in the final"}</span></div></div>`;
-        const t = { A: 0, B: 0, C: 0 }; l.subs.forEach((x) => t[x.tier]++);
         const dn = l.subs.filter((x) => done[l.id + "/" + x.id]).length, pc = Math.round((100 * dn) / l.subs.length);
         return `<div class="lec-card"><div class="lc-n">Lecture ${l.n}${l.inExam ? "" : ' · <span style="color:var(--hot)">not in final</span>'}</div>
           <div class="lc-t">${esc(l.title)}</div>
-          <div class="row" style="font-size:.78rem;gap:.8rem"><span><span class="tdot A"></span> ${t.A} A</span><span><span class="tdot B"></span> ${t.B} B</span><span><span class="tdot C"></span> ${t.C} C</span><span class="faint">${l.subs.length} sub-lessons · ${(l.cards || []).length} cards</span></div>
+          <div class="row" style="font-size:.78rem;gap:.8rem"><span class="faint">${l.subs.length} sub-lessons · ${(l.cards || []).length} cards</span></div>
           <div class="bar"><i style="width:${pc}%"></i></div>
           <div class="lc-foot"><a class="btn small primary" href="#/learn/${l.id}/${(l.subs.find((x) => !done[l.id + "/" + x.id]) || l.subs[0]).id}">${dn ? (dn === l.subs.length ? "Review" : "Continue") : "Start"}</a>
 ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.qs ? `<a class="btn small" href="#/practice/${l.id}">🎯 ${l.qs} Qs</a>` : ""}<span class="spacer"></span><span class="faint" style="font-size:.8rem">${dn}/${l.subs.length}</span></div></div>`;
-      }).join("")}</div>
-      ${hy.length ? `<h2>🔥 High-yield sub-lessons (tier A)</h2><div class="panel"><ol class="hy-list">${hy.map(({ l, x }) =>
-        `<li><a href="#/learn/${l.id}/${x.id}">${esc(x.id)} ${esc(x.title)}</a> ${done[l.id + "/" + x.id] ? "✓" : ""}</li>`).join("")}</ol></div>` : ""}`;
+      }).join("")}</div>`;
     if (isLive) {
       ovTimer = setInterval(() => {
         const el = $("#ovCd"); if (!el) { clearInterval(ovTimer); ovTimer = null; return; }
@@ -518,8 +513,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     const isDone = (s) => !!done[lec.id + "/" + s.id];
 
     const subHtml = (s) => { const bk = BM.has(`sub:${lec.id}/${s.id}`);
-      return `<div class="sub-body" data-sub="${esc(s.id)}"><div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="tier ${s.tier}"><span class="tdot ${s.tier}"></span>Tier ${s.tier}</span>
-        <span class="pages-ref">Slides ${esc(fmtPages(s.pages))}</span><span class="spacer"></span>
+      return `<div class="sub-body" data-sub="${esc(s.id)}"><div class="row" style="gap:.5rem;margin-bottom:.2rem"><span class="pages-ref">Slides ${esc(fmtPages(s.pages))}</span><span class="spacer"></span>
         <button class="btn small bm-sub no-print ${bk ? "on" : ""}" data-bmsub="${esc(s.id)}" title="Bookmark this sub-lesson">${SH.BMI} ${bk ? "Bookmarked" : "Bookmark"}</button></div>
       <h2 class="sub-title">${esc(s.id)} · ${esc(s.title)}</h2>${s.html}</div>`; };
     /* concept check: the sub-lesson's questions (past finals first), side by side */
@@ -554,7 +548,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
         <button class="btn small ${whole ? "on" : ""}" id="btnWhole" title="${whole ? "Go back to one sub-lesson per page" : "Show every sub-lesson of this lecture on one page, starting where you are"}">${whole ? "📄 One sub-lesson per page" : "📜 Show whole lecture"}</button>
         <button class="btn small" id="btnExplain" title="Open or close every ➕ explanation on this page">➕ Expand all explanations</button>
         ${D.inExam === false ? '<span class="badge hot">Not in the final</span>' : ""}</div>
-      <nav class="sub-chips">${whole ? `<button class="chip chip-btn" id="btnWhole2" title="Go back to one sub-lesson per page">📄 One per page</button>` : ""}${subs.map((s) => `<a class="chip ${s.id === sub.id ? "cur" : ""} ${isDone(s) ? "done" : ""}" data-chip="${esc(s.id)}" href="#/learn/${lec.id}/${s.id}"><span class="tdot ${s.tier}"></span>${esc(s.id)} ${esc(s.title)}</a>`).join("")}
+      <nav class="sub-chips">${whole ? `<button class="chip chip-btn" id="btnWhole2" title="Go back to one sub-lesson per page">📄 One per page</button>` : ""}${subs.map((s) => `<a class="chip ${s.id === sub.id ? "cur" : ""} ${isDone(s) ? "done" : ""}" data-chip="${esc(s.id)}" href="#/learn/${lec.id}/${s.id}">${esc(s.id)} ${esc(s.title)}</a>`).join("")}
         ${lec.rv ? `<a class="chip" href="#/review/${lec.id}">⚡ Lecture ${lec.n} review</a>` : ""}
         ${lecHasQs ? `<a class="chip" href="#/practice/${lec.id}">🎯 Lecture ${lec.n} Final Quiz (${D.questions.length} Qs)</a>` : ""}</nav>
       <article class="article" id="article">
@@ -746,25 +740,21 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
       if (!SH.data[key]) await new Promise((res) => { const sc = document.createElement("script"); sc.src = `subjects/${SID}/_fullreview.js?v=${S.fr}`; sc.onload = sc.onerror = res; document.head.appendChild(sc); });
       plan = SH.data[key] || "";
     }
-    const W = (S.exam && S.exam.simWeights) || {}, CLO = (S.exam && S.exam.lecClo) || {};
-    const hasW = Object.keys(W).length > 0;
-    let order = hasW ? SH.store.get(K("frOrder"), "weight") : "lecture";
-    const prio = (id) => { const w = W[id] || 0; return w >= 4 ? ["hot", "🔥 Top priority"] : w === 3 ? ["warm", "High priority"] : ["", "Lower priority"]; };
-    const lecs = () => { const L = BUILT.filter((l) => SH.data[SID + "/" + l.id].cheatsheet); return order === "weight" ? L.slice().sort((a, b) => (W[b.id] || 0) - (W[a.id] || 0) || a.n - b.n) : L; };
+    const CLO = (S.exam && S.exam.lecClo) || {};
+    const lecs = () => BUILT.filter((l) => SH.data[SID + "/" + l.id].cheatsheet);
     const render = () => {
       const L = lecs();
       view.innerHTML = `<div class="hero"><div><h1>📋 Full Review</h1><div class="muted">${plan ? "Exam plan first, then every formula, comparison table and must-know fact, lecture by lecture." : "Every formula, comparison table and must-know fact, lecture by lecture."}</div></div>
         <button class="btn no-print" onclick="window.print()">🖨 Print / save as PDF</button></div>
         ${plan ? `<section class="panel cheat-sec fr-plan" id="cheat-plan">${plan}</section>` : ""}
-        <nav class="fr-nav no-print">${hasW ? `<span class="faint">Order:</span><button class="btn small ${order === "weight" ? "on" : ""}" data-ord="weight">By exam weight</button><button class="btn small ${order === "lecture" ? "on" : ""}" data-ord="lecture">By lecture</button><span class="fr-sep"></span>` : ""}
-          ${plan ? `<a class="chip" href="#cheat-plan" data-jump="cheat-plan">🎯 Exam plan</a>` : ""}${L.map((l) => `<a class="chip" href="#cheat-${l.id}" data-jump="cheat-${l.id}">${hasW && prio(l.id)[0] === "hot" ? "🔥 " : ""}L${l.n}</a>`).join("")}</nav>
-        ${L.map((l) => { const D = SH.data[SID + "/" + l.id], p = prio(l.id), clo = CLO[l.id] || [];
+        <nav class="fr-nav no-print">
+          ${plan ? `<a class="chip" href="#cheat-plan" data-jump="cheat-plan">🎯 Exam plan</a>` : ""}${L.map((l) => `<a class="chip" href="#cheat-${l.id}" data-jump="cheat-${l.id}">L${l.n}</a>`).join("")}</nav>
+        ${L.map((l) => { const D = SH.data[SID + "/" + l.id], clo = CLO[l.id] || [];
           return `<section class="panel cheat-sec" id="cheat-${l.id}"><h2>Lecture ${l.n} · ${esc(D.title)}</h2>
-            ${hasW || clo.length ? `<div class="fr-tags">${hasW ? `<span class="badge ${p[0]}">${p[1]}</span>` : ""}${clo.map((c) => `<span class="badge">${esc(c)}</span>`).join("")}
-              <a class="btn small no-print" href="#/learn/${l.id}/${l.subs[0].id}">📖 Lessons</a>${l.rv ? `<a class="btn small no-print" href="#/review/${l.id}">⚡ Chapter review</a>` : ""}${l.qs ? `<a class="btn small no-print" href="#/practice/${l.id}">🎯 Final quiz</a>` : ""}</div>` : ""}
+            ${`<div class="fr-tags">${clo.map((c) => `<span class="badge">${esc(c)}</span>`).join("")}
+              <a class="btn small no-print" href="#/learn/${l.id}/${l.subs[0].id}">📖 Lessons</a>${l.rv ? `<a class="btn small no-print" href="#/review/${l.id}">⚡ Chapter review</a>` : ""}${l.qs ? `<a class="btn small no-print" href="#/practice/${l.id}">🎯 Final quiz</a>` : ""}</div>`}
             ${D.cheatsheet}</section>`; }).join("")}`;
       enhance(view, null);
-      $$("[data-ord]", view).forEach((b) => (b.onclick = () => { order = b.dataset.ord; SH.store.set(K("frOrder"), order); render(); }));
       const tb = $("#topbar"); view.style.setProperty("--headH", (tb ? tb.offsetHeight : 60) + "px");
       $$("[data-jump]", view).forEach((a) => (a.onclick = (e) => {
         e.preventDefault(); const t = document.getElementById(a.dataset.jump), nv = $(".fr-nav", view); if (!t) return;
@@ -940,7 +930,7 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
     const cfg = Object.assign({ obj: 15, code: have("code") ? 3 : 0, calc: have("calc") ? 2 : 0, essay: have("essay") ? 3 : 0, min: 75, prefer: true }, saved);
     if (saved.desc != null && saved.essay == null) { cfg.essay = Math.min(saved.desc, have("essay")); }
     const W = (S.exam && S.exam.simWeights) || {};
-    view.innerHTML = `<div class="hero"><div><h1>🎯 Exam simulator</h1><div class="muted">A fresh mock final drawn from ${pool.length} questions, weighted by the blueprint marks per chapter. Answers stay hidden until you submit.</div></div></div>
+    view.innerHTML = `<div class="hero"><div><h1>🎯 Exam simulator</h1><div class="muted">A fresh mock final drawn from ${pool.length} questions from all lectures. Answers stay hidden until you submit.</div></div></div>
       <div class="panel"><div class="sim-form">
         <label>Objective questions (MCQ / T-F / blank)<input type="number" id="sObj" min="0" max="60" value="${cfg.obj}"></label>
         ${have("code") ? `<label>Fill in the code (auto-marked)<input type="number" id="sCode" min="0" max="20" value="${cfg.code}"></label>` : ""}
@@ -949,7 +939,6 @@ ${l.rv ? `<a class="btn small" href="#/review/${l.id}">⚡ Review</a>` : ""}${l.
         <label>Time limit (minutes)<input type="number" id="sMin" min="5" max="240" value="${cfg.min}"></label>
         <label>Question sources<select id="sPref"><option value="1" ${cfg.prefer ? "selected" : ""}>Prefer past finals & exam twins</option><option value="0" ${cfg.prefer ? "" : "selected"}>Mix everything evenly</option></select></label>
       </div>
-      ${Object.keys(W).length ? `<div class="faint" style="font-size:.85rem">Chapter weights (blueprint marks): ${BUILT.filter((l) => W[l.id]).map((l) => `Lecture ${l.n} = ${W[l.id]}`).join(" · ")}</div>` : ""}
       <div style="margin-top:1rem"><button class="btn primary" id="sStart">▶ Start the exam</button></div></div>`;
     $("#sStart").onclick = () => {
       const num = (id) => ($(id) ? +$(id).value || 0 : 0);

@@ -1,14 +1,14 @@
-<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>MCQ / True-False (30 marks) + Essay (10 marks)</b>, and the notes stress <b>OpenMP code tracing</b> ("possible output"). The past final (220) asked <b>three</b> questions here: <code>omp_get_num_threads()</code> in a sequential part, what <code>single</code> means, and the "camel" possible-output trace. Expect <b>3–5 MCQ / T-F marks</b>; the race-condition essay can also use this lecture's tools (critical, atomic, locks, reduction).</p></div>
+<div class="callout exam"><div class="callout-title">🔥 Past exams and the instructor</div><p>The instructor told the class to focus on Pthreads and OpenMP code ("what is the probable / possible output?") and named <b>how to solve a race condition</b> as an expected essay. The past final (220) asked three questions from this lecture: <code>omp_get_num_threads()</code> in a serial part, <code>single</code>, and the "camel" output.</p></div>
 
-<h3>🎯 How this chapter is examined</h3>
-<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
-<tr><td>Runtime routines in a serial part</td><td>MCQ: <code>n = omp_get_num_procs()</code> = 4, <code>m = omp_get_num_threads()</code> → <b>m &lt; n</b> (m = 1)</td><td>220 Q-omp-procs</td></tr>
-<tr><td><code>single</code></td><td>MCQ: <b>any one</b> thread, one thread only (others wait)</td><td>220 Q-omp-single</td></tr>
-<tr><td>Possible output</td><td>MCQ: "This has camel has camel a hump" (serial ×1, region × threads)</td><td>220 Q-omp-camel</td></tr>
-<tr><td>Data attributes</td><td>MCQ / T-F: private uninitialized, firstprivate copies in, lastprivate copies out</td><td>likely</td></tr>
-<tr><td>Reduction / atomic sums</td><td>Calc: sum of 0..99 = 4950; atomic +1 by 8 threads from 3 = 11</td><td>likely</td></tr>
-<tr><td>Critical vs atomic vs locks</td><td>MCQ / T-F; essay on solving a race condition</td><td>likely</td></tr>
-<tr><td>Fork-join, pools, nesting</td><td>MCQ implicit barrier; calc counting lines (nested = outer × inner)</td><td>likely</td></tr>
+<h3 data-was="🎯 How this chapter is examined">🎯 What questions on this chapter can look like</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>In the 220 file?</th></tr></thead><tbody>
+<tr><td>Runtime routines in a serial part</td><td>MCQ: <code>n = omp_get_num_procs()</code> = 4, <code>m = omp_get_num_threads()</code> → <b>m &lt; n</b> (m = 1)</td><td><b>Yes</b></td></tr>
+<tr><td><code>single</code></td><td>MCQ: <b>any one</b> thread, one thread only (others wait)</td><td><b>Yes</b></td></tr>
+<tr><td>Possible output</td><td>MCQ: "This has camel has camel a hump" (serial ×1, region × threads)</td><td><b>Yes</b></td></tr>
+<tr><td>Data attributes</td><td>MCQ / T-F: private uninitialized, firstprivate copies in, lastprivate copies out</td><td>No</td></tr>
+<tr><td>Reduction / atomic sums</td><td>Calc: sum of 0..99 = 4950; atomic +1 by 8 threads from 3 = 11</td><td>No</td></tr>
+<tr><td>Critical vs atomic vs locks</td><td>MCQ / T-F; essay on solving a race condition</td><td>No</td></tr>
+<tr><td>Fork-join, pools, nesting</td><td>MCQ implicit barrier; calc counting lines (nested = outer × inner)</td><td>No</td></tr>
 </tbody></table>
 
 <h3>🔑 Must-know in one line each</h3>
@@ -69,7 +69,7 @@
 </tbody></table>
 
 <h3>✍️ Answer templates</h3>
-<details class="explain" open><summary>"Explain how a race condition can be solved in OpenMP; describe at least three tools." (3 marks)</summary><div>
+<details class="explain" open><summary>"Explain how a race condition can be solved in OpenMP; describe at least three tools."</summary><div>
 <ul>
 <li>Race condition: threads update a shared variable concurrently; the result depends on timing.</li>
 <li><code>critical</code>: one thread at a time in a block; easy, global; for small sections.</li>
@@ -81,7 +81,7 @@
 #pragma omp parallel for reduction(+:sum)
 for (int i = 0; i &lt; 100; i++)
     sum += i;          /* always 4950 */</code></pre></div></details>
-<details class="explain"><summary>"Describe the fork-join model and why OpenMP uses a thread pool." (2 marks)</summary><div>
+<details class="explain"><summary>"Describe the fork-join model and why OpenMP uses a thread pool."</summary><div>
 <ul>
 <li>The program starts with one master thread running serial parts.</li>
 <li>At a parallel region the master forks a team; every thread runs the block.</li>

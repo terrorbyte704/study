@@ -244,7 +244,7 @@ foreach ($s in $cfg.subjects) {
         $html = [regex]::Replace($rawHtml, '(src|href)="img/', "`$1=`"$imgBase").Trim()
         $pagesArr = @()
         if ($sub.PSObject.Properties["pages"] -and $sub.pages) { $pagesArr = @($sub.pages) }
-        $subs.Add([ordered]@{ id = [string]$sub.id; title = [string]$sub.title; tier = [string]$sub.tier; pages = $pagesArr; html = $html })
+        $subs.Add([ordered]@{ id = [string]$sub.id; title = [string]$sub.title; pages = $pagesArr; html = $html })
       }
 
       $cardsPath = Join-Path $lecDir "cards.txt"
@@ -367,7 +367,7 @@ foreach ($s in $cfg.subjects) {
         $m["built"] = $true
         $m["v"] = Get-Sha1Hex $js 8
         $m["title"] = $data["title"]
-        $m["subs"] = @($subs | ForEach-Object { [ordered]@{ id = $_["id"]; title = $_["title"]; tier = $_["tier"] } })
+        $m["subs"] = @($subs | ForEach-Object { [ordered]@{ id = $_["id"]; title = $_["title"] } })
         $m["cards"] = @($cards | ForEach-Object { $_["id"] })
         $m["qs"] = $questions.Count
         $m["rv"] = [bool]($review.Length -gt 0)

@@ -1,15 +1,15 @@
-<div class="callout exam"><div class="callout-title">🔥 Why this chapter matters</div><p>The final is <b>30 marks of MCQ / True-False plus a 10-mark essay</b>, and OpenMP code tracing is the instructor's stated emphasis. The 220 past final traced <b><code>schedule(static, 6)</code> with 3 threads</b> (Q8) and asked about <b>static vs dynamic scheduling</b> (Q10). Expect <b>2–4 MCQ/T-F items</b> on parallel loops and clauses, plus a likely <b>static vs dynamic essay</b> (shared with Lecture 10).</p></div>
+<div class="callout exam"><div class="callout-title">🔥 Past exams and the instructor</div><p>The instructor named <b>static vs dynamic loop scheduling</b> as an expected essay. The 220 file has a <code>schedule(static, 6)</code> question with 3 threads.</p></div>
 
-<h3>🎯 How this chapter is examined</h3>
-<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>Seen in</th></tr></thead><tbody>
-<tr><td><code>parallel for</code> = <code>parallel</code> + <code>omp for</code></td><td>MCQ: which pair is equivalent; T/F: <code>omp for</code> works without a parallel region (False)</td><td>likely</td></tr>
-<tr><td>Output counting</td><td>MCQ: how many lines print (iterations vs threads vs serial; braces or no braces)</td><td>likely</td></tr>
-<tr><td>Implicit barrier</td><td>MCQ: what happens at the end of <code>omp for</code></td><td>likely</td></tr>
-<tr><td>Default sharing, <code>private</code></td><td>MCQ/T-F: loop index private, everything else shared</td><td>likely</td></tr>
-<tr><td><code>nowait</code>, nested parallelism</td><td>T/F: nowait removes the barrier; unsupported nesting runs the inner loop serially</td><td>likely</td></tr>
-<tr><td>Static chunk trace</td><td>MCQ: which iterations does thread k run with <code>schedule(static, c)</code></td><td>220 in-class demo (twin)</td></tr>
-<tr><td>Static vs dynamic (vs guided)</td><td>MCQ: which is true of dynamic; essay: compare them</td><td>220 past final</td></tr>
-<tr><td>Default chunk sizes</td><td>MCQ/blank: static N ÷ T, dynamic 1</td><td>likely</td></tr>
+<h3 data-was="🎯 How this chapter is examined">🎯 What questions on this chapter can look like</h3>
+<table class="compare"><thead><tr><th>Topic</th><th>How it is asked</th><th>In the 220 file?</th></tr></thead><tbody>
+<tr><td><code>parallel for</code> = <code>parallel</code> + <code>omp for</code></td><td>MCQ: which pair is equivalent; T/F: <code>omp for</code> works without a parallel region (False)</td><td>No</td></tr>
+<tr><td>Output counting</td><td>MCQ: how many lines print (iterations vs threads vs serial; braces or no braces)</td><td>No</td></tr>
+<tr><td>Implicit barrier</td><td>MCQ: what happens at the end of <code>omp for</code></td><td>No</td></tr>
+<tr><td>Default sharing, <code>private</code></td><td>MCQ/T-F: loop index private, everything else shared</td><td>No</td></tr>
+<tr><td><code>nowait</code>, nested parallelism</td><td>T/F: nowait removes the barrier; unsupported nesting runs the inner loop serially</td><td>No</td></tr>
+<tr><td>Static chunk trace</td><td>MCQ: which iterations does thread k run with <code>schedule(static, c)</code></td><td><b>Yes</b></td></tr>
+<tr><td>Static vs dynamic (vs guided)</td><td>MCQ: which is true of dynamic; essay: compare them</td><td><b>Yes</b></td></tr>
+<tr><td>Default chunk sizes</td><td>MCQ/blank: static N ÷ T, dynamic 1</td><td>No</td></tr>
 </tbody></table>
 
 <h3>🔑 Must-know in one line each</h3>
@@ -34,7 +34,7 @@
 <tr><td>Who runs iteration $i$ (static, chunk $c$)</td><td>piece $= \lfloor i / c \rfloor$, thread $=$ piece mod $T$</td></tr>
 <tr><td>Nesting</td><td><code>omp_get_nested()</code> (0/1), <code>omp_set_nested(1)</code></td></tr>
 </tbody></table>
-<div class="callout warn"><div class="callout-title">⚠️ The two slide decks disagree on the static default</div><p>Lecture 7 (p. 17) says the default static chunk is N ÷ T "as evenly as possible"; Lecture 10 (p. 23) says $\lceil N/T \rceil$. When T divides N evenly (e.g. 12 iterations on 4 threads → 3 each) both give the same answer, which is what an exam question will most likely use. If it does not divide evenly (10 iterations on 4 threads), "as evenly as possible" gives 3, 3, 2, 2 and $\lceil N/T \rceil$ gives 3, 3, 3, 1: quote the rule from the lecture the question comes from.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ The two slide decks disagree on the static default</div><p>Lecture 7 (p. 17) says the default static chunk is N ÷ T "as evenly as possible"; Lecture 10 (p. 23) says $\lceil N/T \rceil$. When T divides N evenly (e.g. 12 iterations on 4 threads → 3 each) both give the same answer. If it does not divide evenly (10 iterations on 4 threads), "as evenly as possible" gives 3, 3, 2, 2 and $\lceil N/T \rceil$ gives 3, 3, 3, 1: quote the rule from the lecture the question comes from.</p></div>
 
 <div class="worked"><div class="worked-title">🧮 Static trace in brief: <code>schedule(static, 6)</code>, 3 threads, <code>i = 0..15</code></div>
 <ol class="steps">

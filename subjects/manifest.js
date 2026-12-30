@@ -1,5 +1,5 @@
 window.SH_MANIFEST={
- "built": "2026-12-29T15:05",
+ "built": "2026-12-30T11:31",
  "subjects": [
   {
    "id": "data-mining",
@@ -75,32 +75,27 @@ window.SH_MANIFEST={
      "title": "Getting to Know Your Data",
      "inExam": true,
      "built": true,
-     "v": "6ada33e9",
+     "v": "1fbfb496",
      "subs": [
       {
        "id": "2.1",
-       "title": "Data Objects, Attribute Types & Data Quality",
-       "tier": "A"
+       "title": "Data Objects, Attribute Types & Data Quality"
       },
       {
        "id": "2.2",
-       "title": "Central Tendency, Dispersion & Boxplots",
-       "tier": "A"
+       "title": "Central Tendency, Dispersion & Boxplots"
       },
       {
        "id": "2.3",
-       "title": "Histograms, Scatter Plots & Correlation",
-       "tier": "B"
+       "title": "Histograms, Scatter Plots & Correlation"
       },
       {
        "id": "2.4",
-       "title": "Proximity Measures: Nominal, Binary & Numeric",
-       "tier": "A"
+       "title": "Proximity Measures: Nominal, Binary & Numeric"
       },
       {
        "id": "2.5",
-       "title": "Ordinal, Mixed-Type, Cosine Similarity & Reduction",
-       "tier": "A"
+       "title": "Ordinal, Mixed-Type, Cosine Similarity & Reduction"
       }
      ],
      "cards": [
@@ -141,32 +136,27 @@ window.SH_MANIFEST={
      "title": "Data Warehousing and OLAP",
      "inExam": true,
      "built": true,
-     "v": "9f97bba9",
+     "v": "a875f8a4",
      "subs": [
       {
        "id": "3.1",
-       "title": "Data Warehouse Fundamentals & OLTP vs. OLAP",
-       "tier": "A"
+       "title": "Data Warehouse Fundamentals & OLTP vs. OLAP"
       },
       {
        "id": "3.2",
-       "title": "Multidimensional Data Model & Schemas (Star, Snowflake, Galaxy)",
-       "tier": "A"
+       "title": "Multidimensional Data Model & Schemas (Star, Snowflake, Galaxy)"
       },
       {
        "id": "3.3",
-       "title": "Data Cube Measures & the Cuboid Lattice",
-       "tier": "A"
+       "title": "Data Cube Measures & the Cuboid Lattice"
       },
       {
        "id": "3.4",
-       "title": "OLAP Operations, Bitmap Indexes & Column Storage",
-       "tier": "A"
+       "title": "OLAP Operations, Bitmap Indexes & Column Storage"
       },
       {
        "id": "3.5",
-       "title": "3-Tier Architecture, DW Models & Modern Data Platforms",
-       "tier": "B"
+       "title": "3-Tier Architecture, DW Models & Modern Data Platforms"
       }
      ],
      "cards": [
@@ -205,27 +195,23 @@ window.SH_MANIFEST={
      "title": "Pattern Mining: Basic Concepts and Methods",
      "inExam": true,
      "built": true,
-     "v": "478ea137",
+     "v": "bd661037",
      "subs": [
       {
        "id": "4.1",
-       "title": "Frequent Itemsets, Support, Confidence & Closed/Maximal Patterns",
-       "tier": "A"
+       "title": "Frequent Itemsets, Support, Confidence & Closed/Maximal Patterns"
       },
       {
        "id": "4.2",
-       "title": "The Apriori Algorithm (Join, Prune, Strong Rules & the 3 Mining Paradigms)",
-       "tier": "A"
+       "title": "The Apriori Algorithm (Join, Prune, Strong Rules & the 3 Mining Paradigms)"
       },
       {
        "id": "4.3",
-       "title": "FP-Growth Algorithm (FP-Tree & Conditional Mining)",
-       "tier": "A"
+       "title": "FP-Growth Algorithm (FP-Tree & Conditional Mining)"
       },
       {
        "id": "4.4",
-       "title": "Pattern Evaluation, Lift & Null-Invariant Measures",
-       "tier": "A"
+       "title": "Pattern Evaluation, Lift & Null-Invariant Measures"
       }
      ],
      "cards": [
@@ -266,37 +252,31 @@ window.SH_MANIFEST={
      "title": "Classification: Basic Concepts & Evaluation",
      "inExam": true,
      "built": true,
-     "v": "6e25c980",
+     "v": "cb44c59b",
      "subs": [
       {
        "id": "6.1",
-       "title": "Classification Basics & Decision Tree Induction",
-       "tier": "A"
+       "title": "Classification Basics & Decision Tree Induction"
       },
       {
        "id": "6.2",
-       "title": "Attribute Selection Measures: Entropy, Information Gain & Gain Ratio",
-       "tier": "A"
+       "title": "Attribute Selection Measures: Entropy, Information Gain & Gain Ratio"
       },
       {
        "id": "6.3",
-       "title": "Bayesian Classification & Naïve Bayes",
-       "tier": "A"
+       "title": "Bayesian Classification & Naïve Bayes"
       },
       {
        "id": "6.4",
-       "title": "Lazy Learners: k-Nearest Neighbours (k-NN) & Case-Based Reasoning",
-       "tier": "A"
+       "title": "Lazy Learners: k-Nearest Neighbours (k-NN) & Case-Based Reasoning"
       },
       {
        "id": "6.5",
-       "title": "Linear Classifiers: Linear Regression, Logistic Regression & Gradient Descent",
-       "tier": "A"
+       "title": "Linear Classifiers: Linear Regression, Logistic Regression & Gradient Descent"
       },
       {
        "id": "6.6",
-       "title": "Model Evaluation: Confusion Matrix, Imbalance, Overfitting, CV & ROC",
-       "tier": "A"
+       "title": "Model Evaluation: Confusion Matrix, Imbalance, Overfitting, CV & ROC"
       }
      ],
      "cards": [
@@ -342,32 +322,27 @@ window.SH_MANIFEST={
      "title": "Cluster Analysis: Basic Concepts and Methods",
      "inExam": true,
      "built": true,
-     "v": "cfb5354d",
+     "v": "cada67e8",
      "subs": [
       {
        "id": "8.1",
-       "title": "Clustering Fundamentals, Quality & Major Approaches",
-       "tier": "A"
+       "title": "Clustering Fundamentals, Quality & Major Approaches"
       },
       {
        "id": "8.2",
-       "title": "Partitioning Methods: k-Means, k-Medoids (PAM) & k-Modes",
-       "tier": "A"
+       "title": "Partitioning Methods: k-Means, k-Medoids (PAM) & k-Modes"
       },
       {
        "id": "8.3",
-       "title": "Hierarchical Clustering: AGNES, DIANA & Dendrograms",
-       "tier": "A"
+       "title": "Hierarchical Clustering: AGNES, DIANA & Dendrograms"
       },
       {
        "id": "8.4",
-       "title": "Density-Based (DBSCAN) & Grid-Based (STING) Clustering",
-       "tier": "A"
+       "title": "Density-Based (DBSCAN) & Grid-Based (STING) Clustering"
       },
       {
        "id": "8.5",
-       "title": "Evaluating Clustering Quality",
-       "tier": "A"
+       "title": "Evaluating Clustering Quality"
       }
      ],
      "cards": [
@@ -407,27 +382,23 @@ window.SH_MANIFEST={
      "title": "Outlier Detection",
      "inExam": true,
      "built": true,
-     "v": "ecd75c3f",
+     "v": "93544275",
      "subs": [
       {
        "id": "11.1",
-       "title": "Outliers vs. Clustering, Noise & Novelty",
-       "tier": "A"
+       "title": "Outliers vs. Clustering, Noise & Novelty"
       },
       {
        "id": "11.2",
-       "title": "Types of Outliers: Global, Contextual & Collective",
-       "tier": "A"
+       "title": "Types of Outliers: Global, Contextual & Collective"
       },
       {
        "id": "11.3",
-       "title": "Statistical, Boxplot (IQR) & Histogram Outlier Detection",
-       "tier": "A"
+       "title": "Statistical, Boxplot (IQR) & Histogram Outlier Detection"
       },
       {
        "id": "11.4",
-       "title": "Detection Method Taxonomy: Supervision, Proximity & Challenges",
-       "tier": "B"
+       "title": "Detection Method Taxonomy: Supervision, Proximity & Challenges"
       }
      ],
      "cards": [
@@ -565,32 +536,27 @@ window.SH_MANIFEST={
      "title": "Introduction to Artificial Intelligence",
      "inExam": true,
      "built": true,
-     "v": "3fcbbada",
+     "v": "24310f77",
      "subs": [
       {
        "id": "1.1",
-       "title": "Intelligence, AI Definitions & Goals",
-       "tier": "A"
+       "title": "Intelligence, AI Definitions & Goals"
       },
       {
        "id": "1.2",
-       "title": "Intelligent Agents, Agent Function & Agent Program",
-       "tier": "A"
+       "title": "Intelligent Agents, Agent Function & Agent Program"
       },
       {
        "id": "1.3",
-       "title": "Four Schools of Thought, Turing Test & Rational Agents",
-       "tier": "A"
+       "title": "Four Schools of Thought, Turing Test & Rational Agents"
       },
       {
        "id": "1.4",
-       "title": "Applications, Human vs. AI Intelligence & Foundations of AI",
-       "tier": "A"
+       "title": "Applications, Human vs. AI Intelligence & Foundations of AI"
       },
       {
        "id": "1.5",
-       "title": "History of AI, State of the Art, Stages & Branches",
-       "tier": "B"
+       "title": "History of AI, State of the Art, Stages & Branches"
       }
      ],
      "cards": [
@@ -629,27 +595,23 @@ window.SH_MANIFEST={
      "title": "Intelligent Agents",
      "inExam": true,
      "built": true,
-     "v": "84b3ddc6",
+     "v": "ab6e6994",
      "subs": [
       {
        "id": "2.1",
-       "title": "Agents, Environments, Percepts & the Agent Function",
-       "tier": "A"
+       "title": "Agents, Environments, Percepts & the Agent Function"
       },
       {
        "id": "2.2",
-       "title": "Rational Agents & the PEAS Task Environment Framework",
-       "tier": "A"
+       "title": "Rational Agents & the PEAS Task Environment Framework"
       },
       {
        "id": "2.3",
-       "title": "Reflex Agent Architectures: Simple & Model-Based Reflex",
-       "tier": "A"
+       "title": "Reflex Agent Architectures: Simple & Model-Based Reflex"
       },
       {
        "id": "2.4",
-       "title": "Goal-Based, Utility-Based, Learning Agents & Applications",
-       "tier": "A"
+       "title": "Goal-Based, Utility-Based, Learning Agents & Applications"
       }
      ],
      "cards": [
@@ -686,27 +648,23 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "4f2323b2",
+     "v": "68217b39",
      "subs": [
       {
        "id": "3.1",
-       "title": "Problem-Solving Agents & the 4-Phase Process",
-       "tier": "A"
+       "title": "Problem-Solving Agents & the 4-Phase Process"
       },
       {
        "id": "3.2",
-       "title": "Problem Formulation & State Space Search",
-       "tier": "A"
+       "title": "Problem Formulation & State Space Search"
       },
       {
        "id": "3.3",
-       "title": "Example Problems: Route Finding, Vacuum World & 8-Puzzle",
-       "tier": "A"
+       "title": "Example Problems: Route Finding, Vacuum World & 8-Puzzle"
       },
       {
        "id": "3.4",
-       "title": "Tree vs. Graph Search & Search Algorithm Properties",
-       "tier": "A"
+       "title": "Tree vs. Graph Search & Search Algorithm Properties"
       }
      ],
      "cards": [
@@ -743,32 +701,27 @@ window.SH_MANIFEST={
      "title": "Problem-Solving Agents (Part 2) — Uninformed Search",
      "inExam": true,
      "built": true,
-     "v": "1f2c6655",
+     "v": "9b85f67a",
      "subs": [
       {
        "id": "4.1",
-       "title": "Search Infrastructure & Uninformed vs. Informed Overview",
-       "tier": "A"
+       "title": "Search Infrastructure & Uninformed vs. Informed Overview"
       },
       {
        "id": "4.2",
-       "title": "Breadth-First Search (BFS)",
-       "tier": "A"
+       "title": "Breadth-First Search (BFS)"
       },
       {
        "id": "4.3",
-       "title": "Uniform Cost Search (UCS) & Weighted Graph Tracing",
-       "tier": "A"
+       "title": "Uniform Cost Search (UCS) & Weighted Graph Tracing"
       },
       {
        "id": "4.4",
-       "title": "Depth-First Search (DFS) & BFS vs. DFS",
-       "tier": "A"
+       "title": "Depth-First Search (DFS) & BFS vs. DFS"
       },
       {
        "id": "4.5",
-       "title": "Depth-Limited Search (DLS), Iterative Deepening (IDS) & Comparison",
-       "tier": "A"
+       "title": "Depth-Limited Search (DLS), Iterative Deepening (IDS) & Comparison"
       }
      ],
      "cards": [
@@ -804,27 +757,23 @@ window.SH_MANIFEST={
      "title": "Informed Search Algorithms",
      "inExam": true,
      "built": true,
-     "v": "7eb9b481",
+     "v": "c8a0683e",
      "subs": [
       {
        "id": "5.1",
-       "title": "Informed Search, Heuristics & Best-First Search",
-       "tier": "A"
+       "title": "Informed Search, Heuristics & Best-First Search"
       },
       {
        "id": "5.2",
-       "title": "Greedy Best-First Search: Traces & Properties",
-       "tier": "A"
+       "title": "Greedy Best-First Search: Traces & Properties"
       },
       {
        "id": "5.3",
-       "title": "A* Search & Admissible Heuristics",
-       "tier": "A"
+       "title": "A* Search & Admissible Heuristics"
       },
       {
        "id": "5.4",
-       "title": "Comparing Uninformed & Informed Search Strategies",
-       "tier": "A"
+       "title": "Comparing Uninformed & Informed Search Strategies"
       }
      ],
      "cards": [
@@ -858,27 +807,23 @@ window.SH_MANIFEST={
      "title": "Knowledge Representation (First-Order Logic)",
      "inExam": true,
      "built": true,
-     "v": "e0cc538f",
+     "v": "c5744cdd",
      "subs": [
       {
        "id": "6.1",
-       "title": "Limitations of Propositional Logic & Why First-Order Logic",
-       "tier": "A"
+       "title": "Limitations of Propositional Logic & Why First-Order Logic"
       },
       {
        "id": "6.2",
-       "title": "FOL Syntax: Objects, Predicates, Functions, Terms & Variables",
-       "tier": "A"
+       "title": "FOL Syntax: Objects, Predicates, Functions, Terms & Variables"
       },
       {
        "id": "6.3",
-       "title": "Universal (∀) & Existential (∃) Quantifiers, Connective Traps & Truth Evaluation",
-       "tier": "A"
+       "title": "Universal (∀) & Existential (∃) Quantifiers, Connective Traps & Truth Evaluation"
       },
       {
        "id": "6.4",
-       "title": "Quantifier Order, Duality & English ↔ FOL Translation",
-       "tier": "A"
+       "title": "Quantifier Order, Duality & English ↔ FOL Translation"
       }
      ],
      "cards": [
@@ -909,32 +854,27 @@ window.SH_MANIFEST={
      "title": "Logical Agents",
      "inExam": true,
      "built": true,
-     "v": "2b35d0ef",
+     "v": "60843911",
      "subs": [
       {
        "id": "7.1",
-       "title": "Knowledge-Based Agents & Declarative vs. Procedural Knowledge",
-       "tier": "A"
+       "title": "Knowledge-Based Agents & Declarative vs. Procedural Knowledge"
       },
       {
        "id": "7.2",
-       "title": "The Wumpus World: PEAS, Environment & Logical Deduction",
-       "tier": "A"
+       "title": "The Wumpus World: PEAS, Environment & Logical Deduction"
       },
       {
        "id": "7.3",
-       "title": "Knowledge Representation, Logic, Models & Entailment",
-       "tier": "A"
+       "title": "Knowledge Representation, Logic, Models & Entailment"
       },
       {
        "id": "7.4",
-       "title": "Propositional Logic: Syntax, Semantics, Truth Tables & Equivalences",
-       "tier": "A"
+       "title": "Propositional Logic: Syntax, Semantics, Truth Tables & Equivalences"
       },
       {
        "id": "7.5",
-       "title": "Semantic Networks, Frames & Production Rules",
-       "tier": "A"
+       "title": "Semantic Networks, Frames & Production Rules"
       }
      ],
      "cards": [
@@ -974,37 +914,31 @@ window.SH_MANIFEST={
      "title": "Expert Systems",
      "inExam": true,
      "built": true,
-     "v": "1b59db3b",
+     "v": "767c0873",
      "subs": [
       {
        "id": "8.1",
-       "title": "Introduction, Domains, Suitability & Comparisons",
-       "tier": "A"
+       "title": "Introduction, Domains, Suitability & Comparisons"
       },
       {
        "id": "8.2",
-       "title": "Development Team, Lifecycle Phases & System Architecture",
-       "tier": "A"
+       "title": "Development Team, Lifecycle Phases & System Architecture"
       },
       {
        "id": "8.3",
-       "title": "Knowledge Representation, CBR & Certainty Factors",
-       "tier": "A"
+       "title": "Knowledge Representation, CBR & Certainty Factors"
       },
       {
        "id": "8.4",
-       "title": "Inference Engine: Chaining, Conflict Resolution & Meta-Rules",
-       "tier": "A"
+       "title": "Inference Engine: Chaining, Conflict Resolution & Meta-Rules"
       },
       {
        "id": "8.5",
-       "title": "Worked Chaining Traces: Forward & Backward Practice",
-       "tier": "A"
+       "title": "Worked Chaining Traces: Forward & Backward Practice"
       },
       {
        "id": "8.6",
-       "title": "Prolog Expert Systems, ES vs. DSS & Modern ES",
-       "tier": "B"
+       "title": "Prolog Expert Systems, ES vs. DSS & Modern ES"
       }
      ],
      "cards": [
@@ -1045,27 +979,23 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 1)",
      "inExam": true,
      "built": true,
-     "v": "f77f9995",
+     "v": "9435a90d",
      "subs": [
       {
        "id": "9.1",
-       "title": "Introduction to NLP & the 5 General Processing Steps",
-       "tier": "A"
+       "title": "Introduction to NLP & the 5 General Processing Steps"
       },
       {
        "id": "9.2",
-       "title": "Natural Language Understanding (NLU) Pipeline & POS Tagging",
-       "tier": "A"
+       "title": "Natural Language Understanding (NLU) Pipeline & POS Tagging"
       },
       {
        "id": "9.3",
-       "title": "Knowledge of Language & the 5 Types of Ambiguity",
-       "tier": "A"
+       "title": "Knowledge of Language & the 5 Types of Ambiguity"
       },
       {
        "id": "9.4",
-       "title": "CS Taxonomy, Interdisciplinary Roots, Challenges & Applications",
-       "tier": "B"
+       "title": "CS Taxonomy, Interdisciplinary Roots, Challenges & Applications"
       }
      ],
      "cards": [
@@ -1104,32 +1034,27 @@ window.SH_MANIFEST={
      "title": "Natural Language Processing (Part 2)",
      "inExam": true,
      "built": true,
-     "v": "65f0a7c1",
+     "v": "13bfcd65",
      "subs": [
       {
        "id": "10.1",
-       "title": "Syntactic Analysis, Grammars & POS Tagging",
-       "tier": "A"
+       "title": "Syntactic Analysis, Grammars & POS Tagging"
       },
       {
        "id": "10.2",
-       "title": "Phrase Structure Rules, Derivations & End-to-End Parsing",
-       "tier": "A"
+       "title": "Phrase Structure Rules, Derivations & End-to-End Parsing"
       },
       {
        "id": "10.3",
-       "title": "Sequential vs. Hierarchical Breaking & Constituent Labeling",
-       "tier": "A"
+       "title": "Sequential vs. Hierarchical Breaking & Constituent Labeling"
       },
       {
        "id": "10.4",
-       "title": "Resolving Structural (PP-Attachment) Ambiguity",
-       "tier": "A"
+       "title": "Resolving Structural (PP-Attachment) Ambiguity"
       },
       {
        "id": "10.5",
-       "title": "Semantics, Discourse (Anaphora), Pragmatics & Predicate Logic",
-       "tier": "A"
+       "title": "Semantics, Discourse (Anaphora), Pragmatics & Predicate Logic"
       }
      ],
      "cards": [
@@ -1165,27 +1090,23 @@ window.SH_MANIFEST={
      "title": "Fuzzy Logic",
      "inExam": true,
      "built": true,
-     "v": "d6de9bcf",
+     "v": "ee454d1c",
      "subs": [
       {
        "id": "11.1",
-       "title": "Foundations of Fuzzy Logic, Linguistic Variables & Probability",
-       "tier": "A"
+       "title": "Foundations of Fuzzy Logic, Linguistic Variables & Probability"
       },
       {
        "id": "11.2",
-       "title": "Crisp vs. Fuzzy Sets, Membership Functions & Fuzzy Operations",
-       "tier": "A"
+       "title": "Crisp vs. Fuzzy Sets, Membership Functions & Fuzzy Operations"
       },
       {
        "id": "11.3",
-       "title": "Fuzzy Logic System (FLS) Architecture & Inference Pipeline",
-       "tier": "A"
+       "title": "Fuzzy Logic System (FLS) Architecture & Inference Pipeline"
       },
       {
        "id": "11.4",
-       "title": "Applications, Limitations & Neuro-Fuzzy Systems (ANFIS)",
-       "tier": "B"
+       "title": "Applications, Limitations & Neuro-Fuzzy Systems (ANFIS)"
       }
      ],
      "cards": [
@@ -1220,32 +1141,27 @@ window.SH_MANIFEST={
      "title": "Introduction to Data Science and Machine Learning",
      "inExam": true,
      "built": true,
-     "v": "a1c5856b",
+     "v": "667a708f",
      "subs": [
       {
        "id": "12.1",
-       "title": "Data Science, Big Data, Analytics & Preprocessing",
-       "tier": "A"
+       "title": "Data Science, Big Data, Analytics & Preprocessing"
       },
       {
        "id": "12.2",
-       "title": "Machine Learning Foundations & Core Terminology",
-       "tier": "A"
+       "title": "Machine Learning Foundations & Core Terminology"
       },
       {
        "id": "12.3",
-       "title": "Learning Paradigms & Core ML Algorithms",
-       "tier": "A"
+       "title": "Learning Paradigms & Core ML Algorithms"
       },
       {
        "id": "12.4",
-       "title": "Model Evaluation, Generalization & Performance Metrics",
-       "tier": "A"
+       "title": "Model Evaluation, Generalization & Performance Metrics"
       },
       {
        "id": "12.5",
-       "title": "Deep Learning, Tools, Careers & Review Synthesis",
-       "tier": "B"
+       "title": "Deep Learning, Tools, Careers & Review Synthesis"
       }
      ],
      "cards": [
@@ -1392,27 +1308,23 @@ window.SH_MANIFEST={
      "title": "Mobile Application Trends & Android OS",
      "inExam": true,
      "built": true,
-     "v": "b7fbbe6f",
+     "v": "ed0c6a28",
      "subs": [
       {
        "id": "1.1",
-       "title": "Mobile devices: advantages, challenges & market trends",
-       "tier": "C"
+       "title": "Mobile devices: advantages, challenges & market trends"
       },
       {
        "id": "1.2",
-       "title": "Mobile apps: web apps vs native apps",
-       "tier": "B"
+       "title": "Mobile apps: web apps vs native apps"
       },
       {
        "id": "1.3",
-       "title": "Android: OHA, open platform, history & SDK features",
-       "tier": "B"
+       "title": "Android: OHA, open platform, history & SDK features"
       },
       {
        "id": "1.4",
-       "title": "Android Studio & the first app (project structure)",
-       "tier": "A"
+       "title": "Android Studio & the first app (project structure)"
       }
      ],
      "cards": [
@@ -1438,27 +1350,23 @@ window.SH_MANIFEST={
      "title": "Building the User Interface",
      "inExam": true,
      "built": true,
-     "v": "94798b5a",
+     "v": "48005e74",
      "subs": [
       {
        "id": "2.1",
-       "title": "Views, ViewGroups, XML layouts & the R class",
-       "tier": "A"
+       "title": "Views, ViewGroups, XML layouts & the R class"
       },
       {
        "id": "2.2",
-       "title": "LinearLayout: orientation, fill model, weight, gravity, padding",
-       "tier": "A"
+       "title": "LinearLayout: orientation, fill model, weight, gravity, padding"
       },
       {
        "id": "2.3",
-       "title": "RelativeLayout, TableLayout, FrameLayout & ConstraintLayout",
-       "tier": "A"
+       "title": "RelativeLayout, TableLayout, FrameLayout & ConstraintLayout"
       },
       {
        "id": "2.4",
-       "title": "App bar & options menu (reading)",
-       "tier": "C"
+       "title": "App bar & options menu (reading)"
       }
      ],
      "cards": [
@@ -1484,22 +1392,19 @@ window.SH_MANIFEST={
      "title": "Android Architecture Stack & Intro to UI",
      "inExam": true,
      "built": true,
-     "v": "85560a60",
+     "v": "5c6a7ecd",
      "subs": [
       {
        "id": "3.1",
-       "title": "Development framework: the Android SDK & project contents",
-       "tier": "B"
+       "title": "Development framework: the Android SDK & project contents"
       },
       {
        "id": "3.2",
-       "title": "Software stack overview, Applications & the Application Framework managers",
-       "tier": "A"
+       "title": "Software stack overview, Applications & the Application Framework managers"
       },
       {
        "id": "3.3",
-       "title": "Native libraries, Android Runtime & the Linux kernel",
-       "tier": "B"
+       "title": "Native libraries, Android Runtime & the Linux kernel"
       }
      ],
      "cards": [
@@ -1525,32 +1430,27 @@ window.SH_MANIFEST={
      "title": "Creating Applications and Activities",
      "inExam": true,
      "built": true,
-     "v": "d697578a",
+     "v": "b63a74a8",
      "subs": [
       {
        "id": "4.1",
-       "title": "Application components & the manifest file",
-       "tier": "A"
+       "title": "Application components & the manifest file"
       },
       {
        "id": "4.2",
-       "title": "Externalizing resources & alternative resources (qualifiers, localization, densities)",
-       "tier": "A"
+       "title": "Externalizing resources & alternative resources (qualifiers, localization, densities)"
       },
       {
        "id": "4.3",
-       "title": "String resources, string arrays & accessing resources via R",
-       "tier": "A"
+       "title": "String resources, string arrays & accessing resources via R"
       },
       {
        "id": "4.4",
-       "title": "App lifecycle: process priority, termination & multitasking (readings)",
-       "tier": "B"
+       "title": "App lifecycle: process priority, termination & multitasking (readings)"
       },
       {
        "id": "4.5",
-       "title": "Activities: what they are and implementing one in four steps",
-       "tier": "A"
+       "title": "Activities: what they are and implementing one in four steps"
       }
      ],
      "cards": [
@@ -1581,27 +1481,23 @@ window.SH_MANIFEST={
      "title": "Intents",
      "inExam": true,
      "built": true,
-     "v": "ca30b407",
+     "v": "77f1729a",
      "subs": [
       {
        "id": "5.1",
-       "title": "What an intent is: uses, components it starts, structure & constructors",
-       "tier": "A"
+       "title": "What an intent is: uses, components it starts, structure & constructors"
       },
       {
        "id": "5.2",
-       "title": "Implicit vs explicit intents & implicit intents in code",
-       "tier": "A"
+       "title": "Implicit vs explicit intents & implicit intents in code"
       },
       {
        "id": "5.3",
-       "title": "Intent resolution & the App Chooser",
-       "tier": "A"
+       "title": "Intent resolution & the App Chooser"
       },
       {
        "id": "5.4",
-       "title": "Explicit intents, sub-activities & passing data (extras, Bundle, getIntent)",
-       "tier": "A"
+       "title": "Explicit intents, sub-activities & passing data (extras, Bundle, getIntent)"
       }
      ],
      "cards": [
@@ -1630,27 +1526,23 @@ window.SH_MANIFEST={
      "title": "Activity Lifecycle",
      "inExam": true,
      "built": true,
-     "v": "5e9f7044",
+     "v": "f666adbc",
      "subs": [
       {
        "id": "6.1",
-       "title": "The activity stack & the four activity states",
-       "tier": "A"
+       "title": "The activity stack & the four activity states"
       },
       {
        "id": "6.2",
-       "title": "Lifecycle callbacks, the three lifetimes & the lifecycle diagram",
-       "tier": "A"
+       "title": "Lifecycle callbacks, the three lifetimes & the lifecycle diagram"
       },
       {
        "id": "6.3",
-       "title": "Building an activity's UI: programmatic vs declarative, strings, widgets, Toast",
-       "tier": "B"
+       "title": "Building an activity's UI: programmatic vs declarative, strings, widgets, Toast"
       },
       {
        "id": "6.4",
-       "title": "Declaring activities in the manifest: activity, intent-filter, action, category",
-       "tier": "B"
+       "title": "Declaring activities in the manifest: activity, intent-filter, action, category"
       }
      ],
      "cards": [
@@ -1678,27 +1570,23 @@ window.SH_MANIFEST={
      "title": "Fragments",
      "inExam": true,
      "built": true,
-     "v": "37de7b75",
+     "v": "52cb1891",
      "subs": [
       {
        "id": "7.1",
-       "title": "What a fragment is, why we need it, design philosophy & properties",
-       "tier": "A"
+       "title": "What a fragment is, why we need it, design philosophy & properties"
       },
       {
        "id": "7.2",
-       "title": "Creating a fragment: onCreateView, subclasses & static XML fragments",
-       "tier": "A"
+       "title": "Creating a fragment: onCreateView, subclasses & static XML fragments"
       },
       {
        "id": "7.3",
-       "title": "Fragment lifecycle: onAttach … onDetach and fragment states",
-       "tier": "A"
+       "title": "Fragment lifecycle: onAttach … onDetach and fragment states"
       },
       {
        "id": "7.4",
-       "title": "Dynamic fragments: FragmentManager, FragmentTransaction & the back stack",
-       "tier": "A"
+       "title": "Dynamic fragments: FragmentManager, FragmentTransaction & the back stack"
       }
      ],
      "cards": [
@@ -1727,37 +1615,31 @@ window.SH_MANIFEST={
      "title": "Database: SQLite",
      "inExam": true,
      "built": true,
-     "v": "a55cadc8",
+     "v": "cfed291a",
      "subs": [
       {
        "id": "8.1",
-       "title": "Android data storage: files, Shared Preferences & Firebase",
-       "tier": "B"
+       "title": "Android data storage: files, Shared Preferences & Firebase"
       },
       {
        "id": "8.2",
-       "title": "SQLite: what it is, its features and users",
-       "tier": "B"
+       "title": "SQLite: what it is, its features and users"
       },
       {
        "id": "8.3",
-       "title": "SQLiteDatabase: methods, opening a DB & CREATE TABLE",
-       "tier": "A"
+       "title": "SQLiteDatabase: methods, opening a DB & CREATE TABLE"
       },
       {
        "id": "8.4",
-       "title": "SQL inside Java: INSERT/UPDATE/SELECT/DELETE & spot-the-error clinic",
-       "tier": "A"
+       "title": "SQL inside Java: INSERT/UPDATE/SELECT/DELETE & spot-the-error clinic"
       },
       {
        "id": "8.5",
-       "title": "Cursors & query(): reading rows back",
-       "tier": "A"
+       "title": "Cursors & query(): reading rows back"
       },
       {
        "id": "8.6",
-       "title": "SQLiteOpenHelper & ContentValues: a full CRUD helper",
-       "tier": "A"
+       "title": "SQLiteOpenHelper & ContentValues: a full CRUD helper"
       }
      ],
      "cards": [
@@ -1792,27 +1674,23 @@ window.SH_MANIFEST={
      "title": "Content Providers",
      "inExam": true,
      "built": true,
-     "v": "b085d140",
+     "v": "bb91a16d",
      "subs": [
       {
        "id": "9.1",
-       "title": "Why content providers? Sharing data vs a private SQLite DB & standard providers",
-       "tier": "A"
+       "title": "Why content providers? Sharing data vs a private SQLite DB & standard providers"
       },
       {
        "id": "9.2",
-       "title": "Creating a provider: ContentProvider methods, manifest registration & content URIs",
-       "tier": "A"
+       "title": "Creating a provider: ContentProvider methods, manifest registration & content URIs"
       },
       {
        "id": "9.3",
-       "title": "Implementing the provider: UriMatcher, query, getType MIME types, transactions & files",
-       "tier": "A"
+       "title": "Implementing the provider: UriMatcher, query, getType MIME types, transactions & files"
       },
       {
        "id": "9.4",
-       "title": "Using content providers: the ContentResolver & querying",
-       "tier": "A"
+       "title": "Using content providers: the ContentResolver & querying"
       }
      ],
      "cards": [
@@ -1841,32 +1719,27 @@ window.SH_MANIFEST={
      "title": "Broadcast Receivers",
      "inExam": true,
      "built": true,
-     "v": "e442c40a",
+     "v": "737c5986",
      "subs": [
       {
        "id": "10.1",
-       "title": "Broadcasts & broadcast Intents: system vs custom",
-       "tier": "A"
+       "title": "Broadcasts & broadcast Intents: system vs custom"
       },
       {
        "id": "10.2",
-       "title": "What a BroadcastReceiver is: create it, onReceive() & sending",
-       "tier": "A"
+       "title": "What a BroadcastReceiver is: create it, onReceive() & sending"
       },
       {
        "id": "10.3",
-       "title": "Registering receivers: dynamic (code) vs static (manifest)",
-       "tier": "A"
+       "title": "Registering receivers: dynamic (code) vs static (manifest)"
       },
       {
        "id": "10.4",
-       "title": "Custom broadcasts, restricting & exported receivers",
-       "tier": "A"
+       "title": "Custom broadcasts, restricting & exported receivers"
       },
       {
        "id": "10.5",
-       "title": "Ordered, normal & local broadcasts, best practices, SMS PDU",
-       "tier": "B"
+       "title": "Ordered, normal & local broadcasts, best practices, SMS PDU"
       }
      ],
      "cards": [
@@ -1898,27 +1771,23 @@ window.SH_MANIFEST={
      "title": "Maps & Location-Based Services",
      "inExam": true,
      "built": true,
-     "v": "387cbdc6",
+     "v": "27082d94",
      "subs": [
       {
        "id": "13.1",
-       "title": "Getting a map: Maps intent, API key, dependency & onMapReady",
-       "tier": "B"
+       "title": "Getting a map: Maps intent, API key, dependency & onMapReady"
       },
       {
        "id": "13.2",
-       "title": "LatLng, markers, circles & clear()",
-       "tier": "A"
+       "title": "LatLng, markers, circles & clear()"
       },
       {
        "id": "13.3",
-       "title": "Map types, zooming, My Location & permissions",
-       "tier": "A"
+       "title": "Map types, zooming, My Location & permissions"
       },
       {
        "id": "13.4",
-       "title": "Geocoding, reverse geocoding & searching a location (Geocoder)",
-       "tier": "A"
+       "title": "Geocoding, reverse geocoding & searching a location (Geocoder)"
       }
      ],
      "cards": [
@@ -1949,32 +1818,27 @@ window.SH_MANIFEST={
      "title": "Threads in Android",
      "inExam": true,
      "built": true,
-     "v": "11620d4a",
+     "v": "8405ccc2",
      "subs": [
       {
        "id": "14.1",
-       "title": "Responsiveness, ANR & blocking operations",
-       "tier": "A"
+       "title": "Responsiveness, ANR & blocking operations"
       },
       {
        "id": "14.2",
-       "title": "The main (UI) thread, the UI-thread rule & AsyncTask basics",
-       "tier": "A"
+       "title": "The main (UI) thread, the UI-thread rule & AsyncTask basics"
       },
       {
        "id": "14.3",
-       "title": "AsyncTask's 4 steps, lifecycle, code walkthrough & rules",
-       "tier": "A"
+       "title": "AsyncTask's 4 steps, lifecycle, code walkthrough & rules"
       },
       {
        "id": "14.4",
-       "title": "Thread rules, the Looper, CalledFromWrongThreadException & thread safety",
-       "tier": "A"
+       "title": "Thread rules, the Looper, CalledFromWrongThreadException & thread safety"
       },
       {
        "id": "14.5",
-       "title": "Your own threads, Handler & message passing, runOnUiThread vs post, Timer",
-       "tier": "A"
+       "title": "Your own threads, Handler & message passing, runOnUiThread vs post, Timer"
       }
      ],
      "cards": [
@@ -2009,27 +1873,23 @@ window.SH_MANIFEST={
      "title": "iOS Development: Swift & Xcode",
      "inExam": true,
      "built": true,
-     "v": "b39bd45e",
+     "v": "005c84d7",
      "subs": [
       {
        "id": "15.1",
-       "title": "Xcode, Swift, var vs let, data types & operators",
-       "tier": "A"
+       "title": "Xcode, Swift, var vs let, data types & operators"
       },
       {
        "id": "15.2",
-       "title": "Statements: if/else, ternary, switch & loops",
-       "tier": "A"
+       "title": "Statements: if/else, ternary, switch & loops"
       },
       {
        "id": "15.3",
-       "title": "Arrays & dictionaries",
-       "tier": "A"
+       "title": "Arrays & dictionaries"
       },
       {
        "id": "15.4",
-       "title": "Functions, classes & optionals",
-       "tier": "A"
+       "title": "Functions, classes & optionals"
       }
      ],
      "cards": [
@@ -2079,68 +1939,7 @@ window.SH_MANIFEST={
       "Essay",
       10
      ]
-    ],
-    "simWeights": {
-     "l01": 1,
-     "l02": 2,
-     "l03": 3,
-     "l04": 2,
-     "l05": 5,
-     "l06": 6,
-     "l07": 4,
-     "l08": 5,
-     "l09": 4,
-     "l10": 5,
-     "l11": 5,
-     "l12": 2
-    },
-    "lecClo": {
-     "l01": [
-      "MCQ / T-F"
-     ],
-     "l02": [
-      "MCQ / T-F",
-      "Past 220"
-     ],
-     "l03": [
-      "Calculation",
-      "MCQ / T-F"
-     ],
-     "l04": [
-      "MCQ / T-F",
-      "Calculation"
-     ],
-     "l05": [
-      "Code tracing",
-      "Past 220"
-     ],
-     "l06": [
-      "Code tracing",
-      "Past 220"
-     ],
-     "l07": [
-      "Code tracing",
-      "Essay: scheduling"
-     ],
-     "l08": [
-      "Essay: race conditions"
-     ],
-     "l09": [
-      "Code tracing",
-      "Past 220"
-     ],
-     "l10": [
-      "Essay: static vs dynamic",
-      "Code tracing"
-     ],
-     "l11": [
-      "Calculation"
-     ],
-     "l12": [
-      "MCQ / T-F",
-      "Calculation"
-     ]
-    }
+    ]
    },
    "lectures": [
     {
@@ -2149,27 +1948,23 @@ window.SH_MANIFEST={
      "title": "Why Parallel Computing?",
      "inExam": true,
      "built": true,
-     "v": "eb312668",
+     "v": "98727965",
      "subs": [
       {
        "id": "1.1",
-       "title": "Why parallelism? History & the single-processor boom",
-       "tier": "B"
+       "title": "Why parallelism? History & the single-processor boom"
       },
       {
        "id": "1.2",
-       "title": "The power wall, the multi-core shift, ILP vs TLP",
-       "tier": "A"
+       "title": "The power wall, the multi-core shift, ILP vs TLP"
       },
       {
        "id": "1.3",
-       "title": "Parallel machines today: CPUs, GPUs, mobile, supercomputers vs clusters",
-       "tier": "B"
+       "title": "Parallel machines today: CPUs, GPUs, mobile, supercomputers vs clusters"
       },
       {
        "id": "1.4",
-       "title": "Course themes: scaling, communication, hardware and efficiency",
-       "tier": "A"
+       "title": "Course themes: scaling, communication, hardware and efficiency"
       }
      ],
      "cards": [
@@ -2197,32 +1992,27 @@ window.SH_MANIFEST={
      "title": "Basic Architecture: Multi-Core Processors",
      "inExam": true,
      "built": true,
-     "v": "7df91985",
+     "v": "7c168ea5",
      "subs": [
       {
        "id": "2.1",
-       "title": "A simple processor, the sinx program and superscalar execution",
-       "tier": "B"
+       "title": "A simple processor, the sinx program and superscalar execution"
       },
       {
        "id": "2.2",
-       "title": "Multi-core (idea #1): more, simpler cores",
-       "tier": "A"
+       "title": "Multi-core (idea #1): more, simpler cores"
       },
       {
        "id": "2.3",
-       "title": "SIMD (idea #2), conditional execution and coherent execution",
-       "tier": "A"
+       "title": "SIMD (idea #2), conditional execution and coherent execution"
       },
       {
        "id": "2.4",
-       "title": "Accessing memory: latency, bandwidth, stalls, caches, prefetching",
-       "tier": "A"
+       "title": "Accessing memory: latency, bandwidth, stalls, caches, prefetching"
       },
       {
        "id": "2.5",
-       "title": "Summary: four ways to exploit parallelism + processor examples",
-       "tier": "A"
+       "title": "Summary: four ways to exploit parallelism + processor examples"
       }
      ],
      "cards": [
@@ -2252,32 +2042,27 @@ window.SH_MANIFEST={
      "title": "More on Introduction",
      "inExam": true,
      "built": true,
-     "v": "236f2c82",
+     "v": "094ba52c",
      "subs": [
       {
        "id": "3.1",
-       "title": "Why parallel? Heat, Moore's law & the end of the free lunch",
-       "tier": "B"
+       "title": "Why parallel? Heat, Moore's law & the end of the free lunch"
       },
       {
        "id": "3.2",
-       "title": "Multiprocessing fundamentals: goals & types of parallelism",
-       "tier": "A"
+       "title": "Multiprocessing fundamentals: goals & types of parallelism"
       },
       {
        "id": "3.3",
-       "title": "Many kinds of processors & the birth of the GPU",
-       "tier": "B"
+       "title": "Many kinds of processors & the birth of the GPU"
       },
       {
        "id": "3.4",
-       "title": "Multi-core vs multiprocessor & memory architectures",
-       "tier": "A"
+       "title": "Multi-core vs multiprocessor & memory architectures"
       },
       {
        "id": "3.5",
-       "title": "Measuring performance: speedup, efficiency, scalability, FLOPS",
-       "tier": "A"
+       "title": "Measuring performance: speedup, efficiency, scalability, FLOPS"
       }
      ],
      "cards": [
@@ -2309,37 +2094,31 @@ window.SH_MANIFEST={
      "title": "DAGs, Coarse- and Fine-Grained Parallelism",
      "inExam": true,
      "built": true,
-     "v": "1e97c0e2",
+     "v": "9a986590",
      "subs": [
       {
        "id": "4.1",
-       "title": "Von Neumann bottleneck & concurrency vs parallelism",
-       "tier": "A"
+       "title": "Von Neumann bottleneck & concurrency vs parallelism"
       },
       {
        "id": "4.2",
-       "title": "Parallel computing: data-parallel vs task-parallel problems",
-       "tier": "A"
+       "title": "Parallel computing: data-parallel vs task-parallel problems"
       },
       {
        "id": "4.3",
-       "title": "Complexity vs benchmarking: timing parallel code",
-       "tier": "B"
+       "title": "Complexity vs benchmarking: timing parallel code"
       },
       {
        "id": "4.4",
-       "title": "Serial code optimization before parallelizing",
-       "tier": "B"
+       "title": "Serial code optimization before parallelizing"
       },
       {
        "id": "4.5",
-       "title": "Granularity: coarse vs fine & coordination in cores",
-       "tier": "A"
+       "title": "Granularity: coarse vs fine & coordination in cores"
       },
       {
        "id": "4.6",
-       "title": "The DAG model & parallel merge sort",
-       "tier": "A"
+       "title": "The DAG model & parallel merge sort"
       }
      ],
      "cards": [
@@ -2373,32 +2152,27 @@ window.SH_MANIFEST={
      "title": "Parallel Programming with Pthreads",
      "inExam": true,
      "built": true,
-     "v": "96817e46",
+     "v": "2eb56736",
      "subs": [
       {
        "id": "5.1",
-       "title": "Parallelizable code, threads & Pthreads vs OpenMP",
-       "tier": "B"
+       "title": "Parallelizable code, threads & Pthreads vs OpenMP"
       },
       {
        "id": "5.2",
-       "title": "Creating threads, premature exit & sleep",
-       "tier": "A"
+       "title": "Creating threads, premature exit & sleep"
       },
       {
        "id": "5.3",
-       "title": "Waiting for threads with pthread_join",
-       "tier": "A"
+       "title": "Waiting for threads with pthread_join"
       },
       {
        "id": "5.4",
-       "title": "Mutexes, critical sections & deadlock",
-       "tier": "A"
+       "title": "Mutexes, critical sections & deadlock"
       },
       {
        "id": "5.5",
-       "title": "Passing values to threads",
-       "tier": "A"
+       "title": "Passing values to threads"
       }
      ],
      "cards": [
@@ -2429,37 +2203,31 @@ window.SH_MANIFEST={
      "title": "OpenMP (A)",
      "inExam": true,
      "built": true,
-     "v": "70d85794",
+     "v": "3d4ed417",
      "subs": [
       {
        "id": "6.1",
-       "title": "What OpenMP is, CPUs & why not only Pthreads",
-       "tier": "B"
+       "title": "What OpenMP is, CPUs & why not only Pthreads"
       },
       {
        "id": "6.2",
-       "title": "First program, #pragma syntax, compiling & runtime routines",
-       "tier": "A"
+       "title": "First program, #pragma syntax, compiling & runtime routines"
       },
       {
        "id": "6.3",
-       "title": "Data attributes: shared, private, firstprivate, lastprivate, reduction",
-       "tier": "A"
+       "title": "Data attributes: shared, private, firstprivate, lastprivate, reduction"
       },
       {
        "id": "6.4",
-       "title": "Synchronization: atomic, barrier, critical & explicit locks",
-       "tier": "A"
+       "title": "Synchronization: atomic, barrier, critical & explicit locks"
       },
       {
        "id": "6.5",
-       "title": "Sections, if/num_threads, master & single",
-       "tier": "A"
+       "title": "Sections, if/num_threads, master & single"
       },
       {
        "id": "6.6",
-       "title": "Fork-join model, thread pool & nested parallelism",
-       "tier": "A"
+       "title": "Fork-join model, thread pool & nested parallelism"
       }
      ],
      "cards": [
@@ -2496,22 +2264,19 @@ window.SH_MANIFEST={
      "title": "OpenMP (B): Parallel Loops, Clauses & Scheduling",
      "inExam": true,
      "built": true,
-     "v": "a695f45e",
+     "v": "02091de3",
      "subs": [
       {
        "id": "7.1",
-       "title": "Loop-level parallelism: parallel for, omp for & output tracing",
-       "tier": "A"
+       "title": "Loop-level parallelism: parallel for, omp for & output tracing"
       },
       {
        "id": "7.2",
-       "title": "Loop clauses: private, nowait & nested parallelism",
-       "tier": "A"
+       "title": "Loop clauses: private, nowait & nested parallelism"
       },
       {
        "id": "7.3",
-       "title": "schedule(): static, dynamic, guided & chunk size",
-       "tier": "A"
+       "title": "schedule(): static, dynamic, guided & chunk size"
       }
      ],
      "cards": [
@@ -2537,27 +2302,23 @@ window.SH_MANIFEST={
      "title": "OpenMP: Race Conditions (critical, atomic, reduction)",
      "inExam": true,
      "built": true,
-     "v": "368b5de4",
+     "v": "de1d44d9",
      "subs": [
       {
        "id": "8.1",
-       "title": "Race conditions & the parallel Pi bug",
-       "tier": "A"
+       "title": "Race conditions & the parallel Pi bug"
       },
       {
        "id": "8.2",
-       "title": "Fix 1 & 2: critical section vs atomic",
-       "tier": "A"
+       "title": "Fix 1 & 2: critical section vs atomic"
       },
       {
        "id": "8.3",
-       "title": "Fix 3: reduction, num_threads & choosing a fix",
-       "tier": "A"
+       "title": "Fix 3: reduction, num_threads & choosing a fix"
       },
       {
        "id": "8.4",
-       "title": "Exercises: find, fix & benchmark the race",
-       "tier": "A"
+       "title": "Exercises: find, fix & benchmark the race"
       }
      ],
      "cards": [
@@ -2584,27 +2345,23 @@ window.SH_MANIFEST={
      "title": "OpenMP: Data-Sharing Rules (shared, private, firstprivate, lastprivate, default)",
      "inExam": true,
      "built": true,
-     "v": "9e092e5b",
+     "v": "ed9de24e",
      "subs": [
       {
        "id": "9.1",
-       "title": "Shared variables & the implicit data-sharing rules",
-       "tier": "A"
+       "title": "Shared variables & the implicit data-sharing rules"
       },
       {
        "id": "9.2",
-       "title": "private & shared clauses (with critical) in action",
-       "tier": "A"
+       "title": "private & shared clauses (with critical) in action"
       },
       {
        "id": "9.3",
-       "title": "firstprivate & lastprivate",
-       "tier": "A"
+       "title": "firstprivate & lastprivate"
       },
       {
        "id": "9.4",
-       "title": "default(none) & const variables",
-       "tier": "B"
+       "title": "default(none) & const variables"
       }
      ],
      "cards": [
@@ -2630,27 +2387,23 @@ window.SH_MANIFEST={
      "title": "OpenMP: Loop Scheduling",
      "inExam": true,
      "built": true,
-     "v": "00725f33",
+     "v": "32d477a3",
      "subs": [
       {
        "id": "10.1",
-       "title": "Types of parallelism: bit, instruction, task & data",
-       "tier": "B"
+       "title": "Types of parallelism: bit, instruction, task & data"
       },
       {
        "id": "10.2",
-       "title": "Scheduling theory & static loop scheduling",
-       "tier": "A"
+       "title": "Scheduling theory & static loop scheduling"
       },
       {
        "id": "10.3",
-       "title": "Dynamic & guided loop scheduling",
-       "tier": "A"
+       "title": "Dynamic & guided loop scheduling"
       },
       {
        "id": "10.4",
-       "title": "Static vs dynamic vs guided, chunk sizes & benchmarking",
-       "tier": "A"
+       "title": "Static vs dynamic vs guided, chunk sizes & benchmarking"
       }
      ],
      "cards": [
@@ -2678,27 +2431,23 @@ window.SH_MANIFEST={
      "title": "Amdahl's Law & Efficiency",
      "inExam": true,
      "built": true,
-     "v": "445ca528",
+     "v": "a6a57f2b",
      "subs": [
       {
        "id": "11.1",
-       "title": "Amdahl's law: formula, limit & graphs",
-       "tier": "A"
+       "title": "Amdahl's law: formula, limit & graphs"
       },
       {
        "id": "11.2",
-       "title": "Amdahl calculations, speedup & efficiency",
-       "tier": "A"
+       "title": "Amdahl calculations, speedup & efficiency"
       },
       {
        "id": "11.3",
-       "title": "Work, span, the DAG & parallelism",
-       "tier": "A"
+       "title": "Work, span, the DAG & parallelism"
       },
       {
        "id": "11.4",
-       "title": "Performance per watt & memory bandwidth",
-       "tier": "B"
+       "title": "Performance per watt & memory bandwidth"
       }
      ],
      "cards": [
@@ -2727,32 +2476,27 @@ window.SH_MANIFEST={
      "title": "Matrix Multiplication in C, Java & Python",
      "inExam": true,
      "built": true,
-     "v": "c5c3b380",
+     "v": "1b2592b3",
      "subs": [
       {
        "id": "12.1",
-       "title": "FLOPS, peak performance & the supercomputer race",
-       "tier": "A"
+       "title": "FLOPS, peak performance & the supercomputer race"
       },
       {
        "id": "12.2",
-       "title": "Matrix multiplication in Python, Java & C++: code, operation count & timings",
-       "tier": "A"
+       "title": "Matrix multiplication in Python, Java & C++: code, operation count & timings"
       },
       {
        "id": "12.3",
-       "title": "Why Python is slow & how caches work (locality, hit/miss, cache read)",
-       "tier": "A"
+       "title": "Why Python is slow & how caches work (locality, hit/miss, cache read)"
       },
       {
        "id": "12.4",
-       "title": "Write policies, cache lines & the loop-order experiment",
-       "tier": "A"
+       "title": "Write policies, cache lines & the loop-order experiment"
       },
       {
        "id": "12.5",
-       "title": "Making it faster: reordering, interleaving & speculation",
-       "tier": "B"
+       "title": "Making it faster: reordering, interleaving & speculation"
       }
      ],
      "cards": [
@@ -2799,8 +2543,8 @@ window.SH_MANIFEST={
      "qs": 0
     }
    ],
-   "fr": "0ceff861"
+   "fr": "43685d8b"
   }
  ],
- "v": "f6dee820"
+ "v": "40eea77a"
 };

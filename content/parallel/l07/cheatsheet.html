@@ -1,9 +1,9 @@
-<div class="callout exam"><div class="callout-title">🔥 What the final asks from this lecture</div>
-<p><b>Marks:</b> part of the MCQ/T-F 30, and half of the likely <b>static vs dynamic</b> essay (with L10). The instructor stressed OpenMP <b>"possible output"</b> tracing.</p>
+<div class="callout exam"><div class="callout-title">🔥 Past questions and main points</div>
+<p>The instructor named the <b>static vs dynamic</b> essay (with L10) and stressed OpenMP <b>"possible output"</b> tracing.</p>
 <ul>
 <li><b>Past final 220 (in-class demo, photo in L10 · 10.2):</b> <code>#pragma omp parallel</code> { <code>#pragma omp for schedule(static, 6)</code> … } with 3 threads, 16 iterations → "potential v values?" → <b>5, 11, 15</b>. This is this lecture's "separate directives" form plus a schedule clause (Recipe 2).</li>
 <li><b>Past final 220 Q5 (L6 code, same counting skill):</b> <code>printf("This ")</code>; <code>parallel num_threads(2)</code> { "has " "camel " }; <code>single</code> "a hump" → <b>"This has camel has camel a hump"</b> (Recipe 1).</li>
-<li><b>Likely MCQ/T-F (slides):</b> loop index private, everything else shared by default · <code>nowait</code> removes the implied barrier, only for independent loops · nested parallelism optional (unsupported → inner loop serial) · default schedule = static · dynamic default chunk = 1.</li>
+<li><b>Main points (slides):</b> loop index private, everything else shared by default · <code>nowait</code> removes the implied barrier, only for independent loops · nested parallelism optional (unsupported → inner loop serial) · default schedule = static · dynamic default chunk = 1.</li>
 </ul></div>
 
 <h3>Recipe 1 · Count the lines of a "possible output" question</h3>
@@ -34,7 +34,7 @@
 <tr><td>220: static, 6 · N = 16 · 3 threads</td><td>0–5</td><td>6–11</td><td>12–15</td><td>—</td></tr>
 <tr><td>static (default) · N = 10 · 4 threads, L7 rule</td><td>3</td><td>3</td><td>2</td><td>2</td></tr>
 </tbody></table>
-<div class="callout warn"><div class="callout-title">⚠️ The two slide decks disagree on the static default</div><p>Lecture 7 (p. 17) says the default static chunk is N ÷ T "as evenly as possible"; Lecture 10 (p. 23) says $\lceil N/T \rceil$. When T divides N evenly (e.g. 12 iterations on 4 threads → 3 each) both give the same answer, which is what an exam question will most likely use. If it does not divide evenly (10 iterations on 4 threads), "as evenly as possible" gives 3, 3, 2, 2 and $\lceil N/T \rceil$ gives 3, 3, 3, 1: quote the rule from the lecture the question comes from.</p></div>
+<div class="callout warn"><div class="callout-title">⚠️ The two slide decks disagree on the static default</div><p>Lecture 7 (p. 17) says the default static chunk is N ÷ T "as evenly as possible"; Lecture 10 (p. 23) says $\lceil N/T \rceil$. When T divides N evenly (e.g. 12 iterations on 4 threads → 3 each) both give the same answer. If it does not divide evenly (10 iterations on 4 threads), "as evenly as possible" gives 3, 3, 2, 2 and $\lceil N/T \rceil$ gives 3, 3, 3, 1: quote the rule from the lecture the question comes from.</p></div>
 <p><b>Slide outputs pp. 20–21</b> (N = 12, chunk 3, 4 threads): dynamic → T0 0–2, T1 3–5, T0 6–8 (finished first), T1 9–11. Guided → T0 0–2, T1 3–5, T0 6–7, T1 8–9, T0 10, T1 11 (chunks shrink 3, 3, 2, 2, 1, 1). <span class="muted">L10 p. 23 calls the guided number a <b>minimum</b>, so treat p. 21 as an illustration of shrinking chunks; a gcc run of the same code gave four chunks of 3.</span></p>
 
 <h3>Directives and clauses</h3>
